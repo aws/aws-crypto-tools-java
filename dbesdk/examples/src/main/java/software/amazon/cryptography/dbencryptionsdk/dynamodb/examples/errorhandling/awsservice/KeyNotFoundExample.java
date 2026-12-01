@@ -20,12 +20,11 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchica
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKeyring;
 
 /**
- * Shows what the DB-ESDK throws when a keyring names a branch key or a KMS key that does not exist.
+ * {@link ResourceNotFoundException}: a keyring names a branch key or a KMS key that does not exist.
  *
- * <p>Both cases throw {@link ResourceNotFoundException}. Its {@code resource()} names the missing
- * key: a {@link BranchKeyResource} for a branch key, a {@link KmsKeyResource} for a KMS key.
- * Create the key, or correct the key ID or ARN in the keyring's configuration; a retry gets the
- * same result.
+ * <p>Its {@code resource()} names the missing key: a {@link BranchKeyResource} for a branch key, a
+ * {@link KmsKeyResource} for a KMS key. Create the key, or correct the key ID or ARN in the
+ * keyring's configuration; a retry gets the same result.
  *
  * <p>Running this example needs AWS credentials, a key store, and a DynamoDB table with partition
  * key "partition_key" (S) and sort key "sort_key" (N).
@@ -155,9 +154,8 @@ public class KeyNotFoundExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException exception) {
-      // TODO(native MPL error handling): assumes the MPL defines BranchKeyResource and
-      // KmsKeyResource to name the missing key; native MPL has no resource types. Update both
-      // checks in this class once the MPL decides how a failure names its resource.
+      // TODO(native MPL error handling): BranchKeyResource is part of the native MPL error API,
+      // which is not decided yet. Update this check if that changes.
       if (exception.resource() instanceof BranchKeyResource branchKey) {
         System.err.println(
           "The key store has no branch key " +
@@ -180,6 +178,8 @@ public class KeyNotFoundExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException exception) {
+      // TODO(native MPL error handling): KmsKeyResource is part of the native MPL error API, which
+      // is not decided yet. Update this check if that changes.
       if (exception.resource() instanceof KmsKeyResource kmsKey) {
         System.err.println(
           "The KMS key " +

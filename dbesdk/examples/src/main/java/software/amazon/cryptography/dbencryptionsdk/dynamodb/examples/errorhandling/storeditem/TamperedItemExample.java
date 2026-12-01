@@ -19,7 +19,8 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows what the DB-ESDK throws when a stored item was changed after the DB-ESDK wrote it.
+ * {@link VerificationFailedException} and {@link MalformedHeaderOrFooterException}: a stored item
+ * was changed after the DB-ESDK wrote it.
  *
  * <p>When the DB-ESDK encrypts an item, it signs every attribute that is encrypted or signed, and
  * stores the signature and the information needed to decrypt the item in two extra attributes,
@@ -27,21 +28,21 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * case below changes an encrypted item the way a bug or an attacker could:
  *
  * <ul>
- *   <li>{@link VerificationFailedException}: the item failed verification. A signed or
- *       encrypted attribute, or a key attribute, was changed. Treat the item as untrusted. A Raw
- *       AES keyring with the item's key namespace and name but a different key also fails this
- *       way: it cannot tell a wrong key from a changed item.
- *   <li>{@link MalformedHeaderOrFooterException}: the "aws_dbe_head" or "aws_dbe_foot" attribute
- *       is not in a form that the DB-ESDK can read, or only one of the two is present. The item is
- *       corrupt or was changed. An item with neither is shown in {@code
- *       MissingEncryptionAttributesExample}.
+ *   <li>{@link VerificationFailedException}: the item failed verification. A signed or encrypted
+ *       attribute, or a key attribute, was changed. Treat the item as untrusted. A Raw AES keyring
+ *       with the item's key namespace and name but a different key also fails this way: it cannot
+ *       tell a wrong key from a changed item.
+ *   <li>{@link MalformedHeaderOrFooterException}: the "aws_dbe_head" or "aws_dbe_foot" attribute is
+ *       not in a form that the DB-ESDK can read, or only one of the two is present. The item is
+ *       corrupt or was changed. An item with neither is shown in
+ *       {@code MissingEncryptionAttributesExample}.
  * </ul>
  *
- * <p>A check for whether an item was changed should catch both {@link
- * VerificationFailedException} and {@link MalformedHeaderOrFooterException}. They are separate
- * classes, and neither is a subclass of the other. With an AWS KMS keyring, AWS KMS checks the key
- * attributes when it decrypts the item's data key, so a changed key attribute is instead a {@code
- * ServiceException} whose {@code awsErrorCode()} is {@code InvalidCiphertextException}.
+ * <p>A check for whether an item was changed should catch both {@link VerificationFailedException}
+ * and {@link MalformedHeaderOrFooterException}. They are separate classes, and neither is a
+ * subclass of the other. With an AWS KMS keyring, AWS KMS checks the key attributes when it
+ * decrypts the item's data key, so a changed key attribute is instead a {@code ServiceException}
+ * whose {@code awsErrorCode()} is {@code InvalidCiphertextException}.
  * {@code TamperedItemReadThroughClientExample} shows the same failure on a read through the
  * encrypted DynamoDB client.
  *
@@ -177,9 +178,6 @@ public class TamperedItemExample {
   ) {
     Map<String, AttributeValue> changedItem = new HashMap<>(encryptedItem);
     changedItem.put(PARTITION_KEY, AttributeValue.fromS("AnotherPartition"));
-    // TODO(native MPL error handling): native MPL throws NoMatchingDataKeyException here, with the
-    // failed AES-GCM unwrap in failures(). This assumes the DB-ESDK reports it as
-    // VerificationFailedException; update once the DB-ESDK's rule for choosing the kind is decided.
     try {
       itemEncryptor.decryptItem(changedItem);
     } catch (VerificationFailedException exception) {

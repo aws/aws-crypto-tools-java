@@ -22,23 +22,23 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows the DynamoDB requests that the DB-ESDK refuses to send for an encrypted table because it
- * cannot rewrite them.
+ * {@link UnsupportedRequestException}: a DynamoDB request that the DB-ESDK refuses to send for an
+ * encrypted table because it cannot rewrite it.
  *
- * <p>The DB-ESDK can protect only the requests that it can rewrite. It rejects the rest before
- * sending them and throws {@link UnsupportedRequestException}, a {@link ValidationException}.
- * Change the request; a retry gets the same result.
+ * <p>The DB-ESDK can protect only the requests that it can rewrite, and rejects the rest before
+ * sending them. {@link UnsupportedRequestException} is a {@link ValidationException}. Change the
+ * request; a retry gets the same result.
  *
  * <p>The rejected requests include:
  *
  * <ul>
- *   <li>PartiQL ({@code ExecuteStatement}, {@code BatchExecuteStatement}, {@code
- *       ExecuteTransaction}) on an encrypted table.
- *   <li>The legacy request parameters {@code Expected}, {@code AttributeUpdates}, {@code
- *       AttributesToGet}, {@code KeyConditions}, {@code QueryFilter}, {@code ScanFilter} and
+ *   <li>PartiQL ({@code ExecuteStatement}, {@code BatchExecuteStatement},
+ *       {@code ExecuteTransaction}) on an encrypted table.
+ *   <li>The legacy request parameters {@code Expected}, {@code AttributeUpdates},
+ *       {@code AttributesToGet}, {@code KeyConditions}, {@code QueryFilter}, {@code ScanFilter} and
  *       {@code ConditionalOperator}. Use expressions instead.
- *   <li>A {@code TransactWriteItems} entry that sets none of {@code Put}, {@code Update}, {@code
- *       Delete} and {@code ConditionCheck}.
+ *   <li>A {@code TransactWriteItems} entry that sets none of {@code Put}, {@code Update},
+ *       {@code Delete} and {@code ConditionCheck}.
  * </ul>
  *
  * <p>Running this example needs AWS credentials and a Region for the DynamoDB client. Every request

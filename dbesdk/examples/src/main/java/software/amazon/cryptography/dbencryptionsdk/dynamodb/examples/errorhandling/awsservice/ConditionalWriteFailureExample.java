@@ -18,11 +18,12 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows that an error that DynamoDB returns for your request reaches you unchanged.
+ * {@link ConditionalCheckFailedException}: DynamoDB rejects a conditional write, and the AWS SDK
+ * exception reaches you unchanged.
  *
- * <p>A failed condition, a transaction conflict and the other errors that DynamoDB returns arrive
- * as the AWS SDK's {@code DynamoDbException} subclasses, the same as without the DB-ESDK. Here the
- * second write is conditional on the item not existing yet.
+ * <p>A failed condition, a transaction conflict and the other errors that DynamoDB returns for your
+ * request arrive as the AWS SDK's {@code DynamoDbException} subclasses, the same as without the
+ * DB-ESDK. Here the second write is conditional on the item not existing yet.
  *
  * <p>Running this example needs AWS credentials and a DynamoDB table with partition key
  * "partition_key" (S) and sort key "sort_key" (N). It writes one encrypted item to the table. It
@@ -94,8 +95,8 @@ public class ConditionalWriteFailureExample {
       .toBuilder()
       .conditionExpression("attribute_not_exists(" + PARTITION_KEY + ")")
       .build();
+    dynamoDbClient.putItem(write);
     try {
-      dynamoDbClient.putItem(write);
       dynamoDbClient.putItem(writeIfAbsent);
     } catch (ConditionalCheckFailedException exception) {
       System.err.println(

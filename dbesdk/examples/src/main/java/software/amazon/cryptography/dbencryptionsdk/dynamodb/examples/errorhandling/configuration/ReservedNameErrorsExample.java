@@ -20,21 +20,21 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows the names that the DB-ESDK reserves, and the exception that it throws when you use one.
+ * {@link InvalidConfigurationException} and {@link InvalidItemException}: you use a name that the
+ * DB-ESDK reserves.
  *
  * <ul>
- *   <li>Attribute names that start with "aws_dbe_" belong to the attributes that the DB-ESDK adds
- *       to each item. The DB-ESDK rejects a schema that names one when you build it, and an item
- *       that has one when you write it.
- *   <li>Names that start with "aws-crypto-" belong to the AWS encryption libraries. The DB-ESDK
- *       rejects a schema attribute name that starts with it, including the partition key and sort
- *       key names, when you build the configuration. It checks the logical table name later, when
- *       it encrypts an item.
+ *   <li>{@link InvalidConfigurationException}: a reserved name in a configuration. The DB-ESDK
+ *       rejects a schema attribute name that starts with "aws_dbe_" or "aws-crypto-", including the
+ *       partition key and sort key names, when you build the configuration. It checks the logical
+ *       table name for "aws-crypto-" later, when it encrypts an item.
+ *   <li>{@link InvalidItemException}: an item that you write has an attribute whose name starts
+ *       with "aws_dbe_".
  * </ul>
  *
- * <p>A reserved name in a configuration throws {@link InvalidConfigurationException}, and a
- * reserved name in an item throws {@link InvalidItemException}. Both are {@link
- * ValidationException}s. Do not retry: rename the attribute or table.
+ * <p>Attribute names that start with "aws_dbe_" belong to the attributes that the DB-ESDK adds to
+ * each item. Names that start with "aws-crypto-" belong to the AWS encryption libraries. Both
+ * exceptions are {@link ValidationException}s. Do not retry: rename the attribute or table.
  *
  * <p>Running this example needs AWS credentials and a Region for the DynamoDB client in the last
  * case. Its request is rejected before it is sent, so the table does not have to exist.

@@ -29,13 +29,13 @@ import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoRe
 import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 
 /**
- * Shows what the DB-ESDK throws when a key store that you implemented fails.
- *
- * <p>When a component that you implemented throws, its exception arrives as the cause of a {@link
- * CustomComponentException}, whose {@code resource()} names the component.
+ * {@link ResourceNotFoundException} or {@link AccessDeniedException}: an AWS call that a key store
+ * that you implemented makes fails.
  *
  * <p>When your component throws an AWS SDK exception or a materialproviders exception, the DB-ESDK
- * reports it with that exception's kind instead, so a throttled call stays retryable.
+ * reports it with that exception's kind, so a throttled call stays retryable. Any other exception
+ * from your component arrives as the cause of a {@link CustomComponentException}, whose
+ * {@code resource()} names the component.
  *
  * <p>For a key store, {@code resource()} is the branch key that it was reading.
  *
@@ -180,6 +180,9 @@ public class CustomKeyStoreErrorsExample {
     }
   }
 
+  // This write never touches the audit table itself. To encrypt the item, the hierarchical keyring
+  // asks your AuditingKeyStore for the branch key. AuditingKeyStore writes to the missing audit
+  // table before it reads the branch key, so that audit write fails and the item is never sent.
   // The DB-ESDK reports an AWS SDK exception from your component with the same kind that it gives
   // that AWS error in its own calls.
   // DynamoDB answers ResourceNotFoundException for the missing audit table. If the caller's IAM
@@ -208,9 +211,9 @@ public class CustomKeyStoreErrorsExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException | AccessDeniedException exception) {
-      // TODO(native MPL error handling): assumes the MPL defines BranchKeyResource and that the
-      // DB-ESDK copies the AWS error code; native MPL has no resource types and keeps the AWS SDK
-      // exception only as the cause. Update this check once the MPL decides.
+      // TODO(native MPL error handling): BranchKeyResource, and the AWS error code that the DB-ESDK
+      // copies from the MPL, are part of the native MPL error API, which is not decided yet. Update
+      // this check if that changes.
       if (exception.resource() instanceof BranchKeyResource branchKey) {
         System.err.println(
           "The key store failed with " +

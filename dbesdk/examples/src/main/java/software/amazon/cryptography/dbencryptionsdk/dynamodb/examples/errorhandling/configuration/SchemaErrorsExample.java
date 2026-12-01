@@ -13,13 +13,12 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows the mistakes in an item encryption schema that the DB-ESDK rejects, and the exception it
- * throws for each.
+ * {@link InvalidConfigurationException}: an item encryption schema that the DB-ESDK cannot use.
  *
  * <p>The DB-ESDK checks a schema when you build the configuration, before it encrypts or decrypts
- * anything. For a schema that it cannot use, it throws {@link InvalidConfigurationException}, a
- * {@link ValidationException}, whose message names the setting to fix. A configuration mistake
- * does not go away on its own, so do not retry: fix the configuration.
+ * anything. {@link InvalidConfigurationException} is a {@link ValidationException}, and its message
+ * names the setting to fix. A configuration mistake does not go away on its own, so do not retry:
+ * fix the configuration.
  *
  * <p>The DB-ESDK rejects a required builder setting left unset, and a value outside its allowed
  * length or range, the same way. A {@code null} argument throws {@link ValidationException} too.
@@ -73,13 +72,13 @@ public class SchemaErrorsExample {
     String tableName,
     Keyring rawAesKeyring
   ) {
+    ItemEncryptionSchema schemaThatEncryptsPartitionKey = ItemEncryptionSchema
+      .builder()
+      .partitionKeyName(PARTITION_KEY)
+      .sortKeyName(SORT_KEY)
+      .encryptAndSign(PARTITION_KEY, ENCRYPTED_ATTRIBUTE)
+      .build();
     try {
-      ItemEncryptionSchema schemaThatEncryptsPartitionKey = ItemEncryptionSchema
-        .builder()
-        .partitionKeyName(PARTITION_KEY)
-        .sortKeyName(SORT_KEY)
-        .encryptAndSign(PARTITION_KEY, ENCRYPTED_ATTRIBUTE)
-        .build();
       DynamoDbItemEncryptor
         .builder()
         .logicalTableName(tableName)

@@ -18,16 +18,20 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 
 /**
- * Shows what the DB-ESDK throws when a branch key ID supplier that you implemented fails.
+ * {@link CustomComponentException} and {@link ServiceException}: a branch key ID supplier that you
+ * implemented fails.
  *
- * <p>When a component that you implemented throws, its exception arrives as the cause of a {@link
- * CustomComponentException}, whose {@code resource()} names the component.
+ * <ul>
+ *   <li>{@link CustomComponentException}: your supplier throws an exception of its own, which
+ *       arrives as the cause. {@code resource()} names the component.
+ *   <li>{@link ServiceException}: a conditional DynamoDB write that your supplier makes fails.
+ *       {@code awsErrorCode()} is {@code ConditionalCheckFailedException}, and the exception is not
+ *       retryable.
+ * </ul>
  *
  * <p>When your component throws an AWS SDK exception or a materialproviders exception, the DB-ESDK
- * reports it with that exception's kind instead, so a throttled call stays retryable.
- *
- * <p>A DynamoDB conditional check that fails inside your component is a {@code ServiceException}
- * whose {@code awsErrorCode()} is {@code ConditionalCheckFailedException}, and is not retryable.
+ * reports it with that exception's kind instead of {@link CustomComponentException}, so a throttled
+ * call stays retryable.
  *
  * <p>Running this example needs AWS credentials, a key store with a branch key in it, and a
  * DynamoDB table with partition key "partition_key" (S) and sort key "sort_key" (N). It writes one
@@ -48,7 +52,8 @@ public class CustomBranchKeyIdSupplierErrorsExample {
   ) {
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
-      KmsClient keyStoreKmsClient = KmsClient.create()
+      KmsClient keyStoreKmsClient = KmsClient.create();
+      DynamoDbClient plaintextClient = DynamoDbClient.create()
     ) {
       BranchKeyStore keyStore = BranchKeyStore
         .builder()
@@ -65,140 +70,17 @@ public class CustomBranchKeyIdSupplierErrorsExample {
         .encryptAndSign(ENCRYPTED_ATTRIBUTE)
         .build();
 
-      putItemWhenSupplierThrows(tableName, schema, branchKeyId, keyStore);
-      putItemWhenSupplierConditionFails(
-        tableName,
-        schema,
-        branchKeyId,
-        keyStore
-      );
-    }
-  }
-
-  /** Thrown by this application's branch key ID supplier for a tenant that it does not know. */
-  static final class UnknownTenantException extends RuntimeException {
-
-    private static final long serialVersionUID = 1L;
-
-    UnknownTenantException(String tenantId) {
-      super("No branch key for tenant " + tenantId);
-    }
-  }
-
-  // An exception that your branch key ID supplier throws arrives as the cause of a
-  // CustomComponentException, so test the cause for your own type.
-  private static void putItemWhenSupplierThrows(
-    String tableName,
-    ItemEncryptionSchema schema,
-    String branchKeyId,
-    BranchKeyStore keyStore
-  ) {
-    ItemBranchKeyIdSupplier branchKeyIdSupplier = request -> {
-      String tenantId = request.attributes().get(PARTITION_KEY).s();
-      if (!"tenant1".equals(tenantId)) {
-        throw new UnknownTenantException(tenantId);
-      }
-      return branchKeyId;
-    };
-    Keyring hierarchicalKeyring = AwsKmsHierarchicalKeyring
-      .builder()
-      .branchKeyIdSupplier(branchKeyIdSupplier)
-      .keyStore(keyStore)
-      .ttl(Duration.ofMinutes(10))
-      .build();
-    DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
-      .builder()
-      .tableName(tableName)
-      .schema(schema)
-      .keyring(hierarchicalKeyring)
-      .build();
-    DynamoDbEncryptionInterceptor encryptionInterceptor =
-      DynamoDbEncryptionInterceptor.builder().tableConfigs(tableConfig).build();
-    PutItemRequest tenant2Write = PutItemRequest
-      .builder()
-      .tableName(tableName)
-      .item(
-        Map.of(
-          PARTITION_KEY,
-          AttributeValue.fromS("tenant2"),
-          SORT_KEY,
-          AttributeValue.fromN("0"),
-          ENCRYPTED_ATTRIBUTE,
-          AttributeValue.fromS("encrypt and sign me!")
-        )
-      )
-      .build();
-
-    try (
-      DynamoDbClient dynamoDbClient = DynamoDbClient
-        .builder()
-        .overrideConfiguration(overrides ->
-          overrides.addExecutionInterceptor(encryptionInterceptor)
-        )
-        .build()
-    ) {
-      dynamoDbClient.putItem(tenant2Write);
-    } catch (CustomComponentException exception) {
-      if (
-        exception.getCause() instanceof UnknownTenantException unknownTenant
-      ) {
-        System.err.println(
-          "This application has no branch key for the tenant: " +
-          unknownTenant.getMessage()
-        );
-        return;
-      }
-      throw exception;
-    }
-    throw new IllegalStateException(
-      "Writing an item for an unknown tenant succeeded"
-    );
-  }
-
-  // Your component can make conditional DynamoDB writes of its own. When one fails, the DB-ESDK
-  // reports it as a ServiceException with awsErrorCode() ConditionalCheckFailedException, which
-  // is not retryable.
-  // Here the supplier claims each tenant for this application with a write that fails if another
-  // application holds the claim, and another application already does.
-  private static void putItemWhenSupplierConditionFails(
-    String tableName,
-    ItemEncryptionSchema schema,
-    String branchKeyId,
-    BranchKeyStore keyStore
-  ) {
-    // The claim records are plaintext items in the same table, under a "claim#" partition key.
-    PutItemRequest claimByAnotherApplication = PutItemRequest
-      .builder()
-      .tableName(tableName)
-      .item(
-        Map.of(
-          PARTITION_KEY,
-          AttributeValue.fromS("claim#tenant3"),
-          SORT_KEY,
-          AttributeValue.fromN("0"),
-          "claimed_by",
-          AttributeValue.fromS("another-application")
-        )
-      )
-      .build();
-    PutItemRequest tenant3Write = PutItemRequest
-      .builder()
-      .tableName(tableName)
-      .item(
-        Map.of(
-          PARTITION_KEY,
-          AttributeValue.fromS("tenant3"),
-          SORT_KEY,
-          AttributeValue.fromN("0"),
-          ENCRYPTED_ATTRIBUTE,
-          AttributeValue.fromS("encrypt and sign me!")
-        )
-      )
-      .build();
-
-    try (DynamoDbClient plaintextClient = DynamoDbClient.create()) {
-      plaintextClient.putItem(claimByAnotherApplication);
-
+      // Knows only tenant1, and throws for any other tenant.
+      ItemBranchKeyIdSupplier tenant1OnlySupplier = request -> {
+        String tenantId = request.attributes().get(PARTITION_KEY).s();
+        if (!"tenant1".equals(tenantId)) {
+          throw new UnknownTenantException(tenantId);
+        }
+        return branchKeyId;
+      };
+      // Claims each tenant for this application with a conditional write to a plaintext claim
+      // record, under a "claim#" partition key in the same table. The write fails if another
+      // application holds the claim.
       ItemBranchKeyIdSupplier claimingSupplier = request -> {
         String tenantId = request.attributes().get(PARTITION_KEY).s();
         PutItemRequest claimByThisApplication = PutItemRequest
@@ -224,39 +106,161 @@ public class CustomBranchKeyIdSupplierErrorsExample {
         plaintextClient.putItem(claimByThisApplication);
         return branchKeyId;
       };
-      Keyring hierarchicalKeyring = AwsKmsHierarchicalKeyring
+
+      Keyring tenant1OnlyKeyring = AwsKmsHierarchicalKeyring
+        .builder()
+        .branchKeyIdSupplier(tenant1OnlySupplier)
+        .keyStore(keyStore)
+        .ttl(Duration.ofMinutes(10))
+        .build();
+      DynamoDbTableEncryptionConfig tenant1OnlyTableConfig =
+        DynamoDbTableEncryptionConfig
+          .builder()
+          .tableName(tableName)
+          .schema(schema)
+          .keyring(tenant1OnlyKeyring)
+          .build();
+      DynamoDbEncryptionInterceptor tenant1OnlyInterceptor =
+        DynamoDbEncryptionInterceptor
+          .builder()
+          .tableConfigs(tenant1OnlyTableConfig)
+          .build();
+
+      Keyring claimingKeyring = AwsKmsHierarchicalKeyring
         .builder()
         .branchKeyIdSupplier(claimingSupplier)
         .keyStore(keyStore)
         .ttl(Duration.ofMinutes(10))
         .build();
-      DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
-        .builder()
-        .tableName(tableName)
-        .schema(schema)
-        .keyring(hierarchicalKeyring)
-        .build();
-      DynamoDbEncryptionInterceptor encryptionInterceptor =
+      DynamoDbTableEncryptionConfig claimingTableConfig =
+        DynamoDbTableEncryptionConfig
+          .builder()
+          .tableName(tableName)
+          .schema(schema)
+          .keyring(claimingKeyring)
+          .build();
+      DynamoDbEncryptionInterceptor claimingInterceptor =
         DynamoDbEncryptionInterceptor
           .builder()
-          .tableConfigs(tableConfig)
+          .tableConfigs(claimingTableConfig)
           .build();
 
+      PutItemRequest tenant2Write = PutItemRequest
+        .builder()
+        .tableName(tableName)
+        .item(
+          Map.of(
+            PARTITION_KEY,
+            AttributeValue.fromS("tenant2"),
+            SORT_KEY,
+            AttributeValue.fromN("0"),
+            ENCRYPTED_ATTRIBUTE,
+            AttributeValue.fromS("encrypt and sign me!")
+          )
+        )
+        .build();
+      PutItemRequest tenant3Write = PutItemRequest
+        .builder()
+        .tableName(tableName)
+        .item(
+          Map.of(
+            PARTITION_KEY,
+            AttributeValue.fromS("tenant3"),
+            SORT_KEY,
+            AttributeValue.fromN("0"),
+            ENCRYPTED_ATTRIBUTE,
+            AttributeValue.fromS("encrypt and sign me!")
+          )
+        )
+        .build();
+      // Another application already holds the claim on tenant3.
+      PutItemRequest claimByAnotherApplication = PutItemRequest
+        .builder()
+        .tableName(tableName)
+        .item(
+          Map.of(
+            PARTITION_KEY,
+            AttributeValue.fromS("claim#tenant3"),
+            SORT_KEY,
+            AttributeValue.fromN("0"),
+            "claimed_by",
+            AttributeValue.fromS("another-application")
+          )
+        )
+        .build();
+      plaintextClient.putItem(claimByAnotherApplication);
+
       try (
-        DynamoDbClient dynamoDbClient = DynamoDbClient
+        DynamoDbClient tenant1OnlyClient = DynamoDbClient
           .builder()
           .overrideConfiguration(overrides ->
-            overrides.addExecutionInterceptor(encryptionInterceptor)
+            overrides.addExecutionInterceptor(tenant1OnlyInterceptor)
+          )
+          .build();
+        DynamoDbClient claimingClient = DynamoDbClient
+          .builder()
+          .overrideConfiguration(overrides ->
+            overrides.addExecutionInterceptor(claimingInterceptor)
           )
           .build()
       ) {
-        dynamoDbClient.putItem(tenant3Write);
+        putItemWhenSupplierThrows(tenant1OnlyClient, tenant2Write);
+        putItemWhenSupplierConditionFails(claimingClient, tenant3Write);
       }
+    }
+  }
+
+  /** Thrown by this application's branch key ID supplier for a tenant that it does not know. */
+  static final class UnknownTenantException extends RuntimeException {
+
+    private static final long serialVersionUID = 1L;
+
+    UnknownTenantException(String tenantId) {
+      super("No branch key for tenant " + tenantId);
+    }
+  }
+
+  // An exception that your branch key ID supplier throws arrives as the cause of a
+  // CustomComponentException, so test the cause for your own type.
+  private static void putItemWhenSupplierThrows(
+    DynamoDbClient dynamoDbClient,
+    PutItemRequest tenant2Write
+  ) {
+    try {
+      dynamoDbClient.putItem(tenant2Write);
+    } catch (CustomComponentException exception) {
+      if (
+        exception.getCause() instanceof UnknownTenantException unknownTenant
+      ) {
+        System.err.println(
+          "This application has no branch key for the tenant: " +
+          unknownTenant.getMessage()
+        );
+        return;
+      }
+      throw exception;
+    }
+    throw new IllegalStateException(
+      "Writing an item for an unknown tenant succeeded"
+    );
+  }
+
+  // Your component can make conditional DynamoDB writes of its own. When one fails, the DB-ESDK
+  // reports it as a ServiceException with awsErrorCode() ConditionalCheckFailedException, which
+  // is not retryable.
+  // Here the supplier claims each tenant for this application with a write that fails if another
+  // application holds the claim, and another application already does.
+  private static void putItemWhenSupplierConditionFails(
+    DynamoDbClient dynamoDbClient,
+    PutItemRequest tenant3Write
+  ) {
+    try {
+      dynamoDbClient.putItem(tenant3Write);
     } catch (ServiceException exception) {
       // The supplier's own DynamoDB call failed, so awsErrorCode() is DynamoDB's code for it.
-      // TODO(native MPL error handling): assumes the DB-ESDK copies the AWS error code from the
-      // MPL failure; native MPL keeps the AWS SDK exception only as the cause. Update this check
-      // once the MPL decides how AWS errors are exposed.
+      // TODO(native MPL error handling): the MPL calls your supplier, and how it reports an AWS SDK
+      // exception from it is part of the native MPL error API, which is not decided yet. Update
+      // this check if that changes.
       if ("ConditionalCheckFailedException".equals(exception.awsErrorCode())) {
         System.err.println(
           "Another application already claimed this tenant. Do not retry; resolve the claim " +

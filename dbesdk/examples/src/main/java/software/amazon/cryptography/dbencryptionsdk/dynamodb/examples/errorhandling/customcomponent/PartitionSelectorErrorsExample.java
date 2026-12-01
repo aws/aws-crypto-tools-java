@@ -22,17 +22,16 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 
 /**
- * Shows how a partition selector that you implemented can fail, and what the DB-ESDK throws for
- * each.
+ * {@link CustomComponentException} and {@link ValidationException}: a partition selector that you
+ * implemented fails.
  *
  * <p>A beacon configuration with more than one partition spreads each beacon's values over several
  * partitions, and a partition selector picks the partition for each item that the DB-ESDK writes.
  *
  * <ul>
- *   <li>When your selector throws, the DB-ESDK throws {@link CustomComponentException} with your
- *       selector's exception as its cause.
- *   <li>When your selector returns a partition number out of range, the DB-ESDK throws {@link
- *       ValidationException}.
+ *   <li>{@link CustomComponentException}: your selector throws. Your selector's exception is its
+ *       cause.
+ *   <li>{@link ValidationException}: your selector returns a partition number out of range.
  * </ul>
  *
  * <p>The DB-ESDK does not send the write in either case.

@@ -20,12 +20,11 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows that the DB-ESDK needs an item's partition key and sort key both to encrypt and to decrypt
- * it.
+ * {@link InvalidItemException}: an item without its partition key or sort key, when you encrypt it
+ * or when you decrypt it.
  *
- * <p>The DB-ESDK encrypts each item with its key values. Writing an item without them, and
- * decrypting an item that has lost them, both throw {@link InvalidItemException}, a {@link
- * ValidationException}. Pass the whole item.
+ * <p>The DB-ESDK encrypts each item with its key values, so it needs both to encrypt and to decrypt
+ * the item. {@link InvalidItemException} is a {@link ValidationException}. Pass the whole item.
  *
  * <p>Running this example needs AWS credentials and a Region for the DynamoDB client. The write
  * below is rejected before it is sent, so the table does not have to exist.

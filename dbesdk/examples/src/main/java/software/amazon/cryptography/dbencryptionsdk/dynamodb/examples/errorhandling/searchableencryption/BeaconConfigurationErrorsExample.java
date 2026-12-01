@@ -17,17 +17,17 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 
 /**
- * Shows the searchable encryption (beacon) configuration mistakes that the DB-ESDK rejects.
+ * {@link InvalidConfigurationException}: a searchable encryption (beacon) configuration that the
+ * DB-ESDK cannot use.
  *
  * <p>A beacon lets you search an encrypted attribute: the DB-ESDK writes a short hash of the value
  * next to it, and rewrites your query to compare hashes.
  *
- * <p>The DB-ESDK checks a beacon configuration when you build the interceptor, and throws {@link
- * InvalidConfigurationException} for one it cannot use. The cases below are a beacon on an
- * attribute that is not encrypted, and a beacon key cache time to live under one second. Other
- * settings that it rejects include duplicate beacon or part names, a compound beacon part that is
- * not configured, and a number of partitions above the configured maximum. Do not retry: fix the
- * configuration.
+ * <p>The DB-ESDK checks a beacon configuration when you build the interceptor. The cases below are
+ * a beacon on an attribute that is not encrypted, and a beacon key cache time to live under one
+ * second. Other settings that it rejects include duplicate beacon or part names, a compound beacon
+ * part that is not configured, and a number of partitions above the configured maximum. Do not
+ * retry: fix the configuration.
  *
  * <p>{@link InvalidConfigurationException} is a {@link ValidationException}, so a {@code catch} of
  * {@link ValidationException} also catches it.
@@ -91,35 +91,35 @@ public class BeaconConfigurationErrorsExample {
     BranchKeyStore keyStore,
     Keyring keyring
   ) {
+    ItemEncryptionSchema schemaWithSignedLast4 = ItemEncryptionSchema
+      .builder()
+      .partitionKeyName(PARTITION_KEY)
+      .sortKeyName(SORT_KEY)
+      .signOnly(INSPECTOR_ID_LAST4)
+      .build();
+    StandardBeacon last4Beacon = StandardBeacon
+      .builder()
+      .name(INSPECTOR_ID_LAST4)
+      .bitLength(10)
+      .build();
+    BeaconKeySource beaconKeySource = BeaconKeySource
+      .singleBeaconKey(branchKeyId)
+      .cacheTtl(Duration.ofMinutes(10))
+      .build();
+    BeaconConfig beaconConfig = BeaconConfig
+      .builder()
+      .standardBeacons(last4Beacon)
+      .keyStore(keyStore)
+      .keySource(beaconKeySource)
+      .build();
+    DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
+      .builder()
+      .tableName(tableName)
+      .schema(schemaWithSignedLast4)
+      .keyring(keyring)
+      .beaconConfig(beaconConfig)
+      .build();
     try {
-      ItemEncryptionSchema schemaWithSignedLast4 = ItemEncryptionSchema
-        .builder()
-        .partitionKeyName(PARTITION_KEY)
-        .sortKeyName(SORT_KEY)
-        .signOnly(INSPECTOR_ID_LAST4)
-        .build();
-      StandardBeacon last4Beacon = StandardBeacon
-        .builder()
-        .name(INSPECTOR_ID_LAST4)
-        .bitLength(10)
-        .build();
-      BeaconKeySource beaconKeySource = BeaconKeySource
-        .singleBeaconKey(branchKeyId)
-        .cacheTtl(Duration.ofMinutes(10))
-        .build();
-      BeaconConfig beaconConfig = BeaconConfig
-        .builder()
-        .standardBeacons(last4Beacon)
-        .keyStore(keyStore)
-        .keySource(beaconKeySource)
-        .build();
-      DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
-        .builder()
-        .tableName(tableName)
-        .schema(schemaWithSignedLast4)
-        .keyring(keyring)
-        .beaconConfig(beaconConfig)
-        .build();
       DynamoDbEncryptionInterceptor.builder().tableConfigs(tableConfig).build();
     } catch (InvalidConfigurationException exception) {
       System.err.println(
@@ -140,35 +140,35 @@ public class BeaconConfigurationErrorsExample {
     BranchKeyStore keyStore,
     Keyring keyring
   ) {
+    ItemEncryptionSchema schemaWithEncryptedLast4 = ItemEncryptionSchema
+      .builder()
+      .partitionKeyName(PARTITION_KEY)
+      .sortKeyName(SORT_KEY)
+      .encryptAndSign(INSPECTOR_ID_LAST4)
+      .build();
+    StandardBeacon last4Beacon = StandardBeacon
+      .builder()
+      .name(INSPECTOR_ID_LAST4)
+      .bitLength(10)
+      .build();
+    BeaconKeySource beaconKeySourceWithZeroTtl = BeaconKeySource
+      .singleBeaconKey(branchKeyId)
+      .cacheTtl(Duration.ZERO)
+      .build();
+    BeaconConfig beaconConfig = BeaconConfig
+      .builder()
+      .standardBeacons(last4Beacon)
+      .keyStore(keyStore)
+      .keySource(beaconKeySourceWithZeroTtl)
+      .build();
+    DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
+      .builder()
+      .tableName(tableName)
+      .schema(schemaWithEncryptedLast4)
+      .keyring(keyring)
+      .beaconConfig(beaconConfig)
+      .build();
     try {
-      ItemEncryptionSchema schemaWithEncryptedLast4 = ItemEncryptionSchema
-        .builder()
-        .partitionKeyName(PARTITION_KEY)
-        .sortKeyName(SORT_KEY)
-        .encryptAndSign(INSPECTOR_ID_LAST4)
-        .build();
-      StandardBeacon last4Beacon = StandardBeacon
-        .builder()
-        .name(INSPECTOR_ID_LAST4)
-        .bitLength(10)
-        .build();
-      BeaconKeySource beaconKeySourceWithZeroTtl = BeaconKeySource
-        .singleBeaconKey(branchKeyId)
-        .cacheTtl(Duration.ZERO)
-        .build();
-      BeaconConfig beaconConfig = BeaconConfig
-        .builder()
-        .standardBeacons(last4Beacon)
-        .keyStore(keyStore)
-        .keySource(beaconKeySourceWithZeroTtl)
-        .build();
-      DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
-        .builder()
-        .tableName(tableName)
-        .schema(schemaWithEncryptedLast4)
-        .keyring(keyring)
-        .beaconConfig(beaconConfig)
-        .build();
       DynamoDbEncryptionInterceptor.builder().tableConfigs(tableConfig).build();
     } catch (InvalidConfigurationException exception) {
       System.err.println(

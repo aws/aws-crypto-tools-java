@@ -17,21 +17,17 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows the mistakes in setting up the {@link DynamoDbEncryptionInterceptor} that the DB-ESDK
- * rejects, and the exception it throws for each.
- *
- * <p>These mistakes throw {@link InvalidConfigurationException}, a {@link ValidationException}:
+ * {@link InvalidConfigurationException} and {@link ValidationException}: mistakes in setting up the
+ * {@link DynamoDbEncryptionInterceptor}.
  *
  * <ul>
- *   <li>two tables that share a logical table name;
- *   <li>the interceptor added to a client for a service other than DynamoDB.
+ *   <li>{@link InvalidConfigurationException}, a {@link ValidationException}: two tables share a
+ *       logical table name, or the interceptor is added to a client for a service other than
+ *       DynamoDB. A table configuration that sets both a legacy encryptor for migration and a
+ *       plaintext read or write policy is rejected the same way. Set only one of them.
+ *   <li>{@link ValidationException}: you ask for the item encryptor of a table that you never
+ *       configured. The argument is wrong, not the configuration.
  * </ul>
- *
- * <p>A table configuration that sets both a legacy encryptor for migration and a plaintext read or
- * write policy is rejected the same way. Set only one of them.
- *
- * <p>Asking for the item encryptor of a table that you never configured throws plain {@link
- * ValidationException}, because the argument is wrong, not the configuration.
  *
  * <p>Do not retry: fix the configuration or the call.
  *
@@ -58,45 +54,40 @@ public class InterceptorConfigurationErrorsExample {
       .sortKeyName(SORT_KEY)
       .encryptAndSign(ENCRYPTED_ATTRIBUTE)
       .build();
+    // The logical table name is not set, so it defaults to the table name.
+    DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
+      .builder()
+      .tableName(tableName)
+      .schema(schema)
+      .keyring(rawAesKeyring)
+      .build();
+    // A second table whose logical table name is the first table's default logical table name.
+    DynamoDbTableEncryptionConfig copyTableConfig =
+      DynamoDbTableEncryptionConfig
+        .builder()
+        .tableName(tableName + "-copy")
+        .logicalTableName(tableName)
+        .schema(schema)
+        .keyring(rawAesKeyring)
+        .build();
+    DynamoDbEncryptionInterceptor encryptionInterceptor =
+      DynamoDbEncryptionInterceptor.builder().tableConfigs(tableConfig).build();
 
-    buildInterceptorWithDuplicateLogicalTableName(
-      tableName,
-      schema,
-      rawAesKeyring
-    );
-    getItemEncryptorForUnconfiguredTable(tableName, schema, rawAesKeyring);
-    sendRequestThroughKmsClientWithInterceptor(
-      tableName,
-      schema,
-      rawAesKeyring
-    );
+    buildInterceptorWithDuplicateLogicalTableName(tableConfig, copyTableConfig);
+    getItemEncryptorForUnconfiguredTable(encryptionInterceptor);
+    sendRequestThroughKmsClientWithInterceptor(encryptionInterceptor);
   }
 
   // The DB-ESDK encrypts every item with its logical table name, so within one interceptor each
   // logical table name must belong to one table.
   private static void buildInterceptorWithDuplicateLogicalTableName(
-    String tableName,
-    ItemEncryptionSchema schema,
-    Keyring rawAesKeyring
+    DynamoDbTableEncryptionConfig tableConfig,
+    DynamoDbTableEncryptionConfig copyTableConfig
   ) {
-    DynamoDbTableEncryptionConfig firstTable = DynamoDbTableEncryptionConfig
-      .builder()
-      .tableName(tableName)
-      .logicalTableName(tableName)
-      .schema(schema)
-      .keyring(rawAesKeyring)
-      .build();
-    DynamoDbTableEncryptionConfig secondTable = DynamoDbTableEncryptionConfig
-      .builder()
-      .tableName(tableName + "-copy")
-      .logicalTableName(tableName)
-      .schema(schema)
-      .keyring(rawAesKeyring)
-      .build();
     try {
       DynamoDbEncryptionInterceptor
         .builder()
-        .tableConfigs(firstTable, secondTable)
+        .tableConfigs(tableConfig, copyTableConfig)
         .build();
     } catch (InvalidConfigurationException exception) {
       System.err.println(
@@ -112,18 +103,8 @@ public class InterceptorConfigurationErrorsExample {
 
   // The interceptor has an item encryptor only for the tables that you configured.
   private static void getItemEncryptorForUnconfiguredTable(
-    String tableName,
-    ItemEncryptionSchema schema,
-    Keyring rawAesKeyring
+    DynamoDbEncryptionInterceptor encryptionInterceptor
   ) {
-    DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
-      .builder()
-      .tableName(tableName)
-      .schema(schema)
-      .keyring(rawAesKeyring)
-      .build();
-    DynamoDbEncryptionInterceptor encryptionInterceptor =
-      DynamoDbEncryptionInterceptor.builder().tableConfigs(tableConfig).build();
     try {
       encryptionInterceptor.itemEncryptor("UnconfiguredTable");
     } catch (ValidationException exception) {
@@ -139,21 +120,11 @@ public class InterceptorConfigurationErrorsExample {
 
   // The interceptor encrypts only DynamoDB requests, and rejects every request on another
   // service's client before sending it.
-  // The client below has a Region and anonymous credentials so that it builds without AWS access.
-  // The request never reaches AWS KMS.
   private static void sendRequestThroughKmsClientWithInterceptor(
-    String tableName,
-    ItemEncryptionSchema schema,
-    Keyring rawAesKeyring
+    DynamoDbEncryptionInterceptor encryptionInterceptor
   ) {
-    DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
-      .builder()
-      .tableName(tableName)
-      .schema(schema)
-      .keyring(rawAesKeyring)
-      .build();
-    DynamoDbEncryptionInterceptor encryptionInterceptor =
-      DynamoDbEncryptionInterceptor.builder().tableConfigs(tableConfig).build();
+    // The client has a Region and anonymous credentials so that it builds without AWS access. The
+    // request never reaches AWS KMS.
     try (
       KmsClient kmsClient = KmsClient
         .builder()

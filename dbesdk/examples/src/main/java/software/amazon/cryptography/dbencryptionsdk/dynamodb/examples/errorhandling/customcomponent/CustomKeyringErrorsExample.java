@@ -24,14 +24,13 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows what the DB-ESDK throws when a keyring that you implemented throws a materialproviders
- * exception.
- *
- * <p>When a component that you implemented throws, its exception arrives as the cause of a {@link
- * CustomComponentException}, whose {@code resource()} names the component.
+ * {@link ThrottlingException}: a keyring that you implemented throws the materialproviders
+ * ThrottlingException.
  *
  * <p>When your component throws an AWS SDK exception or a materialproviders exception, the DB-ESDK
- * reports it with that exception's kind instead, so a throttled call stays retryable.
+ * reports it with that exception's kind, so a throttled call stays retryable. Any other exception
+ * from your component arrives as the cause of a {@link CustomComponentException}, whose
+ * {@code resource()} names the component.
  *
  * <p>Running this example needs AWS credentials and a Region for the DynamoDB client. The keyring
  * fails before the request is sent, so the table does not have to exist.
@@ -117,6 +116,9 @@ public class CustomKeyringErrorsExample {
         callsInWindow = 0;
       }
       if (callsInWindow >= maxCallsPerSecond) {
+        // TODO(native MPL error handling): the materialproviders ThrottlingException and its
+        // constructor are part of the native MPL error API, which is not decided yet. Update this
+        // keyring if that changes.
         throw new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException(
           "More than " + maxCallsPerSecond + " data key calls this second"
         );
@@ -151,9 +153,9 @@ public class CustomKeyringErrorsExample {
     } catch (ThrottlingException exception) {
       // isRetryable() is true and retryKind() is THROTTLING, as for an AWS throttling error, so
       // the same retry logic covers both. resource() says which keyring throttled the call.
-      // TODO(native MPL error handling): assumes the MPL defines KeyringResource to name the
-      // keyring that failed; native MPL has no resource types. Update this check once the MPL
-      // decides how a failure names its resource.
+      // TODO(native MPL error handling): KeyringResource, and the MPL RetryKind that retryKind()
+      // returns, are part of the native MPL error API, which is not decided yet. Update this check
+      // if that changes.
       if (exception.resource() instanceof KeyringResource throttledKeyring) {
         System.err.println(
           "The keyring " +

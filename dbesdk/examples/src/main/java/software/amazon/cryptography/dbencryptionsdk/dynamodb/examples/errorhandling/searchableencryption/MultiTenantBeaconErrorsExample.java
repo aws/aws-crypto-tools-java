@@ -25,8 +25,8 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows the mistakes that the DB-ESDK rejects on a multi-tenant table, where each tenant has its
- * own beacon key.
+ * {@link ValidationException}: a mistake on a multi-tenant table, where each tenant has its own
+ * beacon key.
  *
  * <p>The DB-ESDK computes each tenant's beacons with that tenant's beacon key, so it rejects a
  * search that does not name the tenant.
@@ -35,8 +35,6 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * data key, from the tenant's branch key. The DB-ESDK rejects a write with any other keyring. It
  * also rejects a Query or Scan result item that has more than one data key, for example an item
  * written earlier with a multi keyring.
- *
- * <p>Each case throws {@link ValidationException}.
  *
  * <p>Running this example needs AWS credentials and a key store. Every request below is rejected
  * before it is sent, so the table does not have to exist.

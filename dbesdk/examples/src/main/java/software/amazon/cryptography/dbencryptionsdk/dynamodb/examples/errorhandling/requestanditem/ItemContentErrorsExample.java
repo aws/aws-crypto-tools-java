@@ -18,10 +18,10 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows the items that the DB-ESDK refuses to write because it cannot encrypt or sign them.
+ * {@link InvalidItemException}: an item that the DB-ESDK refuses to write because it cannot encrypt
+ * or sign it.
  *
- * <p>The DB-ESDK checks each item before sending it, and throws {@link InvalidItemException} for an
- * item:
+ * <p>The DB-ESDK checks each item before sending it, and rejects an item:
  *
  * <ul>
  *   <li>with an attribute that the schema gives no action;
@@ -29,13 +29,13 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  *   <li>with a number attribute that is not a valid number.
  * </ul>
  *
- * <p>It also rejects an item without an attribute that the schema marks {@code
- * signAndIncludeInEncryptionContext}. Change the item; a retry gets the same result. {@code
- * MissingPartitionOrSortKeyExample} shows an item without its partition key or sort key.
+ * <p>It also rejects an item without an attribute that the schema marks
+ * {@code signAndIncludeInEncryptionContext}. Change the item; a retry gets the same result.
+ * {@code MissingPartitionOrSortKeyExample} shows an item without its partition key or sort key.
  *
- * <p>{@link InvalidItemException} is a {@link ValidationException}, so a {@code catch} of {@link
- * ValidationException} catches it too. Catch {@link InvalidItemException} to skip one bad item and
- * go on with the others.
+ * <p>{@link InvalidItemException} is a {@link ValidationException}, so a {@code catch} of
+ * {@link ValidationException} catches it too. Catch {@link InvalidItemException} to skip one bad
+ * item and go on with the others.
  *
  * <p>Running this example needs AWS credentials and a Region for the DynamoDB client. Every request
  * below is rejected before it is sent, so the table does not have to exist.

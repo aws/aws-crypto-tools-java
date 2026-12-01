@@ -16,18 +16,22 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows what the DB-ESDK throws when it reads an item that it did not write.
+ * {@link MissingEncryptionAttributesException} and {@link MalformedHeaderOrFooterException}: the
+ * DB-ESDK reads an item that it did not write, or one whose encryption attributes are in the wrong
+ * form.
  *
  * <p>The DB-ESDK adds two attributes to every item it encrypts, "aws_dbe_head" and "aws_dbe_foot".
- * An item with neither of them was not written by the DB-ESDK. By default the item encryptor
- * refuses to return it and throws {@link MissingEncryptionAttributesException}, so an unencrypted
- * item cannot pass as an encrypted one. Describing the data keys of an item with no "aws_dbe_head"
- * throws the same exception.
  *
- * <p>An item that has the attributes in the wrong form is corrupt, not unencrypted, and throws
- * {@link MalformedHeaderOrFooterException} instead: for example an "aws_dbe_head" that is not a
- * binary value, or an item with only one of the two attributes. {@code TamperedItemExample} shows a
- * truncated "aws_dbe_head".
+ * <ul>
+ *   <li>{@link MissingEncryptionAttributesException}: the item has neither of them, so the DB-ESDK
+ *       did not write it. By default the item encryptor refuses to return it, so an unencrypted
+ *       item cannot pass as an encrypted one. Describing the data keys of an item with no
+ *       "aws_dbe_head" throws the same exception.
+ *   <li>{@link MalformedHeaderOrFooterException}: the item has the attributes in the wrong form, so
+ *       it is corrupt, not unencrypted. Examples are an "aws_dbe_head" that is not a binary value,
+ *       and an item with only one of the two attributes. {@code TamperedItemExample} shows a
+ *       truncated "aws_dbe_head".
+ * </ul>
  *
  * <p>An item with neither attribute is expected while you move a table from unencrypted to
  * encrypted items: allow plaintext reads in the item encryptor's configuration until every item is

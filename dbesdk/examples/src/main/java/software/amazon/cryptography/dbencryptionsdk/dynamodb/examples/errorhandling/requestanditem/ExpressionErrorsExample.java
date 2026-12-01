@@ -19,22 +19,22 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows the condition and update expressions that the DB-ESDK rejects on an encrypted table.
+ * {@link UnsupportedRequestException}: a condition or update expression that the DB-ESDK rejects on
+ * an encrypted table.
  *
- * <p>DynamoDB cannot compare encrypted values, and changing a signed attribute in place would
- * break the item's signature. So before it sends the request, the DB-ESDK throws {@link
- * UnsupportedRequestException} for:
+ * <p>DynamoDB cannot compare encrypted values, and changing a signed attribute in place would break
+ * the item's signature. So before it sends the request, the DB-ESDK rejects:
  *
  * <ul>
  *   <li>a condition expression that reads an encrypted attribute;
- *   <li>an update expression that changes a signed attribute. Write the whole item with {@code
- *       PutItem} instead.
+ *   <li>an update expression that changes a signed attribute. Write the whole item with
+ *       {@code PutItem} instead.
  * </ul>
  *
  * <p>The DB-ESDK also checks an {@code UpdateItem} response. If the response would return signed
- * attributes without the rest of the item, the DB-ESDK cannot verify them and throws {@link
- * UnsupportedRequestException}. DynamoDB has already applied that update, so do not retry it. Ask
- * for {@code ReturnValue.ALL_NEW} or {@code ALL_OLD} when you need signed attributes back.
+ * attributes without the rest of the item, the DB-ESDK cannot verify them and throws the same
+ * exception. DynamoDB has already applied that update, so do not retry it. Ask for
+ * {@code ReturnValue.ALL_NEW} or {@code ALL_OLD} when you need signed attributes back.
  *
  * <p>{@link UnsupportedRequestException} is a {@link ValidationException}, so a {@code catch} of
  * {@link ValidationException} catches it too.

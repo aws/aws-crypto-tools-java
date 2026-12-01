@@ -21,11 +21,12 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows that a read through the encrypted DynamoDB client throws the same exceptions as the item
- * encryptor in {@code TamperedItemExample}.
+ * {@link VerificationFailedException}: a read through the encrypted DynamoDB client finds an item
+ * that was changed after it was written.
  *
- * <p>Here a client that does not decrypt changes the item's encrypted attribute. Reading the item
- * back through the encrypted client then throws {@link VerificationFailedException}.
+ * <p>A read through the encrypted client throws the same exceptions as the item encryptor in
+ * {@code TamperedItemExample}. Here a client that does not decrypt changes the item's encrypted
+ * attribute, and reading the item back through the encrypted client fails.
  *
  * <p>Running this example needs AWS credentials and a DynamoDB table with partition key
  * "partition_key" (S) and sort key "sort_key" (N). It writes one encrypted item to the table. It
@@ -108,26 +109,26 @@ public class TamperedItemReadThroughClientExample {
       .key(key)
       .consistentRead(true)
       .build();
+    dynamoDbClient.putItem(write);
+
+    // Flip one bit of the stored ciphertext with the client that does not decrypt.
+    Map<String, AttributeValue> storedItem = new HashMap<>(
+      plaintextClient.getItem(read).item()
+    );
+    byte[] ciphertext = storedItem.get(ENCRYPTED_ATTRIBUTE).b().asByteArray();
+    ciphertext[ciphertext.length - 1] ^= 1;
+    storedItem.put(
+      ENCRYPTED_ATTRIBUTE,
+      AttributeValue.fromB(SdkBytes.fromByteArray(ciphertext))
+    );
+    PutItemRequest overwrite = PutItemRequest
+      .builder()
+      .tableName(tableName)
+      .item(storedItem)
+      .build();
+    plaintextClient.putItem(overwrite);
+
     try {
-      dynamoDbClient.putItem(write);
-
-      // Flip one bit of the stored ciphertext with the client that does not decrypt.
-      Map<String, AttributeValue> storedItem = new HashMap<>(
-        plaintextClient.getItem(read).item()
-      );
-      byte[] ciphertext = storedItem.get(ENCRYPTED_ATTRIBUTE).b().asByteArray();
-      ciphertext[ciphertext.length - 1] ^= 1;
-      storedItem.put(
-        ENCRYPTED_ATTRIBUTE,
-        AttributeValue.fromB(SdkBytes.fromByteArray(ciphertext))
-      );
-      PutItemRequest overwrite = PutItemRequest
-        .builder()
-        .tableName(tableName)
-        .item(storedItem)
-        .build();
-      plaintextClient.putItem(overwrite);
-
       dynamoDbClient.getItem(read);
     } catch (VerificationFailedException exception) {
       System.err.println(

@@ -19,18 +19,16 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 
 /**
- * Shows the searches on encrypted attributes that the DB-ESDK cannot rewrite, and the exception it
- * throws for each.
+ * {@link ValidationException}: a search on encrypted attributes that the DB-ESDK cannot rewrite.
  *
  * <p>A beacon lets you search an encrypted attribute: the DB-ESDK writes a short hash of the value
  * next to it, and rewrites your query to compare hashes.
  *
- * <p>The DB-ESDK can rewrite only some searches, so it rejects the rest before anything is sent,
- * with {@link ValidationException}: a search on an encrypted attribute that has no beacon, an
- * operation that a beacon cannot answer (for example {@code <} on a standard beacon), and a name or
- * value missing from the expression maps. A Scan that sets a value for ":aws_dbe_partition", the
- * beacon partition number, is rejected the same way. Change the request; a retry gets the same
- * result.
+ * <p>The DB-ESDK can rewrite only some searches, so it rejects the rest before anything is sent: a
+ * search on an encrypted attribute that has no beacon, an operation that a beacon cannot answer
+ * (for example {@code <} on a standard beacon), and a name or value missing from the expression
+ * maps. A Scan that sets a value for ":aws_dbe_partition", the beacon partition number, is rejected
+ * the same way. Change the request; a retry gets the same result.
  *
  * <p>Running this example needs AWS credentials, a key store, and a branch key in it to use as the
  * beacon key. Every request below is rejected before it is sent, so the table does not have to

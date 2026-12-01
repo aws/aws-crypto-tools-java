@@ -101,6 +101,8 @@ public final class FailureHandler {
   /** What to do about a failed DB-ESDK operation, deciding from coarse to fine. */
   public static void handle(DynamoDbEncryptionException exception) {
     // One check covers throttling, timeouts and server errors, whatever their kind.
+    // TODO(native MPL error handling): the MPL RetryKind that retryKind() returns is part of the
+    // native MPL error API, which is not decided yet. Update this message if that changes.
     if (exception.isRetryable()) {
       System.err.println(
         "Retry later with backoff (" +
@@ -128,9 +130,6 @@ public final class FailureHandler {
         "Fix the configuration or the request: " + exception.getMessage()
       );
     } else if (exception instanceof VerificationFailedException) {
-      // TODO(native MPL error handling): when every keyring attempt fails, native MPL throws
-      // NoMatchingDataKeyException with each failure in failures(). This branch assumes the DB-ESDK
-      // reports a wrong key as VerificationFailedException; update it once that rule is decided.
       System.err.println(
         "The item failed verification: it was changed, or the keyring has the wrong key under " +
         "the item's key name. Do not trust its contents: " +
@@ -199,9 +198,9 @@ public final class FailureHandler {
       System.err.println("The AWS credentials are expired or invalid");
       return;
     }
-    // TODO(native MPL error handling): assumes MPL resource types (KmsKeyResource,
-    // KeyStoreTableResource) and a DB-ESDK service(); native MPL has neither and keeps the AWS SDK
-    // exception only as the cause. Update these checks once the MPL decides.
+    // TODO(native MPL error handling): KmsKeyResource, KeyStoreTableResource, and the MPL Service
+    // that service() returns, are part of the native MPL error API, which is not decided yet.
+    // Update these checks if that changes.
     if (exception.resource() instanceof KmsKeyResource kmsKey) {
       System.err.println(
         "Grant this application access to the KMS key " + kmsKey.arn()
@@ -223,9 +222,10 @@ public final class FailureHandler {
   private static void handleResourceNotFound(
     ResourceNotFoundException exception
   ) {
-    // TODO(native MPL error handling): assumes MPL resource types (BranchKeyResource,
-    // KmsKeyResource, KeyStoreTableResource) and a DB-ESDK awsErrorCode(); native MPL has neither
-    // and keeps the AWS SDK exception only as the cause. Update these checks once the MPL decides.
+    // TODO(native MPL error handling): BranchKeyResource, KmsKeyResource, KeyStoreTableResource,
+    // the MPL Service that service() returns, and the AWS error code that the DB-ESDK copies from
+    // the MPL, are part of the native MPL error API, which is not decided yet. Update these checks
+    // if that changes.
     if (exception.resource() instanceof BranchKeyResource branchKey) {
       // With an AWS error code, an AWS call made while reading the branch key failed, for example
       // one made by a key store that you implemented.
@@ -281,9 +281,9 @@ public final class FailureHandler {
   }
 
   private static void handleServiceException(ServiceException exception) {
-    // TODO(native MPL error handling): assumes an MPL Service enum and that the DB-ESDK copies
-    // the service and AWS error code; native MPL has neither and keeps the AWS SDK exception only
-    // as the cause, found with findCause(). Update these checks once the MPL decides.
+    // TODO(native MPL error handling): the MPL Service that service() returns, and the AWS error
+    // code that the DB-ESDK copies from the MPL, are part of the native MPL error API, which is not
+    // decided yet. Update these checks if that changes.
     // With no AWS error code, DynamoDB answered, but its answer does not match the request.
     if (
       exception.service() == Service.DYNAMODB &&

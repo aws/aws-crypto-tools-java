@@ -15,11 +15,11 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Shows that a configuration needs exactly one source of data keys: a keyring or a cryptographic
- * materials manager (CMM).
+ * {@link InvalidConfigurationException}: a configuration sets neither or both of a keyring and a
+ * cryptographic materials manager (CMM).
  *
- * <p>The DB-ESDK checks this when you build the configuration and throws {@link
- * InvalidConfigurationException}, a {@link ValidationException}, for neither or both. Do not
+ * <p>A configuration needs exactly one source of data keys. The DB-ESDK checks this when you build
+ * the configuration. {@link InvalidConfigurationException} is a {@link ValidationException}. Do not
  * retry: fix the configuration.
  *
  * <p>This example needs no AWS access. It uses a Raw AES keyring with a key generated in the
