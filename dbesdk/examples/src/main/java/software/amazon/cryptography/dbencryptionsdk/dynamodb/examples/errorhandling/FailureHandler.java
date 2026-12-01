@@ -2,26 +2,27 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.errorhand
 
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyStoreTableResource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoResponseException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ResourceNotFoundException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
-import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
-import software.amazon.cryptography.materialproviders.exceptions.KeyStoreTableResource;
-import software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
 
 /**
  * A reference for handling any exception that a DB-ESDK operation throws, deciding from coarse to
@@ -57,14 +58,30 @@ import software.amazon.cryptography.materialproviders.exceptions.Service;
  * DB-ESDK operation never throws them, so catch only the classes in the DB-ESDK's {@code
  * exceptions} package.
  *
- * <p>A failure to get a data key when an item is encrypted or decrypted has this cause chain, one
- * level per library. A beacon key read has no StructuredEncryption level.
+ * <p>A failure in a library that the DB-ESDK calls has a cause chain with one level per library.
+ * A beacon key read has no StructuredEncryption level. When an item is encrypted:
  *
  * <pre>
  * DB-ESDK ThrottlingException          what you catch, with every detail copied from below
  *   StructuredEncryption ThrottlingException
  *     MPL ThrottlingException          where the keyring or key store failed
  *       AWS SDK exception              what AWS returned
+ * </pre>
+ *
+ * <p>When an item is decrypted, the keyring can try several encrypted data keys, and a multi
+ * keyring several keyrings, so the MPL reports one {@code NoMatchingDataKeyException} that holds
+ * every attempt, and StructuredEncryption keeps that kind. The DB-ESDK exception is the kind of
+ * the attempt that you are most likely to act on: {@link VerificationFailedException} if a data
+ * key failed to decrypt; otherwise, if AWS answered with an error, that error's kind ({@link
+ * ThrottlingException}, {@link AccessDeniedException}, {@link ResourceNotFoundException}, or
+ * {@link ServiceException} for any other AWS error); otherwise {@link
+ * NoMatchingDataKeyException}, because every encrypted data key is for another key. It is
+ * retryable if any attempt is. {@code failures()} returns every attempt as a DB-ESDK exception.
+ *
+ * <pre>
+ * DB-ESDK VerificationFailedException            what you catch
+ *   StructuredEncryption NoMatchingDataKeyException
+ *     MPL NoMatchingDataKeyException             each attempt; failures() gives them as DB-ESDK exceptions
  * </pre>
  *
  * <p>Read the cause chain only in logs. The details that you act on are accessors on the exception
@@ -101,8 +118,6 @@ public final class FailureHandler {
   /** What to do about a failed DB-ESDK operation, deciding from coarse to fine. */
   public static void handle(DynamoDbEncryptionException exception) {
     // One check covers throttling, timeouts and server errors, whatever their kind.
-    // TODO(native MPL error handling): the MPL RetryKind that retryKind() returns is part of the
-    // native MPL error API, which is not decided yet. Update this message if that changes.
     if (exception.isRetryable()) {
       System.err.println(
         "Retry later with backoff (" +
@@ -179,7 +194,7 @@ public final class FailureHandler {
       );
     } else if (exception instanceof InternalException) {
       System.err.println(
-        "A bug in the DB-ESDK; report it with this message: " +
+        "A bug in the DB-ESDK, or a failure it does not recognize; report it with this message: " +
         exception.getMessage()
       );
     } else {
@@ -198,12 +213,9 @@ public final class FailureHandler {
       System.err.println("The AWS credentials are expired or invalid");
       return;
     }
-    // TODO(native MPL error handling): KmsKeyResource, KeyStoreTableResource, and the MPL Service
-    // that service() returns, are part of the native MPL error API, which is not decided yet.
-    // Update these checks if that changes.
     if (exception.resource() instanceof KmsKeyResource kmsKey) {
       System.err.println(
-        "Grant this application access to the KMS key " + kmsKey.arn()
+        "Grant this application access to the KMS key " + kmsKey.keyId()
       );
     } else if (
       exception.resource() instanceof KeyStoreTableResource keyStoreTable
@@ -222,10 +234,6 @@ public final class FailureHandler {
   private static void handleResourceNotFound(
     ResourceNotFoundException exception
   ) {
-    // TODO(native MPL error handling): BranchKeyResource, KmsKeyResource, KeyStoreTableResource,
-    // the MPL Service that service() returns, and the AWS error code that the DB-ESDK copies from
-    // the MPL, are part of the native MPL error API, which is not decided yet. Update these checks
-    // if that changes.
     if (exception.resource() instanceof BranchKeyResource branchKey) {
       // With an AWS error code, an AWS call made while reading the branch key failed, for example
       // one made by a key store that you implemented.
@@ -246,10 +254,11 @@ public final class FailureHandler {
         );
       }
     } else if (exception.resource() instanceof KmsKeyResource kmsKey) {
-      // region() is null when the keyring names the key by an alias or a bare key ID, not an ARN.
+      // keyId() is the key ARN, alias or key ID that the keyring names. region() is null for an
+      // alias or a bare key ID.
       System.err.println(
         "The KMS key " +
-        kmsKey.arn() +
+        kmsKey.keyId() +
         " does not exist" +
         (kmsKey.region() == null ? "" : " in Region " + kmsKey.region())
       );
@@ -281,9 +290,6 @@ public final class FailureHandler {
   }
 
   private static void handleServiceException(ServiceException exception) {
-    // TODO(native MPL error handling): the MPL Service that service() returns, and the AWS error
-    // code that the DB-ESDK copies from the MPL, are part of the native MPL error API, which is not
-    // decided yet. Update these checks if that changes.
     // With no AWS error code, DynamoDB answered, but its answer does not match the request.
     if (
       exception.service() == Service.DYNAMODB &&

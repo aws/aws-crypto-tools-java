@@ -258,9 +258,6 @@ public class CustomBranchKeyIdSupplierErrorsExample {
       dynamoDbClient.putItem(tenant3Write);
     } catch (ServiceException exception) {
       // The supplier's own DynamoDB call failed, so awsErrorCode() is DynamoDB's code for it.
-      // TODO(native MPL error handling): the MPL calls your supplier, and how it reports an AWS SDK
-      // exception from it is part of the native MPL error API, which is not decided yet. Update
-      // this check if that changes.
       if ("ConditionalCheckFailedException".equals(exception.awsErrorCode())) {
         System.err.println(
           "Another application already claimed this tenant. Do not retry; resolve the claim " +

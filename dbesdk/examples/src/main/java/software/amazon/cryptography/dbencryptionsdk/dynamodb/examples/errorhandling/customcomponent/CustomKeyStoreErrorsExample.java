@@ -11,12 +11,12 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbEncryptionI
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ResourceNotFoundException;
 import software.amazon.cryptography.keystore.BranchKeyStore;
 import software.amazon.cryptography.keystore.KmsConfiguration;
 import software.amazon.cryptography.materialproviders.Keyring;
-import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyRequest;
 import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyResponse;
@@ -211,9 +211,6 @@ public class CustomKeyStoreErrorsExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException | AccessDeniedException exception) {
-      // TODO(native MPL error handling): BranchKeyResource, and the AWS error code that the DB-ESDK
-      // copies from the MPL, are part of the native MPL error API, which is not decided yet. Update
-      // this check if that changes.
       if (exception.resource() instanceof BranchKeyResource branchKey) {
         System.err.println(
           "The key store failed with " +

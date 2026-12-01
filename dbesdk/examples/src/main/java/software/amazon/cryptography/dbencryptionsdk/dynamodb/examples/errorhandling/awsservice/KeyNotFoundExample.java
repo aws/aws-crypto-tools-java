@@ -10,12 +10,12 @@ import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbEncryptionInterceptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ResourceNotFoundException;
 import software.amazon.cryptography.keystore.BranchKeyStore;
 import software.amazon.cryptography.keystore.KmsConfiguration;
 import software.amazon.cryptography.materialproviders.Keyring;
-import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
-import software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKeyring;
 
@@ -154,8 +154,6 @@ public class KeyNotFoundExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException exception) {
-      // TODO(native MPL error handling): BranchKeyResource is part of the native MPL error API,
-      // which is not decided yet. Update this check if that changes.
       if (exception.resource() instanceof BranchKeyResource branchKey) {
         System.err.println(
           "The key store has no branch key " +
@@ -178,12 +176,10 @@ public class KeyNotFoundExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException exception) {
-      // TODO(native MPL error handling): KmsKeyResource is part of the native MPL error API, which
-      // is not decided yet. Update this check if that changes.
       if (exception.resource() instanceof KmsKeyResource kmsKey) {
         System.err.println(
           "The KMS key " +
-          kmsKey.arn() +
+          kmsKey.keyId() +
           " does not exist. Create it, or correct the KMS key ARN in the keyring."
         );
         return;

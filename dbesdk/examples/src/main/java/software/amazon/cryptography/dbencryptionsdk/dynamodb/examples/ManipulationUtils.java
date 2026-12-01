@@ -6,10 +6,10 @@ import java.util.HashMap;
 import java.util.Map;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
 
 /**
  * Helpers that the enhanced client examples use to show what each attribute action protects. Each
@@ -63,9 +63,6 @@ public final class ManipulationUtils {
     try {
       itemEncryptor.decryptItem(manipulated);
     } catch (ServiceException exception) {
-      // TODO(native MPL error handling): native MPL throws NoMatchingDataKeyException with the AWS
-      // KMS failure in failures(), and has no Service enum. This assumes the DB-ESDK reports a
-      // ServiceException with service() KMS; update once the DB-ESDK's rule and the MPL decide.
       if (
         exception.service() == Service.KMS &&
         "InvalidCiphertextException".equals(exception.awsErrorCode())

@@ -13,7 +13,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Verifica
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.SecretBytes;
-import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
@@ -32,12 +31,12 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  *   <li>{@link VerificationFailedException}, in this example: decrypting takes several attempts and
  *       every one fails, for example a multi keyring trying each of its keyrings. The DB-ESDK
  *       throws one exception, whose kind is that of the attempt that you are most likely to act on;
- *       here, a key that fails to decrypt. If any attempt is worth retrying, the exception is
- *       retryable, so check {@code isRetryable()} first.
- *       <p>For diagnosis, the Material Providers Library (MPL) exception holds every attempt as a
- *       suppressed exception, and stack traces print them. The MPL exception is two levels down the
- *       cause chain: the DB-ESDK exception's cause is the StructuredEncryption exception, whose
- *       cause is the MPL exception.
+ *       here, a key that fails to decrypt. A data key that fails to decrypt comes first, then an
+ *       error that AWS answered with (reported as that error's kind, for example
+ *       ThrottlingException), then a data key for another key. If any attempt is worth retrying,
+ *       the exception is retryable, so check {@code isRetryable()} first.
+ *       <p>For diagnosis, {@code failures()} returns every attempt, in the order tried, each as a
+ *       DB-ESDK exception of its own kind. A logged stack trace prints them too.
  * </ul>
  *
  * <p>This example needs no AWS access. It uses Raw AES keyrings with keys generated in the example.
@@ -178,26 +177,15 @@ public class NoMatchingDataKeyExample {
         "): " +
         exception.getMessage()
       );
-      // Every keyring's failure, in the order tried, for diagnosis. A logged stack trace prints
-      // them too. They are on the MPL exception: the cause of the StructuredEncryption exception,
-      // which is the cause of the exception caught here.
-      // TODO(native MPL error handling): MaterialProvidersException, and the MPL keeping each
-      // attempt as a suppressed exception, are part of the native MPL error API, which is not
-      // decided yet. Update this loop if that changes.
-      Throwable structuredEncryptionFailure = exception.getCause();
-      if (
-        structuredEncryptionFailure != null &&
-        structuredEncryptionFailure.getCause() instanceof
-          MaterialProvidersException materialProvidersFailure
-      ) {
-        for (Throwable attempt : materialProvidersFailure.getSuppressed()) {
-          System.err.println(
-            "  attempt failed (" +
-            attempt.getClass().getName() +
-            "): " +
-            attempt.getMessage()
-          );
-        }
+      // Every keyring's failure, in the order tried, for diagnosis. failures() gives each one as a
+      // DB-ESDK exception of its own kind. A logged stack trace prints them too.
+      for (DynamoDbEncryptionException attempt : exception.failures()) {
+        System.err.println(
+          "  attempt failed (" +
+          attempt.getClass().getName() +
+          "): " +
+          attempt.getMessage()
+        );
       }
       return;
     }
