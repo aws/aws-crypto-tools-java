@@ -21,12 +21,12 @@ import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
 /**
  * This example sets up an MRK multi-keyring and an MRK discovery multi-keyring using a custom client
  * supplier. A custom client supplier grants users access to more granular configuration aspects of
- * their authentication details and KMS client. In this example, we create a simple custom client
+ * their authentication details and KMS client. This example creates a simple custom client
  * supplier that authenticates with a different IAM role based on the region of the KMS key.
  *
- * <p>This example creates a MRK multi-keyring configured with a custom client supplier using a single
- * MRK and puts an encrypted item to the table. Then, it creates a MRK discovery multi-keyring to
- * decrypt the item and retrieves the item from the table.
+ * <p>This example creates an MRK multi-keyring configured with a custom client supplier using a
+ * single MRK and puts an encrypted item to the table. Then, it creates an MRK discovery
+ * multi-keyring to decrypt the item and retrieves the item from the table.
  *
  * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
  * table must be configured with the following primary key configuration:
@@ -48,7 +48,7 @@ public class ClientSupplierExample {
     //    2) the key must be an MRK with a replica defined
     //    in a region in the regions list, and the client
     //    must have the correct permissions to access the replica.
-    // Create the multi-keyring using our custom client supplier
+    // Create the multi-keyring using the custom client supplier
     // defined in the RegionalRoleClientSupplier class in this directory.
     // Note: RegionalRoleClientSupplier will internally use the keyArn's region
     // to retrieve the correct IAM role. The roles it assumes for each Region are listed in that
@@ -99,7 +99,7 @@ public class ClientSupplierExample {
         .doNothingPrefix(":")
         .build();
 
-      // 4. Create the DynamoDB Encryption configuration for the table we will be writing to.
+      // 4. Create the DynamoDB Encryption configuration for the table that this example writes to.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()
         .tableName(tableName)
@@ -120,7 +120,7 @@ public class ClientSupplierExample {
           )
           .build()
       ) {
-        // 7. Put an item into our table using the above client.
+        // 7. Put an item into the table using the above client.
         //    Before the item gets sent to DynamoDB, it will be encrypted
         //    client-side using the MRK multi-keyring.
         //    The data key protecting this item will be encrypted
@@ -143,7 +143,7 @@ public class ClientSupplierExample {
           .build();
         dynamoDbClient.putItem(putRequest);
 
-        // 8. Get the item back from our table using the same keyring.
+        // 8. Get the item back from the table using the same keyring.
         //    The client will decrypt the item client-side using the MRK
         //    and return the original item.
         Map<String, AttributeValue> keyToGet = Map.of(
@@ -168,11 +168,11 @@ public class ClientSupplierExample {
           .s()
           .equals("encrypt and sign me!");
 
-        // 9. Create a MRK discovery multi-keyring with a custom client supplier.
+        // 9. Create an MRK discovery multi-keyring with a custom client supplier.
         //    A discovery MRK multi-keyring will be composed of
         //    multiple discovery MRK keyrings, one for each region.
         //    Each component keyring has its own KMS client in a particular region.
-        //    When we provide a client supplier to the multi-keyring, all component
+        //    When you provide a client supplier to the multi-keyring, all component
         //    keyrings will use that client supplier configuration.
         //    For the next steps to succeed, `keyArn` must be an MRK with a replica in one of the
         //    regions passed in. The discovery keyring then decrypts the item from step 7 with that
@@ -188,7 +188,8 @@ public class ClientSupplierExample {
             .build();
 
         // 10. Create a new config and client using the discovery keyring.
-        //     This is the same setup as above, except we provide the discovery keyring to the config.
+        //     This is the same setup as above, except that it provides the discovery keyring to the
+        //     config.
         DynamoDbTableEncryptionConfig onlyReplicaKeyConfig =
           DynamoDbTableEncryptionConfig
             .builder()
@@ -214,12 +215,12 @@ public class ClientSupplierExample {
             )
             .build()
         ) {
-          // 11. Get the item written in step 7 back from our table using the discovery keyring client.
-          // The client will decrypt the item client-side using the keyring, and return the original
-          // item. The discovery keyring will only use KMS keys in the provided regions and AWS
-          // accounts. Since we have provided it with a custom client supplier which uses different IAM
-          // roles based on the key region, the discovery keyring will use a particular IAM role to
-          // decrypt based on the region of the KMS key it uses to decrypt.
+          // 11. Get the item written in step 7 back from the table using the discovery keyring
+          // client. The client will decrypt the item client-side using the keyring, and return the
+          // original item. The discovery keyring will only use KMS keys in the provided regions and
+          // AWS accounts. Since this example provides it with a custom client supplier which uses
+          // different IAM roles based on the key region, the discovery keyring will use a
+          // particular IAM role to decrypt based on the region of the KMS key it uses to decrypt.
           Map<String, AttributeValue> onlyReplicaKeyItemKey = Map.of(
             "partition_key",
             AttributeValue.fromS(
@@ -258,7 +259,7 @@ public class ClientSupplierExample {
     String tableName = args[0];
     String keyArn = args[1];
 
-    // We will assume only 1 AWS account and 1 region will be passed into args.
+    // This example assumes that only 1 AWS account and 1 region will be passed into args.
     // To add more of either, change this number, then pass them into args.
     int numberOfAwsAccounts = 1;
     int numberOfRegions = 1;

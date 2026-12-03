@@ -61,10 +61,10 @@ public class MultiRegionKeyMultiKeyringExample {
     String singleRegionKeyArn,
     String multiRegionKeyReplicaArn
   ) {
-    // 1. Create a single MRK multi-keyring using the MRK arn and the single-Region key arn.
+    // 1. Create a single MRK multi-keyring using the MRK ARN and the single-Region key ARN.
     // Create the multi-keyring, using the MRK as the generator key,
     //   and the single-Region key as a child key.
-    // Note that the generator key will generate and encrypt a plaintext data key
+    // The generator key will generate and encrypt a plaintext data key
     //   and all child keys will only encrypt that same plaintext data key.
     // As such, you must have permission to call KMS:GenerateDataKey on your generator key
     //   and permission to call KMS:Encrypt on all child keys.
@@ -109,7 +109,7 @@ public class MultiRegionKeyMultiKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // 4. Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // 4. Create the DynamoDB Encryption configuration for the table that this example writes to.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -130,7 +130,7 @@ public class MultiRegionKeyMultiKeyringExample {
         )
         .build()
     ) {
-      // 7. Put an item into our table using the above client.
+      // 7. Put an item into the table using the above client.
       //    Before the item gets sent to DynamoDB, it will be encrypted
       //    client-side using the MRK multi-keyring.
       //    The data key protecting this item will be encrypted
@@ -154,7 +154,7 @@ public class MultiRegionKeyMultiKeyringExample {
 
       dynamoDbClient.putItem(putRequest);
 
-      // 8. Get the item back from our table using the client.
+      // 8. Get the item back from the table using the client.
       //    The client will decrypt the item client-side using the MRK
       //    and return back the original item.
       //    Since the generator key is the first available key in the keyring,
@@ -182,8 +182,8 @@ public class MultiRegionKeyMultiKeyringExample {
         .s()
         .equals("encrypt and sign me!");
 
-      // 9. Create a MRK keyring using the replica MRK arn.
-      //    We will use this to demonstrate that the replica MRK
+      // 9. Create an MRK keyring using the replica MRK ARN.
+      //    This keyring demonstrates that the replica MRK
       //    can decrypt data created with the original MRK,
       //    even when the replica MRK was not present in the
       //    encrypting multi-keyring.
@@ -193,7 +193,8 @@ public class MultiRegionKeyMultiKeyringExample {
         .build();
 
       // 10. Create a new config and client using the MRK keyring.
-      //     This is the same setup as above, except we provide the MRK keyring to the config.
+      //     This is the same setup as above, except this example provides the MRK keyring to
+      //     the config.
       DynamoDbTableEncryptionConfig onlyReplicaKeyConfig =
         DynamoDbTableEncryptionConfig
           .builder()
@@ -219,7 +220,7 @@ public class MultiRegionKeyMultiKeyringExample {
           )
           .build()
       ) {
-        // 11. Get the item back from our table using the client configured with the replica.
+        // 11. Get the item back from the table using the client configured with the replica.
         //    The client will decrypt the item client-side using the replica MRK
         //    and return back the original item.
         Map<String, AttributeValue> onlyReplicaKeyItemKey = Map.of(
@@ -248,7 +249,7 @@ public class MultiRegionKeyMultiKeyringExample {
           .equals("encrypt and sign me!");
 
         // 12. Create an AWS KMS keyring using the single-Region key ARN.
-        //     We will use this to demonstrate that the single-Region key
+        //     This keyring demonstrates that the single-Region key
         //     can decrypt data created with the MRK multi-keyring,
         //     since it is present in the keyring used to encrypt.
         Keyring onlySingleRegionKeyKeyring = AwsKmsMrkMultiKeyring
@@ -257,7 +258,8 @@ public class MultiRegionKeyMultiKeyringExample {
           .build();
 
         // 13. Create a new config and client using the AWS KMS keyring.
-        //     This is the same setup as above, except we provide the AWS KMS keyring to the config.
+        //     This is the same setup as above, except this example provides the AWS KMS keyring
+        //     to the config.
         DynamoDbTableEncryptionConfig onlySingleRegionKeyConfig =
           DynamoDbTableEncryptionConfig
             .builder()
@@ -283,7 +285,8 @@ public class MultiRegionKeyMultiKeyringExample {
             )
             .build()
         ) {
-          // 14. Get the item back from our table using the client configured with the AWS KMS keyring.
+          // 14. Get the item back from the table using the client configured with the AWS KMS
+          //     keyring.
           //     The client will decrypt the item client-side using the single-Region key
           //     and return back the original item.
           Map<String, AttributeValue> onlySingleRegionKeyItemKey = Map.of(

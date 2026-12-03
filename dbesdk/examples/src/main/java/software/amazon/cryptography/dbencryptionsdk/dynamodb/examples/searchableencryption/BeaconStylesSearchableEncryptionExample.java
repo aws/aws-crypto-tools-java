@@ -50,11 +50,11 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *
  * <p>The example requires the following ordered input command line parameters:
  *   1. DynamoDB table name for table to put/query data from
- *   2. Branch key ID for a branch key that was previously created in your key store. See the
+ *   2. Branch key ID for a branch key that was previously created in your keystore. See the
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
  *      provided in arg 2
- *   4. Branch key DynamoDB table name for the DynamoDB table representing the branch key store
+ *   4. Branch key DynamoDB table name for the DynamoDB table representing the branch keystore
  */
 public class BeaconStylesSearchableEncryptionExample {
 
@@ -66,7 +66,7 @@ public class BeaconStylesSearchableEncryptionExample {
   ) {
     // 1. Create Beacons.
     // The fruit beacon allows searching on the encrypted fruit attribute
-    // We have selected 30 as an example beacon length, but you should go to
+    // This example uses a beacon length of 30, but you should go to
     // https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/choosing-beacon-length.html
     // when creating your beacons.
     StandardBeacon fruitBeacon = StandardBeacon
@@ -77,9 +77,9 @@ public class BeaconStylesSearchableEncryptionExample {
 
     // The basket beacon allows searching on the encrypted basket attribute
     // basket is used as a Set, and therefore needs a beacon style to reflect that.
-    // Further, we need to be able to compare the items in basket to the fruit attribute
-    // so we `share` this beacon with `fruit`.
-    // Since we need both of these things, we use the BeaconStyle.sharedSet style.
+    // Further, the items in basket must be comparable to the fruit attribute,
+    // so this beacon is `share`d with `fruit`.
+    // Since both of these are needed, this beacon uses the BeaconStyle.sharedSet style.
     StandardBeacon basketBeacon = StandardBeacon
       .builder()
       .name("basket")
@@ -88,8 +88,8 @@ public class BeaconStylesSearchableEncryptionExample {
       .build();
 
     // The dessert beacon allows searching on the encrypted dessert attribute
-    // We need to be able to compare the dessert attribute to the fruit attribute
-    // so we `share` this beacon with `fruit`.
+    // The dessert attribute must be comparable to the fruit attribute,
+    // so this beacon is `share`d with `fruit`.
     StandardBeacon dessertBeacon = StandardBeacon
       .builder()
       .name("dessert")
@@ -107,8 +107,8 @@ public class BeaconStylesSearchableEncryptionExample {
       .build();
 
     // The workTypeBeacon allows searching on the encrypted work_type attribute
-    // We only use it as part of the compound work_unit beacon,
-    // so we disable its use as a standalone beacon
+    // This example uses it only as part of the compound work_unit beacon,
+    // so its use as a standalone beacon is disabled
     StandardBeacon workTypeBeacon = StandardBeacon
       .builder()
       .name("work_type")
@@ -116,9 +116,9 @@ public class BeaconStylesSearchableEncryptionExample {
       .style(BeaconStyle.partOnly())
       .build();
 
-    // Here we build a compound beacon from work_id and work_type
-    // If we had tried to make a StandardBeacon from work_type, we would have seen an error
-    // because work_type uses the BeaconStyle.partOnly style.
+    // Build a compound beacon from work_id and work_type.
+    // A query that searches on work_type directly fails, because work_type uses the
+    // BeaconStyle.partOnly style; it can be searched only through this compound beacon.
     // The encrypted part takes the standard beacon whose value it holds.
     EncryptedPart workTypePart = EncryptedPart
       .builder()
@@ -140,7 +140,7 @@ public class BeaconStylesSearchableEncryptionExample {
       .signed(workIdPart)
       .build();
 
-    // 2. Configure the Keystore
+    // 2. Configure the keystore
     //    These are the same constructions as in the Basic example, which describes these in more detail.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
     // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
@@ -206,7 +206,7 @@ public class BeaconStylesSearchableEncryptionExample {
         .encryptAndSign("dessert", "fruit", "basket", "veggies", "work_type")
         .build();
 
-      // 6. Create the DynamoDB Encryption configuration for the table we will be writing to.
+      // 6. Create the DynamoDB Encryption configuration for the table that this example writes to.
       //    The beacon configuration is added to the table configuration.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()

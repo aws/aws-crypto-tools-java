@@ -19,7 +19,7 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
 import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
 
 /**
- * This example sets up a MRK discovery multi-keyring to decrypt data using the DynamoDB encryption
+ * This example sets up an MRK discovery multi-keyring to decrypt data using the DynamoDB encryption
  * client. A discovery keyring is not provided with any wrapping keys; instead, it recognizes the KMS
  * key that was used to encrypt a data key, and asks KMS to decrypt with that KMS key. Discovery
  * keyrings cannot be used to encrypt data.
@@ -44,13 +44,13 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
     List<String> accountIds,
     List<String> regions
   ) {
-    // 1. Create a single MRK multi-keyring using the key arn.
+    // 1. Create a single MRK multi-keyring using the key ARN.
     //    Although this example demonstrates use of the MRK discovery multi-keyring,
-    //    a discovery keyring cannot be used to encrypt. So we will need to construct
-    //    a non-discovery keyring for this example to encrypt. For more information on MRK
+    //    a discovery keyring cannot be used to encrypt. So this example constructs a
+    //    non-discovery keyring to encrypt with. For more information on MRK
     //    multi-keyrings, see the MultiRegionKeyMultiKeyringExample in this directory.
-    //    Though this is an "MRK multi-keyring", we do not need to provide multiple keys,
-    //    and can use single-Region KMS keys. We will provide a single key here; this
+    //    Though this is an "MRK multi-keyring", you do not need to provide multiple keys,
+    //    and can use single-Region KMS keys. This example provides a single key here; this
     //    can be either an MRK or a single-Region key.
     Keyring encryptKeyring = AwsKmsMrkMultiKeyring
       .builder()
@@ -91,7 +91,7 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // 4. Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // 4. Create the DynamoDB Encryption configuration for the table that this example writes to.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -112,7 +112,7 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
         )
         .build()
     ) {
-      // 7. Put an item into our table using the above client.
+      // 7. Put an item into the table using the above client.
       //    Before the item gets sent to DynamoDB, it will be encrypted
       //    client-side using the MRK multi-keyring.
       Map<String, AttributeValue> item = Map.of(
@@ -136,15 +136,15 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
       // 8. Construct a discovery filter.
       //    A discovery filter limits the set of encrypted data keys
       //    the keyring can use to decrypt data.
-      //    We will only let the keyring use keys in the selected AWS accounts
+      //    This example only lets the keyring use keys in the selected AWS accounts
       //    and in the `aws` partition.
       //    This is the suggested config for most users; for more detailed config, see
       //      https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-kms-keyring.html#kms-keyring-discovery
       DiscoveryFilter discoveryFilter = DiscoveryFilter.of(accountIds, "aws");
 
       // 9. Construct a discovery keyring.
-      //    Note that we choose to use the MRK discovery multi-keyring, even though
-      //    our original keyring used a single KMS key.
+      //    This example uses the MRK discovery multi-keyring, even though
+      //    the original keyring used a single KMS key.
       Keyring decryptKeyring = AwsKmsMrkDiscoveryMultiKeyring
         .builder()
         .discoveryFilter(discoveryFilter)
@@ -152,7 +152,8 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
         .build();
 
       // 10. Create new DynamoDB config and client using the decrypt discovery keyring.
-      //     This is the same as the above config, except we pass in the decrypt keyring.
+      //     This is the same as the above config, except this example passes in the decrypt
+      //     keyring.
       DynamoDbTableEncryptionConfig configForDecrypt =
         DynamoDbTableEncryptionConfig
           .builder()
@@ -176,7 +177,7 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
           )
           .build()
       ) {
-        // 11. Get the item back from our table using the client.
+        // 11. Get the item back from the table using the client.
         //     The client will retrieve encrypted items from the DynamoDB table, then
         //     detect the KMS key that was used to encrypt their data keys.
         //     The client will make a request to KMS to decrypt with the encrypting KMS key.
@@ -222,7 +223,7 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
     String tableName = args[0];
     String multiRegionKeyArn = args[1];
 
-    // We will assume only 1 AWS account and 1 region will be passed into args.
+    // This example assumes that only 1 AWS account and 1 region are passed into args.
     // To add more of either, change this number, then pass them into args.
     int numberOfAwsAccounts = 1;
     int numberOfRegions = 1;

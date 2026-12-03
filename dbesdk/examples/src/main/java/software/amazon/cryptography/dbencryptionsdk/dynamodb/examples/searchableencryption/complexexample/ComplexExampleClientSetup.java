@@ -24,7 +24,7 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 /**
  * This class is used in an example to demonstrate complex queries you can perform using beacons.
  * The example data used is for demonstrative purposes only, and might not meet the distribution
- * and correlation uniqueness recommendations for beacons. See our documentation for whether
+ * and correlation uniqueness recommendations for beacons. See the DB-ESDK documentation for whether
  * beacons are right for your particular data set:
  * https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/searchable-encryption.html#are-beacons-right-for-me
  *
@@ -43,7 +43,7 @@ public final class ComplexExampleClientSetup {
     DynamoDbClient keyStoreDynamoDbClient,
     KmsClient keyStoreKmsClient
   ) {
-    // 1. Create Keystore and branch key.
+    // 1. Create the keystore and branch key.
     //    These are the same constructions as in the Basic examples, which describe this in more detail.
     //    The keystore uses the caller's DynamoDB and AWS KMS clients. The returned client uses the
     //    keystore, so the caller must keep those clients open until it has closed the returned client.
@@ -59,7 +59,7 @@ public final class ComplexExampleClientSetup {
     // 2. Define the standard beacons, encrypted parts, signed parts and constructors.
 
     // Standard beacons
-    // For this example, we use a standard beacon length of 4.
+    // This example uses a standard beacon length of 4.
     // The BasicSearchableEncryptionExample gives a more thorough consideration of beacon length.
     // For production applications, one should always exercise rigor when deciding beacon length,
     // including examining population size and considering performance.
@@ -225,9 +225,9 @@ public final class ComplexExampleClientSetup {
       .build();
 
     // Signed parts
-    // These are unencrypted attributes we would like to use in beacon queries.
+    // These are unencrypted attributes that this example uses in beacon queries.
     // In this example, all of these represent dates or times.
-    // Keeping these attributes unencrypted allows us to use them in comparison-based queries.
+    // Keeping these attributes unencrypted allows them to be used in comparison-based queries.
     // If a signed part is the first part in a compound beacon, then that part can be used in
     // comparison for sorting.
     SignedPart ticketModTimePart = SignedPart
@@ -391,7 +391,7 @@ public final class ComplexExampleClientSetup {
       )
       // Define compound beacons
       // Compound beacon construction is defined in more detail in CompoundBeaconSearchableEncryptionExample.
-      // Note that the separator must not appear in any prefix, or in any value written into the
+      // The separator must not appear in any prefix, or in any value written into the
       // compound beacon. Writing an item fails if one of those values contains it.
       //
       // Add constructors to each compound beacon's constructor list in desired construction order.
@@ -539,7 +539,7 @@ public final class ComplexExampleClientSetup {
         "Subject"
       )
       // signed parts and unencrypted attributes can be configured as SIGN_ONLY or DO_NOTHING
-      // For this example, we will set these to SIGN_ONLY to ensure authenticity
+      // This example sets these to SIGN_ONLY to ensure authenticity
       .signOnly(
         "TicketModTime",
         "MeetingStart",

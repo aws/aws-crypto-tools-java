@@ -63,16 +63,16 @@ public class MultiKeyringExample {
       .build();
 
     // 2. Create the AWS KMS keyring.
-    //    We create a MRK multi keyring, as this interface also supports
+    //    This example creates an MRK multi keyring, as this interface also supports
     //    single-Region KMS keys (standard KMS keys),
-    //    and creates the KMS client for us automatically.
+    //    and creates the KMS client for you automatically.
     Keyring awsKmsMultiRegionKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(keyArn)
       .build();
 
     // 3. Create the multi-keyring.
-    //    We will label the AWS KMS keyring as the generator and the raw AES keyring as the
+    //    This example labels the AWS KMS keyring as the generator and the raw AES keyring as the
     //        only child keyring.
     //    You must provide a generator keyring to encrypt data.
     //    You may provide additional child keyrings. Each child keyring will be able to
@@ -118,8 +118,8 @@ public class MultiKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // 6. Create the DynamoDB Encryption configuration for the table we will be writing to.
-    //    Note that this example creates one config/client combination for PUT, and another
+    // 6. Create the DynamoDB Encryption configuration for the table that this example writes to.
+    //    This example creates one config/client combination for PUT, and another
     //        for GET. The PUT config uses the multi-keyring, while the GET config uses the
     //        raw AES keyring. This is solely done to demonstrate that a keyring included as
     //        a child of a multi-keyring can be used to decrypt data on its own.
@@ -144,7 +144,7 @@ public class MultiKeyringExample {
         )
         .build()
     ) {
-      // 9. Put an item into our table using the above client.
+      // 9. Put an item into the table using the above client.
       //    Before the item gets sent to DynamoDB, it will be encrypted
       //    client-side using the multi-keyring.
       //    The item will be encrypted with all wrapping keys in the keyring,
@@ -167,7 +167,7 @@ public class MultiKeyringExample {
 
       dynamoDbClient.putItem(putRequest);
 
-      // 10. Get the item back from our table using the above client.
+      // 10. Get the item back from the table using the above client.
       //     The client will decrypt the item client-side using the AWS KMS
       //     keyring, and return back the original item.
       //     Since the generator key is the first available key in the keyring,
@@ -222,7 +222,7 @@ public class MultiKeyringExample {
           )
           .build()
       ) {
-        // 12. Get the item back from our table using the client
+        // 12. Get the item back from the table using the client
         //     configured with only the raw AES keyring.
         //     The client will decrypt the item client-side using the raw
         //     AES keyring, and return back the original item.

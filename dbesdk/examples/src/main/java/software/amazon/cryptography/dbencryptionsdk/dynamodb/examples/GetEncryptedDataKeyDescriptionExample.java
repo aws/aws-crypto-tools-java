@@ -33,8 +33,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  *
- * <p>It also requires a KeyStore with a branch key, and the KMS Key that protects that branch key.
- * See the "Create KeyStore Table Example" and "Create KeyStore Key Example" for how to create them.
+ * <p>It also requires a keystore with a branch key, and the KMS Key that protects that branch key.
+ * See CreateKeyStoreTableExample and CreateKeyStoreKeyExample for how to create them.
  * You need the following access on the KMS Key:
  *   - GenerateDataKeyWithoutPlaintext
  *   - Decrypt
@@ -48,7 +48,7 @@ public class GetEncryptedDataKeyDescriptionExample {
     String logicalKeyStoreName,
     String kmsKeyArn
   ) {
-    // 1. Configure your KeyStore resource. This SHOULD be the same configuration that you used to
+    // 1. Configure your keystore resource. This SHOULD be the same configuration that you used to
     //    create the branch key. The DynamoDB and AWS KMS clients the keystore uses are optional;
     //    HierarchicalKeyringExample describes them. The try block closes them when it ends, so
     //    everything that uses the keystore stays inside it.

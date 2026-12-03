@@ -37,28 +37,29 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *   it unique for every Hierarchical Keyring, and two Hierarchical Keyrings (or another Material Provider)
  *   CANNOT share the same cache entries in the cache.
  *
- * <p>2. Logical Key Store Name - This parameter is set by the user when configuring the Key Store for
- * the Hierarchical Keyring. This is a logical name for the branch key store.
- * Suppose you have a physical Key Store (K). You create two instances of K (K1 and K2). Now, you create
- * two Hierarchical Keyrings (HK1 and HK2) with these Key Store instances (K1 and K2 respectively).
- * - If you want to share cache entries across these two keyrings, you should set the Logical Key Store Names
- *   for both the Key Store instances (K1 and K2) to be the same.
- * - If you set the Logical Key Store Names for K1 and K2 to be different, HK1 (which uses Key Store
- *   instance K1) and HK2 (which uses Key Store instance K2) will NOT be able to share cache
+ * <p>2. Logical Keystore Name - This parameter is set by the user when configuring the keystore for
+ * the Hierarchical Keyring. This is a logical name for the branch keystore.
+ * Suppose you have a physical keystore (K). You create two instances of K (K1 and K2). Now, you
+ * create two Hierarchical Keyrings (HK1 and HK2) with these keystore instances (K1 and K2
+ * respectively).
+ * - If you want to share cache entries across these two keyrings, you should set the logical
+ *   keystore names for both the keystore instances (K1 and K2) to be the same.
+ * - If you set the logical keystore names for K1 and K2 to be different, HK1 (which uses keystore
+ *   instance K1) and HK2 (which uses keystore instance K2) will NOT be able to share cache
  *   entries.
  *
  * <p>3. Branch Key ID - Choose an effective Branch Key ID Schema
  *
  * <p>This is demonstrated in the example below. Notice that both K1 and K2 are instances of the same
- * physical Key Store (K). You MUST NEVER have two different physical Key Stores with the same Logical
- * Key Store Name.
+ * physical keystore (K). You MUST NEVER have two different physical keystores with the same logical
+ * keystore name.
  *
  * <p>Important Note: If you have two or more Hierarchy Keyrings with:
  * - Same Partition ID
- * - Same Logical Key Store Name of the Key Store for the Hierarchical Keyring
+ * - Same Logical Keystore Name of the keystore for the Hierarchical Keyring
  * - Same Branch Key ID
  * then they WILL share the cache entries in the shared cache.
- * Please make sure that you set all of Partition ID, Logical Key Store Name and Branch Key ID
+ * Please make sure that you set all of Partition ID, Logical Keystore Name and Branch Key ID
  * to be the same for two Hierarchical Keyrings if and only if you want them to share cache entries.
  *
  * <p>This example sets up DynamoDB Encryption for the AWS SDK client using the Hierarchical Keyring,
@@ -68,11 +69,11 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *
  * <p>This example first creates a shared cache that you can use across multiple Hierarchical Keyrings.
  * The example then configures a Hierarchical Keyring (HK1 and HK2) with the shared cache, a Branch
- * Key ID and two instances (K1 and K2) of the same physical Key Store (K) respectively, i.e. HK1 with
- * K1 and HK2 with K2. The example demonstrates that if you set the same Partition ID for HK1 and HK2,
- * the two keyrings can share cache entries. If you set different Partition ID of the Hierarchical
- * Keyrings, or different Logical Key Store Names of the Key Store instances, then the keyrings will
- * NOT be able to share cache entries.
+ * Key ID and two instances (K1 and K2) of the same physical keystore (K) respectively, i.e.
+ * HK1 with K1 and HK2 with K2. The example demonstrates that if you set the same Partition ID for
+ * HK1 and HK2, the two keyrings can share cache entries. If you set different Partition ID of the
+ * Hierarchical Keyrings, or different logical keystore names of the keystore instances, then the
+ * keyrings will NOT be able to share cache entries.
  *
  * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
  * table must be configured with the following primary key configuration:
@@ -98,14 +99,14 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
     //    object to each keyring is what makes them share it; each keyring still sets its own TTL.
     DefaultCache sharedCache = DefaultCache.builder().entryCapacity(100).build();
 
-    // Initial KeyStore Setup: This example requires that you have already
-    // created your KeyStore, and have populated it with a new branch key.
+    // Initial keystore setup: This example requires that you have already
+    // created your keystore, and have populated it with a new branch key.
 
-    // 2. Configure your KeyStore resource keystore1.
+    // 2. Configure your keystore resource keystore1.
     //    This SHOULD be the same configuration that you used
-    //    to initially create and populate your KeyStore.
-    // Note that keyStoreTableName is the physical Key Store,
-    // and keystore1 is instances of this physical Key Store.
+    //    to initially create and populate your keystore.
+    // keyStoreTableName is the physical keystore,
+    // and keystore1 is an instance of this physical keystore.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
     // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
     // DynamoDbClient.create() use your environment's default region and credentials instead.
@@ -123,7 +124,7 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
         .kmsClient(keyStore1KmsClient)
         .build();
 
-      // 3. Create the Hierarchical Keyring HK1 with Key Store instance K1, partitionId,
+      // 3. Create the Hierarchical Keyring HK1 with keystore instance K1, partitionId,
       //    the shared cache and the BranchKeyId.
       //    Unlike HierarchicalKeyringExample, where only one keyring uses its cache, this passes the
       //    same cache object to both keyrings, so they share it.
@@ -132,8 +133,9 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
       // an ItemBranchKeyIdSupplier as per your use-case. See HierarchicalKeyringExample.java for more
       // information.
 
-      // Please make sure that you read the guidance on how to set Partition ID, Logical Key Store Name and
-      // Branch Key ID at the top of this example before creating Hierarchical Keyrings with a shared cache.
+      // Please make sure that you read the guidance on how to set Partition ID, Logical Keystore
+      // Name and Branch Key ID at the top of this example before creating Hierarchical Keyrings
+      // with a shared cache.
       // partitionId for this example is a random UUID
       Keyring hierarchicalKeyring1 = AwsKmsHierarchicalKeyring
         .builder()
@@ -193,14 +195,14 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
         // Through the above encrypt and decrypt roundtrip, the cache will be populated and
         // the cache entries can be used by another Hierarchical Keyring with the
         // - Same Partition ID
-        // - Same Logical Key Store Name of the Key Store for the Hierarchical Keyring
+        // - Same Logical Keystore Name of the keystore for the Hierarchical Keyring
         // - Same Branch Key ID
 
-        // 7. Configure your KeyStore resource keystore2.
+        // 7. Configure your keystore resource keystore2.
         //       This SHOULD be the same configuration that you used
-        //       to initially create and populate your physical KeyStore.
-        //    Note that keyStoreTableName is the physical Key Store,
-        //    and keystore2 is instances of this physical Key Store.
+        //       to initially create and populate your physical keystore.
+        //    keyStoreTableName is the physical keystore,
+        //    and keystore2 is an instance of this physical keystore.
 
         // Unlike keystore1, keystore2 is a discovery keystore: KmsConfiguration.discovery() uses
         // the KMS key ARN stored with each branch key instead of one configured KMS key ARN. A
@@ -210,10 +212,10 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
         // protects the branch key.
 
         // - If you want to share cache entries across two keyrings HK1 and HK2,
-        //   you should set the Logical Key Store Names for both
-        //   Key Store instances (K1 and K2) to be the same.
-        // - If you set the Logical Key Store Names for K1 and K2 to be different,
-        //   HK1 (which uses Key Store instance K1) and HK2 (which uses Key Store
+        //   you should set the logical keystore names for both
+        //   keystore instances (K1 and K2) to be the same.
+        // - If you set the logical keystore names for K1 and K2 to be different,
+        //   HK1 (which uses keystore instance K1) and HK2 (which uses keystore
         //   instance K2) will NOT be able to share cache entries.
         // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
         // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
@@ -232,9 +234,9 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
             .kmsClient(keyStore2KmsClient)
             .build();
 
-          // 8. Create the Hierarchical Keyring HK2 with Key Store instance K2, the shared cache
-          //    and the same partitionId and BranchKeyId used in HK1 because we want to share cache entries
-          //    (and experience cache HITS).
+          // 8. Create the Hierarchical Keyring HK2 with keystore instance K2, the shared cache
+          //    and the same partitionId and BranchKeyId used in HK1 so that the keyrings share
+          //    cache entries (and experience cache HITS).
 
           // Please make sure that you read the guidance on how to set Partition ID, Logical Key
           // Store Name and Branch Key ID at the top of this example before creating Hierarchical
@@ -270,7 +272,7 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
     Keyring hierarchicalKeyring,
     ItemEncryptionSchema schema
   ) {
-    // Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // Create the DynamoDB Encryption configuration for the table that this example writes to.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -297,9 +299,9 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
     String tableName,
     DynamoDbClient dynamoDbClient
   ) {
-    // Put an item into our table using the given DynamoDB client.
+    // Put an item into the table using the given DynamoDB client.
     // Before the item gets sent to DynamoDB, it will be encrypted
-    // client-side, according to our configuration.
+    // client-side, according to the configuration.
     Map<String, AttributeValue> item = Map.of(
       "partition_key",
       AttributeValue.fromS("id"),
@@ -316,7 +318,7 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
 
     dynamoDbClient.putItem(putRequest);
 
-    // Get the item back from our table using the same client.
+    // Get the item back from the table using the same client.
     // The client will decrypt the item client-side, and return
     // back the original item.
     Map<String, AttributeValue> keyToGet = Map.of(

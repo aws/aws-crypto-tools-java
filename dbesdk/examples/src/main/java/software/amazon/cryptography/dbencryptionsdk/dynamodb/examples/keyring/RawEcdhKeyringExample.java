@@ -342,7 +342,7 @@ public class RawEcdhKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // Create the DynamoDB Encryption configuration for the table that this example writes to.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -363,9 +363,9 @@ public class RawEcdhKeyringExample {
         )
         .build()
     ) {
-      // Put an item into our table using the above client.
+      // Put an item into the table using the above client.
       // Before the item gets sent to DynamoDB, it will be encrypted
-      // client-side, according to our configuration.
+      // client-side, according to the configuration.
       Map<String, AttributeValue> item = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -385,7 +385,7 @@ public class RawEcdhKeyringExample {
 
       dynamoDbClient.putItem(putRequest);
 
-      // Get the item back from our table using the same client.
+      // Get the item back from the table using the same client.
       // The client will decrypt the item client-side, and return
       // back the original item.
       Map<String, AttributeValue> keyToGet = Map.of(
@@ -451,7 +451,7 @@ public class RawEcdhKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // Create the DynamoDB Encryption configuration for the table that this example writes to.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -472,9 +472,9 @@ public class RawEcdhKeyringExample {
         )
         .build()
     ) {
-      // Put an item into our table using the above client.
+      // Put an item into the table using the above client.
       // Before the item gets sent to DynamoDB, it will be encrypted
-      // client-side, according to our configuration.
+      // client-side, according to the configuration.
       Map<String, AttributeValue> item = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -533,7 +533,7 @@ public class RawEcdhKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // Create the DynamoDB Encryption configuration for the table that this example writes to.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -554,7 +554,7 @@ public class RawEcdhKeyringExample {
         )
         .build()
     ) {
-      // Get the item back from our table using the same client.
+      // Get the item back from the table using the same client.
       // The client will decrypt the item client-side, and return
       // back the original item.
       Map<String, AttributeValue> keyToGet = Map.of(

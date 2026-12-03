@@ -121,7 +121,7 @@ public class KmsRsaKeyringExample {
         .doNothingPrefix(":")
         .build();
 
-      // 5. Create the DynamoDB Encryption configuration for the table we will be writing to.
+      // 5. Create the DynamoDB Encryption configuration for the table that this example writes to.
       //    Note: To use the KMS RSA keyring, your table config must specify an algorithmSuite
       //    that does not use asymmetric signing.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
@@ -150,9 +150,9 @@ public class KmsRsaKeyringExample {
           )
           .build()
       ) {
-        // 8. Put an item into our table using the above client.
+        // 8. Put an item into the table using the above client.
         //    Before the item gets sent to DynamoDB, it will be encrypted
-        //    client-side, according to our configuration.
+        //    client-side, according to the configuration.
         Map<String, AttributeValue> item = Map.of(
           "partition_key",
           AttributeValue.fromS(
@@ -171,7 +171,7 @@ public class KmsRsaKeyringExample {
 
         dynamoDbClient.putItem(putRequest);
 
-        // 9. Get the item back from our table using the client.
+        // 9. Get the item back from the table using the client.
         //    The client will decrypt the item client-side using the RSA keyring
         //    and return the original item.
         Map<String, AttributeValue> keyToGet = Map.of(

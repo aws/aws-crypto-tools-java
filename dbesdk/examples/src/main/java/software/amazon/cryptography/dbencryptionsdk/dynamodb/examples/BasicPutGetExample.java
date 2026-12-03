@@ -39,8 +39,8 @@ public class BasicPutGetExample {
     String sortKeyValue
   ) {
     // 1. Create a keyring. The keyring is responsible for protecting the data keys that protect
-    // your data. For this example, we use an AWS KMS keyring with the KMS key we want to use. We
-    // will create a `AwsKmsMrkMultiKeyring` because it correctly handles both single-Region and
+    // your data. This example uses an AWS KMS keyring with the KMS key that you want to use. It
+    // creates an `AwsKmsMrkMultiKeyring` because it correctly handles both single-Region and
     // multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
@@ -100,7 +100,7 @@ public class BasicPutGetExample {
       .doNothingPrefix(":")
       .build();
 
-    // 4. Create the DynamoDB encryption configuration for the table we will write to.
+    // 4. Create the DynamoDB encryption configuration for the table that this example writes to.
     //    The table name is also bound into every item's encryption, as its logical table name,
     //    and decrypting an item needs the same logical table name. If you restore a backup into
     //    a table with a different name, keep reading the restored items by setting
@@ -111,7 +111,7 @@ public class BasicPutGetExample {
       .schema(schema)
       .keyring(kmsKeyring)
       // Specifying an algorithm suite is not required, but is shown here to demonstrate how.
-      // We recommend the
+      // It is recommended to use the
       // `ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384` suite, which
       // combines AES-GCM with key derivation, ECDSA signing, and key commitment. This is also
       // the default if one is not specified. For more information on supported algorithm
@@ -171,7 +171,7 @@ public class BasicPutGetExample {
         .builder()
         .key(keyToGet)
         .tableName(tableName)
-        // We request a strongly consistent read here because we read immediately after the
+        // This example requests a strongly consistent read because it reads immediately after the
         // write (for demonstration). By default, DynamoDB reads are only eventually consistent,
         // so a default read right after a write may not yet see the item. Consult the docs to
         // choose the read consistency appropriate for your application:

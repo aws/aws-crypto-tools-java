@@ -47,8 +47,8 @@ public class TableSchemaBuilderPutGetExample {
 
   public static void putAndGetItem(String kmsKeyId, String tableName) {
     // 1. Create a Keyring. This Keyring will be responsible for protecting the data keys that
-    //    protect your data. For this example, we will create a AWS KMS Keyring with the AWS KMS Key
-    //    we want to use. We will use the AWS KMS MRK Multi Keyring, as it will correctly handle both
+    //    protect your data. This example creates an AWS KMS Keyring with the AWS KMS Key that you
+    //    want to use. It uses the AWS KMS MRK Multi Keyring, as it will correctly handle both
     //    single-Region and multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
@@ -135,7 +135,7 @@ public class TableSchemaBuilderPutGetExample {
       .doNothingPrefix(":")
       .build();
 
-    // 4. Create the DynamoDB Encryption configuration for the table we will be writing to
+    // 4. Create the DynamoDB Encryption configuration for the table that this example writes to
     DynamoDbTableEncryptionConfig tableConfig = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -143,7 +143,7 @@ public class TableSchemaBuilderPutGetExample {
       .keyring(kmsKeyring)
       // Specifying an algorithm suite is not required,
       // but is done here to demonstrate how to do so.
-      // We suggest using the
+      // It is recommended to use the
       // `ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384` suite,
       // which includes AES-GCM with key derivation, signing, and key commitment.
       // This is also the default algorithm suite if one is not specified in this config.
@@ -204,7 +204,7 @@ public class TableSchemaBuilderPutGetExample {
       SimpleItem decrypted = table.getItem(requestBuilder ->
         requestBuilder.key(key)
       );
-      // Demonstrate we get the original item back
+      // Demonstrate that the original item comes back
       assert "encrypt and sign me!".equals(decrypted.getAttribute1());
 
       // Demonstrate, without the Enhanced Client, the record is encrypted

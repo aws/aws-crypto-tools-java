@@ -228,7 +228,7 @@ public class KmsEcdhKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // Create the DynamoDB Encryption configuration for the table that this example writes to.
     // Note: To use the KMS ECDH keyring, your table config must specify an algorithmSuite
     // that does not use asymmetric signing.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
@@ -257,7 +257,7 @@ public class KmsEcdhKeyringExample {
         )
         .build()
     ) {
-      // Get the item back from our table using the client.
+      // Get the item back from the table using the client.
       // The client will decrypt the item client-side using the ECDH keyring
       // and return the original item.
       Map<String, AttributeValue> keyToGet = Map.of(
@@ -323,7 +323,7 @@ public class KmsEcdhKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // Create the DynamoDB Encryption configuration for the table that this example writes to.
     // Note: To use the KMS ECDH keyring, your table config must specify an algorithmSuite
     // that does not use asymmetric signing.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
@@ -352,9 +352,9 @@ public class KmsEcdhKeyringExample {
         )
         .build()
     ) {
-      // Put an item into our table using the above client.
+      // Put an item into the table using the above client.
       // Before the item gets sent to DynamoDB, it will be encrypted
-      // client-side, according to our configuration.
+      // client-side, according to the configuration.
       Map<String, AttributeValue> item = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -373,7 +373,7 @@ public class KmsEcdhKeyringExample {
 
       dynamoDbClient.putItem(putRequest);
 
-      // Get the item back from our table using the client.
+      // Get the item back from the table using the client.
       // The client will decrypt the item client-side using the ECDH keyring
       // and return the original item.
       Map<String, AttributeValue> keyToGet = Map.of(
@@ -478,7 +478,7 @@ public class KmsEcdhKeyringExample {
     //
     // If a file is not present, this writes it for you as a UTF-8 encoded PEM file, using the public
     // key AWS KMS returns for eccKeyArn (sender) or eccRecipientKeyArn (recipient).
-    // In this example we use an ECC KMS Key as the recipient key. However, this is only for
+    // This example uses an ECC KMS Key as the recipient key. However, this is only for
     // example purposes. You can use an ECC Key that is not stored in KMS as the recipient public key.
     if (shouldGetNewPublicKey(eccPublicKeySenderFilename)) {
       writePublicKeyPemForEccKey(eccKeyArn, eccPublicKeySenderFilename);

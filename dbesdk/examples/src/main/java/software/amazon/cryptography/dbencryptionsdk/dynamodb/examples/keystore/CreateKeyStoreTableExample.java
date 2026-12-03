@@ -9,14 +9,14 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
  * The Hierarchical Keyring Example and Searchable Encryption Examples rely on the existence of a
- * DynamoDB-backed key store with pre-existing branch key material or beacon key material.
+ * DynamoDB-backed keystore with pre-existing branch key material or beacon key material.
  *
- * <p>This example demonstrates configuring a KeyStore and then using a helper method to create the DynamoDB
- * table that will be used to persist branch keys and beacons keys for this KeyStore.
+ * <p>This example demonstrates configuring a keystore and then using a helper method to create the
+ * DynamoDB table that will be used to persist branch keys and beacons keys for this keystore.
  *
  * <p>This table creation should occur within your control plane. This only needs to occur once. While
- * not demonstrated in this example, you should additionally use the `VersionKey` API on the KeyStore
- * to periodically rotate your branch key material.
+ * not demonstrated in this example, you should additionally use the `VersionKey` API on the
+ * keystore to periodically rotate your branch key material.
  */
 public class CreateKeyStoreTableExample {
 
@@ -25,9 +25,9 @@ public class CreateKeyStoreTableExample {
     String logicalKeyStoreName,
     String kmsKeyArn
   ) {
-    // 1. Configure your KeyStore resource. `ddbTableName` is the name you want for the DynamoDB table
-    // that will back your keystore. `kmsKeyArn` is the KMS Key that will protect your branch keys
-    // and beacon keys when they are stored in your DynamoDB table.
+    // 1. Configure your keystore resource. `ddbTableName` is the name you want for the DynamoDB
+    // table that will back your keystore. `kmsKeyArn` is the KMS Key that will protect your branch
+    // keys and beacon keys when they are stored in your DynamoDB table.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
     // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
     // DynamoDbClient.create() use your environment's default region and credentials instead.
@@ -54,7 +54,7 @@ public class CreateKeyStoreTableExample {
       // and will error if the configuration is incorrect.
       keyStore.createKeyStore();
       // It may take a couple minutes for the table to become ACTIVE, at which point it is ready to
-      // store branch and beacon keys. See the Create KeyStore Key Example for how to populate this
+      // store branch and beacon keys. See CreateKeyStoreKeyExample for how to populate this
       // table.
     }
   }

@@ -14,8 +14,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.ExampleUti
 /**
  * This file is used in an example to demonstrate complex queries you can perform using beacons. The
  * example data used is for demonstrative purposes only, and might not meet the distribution and
- * correlation uniqueness recommendations for beacons. See our documentation for whether beacons are
- * right for your particular data set:
+ * correlation uniqueness recommendations for beacons. See the DB-ESDK documentation for whether
+ * beacons are right for your particular data set:
  * https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/searchable-encryption.html#are-beacons-right-for-me
  *
  * <p>This class implements the complex example's query access patterns. The queries in this file are more
@@ -704,7 +704,7 @@ public final class QueryRequests {
 
     // GSIs do not update instantly
     // so if the results come back empty
-    // we retry after a short sleep
+    // this example retries after a short sleep
     int maxQueryAttempts = 10;
     Duration pollInterval = Duration.ofMillis(20);
     List<Map<String, AttributeValue>> query14Items = List.of();
@@ -811,9 +811,9 @@ public final class QueryRequests {
   ) {
     // Query 17: Get tickets updated within the last 24 hours
     // Key condition: PK3 = Severity, SK3 > 24 hours ago
-    // (For the sake of this example, we will assume
+    // (For the sake of this example, assume
     //  the date is 2022-10-08T09:30:00, such that "24 hours ago"
-    //  is 2022-10-07T09:30:00, and that our sample ticket record
+    //  is 2022-10-07T09:30:00, and that the sample ticket record
     //  with TicketModTime=2022-10-07T14:32:25 will be returned.)
     Map<String, String> query17AttributeNames = Map.of(
       "#pk3",

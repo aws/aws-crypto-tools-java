@@ -64,14 +64,14 @@ public class HierarchicalKeyringExample {
     String logicalKeyStoreName,
     String kmsKeyArn
   ) {
-    // Initial KeyStore Setup: This example requires that you have already
-    // created your KeyStore, and have populated it with two new branch keys.
-    // See the "Create KeyStore Table Example" and "Create KeyStore Key Example"
+    // Initial keystore setup: This example requires that you have already
+    // created your keystore, and have populated it with two new branch keys.
+    // See CreateKeyStoreTableExample and CreateKeyStoreKeyExample
     // for an example of how to do this.
 
-    // 1. Configure your KeyStore resource.
+    // 1. Configure your keystore resource.
     //    This SHOULD be the same configuration that you used
-    //    to initially create and populate your KeyStore.
+    //    to initially create and populate your keystore.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
     // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
     // DynamoDbClient.create() use your environment's default region and credentials instead.
@@ -146,7 +146,7 @@ public class HierarchicalKeyringExample {
         .doNothingPrefix(":")
         .build();
 
-      // 6. Create the DynamoDB Encryption configuration for the table we will be writing to.
+      // 6. Create the DynamoDB Encryption configuration for the table that this example writes to.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()
         .tableName(tableName)
@@ -167,11 +167,11 @@ public class HierarchicalKeyringExample {
           )
           .build()
       ) {
-        // 9. Put an item into our table using the above client.
+        // 9. Put an item into the table using the above client.
         //    Before the item gets sent to DynamoDB, it will be encrypted
-        //    client-side, according to our configuration.
-        //    Because the item we are writing uses "tenant1Id" as our partition value,
-        //    based on the code we wrote in the ExampleBranchKeyIdSupplier,
+        //    client-side, according to the configuration.
+        //    Because the item that this example writes uses "tenant1Id" as its partition value,
+        //    based on the code in the ExampleBranchKeyIdSupplier,
         //    `tenant1BranchKeyId` will be used to encrypt this item.
         Map<String, AttributeValue> item = Map.of(
           "partition_key",
@@ -189,11 +189,11 @@ public class HierarchicalKeyringExample {
 
         dynamoDbClient.putItem(putRequest);
 
-        // 10. Get the item back from our table using the same client.
+        // 10. Get the item back from the table using the same client.
         //     The client will decrypt the item client-side, and return
         //     back the original item.
         //     Because the returned item's partition value is "tenant1Id",
-        //     based on the code we wrote in the ExampleBranchKeyIdSupplier,
+        //     based on the code in the ExampleBranchKeyIdSupplier,
         //     `tenant1BranchKeyId` will be used to decrypt this item.
         Map<String, AttributeValue> keyToGet = Map.of(
           "partition_key",
