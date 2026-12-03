@@ -16,11 +16,11 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKeyring;
 
 /**
- * This example sets up DynamoDB Encryption for the AWS SDK client using the MRK multi-keyring. This
- * keyring takes in multiple AWS KMS MRKs (multi-Region keys) or regular AWS KMS keys (single-Region
+ * This example sets up DynamoDB Encryption for the AWS SDK client using the MRK (multi-Region key)
+ * multi-keyring. This keyring takes in multiple AWS KMS MRKs or regular AWS KMS keys (single-Region
  * keys) and uses them to encrypt and decrypt data. Data encrypted using an MRK multi-keyring can be
  * decrypted using any of its component keys. If a component key is an MRK with a replica in a second
- * region, the replica key can also be used to decrypt data.
+ * Region, the replica key can also be used to decrypt data.
  *
  * <p>For more information on MRKs, see
  * https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html
@@ -30,27 +30,27 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
  *
  * <p>This example creates a new MRK multi-keyring consisting of one MRK (labeled as the "generator
  * keyring") and one single-Region key (labeled as the only "child keyring"). The MRK also has a
- * replica in a second region.
+ * replica in a second Region.
  *
  * <p>This example encrypts a test item using the MRK multi-keyring and puts the encrypted item to the
  * provided DynamoDB table. Then, it gets the item from the table and decrypts it using three
- * different configs:
- *   1. The MRK multi-keyring, where the MRK key is used to decrypt
- *   2. Another MRK multi-keyring, where the replica MRK key is used to decrypt
+ * different configurations:
+ *   1. The MRK multi-keyring, where the MRK is used to decrypt
+ *   2. Another MRK multi-keyring, where the replica MRK is used to decrypt
  *   3. Another MRK multi-keyring, where the single-Region key that was present
  *      in the original MRK multi-keyring is used to decrypt
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  *
- * <p>This example demonstrates multi-Region use cases. As a result, it requires that you have a default
- * region set in your AWS client. You can set a default region through the AWS CLI with
+ * <p>This example demonstrates multi-Region use cases. As a result, it requires that you have a
+ * default Region set in your AWS client. You can set a default Region through the AWS CLI with
  * `aws configure set region [region-name]`
- * e.g.
+ * for example:
  * `aws configure set region us-west-2`
- * For more information on using AWS CLI to set config, see
+ * For more information on using the AWS CLI to set configuration, see
  * https://awscli.amazonaws.com/v2/documentation/api/latest/reference/configure/set.html
  */
 public class MultiRegionKeyMultiKeyringExample {
@@ -66,9 +66,9 @@ public class MultiRegionKeyMultiKeyringExample {
     //   and the single-Region key as a child key.
     // The generator key will generate and encrypt a plaintext data key
     //   and all child keys will only encrypt that same plaintext data key.
-    // As such, you must have permission to call KMS:GenerateDataKey on your generator key
-    //   and permission to call KMS:Encrypt on all child keys.
-    // For more information, see the AWS docs on multi-keyrings above.
+    // As such, you must have permission to call kms:GenerateDataKey on your generator key
+    //   and permission to call kms:Encrypt on all child keys.
+    // For more information, see the AWS documentation on multi-keyrings linked above.
     Keyring awsKmsMultiRegionKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(multiRegionKeyArn)
@@ -134,8 +134,8 @@ public class MultiRegionKeyMultiKeyringExample {
       //    Before the item gets sent to DynamoDB, it will be encrypted
       //    client-side using the MRK multi-keyring.
       //    The data key protecting this item will be encrypted
-      //    with all the KMS Keys in this keyring, so that it can be
-      //    decrypted with any one of those KMS Keys.
+      //    with all the KMS keys in this keyring, so that it can be
+      //    decrypted with any one of those KMS keys.
       Map<String, AttributeValue> item = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -156,9 +156,9 @@ public class MultiRegionKeyMultiKeyringExample {
 
       // 8. Get the item back from the table using the client.
       //    The client will decrypt the item client-side using the MRK
-      //    and return back the original item.
+      //    and return the original item.
       //    Since the generator key is the first available key in the keyring,
-      //    that is the KMS Key that will be used to decrypt this item.
+      //    that is the KMS key that will be used to decrypt this item.
       Map<String, AttributeValue> keyToGet = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -192,9 +192,9 @@ public class MultiRegionKeyMultiKeyringExample {
         .kmsKeyIds(multiRegionKeyReplicaArn)
         .build();
 
-      // 10. Create a new config and client using the MRK keyring.
+      // 10. Create a new configuration and client using the MRK keyring.
       //     This is the same setup as above, except this example provides the MRK keyring to
-      //     the config.
+      //     the configuration.
       DynamoDbTableEncryptionConfig onlyReplicaKeyConfig =
         DynamoDbTableEncryptionConfig
           .builder()
@@ -221,8 +221,8 @@ public class MultiRegionKeyMultiKeyringExample {
           .build()
       ) {
         // 11. Get the item back from the table using the client configured with the replica.
-        //    The client will decrypt the item client-side using the replica MRK
-        //    and return back the original item.
+        //     The client will decrypt the item client-side using the replica MRK
+        //     and return the original item.
         Map<String, AttributeValue> onlyReplicaKeyItemKey = Map.of(
           "partition_key",
           AttributeValue.fromS(
@@ -248,24 +248,23 @@ public class MultiRegionKeyMultiKeyringExample {
           .s()
           .equals("encrypt and sign me!");
 
-        // 12. Create an AWS KMS keyring using the single-Region key ARN.
+        // 12. Create an MRK multi-keyring that uses only the single-Region key ARN.
         //     This keyring demonstrates that the single-Region key
         //     can decrypt data created with the MRK multi-keyring,
-        //     since it is present in the keyring used to encrypt.
+        //     because the single-Region key is in the keyring that encrypted the item.
         Keyring onlySingleRegionKeyKeyring = AwsKmsMrkMultiKeyring
           .builder()
           .kmsKeyIds(singleRegionKeyArn)
           .build();
 
-        // 13. Create a new config and client using the AWS KMS keyring.
-        //     This is the same setup as above, except this example provides the AWS KMS keyring
-        //     to the config.
+        // 13. Create a new configuration and client using this keyring.
+        //     This is the same setup as above, except that the configuration uses this keyring.
         DynamoDbTableEncryptionConfig onlySingleRegionKeyConfig =
           DynamoDbTableEncryptionConfig
             .builder()
             .tableName(tableName)
             .schema(schema)
-            // Only single-Region key keyring added here
+            // Only the keyring with the single-Region key is added here
             .keyring(onlySingleRegionKeyKeyring)
             .build();
 
@@ -285,10 +284,10 @@ public class MultiRegionKeyMultiKeyringExample {
             )
             .build()
         ) {
-          // 14. Get the item back from the table using the client configured with the AWS KMS
-          //     keyring.
+          // 14. Get the item back from the table using the client configured with the
+          //     keyring that uses only the single-Region key.
           //     The client will decrypt the item client-side using the single-Region key
-          //     and return back the original item.
+          //     and return the original item.
           Map<String, AttributeValue> onlySingleRegionKeyItemKey = Map.of(
             "partition_key",
             AttributeValue.fromS(

@@ -30,12 +30,13 @@ import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
- * This example demonstrates how to use Beacons Styles on Standard Beacons on encrypted attributes,
+ * This example demonstrates how to use beacon styles on standard beacons on encrypted attributes,
  * put an item with the beacon, and query against that beacon. This example follows a use case of a
  * database that stores food information. This is an extension of the
  * "BasicSearchableEncryptionExample" in this directory and uses the same table schema.
  *
- * <p>Running this example requires access to a DynamoDB table with the following key configuration:
+ * <p>Running this example requires access to a DynamoDB table with the following partition key
+ * and sort key:
  *   - Partition key is named "work_id" with type (S)
  *   - Sort key is named "inspection_date" with type (S)
  *
@@ -49,12 +50,12 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *  - "work_type" stores a unit inspection category
  *
  * <p>The example requires the following ordered input command line parameters:
- *   1. DynamoDB table name for table to put/query data from
+ *   1. Name of the DynamoDB table that this example writes items to and scans
  *   2. Branch key ID for a branch key that was previously created in your keystore. See the
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
- *      provided in arg 2
- *   4. Branch key DynamoDB table name for the DynamoDB table representing the branch keystore
+ *      given in parameter 2
+ *   4. Name of the DynamoDB table that holds the keystore
  */
 public class BeaconStylesSearchableEncryptionExample {
 
@@ -141,10 +142,11 @@ public class BeaconStylesSearchableEncryptionExample {
       .build();
 
     // 2. Configure the keystore
-    //    These are the same constructions as in the Basic example, which describes these in more detail.
+    //    These are the same constructions as in BasicSearchableEncryptionExample, which describes
+    //    them in more detail.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
-    // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials instead.
+    // keystore creates its own in the Region of the KMS key ARN. KmsClient.create() and
+    // DynamoDbClient.create() use your environment's default Region and credentials instead.
     // The try block closes them when it ends, so everything that uses the keystore stays inside it.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
@@ -162,7 +164,7 @@ public class BeaconStylesSearchableEncryptionExample {
         .build();
 
       // 3. Create BeaconConfig.
-      //    This is similar to the Basic example
+      //    This is similar to BasicSearchableEncryptionExample.
       BeaconConfig beaconConfig = BeaconConfig
         .builder()
         .standardBeacons(
@@ -183,7 +185,7 @@ public class BeaconStylesSearchableEncryptionExample {
         .build();
 
       // 4. Create a Hierarchical Keyring
-      //    This is the same configuration as in the Basic example.
+      //    This is the same configuration as in BasicSearchableEncryptionExample.
       Keyring kmsKeyring = AwsKmsHierarchicalKeyring
         .builder()
         .branchKeyId(branchKeyId)
@@ -295,7 +297,7 @@ public class BeaconStylesSearchableEncryptionExample {
           AttributeValue.fromS(workId2)
         );
         try {
-          // 12. Test the first type of Set operation :
+          // 12. Test the first type of Set operation:
           // Select records where the basket attribute holds a particular value
           Map<String, AttributeValue> basketValues = Map.of(
             ":workId1",
@@ -319,7 +321,7 @@ public class BeaconStylesSearchableEncryptionExample {
           assert basketValueScanResponse.items().size() == 1;
           assert basketValueScanResponse.items().get(0).equals(item1);
 
-          // 13. Test the second type of Set operation :
+          // 13. Test the second type of Set operation:
           // Select records where the basket attribute holds the fruit attribute
           ScanRequest basketFruitScanRequest = ScanRequest
             .builder()
@@ -334,7 +336,7 @@ public class BeaconStylesSearchableEncryptionExample {
           assert basketFruitScanResponse.items().size() == 1;
           assert basketFruitScanResponse.items().get(0).equals(item1);
 
-          // 14. Test the third type of Set operation :
+          // 14. Test the third type of Set operation:
           // Select records where the fruit attribute exists in a particular set
           Map<String, AttributeValue> fruitSetValues = Map.of(
             ":workId1",
@@ -358,7 +360,8 @@ public class BeaconStylesSearchableEncryptionExample {
           assert fruitInSetScanResponse.items().size() == 1;
           assert fruitInSetScanResponse.items().get(0).equals(item2);
 
-          // Test a Shared search. Select records where the dessert attribute matches the fruit attribute
+          // Test a shared search. Select records where the dessert attribute matches the
+          // fruit attribute.
           ScanRequest dessertMatchesFruitScanRequest = ScanRequest
             .builder()
             .tableName(tableName)
@@ -396,7 +399,7 @@ public class BeaconStylesSearchableEncryptionExample {
           assert veggiesValueScanResponse.items().size() == 1;
           assert veggiesValueScanResponse.items().get(0).equals(item2);
 
-          // 16. Test the compound beacon 'work_unit' :
+          // 16. Test the compound beacon 'work_unit':
           Map<String, AttributeValue> workUnitValues = Map.of(
             ":workId1",
             AttributeValue.fromS(workId1),

@@ -37,12 +37,13 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * the item from the table and decrypts it using only the raw AES keyring.
  *
  * <p>This example takes in an `aesKeyBytes` parameter. This parameter should be a 256-bit AES key as a
- * byte[]. If this example is run through the class' main method, it will create a new key. In
+ * byte[]. If this example is run through the main method of this class, main creates a new key. In
  * practice, users of this library should not randomly generate a key, and should instead retrieve an
- * existing key from a secure key management system (e.g. an HSM).
+ * existing key from a secure key management system (for example, an HSM, a hardware
+ * security module).
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
@@ -63,8 +64,8 @@ public class MultiKeyringExample {
       .build();
 
     // 2. Create the AWS KMS keyring.
-    //    This example creates an MRK multi keyring, as this interface also supports
-    //    single-Region KMS keys (standard KMS keys),
+    //    This example creates an MRK (multi-Region key) multi-keyring, because this keyring also
+    //    supports single-Region KMS keys (standard KMS keys),
     //    and creates the KMS client for you automatically.
     Keyring awsKmsMultiRegionKeyring = AwsKmsMrkMultiKeyring
       .builder()
@@ -119,10 +120,10 @@ public class MultiKeyringExample {
       .build();
 
     // 6. Create the DynamoDB Encryption configuration for the table that this example writes to.
-    //    This example creates one config/client combination for PUT, and another
-    //        for GET. The PUT config uses the multi-keyring, while the GET config uses the
-    //        raw AES keyring. This is solely done to demonstrate that a keyring included as
-    //        a child of a multi-keyring can be used to decrypt data on its own.
+    //    This example creates one configuration and client that use the multi-keyring to put
+    //        and get the item, and later a second configuration and client that use only the
+    //        raw AES keyring to get the item. The second one only demonstrates that a keyring
+    //        included as a child of a multi-keyring can be used to decrypt data on its own.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -169,7 +170,7 @@ public class MultiKeyringExample {
 
       // 10. Get the item back from the table using the above client.
       //     The client will decrypt the item client-side using the AWS KMS
-      //     keyring, and return back the original item.
+      //     keyring, and return the original item.
       //     Since the generator key is the first available key in the keyring,
       //     that is the key that will be used to decrypt this item.
       Map<String, AttributeValue> keyToGet = Map.of(
@@ -195,8 +196,8 @@ public class MultiKeyringExample {
         .s()
         .equals("encrypt and sign me!");
 
-      // 11. Create a new config and client with only the raw AES keyring to GET the item
-      //     This is the same setup as above, except the config uses the `rawAesKeyring`.
+      // 11. Create a new configuration and client with only the raw AES keyring to get the item.
+      //     This is the same setup as above, except the configuration uses the `rawAesKeyring`.
       DynamoDbTableEncryptionConfig onlyAesKeyringConfig =
         DynamoDbTableEncryptionConfig
           .builder()
@@ -225,7 +226,7 @@ public class MultiKeyringExample {
         // 12. Get the item back from the table using the client
         //     configured with only the raw AES keyring.
         //     The client will decrypt the item client-side using the raw
-        //     AES keyring, and return back the original item.
+        //     AES keyring, and return the original item.
         Map<String, AttributeValue> onlyAesKeyringKeyToGet = Map.of(
           "partition_key",
           AttributeValue.fromS(
@@ -272,7 +273,7 @@ public class MultiKeyringExample {
   private static byte[] generateAesKeyBytes() {
     // This example uses the JCA KeyGenerator to generate the key bytes.
     // In practice, you should not generate this key in your code, and should instead
-    //     retrieve this key from a secure key management system (e.g. HSM).
+    //     retrieve this key from a secure key management system (for example, an HSM).
     // This key is created here for example purposes only and should not be used for any other purpose.
     KeyGenerator aesKeyGenerator;
     try {

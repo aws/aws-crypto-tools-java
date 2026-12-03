@@ -59,7 +59,7 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *
  * <p>To be able to execute this query securely and efficiently, the table needs the following
  * properties:
- *  1. Hide the distribution of `hasTestResult` attribute values (i.e. it should be infeasible
+ *  1. Hide the distribution of `hasTestResult` attribute values (that is, it should be infeasible
  *     to determine the percentage of `true`s to `false`s across the dataset from beaconized values)
  *  2. Query against a combination of whether `hasTestResult` is true/false and the `state` field
  * A standard beacon on a true/false attribute cannot achieve these properties. Following the
@@ -72,39 +72,40 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * the attribute (violating property 1). In addition, choosing a longer beacon length does not help.
  * Each attribute value is mapped to a distinct beacon. Since booleans only have 2 possible
  * attribute values, there are still only 2 possible beacon values, though those values may be
- * longer. A longer beacon provides no advantages over beacon of length 1 in this situation.
+ * longer. A longer beacon provides no advantages over a beacon of length 1 in this situation.
  *
  * <p>A compound beacon also does not help. To (over)simplify, a compound beacon is a concatenation of
- * standard beacons, i.e. beacon(`state`)+beacon(`hasTestResult`). The `hasTestResult` beacon is still
- * visible, so the problems above would remain.
+ * standard beacons, that is, beacon(`state`)+beacon(`hasTestResult`). The `hasTestResult` beacon
+ * is still visible, so the problems above would remain.
  *
  * <p>To achieve these properties, this example instead constructs a virtual field and uses that in
- * its beacon, i.e. beacon(`state`+`hasTestResult`). Assuming these fields are well-distributed
+ * its beacon, that is, beacon(`state`+`hasTestResult`). Assuming these fields are well-distributed
  * across customer IDs and possible values, this gives both desired properties; you can query
  * against both attributes while hiding information from the underlying data. This is demonstrated
  * in more detail below.
  *
- * <p>Running this example requires access to a DynamoDB table with the following primary key configuration:
+ * <p>Running this example requires access to a DynamoDB table with the following partition key
+ * and sort key:
  *   - Partition key is named "customer_id" with type (S)
  *   - Sort key is named "create_time" with type (N)
  * This table must have a Global Secondary Index (GSI) configured named "stateAndHasTestResult-index":
  *   - Partition key is named "aws_dbe_b_stateAndHasTestResult" with type (S)
  *
- * <p>In this example for storing customer location data, this schema is utilized for the data:
+ * <p>In this example for storing customer test result metadata, this schema is utilized for the
+ * data:
  *  - "customer_id" stores a unique customer identifier
  *  - "create_time" stores a Unix timestamp
  *  - "state" stores an encrypted 2-letter US state or territory abbreviation
  *        (https://www.faa.gov/air_traffic/publications/atpubs/cnt_html/appendix_a.html)
- *  - "hasTestResult" is not part of the schema, but is an attribute utilized in this example.
- *    It stores a boolean attribute (false/true) indicating whether this customer has a test result
- *    available.
+ *  - "hasTestResult" stores a boolean (false/true) indicating whether this customer has a test
+ *    result available.
  *
  * <p>The example requires the following ordered input command line parameters:
- *   1. DynamoDB table name for table to put/query data from
+ *   1. Name of the DynamoDB table that this example writes items to and queries
  *   2. Branch key ID for a branch key that was previously created in your keystore. See the
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key
- *   4. Branch key DynamoDB table name for the DynamoDB table representing the branch keystore
+ *   4. Name of the DynamoDB table that holds the keystore
  */
 public class VirtualBeaconSearchableEncryptionExample {
 
@@ -117,14 +118,14 @@ public class VirtualBeaconSearchableEncryptionExample {
     String keyStoreTableName
   ) {
     // 1. Construct a length-1 prefix virtual transform.
-    //    `hasTestResult` is a binary attribute, containing either `true` or `false`.
+    //    `hasTestResult` is a boolean attribute, containing either `true` or `false`.
     //    As an example to demonstrate virtual transforms, this example truncates the value
-    //    of `hasTestResult` in the virtual field to the length-1 prefix of the binary value, i.e.:
+    //    of `hasTestResult` in the virtual field to the length-1 prefix of the boolean value:
     //     - "true" -> "t"
-    //     - "false -> "f"
+    //     - "false" -> "f"
     //    This is not necessary. This is done as a demonstration of virtual transforms.
     //    Virtual transform operations treat all attributes as strings
-    //    (i.e. the boolean value `true` is interpreted as a string "true"),
+    //    (that is, the boolean value `true` is interpreted as a string "true"),
     //    so its length-1 prefix is just "t".
     VirtualTransform length1PrefixVirtualTransform = VirtualTransform.prefix(1);
 
@@ -154,14 +155,14 @@ public class VirtualBeaconSearchableEncryptionExample {
 
     // 4. Configure the beacon.
     //    The virtual field is assumed to hold a US 2-letter state abbreviation
-    //    (56 possible values = 50 states + 6 territories) concatenated with a binary attribute
+    //    (56 possible values = 50 states + 6 territories) concatenated with a boolean attribute
     //    (2 possible values: true/false hasTestResult field), so the expected population size is
     //    56 * 2 = 112 possible values.
     //    This example also assumes that these values are reasonably well-distributed across
     //    customer IDs. In practice, this will not be true. More populous states would be
     //    expected to appear more frequently in the database.
     //    A more complex analysis would show that a stricter upper bound
-    //    is necessary to account for this by hiding information from the
+    //    is necessary to hide information about this uneven
     //    underlying distribution.
     //
     //    This link provides guidance for choosing a beacon length:
@@ -170,7 +171,7 @@ public class VirtualBeaconSearchableEncryptionExample {
     //    beacon length:
     //     - min: log(sqrt(112))/log(2) ~= 3.4, round down to 3
     //     - max: log((112/2))/log(2) ~= 5.8, round up to 6
-    //    You will somehow need to round results to a nearby integer.
+    //    You need to round the results to a nearby integer.
     //    This example rounds to the nearest integer; you might consider a different rounding
     //    approach.
     //    Rounding up will return fewer expected "false positives" in queries,
@@ -200,11 +201,11 @@ public class VirtualBeaconSearchableEncryptionExample {
 
     // 5. Configure the keystore.
     //    This example expects that you have already set up a keystore with a single branch key.
-    //    See the "CreateKeyStoreTableExample" and "CreateKeyStoreKeyExample" files for how to do this.
+    //    See CreateKeyStoreTableExample and CreateKeyStoreKeyExample for how to do this.
     //    After you create a branch key, you should persist its ID for use in this example.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
-    // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials instead.
+    // keystore creates its own in the Region of the KMS key ARN. KmsClient.create() and
+    // DynamoDbClient.create() use your environment's default Region and credentials instead.
     // The try block closes them when it ends, so everything that uses the keystore stays inside it.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
@@ -224,9 +225,9 @@ public class VirtualBeaconSearchableEncryptionExample {
       // 6. Create BeaconConfig.
       //    The BeaconConfig holds the list of beacons on the table.
       //    The BeaconConfig also stores information about the keystore.
-      //    BeaconConfig must be provided:
+      //    BeaconConfig needs:
       //      - keyStore: The keystore configured in the previous step.
-      //      - keySource: A configuration for the key source.
+      //      - keySource: Where the beacon keys come from.
       //        For simple use cases, use BeaconKeySource.singleBeaconKey, which uses one beacon
       //        key for every item. That is the approach this example takes.
       //        For use cases where you want to use different beacon keys depending on the data
@@ -253,8 +254,8 @@ public class VirtualBeaconSearchableEncryptionExample {
         .build();
 
       // 7. Create a Hierarchical Keyring
-      //    This is a KMS keyring that utilizes the keystore table.
-      //    This config defines how items are encrypted and decrypted.
+      //    This keyring uses branch keys from the keystore, which AWS KMS protects.
+      //    The keyring determines how items are encrypted and decrypted.
       //    Give it the same keystore as the beacon configuration. The beacon key this example
       //    uses has the same ID as the branch key, and both are stored in that keystore.
       Keyring kmsKeyring = AwsKmsHierarchicalKeyring
@@ -290,7 +291,7 @@ public class VirtualBeaconSearchableEncryptionExample {
         .beaconConfig(beaconConfig)
         .build();
 
-      // 10. Create test items
+      // 10. Create the items
 
       // Create item with hasTestResult=true
       Map<String, AttributeValue> itemWithHasTestResult = Map.of(
@@ -316,7 +317,8 @@ public class VirtualBeaconSearchableEncryptionExample {
         AttributeValue.fromBool(false)
       );
 
-      // 11. If developing or debugging, verify config by checking virtual field values directly
+      // 11. If developing or debugging, verify the configuration by checking the virtual
+      //     field values directly.
       DynamoDbEncryptionTransforms transformClient =
         DynamoDbEncryptionTransforms.builder().tableConfigs(config).build();
 
@@ -348,7 +350,7 @@ public class VirtualBeaconSearchableEncryptionExample {
           .build()
       ) {
         // 14. Put two items into the table using the above client.
-        //     The two items will differ only in their `customer_id` attribute (primary key)
+        //     The two items will differ only in their `customer_id` attribute (partition key)
         //         and their `hasTestResult` attribute.
         //     This example queries against these items to demonstrate how to use the setup above
         //         to query against the `stateAndHasTestResult` beacon.
@@ -358,7 +360,7 @@ public class VirtualBeaconSearchableEncryptionExample {
         //         `stateAndHasTestResult`, the client will add an attribute
         //         to the item with name `aws_dbe_b_stateAndHasTestResult`.
         //         Its value will be an HMAC truncated to as many bits as the
-        //         beacon's `bitLength` setting; i.e. 5.
+        //         beacon's `bitLength` setting, which is 5.
 
         PutItemRequest itemWithHasTestResultPutRequest = PutItemRequest
           .builder()
@@ -378,19 +380,19 @@ public class VirtualBeaconSearchableEncryptionExample {
 
         // 15. Query by stateAndHasTestResult attribute.
         //     This example constructs the query as if it were querying on plaintext values.
-        //     However, the DynamoDB encryption client will detect that this attribute name has a
+        //     However, the encrypting client will detect that this attribute name has a
         //     beacon configured. The client will add the beaconized attribute name and attribute
         //     value to the query, and transform the query to use the beaconized name and value.
         //     Internally, the client will query for and receive all items with a matching HMAC
         //     value in the beacon field. This may include a number of "false positives" with
-        //     different ciphertext, but the same truncated HMAC.
-        //     e.g. if truncate(HMAC("CAt"), 5) == truncate(HMAC("DCf"), 5), the query will return
-        //     both items.
+        //     different plaintext values, but the same truncated HMAC.
+        //     For example, if truncate(HMAC("CAt"), 5) == truncate(HMAC("DCf"), 5), the query will
+        //     return both items.
         //     The client will decrypt all returned items to determine which ones have the expected
         //     attribute values, and only surface items with the correct plaintext to the user.
         //     This procedure is internal to the client and is abstracted away from the user;
-        //     e.g. the user will only see "CAt" and never "DCf", though the actual query returned
-        //     both.
+        //     for example, the user will only see "CAt" and never "DCf", though the actual query
+        //     returned both.
         Map<String, String> expressionAttributeNames = Map.of(
           "#stateAndHasTestResult",
           "stateAndHasTestResult"
@@ -402,7 +404,7 @@ public class VirtualBeaconSearchableEncryptionExample {
           // The virtual field was constructed as `state`+`hasTestResult`,
           //     so the two parts are added in that order.
           // Since this example also created a virtual transform that truncated `hasTestResult`
-          //     to its length-1 prefix, i.e. "true" -> "t",
+          //     to its length-1 prefix, that is, "true" -> "t",
           //     that field is written as its length-1 prefix in the query.
           ":stateAndHasTestResult",
           AttributeValue.fromS("CAt")

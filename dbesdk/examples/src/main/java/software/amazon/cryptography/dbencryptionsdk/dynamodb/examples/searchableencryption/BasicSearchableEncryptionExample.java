@@ -28,7 +28,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * beacon, and query against that beacon. This example follows a use case of a database that stores
  * unit inspection information.
  *
- * <p>Running this example requires access to a DynamoDB table with the following key configuration:
+ * <p>Running this example requires access to a DynamoDB table with the following partition key
+ * and sort key:
  *   - Partition key is named "work_id" with type (S)
  *   - Sort key is named "inspection_date" with type (S)
  * This table must have a Global Secondary Index (GSI) configured named "last4-unit-index":
@@ -42,12 +43,12 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *  - "unit" stores a 12-digit serial number for the unit being inspected
  *
  * <p>The example requires the following ordered input command line parameters:
- *   1. DynamoDB table name for table to put/query data from
+ *   1. Name of the DynamoDB table that this example writes items to and queries
  *   2. Branch key ID for a branch key that was previously created in your keystore. See the
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
- *      provided in arg 2
- *   4. Branch key DynamoDB table name for the DynamoDB table representing the branch keystore
+ *      given in parameter 2
+ *   4. Name of the DynamoDB table that holds the keystore
  */
 public class BasicSearchableEncryptionExample {
 
@@ -65,24 +66,24 @@ public class BasicSearchableEncryptionExample {
     //    The following link provides guidance on choosing a beacon length:
     //        https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/choosing-beacon-length.html
 
-    // The configured DynamoDB table has a GSI on the `aws_dbe_b_inspector_id_last4` AttributeName.
+    // The configured DynamoDB table has a GSI on the `aws_dbe_b_inspector_id_last4` attribute.
     // This field holds the last 4 digits of an inspector ID.
     // In this example, this field may range from 0 to 9,999 (10,000 possible values).
     // This example assumes a full inspector ID is an integer
     //     ranging from 0 to 99,999,999. This example does not assume that the full inspector ID's
     //     values are uniformly distributed across its range of possible values.
     //     In many use cases, the prefix of an identifier encodes some information
-    //     about that identifier (e.g. zipcode and SSN prefixes encode geographic
-    //     information), while the suffix does not encode such structure and tends
-    //     to be closer to uniformly distributed, though not perfectly uniform.
+    //     about that identifier (for example, ZIP code and Social Security number (SSN)
+    //     prefixes encode geographic information), while the suffix does not encode such
+    //     structure and tends to be closer to uniformly distributed, though not perfectly uniform.
     //     This example assumes that the inspector ID field matches a similar use case.
     //     This example uses only the last four digits of the inspector ID and applies one
     //     partition, assuming the suffix has sufficient uniformity for this purpose.
     // Since the full ID's range is divisible by the range of the last 4 digits,
-    //     then the last 4 digits of the inspector ID are uniformly distributed
+    //     the last 4 digits of the inspector ID are uniformly distributed
     //     over the range from 0 to 9,999.
     // See the DB-ESDK documentation for why you should avoid creating beacons over
-    // non-uniform distributions
+    // non-uniform distributions:
     //  https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/searchable-encryption.html#are-beacons-right-for-me
     // A single inspector ID suffix may be assigned to multiple `work_id`s.
     //
@@ -92,7 +93,7 @@ public class BasicSearchableEncryptionExample {
     // for the length of a beacon on the last 4 digits of an inspector ID:
     //  - min: log(sqrt(10,000))/log(2) ~= 6.6, round up to 7
     //  - max: log((10,000/2))/log(2) ~= 12.3, round down to 12
-    // You will somehow need to round results to a nearby integer.
+    // You need to round the results to a nearby integer.
     // This example rounds to the nearest integer; you might consider a different rounding approach.
     // Rounding up will return fewer expected "false positives" in queries,
     //    leading to fewer decrypt calls and better performance,
@@ -121,11 +122,11 @@ public class BasicSearchableEncryptionExample {
       .numberOfPartitions(1)
       .build();
 
-    // The configured DynamoDB table has a GSI on the `aws_dbe_b_unit` AttributeName.
+    // The configured DynamoDB table has a GSI on the `aws_dbe_b_unit` attribute.
     // This field holds a unit serial number.
     // For this example, this is a 12-digit integer from 0 to 999,999,999,999 (10^12 possible values).
-    // This example assumes values for this attribute are uniformly distributed across this range
-    // using 1 partition.
+    // This example assumes values for this attribute are uniformly distributed across this range,
+    // and gives this beacon 1 partition.
     // A single unit serial number may be assigned to multiple `work_id`s.
     //
     // This link provides guidance for choosing a beacon length:
@@ -144,7 +145,7 @@ public class BasicSearchableEncryptionExample {
     // This example chooses 30.
     //
     // Values stored in aws_dbe_b_unit will be 30 bits long (0x00000000 - 0x3fffffff)
-    // There will be 2^30 = 1,073,741,824 ~= 1.1B possible HMAC values.
+    // There will be 2^30 = 1,073,741,824 ~= 1.1 billion possible HMAC values.
     // With a sufficiently large number of well-distributed unit serial numbers,
     //    each beacon value is expected to be shared by (10^12/2^30) ~= 931.3 unit serial
     //    numbers.
@@ -155,16 +156,16 @@ public class BasicSearchableEncryptionExample {
       .numberOfPartitions(1)
       .build();
 
-    // 2. Configure the keystore. The keystore is a separate DynamoDB table where the client stores
-    //    encryption and decryption materials. In order to configure beacons on the DynamoDB client,
-    //    you must configure a keystore.
+    // 2. Configure the keystore. The keystore is a separate DynamoDB table that holds the branch
+    //    keys and beacon keys this example uses. In order to configure beacons on the DynamoDB
+    //    client, you must configure a keystore.
     //
     //    This example expects that you have already set up a keystore with a single branch key.
     //    See CreateKeyStoreTableExample and CreateKeyStoreKeyExample for how to do this.
     //    After you create a branch key, you should persist its ID for use in this example.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
-    // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials instead.
+    // keystore creates its own in the Region of the KMS key ARN. KmsClient.create() and
+    // DynamoDbClient.create() use your environment's default Region and credentials instead.
     // The try block closes them when it ends, so everything that uses the keystore stays inside it.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
@@ -182,12 +183,12 @@ public class BasicSearchableEncryptionExample {
         .build();
 
       // 3. Create BeaconConfig. The BeaconConfig holds the list of beacons on the table. The
-      //    BeaconConfig also stores information about the keystore. The BeaconConfig parameter
-      //    specifies the maximumNumberOfPartitions associated with a given beacon configuration.
+      //    BeaconConfig also stores information about the keystore, and sets
+      //    maximumNumberOfPartitions, which applies to every beacon in this configuration.
       //    "maximumNumberOfPartitions" must be greater than "numberOfPartitions"; this example
-      //    sets it to 2 to allow room for future expansion. BeaconConfig must be provided:
+      //    sets it to 2 to allow room for future expansion. BeaconConfig needs:
       //      - keyStore: The keystore configured in step 2.
-      //      - keySource: A configuration for the key source.
+      //      - keySource: Where the beacon keys come from.
       //        For simple use cases, use BeaconKeySource.singleBeaconKey, which uses one beacon
       //        key for every item. That is the approach this example takes.
       //        For use cases where you want to use different beacon keys depending on the data
@@ -217,8 +218,8 @@ public class BasicSearchableEncryptionExample {
         .build();
 
       // 4. Create a Hierarchical Keyring
-      //    This is a KMS keyring that utilizes the keystore table.
-      //    This config defines how items are encrypted and decrypted.
+      //    This keyring uses branch keys from the keystore, which AWS KMS protects.
+      //    The keyring determines how items are encrypted and decrypted.
       //    Give it the same keystore as the beacon configuration. The beacon key this example
       //    uses has the same ID as the branch key, and both are stored in that keystore.
       Keyring kmsKeyring = AwsKmsHierarchicalKeyring
@@ -273,7 +274,7 @@ public class BasicSearchableEncryptionExample {
         //    Since the configuration includes beacons for `inspector_id_last4` and `unit`,
         //        the client will add two additional attributes to the item. These attributes will have names
         //        `aws_dbe_b_inspector_id_last4` and `aws_dbe_b_unit`. Their values will be HMACs
-        //        truncated to as many bits as the beacon's `bitLength` setting; e.g.
+        //        truncated to as many bits as the beacon's `bitLength` setting; for example:
         //    aws_dbe_b_inspector_id_last4 = truncate(HMAC("4321"), 10)
         //    aws_dbe_b_unit = truncate(HMAC("123456789012"), 30)
         Map<String, AttributeValue> item = Map.of(
@@ -296,19 +297,19 @@ public class BasicSearchableEncryptionExample {
 
         // 10. Query for the item this example just put.
         //     This example constructs the query as if it were querying on plaintext values.
-        //     However, the DynamoDB encryption client will detect that this attribute name has a
-        //     beacon configured. The client will add the beaconized attribute name and attribute
-        //     value to the query, and transform the query to use the beaconized name and value.
+        //     However, the encrypting client will detect that these attribute names have
+        //     beacons configured. The client will add the beaconized attribute names and attribute
+        //     values to the query, and transform the query to use the beaconized names and values.
         //     Internally, the client will query for and receive all items with a matching HMAC
         //     value in the beacon field. This may include a number of "false positives" with
-        //     different ciphertext, but the same truncated HMAC.
-        //     e.g. if truncate(HMAC("123456789012"), 30)
+        //     different plaintext values, but the same truncated HMAC.
+        //     For example, if truncate(HMAC("123456789012"), 30)
         //          == truncate(HMAC("098765432109"), 30),
         //     the query will return both items.
         //     The client will decrypt all returned items to determine which ones have the expected
         //     attribute values, and only surface items with the correct plaintext to the user.
         //     This procedure is internal to the client and is abstracted away from the user;
-        //     e.g. the user will only see "123456789012" and never
+        //     for example, the user will only see "123456789012" and never
         //        "098765432109", though the actual query returned both.
 
         List<Map<String, AttributeValue>> allResults = new ArrayList<>();

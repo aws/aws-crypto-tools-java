@@ -11,26 +11,26 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKeyring;
 
 /**
- * This example sets up a DynamoDB Item Encryptor and uses the EncryptItem and DecryptItem APIs to
- * directly encrypt and decrypt an existing DynamoDB item. You should use the DynamoDB Item Encryptor
- * if you already have a DynamoDB Item to encrypt or decrypt, and do not need to make a Put or Get
- * call to DynamoDB. For example, if you are using DynamoDB Streams, you may already be working with
- * an encrypted item obtained from DynamoDB, and want to directly decrypt the item.
+ * This example sets up a DynamoDB Item Encryptor and uses its encryptItem and decryptItem methods
+ * to directly encrypt and decrypt an existing DynamoDB item. You should use the DynamoDB Item
+ * Encryptor if you already have a DynamoDB item to encrypt or decrypt, and do not need to make a
+ * Put or Get call to DynamoDB. For example, if you are using DynamoDB Streams, you may already be
+ * working with an encrypted item obtained from DynamoDB, and want to directly decrypt the item.
  *
  * <p>This example does not call DynamoDB, so it needs no table access. The table name provided in CLI
  * arguments is used only as the logical table name in the item encryptor's configuration; decrypting
  * an item requires a configuration with the same logical table name. The example item uses this
- * primary key:
+ * partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
 public class ItemEncryptDecryptExample {
 
   public static void encryptAndDecrypt(String kmsKeyId, String tableName) {
-    // 1. Create a Keyring. This Keyring will be responsible for protecting the data keys that
-    // protect your data. This example creates an AWS KMS Keyring with the AWS KMS Key that you want
-    // to use. It uses the AWS KMS MRK Multi Keyring, as it will correctly handle both
-    // single-Region and multi-Region KMS keys.
+    // 1. Create a keyring. This keyring will be responsible for protecting the data keys that
+    // protect your data. This example creates an AWS KMS keyring with the AWS KMS key that you want
+    // to use. It uses the AWS KMS MRK (multi-Region key) Multi Keyring, as it will correctly handle
+    // both single-Region and multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(kmsKeyId)

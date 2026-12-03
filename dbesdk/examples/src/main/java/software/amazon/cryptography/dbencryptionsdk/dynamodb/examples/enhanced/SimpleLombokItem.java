@@ -14,8 +14,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.enhancedclient.Dyna
 
 /**
  * An immutable item class for the LombokPutGetExample. Lombok generates the getters and the
- * builder; the Enhanced Client and DB-ESDK annotations are copied onto the generated getters
- * through {@code onMethod_}, because that is where the Enhanced Client reads them.
+ * builder; the Enhanced Client and DB-ESDK (AWS Database Encryption SDK) annotations are
+ * copied onto the generated getters through {@code onMethod_}, because that is where the Enhanced
+ * Client reads them.
  */
 @Value
 @Builder

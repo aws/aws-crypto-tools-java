@@ -17,16 +17,16 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
 
 /**
  * This example sets up DynamoDB Encryption for the AWS SDK client
- * and uses the low level PutItem and GetItem DynamoDB APIs to demonstrate
+ * and uses the low-level PutItem and GetItem DynamoDB APIs to demonstrate
  * putting a client-side encrypted item into DynamoDB
  * and then retrieving and decrypting that item from DynamoDB.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name
+ * <p>Running this example requires access to the DynamoDB table whose name
  * is provided in CLI arguments.
  * This table must be configured with the following
- * primary key configuration:
- *   - Partition key is named `partitionKeyName` with type (S)
- *   - Sort key is named `sortKeyName` with type (N)
+ * partition key and sort key:
+ *   - Partition key is named by the `partitionKeyName` argument, with type (S)
+ *   - Sort key is named by the `sortKeyName` argument, with type (N)
  */
 public class BasicPutGetExample {
 
@@ -173,8 +173,8 @@ public class BasicPutGetExample {
         .tableName(tableName)
         // This example requests a strongly consistent read because it reads immediately after the
         // write (for demonstration). By default, DynamoDB reads are only eventually consistent,
-        // so a default read right after a write may not yet see the item. Consult the docs to
-        // choose the read consistency appropriate for your application:
+        // so a default read right after a write may not yet see the item. See the DynamoDB
+        // documentation to choose the read consistency appropriate for your application:
         //
         // https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
         .consistentRead(true)

@@ -34,33 +34,33 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
 /**
  * This example sets up DynamoDB Encryption for the DynamoDB Enhanced Client using a Table Schema
  * built manually with the Table Schema Builder, rather than from an annotated class. It uses the
- * high level putItem() and getItem() APIs to demonstrate putting a client-side encrypted item into
+ * high-level putItem() and getItem() APIs to demonstrate putting a client-side encrypted item into
  * DynamoDB and then retrieving and decrypting that item from DynamoDB. It then reads the item
  * without the encryption interceptor to show that it is stored encrypted and signed.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
 public class TableSchemaBuilderPutGetExample {
 
   public static void putAndGetItem(String kmsKeyId, String tableName) {
-    // 1. Create a Keyring. This Keyring will be responsible for protecting the data keys that
-    //    protect your data. This example creates an AWS KMS Keyring with the AWS KMS Key that you
-    //    want to use. It uses the AWS KMS MRK Multi Keyring, as it will correctly handle both
-    //    single-Region and multi-Region KMS keys.
+    // 1. Create a keyring. This keyring will be responsible for protecting the data keys that
+    //    protect your data. This example creates an AWS KMS keyring with the AWS KMS key that you
+    //    want to use. It uses the AWS KMS MRK (multi-Region key) Multi Keyring, as it will
+    //    correctly handle both single-Region and multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(kmsKeyId)
       .build();
 
-    // 2. Create a Table Schema Manually via the Table Schema Builder.
-    //    By default, all primary key attributes will be signed but not encrypted (SIGN_ONLY)
-    //    and all non-primary key attributes will be encrypted and signed (ENCRYPT_AND_SIGN).
-    //    If you want a particular non-primary key attribute to be signed but not encrypted,
+    // 2. Create a Table Schema manually with the Table Schema Builder.
+    //    By default, the partition key and sort key will be signed but not encrypted (signOnly)
+    //    and all other attributes will be encrypted and signed (encryptAndSign).
+    //    If you want a particular attribute other than the keys to be signed but not encrypted,
     //    use the `SignOnlyTag`.
-    //    If you want a particular attribute to be neither signed nor encrypted (DO_NOTHING),
+    //    If you want a particular attribute to be neither signed nor encrypted (doNothing),
     //    use the `DoNothingTag`.
     TableSchema<SimpleItem> tableSchema = TableSchema
       .builder(SimpleItem.class)
@@ -129,7 +129,7 @@ public class TableSchemaBuilderPutGetExample {
     //    doNothing; the prefix also lets you add more ":" attributes later without changing the
     //    schema.
 
-    // Build the schema from the annotations and the prefix.
+    // Build the schema from the table schema tags and the prefix.
     ItemEncryptionSchema schema = EnhancedClientSchemas
       .fromTableSchemas(tableSchema)
       .doNothingPrefix(":")
@@ -146,7 +146,7 @@ public class TableSchemaBuilderPutGetExample {
       // It is recommended to use the
       // `ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384` suite,
       // which includes AES-GCM with key derivation, signing, and key commitment.
-      // This is also the default algorithm suite if one is not specified in this config.
+      // This is also the default algorithm suite if one is not specified in this configuration.
       // For more information on supported algorithm suites, see:
       //   https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/supported-algorithms.html
       .algorithmSuite(
@@ -167,8 +167,8 @@ public class TableSchemaBuilderPutGetExample {
         )
         .build()
     ) {
-      // 7. Create the DynamoDbEnhancedClient using the AWS SDK Client created above,
-      //    and create a Table with your modeled class
+      // 7. Create the DynamoDbEnhancedClient using the AWS SDK client created above,
+      //    and create a table with your modeled class
       DynamoDbEnhancedClient enhancedClient = DynamoDbEnhancedClient
         .builder()
         .dynamoDbClient(dynamoDbClient)
@@ -207,7 +207,8 @@ public class TableSchemaBuilderPutGetExample {
       // Demonstrate that the original item comes back
       assert "encrypt and sign me!".equals(decrypted.getAttribute1());
 
-      // Demonstrate, without the Enhanced Client, the record is encrypted
+      // Read the item with a plain DynamoDB client, without the encryption interceptor, to show
+      // that it is stored encrypted
       try (
         DynamoDbClient plainDynamoDbClient = DynamoDbClient.builder().build()
       ) {
@@ -217,23 +218,24 @@ public class TableSchemaBuilderPutGetExample {
             requestBuilder.tableName(tableName);
           });
         Map<String, AttributeValue> encryptedItem = response.item();
-        // Assert the Encrypted Field is in Bytes
+        // Assert the encrypted attribute is stored as binary
         assert encryptedItem.get("attribute1").b() != null;
-        // Assert the Encrypted Field is not a String
+        // Assert the encrypted attribute is not stored as a string
         assert encryptedItem.get("attribute1").s() == null;
-        // Assert the Signed Only Field is a String and is Equal to the input
+        // Assert the sign-only attribute is stored as a string equal to the input
         assert encryptedItem.get("attribute2").s() != null;
         assert encryptedItem.get("attribute2").s().equals(item.getAttribute2());
-        // Assert the Not Signed, Not Encrypted Field is a String and is Equal to the input
+        // Assert the attribute that is neither signed nor encrypted is stored as a string equal to
+        // the input
         assert encryptedItem.get(":attribute3").s() != null;
         assert encryptedItem
           .get(":attribute3")
           .s()
           .equals(item.getAttribute3());
 
-        // Verify the Signed Items are protected. The interceptor holds one item encryptor per table,
-        // built from that table's configuration. itemEncryptor(tableName) returns that same
-        // encryptor, so it decrypts with exactly the settings the interceptor used to write.
+        // Verify that the signed attributes are protected. The interceptor holds one item encryptor
+        // per table, built from that table's configuration. itemEncryptor(tableName) returns that
+        // same encryptor, so it decrypts with exactly the settings the interceptor used to write.
         DynamoDbItemEncryptor itemEncryptor =
           encryptionInterceptor.itemEncryptor(tableName);
         assertProtectedByEncryptionContext(

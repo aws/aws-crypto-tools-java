@@ -19,10 +19,10 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
 import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
 
 /**
- * This example sets up an MRK discovery multi-keyring to decrypt data using the DynamoDB encryption
- * client. A discovery keyring is not provided with any wrapping keys; instead, it recognizes the KMS
- * key that was used to encrypt a data key, and asks KMS to decrypt with that KMS key. Discovery
- * keyrings cannot be used to encrypt data.
+ * This example sets up an MRK (multi-Region key) discovery multi-keyring to decrypt data using the
+ * DynamoDB Encryption Interceptor. A discovery keyring is not provided with any wrapping keys;
+ * instead, it recognizes the KMS key that was used to encrypt a data key, and asks KMS to decrypt
+ * with that KMS key. Discovery keyrings cannot be used to encrypt data.
  *
  * <p>For more information on discovery keyrings, see
  * https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-kms-keyring.html#kms-keyring-discovery
@@ -31,8 +31,8 @@ import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
  * configured DynamoDB table. Then, it gets the item from the table and decrypts it using the
  * discovery keyring.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
@@ -138,7 +138,8 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
       //    the keyring can use to decrypt data.
       //    This example only lets the keyring use keys in the selected AWS accounts
       //    and in the `aws` partition.
-      //    This is the suggested config for most users; for more detailed config, see
+      //    This is the suggested configuration for most users; for more detailed
+      //    configuration, see
       //      https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-kms-keyring.html#kms-keyring-discovery
       DiscoveryFilter discoveryFilter = DiscoveryFilter.of(accountIds, "aws");
 
@@ -151,9 +152,9 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
         .regions(regions)
         .build();
 
-      // 10. Create new DynamoDB config and client using the decrypt discovery keyring.
-      //     This is the same as the above config, except this example passes in the decrypt
-      //     keyring.
+      // 10. Create a new DynamoDB Encryption configuration and client using the decrypt discovery
+      //     keyring. This is the same as the above configuration, except this example passes in
+      //     the decrypt keyring.
       DynamoDbTableEncryptionConfig configForDecrypt =
         DynamoDbTableEncryptionConfig
           .builder()
@@ -178,8 +179,8 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
           .build()
       ) {
         // 11. Get the item back from the table using the client.
-        //     The client will retrieve encrypted items from the DynamoDB table, then
-        //     detect the KMS key that was used to encrypt their data keys.
+        //     The client will retrieve the encrypted item from the DynamoDB table, then
+        //     detect the KMS key that was used to encrypt its data key.
         //     The client will make a request to KMS to decrypt with the encrypting KMS key.
         //     If the client has permission to decrypt with the KMS key,
         //     the client will decrypt the item client-side using the keyring
@@ -223,8 +224,8 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
     String tableName = args[0];
     String multiRegionKeyArn = args[1];
 
-    // This example assumes that only 1 AWS account and 1 region are passed into args.
-    // To add more of either, change this number, then pass them into args.
+    // This example assumes that only one AWS account and one Region are passed into args.
+    // To add more of either, change these numbers, then pass them into args.
     int numberOfAwsAccounts = 1;
     int numberOfRegions = 1;
 

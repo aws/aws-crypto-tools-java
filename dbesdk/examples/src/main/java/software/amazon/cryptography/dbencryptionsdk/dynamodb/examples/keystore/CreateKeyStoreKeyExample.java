@@ -8,14 +8,14 @@ import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
- * The Hierarchical Keyring Example and Searchable Encryption Examples rely on the existence of a
+ * HierarchicalKeyringExample and the searchable encryption examples rely on the existence of a
  * DynamoDB-backed keystore with pre-existing branch key material or beacon key material.
  *
- * <p>See CreateKeyStoreTableExample for how to first set up the DynamoDB Table that will back this
+ * <p>See CreateKeyStoreTableExample for how to first set up the DynamoDB table that will back this
  * keystore.
  *
  * <p>This example demonstrates configuring a keystore and then using a helper method to create a
- * branch key and beacon key that share the same ID, then return that ID. This example always
+ * branch key and beacon key that share the same ID, and returns that ID. This example always
  * creates a new beacon key alongside a new branch key, even if you are not using searchable
  * encryption.
  *
@@ -30,9 +30,9 @@ public class CreateKeyStoreKeyExample {
   ) {
     // 1. Configure your keystore resource. This SHOULD be the same configuration that was used to
     // create the DynamoDB table in CreateKeyStoreTableExample.
-    // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
-    // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials instead.
+    // The keystore uses a DynamoDB client and an AWS KMS client. Both are optional: without them,
+    // the keystore creates its own in the Region of the KMS key ARN. KmsClient.create() and
+    // DynamoDbClient.create() use your environment's default Region and credentials instead.
     // The try block closes them when it ends, so everything that uses the keystore stays inside it.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();

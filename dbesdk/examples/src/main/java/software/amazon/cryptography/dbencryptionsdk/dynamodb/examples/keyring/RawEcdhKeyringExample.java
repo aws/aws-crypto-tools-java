@@ -43,13 +43,13 @@ import software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyAgreeme
 import software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyring;
 
 /**
- * These examples set up DynamoDB Encryption for the AWS SDK client using the raw ECDH Keyring. This
- * keyring, depending on its KeyAgreement scheme, takes in the sender's ECC private key, and the
- * recipient's ECC Public Key to derive a shared secret. The keyring uses the shared secret to derive
- * a data key to protect the data keys that encrypt and decrypt DynamoDB table items.
+ * These examples set up DynamoDB Encryption for the AWS SDK client using the raw ECDH keyring. This
+ * keyring, depending on its key agreement scheme, takes in the sender's ECC private key and the
+ * recipient's ECC public key to derive a shared secret. The keyring uses the shared secret to
+ * derive a wrapping key that protects the data keys that encrypt and decrypt DynamoDB table items.
  *
- * <p>Running these examples require access to the DynamoDB Table whose name is provided in CLI arguments.
- * This table must be configured with the following primary key configuration:
+ * <p>Running these examples requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
@@ -63,29 +63,29 @@ public class RawEcdhKeyringExample {
     "RawEcdhKeyringExamplePublicKeyRecipient.pem";
 
   /**
-   * This example takes in the sender's private key as a UTF8 PEM-encoded (PKCS #8 PrivateKeyInfo
-   * structures) located at the file location defined in EXAMPLE_ECC_PRIVATE_KEY_FILENAME_SENDER, the
-   * recipient's public key as a UTF8 PEM-encoded X.509 public key, also known as
+   * This example takes in the sender's private key as a UTF-8 PEM-encoded PKCS #8 PrivateKeyInfo
+   * structure located at the file location defined in EXAMPLE_ECC_PRIVATE_KEY_FILENAME_SENDER, the
+   * recipient's public key as a UTF-8 PEM-encoded X.509 public key, also known as
    * SubjectPublicKeyInfo (SPKI), located at the file location defined in
-   * EXAMPLE_ECC_PUBLIC_KEY_FILENAME_RECIPIENT, and the Curve Specification where the keys lie.
+   * EXAMPLE_ECC_PUBLIC_KEY_FILENAME_RECIPIENT, and the curve specification where the keys lie.
    *
    * <p>This example encrypts a test item using the provided ECC keys and puts the encrypted item to the
    * provided DynamoDB table. Then, it gets the item from the table and decrypts it.
    *
-   * <p>This example creates a RawECDH keyring with the RawPrivateKeyToStaticPublicKey key agreement
-   * scheme. For more information on this configuration see:
+   * <p>This example creates a raw ECDH keyring with the RawPrivateKeyToStaticPublicKey key
+   * agreement scheme. For more information on this configuration see:
    * https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-raw-ecdh-keyring.html#raw-ecdh-RawPrivateKeyToStaticPublicKey
    *
    * <p>On encrypt, the shared secret is derived from the sender's private key and the recipient's
-   * public key. On decrypt, the shared secret is derived from the sender's private key and the
-   * recipient's public key; however, on decrypt the recipient can construct a keyring such that the
-   * shared secret is calculated with the recipient's private key and the sender's public key. In
-   * both scenarios the shared secret will be the same.
+   * public key. For this example, on decrypt, the shared secret is derived from the sender's
+   * private key and the recipient's public key; however, on decrypt the recipient can construct a
+   * keyring such that the shared secret is calculated with the recipient's private key and the
+   * sender's public key. In both scenarios the shared secret will be the same.
    */
   public static void putAndGetItem(String tableName, EcdhCurveSpec curveSpec) {
-    // Load key pair from UTF-8 encoded PEM files.
-    // You may provide your own PEM files to use here. If you provide this, it MUST
-    // be a key on curve P256.
+    // Load the sender's private key and the recipient's public key from UTF-8 encoded PEM files.
+    // You may provide your own PEM files to use here. If you provide your own files, the keys MUST
+    // be on the curve passed as curveSpec (P-256 when run through main).
     // If you do not, the main method in this class will generate PEM
     // files for example use. Do not use these files for any other purpose.
     byte[] senderPrivateKeyPem;
@@ -146,13 +146,13 @@ public class RawEcdhKeyringExample {
     }
 
     // Create the keyring. This keyring uses static sender and recipient keys. This configuration
-    // calls for both of the keys to be on the same curve (P256, P384, P521). On encrypt, the shared
-    // secret is derived from the sender's private key and the recipient's public key. For this
-    // example, on decrypt, the shared secret is derived from the sender's private key and the
+    // calls for both of the keys to be on the same curve (P-256, P-384, P-521). On encrypt, the
+    // shared secret is derived from the sender's private key and the recipient's public key. For
+    // this example, on decrypt, the shared secret is derived from the sender's private key and the
     // recipient's public key; however, on decrypt the recipient can construct a keyring such that
     // the shared secret is calculated with the recipient's private key and the sender's public key.
-    // In both scenarios the shared secret will be the same. The DynamoDB encryption client uses
-    // this to encrypt and decrypt items.
+    // In both scenarios the shared secret will be the same. The DynamoDB Encryption Interceptor
+    // uses this keyring to encrypt and decrypt items.
     Keyring rawEcdhKeyring = RawEcdhKeyring
       .builder()
       .curveSpec(curveSpec)
@@ -170,22 +170,22 @@ public class RawEcdhKeyringExample {
 
   /**
    * This example takes in the recipient's public key located at
-   * EXAMPLE_ECC_PUBLIC_KEY_FILENAME_RECIPIENT as a UTF8 PEM-encoded X.509 public key, and the Curve
-   * Specification where the key lies.
+   * EXAMPLE_ECC_PUBLIC_KEY_FILENAME_RECIPIENT as a UTF-8 PEM-encoded X.509 public key, and the
+   * curve specification where the key lies.
    *
-   * <p>This example creates a RawECDH keyring with the EphemeralPrivateKeyToStaticPublicKey key
+   * <p>This example creates a raw ECDH keyring with the EphemeralPrivateKeyToStaticPublicKey key
    * agreement scheme. This configuration will always create a new key pair as the sender key pair
    * for the key agreement operation. The ephemeral configuration can only encrypt data and CANNOT
-   * decrypt messages. For more information on this configuration see:
+   * decrypt items. For more information on this configuration see:
    * https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-raw-ecdh-keyring.html#raw-ecdh-EphemeralPrivateKeyToStaticPublicKey
    */
   public static void putItemWithEphemeralKeyring(
     String tableName,
     EcdhCurveSpec ecdhCurveSpec
   ) {
-    // Load public key from UTF-8 encoded PEM files into a DER encoded public key.
-    // You may provide your own PEM files to use here. If you provide this, it MUST
-    // be a key on curve P256.
+    // Load the recipient's public key from a UTF-8 encoded PEM file into a DER encoded public key.
+    // You may provide your own PEM file to use here. If you provide your own file, the key MUST
+    // be on the curve passed as ecdhCurveSpec (P-256 when run through main).
     // If you do not, the main method in this class will generate PEM
     // files for example use. Do not use these files for any other purpose.
     byte[] recipientPublicKeyDer;
@@ -236,9 +236,9 @@ public class RawEcdhKeyringExample {
 
     // Create the keyring.
     // This keyring uses an ephemeral configuration. This configuration will always create a new
-    // key pair as the sender key pair for the key agreement operation. The ephemeral configuration can only
-    // encrypt data and CANNOT decrypt messages.
-    // The DynamoDB encryption client uses this to encrypt items.
+    // key pair as the sender key pair for the key agreement operation. The ephemeral configuration
+    // can only encrypt data and CANNOT decrypt items.
+    // The DynamoDB Encryption Interceptor uses this keyring to encrypt items.
     Keyring rawEcdhKeyring = RawEcdhKeyring
       .builder()
       .curveSpec(ecdhCurveSpec)
@@ -250,28 +250,28 @@ public class RawEcdhKeyringExample {
       )
       .build();
 
-    // A raw ecdh keyring with Ephemeral configuration cannot decrypt data since the key pair
-    // used as the sender is ephemeral. This means that at decrypt time it does not have
-    // the private key that corresponds to the public key that is stored on the message.
+    // A raw ECDH keyring with the ephemeral configuration cannot decrypt data, because the sender
+    // key pair is ephemeral. This means that at decrypt time the keyring does not have
+    // the private key that corresponds to the public key that is stored in the encrypted item.
     putItemWithKeyring(rawEcdhKeyring, tableName);
   }
 
   /**
    * This example takes in the recipient's private key located at
-   * EXAMPLE_ECC_PRIVATE_KEY_FILENAME_RECIPIENT as a UTF8 PEM-encoded (PKCS #8 PrivateKeyInfo
-   * structures) private key, and the Curve Specification where the key lies.
+   * EXAMPLE_ECC_PRIVATE_KEY_FILENAME_RECIPIENT as a UTF-8 PEM-encoded PKCS #8 PrivateKeyInfo
+   * structure, and the curve specification where the key lies.
    *
-   * <p>This example creates a RawECDH keyring with the PublicKeyDiscovery key agreement scheme. This
-   * scheme is only available on decrypt. For more information on this configuration see:
+   * <p>This example creates a raw ECDH keyring with the PublicKeyDiscovery key agreement scheme.
+   * This scheme is only available on decrypt. For more information on this configuration see:
    * https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-raw-ecdh-keyring.html#raw-ecdh-PublicKeyDiscovery
    */
   public static void getItemWithDiscoveryKeyring(
     String tableName,
     EcdhCurveSpec ecdhCurveSpec
   ) {
-    // Load key pair from UTF-8 encoded PEM files.
-    // You may provide your own PEM files to use here. If you provide this, it MUST
-    // be a key on curve P256.
+    // Load the recipient's private key from a UTF-8 encoded PEM file.
+    // You may provide your own PEM file to use here. If you provide your own file, the key MUST
+    // be on the curve passed as ecdhCurveSpec (P-256 when run through main).
     // If you do not, the main method in this class will generate PEM
     // files for example use. Do not use these files for any other purpose.
     byte[] recipientPrivateKeyPem;
@@ -285,10 +285,11 @@ public class RawEcdhKeyringExample {
       );
     }
 
-    // Create the keyring. This keyring uses a discovery configuration. This configuration will
-    // check on decrypt if it is meant to decrypt the message by checking if the configured public
-    // key is stored on the message. The discovery configuration can only decrypt messages and
-    // CANNOT encrypt messages. The DynamoDB encryption client uses this to decrypt items.
+    // Create the keyring. This keyring uses a discovery configuration. On decrypt, this
+    // configuration checks whether it is meant to decrypt the item by checking whether the public
+    // key of its configured private key is stored in the encrypted item. The discovery
+    // configuration can only decrypt items and CANNOT encrypt them. The DynamoDB Encryption
+    // Interceptor uses this keyring to decrypt items.
     Keyring rawEcdhKeyring = RawEcdhKeyring
       .builder()
       .curveSpec(ecdhCurveSpec)
@@ -300,8 +301,8 @@ public class RawEcdhKeyringExample {
       )
       .build();
 
-    // A raw ecdh keyring with discovery configuration cannot encrypt data since the keyring
-    // looks for its configured public key on the message.
+    // A raw ECDH keyring with the discovery configuration cannot encrypt data, because the keyring
+    // only looks for its configured public key in the encrypted item.
     getItemWithKeyring(rawEcdhKeyring, tableName);
   }
 
@@ -387,7 +388,7 @@ public class RawEcdhKeyringExample {
 
       // Get the item back from the table using the same client.
       // The client will decrypt the item client-side, and return
-      // back the original item.
+      // the original item.
       Map<String, AttributeValue> keyToGet = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -556,7 +557,7 @@ public class RawEcdhKeyringExample {
     ) {
       // Get the item back from the table using the same client.
       // The client will decrypt the item client-side, and return
-      // back the original item.
+      // the original item.
       Map<String, AttributeValue> keyToGet = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -588,7 +589,7 @@ public class RawEcdhKeyringExample {
   // - EXAMPLE_ECC_PRIVATE_KEY_FILENAME_SENDER
   // - EXAMPLE_ECC_PRIVATE_KEY_FILENAME_RECIPIENT
   // - EXAMPLE_ECC_PUBLIC_KEY_FILENAME_RECIPIENT
-  // Supply your own P256 key pairs in those files, or let this method generate them for you.
+  // Supply your own P-256 key pairs in those files, or let this method generate them for you.
   public static void main(String[] args) {
     if (args.length < 1) {
       throw new IllegalArgumentException(
@@ -602,7 +603,7 @@ public class RawEcdhKeyringExample {
     }
 
     // Every keyring below must be told which curve its keys lie on, and will fail if the keys lie
-    // on a different one. The generated key pairs are on P256.
+    // on a different one. The generated key pairs are on P-256.
     EcdhCurveSpec curveSpec = EcdhCurveSpec.ECC_NIST_P256;
 
     // Static sender private key plus static recipient public key: this configuration can both
@@ -610,13 +611,13 @@ public class RawEcdhKeyringExample {
     putAndGetItem(tableName, curveSpec);
 
     // The ephemeral configuration discards its sender key pair after the write, so it can only
-    // encrypt. It writes over the item above, leaving a record that only the holder of the
+    // encrypt. It writes over the item above, leaving an item that only the holder of the
     // recipient private key can read.
     putItemWithEphemeralKeyring(tableName, curveSpec);
 
     // The discovery configuration can only decrypt, so it has to follow a write. It reads the
-    // record the ephemeral write just left, deriving the shared secret from the recipient private
-    // key and the sender public key carried on the record.
+    // item the ephemeral write just left, deriving the shared secret from the recipient private
+    // key and the sender public key stored in the item.
     getItemWithDiscoveryKeyring(tableName, curveSpec);
   }
 
@@ -666,10 +667,10 @@ public class RawEcdhKeyringExample {
     //  - private_recipient: EXAMPLE_ECC_PRIVATE_KEY_FILENAME_RECIPIENT
     //  - public_recipient: EXAMPLE_ECC_PUBLIC_KEY_FILENAME_RECIPIENT
     // This example uses BouncyCastle's KeyPairGenerator to generate the key pairs.
-    // In practice, you should not generate this in your code, and should instead
-    // retrieve this key from a secure key management system (e.g. HSM).
-    // These examples only demonstrate using the P256 curve while the keyring accepts
-    // P256, P384, or P521.
+    // In practice, you should not generate these keys in your code, and should instead
+    // retrieve them from a secure key management system (for example, an HSM).
+    // These examples only demonstrate using the P-256 curve while the keyring accepts
+    // P-256, P-384, or P-521.
     // These keys are created here for example purposes only.
     KeyPairGenerator keyPairGenerator;
     try {
@@ -727,7 +728,7 @@ public class RawEcdhKeyringExample {
       );
     }
 
-    // Write UTF8 encoded PEM file
+    // Write UTF-8 encoded PEM file
     try {
       Files.writeString(
         Path.of(privateKeyFilename),

@@ -22,7 +22,7 @@ public class ComplexSearchableEncryptionExample {
   ) {
     // The keystore's DynamoDB and AWS KMS clients are opened first, so try-with-resources closes them
     // last, after the encrypting client that uses the keystore. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials.
+    // DynamoDbClient.create() use your environment's default Region and credentials.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
       KmsClient keyStoreKmsClient = KmsClient.create();

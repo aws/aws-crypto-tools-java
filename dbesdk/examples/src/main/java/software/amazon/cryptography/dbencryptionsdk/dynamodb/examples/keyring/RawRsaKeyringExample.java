@@ -30,28 +30,30 @@ import software.amazon.cryptography.materialproviders.keyrings.RawRsaKeyring;
 
 /**
  * This example sets up DynamoDB Encryption for the AWS SDK client using the raw RSA Keyring. This
- * keyring uses an RSA key pair to encrypt and decrypt records. This keyring accepts PEM encodings of
- * the key pair as UTF-8 interpreted bytes. The client uses the public key to encrypt items it adds to
- * the table and uses the private key to decrypt existing table items it retrieves.
+ * keyring uses an RSA key pair to encrypt and decrypt items. This keyring accepts PEM encodings of
+ * the key pair as UTF-8 interpreted bytes. The keyring uses the public key to encrypt items the
+ * client adds to the table and uses the private key to decrypt existing table items the client
+ * retrieves.
  *
  * <p>This example loads a key pair from PEM files with paths defined in
  *  - EXAMPLE_RSA_PRIVATE_KEY_FILENAME
  *  - EXAMPLE_RSA_PUBLIC_KEY_FILENAME
- * If you do not provide these files, running this example through this class' main method
+ * If you do not provide these files, running this example through the main method of this class
  * will generate these files for you. These files will be generated in the directory where
  * the example is run.
  * In practice, users of this library should not generate new key pairs like this, and should
- * instead retrieve an existing key from a secure key management system (e.g. an HSM).
+ * instead retrieve an existing key from a secure key management system (for example, an HSM, a
+ * hardware security module).
  * You may also provide your own key pair by placing PEM files in the directory where the
  * example is run or modifying the paths in the code below. These files must be valid PEM
  * encodings of the key pair as UTF-8 encoded bytes. If you do provide your own key pair,
- * or if a key pair already exists, this class' main method will not generate a new key pair.
+ * or if a key pair already exists, the main method of this class will not generate a new key pair.
  *
  * <p>This example loads a key pair from disk, encrypts a test item, and puts the encrypted item to the
  * provided DynamoDB table. Then, it gets the item from the table and decrypts it.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
@@ -90,7 +92,7 @@ public class RawRsaKeyringExample {
     }
 
     // 2. Create the keyring.
-    //    The DynamoDB encryption client uses this to encrypt and decrypt items.
+    //    The DynamoDB Encryption Interceptor uses this keyring to encrypt and decrypt items.
     Keyring rawRsaKeyring = RawRsaKeyring
       .builder()
       .keyName("my-rsa-key-name")
@@ -178,7 +180,7 @@ public class RawRsaKeyringExample {
 
       // 9. Get the item back from the table using the same client.
       //    The client will decrypt the item client-side, and return
-      //    back the original item.
+      //    the original item.
       Map<String, AttributeValue> keyToGet = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -215,7 +217,7 @@ public class RawRsaKeyringExample {
     // You may provide your own RSA key pair in the files located at
     //  - EXAMPLE_RSA_PRIVATE_KEY_FILENAME
     //  - EXAMPLE_RSA_PUBLIC_KEY_FILENAME
-    // If these files are not present, this will generate a pair for you
+    // If these files are not present, main generates a key pair for you.
     if (shouldGenerateNewRsaKeyPair()) {
       generateRsaKeyPair();
     }
@@ -250,7 +252,7 @@ public class RawRsaKeyringExample {
   }
 
   private static void generateRsaKeyPair() {
-    // Safety check: Validate neither file is present
+    // Safety check: make sure neither file is present
     Path privateKeyFile = Path.of(EXAMPLE_RSA_PRIVATE_KEY_FILENAME);
     Path publicKeyFile = Path.of(EXAMPLE_RSA_PUBLIC_KEY_FILENAME);
     if (Files.exists(privateKeyFile) || Files.exists(publicKeyFile)) {
@@ -263,9 +265,9 @@ public class RawRsaKeyringExample {
     // The public and private key will be written to the files:
     //  - public: EXAMPLE_RSA_PUBLIC_KEY_FILENAME
     //  - private: EXAMPLE_RSA_PRIVATE_KEY_FILENAME
-    // This example uses BouncyCastle's KeyPairGenerator to generate the key pair.
-    // In practice, you should not generate this in your code, and should instead
-    // retrieve this key from a secure key management system (e.g. HSM)
+    // This example uses the JCA KeyPairGenerator to generate the key pair.
+    // In practice, you should not generate this key pair in your code, and should instead
+    // retrieve it from a secure key management system (for example, an HSM).
     // This key is created here for example purposes only.
     KeyPairGenerator rsaKeyGenerator;
     try {

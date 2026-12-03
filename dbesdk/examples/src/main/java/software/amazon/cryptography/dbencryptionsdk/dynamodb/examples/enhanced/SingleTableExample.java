@@ -20,34 +20,35 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKeyring;
 
 /**
- * This example sets up DynamoDB Encryption for the DynamoDB Enhanced Client and uses the high level
+ * This example sets up DynamoDB Encryption for the DynamoDB Enhanced Client and uses the high-level
  * transactWriteItems() and transactGetItems() APIs to demonstrate writing three client-side encrypted
  * items, each modeled by a different annotated class, into a single DynamoDB table in one
  * transaction, and then retrieving and decrypting those items from DynamoDB in one transaction.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
 public class SingleTableExample {
 
   public static void transactPutAndGetItems(String kmsKeyId, String tableName) {
-    // 1. Create a Keyring. This Keyring will be responsible for protecting the data keys that
-    //    protect your data. This example creates an AWS KMS Keyring with the AWS KMS Key that you
-    //    want to use. It uses the AWS KMS MRK Multi Keyring, as it will correctly handle both
-    //    single-Region and multi-Region KMS keys.
+    // 1. Create a keyring. This keyring will be responsible for protecting the data keys that
+    //    protect your data. This example creates an AWS KMS keyring with the AWS KMS key that you
+    //    want to use. It uses the AWS KMS MRK (multi-Region key) Multi Keyring, as it will
+    //    correctly handle both single-Region and multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(kmsKeyId)
       .build();
 
-    // 2. Create a Table Schema over your annotated class (See SimpleItem.java in this directory).
-    //    By default, all primary key attributes will be signed but not encrypted (SIGN_ONLY)
-    //    and all non-primary key attributes will be encrypted and signed (ENCRYPT_AND_SIGN).
-    //    If you want a particular non-primary key attribute to be signed but not encrypted,
+    // 2. Create a Table Schema over each annotated class (see SimpleItem.java, SimpleItem2.java,
+    //    and SimpleItem3.java in this directory).
+    //    By default, the partition key and sort key will be signed but not encrypted (signOnly)
+    //    and all other attributes will be encrypted and signed (encryptAndSign).
+    //    If you want a particular attribute other than the keys to be signed but not encrypted,
     //    use the `DynamoDbEncryptionSignOnly` annotation.
-    //    If you want a particular attribute to be neither signed nor encrypted (DO_NOTHING),
+    //    If you want a particular attribute to be neither signed nor encrypted (doNothing),
     //    use the `DynamoDbEncryptionDoNothing` annotation.
     TableSchema<SimpleItem> tableSchema1 = TableSchema.fromBean(
       SimpleItem.class
@@ -94,7 +95,7 @@ public class SingleTableExample {
       // It is recommended to use the
       // `ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384` suite,
       // which includes AES-GCM with key derivation, signing, and key commitment.
-      // This is also the default algorithm suite if one is not specified in this config.
+      // This is also the default algorithm suite if one is not specified in this configuration.
       // For more information on supported algorithm suites, see:
       //   https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/supported-algorithms.html
       .algorithmSuite(
@@ -115,8 +116,8 @@ public class SingleTableExample {
         )
         .build()
     ) {
-      // 7. Create the DynamoDbEnhancedClient using the AWS SDK Client created above,
-      //    and create a Table with your modeled class
+      // 7. Create the DynamoDbEnhancedClient using the AWS SDK client created above,
+      //    and create a table with your modeled class
       DynamoDbEnhancedClient enhancedClient = DynamoDbEnhancedClient
         .builder()
         .dynamoDbClient(dynamoDbClient)
@@ -164,7 +165,8 @@ public class SingleTableExample {
       item3.setAttribute2("item3 sign me!");
       item3.setAttribute7("item3 sign and include me!");
 
-      // Create enhanced request providing the table schema and the item types to write
+      // Create an enhanced request that pairs each item with the DynamoDbTable (and so the table
+      // schema) to write it with
       TransactWriteItemsEnhancedRequest request =
         TransactWriteItemsEnhancedRequest
           .builder()

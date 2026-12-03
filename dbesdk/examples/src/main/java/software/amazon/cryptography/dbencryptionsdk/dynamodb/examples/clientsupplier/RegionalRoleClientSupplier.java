@@ -14,7 +14,7 @@ import software.amazon.cryptography.materialproviders.keyrings.ClientSupplier;
 
 /**
  * Example class demonstrating an implementation of a custom client supplier. This particular
- * implementation will create KMS clients with different IAM roles, depending on the region passed.
+ * implementation will create KMS clients with different IAM roles, depending on the Region passed.
  *
  * <p>It owns the STS client it uses to assume those roles, so close the supplier once no keyring
  * that uses it will run again.
@@ -25,7 +25,7 @@ public class RegionalRoleClientSupplier
   // The IAM role to assume for each Region, keyed by Region ID. These are placeholder roles in the
   // documentation example account 111122223333; replace them with roles in your account that can
   // use the KMS keys in each Region. In your own code, this map might be hardcoded, or come from an
-  // external source, e.g. environment variables or AWS AppConfig.
+  // external source, for example environment variables or AWS AppConfig.
   private static final Map<String, String> REGION_IAM_ROLES = Map.of(
     Region.US_EAST_1.id(),
     "arn:aws:iam::111122223333:role/ExampleKmsRole-us-east-1",

@@ -19,17 +19,17 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
 import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
 
 /**
- * This example sets up an MRK multi-keyring and an MRK discovery multi-keyring using a custom client
- * supplier. A custom client supplier grants users access to more granular configuration aspects of
- * their authentication details and KMS client. This example creates a simple custom client
- * supplier that authenticates with a different IAM role based on the region of the KMS key.
+ * This example sets up an MRK (multi-Region key) multi-keyring and an MRK discovery multi-keyring
+ * using a custom client supplier. A custom client supplier lets you control how each KMS client is
+ * configured, including the credentials it uses. This example creates a simple custom client
+ * supplier that authenticates with a different IAM role based on the Region of the KMS key.
  *
  * <p>This example creates an MRK multi-keyring configured with a custom client supplier using a
- * single MRK and puts an encrypted item to the table. Then, it creates an MRK discovery
+ * single MRK and puts an encrypted item into the table. Then, it creates an MRK discovery
  * multi-keyring to decrypt the item and retrieves the item from the table.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
@@ -42,15 +42,15 @@ public class ClientSupplierExample {
     List<String> regions
   ) {
     // 1. Create a single MRK multi-keyring.
-    //    This can be either a single-Region KMS key or an MRK.
-    //    For this example to succeed, the key's region must either
-    //    1) be in the regions list, or
+    //    The key can be either a single-Region KMS key or an MRK.
+    //    For this example to succeed, either
+    //    1) the key's Region must be in the `regions` list, or
     //    2) the key must be an MRK with a replica defined
-    //    in a region in the regions list, and the client
+    //    in a Region in the `regions` list, and the client
     //    must have the correct permissions to access the replica.
     // Create the multi-keyring using the custom client supplier
     // defined in the RegionalRoleClientSupplier class in this directory.
-    // Note: RegionalRoleClientSupplier will internally use the keyArn's region
+    // Note: RegionalRoleClientSupplier will internally use the keyArn's Region
     // to retrieve the correct IAM role. The roles it assumes for each Region are listed in that
     // class; replace them with roles in your account.
     // Both keyrings in this example use this one supplier. The try block closes it, and the STS
@@ -124,8 +124,8 @@ public class ClientSupplierExample {
         //    Before the item gets sent to DynamoDB, it will be encrypted
         //    client-side using the MRK multi-keyring.
         //    The data key protecting this item will be encrypted
-        //    with all the KMS Keys in this keyring, so that it can be
-        //    decrypted with any one of those KMS Keys.
+        //    with every KMS key in this keyring (here, only keyArn), so that it
+        //    can be decrypted with any one of those KMS keys.
         Map<String, AttributeValue> item = Map.of(
           "partition_key",
           AttributeValue.fromS(
@@ -169,14 +169,14 @@ public class ClientSupplierExample {
           .equals("encrypt and sign me!");
 
         // 9. Create an MRK discovery multi-keyring with a custom client supplier.
-        //    A discovery MRK multi-keyring will be composed of
-        //    multiple discovery MRK keyrings, one for each region.
-        //    Each component keyring has its own KMS client in a particular region.
+        //    An MRK discovery multi-keyring will be composed of
+        //    multiple MRK discovery keyrings, one for each Region.
+        //    Each component keyring has its own KMS client in a particular Region.
         //    When you provide a client supplier to the multi-keyring, all component
-        //    keyrings will use that client supplier configuration.
-        //    For the next steps to succeed, `keyArn` must be an MRK with a replica in one of the
-        //    regions passed in. The discovery keyring then decrypts the item from step 7 with that
-        //    replica.
+        //    keyrings will get their KMS clients from that client supplier.
+        //    For the next steps to succeed, `keyArn` must be in one of the Regions passed in, or
+        //    be an MRK with a replica in one of them. The discovery keyring then decrypts the
+        //    item from step 7 with that key or replica.
         DiscoveryFilter discoveryFilter = DiscoveryFilter.of(accountIds, "aws");
 
         Keyring multiRegionDiscoveryKeyringWithClientSupplier =
@@ -187,9 +187,9 @@ public class ClientSupplierExample {
             .regions(regions)
             .build();
 
-        // 10. Create a new config and client using the discovery keyring.
+        // 10. Create a new configuration and client using the discovery keyring.
         //     This is the same setup as above, except that it provides the discovery keyring to the
-        //     config.
+        //     configuration.
         DynamoDbTableEncryptionConfig onlyReplicaKeyConfig =
           DynamoDbTableEncryptionConfig
             .builder()
@@ -217,10 +217,10 @@ public class ClientSupplierExample {
         ) {
           // 11. Get the item written in step 7 back from the table using the discovery keyring
           // client. The client will decrypt the item client-side using the keyring, and return the
-          // original item. The discovery keyring will only use KMS keys in the provided regions and
-          // AWS accounts. Since this example provides it with a custom client supplier which uses
-          // different IAM roles based on the key region, the discovery keyring will use a
-          // particular IAM role to decrypt based on the region of the KMS key it uses to decrypt.
+          // original item. The discovery keyring will only use KMS keys in the provided Regions and
+          // AWS accounts. Since this example provides it with a custom client supplier that uses
+          // different IAM roles based on the key Region, the discovery keyring will use a
+          // particular IAM role to decrypt based on the Region of the KMS key it uses to decrypt.
           Map<String, AttributeValue> onlyReplicaKeyItemKey = Map.of(
             "partition_key",
             AttributeValue.fromS(
@@ -259,8 +259,8 @@ public class ClientSupplierExample {
     String tableName = args[0];
     String keyArn = args[1];
 
-    // This example assumes that only 1 AWS account and 1 region will be passed into args.
-    // To add more of either, change this number, then pass them into args.
+    // This example assumes that only 1 AWS account and 1 Region will be passed into args.
+    // To add more of either, change the matching number below, then pass them into args.
     int numberOfAwsAccounts = 1;
     int numberOfRegions = 1;
 

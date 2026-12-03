@@ -16,9 +16,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.ExampleUti
  * beacons are right for your particular data set:
  * https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/searchable-encryption.html#are-beacons-right-for-me
  *
- * <p>This class implements PutItem calls to populate a DynamoDB table with the example's items. By
- * providing a DynamoDbClient that is configured to use searchable encryption, this class will
- * encrypt the data client side and add beacon attributes to the items. It writes a few items of
+ * <p>This class implements PutItem calls to populate a DynamoDB table with the example's items. The
+ * DynamoDbClient passed in is configured to use searchable encryption, so that client encrypts the
+ * data on the client side and adds beacon attributes to the items. This class writes a few items of
  * each of the 6 record types: meetings, employees, projects, reservations, tickets and timecards.
  */
 public final class PutRequests {

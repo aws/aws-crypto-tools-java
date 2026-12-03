@@ -8,11 +8,11 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemBranchKeyIdSupp
 
 /**
  * Used in the {@code HierarchicalKeyringExample}. In that example, the table distinguishes
- * multiple tenants by a tenant ID that is stored in the partition attribute. The
- * expectation is that this does not produce a confused deputy because the tenants are separated by
- * partition. In order to create a Hierarchical Keyring that is capable of encrypting or decrypting
- * data for either tenant, this class implements this interface to map the correct branch key ID
- * to the correct tenant ID.
+ * multiple tenants by a tenant ID that is stored in the partition key attribute. The
+ * expectation is that this does not produce a confused deputy (one tenant's request making the
+ * keyring use another tenant's branch key) because the tenants are separated by partition. To
+ * create a Hierarchical Keyring that can encrypt or decrypt data for either tenant, this class
+ * implements {@code ItemBranchKeyIdSupplier} to map each tenant ID to that tenant's branch key ID.
  */
 class ExampleBranchKeyIdSupplier implements ItemBranchKeyIdSupplier {
 
