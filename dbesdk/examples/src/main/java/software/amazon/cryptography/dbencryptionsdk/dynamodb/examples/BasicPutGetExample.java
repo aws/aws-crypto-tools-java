@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples;
 
 import java.util.Map;
@@ -15,16 +17,16 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
 
 /**
  * This example sets up DynamoDB Encryption for the AWS SDK client
- * and uses the low level PutItem and GetItem DynamoDB APIs to demonstrate
+ * and uses the low-level PutItem and GetItem DynamoDB APIs to demonstrate
  * putting a client-side encrypted item into DynamoDB
  * and then retrieving and decrypting that item from DynamoDB.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name
+ * <p>Running this example requires access to the DynamoDB table whose name
  * is provided in CLI arguments.
  * This table must be configured with the following
- * primary key configuration:
- *   - Partition key is named `partitionKeyName` with type (S)
- *   - Sort key is named `sortKeyName` with type (N)
+ * partition key and sort key:
+ *   - Partition key is named by the `partitionKeyName` argument, with type (S)
+ *   - Sort key is named by the `sortKeyName` argument, with type (N)
  */
 public class BasicPutGetExample {
 
@@ -37,9 +39,9 @@ public class BasicPutGetExample {
     String sortKeyValue
   ) {
     // 1. Create a keyring. The keyring is responsible for protecting the data keys that protect
-    // your data. For this example, we use an AWS KMS keyring with the KMS key we want to use. We
-    // will create a `AwsKmsMrkMultiKeyring` because it correctly handles both Single-Region and
-    // Multi-Region KMS keys.
+    // your data. This example uses an AWS KMS keyring with the KMS key that you want to use. It
+    // creates an `AwsKmsMrkMultiKeyring` because it correctly handles both single-Region and
+    // multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(kmsKeyId)
@@ -73,9 +75,11 @@ public class BasicPutGetExample {
     // do different jobs, and you can use either one, both, or neither:
     //
     // - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text is
-    //   treated as doNothing, without being listed anywhere. It lets you add new unsigned
-    //   attributes later just by naming them with the prefix, with no configuration change. Pick
-    //   the prefix before you write any items, and do not change it afterwards.
+    //   treated as doNothing, without being listed anywhere. The prefix is compared as plain
+    //   text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+    //   you add new unsigned attributes later just by naming them with the prefix, with no
+    //   configuration change. Pick the prefix before you write any items, and do not change it
+    //   afterwards.
     //
     // - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
     //   names do not start with the prefix. Never remove a name from this list while items that
@@ -96,7 +100,7 @@ public class BasicPutGetExample {
       .doNothingPrefix(":")
       .build();
 
-    // 4. Create the DynamoDB encryption configuration for the table we will write to.
+    // 4. Create the DynamoDB encryption configuration for the table that this example writes to.
     //    The table name is also bound into every item's encryption, as its logical table name,
     //    and decrypting an item needs the same logical table name. If you restore a backup into
     //    a table with a different name, keep reading the restored items by setting
@@ -107,7 +111,7 @@ public class BasicPutGetExample {
       .schema(schema)
       .keyring(kmsKeyring)
       // Specifying an algorithm suite is not required, but is shown here to demonstrate how.
-      // We recommend the
+      // It is recommended to use the
       // `ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384` suite, which
       // combines AES-GCM with key derivation, ECDSA signing, and key commitment. This is also
       // the default if one is not specified. For more information on supported algorithm
@@ -167,10 +171,10 @@ public class BasicPutGetExample {
         .builder()
         .key(keyToGet)
         .tableName(tableName)
-        // We request a strongly consistent read here because we read immediately after the
+        // This example requests a strongly consistent read because it reads immediately after the
         // write (for demonstration). By default, DynamoDB reads are only eventually consistent,
-        // so a default read right after a write may not yet see the item. Consult the docs to
-        // choose the read consistency appropriate for your application:
+        // so a default read right after a write may not yet see the item. See the DynamoDB
+        // documentation to choose the read consistency appropriate for your application:
         //
         // https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
         .consistentRead(true)

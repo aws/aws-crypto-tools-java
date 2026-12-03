@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
 
 import java.time.Duration;
@@ -7,6 +9,7 @@ import java.util.UUID;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.DeleteItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.DynamoDbException;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.ScanRequest;
 import software.amazon.awssdk.services.dynamodb.model.ScanResponse;
@@ -27,12 +30,13 @@ import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
- * This example demonstrates how to use Beacons Styles on Standard Beacons on encrypted attributes,
+ * This example demonstrates how to use beacon styles on standard beacons on encrypted attributes,
  * put an item with the beacon, and query against that beacon. This example follows a use case of a
  * database that stores food information. This is an extension of the
  * "BasicSearchableEncryptionExample" in this directory and uses the same table schema.
  *
- * <p>Running this example requires access to a DynamoDB table with the following key configuration:
+ * <p>Running this example requires access to a DynamoDB table with the following partition key
+ * and sort key:
  *   - Partition key is named "work_id" with type (S)
  *   - Sort key is named "inspection_date" with type (S)
  *
@@ -46,12 +50,12 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *  - "work_type" stores a unit inspection category
  *
  * <p>The example requires the following ordered input command line parameters:
- *   1. DynamoDB table name for table to put/query data from
- *   2. Branch key ID for a branch key that was previously created in your key store. See the
+ *   1. Name of the DynamoDB table that this example writes items to and scans
+ *   2. Branch key ID for a branch key that was previously created in your keystore. See the
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
- *      provided in arg 2
- *   4. Branch key DynamoDB table ARN for the DynamoDB table representing the branch key store
+ *      given in parameter 2
+ *   4. Name of the DynamoDB table that holds the keystore
  */
 public class BeaconStylesSearchableEncryptionExample {
 
@@ -63,7 +67,7 @@ public class BeaconStylesSearchableEncryptionExample {
   ) {
     // 1. Create Beacons.
     // The fruit beacon allows searching on the encrypted fruit attribute
-    // We have selected 30 as an example beacon length, but you should go to
+    // This example uses a beacon length of 30, but you should go to
     // https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/choosing-beacon-length.html
     // when creating your beacons.
     StandardBeacon fruitBeacon = StandardBeacon
@@ -74,9 +78,9 @@ public class BeaconStylesSearchableEncryptionExample {
 
     // The basket beacon allows searching on the encrypted basket attribute
     // basket is used as a Set, and therefore needs a beacon style to reflect that.
-    // Further, we need to be able to compare the items in basket to the fruit attribute
-    // so we `share` this beacon with `fruit`.
-    // Since we need both of these things, we use the BeaconStyle.sharedSet style.
+    // Further, the items in basket must be comparable to the fruit attribute,
+    // so this beacon is `share`d with `fruit`.
+    // Since both of these are needed, this beacon uses the BeaconStyle.sharedSet style.
     StandardBeacon basketBeacon = StandardBeacon
       .builder()
       .name("basket")
@@ -85,8 +89,8 @@ public class BeaconStylesSearchableEncryptionExample {
       .build();
 
     // The dessert beacon allows searching on the encrypted dessert attribute
-    // We need to be able to compare the dessert attribute to the fruit attribute
-    // so we `share` this beacon with `fruit`.
+    // The dessert attribute must be comparable to the fruit attribute,
+    // so this beacon is `share`d with `fruit`.
     StandardBeacon dessertBeacon = StandardBeacon
       .builder()
       .name("dessert")
@@ -104,8 +108,8 @@ public class BeaconStylesSearchableEncryptionExample {
       .build();
 
     // The workTypeBeacon allows searching on the encrypted work_type attribute
-    // We only use it as part of the compound work_unit beacon,
-    // so we disable its use as a standalone beacon
+    // This example uses it only as part of the compound work_unit beacon,
+    // so its use as a standalone beacon is disabled
     StandardBeacon workTypeBeacon = StandardBeacon
       .builder()
       .name("work_type")
@@ -113,9 +117,9 @@ public class BeaconStylesSearchableEncryptionExample {
       .style(BeaconStyle.partOnly())
       .build();
 
-    // Here we build a compound beacon from work_id and work_type
-    // If we had tried to make a StandardBeacon from work_type, we would have seen an error
-    // because work_type uses the BeaconStyle.partOnly style.
+    // Build a compound beacon from work_id and work_type.
+    // A query that searches on work_type directly fails, because work_type uses the
+    // BeaconStyle.partOnly style; it can be searched only through this compound beacon.
     // The encrypted part takes the standard beacon whose value it holds.
     EncryptedPart workTypePart = EncryptedPart
       .builder()
@@ -137,11 +141,12 @@ public class BeaconStylesSearchableEncryptionExample {
       .signed(workIdPart)
       .build();
 
-    // 2. Configure the Keystore
-    //    These are the same constructions as in the Basic example, which describes these in more detail.
+    // 2. Configure the keystore
+    //    These are the same constructions as in BasicSearchableEncryptionExample, which describes
+    //    them in more detail.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
-    // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials instead.
+    // keystore creates its own in the Region of the KMS key ARN. KmsClient.create() and
+    // DynamoDbClient.create() use your environment's default Region and credentials instead.
     // The try block closes them when it ends, so everything that uses the keystore stays inside it.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
@@ -159,7 +164,7 @@ public class BeaconStylesSearchableEncryptionExample {
         .build();
 
       // 3. Create BeaconConfig.
-      //    This is similar to the Basic example
+      //    This is similar to BasicSearchableEncryptionExample.
       BeaconConfig beaconConfig = BeaconConfig
         .builder()
         .standardBeacons(
@@ -180,7 +185,7 @@ public class BeaconStylesSearchableEncryptionExample {
         .build();
 
       // 4. Create a Hierarchical Keyring
-      //    This is the same configuration as in the Basic example.
+      //    This is the same configuration as in BasicSearchableEncryptionExample.
       Keyring kmsKeyring = AwsKmsHierarchicalKeyring
         .builder()
         .branchKeyId(branchKeyId)
@@ -203,7 +208,7 @@ public class BeaconStylesSearchableEncryptionExample {
         .encryptAndSign("dessert", "fruit", "basket", "veggies", "work_type")
         .build();
 
-      // 6. Create the DynamoDB Encryption configuration for the table we will be writing to.
+      // 6. Create the DynamoDB Encryption configuration for the table that this example writes to.
       //    The beacon configuration is added to the table configuration.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()
@@ -292,7 +297,7 @@ public class BeaconStylesSearchableEncryptionExample {
           AttributeValue.fromS(workId2)
         );
         try {
-          // 12. Test the first type of Set operation :
+          // 12. Test the first type of Set operation:
           // Select records where the basket attribute holds a particular value
           Map<String, AttributeValue> basketValues = Map.of(
             ":workId1",
@@ -316,7 +321,7 @@ public class BeaconStylesSearchableEncryptionExample {
           assert basketValueScanResponse.items().size() == 1;
           assert basketValueScanResponse.items().get(0).equals(item1);
 
-          // 13. Test the second type of Set operation :
+          // 13. Test the second type of Set operation:
           // Select records where the basket attribute holds the fruit attribute
           ScanRequest basketFruitScanRequest = ScanRequest
             .builder()
@@ -331,7 +336,7 @@ public class BeaconStylesSearchableEncryptionExample {
           assert basketFruitScanResponse.items().size() == 1;
           assert basketFruitScanResponse.items().get(0).equals(item1);
 
-          // 14. Test the third type of Set operation :
+          // 14. Test the third type of Set operation:
           // Select records where the fruit attribute exists in a particular set
           Map<String, AttributeValue> fruitSetValues = Map.of(
             ":workId1",
@@ -355,7 +360,8 @@ public class BeaconStylesSearchableEncryptionExample {
           assert fruitInSetScanResponse.items().size() == 1;
           assert fruitInSetScanResponse.items().get(0).equals(item2);
 
-          // Test a Shared search. Select records where the dessert attribute matches the fruit attribute
+          // Test a shared search. Select records where the dessert attribute matches the
+          // fruit attribute.
           ScanRequest dessertMatchesFruitScanRequest = ScanRequest
             .builder()
             .tableName(tableName)
@@ -393,7 +399,7 @@ public class BeaconStylesSearchableEncryptionExample {
           assert veggiesValueScanResponse.items().size() == 1;
           assert veggiesValueScanResponse.items().get(0).equals(item2);
 
-          // 16. Test the compound beacon 'work_unit' :
+          // 16. Test the compound beacon 'work_unit':
           Map<String, AttributeValue> workUnitValues = Map.of(
             ":workId1",
             AttributeValue.fromS(workId1),
@@ -416,26 +422,36 @@ public class BeaconStylesSearchableEncryptionExample {
           assert workUnitScanResponse.items().size() == 1;
           assert workUnitScanResponse.items().get(0).equals(item1);
         } finally {
-          // Clean up: delete both items using a plain DynamoDB client
+          // Clean up: delete both items using a plain DynamoDB client. Each item is deleted on
+          // its own, so a failure deleting one item does not skip deleting the other. The first
+          // failure is thrown after both deletes are tried, with any later one attached to it.
           try (DynamoDbClient plainDynamoDbClient = DynamoDbClient.create()) {
-            Map<String, AttributeValue> key1 = Map.of(
-              "work_id",
-              AttributeValue.fromS(workId1),
-              "inspection_date",
-              AttributeValue.fromS("2023-06-13")
-            );
-            plainDynamoDbClient.deleteItem(
-              DeleteItemRequest.builder().tableName(tableName).key(key1).build()
-            );
-            Map<String, AttributeValue> key2 = Map.of(
-              "work_id",
-              AttributeValue.fromS(workId2),
-              "inspection_date",
-              AttributeValue.fromS("2023-06-13")
-            );
-            plainDynamoDbClient.deleteItem(
-              DeleteItemRequest.builder().tableName(tableName).key(key2).build()
-            );
+            DynamoDbException deleteFailure = null;
+            for (String workId : List.of(workId1, workId2)) {
+              Map<String, AttributeValue> key = Map.of(
+                "work_id",
+                AttributeValue.fromS(workId),
+                "inspection_date",
+                AttributeValue.fromS("2023-06-13")
+              );
+              DeleteItemRequest deleteRequest = DeleteItemRequest
+                .builder()
+                .tableName(tableName)
+                .key(key)
+                .build();
+              try {
+                plainDynamoDbClient.deleteItem(deleteRequest);
+              } catch (DynamoDbException exception) {
+                if (deleteFailure == null) {
+                  deleteFailure = exception;
+                } else {
+                  deleteFailure.addSuppressed(exception);
+                }
+              }
+            }
+            if (deleteFailure != null) {
+              throw deleteFailure;
+            }
           }
         }
       }

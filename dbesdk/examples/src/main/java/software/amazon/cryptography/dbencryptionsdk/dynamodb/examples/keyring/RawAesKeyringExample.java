@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.keyring;
 
 import java.security.NoSuchAlgorithmException;
@@ -25,15 +27,16 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * DynamoDB table items.
  *
  * <p>This example takes in an `aesKeyBytes` parameter. This parameter should be a 256-bit AES key as a
- * byte[]. If this example is run through the class' main method, it will create a new key. In
+ * byte[]. If this example is run through the main method of this class, main creates a new key. In
  * practice, users of this library should not randomly generate a key, and should instead retrieve an
- * existing key from a secure key management system (e.g. an HSM).
+ * existing key from a secure key management system (for example, an HSM, a hardware
+ * security module).
  *
  * <p>This example encrypts a test item using the provided AES key and puts the encrypted item to the
  * provided DynamoDB table. Then, it gets the item from the table and decrypts it.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
@@ -41,7 +44,7 @@ public class RawAesKeyringExample {
 
   public static void putAndGetItem(String tableName, byte[] aesKeyBytes) {
     // 1. Create the keyring.
-    //    The DynamoDB encryption client uses this to encrypt and decrypt items.
+    //    The DynamoDB Encryption Interceptor uses this keyring to encrypt and decrypt items.
     Keyring rawAesKeyring = RawAesKeyring
       .builder()
       .keyName("my-aes-key-name")
@@ -60,9 +63,11 @@ public class RawAesKeyringExample {
     //    do different jobs, and you can use either one, both, or neither:
     //
     //    - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text
-    //      is treated as doNothing, without being listed anywhere. It lets you add new unsigned
-    //      attributes later just by naming them with the prefix, with no configuration change. Pick
-    //      the prefix before you write any items, and do not change it afterwards.
+    //      is treated as doNothing, without being listed anywhere. The prefix is compared as plain
+    //      text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+    //      you add new unsigned attributes later just by naming them with the prefix, with no
+    //      configuration change. Pick the prefix before you write any items, and do not change it
+    //      afterwards.
     //
     //    - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
     //      names do not start with the prefix. Never remove a name from this list while items that
@@ -82,7 +87,7 @@ public class RawAesKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // 4. Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // 4. Create the DynamoDB Encryption configuration for the table that this example writes to.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -103,9 +108,9 @@ public class RawAesKeyringExample {
         )
         .build()
     ) {
-      // 7. Put an item into our table using the above client.
+      // 7. Put an item into the table using the above client.
       //    Before the item gets sent to DynamoDB, it will be encrypted
-      //    client-side, according to our configuration.
+      //    client-side, according to the configuration.
       Map<String, AttributeValue> item = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -124,9 +129,9 @@ public class RawAesKeyringExample {
 
       dynamoDbClient.putItem(putRequest);
 
-      // 8. Get the item back from our table using the same client.
+      // 8. Get the item back from the table using the same client.
       //    The client will decrypt the item client-side, and return
-      //    back the original item.
+      //    the original item.
       Map<String, AttributeValue> keyToGet = Map.of(
         "partition_key",
         AttributeValue.fromS(
@@ -169,7 +174,7 @@ public class RawAesKeyringExample {
   private static byte[] generateAesKeyBytes() {
     // This example uses the JCA KeyGenerator to generate the key bytes.
     // In practice, you should not generate this key in your code, and should instead
-    //     retrieve this key from a secure key management system (e.g. HSM).
+    //     retrieve this key from a secure key management system (for example, an HSM).
     // This key is created here for example purposes only and should not be used for any other purpose.
     KeyGenerator aesKeyGenerator;
     try {
