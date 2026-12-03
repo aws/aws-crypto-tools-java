@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.keyring;
 
 import java.time.Duration;
@@ -104,7 +106,8 @@ public class HierarchicalKeyringExample {
         .builder()
         .keyStore(keyStore)
         .branchKeyIdSupplier(branchKeyIdSupplier)
-        .ttl(Duration.ofSeconds(600)) // This dictates how often we call back to KMS to authorize use of the branch keys
+        // How often the keyring calls AWS KMS again to authorize use of the branch keys
+        .ttl(Duration.ofSeconds(600))
         // The cache holds the branch keys this keyring fetches; entryCapacity is how many it keeps
         .cache(DefaultCache.builder().entryCapacity(100).build())
         .build();
@@ -119,9 +122,11 @@ public class HierarchicalKeyringExample {
       //    do different jobs, and you can use either one, both, or neither:
       //
       //    - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text
-      //      is treated as doNothing, without being listed anywhere. It lets you add new unsigned
-      //      attributes later just by naming them with the prefix, with no configuration change. Pick
-      //      the prefix before you write any items, and do not change it afterwards.
+      //      is treated as doNothing, without being listed anywhere. The prefix is compared as plain
+      //      text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+      //      you add new unsigned attributes later just by naming them with the prefix, with no
+      //      configuration change. Pick the prefix before you write any items, and do not change it
+      //      afterwards.
       //
       //    - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
       //      names do not start with the prefix. Never remove a name from this list while items that

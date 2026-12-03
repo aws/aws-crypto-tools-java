@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples;
 
 import java.util.Map;
@@ -38,8 +40,8 @@ public class BasicPutGetExample {
   ) {
     // 1. Create a keyring. The keyring is responsible for protecting the data keys that protect
     // your data. For this example, we use an AWS KMS keyring with the KMS key we want to use. We
-    // will create a `AwsKmsMrkMultiKeyring` because it correctly handles both Single-Region and
-    // Multi-Region KMS keys.
+    // will create a `AwsKmsMrkMultiKeyring` because it correctly handles both single-Region and
+    // multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(kmsKeyId)
@@ -73,9 +75,11 @@ public class BasicPutGetExample {
     // do different jobs, and you can use either one, both, or neither:
     //
     // - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text is
-    //   treated as doNothing, without being listed anywhere. It lets you add new unsigned
-    //   attributes later just by naming them with the prefix, with no configuration change. Pick
-    //   the prefix before you write any items, and do not change it afterwards.
+    //   treated as doNothing, without being listed anywhere. The prefix is compared as plain
+    //   text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+    //   you add new unsigned attributes later just by naming them with the prefix, with no
+    //   configuration change. Pick the prefix before you write any items, and do not change it
+    //   afterwards.
     //
     // - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
     //   names do not start with the prefix. Never remove a name from this list while items that

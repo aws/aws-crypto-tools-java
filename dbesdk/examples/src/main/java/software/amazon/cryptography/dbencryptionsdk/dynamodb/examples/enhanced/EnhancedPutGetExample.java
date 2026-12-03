@@ -1,6 +1,9 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.enhanced;
 
 import java.util.List;
+import java.util.Map;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
@@ -8,6 +11,8 @@ import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.PageIterable;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbEncryptionInterceptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
@@ -33,7 +38,7 @@ public class EnhancedPutGetExample {
     // 1. Create a Keyring. This Keyring will be responsible for protecting the data keys that
     //    protect your data. For this example, we will create a AWS KMS Keyring with the AWS KMS Key
     //    we want to use. We will use the AWS KMS MRK Multi Keyring, as it will correctly handle both
-    //    single region and Multi-Region KMS Keys.
+    //    single-Region and multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(kmsKeyId)
@@ -56,9 +61,10 @@ public class EnhancedPutGetExample {
     //    is already left out. On top of that, you can set a prefix:
     //
     //    - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text
-    //      is treated as doNothing. It lets you add new unsigned attributes later just by naming
-    //      them with the prefix. Pick the prefix before you write any items, and do not change it
-    //      afterwards.
+    //      is treated as doNothing. The prefix is compared as plain text: it is not a pattern, and
+    //      characters such as "*" have no special meaning. It lets you add new unsigned attributes
+    //      later just by naming them with the prefix. Pick the prefix before you write any items,
+    //      and do not change it afterwards.
     //
     //    Never remove the doNothing marking from an attribute while items that have that attribute
     //    may still be in the table, or reading those items fails. To mark a new attribute as
@@ -167,6 +173,39 @@ public class EnhancedPutGetExample {
         .toList();
       assert itemList.size() == 1;
       assert "encrypt and sign me!".equals(itemList.get(0).getAttribute1());
+    }
+
+    // 10. Read the stored item with a plain DynamoDB client, without the encryption interceptor,
+    //     to see what the library wrote. Only attribute1 is encrypted: it has no annotation, so it
+    //     is encrypted and signed, and DynamoDB stores it as a binary value. The other attributes
+    //     are stored as written, because their actions do not encrypt them: the partition and sort
+    //     keys and attribute4 are signed and included in the encryption context, attribute2 is
+    //     signed only, and :attribute3 is neither signed nor encrypted. The library also adds the
+    //     aws_dbe_head and aws_dbe_foot attributes, which hold the item's header and signatures.
+    Map<String, AttributeValue> storedKey = Map.of(
+      "partition_key",
+      AttributeValue.fromS(
+        ExampleUtils.uniquePartitionKey("EnhancedPutGetExample")
+      ),
+      "sort_key",
+      AttributeValue.fromN("0")
+    );
+    try (DynamoDbClient plainDynamoDbClient = DynamoDbClient.create()) {
+      GetItemRequest storedItemRequest = GetItemRequest
+        .builder()
+        .tableName(tableName)
+        .key(storedKey)
+        .build();
+      Map<String, AttributeValue> storedItem = plainDynamoDbClient
+        .getItem(storedItemRequest)
+        .item();
+
+      assert storedItem.get("attribute1").b() != null;
+      assert "sign me!".equals(storedItem.get("attribute2").s());
+      assert "ignore me!".equals(storedItem.get(":attribute3").s());
+      assert "sign and include me!".equals(storedItem.get("attribute4").s());
+      assert storedItem.containsKey("aws_dbe_head");
+      assert storedItem.containsKey("aws_dbe_foot");
     }
   }
 

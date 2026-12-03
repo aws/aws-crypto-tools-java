@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.keyring;
 
 import java.io.IOException;
@@ -203,9 +205,10 @@ public class KmsEcdhKeyringExample {
     // different jobs, and you can use either one, both, or neither:
     //
     // - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text is
-    //   treated as doNothing, without being listed anywhere. It lets you add new unsigned
-    //   attributes later just by naming them with the prefix, with no configuration change. Pick
-    //   the prefix before you write any items, and do not change it afterwards.
+    //   treated as doNothing, without being listed anywhere. The prefix is compared as plain text:
+    //   it is not a pattern, and characters such as "*" have no special meaning. It lets you add
+    //   new unsigned attributes later just by naming them with the prefix, with no configuration
+    //   change. Pick the prefix before you write any items, and do not change it afterwards.
     //
     // - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
     //   names do not start with the prefix. Never remove a name from this list while items that
@@ -297,9 +300,10 @@ public class KmsEcdhKeyringExample {
     // different jobs, and you can use either one, both, or neither:
     //
     // - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text is
-    //   treated as doNothing, without being listed anywhere. It lets you add new unsigned
-    //   attributes later just by naming them with the prefix, with no configuration change. Pick
-    //   the prefix before you write any items, and do not change it afterwards.
+    //   treated as doNothing, without being listed anywhere. The prefix is compared as plain text:
+    //   it is not a pattern, and characters such as "*" have no special meaning. It lets you add
+    //   new unsigned attributes later just by naming them with the prefix, with no configuration
+    //   change. Pick the prefix before you write any items, and do not change it afterwards.
     //
     // - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
     //   names do not start with the prefix. Never remove a name from this list while items that

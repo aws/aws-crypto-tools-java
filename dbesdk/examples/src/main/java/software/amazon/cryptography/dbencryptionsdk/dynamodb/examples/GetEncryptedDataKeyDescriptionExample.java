@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples;
 
 import java.time.Duration;
@@ -68,7 +70,7 @@ public class GetEncryptedDataKeyDescriptionExample {
         .builder()
         .keyStore(keyStore)
         .branchKeyId(branchKeyId)
-        // This dictates how often we call back to KMS to authorize use of the branch key
+        // How often the keyring calls AWS KMS again to authorize use of the branch key
         .ttl(Duration.ofSeconds(600))
         .cache(DefaultCache.builder().entryCapacity(100).build())
         .build();

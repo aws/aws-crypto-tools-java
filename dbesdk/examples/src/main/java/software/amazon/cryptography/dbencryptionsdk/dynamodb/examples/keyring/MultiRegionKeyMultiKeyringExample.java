@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.keyring;
 
 import java.util.Map;
@@ -15,7 +17,7 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
 
 /**
  * This example sets up DynamoDB Encryption for the AWS SDK client using the MRK multi-keyring. This
- * keyring takes in multiple AWS KMS MRKs (multi-region keys) or regular AWS KMS keys (single-region
+ * keyring takes in multiple AWS KMS MRKs (multi-Region keys) or regular AWS KMS keys (single-Region
  * keys) and uses them to encrypt and decrypt data. Data encrypted using an MRK multi-keyring can be
  * decrypted using any of its component keys. If a component key is an MRK with a replica in a second
  * region, the replica key can also be used to decrypt data.
@@ -27,7 +29,7 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
  * https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-multi-keyring.html
  *
  * <p>This example creates a new MRK multi-keyring consisting of one MRK (labeled as the "generator
- * keyring") and one single-region key (labeled as the only "child keyring"). The MRK also has a
+ * keyring") and one single-Region key (labeled as the only "child keyring"). The MRK also has a
  * replica in a second region.
  *
  * <p>This example encrypts a test item using the MRK multi-keyring and puts the encrypted item to the
@@ -35,7 +37,7 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
  * different configs:
  *   1. The MRK multi-keyring, where the MRK key is used to decrypt
  *   2. Another MRK multi-keyring, where the replica MRK key is used to decrypt
- *   3. Another MRK multi-keyring, where the single-region key that was present
+ *   3. Another MRK multi-keyring, where the single-Region key that was present
  *      in the original MRK multi-keyring is used to decrypt
  *
  * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
@@ -43,7 +45,7 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  *
- * <p>This example demonstrates multi-region use cases. As a result, it requires that you have a default
+ * <p>This example demonstrates multi-Region use cases. As a result, it requires that you have a default
  * region set in your AWS client. You can set a default region through the AWS CLI with
  * `aws configure set region [region-name]`
  * e.g.
@@ -59,9 +61,9 @@ public class MultiRegionKeyMultiKeyringExample {
     String singleRegionKeyArn,
     String multiRegionKeyReplicaArn
   ) {
-    // 1. Create a single MRK multi-keyring using the MRK arn and the single-region key arn.
+    // 1. Create a single MRK multi-keyring using the MRK arn and the single-Region key arn.
     // Create the multi-keyring, using the MRK as the generator key,
-    //   and the single-region key as a child key.
+    //   and the single-Region key as a child key.
     // Note that the generator key will generate and encrypt a plaintext data key
     //   and all child keys will only encrypt that same plaintext data key.
     // As such, you must have permission to call KMS:GenerateDataKey on your generator key
@@ -83,9 +85,11 @@ public class MultiRegionKeyMultiKeyringExample {
     //    do different jobs, and you can use either one, both, or neither:
     //
     //    - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text
-    //      is treated as doNothing, without being listed anywhere. It lets you add new unsigned
-    //      attributes later just by naming them with the prefix, with no configuration change. Pick
-    //      the prefix before you write any items, and do not change it afterwards.
+    //      is treated as doNothing, without being listed anywhere. The prefix is compared as plain
+    //      text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+    //      you add new unsigned attributes later just by naming them with the prefix, with no
+    //      configuration change. Pick the prefix before you write any items, and do not change it
+    //      afterwards.
     //
     //    - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
     //      names do not start with the prefix. Never remove a name from this list while items that
@@ -243,8 +247,8 @@ public class MultiRegionKeyMultiKeyringExample {
           .s()
           .equals("encrypt and sign me!");
 
-        // 12. Create an AWS KMS keyring using the single-region key ARN.
-        //     We will use this to demonstrate that the single-region key
+        // 12. Create an AWS KMS keyring using the single-Region key ARN.
+        //     We will use this to demonstrate that the single-Region key
         //     can decrypt data created with the MRK multi-keyring,
         //     since it is present in the keyring used to encrypt.
         Keyring onlySingleRegionKeyKeyring = AwsKmsMrkMultiKeyring
@@ -259,7 +263,7 @@ public class MultiRegionKeyMultiKeyringExample {
             .builder()
             .tableName(tableName)
             .schema(schema)
-            // Only single-region key keyring added here
+            // Only single-Region key keyring added here
             .keyring(onlySingleRegionKeyKeyring)
             .build();
 
@@ -280,7 +284,7 @@ public class MultiRegionKeyMultiKeyringExample {
             .build()
         ) {
           // 14. Get the item back from our table using the client configured with the AWS KMS keyring.
-          //     The client will decrypt the item client-side using the single-region key
+          //     The client will decrypt the item client-side using the single-Region key
           //     and return back the original item.
           Map<String, AttributeValue> onlySingleRegionKeyItemKey = Map.of(
             "partition_key",

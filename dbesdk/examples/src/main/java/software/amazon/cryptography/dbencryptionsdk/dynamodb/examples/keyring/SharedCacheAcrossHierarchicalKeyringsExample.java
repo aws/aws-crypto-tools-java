@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.keyring;
 
 import java.time.Duration;
@@ -137,7 +139,7 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
         .builder()
         .keyStore(keystore1)
         .branchKeyId(branchKeyId)
-        // This dictates how often we call back to KMS to authorize use of the branch keys
+        // How often the keyring calls AWS KMS again to authorize use of the branch keys
         .ttl(Duration.ofSeconds(600))
         .cache(sharedCache)
         .partitionId(partitionId)
@@ -153,9 +155,11 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
       //    They do different jobs, and you can use either one, both, or neither:
       //
       //    - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text
-      //      is treated as doNothing, without being listed anywhere. It lets you add new unsigned
-      //      attributes later just by naming them with the prefix, with no configuration change. Pick
-      //      the prefix before you write any items, and do not change it afterwards.
+      //      is treated as doNothing, without being listed anywhere. The prefix is compared as plain
+      //      text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+      //      you add new unsigned attributes later just by naming them with the prefix, with no
+      //      configuration change. Pick the prefix before you write any items, and do not change it
+      //      afterwards.
       //
       //    - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
       //      names do not start with the prefix. Never remove a name from this list while items that
@@ -198,10 +202,12 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
         //    Note that keyStoreTableName is the physical Key Store,
         //    and keystore2 is instances of this physical Key Store.
 
-        // Note that for this example, keystore2 is identical to keystore1.
-        // You can optionally change configurations like KMS Client or KMS Key ID based
-        // on your use-case.
-        // Make sure you have the required permissions to use different configurations.
+        // Unlike keystore1, keystore2 is a discovery keystore: KmsConfiguration.discovery() uses
+        // the KMS key ARN stored with each branch key instead of one configured KMS key ARN. A
+        // discovery keystore can read branch keys, which is all a keyring needs, but it cannot
+        // create or version them. This shows that the two keystores do not need the same KMS
+        // configuration to share cache entries. You need permission to use the KMS key that
+        // protects the branch key.
 
         // - If you want to share cache entries across two keyrings HK1 and HK2,
         //   you should set the Logical Key Store Names for both
@@ -221,7 +227,7 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
             .builder()
             .ddbTableName(keyStoreTableName)
             .logicalKeyStoreName(logicalKeyStoreName)
-            .kmsConfiguration(KmsConfiguration.kmsKeyArn(kmsKeyArn))
+            .kmsConfiguration(KmsConfiguration.discovery())
             .ddbClient(keyStore2DynamoDbClient)
             .kmsClient(keyStore2KmsClient)
             .build();
@@ -237,7 +243,7 @@ public class SharedCacheAcrossHierarchicalKeyringsExample {
             .builder()
             .keyStore(keystore2)
             .branchKeyId(branchKeyId)
-            // This dictates how often we call back to KMS to authorize use of the branch keys
+            // How often the keyring calls AWS KMS again to authorize use of the branch keys
             .ttl(Duration.ofSeconds(600))
             .cache(sharedCache)
             .partitionId(partitionId)

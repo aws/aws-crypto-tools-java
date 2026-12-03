@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
 
 import java.time.Duration;
@@ -7,6 +9,7 @@ import java.util.UUID;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.DeleteItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.DynamoDbException;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.ScanRequest;
 import software.amazon.awssdk.services.dynamodb.model.ScanResponse;
@@ -51,7 +54,7 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
  *      provided in arg 2
- *   4. Branch key DynamoDB table ARN for the DynamoDB table representing the branch key store
+ *   4. Branch key DynamoDB table name for the DynamoDB table representing the branch key store
  */
 public class BeaconStylesSearchableEncryptionExample {
 
@@ -416,26 +419,36 @@ public class BeaconStylesSearchableEncryptionExample {
           assert workUnitScanResponse.items().size() == 1;
           assert workUnitScanResponse.items().get(0).equals(item1);
         } finally {
-          // Clean up: delete both items using a plain DynamoDB client
+          // Clean up: delete both items using a plain DynamoDB client. Each item is deleted on
+          // its own, so a failure deleting one item does not skip deleting the other. The first
+          // failure is thrown after both deletes are tried, with any later one attached to it.
           try (DynamoDbClient plainDynamoDbClient = DynamoDbClient.create()) {
-            Map<String, AttributeValue> key1 = Map.of(
-              "work_id",
-              AttributeValue.fromS(workId1),
-              "inspection_date",
-              AttributeValue.fromS("2023-06-13")
-            );
-            plainDynamoDbClient.deleteItem(
-              DeleteItemRequest.builder().tableName(tableName).key(key1).build()
-            );
-            Map<String, AttributeValue> key2 = Map.of(
-              "work_id",
-              AttributeValue.fromS(workId2),
-              "inspection_date",
-              AttributeValue.fromS("2023-06-13")
-            );
-            plainDynamoDbClient.deleteItem(
-              DeleteItemRequest.builder().tableName(tableName).key(key2).build()
-            );
+            DynamoDbException deleteFailure = null;
+            for (String workId : List.of(workId1, workId2)) {
+              Map<String, AttributeValue> key = Map.of(
+                "work_id",
+                AttributeValue.fromS(workId),
+                "inspection_date",
+                AttributeValue.fromS("2023-06-13")
+              );
+              DeleteItemRequest deleteRequest = DeleteItemRequest
+                .builder()
+                .tableName(tableName)
+                .key(key)
+                .build();
+              try {
+                plainDynamoDbClient.deleteItem(deleteRequest);
+              } catch (DynamoDbException exception) {
+                if (deleteFailure == null) {
+                  deleteFailure = exception;
+                } else {
+                  deleteFailure.addSuppressed(exception);
+                }
+              }
+            }
+            if (deleteFailure != null) {
+              throw deleteFailure;
+            }
           }
         }
       }

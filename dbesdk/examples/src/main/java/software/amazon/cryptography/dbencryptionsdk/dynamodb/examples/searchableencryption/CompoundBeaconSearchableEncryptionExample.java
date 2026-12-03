@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
 
 import java.time.Duration;
@@ -57,7 +59,7 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
  *      provided in arg 2
- *   4. Branch key DynamoDB table ARN for the DynamoDB table representing the branch key store
+ *   4. Branch key DynamoDB table name for the DynamoDB table representing the branch key store
  */
 public class CompoundBeaconSearchableEncryptionExample {
 
