@@ -52,7 +52,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * them: every one of the four would read the same attribute, last_name, and two virtual fields may
  * not read the same set of attributes.
  *
- * <p>Running this example requires access to a DynamoDB table with the following key configuration:
+ * <p>Running this example requires access to a DynamoDB table with the following partition key
+ * and sort key:
  *   - Partition key is named "tenant_id" with type (S)
  *   - Sort key is named "user_id" with type (S)
  * This table must have a Global Secondary Index (GSI) named "LastNamePrefix-index":
@@ -60,12 +61,12 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *   - Sort key is named "aws_dbe_b_LastNamePrefix" with type (S)
  *
  * <p>The example requires the following ordered input command line parameters:
- *   1. DynamoDB table name for table to put/query data from
- *   2. Branch key ID for a branch key that was previously created in your key store. See the
+ *   1. Name of the DynamoDB table that this example writes items to and queries
+ *   2. Branch key ID for a branch key that was previously created in your keystore. See the
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
- *      provided in arg 2
- *   4. Branch key DynamoDB table name for the DynamoDB table representing the branch key store
+ *      given in parameter 2
+ *   4. Name of the DynamoDB table that holds the keystore
  */
 public class PrefixSearchableEncryptionExample {
 
@@ -151,11 +152,12 @@ public class PrefixSearchableEncryptionExample {
       .constructors(prefixConstructor)
       .build();
 
-    // 4. Configure the Keystore
-    //    These are the same constructions as in the Basic example, which describes these in more detail.
+    // 4. Configure the keystore
+    //    These are the same constructions as in BasicSearchableEncryptionExample, which describes
+    //    them in more detail.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
-    // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials instead.
+    // keystore creates its own in the Region of the KMS key ARN. KmsClient.create() and
+    // DynamoDbClient.create() use your environment's default Region and credentials instead.
     // The try block closes them when it ends, so everything that uses the keystore stays inside it.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
@@ -188,7 +190,7 @@ public class PrefixSearchableEncryptionExample {
         .build();
 
       // 6. Create a Hierarchical Keyring
-      //    This is the same configuration as in the Basic example.
+      //    This is the same configuration as in BasicSearchableEncryptionExample.
       Keyring kmsKeyring = AwsKmsHierarchicalKeyring
         .builder()
         .branchKeyId(branchKeyId)
