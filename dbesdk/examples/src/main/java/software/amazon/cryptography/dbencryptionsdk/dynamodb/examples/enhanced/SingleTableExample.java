@@ -163,7 +163,7 @@ public class SingleTableExample {
       item3.setSortKey(0);
       item3.setAttribute6("item3 encrypt and sign me!");
       item3.setAttribute2("item3 sign me!");
-      item3.setAttribute7("item3 sign and include me!");
+      item3.setAttribute7("item3 ignore me!");
 
       // Create an enhanced request that pairs each item with the DynamoDbTable (and so the table
       // schema) to write it with

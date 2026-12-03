@@ -591,7 +591,7 @@ public final class PutRequests {
       "TicketNumber",
       AttributeValue.fromS("ticket_002"),
       "TicketModTime",
-      AttributeValue.fromS("2022-10-08T14:32:25"),
+      AttributeValue.fromS("2022-10-08T08:32:25"),
       "CreatorEmail",
       AttributeValue.fromS("charlie@gmail.com"),
       "AssigneeEmail",

@@ -348,7 +348,7 @@ public final class QueryRequests {
       ":creatoremail",
       AttributeValue.fromS("CE-zorro@gmail.com"),
       ":thirtydaysago",
-      AttributeValue.fromS("MS-2023-03-20"),
+      AttributeValue.fromS("M-2023-03-20"),
       ":runSuffix",
       AttributeValue.fromS(ExampleUtils.runSuffix())
     );
