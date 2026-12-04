@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: `DynamoDbEncryption/src/DynamoToStruct.dfy`, `DynamoDbItemEncryptor/src/AwsCryptographyDbEncryptionSdkDynamoDbItemEncryptorOperations.dfy` at 2c5c6d2e.
+- [x] 2. Smithy model: `AttributeName` @length(max: 65535) in the DynamoDB model; the Dafny check is explicit.
+- [x] 3. .dfy files: DynamoToStruct 285, 952, 1271; ItemEncryptor operations 894, 1118.
+- [x] 4. Contracts: `IsValid_AttributeName` 0..65535 UTF-16 code units.
+- [x] 5. Tests: Dafny `TestAttributeNameTooLongBytes`, `TestPutItemAttributeNameTooLongBytes`; native item encryptor and transforms tests added.
+- [x] 6. Spec prose: `ddb-item-conversion.md` "more than 65535 characters".
+- [x] 7. Non-obvious: characters at top level, bytes for nested keys; empty top-level name allowed.
+- [x] 8. Non-goals: §4.
+- [x] 9. Spec written: AttributeNameLimit.md.
+- [x] 10. Source pointers: §1.
+- [x] 11. Decisions: kind follows D-016; listed for the operator.

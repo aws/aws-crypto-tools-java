@@ -3630,6 +3630,27 @@
       "component": "FooterSignatureEncoding",
       "status": "TRUSTED",
       "probe": "too-short bound 48+103 -> 48+96: failed (strange size instead of too short); two-key 2*48+96 form pins 'strange size'. Pins message text: both cases share MalformedHeaderOrFooterException"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "valueNestedToTheDepthLimitRoundTripsAndOneDeeperIsRejected",
+      "component": "NestingDepthLimit",
+      "status": "TRUSTED",
+      "probe": "depth check > 32 -> >= 32: failed at 31 containers (renamed from valueNestedToTheDepthLimitRoundTrips)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "decodingAValueNestedPastTheDepthLimitIsRejected",
+      "component": "NestingDepthLimit",
+      "status": "TRUSTED",
+      "probe": "decodeValue depth check disabled: failed. Pins message text: serialize and deserialize share DynamoToStructException"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "anItemNestedPastTheDepthLimitIsAnInvalidItem",
+      "component": "NestingDepthLimit",
+      "status": "TRUSTED",
+      "probe": "failed before the fix; depth >= 32: failed; decrypt calling itemToStructured without the conversion: failed"
     }
   ]
 }

@@ -270,6 +270,19 @@
       "status": "done",
       "updated": "2026-12-04T20:52:29Z"
     },
+    "NestingDepthLimit": {
+      "attempts": {},
+      "base": "4a3435edb4fadf7f98c7121be7d9ff178e8d42bb",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/DynamoToStructTest.java",
+        "dbesdk/src/test/java/**/itemencryptor/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-04T22:53:39Z"
+    },
     "PublicItemEncryptor": {
       "attempts": {
         "independent-review:blocking": 2
