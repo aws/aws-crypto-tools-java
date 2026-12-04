@@ -77,8 +77,9 @@ class CrossDecryptParityTest {
     );
   }
 
-  // Footer.dfy fixes the ECDSA P-384 signature at 103 bytes (its DER encoding), where footer.md
-  // says 96; native follows Dafny, so a signing footer is one 48-byte recipient tag plus 103 bytes.
+  // Footer.dfy fixes the ECDSA P-384 signature at 103 bytes (the fixed-length DER encoding the MPL
+  // primitives return), where footer.md says 96; native follows Dafny, so a signing footer is one
+  // 48-byte recipient tag plus 103 bytes.
   @Test
   void signingNativeEncryptDecryptsUnderDafny() {
     Map<String, byte[][]> record = nativeEncrypt(SIGNING_SUITE, V1_FIELDS);
@@ -97,6 +98,7 @@ class CrossDecryptParityTest {
   @Test
   void signingDafnyEncryptDecryptsUnderNative() {
     Map<String, byte[][]> record = dafnyEncrypt(SIGNING_SUITE, V1_FIELDS);
+    // A check on the oracle: the record native decrypts carries Dafny's 103-byte signature.
     assertEquals(SIGNING_FOOTER_LENGTH, record.get(FOOTER)[1].length);
     assertNativeDecrypts(record, V1_FIELDS);
   }

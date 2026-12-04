@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FooterTest {
@@ -295,6 +296,29 @@ class FooterTest {
         )
     );
     assertEquals("Signature did not verify", thrown.getMessage());
+  }
+
+  // A P-384 DER signature is 102, 103 or 104 bytes depending on r and s, so one signature can
+  // come out at 103 without the re-signing loop; 64 make a missing loop show up.
+  @Test
+  void everySignatureIs103Bytes() throws Exception {
+    KeyPair keyPair = p384KeyPair();
+    byte[] canonicalHash = filled((byte) 0x2a, 48);
+    for (int i = 0; i < 64; i++) {
+      assertEquals(103, Footer.sign(keyPair.getPrivate(), canonicalHash).length, "signature " + i);
+    }
+  }
+
+  // footer.md gives the signature as 96 bytes, Footer.dfy as 103 (Dafny wins). A one-key footer
+  // in the spec's form is 48 + 96 bytes, shorter than 48 + 103, and Dafny rejects it as too short.
+  @Test
+  void deserializeRejectsTheSpecSignatureLength() {
+    byte[] specForm = new byte[48 + 96];
+    MalformedHeaderOrFooterException thrown = assertThrowsExactly(
+      MalformedHeaderOrFooterException.class,
+      () -> Footer.deserialize(specForm, true)
+    );
+    assertEquals("Footer too short.", thrown.getMessage());
   }
 
   @Test
