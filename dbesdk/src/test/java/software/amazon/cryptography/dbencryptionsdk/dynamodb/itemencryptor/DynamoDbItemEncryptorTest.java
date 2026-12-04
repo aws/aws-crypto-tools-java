@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStructException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
@@ -391,13 +392,9 @@ class DynamoDbItemEncryptorTest {
       "pk", AttributeValue.fromS("key"),
       "secret", nestedMaps(32)
     );
-    assertEquals(
-      atLimit,
-      encryptor.decryptItem(encryptor.encryptItem(atLimit).encryptedItem()).plaintextItem()
-    );
-    Map<String, AttributeValue> storedTooDeep = new HashMap<>(
-      encryptor.encryptItem(atLimit).encryptedItem()
-    );
+    Map<String, AttributeValue> stored = encryptor.encryptItem(atLimit).encryptedItem();
+    assertEquals(atLimit, encryptor.decryptItem(stored).plaintextItem());
+    Map<String, AttributeValue> storedTooDeep = new HashMap<>(stored);
     storedTooDeep.put("signed", nestedMaps(32));
     InvalidItemException onEncrypt = assertThrowsExactly(
       InvalidItemException.class,
@@ -409,5 +406,6 @@ class DynamoDbItemEncryptorTest {
     );
     assertEquals("Depth of attribute structure to serialize exceeds limit of 32", onEncrypt.getMessage());
     assertEquals("Depth of attribute structure to serialize exceeds limit of 32", onDecrypt.getMessage());
+    assertInstanceOf(DynamoToStructException.class, onEncrypt.getCause());
   }
 }

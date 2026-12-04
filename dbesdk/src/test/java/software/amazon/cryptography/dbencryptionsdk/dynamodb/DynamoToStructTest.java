@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -313,11 +315,11 @@ class DynamoToStructTest {
     Terminal inner = DynamoToStruct.attrToStructured(alternatingNesting(31));
     byte[] value = inner.value();
     byte[] wrapped = new byte[4 + 2 + 4 + 3 + 2 + 4 + value.length];
-    java.nio.ByteBuffer.wrap(wrapped)
+    ByteBuffer.wrap(wrapped)
       .putInt(1)
       .put(b(0, 1))
       .putInt(3)
-      .put("key".getBytes(java.nio.charset.StandardCharsets.UTF_8))
+      .put("key".getBytes(StandardCharsets.UTF_8))
       .put(inner.typeId())
       .putInt(value.length)
       .put(value);
