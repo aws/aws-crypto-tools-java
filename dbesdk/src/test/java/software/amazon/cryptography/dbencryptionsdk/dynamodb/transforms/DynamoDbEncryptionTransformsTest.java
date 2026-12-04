@@ -26,6 +26,8 @@ import software.amazon.awssdk.services.dynamodb.model.PutRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
+import software.amazon.awssdk.services.dynamodb.model.ScanRequest;
+import software.amazon.awssdk.services.dynamodb.model.ScanResponse;
 import software.amazon.awssdk.services.dynamodb.model.TransactGetItem;
 import software.amazon.awssdk.services.dynamodb.model.TransactGetItemsRequest;
 import software.amazon.awssdk.services.dynamodb.model.TransactGetItemsResponse;
@@ -637,6 +639,68 @@ class DynamoDbEncryptionTransformsTest {
       "Attribute name must be at most 65535 UTF-16 code units long.",
       assertThrowsExactly(InvalidItemException.class, () -> transforms.putItemInputTransform(put))
         .getMessage()
+    );
+  }
+
+  // test/DDBSupport.dfy TestQueryInputForBeaconsRejectsLongKeyExpression and
+  // TestScanInputForBeaconsRejectsLongFilterExpression: 4096 characters pass, 4097 are refused,
+  // with or without beacons.
+  @Test
+  void queryAndScanRejectAnExpressionOver4096Characters() {
+    String atLimit = " ".repeat(4096);
+    String overLimit = " ".repeat(4097);
+    QueryRequest keyAtLimit = QueryRequest.builder().tableName(TABLE).keyConditionExpression(atLimit).build();
+    QueryRequest filterAtLimit = QueryRequest.builder().tableName(TABLE).filterExpression(atLimit).build();
+    ScanRequest scanAtLimit = ScanRequest.builder().tableName(TABLE).filterExpression(atLimit).build();
+    QueryRequest keyOverLimit = QueryRequest.builder().tableName(TABLE).keyConditionExpression(overLimit).build();
+    QueryRequest filterOverLimit = QueryRequest.builder().tableName(TABLE).filterExpression(overLimit).build();
+    ScanRequest scanOverLimit = ScanRequest.builder().tableName(TABLE).filterExpression(overLimit).build();
+
+    assertSame(keyAtLimit, client().queryInputTransform(keyAtLimit));
+    assertSame(filterAtLimit, client().queryInputTransform(filterAtLimit));
+    assertSame(scanAtLimit, client().scanInputTransform(scanAtLimit));
+    assertEquals(
+      "KeyConditionExpression exceeds maximum length of 4096 characters.",
+      assertThrowsExactly(
+        DynamoDbEncryptionTransformsException.class,
+        () -> client().queryInputTransform(keyOverLimit)
+      ).getMessage()
+    );
+    assertEquals(
+      "FilterExpression exceeds maximum length of 4096 characters.",
+      assertThrowsExactly(
+        DynamoDbEncryptionTransformsException.class,
+        () -> client().queryInputTransform(filterOverLimit)
+      ).getMessage()
+    );
+    assertEquals(
+      "FilterExpression exceeds maximum length of 4096 characters.",
+      assertThrowsExactly(
+        DynamoDbEncryptionTransformsException.class,
+        () -> client().scanInputTransform(scanOverLimit)
+      ).getMessage()
+    );
+  }
+
+  // DDBSupport.dfy QueryOutputForBeacons and ScanOutputForBeacons repeat the check, after
+  // decrypting, on the original request, so a request that skipped the input transform fails too.
+  @Test
+  void queryAndScanOutputsRejectAnExpressionOver4096Characters() {
+    String overLimit = " ".repeat(4097);
+    Map<String, AttributeValue> stored = Map.of(
+      "pk", AttributeValue.fromS("key"),
+      MARKER, AttributeValue.fromS("1")
+    );
+    QueryRequest query = QueryRequest.builder().tableName(TABLE).keyConditionExpression(overLimit).build();
+    ScanRequest scan = ScanRequest.builder().tableName(TABLE).filterExpression(overLimit).build();
+
+    assertThrowsExactly(
+      DynamoDbEncryptionTransformsException.class,
+      () -> client().queryOutputTransform(query, QueryResponse.builder().items(List.of(stored)).build())
+    );
+    assertThrowsExactly(
+      DynamoDbEncryptionTransformsException.class,
+      () -> client().scanOutputTransform(scan, ScanResponse.builder().items(List.of(stored)).build())
     );
   }
 

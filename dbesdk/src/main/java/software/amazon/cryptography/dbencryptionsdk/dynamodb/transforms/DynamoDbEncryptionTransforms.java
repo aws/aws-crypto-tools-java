@@ -80,6 +80,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoA
 public final class DynamoDbEncryptionTransforms {
 
   private static final String BEACON_PREFIX = "aws_dbe_";
+  private static final int MAX_EXPRESSION_LENGTH = 4096;
 
   private final Map<String, TableConfig> tableConfigs;
   private final Map<String, DynamoDbItemEncryptor> itemEncryptors;
@@ -596,6 +597,7 @@ public final class DynamoDbEncryptionTransforms {
       sdkInput.hasQueryFilter(),
       sdkInput.conditionalOperator() != null
     );
+    requireExpressionLengths(sdkInput.keyConditionExpression(), sdkInput.filterExpression());
     Optional<SearchInfo> search = tableConfigs
       .get(sdkInput.tableName())
       .search();
@@ -632,10 +634,12 @@ public final class DynamoDbEncryptionTransforms {
     }
     Optional<SearchInfo> search = table.search();
     if (search.isEmpty()) {
-      return sdkOutput
-        .toBuilder()
-        .items(decryptItems(table, sdkOutput.items()))
-        .build();
+      List<Map<String, AttributeValue>> items = decryptItems(table, sdkOutput.items());
+      requireExpressionLengths(
+        originalInput.keyConditionExpression(),
+        originalInput.filterExpression()
+      );
+      return sdkOutput.toBuilder().items(items).build();
     }
     ExprContext context = new ExprContext(
       originalInput.keyConditionExpression(),
@@ -670,6 +674,7 @@ public final class DynamoDbEncryptionTransforms {
       false,
       sdkInput.conditionalOperator() != null
     );
+    requireExpressionLengths(null, sdkInput.filterExpression());
     Optional<SearchInfo> search = tableConfigs
       .get(sdkInput.tableName())
       .search();
@@ -705,10 +710,9 @@ public final class DynamoDbEncryptionTransforms {
     }
     Optional<SearchInfo> search = table.search();
     if (search.isEmpty()) {
-      return sdkOutput
-        .toBuilder()
-        .items(decryptItems(table, sdkOutput.items()))
-        .build();
+      List<Map<String, AttributeValue>> items = decryptItems(table, sdkOutput.items());
+      requireExpressionLengths(null, originalInput.filterExpression());
+      return sdkOutput.toBuilder().items(items).build();
     }
     ExprContext context = new ExprContext(
       null,
@@ -943,6 +947,7 @@ public final class DynamoDbEncryptionTransforms {
     for (Map<String, AttributeValue> item : encrypted) {
       decrypted.add(table.itemCryptor().decryptItem(item));
     }
+    requireExpressionLengths(originalContext.keyExpr(), originalContext.filterExpr());
     List<Map<String, AttributeValue>> filtered = search.filterResults(
       originalContext,
       decrypted
@@ -954,6 +959,22 @@ public final class DynamoDbEncryptionTransforms {
       trimmed.add(removeBeacons(table, item));
     }
     return trimmed;
+  }
+
+  // Dafny DDBSupport.ValidateExpressionLength: Query and Scan refuse a key condition or filter
+  // expression over 4096 characters (DynamoDB's own limit) before the expression parser sees it,
+  // and check again on the output, after decrypting, against the original request.
+  private static void requireExpressionLengths(String keyCondition, String filter) {
+    requireExpressionLength(keyCondition, "KeyConditionExpression");
+    requireExpressionLength(filter, "FilterExpression");
+  }
+
+  private static void requireExpressionLength(String expression, String name) {
+    if (expression != null && expression.length() > MAX_EXPRESSION_LENGTH) {
+      throw new DynamoDbEncryptionTransformsException(
+        name + " exceeds maximum length of " + MAX_EXPRESSION_LENGTH + " characters."
+      );
+    }
   }
 
   private static void rejectLegacyReadParameters(
