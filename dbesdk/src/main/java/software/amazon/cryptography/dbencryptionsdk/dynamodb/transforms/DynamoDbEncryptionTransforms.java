@@ -962,8 +962,9 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   // Dafny DDBSupport.ValidateExpressionLength: Query and Scan refuse a key condition or filter
-  // expression over 4096 characters (DynamoDB's own limit) before the expression parser sees it,
-  // and check again on the output, after decrypting, against the original request.
+  // expression over 4096 characters (UTF-16 code units, after DynamoDB's 4 KB expression limit)
+  // before the expression parser sees it, and check again on the output, after decrypting,
+  // against the original request.
   private static void requireExpressionLengths(String keyCondition, String filter) {
     requireExpressionLength(keyCondition, "KeyConditionExpression");
     requireExpressionLength(filter, "FilterExpression");

@@ -704,6 +704,50 @@ class DynamoDbEncryptionTransformsTest {
     );
   }
 
+  // The same limit on a table with beacons, where the expression parser would run: on input before
+  // beaconizing, and on output after decrypting and before filtering.
+  @Test
+  void queryAndScanWithBeaconsRejectAnExpressionOver4096Characters() {
+    DynamoDbEncryptionTransforms client = clientWithSearch(
+      StandardBeaconHasher.create("std4", 16, "std4", false, 0),
+      Map.of("std4", new byte[64])
+    );
+    String overLimit = " ".repeat(4097);
+    QueryRequest query = QueryRequest.builder().tableName(TABLE).filterExpression(overLimit).build();
+    ScanRequest scan = ScanRequest.builder().tableName(TABLE).filterExpression(overLimit).build();
+    Map<String, AttributeValue> stored = Map.of(
+      "pk", AttributeValue.fromS("key"),
+      MARKER, AttributeValue.fromS("1")
+    );
+
+    assertThrowsExactly(
+      DynamoDbEncryptionTransformsException.class,
+      () -> client.queryInputTransform(query),
+      "query input"
+    );
+    assertThrowsExactly(
+      DynamoDbEncryptionTransformsException.class,
+      () -> client.scanInputTransform(scan),
+      "scan input"
+    );
+    assertEquals(
+      "FilterExpression exceeds maximum length of 4096 characters.",
+      assertThrowsExactly(
+        DynamoDbEncryptionTransformsException.class,
+        () -> client.queryOutputTransform(query, QueryResponse.builder().items(List.of(stored)).build()),
+        "query output"
+      ).getMessage()
+    );
+    assertEquals(
+      "FilterExpression exceeds maximum length of 4096 characters.",
+      assertThrowsExactly(
+        DynamoDbEncryptionTransformsException.class,
+        () -> client.scanOutputTransform(scan, ScanResponse.builder().items(List.of(stored)).build()),
+        "scan output"
+      ).getMessage()
+    );
+  }
+
   @Test
   void itemEncryptorRejectsAnUnconfiguredTable() {
     DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
