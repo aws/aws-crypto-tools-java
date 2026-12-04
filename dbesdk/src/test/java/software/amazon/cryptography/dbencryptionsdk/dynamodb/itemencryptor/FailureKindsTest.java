@@ -359,13 +359,15 @@ class FailureKindsTest {
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.TRANSIENT,
       retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.ServiceException("failed", RetryableException.create("reset"), Service.KMS, KEY))
     );
-    // A failed decrypt-materials call takes the kind of the attempt that made it retryable.
+    // A failed decrypt-materials call takes the kind of the attempt that made it retryable, here a
+    // keyring that throttled with no AWS call behind it, after an AWS answer that isn't retryable.
     Map<String, AttributeValue> item = encrypted();
     ServiceException nested = assertKind(
       ServiceException.class,
       () -> encryptor(failingDecrypt(attempts(
         anotherKey(),
-        attempts(new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down", aws("ThrottlingException"), Service.KMS, KEY))
+        awsFailure("KMSInternalException"),
+        attempts(new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down"))
       ))).decryptItem(item)
     );
     assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING, nested.retryKind());
