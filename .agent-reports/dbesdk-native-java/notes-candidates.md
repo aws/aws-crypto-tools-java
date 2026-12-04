@@ -50,3 +50,11 @@ Source: DB-ESDK 2c5c6d2e `ConfigToInfo.dfy` 718-734; `dbesdk-behavior/ModelValue
 ## 2026-12-03 | Dafny never compares a compound beacon's own signed and own encrypted part names
 Own vs shared and shared signed vs shared encrypted duplicates are rejected; own signed vs own encrypted is accepted, and a constructor resolves the name to the signed part (`MakeConstructor2` takes the first of signed + encrypted).
 Source: `ConfigToInfo.dfy` 762-766, 1104-1126, 1167-1187; `dbesdk-behavior/BeaconObjectMatch.md` §2.4.
+
+## 2026-12-04 | AWS SDK v2 marks a 5xx service error not retryable by `retryable()`
+`SdkServiceException.retryable()` stays false unless a subclass overrides it; the SDK's own retry policy uses status codes instead, so a library that copies `retryable()` treats a KMS 500 as final.
+Source: sdk-core 2.31.48 `SdkException.java` 84-86, `SdkServiceException.java` 95-103; `dbesdk-behavior/DbEsdkErrorTypes.md` §3.
+
+## 2026-12-04 | `AEADBadTagException` extends `BadPaddingException`
+Only the tag subclass means "wrong key or changed data"; other JCA failures in AES-GCM decrypt mean the provider couldn't run it.
+Source: `mpl/.../internal/primitives/AesGcm.java` `decryptFailure`; `dbesdk-behavior/NativeMplKinds.md` §3.
