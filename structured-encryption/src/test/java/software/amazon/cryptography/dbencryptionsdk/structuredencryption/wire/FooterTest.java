@@ -298,27 +298,40 @@ class FooterTest {
     assertEquals("Signature did not verify", thrown.getMessage());
   }
 
-  // A P-384 DER signature is 102, 103 or 104 bytes depending on r and s, so one signature can
-  // come out at 103 without the re-signing loop; 64 make a missing loop show up.
+  // A P-384 DER signature is usually 102, 103 or 104 bytes, depending on r and s, so a single
+  // signature is often 103 bytes even without the re-signing loop. Over 64 signatures, a missing
+  // loop, or a length forced by truncating or padding, is all but certain to show.
   @Test
-  void everySignatureIs103Bytes() throws Exception {
+  void everySignatureIs103BytesAndVerifies() throws Exception {
     KeyPair keyPair = p384KeyPair();
     byte[] canonicalHash = filled((byte) 0x2a, 48);
     for (int i = 0; i < 64; i++) {
-      assertEquals(103, Footer.sign(keyPair.getPrivate(), canonicalHash).length, "signature " + i);
+      byte[] signature = Footer.sign(keyPair.getPrivate(), canonicalHash);
+      assertEquals(103, signature.length, "signature " + i);
+      assertTrue(
+        Footer.verifySignature(keyPair.getPublic(), canonicalHash, signature),
+        "signature " + i
+      );
     }
   }
 
   // footer.md gives the signature as 96 bytes, Footer.dfy as 103 (Dafny wins). A one-key footer
-  // in the spec's form is 48 + 96 bytes, shorter than 48 + 103, and Dafny rejects it as too short.
+  // in the spec's form is shorter than 48 + 103 bytes, so Dafny rejects it as too short; with two
+  // keys, the tags don't divide what is left after 103 bytes.
   @Test
   void deserializeRejectsTheSpecSignatureLength() {
-    byte[] specForm = new byte[48 + 96];
-    MalformedHeaderOrFooterException thrown = assertThrowsExactly(
+    byte[] oneKey = new byte[48 + 96];
+    byte[] twoKeys = new byte[2 * 48 + 96];
+    MalformedHeaderOrFooterException tooShort = assertThrowsExactly(
       MalformedHeaderOrFooterException.class,
-      () -> Footer.deserialize(specForm, true)
+      () -> Footer.deserialize(oneKey, true)
     );
-    assertEquals("Footer too short.", thrown.getMessage());
+    MalformedHeaderOrFooterException strangeSize = assertThrowsExactly(
+      MalformedHeaderOrFooterException.class,
+      () -> Footer.deserialize(twoKeys, true)
+    );
+    assertEquals("Footer too short.", tooShort.getMessage());
+    assertEquals("Mangled signed footer has strange size", strangeSize.getMessage());
   }
 
   @Test
