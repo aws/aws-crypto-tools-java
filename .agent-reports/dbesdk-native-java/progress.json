@@ -254,8 +254,8 @@
         "dbesdk/src/test/java/**/BeaconKeyReadFailuresTest*",
         "structured-encryption/src/test/java/**/CmmMaterialResolverRoundTripTest*"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-04T20:06:59Z"
+      "status": "done",
+      "updated": "2026-12-04T20:52:29Z"
     },
     "PublicItemEncryptor": {
       "attempts": {
