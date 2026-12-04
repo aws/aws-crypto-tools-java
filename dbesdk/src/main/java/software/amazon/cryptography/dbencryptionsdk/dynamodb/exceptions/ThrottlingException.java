@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
-import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
-
 /**
  * An AWS service, or a cache shared by concurrent callers, asked this operation to slow down.
  * Retryable.
@@ -43,7 +40,7 @@ public final class ThrottlingException extends DynamoDbEncryptionException {
     Builder requestId(String requestId);
 
     @Override
-    Builder retryable(boolean retryable);
+    Builder retryKind(RetryKind retryKind);
 
     @Override
     ThrottlingException build();
@@ -90,8 +87,8 @@ public final class ThrottlingException extends DynamoDbEncryptionException {
     }
 
     @Override
-    public Builder retryable(boolean retryable) {
-      setRetryable(retryable);
+    public Builder retryKind(RetryKind retryKind) {
+      setRetryKind(retryKind);
       return this;
     }
 

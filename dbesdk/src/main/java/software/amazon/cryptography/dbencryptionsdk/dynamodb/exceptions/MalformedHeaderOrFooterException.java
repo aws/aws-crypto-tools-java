@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
-import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
-
 /**
  * The item's {@code aws_dbe_head} or {@code aws_dbe_foot} attribute is present but can't be read:
  * the item is corrupt or was changed. Retrying the same item fails the same way.
@@ -43,7 +40,7 @@ public final class MalformedHeaderOrFooterException extends DynamoDbEncryptionEx
     Builder requestId(String requestId);
 
     @Override
-    Builder retryable(boolean retryable);
+    Builder retryKind(RetryKind retryKind);
 
     @Override
     MalformedHeaderOrFooterException build();
@@ -90,8 +87,8 @@ public final class MalformedHeaderOrFooterException extends DynamoDbEncryptionEx
     }
 
     @Override
-    public Builder retryable(boolean retryable) {
-      setRetryable(retryable);
+    public Builder retryKind(RetryKind retryKind) {
+      setRetryKind(retryKind);
       return this;
     }
 

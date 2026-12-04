@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
-import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
-
 /**
  * The JVM could not run a cryptographic operation, such as generating a key or using an algorithm
  * its {@link java.security.Provider}s don't offer.
@@ -43,7 +40,7 @@ public final class SecurityProviderException extends DynamoDbEncryptionException
     Builder requestId(String requestId);
 
     @Override
-    Builder retryable(boolean retryable);
+    Builder retryKind(RetryKind retryKind);
 
     @Override
     SecurityProviderException build();
@@ -90,8 +87,8 @@ public final class SecurityProviderException extends DynamoDbEncryptionException
     }
 
     @Override
-    public Builder retryable(boolean retryable) {
-      setRetryable(retryable);
+    public Builder retryKind(RetryKind retryKind) {
+      setRetryKind(retryKind);
       return this;
     }
 

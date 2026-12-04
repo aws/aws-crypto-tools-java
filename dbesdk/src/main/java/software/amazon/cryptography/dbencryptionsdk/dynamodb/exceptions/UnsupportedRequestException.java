@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
-import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
-
 /** A DynamoDB request the DB-ESDK cannot rewrite for an encrypted table. Change the request. */
 public final class UnsupportedRequestException extends ValidationException {
 
@@ -40,7 +37,7 @@ public final class UnsupportedRequestException extends ValidationException {
     Builder requestId(String requestId);
 
     @Override
-    Builder retryable(boolean retryable);
+    Builder retryKind(RetryKind retryKind);
 
     @Override
     UnsupportedRequestException build();
@@ -87,8 +84,8 @@ public final class UnsupportedRequestException extends ValidationException {
     }
 
     @Override
-    public Builder retryable(boolean retryable) {
-      setRetryable(retryable);
+    public Builder retryKind(RetryKind retryKind) {
+      setRetryKind(retryKind);
       return this;
     }
 

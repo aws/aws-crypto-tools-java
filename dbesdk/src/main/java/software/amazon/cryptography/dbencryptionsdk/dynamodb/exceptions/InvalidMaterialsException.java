@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
-import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
-
 /**
  * A keyring or cryptographic materials manager, often a custom one, returned materials that cannot
  * be used, such as materials with no data key.
@@ -43,7 +40,7 @@ public final class InvalidMaterialsException extends DynamoDbEncryptionException
     Builder requestId(String requestId);
 
     @Override
-    Builder retryable(boolean retryable);
+    Builder retryKind(RetryKind retryKind);
 
     @Override
     InvalidMaterialsException build();
@@ -90,8 +87,8 @@ public final class InvalidMaterialsException extends DynamoDbEncryptionException
     }
 
     @Override
-    public Builder retryable(boolean retryable) {
-      setRetryable(retryable);
+    public Builder retryKind(RetryKind retryKind) {
+      setRetryKind(retryKind);
       return this;
     }
 

@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
-import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
-
 /**
  * A resource this operation needs does not exist, such as a KMS key, a key store table or a branch
  * key. {@link #resource()} says which.
@@ -43,7 +40,7 @@ public final class ResourceNotFoundException extends DynamoDbEncryptionException
     Builder requestId(String requestId);
 
     @Override
-    Builder retryable(boolean retryable);
+    Builder retryKind(RetryKind retryKind);
 
     @Override
     ResourceNotFoundException build();
@@ -90,8 +87,8 @@ public final class ResourceNotFoundException extends DynamoDbEncryptionException
     }
 
     @Override
-    public Builder retryable(boolean retryable) {
-      setRetryable(retryable);
+    public Builder retryKind(RetryKind retryKind) {
+      setRetryKind(retryKind);
       return this;
     }
 

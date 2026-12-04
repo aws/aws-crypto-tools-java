@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
-import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
-
 /**
  * The item has neither {@code aws_dbe_head} nor {@code aws_dbe_foot}, so the DB-ESDK did not write
  * it, and the table's plaintext policy does not allow reading plaintext items.
@@ -43,7 +40,7 @@ public final class MissingEncryptionAttributesException extends DynamoDbEncrypti
     Builder requestId(String requestId);
 
     @Override
-    Builder retryable(boolean retryable);
+    Builder retryKind(RetryKind retryKind);
 
     @Override
     MissingEncryptionAttributesException build();
@@ -90,8 +87,8 @@ public final class MissingEncryptionAttributesException extends DynamoDbEncrypti
     }
 
     @Override
-    public Builder retryable(boolean retryable) {
-      setRetryable(retryable);
+    public Builder retryKind(RetryKind retryKind) {
+      setRetryKind(retryKind);
       return this;
     }
 

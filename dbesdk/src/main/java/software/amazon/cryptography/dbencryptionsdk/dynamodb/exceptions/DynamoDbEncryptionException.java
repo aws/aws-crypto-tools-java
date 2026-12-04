@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
-import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.Service;
-
 /**
  * Parent of the DB-ESDK's exception kinds. Unchecked, with one subclass per kind of failure;
  * branch on the subclass, never on the message, which can change in any release.
@@ -14,8 +11,9 @@ import software.amazon.cryptography.materialproviders.exceptions.Service;
  *
  * <p>A failure in a library the DB-ESDK calls, such as the Material Providers Library or
  * StructuredEncryption, is reported as the DB-ESDK exception of the same kind, with that library's
- * exception as the cause and its details copied: {@link #service()}, {@link #resource()}, {@link
- * #awsErrorCode()} and {@link #requestId()}. Each is null when the failure doesn't carry it. When
+ * exception as the cause and its details copied into this exception's own types: {@link
+ * #service()}, {@link #resource()}, {@link #awsErrorCode()}, {@link #requestId()} and {@link
+ * #retryKind()}. Each is null when the failure doesn't carry it. When
  * a keyring tried several keys and every attempt failed, the kind is that of the attempt most
  * likely to need action.
  */
@@ -27,7 +25,7 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   private final Resource resource;
   private final String awsErrorCode;
   private final String requestId;
-  private final boolean retryable;
+  private final RetryKind retryKind;
 
   // Package-private: the subclasses are the kinds, and only this package defines them.
   DynamoDbEncryptionException(BuilderImpl builder) {
@@ -36,7 +34,7 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     this.resource = builder.resource;
     this.awsErrorCode = builder.awsErrorCode;
     this.requestId = builder.requestId;
-    this.retryable = builder.retryable;
+    this.retryKind = builder.retryKind;
   }
 
   /** The AWS service that failed or answered with the failure; null when unknown. */
@@ -71,7 +69,15 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
    * attempts. False when the thread was interrupted, because a retry would lose the cancellation.
    */
   public boolean isRetryable() {
-    return retryable;
+    return retryKind != null;
+  }
+
+  /**
+   * Why repeating the operation later might succeed, such as {@link RetryKind#THROTTLING}; null
+   * exactly when {@link #isRetryable()} is false.
+   */
+  public RetryKind retryKind() {
+    return retryKind;
   }
 
   /** Builds one kind of {@link DynamoDbEncryptionException}; each kind narrows the return types. */
@@ -94,8 +100,11 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     /** Sets {@link DynamoDbEncryptionException#requestId()}. */
     Builder requestId(String requestId);
 
-    /** Sets {@link DynamoDbEncryptionException#isRetryable()}; false unless set. */
-    Builder retryable(boolean retryable);
+    /**
+     * Sets {@link DynamoDbEncryptionException#retryKind()}; null, the default, makes the exception
+     * not retryable.
+     */
+    Builder retryKind(RetryKind retryKind);
 
     DynamoDbEncryptionException build();
   }
@@ -108,7 +117,7 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     private Resource resource;
     private String awsErrorCode;
     private String requestId;
-    private boolean retryable;
+    private RetryKind retryKind;
 
     void setMessage(String message) {
       this.message = message;
@@ -134,8 +143,8 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
       this.requestId = requestId;
     }
 
-    void setRetryable(boolean retryable) {
-      this.retryable = retryable;
+    void setRetryKind(RetryKind retryKind) {
+      this.retryKind = retryKind;
     }
   }
 }
