@@ -3584,7 +3584,7 @@
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
-      "test": "onlyAnIncorrectDataKeyIsForAnotherKey",
+      "test": "onlyAnIncorrectDataKeyIsForAnotherKeyAndAProviderFailureIsAFailedDecryption",
       "component": "NativeMplKinds",
       "status": "TRUSTED",
       "probe": "for-another-key read as causeless ValidationException; SECURITY_PROVIDER leaves ranked as failed decryptions: each failed; review 1: SECURITY_PROVIDER dropped from the failed-decryption rank: failed"
@@ -3595,6 +3595,13 @@
       "component": "NativeMplKinds",
       "status": "TRUSTED",
       "probe": "rename only"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "eachMplKindBecomesTheStructuredEncryptionKindOfTheSameName",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "renamed from mismatchAndCryptographicFailuresBecomeTheirStructuredEncryptionKinds; VERIFICATION_FAILED -> SecurityProvider; INCORRECT_DATA_KEY dropped; SECURITY_PROVIDER by AEAD cause: each failed"
     }
   ]
 }

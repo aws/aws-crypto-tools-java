@@ -32,8 +32,10 @@ port; message texts are unchanged. Native MPL: this worktree's `mpl/`.
   `VerificationFailedException`, `SECURITY_PROVIDER` -> `SecurityProviderException`,
   `NO_RESPONSE` -> `NoResponseException`, `INCORRECT_DATA_KEY` (only from a custom manager) and
   `NO_MATCHING_DATA_KEY` -> `NoMatchingDataKeyException`. The AEAD-cause test is gone.
-- DB-ESDK (`MplFailures`): a decrypt attempt is a failed decryption only for
-  `VERIFICATION_FAILED` (a `SECURITY_PROVIDER` attempt now keeps its own kind); "for another key"
+- DB-ESDK (`MplFailures`): a decrypt attempt is a failed decryption
+  (`VerificationFailedException`, ahead of AWS failures) for `VERIFICATION_FAILED` and
+  `SECURITY_PROVIDER`, the two halves of the old `CRYPTOGRAPHIC` (independent review 1 blocked
+  ranking `SECURITY_PROVIDER` lower without an approval; listed for the operator); "for another key"
   is a `NoMatchingDataKeyException` attempt or an `IncorrectDataKeyException`. A causeless
   `ValidationException` (a malformed encrypted data key under the keyring's own key,
   `RawAesKeyring` 211) is no longer "for another key": it is reported as `ValidationException`,
