@@ -44,7 +44,7 @@ public final class KmsKeyResource implements Resource {
     return keyId;
   }
 
-  /** The Region from {@link #keyId()}, or null when it is not an ARN. */
+  /** The Region from {@link #keyId()}; null when it is not an ARN or its ARN names no Region. */
   public String region() {
     return region;
   }

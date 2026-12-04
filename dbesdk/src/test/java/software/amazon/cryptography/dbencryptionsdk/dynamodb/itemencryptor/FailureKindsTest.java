@@ -220,7 +220,10 @@ class FailureKindsTest {
         failingDecrypt(attempts(attempts(throttled), new CryptographicException("Tag mismatch")))
       ).decryptItem(item)
     );
-    assertTrue(thrown.isRetryable());
+    assertEquals(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING,
+      thrown.retryKind()
+    );
   }
 
   // A throttled materials manager keeps its kind, and a mismatched encryption context is a
