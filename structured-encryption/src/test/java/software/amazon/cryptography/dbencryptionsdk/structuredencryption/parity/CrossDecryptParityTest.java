@@ -41,6 +41,11 @@ class CrossDecryptParityTest {
   private static final byte[] TYPE_ID = { 0, 1 };
   private static final String KEY_NAMESPACE = "ns";
   private static final String KEY_NAME = "key";
+  private static final String FOOTER = "aws_dbe_foot";
+  private static final DbeAlgorithmSuite SIGNING_SUITE =
+    DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384;
+  // One encrypted data key (one Raw AES keyring): a 48-byte recipient tag, then the signature.
+  private static final int SIGNING_FOOTER_LENGTH = 48 + 103;
 
   private CmmMaterialResolver nativeMaterials;
   private DafnyStructuredEncryption dafny;
@@ -72,12 +77,13 @@ class CrossDecryptParityTest {
     );
   }
 
+  // Footer.dfy fixes the ECDSA P-384 signature at 103 bytes (its DER encoding), where footer.md
+  // says 96; native follows Dafny, so a signing footer is one 48-byte recipient tag plus 103 bytes.
   @Test
   void signingNativeEncryptDecryptsUnderDafny() {
-    assertNativeEncryptDafnyDecrypt(
-      DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384,
-      V1_FIELDS
-    );
+    Map<String, byte[][]> record = nativeEncrypt(SIGNING_SUITE, V1_FIELDS);
+    assertEquals(SIGNING_FOOTER_LENGTH, record.get(FOOTER)[1].length);
+    assertDafnyDecrypts(record, V1_FIELDS);
   }
 
   @Test
@@ -90,10 +96,9 @@ class CrossDecryptParityTest {
 
   @Test
   void signingDafnyEncryptDecryptsUnderNative() {
-    assertDafnyEncryptNativeDecrypt(
-      DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384,
-      V1_FIELDS
-    );
+    Map<String, byte[][]> record = dafnyEncrypt(SIGNING_SUITE, V1_FIELDS);
+    assertEquals(SIGNING_FOOTER_LENGTH, record.get(FOOTER)[1].length);
+    assertNativeDecrypts(record, V1_FIELDS);
   }
 
   // A SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT field forces version 2: its value is
@@ -132,6 +137,13 @@ class CrossDecryptParityTest {
     DbeAlgorithmSuite suite,
     Map<String, CryptoAction> actions
   ) {
+    assertDafnyDecrypts(nativeEncrypt(suite, actions), actions);
+  }
+
+  private Map<String, byte[][]> nativeEncrypt(
+    DbeAlgorithmSuite suite,
+    Map<String, CryptoAction> actions
+  ) {
     List<CryptoItem> items = new ArrayList<>();
     actions.forEach((name, action) ->
       items.add(new CryptoItem(Path.ofAttribute(name), terminal(name), action))
@@ -147,6 +159,13 @@ class CrossDecryptParityTest {
         new byte[][] { item.data().typeId(), item.data().value() }
       );
     }
+    return record;
+  }
+
+  private void assertDafnyDecrypts(
+    Map<String, byte[][]> record,
+    Map<String, CryptoAction> actions
+  ) {
     Map<String, byte[][]> decrypted = dafny.decrypt(TABLE, record, signed(actions));
 
     assertEquals(actions.keySet(), decrypted.keySet());
@@ -160,14 +179,26 @@ class CrossDecryptParityTest {
     DbeAlgorithmSuite suite,
     Map<String, CryptoAction> actions
   ) {
+    assertNativeDecrypts(dafnyEncrypt(suite, actions), actions);
+  }
+
+  private Map<String, byte[][]> dafnyEncrypt(
+    DbeAlgorithmSuite suite,
+    Map<String, CryptoAction> actions
+  ) {
     Map<String, byte[][]> plaintext = new LinkedHashMap<>();
     Map<String, String> actionNames = new LinkedHashMap<>();
     actions.forEach((name, action) -> {
       plaintext.put(name, new byte[][] { TYPE_ID, plaintext(name) });
       actionNames.put(name, action.name());
     });
-    Map<String, byte[][]> record = dafny.encrypt(TABLE, plaintext, actionNames, suite.name());
+    return dafny.encrypt(TABLE, plaintext, actionNames, suite.name());
+  }
 
+  private void assertNativeDecrypts(
+    Map<String, byte[][]> record,
+    Map<String, CryptoAction> actions
+  ) {
     Set<String> signed = signed(actions);
     List<AuthItem> authItems = new ArrayList<>();
     Map<String, Terminal> encrypted = new LinkedHashMap<>();
