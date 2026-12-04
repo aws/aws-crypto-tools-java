@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: `DynamoDbEncryption/src/DynamoToStruct.dfy`, `Util.dfy` at 2c5c6d2e.
+- [x] 2. Smithy model: no depth constraint in the model; nothing to port.
+- [x] 3. .dfy files: `DynamoToStruct.dfy` 309-530, 605-700, 870-920, 1139-1282.
+- [x] 4. Contracts: `ensures MAX_STRUCTURE_DEPTH < depth ==> ret.Failure?` (313).
+- [x] 5. Tests: Dafny `TestMaxDepth`, `TestTooDeep` ported to `DynamoToStructTest`; item encryptor tests at 31 and 32.
+- [x] 6. Spec prose: `ddb-attribute-serialization.md` has no depth rule; Dafny is the source.
+- [x] 7. Non-obvious: the leaf counts as a level; the conformance failure is smithy-java's validator (§3).
+- [x] 8. Non-goals: §4.
+- [x] 9. Spec written: NestingDepthLimit.md.
+- [x] 10. Source pointers: §1, §2.
+- [x] 11. Decisions: kind follows D-016 and PR #16; decrypt-side kind listed for the operator.

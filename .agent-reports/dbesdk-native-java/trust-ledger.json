@@ -3602,6 +3602,34 @@
       "component": "NativeMplKinds",
       "status": "TRUSTED",
       "probe": "renamed from mismatchAndCryptographicFailuresBecomeTheirStructuredEncryptionKinds; VERIFICATION_FAILED -> SecurityProvider; INCORRECT_DATA_KEY dropped; SECURITY_PROVIDER by AEAD cause: each failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "signingNativeEncryptDecryptsUnderDafny",
+      "component": "FooterSignatureEncoding",
+      "status": "TRUSTED",
+      "probe": "Footer.SIGNATURE_SIZE 103 -> 102: expected 151 but was 150"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "signingDafnyEncryptDecryptsUnderNative",
+      "component": "FooterSignatureEncoding",
+      "status": "TRUSTED",
+      "probe": "Footer.SIGNATURE_SIZE 103 -> 102: native decrypt of the Dafny record failed (Mangled signed footer has strange size); the length assert checks the oracle only"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "everySignatureIs103BytesAndVerifies",
+      "component": "FooterSignatureEncoding",
+      "status": "TRUSTED",
+      "probe": "Footer.sign returns the first signature without the length retry: failed; Footer.sign forcing 103 bytes with Arrays.copyOf and no retry: failed (signature did not verify)"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "deserializeRejectsTheSpecSignatureLength",
+      "component": "FooterSignatureEncoding",
+      "status": "TRUSTED",
+      "probe": "too-short bound 48+103 -> 48+96: failed (strange size instead of too short); two-key 2*48+96 form pins 'strange size'. Pins message text: both cases share MalformedHeaderOrFooterException"
     }
   ]
 }

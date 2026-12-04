@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: `DynamoDbEncryption/dafny/StructuredEncryption/src/Footer.dfy` at 2c5c6d2e.
+- [x] 2. Smithy model: no footer shapes; nothing to port.
+- [x] 3. .dfy files: `Footer.dfy` 39-57 (layout), 84-140 (verify), 340-410 (create).
+- [x] 4. Contracts: `Signature` subset type fixes 103 bytes.
+- [x] 5. Tests: native `CrossDecryptParityTest` signing tests now assert 151-byte footers both ways.
+- [x] 6. Spec prose: `footer.md` 27 says 96; disagreement recorded §2.
+- [x] 7. Non-obvious: DER, not r||s; length fixed by re-signing.
+- [x] 8. Non-goals: §4.
+- [x] 9. Spec written: FooterSignatureEncoding.md.
+- [x] 10. Source pointers: §1, §3.
+- [x] 11. Decisions: none (Dafny-over-spec is constraint 1); spec fix listed as an operator action.
