@@ -31,8 +31,10 @@ val bouncyCastleVersion: String by project
 // The usage examples in examples/ (decision D-010: they define the public API). This source set
 // compiles them against the library, and `test` depends on it, so an API change that breaks one
 // fails the local checks. They are compiled only; running them needs AWS resources.
+// The examples come from origin/main, plus PR #16's ManipulationUtils.java (decision D-026); no
+// examples branch is merged into this one, so there is no errorhandling/ folder here. Each run
+// compiles PR #16's errorhandling/ examples in a scratch copy outside the repository instead.
 // Excluded files, each for a recorded reason:
-//   errorhandling/: the error-handling examples don't have to compile yet (decision D-011).
 //   GetEncryptedDataKeyDescriptionExample.java: the operation is not implemented yet (D-012).
 // examplesNotYet: examples that call public API not implemented yet. Remove each entry when its
 // API lands; the list must be empty before this work is reviewed.
@@ -44,7 +46,6 @@ val examplesNotYet = listOf(
 val examples: SourceSet by sourceSets.creating {
     java {
         setSrcDirs(listOf("examples/src/main/java"))
-        exclude("**/errorhandling/**")
         exclude(
             "**/examples/GetEncryptedDataKeyDescriptionExample.java",
         )
