@@ -36,6 +36,7 @@ import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
@@ -609,6 +610,30 @@ class DynamoDbEncryptionTransformsTest {
       VerificationFailedException.class,
       () -> reader.logicalTableName(TABLE + "-other").build().decryptItem(written)
     );
+  }
+
+  // Dafny PutItemTransform reaches the item encryptor's attribute-name check (65535 characters).
+  @Test
+  void putInputRejectsAnAttributeNameOver65535Characters() {
+    String name = "a".repeat(65536);
+    DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
+      .builder()
+      .tableConfigs(
+        DynamoDbTableEncryptionConfig
+          .builder()
+          .tableName(TABLE)
+          .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign(name).build())
+          .keyring(rawAesTable(TABLE).keyring().orElseThrow())
+          .build()
+      )
+      .build();
+    PutItemRequest put = PutItemRequest
+      .builder()
+      .tableName(TABLE)
+      .item(Map.of("pk", AttributeValue.fromS("key"), name, AttributeValue.fromS("v")))
+      .build();
+
+    assertThrowsExactly(InvalidItemException.class, () -> transforms.putItemInputTransform(put));
   }
 
   @Test

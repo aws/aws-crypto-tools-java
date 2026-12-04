@@ -408,4 +408,32 @@ class DynamoDbItemEncryptorTest {
     assertEquals("Depth of attribute structure to serialize exceeds limit of 32", onDecrypt.getMessage());
     assertInstanceOf(DynamoToStructException.class, onEncrypt.getCause());
   }
+
+  private static Map<String, AttributeValue> encryptWithAttributeNamed(String name) {
+    DynamoDbItemEncryptor encryptor = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign(name).build())
+      .keyring(keyring())
+      .build();
+    Map<String, AttributeValue> item = Map.of(
+      "pk", AttributeValue.fromS("key"),
+      name, AttributeValue.fromS("v")
+    );
+    assertEquals(item, encryptor.decryptItem(encryptor.encryptItem(item).encryptedItem()).plaintextItem());
+    return item;
+  }
+
+  // Dafny's item encryptor checks each top-level name with DDB.IsValid_AttributeName: at most
+  // 65535 UTF-16 code units. 65535 two-byte characters (131070 UTF-8 bytes) are still accepted.
+  @Test
+  void anAttributeNameOver65535CharactersIsAnInvalidItem() {
+    encryptWithAttributeNamed("a".repeat(65535));
+    encryptWithAttributeNamed("\u00e9".repeat(65535));
+    InvalidItemException thrown = assertThrowsExactly(
+      InvalidItemException.class,
+      () -> encryptWithAttributeNamed("a".repeat(65536))
+    );
+    assertEquals("Attribute name must be at most 65535 characters long.", thrown.getMessage());
+  }
 }

@@ -40,6 +40,8 @@ import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
  */
 public final class ItemEncryptorCore {
 
+  private static final int MAX_ATTRIBUTE_NAME_LENGTH = 65535;
+
   private static final String HEADER_FIELD = "aws_dbe_head";
 
   private final ItemEncryptorConfig config;
@@ -109,6 +111,7 @@ public final class ItemEncryptorCore {
     } catch (StructuredEncryptionException e) {
       throw MplFailures.fromStructuredEncryption(e);
     }
+    requireValidAttributeNames(encrypted.structure());
 
     Map<String, AttributeValue> item = DynamoToStruct.structuredToItemEncrypt(
       encrypted.structure(),
@@ -177,6 +180,20 @@ public final class ItemEncryptorCore {
     return new Result(item, parsedHeader(decrypted));
   }
 
+  // Dafny's DDB.IsValid_AttributeName, checked once StructuredEncryption returns: at most 65535
+  // UTF-16 code units, and empty is allowed. Names nested inside a map are limited in UTF-8 bytes
+  // by DynamoToStruct instead.
+  private static void requireValidAttributeNames(Map<String, Terminal> structure) {
+    for (String name : structure.keySet()) {
+      if (name.length() > MAX_ATTRIBUTE_NAME_LENGTH) {
+        throw InvalidItemException
+          .builder()
+          .message("Attribute name must be at most 65535 characters long.")
+          .build();
+      }
+    }
+  }
+
   // DynamoToStruct refuses an attribute value it can't serialize, for example one nested more than
   // 32 levels deep. That is a problem with the item's content, on encrypt and decrypt alike.
   private static Map<String, Terminal> toStructured(
@@ -192,8 +209,7 @@ public final class ItemEncryptorCore {
 
   // Dafny builds the header after StructuredEncryption returns, so the signature-scope check and
   // the selector context conversion can fail a call whose item was already encrypted or
-  // decrypted. Dafny also checks that each name is a valid attribute name; StructuredEncryption
-  // returns only the item's own names, which Dafny's input type has already validated.
+  // decrypted.
   private ParsedHeader parsedHeader(MapStructureOutput output) {
     for (String name : output.cryptoSchema().keySet()) {
       if (!config.inSignatureScope(name)) {
