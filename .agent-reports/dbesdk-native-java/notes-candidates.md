@@ -58,3 +58,6 @@ Source: sdk-core 2.31.48 `SdkException.java` 84-86, `SdkServiceException.java` 9
 ## 2026-12-04 | `AEADBadTagException` extends `BadPaddingException`
 Only the tag subclass means "wrong key or changed data"; other JCA failures in AES-GCM decrypt mean the provider couldn't run it.
 Source: `mpl/.../internal/primitives/AesGcm.java` `decryptFailure`; `dbesdk-behavior/NativeMplKinds.md` §3.
+
+## 2026-12-04 | smithy-java's request Validator can't carry a DynamoDB item nested ~20 levels deep
+`Validator.ShapeValidator.pushPath` resizes its path array to `min(maxDepth - depth, 1.5 * depth)`, which falls below the current depth near the limit (core 1.4.0 to 1.9.1), and `HandlerAssembler` always installs it, so every Java test server fails before the handler. Source: `dbesdk-behavior/NestingDepthLimit.md` §3.
