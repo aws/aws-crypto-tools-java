@@ -3504,6 +3504,13 @@
       "component": "DbEsdkErrorTypes",
       "status": "TRUSTED",
       "probe": "an SE failure with no MPL cause got TRANSIENT: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aFailedDecryptionWinsOverAnAwsFailureAndIsRetryableIfAnyAttemptIs (retryKind assert)",
+      "component": "DbEsdkErrorTypes",
+      "status": "TRUSTED",
+      "probe": "MPL THROTTLING -> TRANSIENT: failed"
     }
   ]
 }
