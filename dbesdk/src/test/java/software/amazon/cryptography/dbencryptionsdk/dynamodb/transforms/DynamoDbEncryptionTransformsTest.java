@@ -633,7 +633,11 @@ class DynamoDbEncryptionTransformsTest {
       .item(Map.of("pk", AttributeValue.fromS("key"), name, AttributeValue.fromS("v")))
       .build();
 
-    assertThrowsExactly(InvalidItemException.class, () -> transforms.putItemInputTransform(put));
+    assertEquals(
+      "Attribute name must be at most 65535 UTF-16 code units long.",
+      assertThrowsExactly(InvalidItemException.class, () -> transforms.putItemInputTransform(put))
+        .getMessage()
+    );
   }
 
   @Test

@@ -409,7 +409,7 @@ class DynamoDbItemEncryptorTest {
     assertInstanceOf(DynamoToStructException.class, onEncrypt.getCause());
   }
 
-  private static Map<String, AttributeValue> encryptWithAttributeNamed(String name) {
+  private static void roundTripWithAttributeNamed(String name) {
     DynamoDbItemEncryptor encryptor = DynamoDbItemEncryptor
       .builder()
       .logicalTableName("table")
@@ -421,19 +421,24 @@ class DynamoDbItemEncryptorTest {
       name, AttributeValue.fromS("v")
     );
     assertEquals(item, encryptor.decryptItem(encryptor.encryptItem(item).encryptedItem()).plaintextItem());
-    return item;
   }
 
   // Dafny's item encryptor checks each top-level name with DDB.IsValid_AttributeName: at most
-  // 65535 UTF-16 code units. 65535 two-byte characters (131070 UTF-8 bytes) are still accepted.
+  // 65535 UTF-16 code units. 65535 two-byte characters (131070 UTF-8 bytes) are still accepted,
+  // and 32768 supplementary characters (32768 code points, 65536 code units) are not.
   @Test
-  void anAttributeNameOver65535CharactersIsAnInvalidItem() {
-    encryptWithAttributeNamed("a".repeat(65535));
-    encryptWithAttributeNamed("\u00e9".repeat(65535));
-    InvalidItemException thrown = assertThrowsExactly(
+  void anAttributeNameOver65535CodeUnitsIsAnInvalidItem() {
+    roundTripWithAttributeNamed("a".repeat(65535));
+    roundTripWithAttributeNamed("\u00e9".repeat(65535));
+    InvalidItemException oneTooMany = assertThrowsExactly(
       InvalidItemException.class,
-      () -> encryptWithAttributeNamed("a".repeat(65536))
+      () -> roundTripWithAttributeNamed("a".repeat(65536))
     );
-    assertEquals("Attribute name must be at most 65535 characters long.", thrown.getMessage());
+    InvalidItemException supplementary = assertThrowsExactly(
+      InvalidItemException.class,
+      () -> roundTripWithAttributeNamed("\uD83D\uDE00".repeat(32768))
+    );
+    assertEquals("Attribute name must be at most 65535 UTF-16 code units long.", oneTooMany.getMessage());
+    assertEquals("Attribute name must be at most 65535 UTF-16 code units long.", supplementary.getMessage());
   }
 }

@@ -171,6 +171,7 @@ public final class ItemEncryptorCore {
     } catch (StructuredEncryptionException e) {
       throw MplFailures.fromStructuredEncryption(e);
     }
+    requireValidAttributeNames(decrypted.structure());
 
     Map<String, AttributeValue> item = DynamoToStruct.structuredToItemDecrypt(
       decrypted.structure(),
@@ -180,15 +181,18 @@ public final class ItemEncryptorCore {
     return new Result(item, parsedHeader(decrypted));
   }
 
-  // Dafny's DDB.IsValid_AttributeName, checked once StructuredEncryption returns: at most 65535
-  // UTF-16 code units, and empty is allowed. Names nested inside a map are limited in UTF-8 bytes
-  // by DynamoToStruct instead.
+  // Dafny's DDB.IsValid_AttributeName, checked once StructuredEncryption returns, on encrypt and on
+  // decrypt: at most 65535 UTF-16 code units, and empty is allowed. Dafny checks the crypto
+  // schema's names again when it builds the header; they are a subset of these. Names nested
+  // inside a map are limited in UTF-8 bytes by DynamoToStruct instead.
   private static void requireValidAttributeNames(Map<String, Terminal> structure) {
     for (String name : structure.keySet()) {
       if (name.length() > MAX_ATTRIBUTE_NAME_LENGTH) {
         throw InvalidItemException
           .builder()
-          .message("Attribute name must be at most 65535 characters long.")
+          .message(
+            "Attribute name must be at most " + MAX_ATTRIBUTE_NAME_LENGTH + " UTF-16 code units long."
+          )
           .build();
       }
     }
