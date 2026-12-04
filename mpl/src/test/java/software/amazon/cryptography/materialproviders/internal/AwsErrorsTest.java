@@ -101,7 +101,7 @@ class AwsErrorsTest {
       software.amazon.awssdk.core.exception.ApiCallAttemptTimeoutException.create(1000)
     )) {
       MaterialProvidersException mapped = from(e);
-      assertEquals(ErrorKind.DISPATCH, mapped.kind(), e.getMessage());
+      assertEquals(ErrorKind.NO_RESPONSE, mapped.kind(), e.getMessage());
       assertTrue(mapped.isRetryable(), e.getMessage());
       assertSame(e, mapped.getCause());
     }

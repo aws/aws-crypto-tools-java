@@ -19,6 +19,7 @@ import software.amazon.cryptography.materialproviders.OnDecryptResponse;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
 import software.amazon.cryptography.materialproviders.OnEncryptResponse;
 import software.amazon.cryptography.materialproviders.SecretBytes;
+import software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
@@ -192,7 +193,7 @@ public final class RawRsaKeyring implements Keyring {
         //#   plaintext data key.
         return OnDecryptResponse.builder().materials(unwrapped.addTo(materials)).build();
       }
-      errors.add(new ValidationException(KeyringNames.incorrectRawDataKeys(i, "RSAKeyring", edk.keyProviderId())));
+      errors.add(new IncorrectDataKeyException(KeyringNames.incorrectRawDataKeys(i, "RSAKeyring", edk.keyProviderId())));
     }
     //= spec/framework/raw-rsa-keyring.md#ondecrypt
     //# If no decryption succeeds, the keyring MUST fail and MUST NOT modify

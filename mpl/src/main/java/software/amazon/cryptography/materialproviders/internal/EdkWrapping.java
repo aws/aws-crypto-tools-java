@@ -11,7 +11,7 @@ import software.amazon.cryptography.materialproviders.EncryptedDataKey;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.EncryptionMaterials;
 import software.amazon.cryptography.materialproviders.SecretBytes;
-import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
+import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.primitives.AesGcm;
@@ -297,7 +297,7 @@ public final class EdkWrapping {
       return new UnwrapResult<>(plaintextDataKey, symmetricSigningKey, unwrapped.info);
     } catch (GeneralSecurityException e) {
       Bytes.zero(symmetricSigningKey);
-      throw new CryptographicException(e.getMessage(), e);
+      throw AesGcm.decryptFailure(e);
     } finally {
       Bytes.zero(pdkEncryptionKey);
       Bytes.zero(unwrapped.unwrappedMaterial);
@@ -348,7 +348,7 @@ public final class EdkWrapping {
       return new Intermediate<>(wrapped, symmetricSigningKey, generated.info);
     } catch (GeneralSecurityException e) {
       Bytes.zero(symmetricSigningKey);
-      throw new CryptographicException(e.getMessage(), e);
+      throw new SecurityProviderException(e.getMessage(), e);
     } finally {
       Bytes.zero(pdkEncryptionKey);
       Bytes.zero(generated.plaintextMaterial);

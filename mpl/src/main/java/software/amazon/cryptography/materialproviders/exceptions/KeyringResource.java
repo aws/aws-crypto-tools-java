@@ -5,7 +5,7 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import java.util.Objects;
 
 /** A keyring, such as a child keyring of a multi keyring that failed. */
-public final class KeyringResource implements Resource {
+public final class KeyringResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 

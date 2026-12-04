@@ -31,7 +31,7 @@ import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException;
 import software.amazon.cryptography.materialproviders.exceptions.ConflictException;
-import software.amazon.cryptography.materialproviders.exceptions.DispatchException;
+import software.amazon.cryptography.materialproviders.exceptions.NoResponseException;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException;
@@ -321,7 +321,7 @@ class DynamoDbKeyStoreTest {
         .build()
     ) {
       MaterialProvidersException dispatch = assertThrows(
-        DispatchException.class,
+        NoResponseException.class,
         () -> builder(KmsConfiguration.kmsKeyArn(kmsKey)).kmsClient(unreachable).build().getActiveBranchKey(b -> b.branchKeyId("taken")).branchKeyMaterials()
       );
       assertInstanceOf(SdkClientException.class, dispatch.getCause());

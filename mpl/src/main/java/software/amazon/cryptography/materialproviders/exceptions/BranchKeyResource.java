@@ -5,7 +5,7 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import java.util.Objects;
 
 /** A branch key in a key store. */
-public final class BranchKeyResource implements Resource {
+public final class BranchKeyResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 

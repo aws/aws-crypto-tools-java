@@ -4,7 +4,6 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.crypto.AEADBadTagException;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.exception.SdkServiceException;
@@ -29,7 +28,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Throttli
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
-import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 
@@ -116,7 +114,7 @@ public final class MplFailures {
     if (failure.kind() == ErrorKind.THROTTLING) {
       return RetryKind.THROTTLING;
     }
-    if (failure.kind() == ErrorKind.DISPATCH) {
+    if (failure.kind() == ErrorKind.NO_RESPONSE) {
       return RetryKind.TRANSIENT;
     }
     SdkException firstSdkFailure = failure.findCause(SdkException.class).orElse(null);
@@ -155,11 +153,11 @@ public final class MplFailures {
     };
   }
 
-  // An MPL resource type this library doesn't know (a library built on the MPL may add its own)
-  // has no DB-ESDK counterpart, so the DB-ESDK exception has no resource.
+  // The MPL's Resource has exactly these four subclasses; the null return covers only a null
+  // resource, because Java 8, which the MPL targets, can't declare the class sealed for a switch.
   private static Resource resource(software.amazon.cryptography.materialproviders.exceptions.Resource mpl) {
     if (mpl instanceof software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource key) {
-      return KmsKeyResource.of(key.arn());
+      return KmsKeyResource.of(key.keyId());
     }
     if (mpl instanceof software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource key) {
       return BranchKeyResource.of(key.id());
@@ -175,7 +173,7 @@ public final class MplFailures {
 
   // Every attempt in a decrypt-materials call, nested ones included, falls in one of these cases,
   // as the native MPL reports them today; the first case that any attempt is in decides:
-  // - a data key failed to decrypt (CRYPTOGRAPHIC): VerificationFailedException, because a wrong
+  // - a data key failed to decrypt (VERIFICATION_FAILED): VerificationFailedException, because a wrong
   //   key or a changed item is more actionable than any AWS failure next to it;
   // - AWS answered a call with an error (an AWS service exception among its causes):
   //   ServiceException, with the first such attempt's details;
@@ -183,9 +181,10 @@ public final class MplFailures {
   //   a call AWS never answered: the DB-ESDK exception of that attempt's kind, with its details.
   //   An attempt that isn't an MPL exception is a caller's keyring failing on its own; it reaches
   //   the caller unchanged, as it does when a caller's materials manager throws it directly;
-  // - the data key is for another key (no failures, or a VALIDATION failure with no cause and no
-  //   service, which is how the raw keyrings report an encrypted data key for another key):
-  //   NoMatchingDataKeyException.
+  // - the data key is for another key (a NO_MATCHING_DATA_KEY with no failures, or an
+  //   INCORRECT_DATA_KEY, which is how the raw keyrings report each encrypted data key for another
+  //   key): NoMatchingDataKeyException. A malformed encrypted data key under the keyring's own key
+  //   is a VALIDATION failure, so it is the case above.
   private static DynamoDbEncryptionException decryptMaterialsFailure(
     StructuredEncryptionException failure,
     MaterialProvidersException attempts
@@ -195,7 +194,7 @@ public final class MplFailures {
     Throwable awsFailure = null;
     Throwable otherFailure = null;
     for (Throwable leaf : leaves) {
-      if (leaf instanceof CryptographicException) {
+      if (leaf instanceof software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException) {
         return VerificationFailedException
           .builder()
           .message(failure.getMessage())
@@ -241,31 +240,25 @@ public final class MplFailures {
   }
 
   private static boolean isForAnotherKey(Throwable attempt) {
-    if (attempt instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException) {
-      return true;
-    }
     return (
-      attempt instanceof software.amazon.cryptography.materialproviders.exceptions.ValidationException validation &&
-      validation.getCause() == null &&
-      validation.service() == null
+      attempt instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException ||
+      attempt instanceof software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException
     );
   }
 
   // The DB-ESDK kind of an MPL failure. In a decrypt-materials call it is used only for an attempt
-  // that is neither a failed decryption, an AWS failure, nor for another key, so the CRYPTOGRAPHIC
-  // and NO_MATCHING_DATA_KEY arms are reached only from fromMpl. CRYPTOGRAPHIC is split as
-  // StructuredEncryption splits it: a rejected AES-GCM tag is a failed check, anything else a
-  // provider failure.
+  // that is neither a failed decryption, an AWS failure, nor for another key, so the
+  // VERIFICATION_FAILED, NO_MATCHING_DATA_KEY and INCORRECT_DATA_KEY arms are reached only from
+  // fromMpl.
   private static DynamoDbEncryptionException.Builder sameKind(MaterialProvidersException attempt) {
     return switch (attempt.kind()) {
-      case CRYPTOGRAPHIC -> attempt.findCause(AEADBadTagException.class).isPresent()
-        ? VerificationFailedException.builder()
-        : SecurityProviderException.builder();
-      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
+      case VERIFICATION_FAILED -> VerificationFailedException.builder();
+      case SECURITY_PROVIDER -> SecurityProviderException.builder();
+      case NO_MATCHING_DATA_KEY, INCORRECT_DATA_KEY -> NoMatchingDataKeyException.builder();
       case ACCESS_DENIED -> AccessDeniedException.builder();
       case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
       case THROTTLING -> ThrottlingException.builder();
-      case DISPATCH -> NoResponseException.builder();
+      case NO_RESPONSE -> NoResponseException.builder();
       case SERVICE, CONFLICT -> ServiceException.builder();
       case VALIDATION -> ValidationException.builder();
       case INVALID_MATERIALS -> InvalidMaterialsException.builder();

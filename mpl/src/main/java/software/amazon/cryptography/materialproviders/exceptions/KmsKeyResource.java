@@ -5,17 +5,17 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import java.util.Objects;
 
 /** A KMS key, named the way the keyring or key store named it in its call to AWS KMS. */
-public final class KmsKeyResource implements Resource {
+public final class KmsKeyResource extends Resource {
 
   private static final long serialVersionUID = 1L;
   // arn:partition:kms:region:account:resource
   private static final int ARN_REGION_INDEX = 3;
 
-  private final String arn;
+  private final String keyId;
   private final String region;
 
-  private KmsKeyResource(String arn, String region) {
-    this.arn = arn;
+  private KmsKeyResource(String keyId, String region) {
+    this.keyId = keyId;
     this.region = region;
   }
 
@@ -37,27 +37,27 @@ public final class KmsKeyResource implements Resource {
   }
 
   /** The key identifier as passed to AWS KMS. An ARN for a configured key ARN; otherwise the alias or key ID as given. */
-  public String arn() {
-    return arn;
+  public String keyId() {
+    return keyId;
   }
 
-  /** The Region from {@link #arn()}, or null when it is not an ARN (an alias name or a bare key ID). */
+  /** The Region from {@link #keyId()}; null when it is not an ARN (an alias name or a bare key ID) or names no Region. */
   public String region() {
     return region;
   }
 
   @Override
   public boolean equals(Object o) {
-    return o instanceof KmsKeyResource && arn.equals(((KmsKeyResource) o).arn);
+    return o instanceof KmsKeyResource && keyId.equals(((KmsKeyResource) o).keyId);
   }
 
   @Override
   public int hashCode() {
-    return arn.hashCode();
+    return keyId.hashCode();
   }
 
   @Override
   public String toString() {
-    return "KmsKeyResource(" + arn + ")";
+    return "KmsKeyResource(" + keyId + ")";
   }
 }

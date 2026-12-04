@@ -112,7 +112,7 @@ class KmsKeyringsNativeApiTest {
     try {
       AwsKmsKeyring keyring = AwsKmsKeyring.builder().kmsKeyId(key).kmsClient(unreachable).build();
       MaterialProvidersException e = assertThrows(MaterialProvidersException.class, () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(start).build()));
-      assertEquals(ErrorKind.DISPATCH, e.kind());
+      assertEquals(ErrorKind.NO_RESPONSE, e.kind());
       assertTrue(e.getCause() instanceof SdkClientException, String.valueOf(e.getCause()));
       assertTrue(e.isRetryable());
     } finally {

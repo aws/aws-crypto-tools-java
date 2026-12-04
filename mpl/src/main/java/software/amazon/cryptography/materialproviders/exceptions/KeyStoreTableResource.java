@@ -5,7 +5,7 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import java.util.Objects;
 
 /** The DynamoDB table that holds a key store. */
-public final class KeyStoreTableResource implements Resource {
+public final class KeyStoreTableResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 

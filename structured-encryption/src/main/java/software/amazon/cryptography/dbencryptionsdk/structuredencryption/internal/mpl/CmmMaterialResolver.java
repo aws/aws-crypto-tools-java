@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.crypto.AEADBadTagException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.StructuredEncryptionClient;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.V2EncryptionContext;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.AccessDeniedException;
@@ -232,14 +231,15 @@ public final class CmmMaterialResolver {
       case THROTTLING -> ThrottlingException.builder();
       case ACCESS_DENIED -> AccessDeniedException.builder();
       case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
-      case DISPATCH -> NoResponseException.builder();
-      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
+      case NO_RESPONSE -> NoResponseException.builder();
+      // An encrypted data key for another key reaches this caller directly only from a custom
+      // manager; the MPL's own keyrings report it as one of a NO_MATCHING_DATA_KEY's attempts.
+      case NO_MATCHING_DATA_KEY, INCORRECT_DATA_KEY -> NoMatchingDataKeyException.builder();
       case VALIDATION -> ValidationException.builder();
       case INVALID_MATERIALS -> InvalidMaterialsException.builder();
       case ENCRYPTION_CONTEXT_MISMATCH -> EncryptionContextMismatchException.builder();
-      case CRYPTOGRAPHIC -> failedCheck(failure)
-        ? VerificationFailedException.builder()
-        : SecurityProviderException.builder();
+      case VERIFICATION_FAILED -> VerificationFailedException.builder();
+      case SECURITY_PROVIDER -> SecurityProviderException.builder();
       // INTERNAL, and any kind added to the MPL later.
       default -> InternalException.builder();
     };
@@ -251,16 +251,6 @@ public final class CmmMaterialResolver {
       .awsErrorCode(failure.awsErrorCode())
       .requestId(failure.requestId())
       .build();
-  }
-
-  // The MPL's CRYPTOGRAPHIC kind covers both a check that failed and a primitive that couldn't
-  // run. A rejected AES-GCM tag is a failed check; any other cryptographic failure is treated as
-  // a provider failure, which is what every unwrapped native MPL site raises (key generation, an
-  // unsupported algorithm, a wrap). The MPL's other failed checks, such as the ECDH commitment
-  // comparison, happen inside a keyring's decrypt attempts and arrive inside a
-  // NO_MATCHING_DATA_KEY failure instead.
-  private static boolean failedCheck(MaterialProvidersException failure) {
-    return failure.findCause(AEADBadTagException.class).isPresent();
   }
 
   // The MPL decodes the key bytes when the key is read, before the MPL materials are destroyed

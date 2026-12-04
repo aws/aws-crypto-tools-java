@@ -14,7 +14,7 @@ import software.amazon.awssdk.services.dynamodb.model.CancellationReason;
 import software.amazon.awssdk.services.dynamodb.model.TransactionCanceledException;
 import software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException;
 import software.amazon.cryptography.materialproviders.exceptions.ConflictException;
-import software.amazon.cryptography.materialproviders.exceptions.DispatchException;
+import software.amazon.cryptography.materialproviders.exceptions.NoResponseException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException;
@@ -75,7 +75,7 @@ public final class AwsErrors {
     String message = e.getMessage();
     if (!(e instanceof AwsServiceException)) {
       // Only a transport failure is worth retrying; a client-side failure such as missing credentials is configuration.
-      return isTransportFailure(e) ? new DispatchException(message, e, service, resource) : new ValidationException(message, e, service, resource);
+      return isTransportFailure(e) ? new NoResponseException(message, e, service, resource) : new ValidationException(message, e, service, resource);
     }
     AwsServiceException answer = (AwsServiceException) e;
     String code = answer.awsErrorDetails() == null ? null : answer.awsErrorDetails().errorCode();

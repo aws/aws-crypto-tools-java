@@ -6,7 +6,8 @@ import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.List;
 import software.amazon.awssdk.core.exception.SdkException;
-import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
+import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
+import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.materialproviders.internal.EcdhEdkWrapping;
@@ -57,7 +58,7 @@ public final class Errors {
         if (origin.equals(Ecdh.class.getName())) {
           return AtomicPrimitives.ecdhError((MaterialProvidersException) e);
         }
-        if (!(e instanceof CryptographicException && e.getCause() instanceof GeneralSecurityException)) {
+        if (!(isCryptographic(e) && e.getCause() instanceof GeneralSecurityException)) {
           throw new IllegalStateException("no old-API mapping for a failure thrown in " + origin, e);
         }
       }
@@ -77,12 +78,17 @@ public final class Errors {
       }
     }
     // A JCE failure inside a primitive surfaced as the primitives library's opaque error.
-    if (e instanceof CryptographicException && e.getCause() instanceof GeneralSecurityException) {
+    if (isCryptographic(e) && e.getCause() instanceof GeneralSecurityException) {
       return OpaqueError.builder().obj(e.getCause()).build();
     }
     if (e instanceof MaterialProvidersException) {
       return AwsCryptographicMaterialProvidersException.builder().message(e.getMessage()).build();
     }
     return e;
+  }
+
+  // The two kinds the native MPL splits the Dafny-based MPL's one primitives failure into.
+  private static boolean isCryptographic(Throwable e) {
+    return e instanceof VerificationFailedException || e instanceof SecurityProviderException;
   }
 }

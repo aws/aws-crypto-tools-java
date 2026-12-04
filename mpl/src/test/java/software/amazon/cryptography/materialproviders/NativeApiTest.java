@@ -10,16 +10,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import javax.crypto.AEADBadTagException;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
-import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.EncryptionContextMismatchException;
 import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
+import software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException;
+import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
+import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
+import software.amazon.cryptography.materialproviders.internal.primitives.AesGcm;
 import software.amazon.cryptography.materialproviders.internal.primitives.EcKeys;
 import software.amazon.cryptography.materialproviders.internal.primitives.RsaKeyGeneration;
+import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
+import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 import software.amazon.cryptography.materialproviders.keyrings.RawRsaKeyring;
 
 // Native API behavior the old-API differential tests cannot see: error kinds, documented orders, and defensive copies.
@@ -28,7 +34,7 @@ class NativeApiTest {
   private static final byte[][] RSA = RsaKeyGeneration.generateKeyPair(2048);
 
   @Test
-  void aTamperedRsaKeyIsACryptographicFailure() {
+  void aTamperedRsaKeyIsAVerificationFailure() {
     RawRsaKeyring keyring = rsa(RSA[0].clone(), RSA[1].clone());
     EncryptionMaterials encrypted = keyring.onEncrypt(OnEncryptRequest.builder().materials(EncryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF).build()).build()).materials();
     EncryptedDataKey edk = encrypted.encryptedDataKeys().get(0);
@@ -42,7 +48,7 @@ class NativeApiTest {
           .ciphertext(ciphertext)
           .build())).build())
     );
-    assertInstanceOf(CryptographicException.class, e.failures().get(0));
+    assertInstanceOf(VerificationFailedException.class, e.failures().get(0));
   }
 
   @Test
@@ -129,6 +135,53 @@ class NativeApiTest {
     // A missing required key stays a validation failure.
     DecryptMaterialsRequest missing = request.toBuilder().reproducedEncryptionContext(EncryptionContext.of("a", "1")).build();
     assertEquals("Reproduced encryption context missing required keys.", assertThrows(ValidationException.class, () -> required.decryptMaterials(missing)).getMessage());
+  }
+
+  // A keyring tries only the encrypted data keys with its own provider ID; it reports each other one
+  // as for another key, and a key under its own name that doesn't decrypt as a failed check.
+  @Test
+  void theRawKeyringsTellAnotherKeyFromAWrongKey() {
+    RawAesKeyring writer = aes("writer", (byte) 1);
+    EncryptedDataKey edk = writer
+      .onEncrypt(OnEncryptRequest.builder().materials(EncryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF).build()).build())
+      .materials()
+      .encryptedDataKeys()
+      .get(0);
+    OnDecryptRequest request = OnDecryptRequest.builder().materials(decryption()).encryptedDataKeys(Collections.singletonList(edk)).build();
+    NoMatchingDataKeyException anotherKey = assertThrows(NoMatchingDataKeyException.class, () -> aes("reader", (byte) 1).onDecrypt(request));
+    assertInstanceOf(IncorrectDataKeyException.class, anotherKey.failures().get(0));
+    assertEquals(ErrorKind.INCORRECT_DATA_KEY, ((IncorrectDataKeyException) anotherKey.failures().get(0)).kind());
+    NoMatchingDataKeyException wrongKey = assertThrows(NoMatchingDataKeyException.class, () -> aes("writer", (byte) 2).onDecrypt(request));
+    VerificationFailedException failedCheck = assertInstanceOf(VerificationFailedException.class, wrongKey.failures().get(0));
+    assertEquals(ErrorKind.VERIFICATION_FAILED, failedCheck.kind());
+    assertInstanceOf(AEADBadTagException.class, failedCheck.getCause());
+
+    RawRsaKeyring rsaWriter = rsa(RSA[0].clone(), RSA[1].clone());
+    EncryptedDataKey rsaEdk = rsaWriter
+      .onEncrypt(OnEncryptRequest.builder().materials(EncryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF).build()).build())
+      .materials()
+      .encryptedDataKeys()
+      .get(0);
+    RawRsaKeyring otherNamespace = RawRsaKeyring.builder().keyNamespace("other").keyName("name").paddingScheme(PaddingScheme.OAEP_SHA256_MGF1).privateKey(SecretBytes.copyOf(RSA[1].clone())).build();
+    NoMatchingDataKeyException rsaAnotherKey = assertThrows(
+      NoMatchingDataKeyException.class,
+      () -> otherNamespace.onDecrypt(OnDecryptRequest.builder().materials(decryption()).encryptedDataKeys(Collections.singletonList(rsaEdk)).build())
+    );
+    assertInstanceOf(IncorrectDataKeyException.class, rsaAnotherKey.failures().get(0));
+  }
+
+  // A rejected tag means a wrong key or changed data; any other JCA failure means AES-GCM couldn't run.
+  @Test
+  void anAesGcmDecryptFailureIsAFailedCheckOnlyForARejectedTag() {
+    assertEquals(ErrorKind.VERIFICATION_FAILED, AesGcm.decryptFailure(new AEADBadTagException("Tag mismatch")).kind());
+    assertEquals(ErrorKind.SECURITY_PROVIDER, AesGcm.decryptFailure(new java.security.NoSuchAlgorithmException("no GCM")).kind());
+    assertInstanceOf(SecurityProviderException.class, AesGcm.decryptFailure(new java.security.InvalidKeyException("bad key")));
+  }
+
+  private static RawAesKeyring aes(String namespace, byte fill) {
+    byte[] key = new byte[32];
+    Arrays.fill(key, fill);
+    return RawAesKeyring.builder().keyNamespace(namespace).keyName("key").wrappingKey(key).wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16).build();
   }
 
   private static RawRsaKeyring rsa(byte[] publicKey, Object privateKey) {

@@ -51,8 +51,6 @@ import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsResp
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.exceptions.ConflictException;
-import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
-import software.amazon.cryptography.materialproviders.exceptions.DispatchException;
 import software.amazon.cryptography.materialproviders.exceptions.EncryptionContextMismatchException;
 import software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
@@ -214,7 +212,7 @@ class CmmMaterialResolverRoundTripTest {
       ),
       ResourceNotFoundException.class
     );
-    kinds.put(new DispatchException("no answer", awsAnswer, Service.KMS, key), NoResponseException.class);
+    kinds.put(new software.amazon.cryptography.materialproviders.exceptions.NoResponseException("no answer", awsAnswer, Service.KMS, key), NoResponseException.class);
     kinds.put(
       new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException(
         "no key", List.of()
@@ -281,15 +279,19 @@ class CmmMaterialResolverRoundTripTest {
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.EncryptionContextMismatchException.class
     );
     kinds.put(
-      new CryptographicException(
+      new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException(
         "Tag mismatch",
         new GeneralSecurityException("unwrap failed", new AEADBadTagException("Tag mismatch"))
       ),
       VerificationFailedException.class
     );
-    kinds.put(new CryptographicException("no cause"), SecurityProviderException.class);
+    kinds.put(new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no cause"), SecurityProviderException.class);
     kinds.put(
-      new CryptographicException("no EC", new NoSuchAlgorithmException("no EC")),
+      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
+      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class
+    );
+    kinds.put(
+      new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no EC", new NoSuchAlgorithmException("no EC")),
       SecurityProviderException.class
     );
     Map<String, Terminal> record = encryptedRecord();

@@ -67,7 +67,7 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   /**
-   * Whether repeating the same call might succeed: true for {@link ErrorKind#THROTTLING} and {@link ErrorKind#DISPATCH},
+   * Whether repeating the same call might succeed: true for {@link ErrorKind#THROTTLING} and {@link ErrorKind#NO_RESPONSE},
    * and for other kinds whose AWS SDK cause is retryable. False whenever the thread was interrupted
    * (an {@link InterruptedException} cause): a retry would fail at once and lose the cancellation.
    */
@@ -75,7 +75,7 @@ public abstract class MaterialProvidersException extends RuntimeException {
     if (findCause(InterruptedException.class).isPresent()) {
       return false;
     }
-    if (kind() == ErrorKind.THROTTLING || kind() == ErrorKind.DISPATCH) {
+    if (kind() == ErrorKind.THROTTLING || kind() == ErrorKind.NO_RESPONSE) {
       return true;
     }
     return findCause(SdkException.class).map(SdkException::retryable).orElse(false);

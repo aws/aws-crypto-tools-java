@@ -93,9 +93,9 @@ Status: draft for planning, 2026-11-23 (key store moved to `materialproviders.ke
 | `EntryDoesNotExist` | empty `GetCacheEntryResponse.entry()` |
 | `KeyStoreException` | The subclass for the failure's kind |
 | `OpaqueError` | Removed: exceptions thrown by customer code pass through unchanged |
-| `KmsException` / `DynamoDbException` rethrown as-is | `AccessDeniedException`, `ThrottlingException`, `ResourceNotFoundException`, `ServiceException` or `DispatchException`, with the SDK exception as cause (`findCause(KmsException.class)`) |
+| `KmsException` / `DynamoDbException` rethrown as-is | `AccessDeniedException`, `ThrottlingException`, `ResourceNotFoundException`, `ServiceException` or `NoResponseException`, with the SDK exception as cause (`findCause(KmsException.class)`) |
 
-The 12 kinds are VALIDATION, INVALID_MATERIALS, ENCRYPTION_CONTEXT_MISMATCH, NO_MATCHING_DATA_KEY, CRYPTOGRAPHIC, ACCESS_DENIED, RESOURCE_NOT_FOUND, THROTTLING, CONFLICT, SERVICE, DISPATCH and INTERNAL.
+The 14 kinds are VALIDATION, INVALID_MATERIALS, ENCRYPTION_CONTEXT_MISMATCH, NO_MATCHING_DATA_KEY, INCORRECT_DATA_KEY, VERIFICATION_FAILED, SECURITY_PROVIDER, ACCESS_DENIED, RESOURCE_NOT_FOUND, THROTTLING, CONFLICT, SERVICE, NO_RESPONSE and INTERNAL.
 
 ### Before and after
 

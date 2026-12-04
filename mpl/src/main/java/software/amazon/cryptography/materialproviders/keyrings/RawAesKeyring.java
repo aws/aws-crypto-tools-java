@@ -19,9 +19,10 @@ import software.amazon.cryptography.materialproviders.OnDecryptResponse;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
 import software.amazon.cryptography.materialproviders.OnEncryptResponse;
 import software.amazon.cryptography.materialproviders.SecretBytes;
-import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
+import software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
+import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.CanonicalEncryptionContext;
 import software.amazon.cryptography.materialproviders.internal.EdkWrapping;
@@ -164,7 +165,7 @@ public final class RawAesKeyring implements Keyring {
         //# modified materials.
         return OnDecryptResponse.builder().materials(unwrapped.addTo(materials)).build();
       } else {
-        errors.add(new ValidationException(KeyringNames.incorrectRawDataKeys(i, "AESKeyring", edk.keyProviderId())));
+        errors.add(new IncorrectDataKeyException(KeyringNames.incorrectRawDataKeys(i, "AESKeyring", edk.keyProviderId())));
       }
     }
     //= spec/framework/raw-aes-keyring.md#ondecrypt
@@ -199,7 +200,7 @@ public final class RawAesKeyring implements Keyring {
       System.arraycopy(encrypted[1], 0, wrapped, encrypted[0].length, encrypted[1].length);
       return new EdkWrapping.Wrapped<>(wrapped, iv);
     } catch (GeneralSecurityException e) {
-      throw new CryptographicException(e.getMessage(), e);
+      throw new SecurityProviderException(e.getMessage(), e);
     } finally {
       Bytes.zero(key);
     }
@@ -226,7 +227,7 @@ public final class RawAesKeyring implements Keyring {
       }
       return new EdkWrapping.Unwrapped<>(plaintext, null);
     } catch (GeneralSecurityException e) {
-      throw new CryptographicException(e.getMessage(), e);
+      throw AesGcm.decryptFailure(e);
     } finally {
       Bytes.zero(key);
     }

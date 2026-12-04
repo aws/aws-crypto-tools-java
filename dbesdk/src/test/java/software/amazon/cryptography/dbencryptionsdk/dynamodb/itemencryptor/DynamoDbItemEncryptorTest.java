@@ -203,7 +203,7 @@ class DynamoDbItemEncryptorTest {
       assertEquals("request-1", structuredEncryptionFailure.requestId());
       assertEquals("KMS failed", failure.getMessage());
       assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS, failure.service());
-      assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of(key.arn()), failure.resource());
+      assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of(key.keyId()), failure.resource());
       assertEquals("KMSInternalException", failure.awsErrorCode());
       assertEquals("request-1", failure.requestId());
     }

@@ -2,26 +2,26 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.exceptions;
 
-/** See {@link ErrorKind#CRYPTOGRAPHIC}. */
-public final class CryptographicException extends MaterialProvidersException {
+/** See {@link ErrorKind#NO_RESPONSE}; the AWS SDK exception is the cause. */
+public final class NoResponseException extends MaterialProvidersException {
 
   private static final long serialVersionUID = 1L;
 
-  public CryptographicException(String message) {
+  public NoResponseException(String message) {
     super(message, null);
   }
 
-  public CryptographicException(String message, Throwable cause) {
+  public NoResponseException(String message, Throwable cause) {
     super(message, cause);
   }
 
   /** With the AWS service and the resource the failure is about; either may be null. */
-  public CryptographicException(String message, Throwable cause, Service service, Resource resource) {
+  public NoResponseException(String message, Throwable cause, Service service, Resource resource) {
     super(message, cause, service, resource);
   }
 
   @Override
   public ErrorKind kind() {
-    return ErrorKind.CRYPTOGRAPHIC;
+    return ErrorKind.NO_RESPONSE;
   }
 }

@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import javax.crypto.AEADBadTagException;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
 import software.amazon.cryptography.materialproviders.DecryptionMaterials;
 import software.amazon.cryptography.materialproviders.EncryptedDataKey;
@@ -33,10 +34,11 @@ import software.amazon.cryptography.materialproviders.cache.PutCacheEntryRequest
 import software.amazon.cryptography.materialproviders.cache.SingleThreadedCache;
 import software.amazon.cryptography.materialproviders.cache.StormTrackingCache;
 import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
-import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
+import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
+import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 import software.amazon.cryptography.materialproviders.internal.CanonicalEncryptionContext;
 import software.amazon.cryptography.materialproviders.internal.EdkWrapping;
 import software.amazon.cryptography.materialproviders.internal.KeyringNames;
@@ -410,7 +412,7 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
         .put(encrypted[1])
         .array();
     } catch (GeneralSecurityException e) {
-      throw new CryptographicException(e.getMessage(), e);
+      throw new SecurityProviderException(e.getMessage(), e);
     } finally {
       Bytes.zero(derived);
     }
@@ -436,8 +438,10 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
     byte[] derived = deriveKey(branchKey, salt);
     try {
       return AesGcm.decrypt(TAG_LENGTH, derived, iv, wrappedKey, tag, aad);
+    } catch (AEADBadTagException e) {
+      throw new VerificationFailedException(e.getMessage(), e, null, BranchKeyResource.of(branchKey.branchKeyId()));
     } catch (GeneralSecurityException e) {
-      throw new CryptographicException(e.getMessage(), e, null, BranchKeyResource.of(branchKey.branchKeyId()));
+      throw new SecurityProviderException(e.getMessage(), e, null, BranchKeyResource.of(branchKey.branchKeyId()));
     } finally {
       Bytes.zero(derived);
     }

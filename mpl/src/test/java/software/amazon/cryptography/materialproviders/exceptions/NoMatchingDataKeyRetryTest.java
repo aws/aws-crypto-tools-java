@@ -31,7 +31,7 @@ class NoMatchingDataKeyRetryTest {
   @Test
   void retryableWhenAnyFailureIsRetryable() {
     assertTrue(noMatch(new ThrottlingException("slow")).isRetryable());
-    assertTrue(noMatch(new DispatchException("unreachable")).isRetryable());
+    assertTrue(noMatch(new NoResponseException("unreachable")).isRetryable());
     assertTrue(noMatch(new AccessDeniedException("no"), new ThrottlingException("slow")).isRetryable());
     assertTrue(noMatch(new ServiceException("busy", RetryableException.builder().message("retry me").build())).isRetryable());
     // A custom keyring can let an AWS SDK exception through unwrapped; its place among the failures does not matter.
@@ -48,7 +48,7 @@ class NoMatchingDataKeyRetryTest {
   @Test
   void notRetryableWhenNoFailureIs() {
     assertFalse(noMatch().isRetryable());
-    assertFalse(noMatch(new AccessDeniedException("no"), new CryptographicException("tag")).isRetryable());
+    assertFalse(noMatch(new AccessDeniedException("no"), new VerificationFailedException("tag")).isRetryable());
     assertFalse(noMatch(new IllegalStateException("a customer keyring's failure")).isRetryable());
   }
 
@@ -62,7 +62,7 @@ class NoMatchingDataKeyRetryTest {
   void anInterruptedAttemptIsNeverRetryable() {
     ThrottlingException interrupted = new ThrottlingException("slow", new InterruptedException());
     assertFalse(noMatch(interrupted).isRetryable());
-    assertFalse(noMatch(new ThrottlingException("slow"), new DispatchException("cancelled", new InterruptedException())).isRetryable());
+    assertFalse(noMatch(new ThrottlingException("slow"), new NoResponseException("cancelled", new InterruptedException())).isRetryable());
   }
 
   @Test
