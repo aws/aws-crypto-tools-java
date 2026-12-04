@@ -368,16 +368,16 @@ class DynamoDbItemEncryptorTest {
     );
   }
 
-  private static AttributeValue nestedMaps(int depth) {
+  private static AttributeValue nestedMaps(int containers) {
     AttributeValue value = AttributeValue.fromS("leaf");
-    for (int i = 0; i < depth; i++) {
+    for (int i = 0; i < containers; i++) {
       value = AttributeValue.fromM(Map.of("n", value));
     }
     return value;
   }
 
   // DynamoToStruct.dfy allows 32 levels, the leaf included: 31 maps round-trip, 32 are refused as
-  // the item's content (D-016; ItemContentErrorsExample in PR #16).
+  // a problem with the item's content, on encrypt and on decrypt.
   @Test
   void anItemNestedPastTheDepthLimitIsAnInvalidItem() {
     DynamoDbItemEncryptor encryptor = encryptor(
@@ -395,10 +395,19 @@ class DynamoDbItemEncryptorTest {
       atLimit,
       encryptor.decryptItem(encryptor.encryptItem(atLimit).encryptedItem()).plaintextItem()
     );
-    InvalidItemException thrown = assertThrowsExactly(
+    Map<String, AttributeValue> storedTooDeep = new HashMap<>(
+      encryptor.encryptItem(atLimit).encryptedItem()
+    );
+    storedTooDeep.put("signed", nestedMaps(32));
+    InvalidItemException onEncrypt = assertThrowsExactly(
       InvalidItemException.class,
       () -> encryptor.encryptItem(overLimit)
     );
-    assertEquals("Depth of attribute structure to serialize exceeds limit of 32", thrown.getMessage());
+    InvalidItemException onDecrypt = assertThrowsExactly(
+      InvalidItemException.class,
+      () -> encryptor.decryptItem(storedTooDeep)
+    );
+    assertEquals("Depth of attribute structure to serialize exceeds limit of 32", onEncrypt.getMessage());
+    assertEquals("Depth of attribute structure to serialize exceeds limit of 32", onDecrypt.getMessage());
   }
 }

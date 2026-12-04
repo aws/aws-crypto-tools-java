@@ -283,8 +283,6 @@ class DynamoToStructTest {
     assertEquals("NULL type did not have length zero", thrown.getMessage());
   }
 
-  // test/DynamoToStruct.dfy TestMaxDepth and TestTooDeep: the top-level value is depth 1 and each
-  // map or list adds one, so a leaf under 31 alternating containers is at the limit of 32.
   private static AttributeValue alternatingNesting(int containers) {
     AttributeValue value = AttributeValue.fromS("hello");
     for (int i = 0; i < containers; i++) {
@@ -293,8 +291,10 @@ class DynamoToStructTest {
     return value;
   }
 
+  // test/DynamoToStruct.dfy TestMaxDepth and TestTooDeep: the top-level value is depth 1 and each
+  // map or list adds one, so a leaf under 31 alternating containers is at the limit of 32.
   @Test
-  void valueNestedToTheDepthLimitRoundTrips() {
+  void valueNestedToTheDepthLimitRoundTripsAndOneDeeperIsRejected() {
     AttributeValue atLimit = alternatingNesting(31);
     AttributeValue overLimit = alternatingNesting(32);
     assertEquals(atLimit, DynamoToStruct.structuredToAttr(DynamoToStruct.attrToStructured(atLimit)));
@@ -303,5 +303,28 @@ class DynamoToStructTest {
       () -> DynamoToStruct.attrToStructured(overLimit)
     );
     assertEquals("Depth of attribute structure to serialize exceeds limit of 32", thrown.getMessage());
+  }
+
+  // Decoding has the same bound. The 32-container encoding is built by hand, by wrapping the
+  // 31-container one in a one-entry map: entry count, key type and length, "key", value type,
+  // value length, value.
+  @Test
+  void decodingAValueNestedPastTheDepthLimitIsRejected() {
+    Terminal inner = DynamoToStruct.attrToStructured(alternatingNesting(31));
+    byte[] value = inner.value();
+    byte[] wrapped = new byte[4 + 2 + 4 + 3 + 2 + 4 + value.length];
+    java.nio.ByteBuffer.wrap(wrapped)
+      .putInt(1)
+      .put(b(0, 1))
+      .putInt(3)
+      .put("key".getBytes(java.nio.charset.StandardCharsets.UTF_8))
+      .put(inner.typeId())
+      .putInt(value.length)
+      .put(value);
+    DynamoToStructException thrown = assertThrowsExactly(
+      DynamoToStructException.class,
+      () -> DynamoToStruct.structuredToAttr(new Terminal(wrapped, b(2, 0)))
+    );
+    assertEquals("Depth of attribute structure to deserialize exceeds limit of 32", thrown.getMessage());
   }
 }

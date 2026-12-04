@@ -178,7 +178,7 @@ public final class ItemEncryptorCore {
   }
 
   // DynamoToStruct refuses an attribute value it can't serialize, for example one nested more than
-  // 32 levels deep. That is a problem with the item's content (D-016), on encrypt and decrypt alike.
+  // 32 levels deep. That is a problem with the item's content, on encrypt and decrypt alike.
   private static Map<String, Terminal> toStructured(
     Map<String, AttributeValue> item,
     Map<String, CryptoAction> actions
@@ -186,7 +186,7 @@ public final class ItemEncryptorCore {
     try {
       return DynamoToStruct.itemToStructured(item, actions);
     } catch (DynamoToStructException e) {
-      throw InvalidItemException.builder().message(e.getMessage()).build();
+      throw InvalidItemException.builder().message(e.getMessage()).cause(e).build();
     }
   }
 
