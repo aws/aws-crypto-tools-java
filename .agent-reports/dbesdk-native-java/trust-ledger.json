@@ -3665,6 +3665,27 @@
       "component": "AttributeNameLimit",
       "status": "TRUSTED",
       "probe": "failed before the fix; UTF-8 bytes: failed; > -> >=: failed; codePointCount instead of length(): failed. The decrypt-side call is not covered (no writer can produce the input)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryAndScanRejectAnExpressionOver4096Characters",
+      "component": "ExpressionLengthLimit",
+      "status": "TRUSTED",
+      "probe": "failed before the fix; > -> >=: failed at 4096; filter checked under the KeyConditionExpression name: failed on the message"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryAndScanOutputsRejectAnExpressionOver4096Characters",
+      "component": "ExpressionLengthLimit",
+      "status": "TRUSTED",
+      "probe": "failed before the fix; scan output check removed: failed. The beacon branch (filterAndStrip) is not covered"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryAndScanWithBeaconsRejectAnExpressionOver4096Characters",
+      "component": "ExpressionLengthLimit",
+      "status": "TRUSTED",
+      "probe": "filterAndStrip check removed: failed. Input asserts pin the type only (every transform failure shares it)"
     }
   ]
 }

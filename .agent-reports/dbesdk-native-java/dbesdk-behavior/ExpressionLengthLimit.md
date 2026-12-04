@@ -36,6 +36,3 @@ The 4096-character limit on Query and Scan expressions. Sources: DB-ESDK `origin
   `FilterExpr.dfy` 2013-2043): an expression that reads an `ENCRYPT_AND_SIGN` attribute fails with
   "Query is using encrypted field : <name>.". Native's no-beacon branch returns the request without
   that check. No commons test covers it (`grep "using encrypted field"` in the suite: nothing).
-- Dafny's no-beacon Query/Scan output removes beacon attributes (`DoRemoveBeacons`, 378, 451);
-  native's no-beacon output branch only decrypts. Not verified whether an item can carry beacon
-  attributes on a table without beacons.

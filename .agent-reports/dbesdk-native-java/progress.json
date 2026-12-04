@@ -215,6 +215,18 @@
       "status": "in-progress",
       "updated": "2026-11-27T21:47:22Z"
     },
+    "ExpressionLengthLimit": {
+      "attempts": {},
+      "base": "cbadb0988288505c5063609fae5807f61239bcda",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/transforms/DynamoDbEncryptionTransformsTest.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-04T23:19:12Z"
+    },
     "FooterSignatureEncoding": {
       "attempts": {},
       "base": "2239784c008d5a373015f9d28fa4db96cf7ad8ed",
