@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: MPL `AwsCryptographicMaterialProviders/dafny/AwsCryptographicMaterialProviders/src/Keyrings/` at dab800a2a.
+- [x] 2. Smithy model: errors are `AwsCryptographicMaterialProvidersException` and `CollectionOfErrors`; no per-kind structures to port.
+- [x] 3. .dfy files: RawAESKeyring.dfy and RawRSAKeyring.dfy OnDecrypt read (per-EDK IncorrectRawDataKeys, unwrap failures appended to errors).
+- [x] 4. Contracts: OnDecrypt must fail without modifying materials when no key decrypts (unchanged).
+- [x] 5. Tests: native `NativeApiTest` +2, MPL suite run in full; no Dafny test pins kinds.
+- [x] 6. Spec prose: `raw-aes-keyring.md#ondecrypt` "MUST fail"; no kind named.
+- [x] 7. Non-obvious: AEADBadTagException vs BadPaddingException; recorded §3.
+- [x] 8. Non-goals: retryability unchanged; §4.
+- [x] 9. Spec written: NativeMplKinds.md.
+- [x] 10. Source pointers: §5.
+- [x] 11. Decisions: Java 8 Resource as an abstract class instead of `sealed`; SECURITY_PROVIDER attempts no longer rank as failed decryptions; listed in run 2026-12-04-2.

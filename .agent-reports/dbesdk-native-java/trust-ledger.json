@@ -3511,6 +3511,90 @@
       "component": "DbEsdkErrorTypes",
       "status": "TRUSTED",
       "probe": "MPL THROTTLING -> TRANSIENT: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/NativeApiTest.java",
+      "test": "theRawKeyringsTellAnotherKeyFromAWrongKey",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "raw AES and raw RSA per-EDK IncorrectDataKeyException -> ValidationException; RawAes unwrap -> ValidationException: each failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/NativeApiTest.java",
+      "test": "anAesGcmDecryptFailureIsAFailedCheckOnlyForARejectedTag",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "every GeneralSecurityException -> VerificationFailed: failed (BadPaddingException is an equivalent mutant, AEADBadTagException extends it)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/NativeApiTest.java",
+      "test": "aTamperedRsaKeyIsAVerificationFailure",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "Rsa.decrypt -> ValidationException: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/NoMatchingDataKeyRetryTest.java",
+      "test": "(renamed types only)",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "rename of DispatchException/CryptographicException; assertions unchanged"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "(ErrorKind.NO_RESPONSE rename)",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "rename only; assertion unchanged"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keystore/DynamoDbKeyStoreTest.java",
+      "test": "(NoResponseException rename)",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "rename only; assertion unchanged"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/KmsKeyringsNativeApiTest.java",
+      "test": "(ErrorKind.NO_RESPONSE rename)",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "rename only; assertion unchanged"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/Errors.java",
+      "test": "(old-API error mapping helper, not a test)",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "maps both new kinds as CryptographicException was; the differential tests in the full MPL suite exercise it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "(kind table: new kinds, IncorrectDataKey case)",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "VERIFICATION_FAILED -> SecurityProvider; dropped INCORRECT_DATA_KEY from its case: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyReadFailuresTest.java",
+      "test": "(new MPL kinds in the write table)",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "NO_RESPONSE -> ServiceException; SECURITY_PROVIDER -> VerificationFailed: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "onlyAnIncorrectDataKeyIsForAnotherKey",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "for-another-key read as causeless ValidationException; SECURITY_PROVIDER leaves ranked as failed decryptions: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "(keyId() rename)",
+      "component": "NativeMplKinds",
+      "status": "TRUSTED",
+      "probe": "rename only"
     }
   ]
 }
