@@ -173,10 +173,9 @@ public final class MplFailures {
 
   // Every attempt in a decrypt-materials call, nested ones included, falls in one of these cases,
   // as the native MPL reports them today; the first case that any attempt is in decides:
-  // - a data key failed to decrypt (VERIFICATION_FAILED, or SECURITY_PROVIDER, which the MPL split
-  //   from the same CRYPTOGRAPHIC kind; ranking it here keeps the order the operator approved
-  //   before the split): VerificationFailedException, because a wrong key or a changed item is
-  //   more actionable than any AWS failure next to it;
+  // - a data key failed to decrypt (VERIFICATION_FAILED), or the providers couldn't run the
+  //   decryption (SECURITY_PROVIDER): VerificationFailedException, because a wrong key, a changed
+  //   item or a broken provider setup is more actionable than any AWS failure next to it;
   // - AWS answered a call with an error (an AWS service exception among its causes):
   //   ServiceException, with the first such attempt's details;
   // - another failure, such as a branch key the key store doesn't have, missing AWS credentials, or
@@ -253,8 +252,8 @@ public final class MplFailures {
 
   // The DB-ESDK kind of an MPL failure. In a decrypt-materials call it is used only for an attempt
   // that is neither a failed decryption, an AWS failure, nor for another key, so the
-  // VERIFICATION_FAILED, NO_MATCHING_DATA_KEY and INCORRECT_DATA_KEY arms are reached only from
-  // fromMpl.
+  // VERIFICATION_FAILED, SECURITY_PROVIDER, NO_MATCHING_DATA_KEY and INCORRECT_DATA_KEY arms are
+  // reached only from fromMpl.
   private static DynamoDbEncryptionException.Builder sameKind(MaterialProvidersException attempt) {
     return switch (attempt.kind()) {
       case VERIFICATION_FAILED -> VerificationFailedException.builder();

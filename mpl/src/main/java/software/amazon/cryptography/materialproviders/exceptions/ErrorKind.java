@@ -15,6 +15,8 @@ public enum ErrorKind {
   ENCRYPTION_CONTEXT_MISMATCH,
   /** No keyring could decrypt any encrypted data key. */
   NO_MATCHING_DATA_KEY,
+  /** An encrypted data key is for another key than the keyring's, so the keyring did not try it. */
+  INCORRECT_DATA_KEY,
   /**
    * A cryptographic check failed: an authentication tag or a commitment did not verify, or an
    * encrypted data key did not decrypt under the keyring's key.
@@ -25,8 +27,6 @@ public enum ErrorKind {
    * algorithm or curve, or a key generation or wrap that failed.
    */
   SECURITY_PROVIDER,
-  /** An encrypted data key is for another key than the keyring's, so the keyring did not try it. */
-  INCORRECT_DATA_KEY,
   /** AWS denied access to a KMS key or DynamoDB table. */
   ACCESS_DENIED,
   /** A KMS key, table, or branch key does not exist. */

@@ -270,7 +270,7 @@ class CmmMaterialResolverRoundTripTest {
   // StructuredEncryption kind of the same name whatever its cause. On both legs, with the MPL
   // exception as the cause and its message.
   @Test
-  void mismatchAndCryptographicFailuresBecomeTheirStructuredEncryptionKinds() {
+  void eachMplKindBecomesTheStructuredEncryptionKindOfTheSameName() {
     Map<MaterialProvidersException, Class<? extends StructuredEncryptionException>> kinds =
       new LinkedHashMap<>();
     kinds.put(
