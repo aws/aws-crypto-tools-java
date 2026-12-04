@@ -416,9 +416,11 @@
     }
   },
   "run": {
-    "active": true,
+    "active": false,
     "assignment": "fix the 26 failing conformance cases of the workflow dbesdk-native-conformance.yml (run 47423911039, attempt 2, on dbesdk-native-java-unverified at 2239784) on dbesdk-native-java-unverified, then push and confirm the workflow passes; five components (FooterSignatureEncoding, NestingDepthLimit, AttributeNameLimit, ExpressionLengthLimit, TransactWriteDelete); report the ci_summary.py java-native omission under Actions for the operator. Full text in the run report.",
+    "ended": "2026-12-04T23:37:38Z",
     "report": ".agent-reports/dbesdk-native-java/runs/2026-12-04-3.md",
+    "seconds": 4860,
     "started": "2026-12-04T22:16:38Z",
     "stop_blocks": 0
   },
@@ -565,6 +567,15 @@
       "report": ".agent-reports/dbesdk-native-java/runs/2026-12-04-2.md",
       "seconds": 6318,
       "started": "2026-12-04T19:12:37Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "fix the 26 failing conformance cases of the workflow dbesdk-native-conformance.yml (run 47423911039, attempt 2, on dbesdk-native-java-unverified at 2239784) on dbesdk-native-java-unverified, then push and confirm the workflow passes; five components (FooterSignatureEncoding, NestingDepthLimit, AttributeNameLimit, ExpressionLengthLimit, TransactWriteDelete); report the ci_summary.py java-native omission under Actions for the operator. Full text in the run report.",
+      "ended": "2026-12-04T23:37:38Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-04-3.md",
+      "seconds": 4860,
+      "started": "2026-12-04T22:16:38Z",
       "stop_blocks": 0
     }
   ]
