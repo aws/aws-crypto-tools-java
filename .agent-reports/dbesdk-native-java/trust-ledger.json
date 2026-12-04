@@ -3468,14 +3468,14 @@
       "test": "aKmsKeyResourceKeepsTheKeyIdAndTakesTheRegionFromAnArn",
       "component": "DbEsdkErrorTypes",
       "status": "TRUSTED",
-      "probe": "region parser returned null for an ARN: failed"
+      "probe": "region parser returned null for an ARN: failed; dropped the empty-Region check; dropped the length check: each failed"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
       "test": "retryKindSaysWhyARetryMightSucceed",
       "component": "DbEsdkErrorTypes",
       "status": "TRUSTED",
-      "probe": "DISPATCH -> THROTTLING; retryable SdkServiceException -> TRANSIENT; client-side -> SERVER; dropped the per-attempt loop (a causeless throttled attempt then reads as TRANSIENT): each failed"
+      "probe": "DISPATCH -> THROTTLING; retryable SdkServiceException -> TRANSIENT; client-side -> SERVER; dropped the per-attempt loop (a causeless throttled attempt then reads as TRANSIENT): each failed; review 1: every SdkServiceException -> SERVER (429 case failed); skipped the first-SDK-failure check (wrapped-attempt case failed)"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
@@ -3497,6 +3497,13 @@
       "component": "DbEsdkErrorTypes",
       "status": "TRUSTED",
       "probe": "mapped KMS to DYNAMODB; built KmsKeyResource from toString(): each failed DynamoDbItemEncryptorTest"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aChangedItemIsVerificationFailedAndATruncatedHeaderIsMalformed (retryKind assert)",
+      "component": "DbEsdkErrorTypes",
+      "status": "TRUSTED",
+      "probe": "an SE failure with no MPL cause got TRANSIENT: failed"
     }
   ]
 }
