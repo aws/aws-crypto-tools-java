@@ -17,6 +17,9 @@ public enum RetryKind {
    * before a response arrived.
    */
   TRANSIENT,
-  /** AWS answered with a server-side error that its SDK marks retryable. */
+  /**
+   * AWS answered with an error that is not throttling and that the AWS SDK marks retryable, such as
+   * a server-side error.
+   */
   SERVER,
 }

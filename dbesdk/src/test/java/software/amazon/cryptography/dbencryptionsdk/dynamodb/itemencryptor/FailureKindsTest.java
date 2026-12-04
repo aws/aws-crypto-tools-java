@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -164,7 +166,12 @@ class FailureKindsTest {
       "aws_dbe_head",
       AttributeValue.fromB(SdkBytes.fromByteArray(Arrays.copyOf(header, header.length / 2)))
     );
-    assertKind(MalformedHeaderOrFooterException.class, () -> reader.decryptItem(truncated));
+    MalformedHeaderOrFooterException malformed = assertKind(
+      MalformedHeaderOrFooterException.class,
+      () -> reader.decryptItem(truncated)
+    );
+    // StructuredEncryption found this itself, with no MPL failure that could make it retryable.
+    assertNull(malformed.retryKind());
   }
 
   // MissingEncryptionAttributesExample: a plaintext item, read with plaintext reads forbidden.
@@ -311,22 +318,37 @@ class FailureKindsTest {
   // own types; each MPL resource arrives as its DB-ESDK counterpart with the same name.
   @Test
   void serviceAndResourceArriveInTheDbEsdksOwnTypes() {
-    Object[][] cases = {
-      { KEY, DB_ESDK_KEY, Service.KMS, software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS },
-      { BranchKeyResource.of("bk"), software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource.of("bk"), Service.DYNAMODB, software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB },
-      { KeyStoreTableResource.of("ks"), software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyStoreTableResource.of("ks"), Service.DYNAMODB, software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB },
-      { KeyringResource.of("mine"), software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource.of("mine"), Service.KMS, software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS },
-    };
-    for (Object[] c : cases) {
-      ServiceException thrown = assertKind(
-        ServiceException.class,
-        () -> encryptor(failingEncrypt(
-          new software.amazon.cryptography.materialproviders.exceptions.ServiceException("failed", aws("KMSInternalException"), (Service) c[2], (software.amazon.cryptography.materialproviders.exceptions.Resource) c[0])
-        )).encryptItem(ITEM)
-      );
-      assertEquals(c[1], thrown.resource());
-      assertEquals(c[3], thrown.service());
-    }
+    assertAll(
+      () -> assertConverted(KEY, DB_ESDK_KEY, Service.KMS, software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS),
+      () -> assertConverted(
+        BranchKeyResource.of("bk"), software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource.of("bk"),
+        Service.DYNAMODB, software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB
+      ),
+      () -> assertConverted(
+        KeyStoreTableResource.of("ks"), software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyStoreTableResource.of("ks"),
+        Service.DYNAMODB, software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB
+      ),
+      () -> assertConverted(
+        KeyringResource.of("mine"), software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource.of("mine"),
+        Service.KMS, software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS
+      )
+    );
+  }
+
+  private static void assertConverted(
+    software.amazon.cryptography.materialproviders.exceptions.Resource mplResource,
+    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Resource expectedResource,
+    Service mplService,
+    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service expectedService
+  ) {
+    ServiceException thrown = assertKind(
+      ServiceException.class,
+      () -> encryptor(failingEncrypt(
+        new software.amazon.cryptography.materialproviders.exceptions.ServiceException("failed", aws("KMSInternalException"), mplService, mplResource)
+      )).encryptItem(ITEM)
+    );
+    assertEquals(expectedResource, thrown.resource(), mplResource.toString());
+    assertEquals(expectedService, thrown.service(), mplResource.toString());
   }
 
   // FailureHandler prints a KMS key's Region, which only an ARN carries.
@@ -337,7 +359,9 @@ class FailureKindsTest {
     assertEquals("us-west-2", arn.region());
     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource alias = software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of("alias/k");
     assertEquals("alias/k", alias.keyId());
-    assertEquals(null, alias.region());
+    assertNull(alias.region());
+    assertNull(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of("arn:aws:kms::111122223333:key/k").region());
+    assertNull(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of("arn:aws:kms").region());
   }
 
   @Test
@@ -353,11 +377,16 @@ class FailureKindsTest {
     );
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.SERVER,
-      retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.ServiceException("failed", new RetryableServerError(), Service.KMS, KEY))
+      retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.ServiceException("failed", new RetryableAwsError(503), Service.KMS, KEY))
     );
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.TRANSIENT,
       retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.ServiceException("failed", RetryableException.create("reset"), Service.KMS, KEY))
+    );
+    // An AWS answer the SDK marks retryable and throttling, behind an MPL kind that isn't.
+    assertEquals(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING,
+      retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.ServiceException("failed", new RetryableAwsError(429), Service.KMS, KEY))
     );
     // A failed decrypt-materials call takes the kind of the attempt that made it retryable, here a
     // keyring that throttled with no AWS call behind it, after an AWS answer that isn't retryable.
@@ -371,6 +400,17 @@ class FailureKindsTest {
       ))).decryptItem(item)
     );
     assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING, nested.retryKind());
+    // The first AWS SDK exception among the attempts decides first, as in the MPL's isRetryable(),
+    // here one that a caller's keyring wrapped in its own exception.
+    ServiceException wrapped = assertKind(
+      ServiceException.class,
+      () -> encryptor(failingDecrypt(attempts(
+        new IllegalStateException("my keyring", RetryableException.create("reset")),
+        awsFailure("KMSInternalException"),
+        new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down")
+      ))).decryptItem(item)
+    );
+    assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.TRANSIENT, wrapped.retryKind());
   }
 
   @Test
@@ -382,7 +422,7 @@ class FailureKindsTest {
       )).encryptItem(ITEM)
     );
     assertFalse(answered.isRetryable());
-    assertEquals(null, answered.retryKind());
+    assertNull(answered.retryKind());
     // An interrupted call is never retryable, because a retry would lose the cancellation.
     NoResponseException interrupted = assertKind(
       NoResponseException.class,
@@ -391,7 +431,7 @@ class FailureKindsTest {
       ))).encryptItem(ITEM)
     );
     assertFalse(interrupted.isRetryable());
-    assertEquals(null, interrupted.retryKind());
+    assertNull(interrupted.retryKind());
   }
 
   private static software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind retryKindOf(RuntimeException mplFailure) {
@@ -405,12 +445,12 @@ class FailureKindsTest {
   }
 
   // An AWS answer whose SDK exception marks itself retryable, as an SDK service subclass can.
-  private static final class RetryableServerError extends AwsServiceException {
+  private static final class RetryableAwsError extends AwsServiceException {
 
     private static final long serialVersionUID = 1L;
 
-    RetryableServerError() {
-      super(AwsServiceException.builder().statusCode(503));
+    RetryableAwsError(int statusCode) {
+      super(AwsServiceException.builder().statusCode(statusCode));
     }
 
     @Override

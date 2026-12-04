@@ -105,9 +105,10 @@ public final class MplFailures {
     return failure.getCause() instanceof MaterialProvidersException mpl ? retryKind(mpl) : null;
   }
 
-  // The MPL says only whether a failure is retryable; the kind comes from the MPL kind or from
-  // the AWS SDK exception that made it retryable. For a failed decrypt-materials call it is the
-  // kind of the first retryable attempt, the same attempt MPL's isRetryable() found.
+  // The MPL says only whether a failure is retryable, so the kind is read from what made it
+  // retryable, checked in the order MaterialProvidersException.isRetryable() and
+  // NoMatchingDataKeyException.isRetryable() check: the MPL kind, then the first AWS SDK exception
+  // among the causes and attempts, then each attempt of a failed decrypt-materials call.
   private static RetryKind retryKind(MaterialProvidersException failure) {
     if (!failure.isRetryable()) {
       return null;
@@ -117,6 +118,10 @@ public final class MplFailures {
     }
     if (failure.kind() == ErrorKind.DISPATCH) {
       return RetryKind.TRANSIENT;
+    }
+    SdkException firstSdkFailure = failure.findCause(SdkException.class).orElse(null);
+    if (firstSdkFailure != null && firstSdkFailure.retryable()) {
+      return retryKind(firstSdkFailure);
     }
     if (failure instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException attempts) {
       for (Throwable attempt : attempts.failures()) {
@@ -128,10 +133,9 @@ public final class MplFailures {
         }
       }
     }
-    // The MPL's isRetryable() is true only for the two kinds above or a retryable AWS SDK cause,
-    // which findCause also finds among a decrypt-materials call's attempts, so the fallback is a
-    // guard, not a case.
-    return failure.findCause(SdkException.class).map(MplFailures::retryKind).orElse(RetryKind.TRANSIENT);
+    // Not reached while the checks above mirror the MPL's isRetryable(); it keeps retryKind()
+    // non-null for every retryable failure if the MPL adds a reason.
+    return RetryKind.TRANSIENT;
   }
 
   private static RetryKind retryKind(SdkException retryable) {
