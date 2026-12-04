@@ -155,8 +155,8 @@
         "dbesdk/src/test/java/**/itemencryptor/FailureKindsTest*",
         "dbesdk/src/test/java/**/itemencryptor/DynamoDbItemEncryptorTest*"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-04T19:22:11Z"
+      "status": "done",
+      "updated": "2026-12-04T19:49:35Z"
     },
     "DbEsdkExceptionBoundary": {
       "attempts": {},
