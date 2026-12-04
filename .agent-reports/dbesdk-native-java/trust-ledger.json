@@ -3455,6 +3455,48 @@
       "component": "BeaconMatchMessages",
       "status": "TRUSTED",
       "probe": "run 2026-12-04-1: passed beacon field checked without a match: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "serviceAndResourceArriveInTheDbEsdksOwnTypes",
+      "component": "DbEsdkErrorTypes",
+      "status": "TRUSTED",
+      "probe": "mapped MPL BranchKeyResource to KeyStoreTableResource; mapped DYNAMODB to KMS; returned null for KeyringResource; built KmsKeyResource from toString(): each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aKmsKeyResourceKeepsTheKeyIdAndTakesTheRegionFromAnArn",
+      "component": "DbEsdkErrorTypes",
+      "status": "TRUSTED",
+      "probe": "region parser returned null for an ARN: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "retryKindSaysWhyARetryMightSucceed",
+      "component": "DbEsdkErrorTypes",
+      "status": "TRUSTED",
+      "probe": "DISPATCH -> THROTTLING; retryable SdkServiceException -> TRANSIENT; client-side -> SERVER; dropped the per-attempt loop (a causeless throttled attempt then reads as TRANSIENT): each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aFailureThatIsNotRetryableHasNoRetryKind",
+      "component": "DbEsdkErrorTypes",
+      "status": "TRUSTED",
+      "probe": "skipped the isRetryable() check; isRetryable() returned true: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "otherMaterialsManagerFailuresKeepTheirKind (service/resource asserts)",
+      "component": "DbEsdkErrorTypes",
+      "status": "TRUSTED",
+      "probe": "same probes as serviceAndResource...: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "(service/resource assert at 205-206, reworded to DB-ESDK types)",
+      "component": "DbEsdkErrorTypes",
+      "status": "TRUSTED",
+      "probe": "mapped KMS to DYNAMODB; built KmsKeyResource from toString(): each failed DynamoDbItemEncryptorTest"
     }
   ]
 }

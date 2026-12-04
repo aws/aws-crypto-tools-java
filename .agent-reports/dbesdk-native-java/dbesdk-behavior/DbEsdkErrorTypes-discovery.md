@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK `DynamoDbEncryption/dafny/*` at origin/main 2c5c6d2e; MPL at dab800a2a. Neither carries service/resource/retry metadata.
+- [x] 2. Smithy models: `git grep` over `DynamoDbEncryption/dafny/**/*.smithy` for retry/Retry: none; no service or resource members on any error structure.
+- [x] 3. .dfy files: no metadata to read; error conversion is `AwsCryptographyDbEncryptionSdkStructuredEncryption(e)` wrapping (DbEsdkExceptionBoundary.md).
+- [x] 4. Contracts: none relevant.
+- [x] 5. Tests: none in Dafny; native tests in `FailureKindsTest` pin each conversion (trust ledger).
+- [x] 6. Spec prose: no requirement on error metadata.
+- [x] 7. Non-obvious: MPL 5xx not retryable; recorded in DbEsdkErrorTypes.md §3.
+- [x] 8. Non-goals: SE keeps MPL types; recorded §4.
+- [x] 9. Spec written: DbEsdkErrorTypes.md.
+- [x] 10. Source pointers: §5.
+- [x] 11. Decisions: RetryKind value names; 5xx retryability; SE's own types; builder `retryKind` replacing `retryable` - in run 2026-12-04-2's decision list.

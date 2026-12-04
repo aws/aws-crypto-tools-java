@@ -144,6 +144,20 @@
       "status": "done",
       "updated": "2026-12-01T20:02:05Z"
     },
+    "DbEsdkErrorTypes": {
+      "attempts": {},
+      "base": "fc3b85f4bcc6c83726105ee46028accf7443590b",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/itemencryptor/FailureKindsTest*",
+        "dbesdk/src/test/java/**/itemencryptor/DynamoDbItemEncryptorTest*"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-04T19:22:11Z"
+    },
     "DbEsdkExceptionBoundary": {
       "attempts": {},
       "base": "188da5df3bcd48e21ab38e256e9be4d8eb043b6b",
