@@ -1,7 +1,6 @@
 package aws.cryptography.dbesdk.testserver.server.handler;
 
 import aws.cryptography.dbesdk.testserver.server.error.OperationWrapper;
-import aws.cryptography.dbesdk.testserver.server.model.Put;
 import aws.cryptography.dbesdk.testserver.server.model.TransactWriteItem;
 import aws.cryptography.dbesdk.testserver.server.model.TransactWriteItemsInput;
 import aws.cryptography.dbesdk.testserver.server.model.TransactWriteItemsOutput;
@@ -18,7 +17,7 @@ import software.amazon.smithy.java.server.RequestContext;
 /**
  * Resolves the transforms {@code ClientId}, rebuilds the real AWS SDK
  * {@link TransactWriteItemsRequest} from the wire {@code TransactWriteItemsInput}
- * (mirroring the input transform's Put-only mapping), and runs the DBE
+ * (with the input transform's mapping), and runs the DBE
  * decrypt-after transform against an empty {@link TransactWriteItemsResponse}
  * (the operation returns no data on success; {@code TransactWriteItemsOutput}
  * carries no members).
@@ -28,7 +27,7 @@ public final class TransactWriteItemsOutputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final TransactWriteItemCodec transactItemCodec;
 
   public TransactWriteItemsOutputTransformHandler(
     TransformsClientGuard guard,
@@ -37,7 +36,7 @@ public final class TransactWriteItemsOutputTransformHandler
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
-    this.itemCodec = itemCodec;
+    this.transactItemCodec = new TransactWriteItemCodec(itemCodec);
   }
 
   @Override
@@ -55,24 +54,7 @@ public final class TransactWriteItemsOutputTransformHandler
           software.amazon.awssdk.services.dynamodb.model.TransactWriteItem
         > sdkItems = new ArrayList<>(wireInput.getTransactItems().size());
         for (TransactWriteItem item : wireInput.getTransactItems()) {
-          Put put = item.getPut();
-          if (put == null) {
-            throw new IllegalArgumentException(
-              "TransactWriteItem must set a put action (only Put is modeled)"
-            );
-          }
-          sdkItems.add(
-            software.amazon.awssdk.services.dynamodb.model.TransactWriteItem
-              .builder()
-              .put(
-                software.amazon.awssdk.services.dynamodb.model.Put
-                  .builder()
-                  .tableName(put.getTableName())
-                  .item(itemCodec.toDdb(put.getItem()))
-                  .build()
-              )
-              .build()
-          );
+          sdkItems.add(transactItemCodec.toSdk(item));
         }
         TransactWriteItemsRequest originalInput = TransactWriteItemsRequest
           .builder()

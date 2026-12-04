@@ -509,9 +509,7 @@ public final class DynamoDbEncryptionTransforms {
   public TransactWriteItemsRequest transactWriteItemsInputTransform(
     TransactWriteItemsRequest sdkInput
   ) {
-    List<TransactWriteItem> result = new ArrayList<>(
-      sdkInput.transactItems().size()
-    );
+    // Dafny checks that every item names an action before it looks at any item's expressions.
     for (TransactWriteItem item : sdkInput.transactItems()) {
       if (
         item.put() == null &&
@@ -523,6 +521,11 @@ public final class DynamoDbEncryptionTransforms {
           "Each item in TransactWriteItems must specify at least one supported operation."
         );
       }
+    }
+    List<TransactWriteItem> result = new ArrayList<>(
+      sdkInput.transactItems().size()
+    );
+    for (TransactWriteItem item : sdkInput.transactItems()) {
       ConditionCheck conditionCheck = item.conditionCheck();
       if (
         conditionCheck != null &&

@@ -1,7 +1,6 @@
 package aws.cryptography.dbesdk.testserver.server.handler;
 
 import aws.cryptography.dbesdk.testserver.server.error.OperationWrapper;
-import aws.cryptography.dbesdk.testserver.server.model.Put;
 import aws.cryptography.dbesdk.testserver.server.model.TransactWriteItem;
 import aws.cryptography.dbesdk.testserver.server.model.TransactWriteItemsInput;
 import aws.cryptography.dbesdk.testserver.server.model.TransactWriteItemsInputTransformInput;
@@ -17,15 +16,15 @@ import software.amazon.smithy.java.server.RequestContext;
  * {@code TransactWriteItemsInput} onto a real AWS SDK
  * {@link software.amazon.awssdk.services.dynamodb.model.TransactWriteItemsRequest},
  * runs the DBE encrypt-before transform (which encrypts every Put action's
- * item), and maps the transformed request back. Only the Put action is modeled;
- * a transact item with no Put is rejected.
+ * item and checks the other actions' expressions), and maps the transformed
+ * request back.
  */
 public final class TransactWriteItemsInputTransformHandler
   implements TransactWriteItemsInputTransformOperation {
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final TransactWriteItemCodec transactItemCodec;
 
   public TransactWriteItemsInputTransformHandler(
     TransformsClientGuard guard,
@@ -34,7 +33,7 @@ public final class TransactWriteItemsInputTransformHandler
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
-    this.itemCodec = itemCodec;
+    this.transactItemCodec = new TransactWriteItemCodec(itemCodec);
   }
 
   @Override
@@ -52,7 +51,7 @@ public final class TransactWriteItemsInputTransformHandler
           software.amazon.awssdk.services.dynamodb.model.TransactWriteItem
         > sdkItems = new ArrayList<>(wireInput.getTransactItems().size());
         for (TransactWriteItem item : wireInput.getTransactItems()) {
-          sdkItems.add(toSdkTransactWriteItem(item));
+          sdkItems.add(transactItemCodec.toSdk(item));
         }
 
         software.amazon.awssdk.services.dynamodb.model.TransactWriteItemsRequest transformed =
@@ -67,7 +66,7 @@ public final class TransactWriteItemsInputTransformHandler
           transformed.transactItems().size()
         );
         for (software.amazon.awssdk.services.dynamodb.model.TransactWriteItem item : transformed.transactItems()) {
-          wireItems.add(toWireTransactWriteItem(item));
+          wireItems.add(transactItemCodec.toWire(item));
         }
 
         return TransactWriteItemsInputTransformOutput
@@ -78,47 +77,5 @@ public final class TransactWriteItemsInputTransformHandler
           .build();
       }
     );
-  }
-
-  private software.amazon.awssdk.services.dynamodb.model.TransactWriteItem toSdkTransactWriteItem(
-    TransactWriteItem item
-  ) {
-    Put put = item.getPut();
-    if (put == null) {
-      throw new IllegalArgumentException(
-        "TransactWriteItem must set a put action (only Put is modeled)"
-      );
-    }
-    return software.amazon.awssdk.services.dynamodb.model.TransactWriteItem
-      .builder()
-      .put(
-        software.amazon.awssdk.services.dynamodb.model.Put
-          .builder()
-          .tableName(put.getTableName())
-          .item(itemCodec.toDdb(put.getItem()))
-          .build()
-      )
-      .build();
-  }
-
-  private TransactWriteItem toWireTransactWriteItem(
-    software.amazon.awssdk.services.dynamodb.model.TransactWriteItem item
-  ) {
-    software.amazon.awssdk.services.dynamodb.model.Put put = item.put();
-    if (put == null) {
-      throw new IllegalStateException(
-        "DBE returned a TransactWriteItem with no put action"
-      );
-    }
-    return TransactWriteItem
-      .builder()
-      .put(
-        Put
-          .builder()
-          .tableName(put.tableName())
-          .item(itemCodec.toModel(put.item()))
-          .build()
-      )
-      .build();
   }
 }

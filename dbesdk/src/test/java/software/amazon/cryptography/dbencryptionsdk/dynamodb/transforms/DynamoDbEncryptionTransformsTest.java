@@ -748,6 +748,40 @@ class DynamoDbEncryptionTransformsTest {
     );
   }
 
+  // TransactWriteItemsTransform.dfy requires every item to name an action before it checks any
+  // item's expressions, so an empty second item wins over a refused update in the first.
+  @Test
+  void transactWriteRejectsAnEmptyItemBeforeCheckingExpressions() {
+    TransactWriteItem refusedUpdate = TransactWriteItem
+      .builder()
+      .update(
+        software.amazon.awssdk.services.dynamodb.model.Update
+          .builder()
+          .tableName(TABLE)
+          .key(Map.of("pk", AttributeValue.fromS("key")))
+          .updateExpression("SET signedAttr = :v")
+          .build()
+      )
+      .build();
+    TransactWriteItemsRequest request = TransactWriteItemsRequest
+      .builder()
+      .transactItems(refusedUpdate, TransactWriteItem.builder().build())
+      .build();
+    DynamoDbEncryptionTransforms client = clientWithActions(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
+      Map.of("signedAttr", CryptoAction.SIGN_ONLY)
+    );
+
+    DynamoDbEncryptionTransformsException thrown = assertThrowsExactly(
+      DynamoDbEncryptionTransformsException.class,
+      () -> client.transactWriteItemsInputTransform(request)
+    );
+    assertEquals(
+      "Each item in TransactWriteItems must specify at least one supported operation.",
+      thrown.getMessage()
+    );
+  }
+
   @Test
   void itemEncryptorRejectsAnUnconfiguredTable() {
     DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
