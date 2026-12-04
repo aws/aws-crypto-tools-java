@@ -17,6 +17,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
@@ -365,5 +366,39 @@ class DynamoDbItemEncryptorTest {
       "Partition key attribute action MUST be SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT",
       error.getMessage()
     );
+  }
+
+  private static AttributeValue nestedMaps(int depth) {
+    AttributeValue value = AttributeValue.fromS("leaf");
+    for (int i = 0; i < depth; i++) {
+      value = AttributeValue.fromM(Map.of("n", value));
+    }
+    return value;
+  }
+
+  // DynamoToStruct.dfy allows 32 levels, the leaf included: 31 maps round-trip, 32 are refused as
+  // the item's content (D-016; ItemContentErrorsExample in PR #16).
+  @Test
+  void anItemNestedPastTheDepthLimitIsAnInvalidItem() {
+    DynamoDbItemEncryptor encryptor = encryptor(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
+    );
+    Map<String, AttributeValue> atLimit = Map.of(
+      "pk", AttributeValue.fromS("key"),
+      "secret", nestedMaps(31)
+    );
+    Map<String, AttributeValue> overLimit = Map.of(
+      "pk", AttributeValue.fromS("key"),
+      "secret", nestedMaps(32)
+    );
+    assertEquals(
+      atLimit,
+      encryptor.decryptItem(encryptor.encryptItem(atLimit).encryptedItem()).plaintextItem()
+    );
+    InvalidItemException thrown = assertThrowsExactly(
+      InvalidItemException.class,
+      () -> encryptor.encryptItem(overLimit)
+    );
+    assertEquals("Depth of attribute structure to serialize exceeds limit of 32", thrown.getMessage());
   }
 }

@@ -3,6 +3,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.util.List;
 import java.util.Map;
@@ -280,5 +281,27 @@ class DynamoToStructTest {
       () -> DynamoToStruct.structuredToAttr(new Terminal(b(0), b(0, 0)))
     );
     assertEquals("NULL type did not have length zero", thrown.getMessage());
+  }
+
+  // test/DynamoToStruct.dfy TestMaxDepth and TestTooDeep: the top-level value is depth 1 and each
+  // map or list adds one, so a leaf under 31 alternating containers is at the limit of 32.
+  private static AttributeValue alternatingNesting(int containers) {
+    AttributeValue value = AttributeValue.fromS("hello");
+    for (int i = 0; i < containers; i++) {
+      value = i % 2 == 0 ? AttributeValue.fromM(Map.of("key", value)) : AttributeValue.fromL(List.of(value));
+    }
+    return value;
+  }
+
+  @Test
+  void valueNestedToTheDepthLimitRoundTrips() {
+    AttributeValue atLimit = alternatingNesting(31);
+    AttributeValue overLimit = alternatingNesting(32);
+    assertEquals(atLimit, DynamoToStruct.structuredToAttr(DynamoToStruct.attrToStructured(atLimit)));
+    DynamoToStructException thrown = assertThrowsExactly(
+      DynamoToStructException.class,
+      () -> DynamoToStruct.attrToStructured(overLimit)
+    );
+    assertEquals("Depth of attribute structure to serialize exceeds limit of 32", thrown.getMessage());
   }
 }
