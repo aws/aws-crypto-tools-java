@@ -1,0 +1,255 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
+import software.amazon.awssdk.services.kms.KmsClient;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconConfig;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconKeySource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbEncryptionInterceptor;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.ExampleUtils;
+import software.amazon.cryptography.materialproviders.Keyring;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
+import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
+import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
+
+/**
+ * This example demonstrates how a beacon search returns only real matches, even though different
+ * values can share a beacon.
+ *
+ * <p>A beacon is a keyed hash of an attribute's plaintext value, shortened to the number of bits
+ * that you configure. Because it is shortened, several different values map to the same beacon.
+ * A query on a beacon therefore makes DynamoDB return every item whose beacon matches, including
+ * items whose value is different. These are called false positives. The library decrypts every
+ * returned item, checks it against the query's condition on the plaintext value, and removes the
+ * items that do not match, so your application only sees real matches.
+ *
+ * <p>The beacon length is a tradeoff:
+ *   - A shorter beacon maps more values onto each beacon value. That hides which values are
+ *     common, but every query returns more false positives, which DynamoDB reads and the library
+ *     decrypts and discards.
+ *   - A longer beacon returns fewer false positives, so queries are faster, but the number of
+ *     items behind each beacon value follows the number of items behind each plaintext value more
+ *     closely, so common values are easier to spot.
+ * Choose the length from the size and spread of your own data, as described in:
+ *   https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/choosing-beacon-length.html
+ *
+ * <p>Running this example requires access to a DynamoDB table with the following partition key
+ * and sort key:
+ *   - Partition key is named "tenant_id" with type (S)
+ *   - Sort key is named "user_id" with type (S)
+ * This table must have a Global Secondary Index (GSI) named "Email-index":
+ *   - Partition key is named "aws_dbe_b_email" with type (S)
+ *   - Sort key is named "tenant_id" with type (S)
+ *
+ * <p>The example requires the following ordered input command line parameters:
+ *   1. Name of the DynamoDB table that this example writes items to and queries
+ *   2. Branch key ID for a branch key that was previously created in your keystore. See the
+ *      CreateKeyStoreKeyExample.
+ *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
+ *      given in parameter 2
+ *   4. Name of the DynamoDB table that holds the keystore
+ */
+public class FalsePositiveSearchableEncryptionExample {
+
+  private static final String GSI_NAME = "Email-index";
+
+  public static void putAndQueryItems(
+    String tableName,
+    String branchKeyId,
+    String branchKeyWrappingKmsKeyArn,
+    String keyStoreTableName
+  ) {
+    // 1. Create a standard beacon on the email attribute. This example uses a 1-bit beacon, so
+    //    there are only two beacon values, and of the three emails written in step 7 at least two
+    //    share one. A real email beacon is much longer; the short length here only makes the
+    //    false positives certain.
+    StandardBeacon emailBeacon = StandardBeacon
+      .builder()
+      .name("email")
+      .bitLength(1)
+      .build();
+
+    // 2. Configure the keystore
+    //    These are the same constructions as in BasicSearchableEncryptionExample, which describes
+    //    them in more detail.
+    try (
+      DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
+      KmsClient keyStoreKmsClient = KmsClient.create()
+    ) {
+      DynamoDbKeyStore keyStore = DynamoDbKeyStore
+        .builder()
+        .ddbTableName(keyStoreTableName)
+        .logicalKeyStoreName(keyStoreTableName)
+        .kmsConfiguration(
+          KmsConfiguration.kmsKeyArn(branchKeyWrappingKmsKeyArn)
+        )
+        .ddbClient(keyStoreDynamoDbClient)
+        .kmsClient(keyStoreKmsClient)
+        .build();
+
+      // 3. Create the beacon configuration
+      BeaconKeySource beaconKeySource = BeaconKeySource
+        .singleBeaconKey(branchKeyId)
+        .cacheTtl(Duration.ofSeconds(6000))
+        .build();
+      BeaconConfig beaconConfig = BeaconConfig
+        .builder()
+        .standardBeacons(emailBeacon)
+        .keyStore(keyStore)
+        .keySource(beaconKeySource)
+        .build();
+
+      // 4. Create a Hierarchical Keyring
+      //    This is the same configuration as in BasicSearchableEncryptionExample.
+      Keyring kmsKeyring = AwsKmsHierarchicalKeyring
+        .builder()
+        .branchKeyId(branchKeyId)
+        .keyStore(keyStore)
+        .ttl(Duration.ofSeconds(6000))
+        .build();
+
+      // 5. Decide how each attribute of your items is protected. BasicPutGetExample explains each
+      //    action, and why the partition and sort keys get none. The email is encrypted, because
+      //    a beacon may only be defined on an encrypted attribute.
+      ItemEncryptionSchema schema = ItemEncryptionSchema
+        .builder()
+        .partitionKeyName("tenant_id")
+        .sortKeyName("user_id")
+        .encryptAndSign("email")
+        .build();
+
+      // 6. Create the DynamoDB Encryption configuration, the interceptor, and a DynamoDB client
+      //    that uses it.
+      DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
+        .builder()
+        .tableName(tableName)
+        .schema(schema)
+        .keyring(kmsKeyring)
+        .beaconConfig(beaconConfig)
+        .build();
+      DynamoDbEncryptionInterceptor encryptionInterceptor =
+        DynamoDbEncryptionInterceptor.builder().tableConfigs(config).build();
+      try (
+        DynamoDbClient dynamoDbClient = DynamoDbClient
+          .builder()
+          .overrideConfiguration(overrides ->
+            overrides.addExecutionInterceptor(encryptionInterceptor)
+          )
+          .build()
+      ) {
+        // 7. Write one user item per email, all for the same tenant.
+        String tenantId = ExampleUtils.uniquePartitionKey(
+          "FalsePositiveExample"
+        );
+        List<String> emails = List.of(
+          "alex@example.com",
+          "jane@example.com",
+          "alice@example.com"
+        );
+        for (String email : emails) {
+          PutItemRequest putRequest = PutItemRequest
+            .builder()
+            .tableName(tableName)
+            .item(
+              Map.of(
+                "tenant_id",
+                AttributeValue.fromS(tenantId),
+                "user_id",
+                AttributeValue.fromS(UUID.randomUUID().toString()),
+                "email",
+                AttributeValue.fromS(email)
+              )
+            )
+            .build();
+          dynamoDbClient.putItem(putRequest);
+        }
+
+        // 8. Search for each email. DynamoDB returns every item of this tenant whose email beacon
+        //    matches, so for at least one of the searches it also returns an item with another
+        //    email. The library removes that item after decrypting it, so each search returns
+        //    exactly the one item with that email.
+        for (String email : emails) {
+          List<Map<String, AttributeValue>> matches = queryByEmail(
+            dynamoDbClient,
+            tableName,
+            tenantId,
+            email
+          );
+          assert matches.size() == 1;
+          assert matches.get(0).get("email").s().equals(email);
+        }
+      }
+    }
+  }
+
+  private static List<Map<String, AttributeValue>> queryByEmail(
+    DynamoDbClient dynamoDbClient,
+    String tableName,
+    String tenantId,
+    String email
+  ) {
+    QueryRequest queryRequest = QueryRequest
+      .builder()
+      .tableName(tableName)
+      .indexName(GSI_NAME)
+      .keyConditionExpression("email = :email AND tenant_id = :tenant")
+      .expressionAttributeValues(
+        Map.of(
+          ":email",
+          AttributeValue.fromS(email),
+          ":tenant",
+          AttributeValue.fromS(tenantId)
+        )
+      )
+      .build();
+
+    // GSIs do not update instantly, so if the item does not come back yet, retry after a short
+    // sleep.
+    int maxQueryAttempts = 10;
+    Duration pollInterval = Duration.ofMillis(20);
+    List<Map<String, AttributeValue>> items = List.of();
+    for (int attempt = 0; attempt < maxQueryAttempts; attempt++) {
+      items = dynamoDbClient.query(queryRequest).items();
+      if (!items.isEmpty()) {
+        break;
+      }
+      try {
+        Thread.sleep(pollInterval.toMillis());
+      } catch (InterruptedException exception) {
+        Thread.currentThread().interrupt();
+        break;
+      }
+    }
+    return items;
+  }
+
+  public static void main(String[] args) {
+    if (args.length < 4) {
+      throw new IllegalArgumentException(
+        "To run this example, include tableName as args[0], branchKeyId as args[1], " +
+        "branchKeyWrappingKmsKeyArn as args[2], and keyStoreTableName as args[3]"
+      );
+    }
+    String tableName = args[0];
+    String branchKeyId = args[1];
+    String branchKeyWrappingKmsKeyArn = args[2];
+    String keyStoreTableName = args[3];
+    putAndQueryItems(
+      tableName,
+      branchKeyId,
+      branchKeyWrappingKmsKeyArn,
+      keyStoreTableName
+    );
+  }
+}
