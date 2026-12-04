@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: `DynamoDbEncryption/src/DDBSupport.dfy`, `DynamoDbEncryptionTransforms/src/QueryTransform.dfy`, `ScanTransform.dfy` at 2c5c6d2e.
+- [x] 2. Smithy model: no length constraint on the expression shapes; the check is in Dafny.
+- [x] 3. .dfy files: DDBSupport 36-62, 305-455; QueryTransform 30-107; ScanTransform 30-106.
+- [x] 4. Contracts: none beyond the function.
+- [x] 5. Tests: Dafny `test/DDBSupport.dfy` 100-147 ported to `DynamoDbEncryptionTransformsTest`.
+- [x] 6. Spec prose: none in `specification/` (DynamoDB's documented 4 KB limit, per the Dafny comment).
+- [x] 7. Non-obvious: checked with no beacons configured; repeated on output after decryption.
+- [x] 8. Non-goals and found gaps: §4.
+- [x] 9. Spec written: ExpressionLengthLimit.md.
+- [x] 10. Source pointers: §1.
+- [x] 11. Decisions: kind deferred to OneErrorFormat (D-016); TestBeaconize gap listed.

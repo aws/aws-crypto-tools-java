@@ -26,16 +26,17 @@ native `dbesdk/.../dynamodb/DynamoToStruct.java`, `internal/ItemEncryptorCore.ja
   Dafny check is the explicit `Need` above, and nothing in the native input does it.
 
 ## 3. Native after
-- `ItemEncryptorCore` checks every name of the structure StructuredEncryption returns on encrypt,
-  at Dafny's point (894), with `String.length()` (UTF-16 code units, like Dafny's string). Kind
-  `InvalidItemException` (D-016 maps the item encryptor's item-content failures there); message
-  "Attribute name must be at most 65535 characters long." (Dafny's is empty; messages need not
-  match). The transforms' `PutItemInputTransform` reaches it through the item encryptor.
+- `ItemEncryptorCore` checks every name of the structure StructuredEncryption returns, at Dafny's
+  two points (894 encrypt, 1118 decrypt), with `String.length()` (UTF-16 code units, like Dafny's string). Kind
+  `InvalidItemException` (D-016 maps the item encryptor's item-content failures there); Dafny's
+  message is empty (messages need not match). The transforms' `PutItemInputTransform` reaches it through the item encryptor.
 - Order: like Dafny, the check runs after the materials call, so a CMM failure wins over a bad name.
 
-- Decrypt (Dafny 1118) is not ported: the check runs after the signature is verified, and every
-  writer (native now, Dafny 894) refuses such a name, so only a writer without the check could
-  produce an item that reaches it. Listed for the operator.
+- The decrypt check (1118) runs after the signature is verified, and every writer with the encrypt
+  check refuses such a name, so no local test can build an item that reaches it; only the shared
+  helper is tested (through encrypt). Review AttributeNameLimit-1 asked for it to be ported anyway,
+  for parity with items from writers without the check.
+- Message: "Attribute name must be at most 65535 UTF-16 code units long."
 
 ## 4. Non-goals
 - A byte-based top-level limit (DynamoDB's own rule): Dafny counts characters there.

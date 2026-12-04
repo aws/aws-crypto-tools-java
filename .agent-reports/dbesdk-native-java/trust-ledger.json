@@ -3651,6 +3651,20 @@
       "component": "NestingDepthLimit",
       "status": "TRUSTED",
       "probe": "failed before the fix; depth >= 32: failed; decrypt calling itemToStructured without the conversion: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputRejectsAnAttributeNameOver65535Characters",
+      "component": "AttributeNameLimit",
+      "status": "TRUSTED",
+      "probe": "failed before the fix (nothing thrown)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "anAttributeNameOver65535CodeUnitsIsAnInvalidItem",
+      "component": "AttributeNameLimit",
+      "status": "TRUSTED",
+      "probe": "failed before the fix; UTF-8 bytes: failed; > -> >=: failed; codePointCount instead of length(): failed. The decrypt-side call is not covered (no writer can produce the input)"
     }
   ]
 }

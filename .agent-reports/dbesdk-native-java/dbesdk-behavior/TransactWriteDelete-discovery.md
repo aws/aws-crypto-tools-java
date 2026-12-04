@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: `DynamoDbEncryptionTransforms/src/TransactWriteItemsTransform.dfy` at 2c5c6d2e.
+- [x] 2. Smithy model: commons test-server model `TransactWriteItem` (put, delete, update, conditionCheck).
+- [x] 3. .dfy files: TransactWriteItemsTransform.dfy (Input, Output).
+- [x] 4. Contracts: output length equals input length; every item IsValid.
+- [x] 5. Tests: library and test-server tests added.
+- [x] 6. Spec prose: `ddb-sdk-integration.md` TransactWriteItems; Dafny is the source.
+- [x] 7. Non-obvious: all items validated before any is processed.
+- [x] 8. Non-goals: §3.
+- [x] 9. Spec written: TransactWriteDelete.md.
+- [x] 10. Source pointers: §1, §2.
+- [x] 11. Decisions: none.

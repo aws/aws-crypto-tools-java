@@ -1,5 +1,19 @@
 {
   "components": {
+    "AttributeNameLimit": {
+      "attempts": {},
+      "base": "5924da9ad213cbacdf313d0cbffe01d56c7d65dc",
+      "features": [
+        "structured-encryption",
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/itemencryptor/DynamoDbItemEncryptorTest.java",
+        "dbesdk/src/test/java/**/transforms/DynamoDbEncryptionTransformsTest.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-04T23:05:08Z"
+    },
     "AttributeResolution": {
       "attempts": {},
       "base": "6dcfedde9ebc468e8f199620857698bafa4070f1",
