@@ -388,6 +388,19 @@
       "status": "done",
       "updated": "2026-11-30T23:13:19Z"
     },
+    "TransactWriteDelete": {
+      "attempts": {},
+      "base": "9d0aaa725f55dfa7071c28cdd513ba2061b7de4c",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/transforms/DynamoDbEncryptionTransformsTest.java",
+        "test-server/dbesdk/src/test/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-04T23:25:51Z"
+    },
     "TransformsItemEncryptor": {
       "attempts": {},
       "base": "d5f53d47657d67233479792c6ef7658744e34fe3",

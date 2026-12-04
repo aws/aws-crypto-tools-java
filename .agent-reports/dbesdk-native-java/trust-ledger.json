@@ -3686,6 +3686,27 @@
       "component": "ExpressionLengthLimit",
       "status": "TRUSTED",
       "probe": "filterAndStrip check removed: failed. Input asserts pin the type only (every transform failure shares it)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "transactWriteRejectsAnEmptyItemBeforeCheckingExpressions",
+      "component": "TransactWriteDelete",
+      "status": "TRUSTED",
+      "probe": "failed before the fix (the update expression error won)"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/TransactWriteItemCodecTest.java",
+      "test": "everyActionRoundTripsWithItsFields",
+      "component": "TransactWriteDelete",
+      "status": "TRUSTED",
+      "probe": "did not compile before the fix (no codec); Delete dropped in toSdk: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/TransactWriteItemCodecTest.java",
+      "test": "absentOptionalFieldsStayAbsent",
+      "component": "TransactWriteDelete",
+      "status": "TRUSTED",
+      "probe": "Delete toWire always sets the names map: failed"
     }
   ]
 }
