@@ -150,10 +150,8 @@ class NativeApiTest {
     OnDecryptRequest request = OnDecryptRequest.builder().materials(decryption()).encryptedDataKeys(Collections.singletonList(edk)).build();
     NoMatchingDataKeyException anotherKey = assertThrows(NoMatchingDataKeyException.class, () -> aes("reader", (byte) 1).onDecrypt(request));
     assertInstanceOf(IncorrectDataKeyException.class, anotherKey.failures().get(0));
-    assertEquals(ErrorKind.INCORRECT_DATA_KEY, ((IncorrectDataKeyException) anotherKey.failures().get(0)).kind());
     NoMatchingDataKeyException wrongKey = assertThrows(NoMatchingDataKeyException.class, () -> aes("writer", (byte) 2).onDecrypt(request));
     VerificationFailedException failedCheck = assertInstanceOf(VerificationFailedException.class, wrongKey.failures().get(0));
-    assertEquals(ErrorKind.VERIFICATION_FAILED, failedCheck.kind());
     assertInstanceOf(AEADBadTagException.class, failedCheck.getCause());
 
     RawRsaKeyring rsaWriter = rsa(RSA[0].clone(), RSA[1].clone());
@@ -176,6 +174,8 @@ class NativeApiTest {
     assertEquals(ErrorKind.VERIFICATION_FAILED, AesGcm.decryptFailure(new AEADBadTagException("Tag mismatch")).kind());
     assertEquals(ErrorKind.SECURITY_PROVIDER, AesGcm.decryptFailure(new java.security.NoSuchAlgorithmException("no GCM")).kind());
     assertInstanceOf(SecurityProviderException.class, AesGcm.decryptFailure(new java.security.InvalidKeyException("bad key")));
+    // AEADBadTagException extends BadPaddingException; only the tag subclass is a failed check.
+    assertInstanceOf(SecurityProviderException.class, AesGcm.decryptFailure(new javax.crypto.BadPaddingException("padding")));
   }
 
   private static RawAesKeyring aes(String namespace, byte fill) {

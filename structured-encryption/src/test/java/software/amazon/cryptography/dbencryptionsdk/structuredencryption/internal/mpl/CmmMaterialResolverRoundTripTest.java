@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -267,9 +266,9 @@ class CmmMaterialResolverRoundTripTest {
     });
   }
 
-  // An encryption context mismatch has its own kind. The MPL's CRYPTOGRAPHIC kind splits: a
-  // rejected AES-GCM tag anywhere among the causes is a failed check; any other failure is a
-  // provider failure. On both legs, with the MPL exception as the cause and its message.
+  // An encryption context mismatch has its own kind, and each MPL kind maps to the
+  // StructuredEncryption kind of the same name whatever its cause. On both legs, with the MPL
+  // exception as the cause and its message.
   @Test
   void mismatchAndCryptographicFailuresBecomeTheirStructuredEncryptionKinds() {
     Map<MaterialProvidersException, Class<? extends StructuredEncryptionException>> kinds =
@@ -279,13 +278,13 @@ class CmmMaterialResolverRoundTripTest {
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.EncryptionContextMismatchException.class
     );
     kinds.put(
-      new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException(
-        "Tag mismatch",
-        new GeneralSecurityException("unwrap failed", new AEADBadTagException("Tag mismatch"))
-      ),
+      new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("Tag mismatch"),
       VerificationFailedException.class
     );
-    kinds.put(new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no cause"), SecurityProviderException.class);
+    kinds.put(
+      new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("provider", new AEADBadTagException("Tag mismatch")),
+      SecurityProviderException.class
+    );
     kinds.put(
       new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class

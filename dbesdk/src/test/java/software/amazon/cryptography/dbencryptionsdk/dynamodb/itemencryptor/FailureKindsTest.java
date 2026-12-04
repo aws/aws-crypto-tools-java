@@ -318,7 +318,8 @@ class FailureKindsTest {
 
   // The raw keyrings report an encrypted data key for another key as an IncorrectDataKeyException,
   // so a malformed encrypted data key under the keyring's own key (a ValidationException) keeps its
-  // own kind, and a provider that can't run AES-GCM is not a failed check.
+  // own kind. A provider that can't run AES-GCM still ranks as a failed decryption, as it did
+  // before the MPL split CRYPTOGRAPHIC, ahead of an AWS failure.
   @Test
   void onlyAnIncorrectDataKeyIsForAnotherKey() {
     Map<String, AttributeValue> item = encrypted();
@@ -334,8 +335,9 @@ class FailureKindsTest {
       ))).decryptItem(item)
     );
     assertKind(
-      SecurityProviderException.class,
+      VerificationFailedException.class,
       () -> encryptor(failingDecrypt(attempts(
+        awsFailure("KMSInternalException"),
         new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
       ))).decryptItem(item)
     );

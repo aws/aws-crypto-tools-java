@@ -90,6 +90,8 @@ Status: draft for planning, 2026-11-23 (key store moved to `materialproviders.ke
 | `CollectionOfErrors` | `NoMatchingDataKeyException` (`failures()` lists each attempt) |
 | `InvalidEncryptionMaterials`, `InvalidDecryptionMaterials`, `*Transition` | `InvalidMaterialsException` |
 | `InFlightTTLExceeded` | `ThrottlingException` (retryable) |
+| `AwsCryptographicPrimitivesError` and its opaque JCA errors | `VerificationFailedException` for a check that failed (a rejected tag or commitment, an RSA unwrap); `SecurityProviderException` when the providers can't run the operation |
+| `AwsCryptographicMaterialProvidersException` for an encrypted data key that a raw keyring doesn't match (`IncorrectRawDataKeys`) | `IncorrectDataKeyException`, one per key in the keyring's `NoMatchingDataKeyException` |
 | `EntryDoesNotExist` | empty `GetCacheEntryResponse.entry()` |
 | `KeyStoreException` | The subclass for the failure's kind |
 | `OpaqueError` | Removed: exceptions thrown by customer code pass through unchanged |

@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.crypto.AEADBadTagException;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
@@ -62,7 +61,7 @@ class BeaconKeyReadFailuresTest {
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.ValidationException("m"), ValidationException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException("m"), InvalidMaterialsException.class),
       write(() -> new EncryptionContextMismatchException("m"), VerificationFailedException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("m", new AEADBadTagException()), VerificationFailedException.class),
+      write(() -> new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("m"), VerificationFailedException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("m"), SecurityProviderException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("m", List.of()), NoMatchingDataKeyException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.InternalException("m"), InternalException.class)

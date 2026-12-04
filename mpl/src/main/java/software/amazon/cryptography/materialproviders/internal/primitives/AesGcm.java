@@ -9,6 +9,7 @@ import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
+import software.amazon.cryptography.materialproviders.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 
@@ -38,9 +39,14 @@ public final class AesGcm {
    * (wrong key, or changed ciphertext or AAD); anything else means the provider could not run AES-GCM.
    */
   public static MaterialProvidersException decryptFailure(GeneralSecurityException failure) {
+    return decryptFailure(failure, null);
+  }
+
+  /** As {@link #decryptFailure(GeneralSecurityException)}, about {@code resource}, which may be null. */
+  public static MaterialProvidersException decryptFailure(GeneralSecurityException failure, Resource resource) {
     return failure instanceof AEADBadTagException
-      ? new VerificationFailedException(failure.getMessage(), failure)
-      : new SecurityProviderException(failure.getMessage(), failure);
+      ? new VerificationFailedException(failure.getMessage(), failure, null, resource)
+      : new SecurityProviderException(failure.getMessage(), failure, null, resource);
   }
 
   public static byte[] decrypt(int tagLength, byte[] key, byte[] iv, byte[] ciphertext, byte[] tag, byte[] aad)

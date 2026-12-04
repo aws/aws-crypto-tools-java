@@ -14,7 +14,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import javax.crypto.AEADBadTagException;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
 import software.amazon.cryptography.materialproviders.DecryptionMaterials;
 import software.amazon.cryptography.materialproviders.EncryptedDataKey;
@@ -38,7 +37,6 @@ import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterial
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
-import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 import software.amazon.cryptography.materialproviders.internal.CanonicalEncryptionContext;
 import software.amazon.cryptography.materialproviders.internal.EdkWrapping;
 import software.amazon.cryptography.materialproviders.internal.KeyringNames;
@@ -438,10 +436,8 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
     byte[] derived = deriveKey(branchKey, salt);
     try {
       return AesGcm.decrypt(TAG_LENGTH, derived, iv, wrappedKey, tag, aad);
-    } catch (AEADBadTagException e) {
-      throw new VerificationFailedException(e.getMessage(), e, null, BranchKeyResource.of(branchKey.branchKeyId()));
     } catch (GeneralSecurityException e) {
-      throw new SecurityProviderException(e.getMessage(), e, null, BranchKeyResource.of(branchKey.branchKeyId()));
+      throw AesGcm.decryptFailure(e, BranchKeyResource.of(branchKey.branchKeyId()));
     } finally {
       Bytes.zero(derived);
     }

@@ -153,8 +153,8 @@ public final class MplFailures {
     };
   }
 
-  // The MPL's Resource has exactly these four subclasses; the null return covers only a null
-  // resource, because Java 8, which the MPL targets, can't declare the class sealed for a switch.
+  // The MPL's Resource has exactly these four subclasses, so only a null resource returns null.
+  // The compiler can't see that: the MPL targets Java 8, so Resource isn't declared sealed.
   private static Resource resource(software.amazon.cryptography.materialproviders.exceptions.Resource mpl) {
     if (mpl instanceof software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource key) {
       return KmsKeyResource.of(key.keyId());
@@ -173,8 +173,10 @@ public final class MplFailures {
 
   // Every attempt in a decrypt-materials call, nested ones included, falls in one of these cases,
   // as the native MPL reports them today; the first case that any attempt is in decides:
-  // - a data key failed to decrypt (VERIFICATION_FAILED): VerificationFailedException, because a wrong
-  //   key or a changed item is more actionable than any AWS failure next to it;
+  // - a data key failed to decrypt (VERIFICATION_FAILED, or SECURITY_PROVIDER, which the MPL split
+  //   from the same CRYPTOGRAPHIC kind; ranking it here keeps the order the operator approved
+  //   before the split): VerificationFailedException, because a wrong key or a changed item is
+  //   more actionable than any AWS failure next to it;
   // - AWS answered a call with an error (an AWS service exception among its causes):
   //   ServiceException, with the first such attempt's details;
   // - another failure, such as a branch key the key store doesn't have, missing AWS credentials, or
@@ -194,7 +196,10 @@ public final class MplFailures {
     Throwable awsFailure = null;
     Throwable otherFailure = null;
     for (Throwable leaf : leaves) {
-      if (leaf instanceof software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException) {
+      if (
+        leaf instanceof software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException ||
+        leaf instanceof software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException
+      ) {
         return VerificationFailedException
           .builder()
           .message(failure.getMessage())
