@@ -15,3 +15,8 @@ behavior; list each conflict."
   examples don't show (extra overloads, internal layout, behavior) is not decided by this.
 - Where an example implies behavior that differs from Dafny at DB-ESDK `origin/main`, Dafny wins
   and the conflict is listed in the run report.
+
+## Amended 2026-12-04 (D-026)
+The examples on this branch come from origin/main (plus PR #16's `ManipulationUtils.java`); PR #16's
+`errorhandling/` examples still define the error-handling API (the run 2026-12-04-2 assignment) but
+are compiled only in a scratch copy, never merged here.

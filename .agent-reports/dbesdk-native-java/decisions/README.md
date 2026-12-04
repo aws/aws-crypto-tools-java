@@ -69,5 +69,16 @@ from the operator's notes vault (read only) and the planning records under `../p
 | O-042 | `StandardBeacon` keeps its `VirtualField`; `BeaconConfig.build()` checks it equals the listed one | approved (2026-12-03) |
 | O-043 | Object check skips a standard beacon name listed twice and a constructor part whose own encrypted part's beacon is unlisted | approved (2026-12-03) |
 | D-015 | Keep the name `CustomComponentException` (covers every caller-supplied component in 4D) | approved (2026-11-30) |
+| D-016 | One error format: only `dynamodb.exceptions` classes leave the DB-ESDK; the four module-specific exception types go | approved (2026-12-03) |
+| D-017 | A custom component's own failed check: MPL `VerificationFailedException` -> DB-ESDK `VerificationFailedException` | approved (2026-12-03) |
+| D-018 | `CustomComponentException.getCause()` is the customer's exception; StructuredEncryption has its own | approved (2026-12-03) |
+| D-019 | Encryption context mismatch stays `VerificationFailedException` | approved (2026-12-03) |
+| D-020 | Decrypt: an AWS-answered error keeps its own kind (amends O-018) | approved (2026-12-03) |
+| D-021 | DB-ESDK's own `Service`, `RetryKind` and resource types; no MPL error type in a DB-ESDK signature | approved (2026-12-03) |
+| D-022 | Native MPL kinds: split `CryptographicException`, `NoResponseException`, `IncorrectDataKeyException`, sealed `Resource`, `keyId()` | approved (2026-12-03) |
+| D-023 | `DynamoDbEncryptionException.failures()` | approved (2026-12-03) |
+| D-024 | `EncryptedDataKeyDescription`, `encryptedDataKeys()`, `retryKind()`, `isCredentialsFailure()` in the error-handling run | approved (2026-12-03) |
+| D-025 | Null arguments stay `NullPointerException` | approved (2026-12-03) |
+| D-026 | Examples on the unverified branch only from origin/main (+ PR #16 `ManipulationUtils.java`); never merge an examples branch | approved (2026-12-04) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.

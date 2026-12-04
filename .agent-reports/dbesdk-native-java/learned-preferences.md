@@ -5,10 +5,10 @@ for run 2026-11-27-1.
 
 ## Preferences
 
-- **Bring the branch up to date by merging, never rebasing.** The operator asked for `origin/main`
-  and `origin/dbesdk-native-java-error-handling-examples` to be merged into
-  `dbesdk-native-java-unverified`, with "Never rebase or force anything", because other worktrees
-  and the remote share these branches and a rewrite would orphan their commits.
+- **Bring the branch up to date by merging origin/main, never rebasing, and never merge an examples
+  branch.** The operator (2026-12-04, D-026): "Those examples commits should not be on the
+  unverified branch"; examples come only from origin/main, plus PR #16's `ManipulationUtils.java`.
+  "Never rebase or force anything" still holds, because other worktrees share these branches.
 - **Dafny versions on the test servers and the test classpath are the operator's to change.** The
   native server and `dbesdk` tests use Dafny DB-ESDK 3.8.1 and MPL 1.10.1 (2026-11-27). Report the
   versions in each run report; don't bump them, because the operator is reworking that code.
@@ -27,6 +27,6 @@ for run 2026-11-27-1.
   progress, so never switch, edit, stash or commit there. For commons, use a worktree at
   `origin/main` (`/local/home/huaye/github/aws-crypto-tools-commons-main`), because the operator's
   commons checkout is usually on a feature branch.
-- **Examples live in `dbesdk/examples/`**, taken from `dbesdk-native-java-error-handling-examples`
-  (the operator's branch). They are the usage reference for rule 11 and use the D-004 exception
-  names.
+- **Examples live in `dbesdk/examples/`**, taken from origin/main (D-026), plus PR #16's
+  `ManipulationUtils.java`. PR #16's `errorhandling/` examples define the error-handling API but are
+  compiled only in a scratch copy outside the repository. They use the D-004 exception names.

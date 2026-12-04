@@ -191,3 +191,22 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
 - Root cause: missing script support
 - Proposed fix: `skills/dbesdk-native-java-pre-review/scripts/autosde-review.sh`: pass the diff to jq through a file (`jq -n --rawfile diff "$tmp" ...`) instead of `--arg`, set `MAX_DIFF_BYTES` to the service's real limit, and use `git diff -M` (already the default) plus an optional `<pathspec>` argument so a component can be reviewed in slices without a temporary worktree.
 - Status: open
+
+## HF-14: The branching skill's push exception still requires merging the examples branches
+- Date / component: 2026-12-04, general (run 2026-12-04-2)
+- What happened: condition 1 of the temporary push exception in dbesdk-native-java-branching says
+  both examples branches "are merged in", and dbesdk-native-java-overview / dbesdk-java-api-conventions
+  §2 describe the error-handling examples as living in `dbesdk/examples/.../errorhandling/` on this
+  branch. The operator now forbids merging any examples branch (D-026); the run assignment had to
+  restate condition 1.
+- Cost: interruption (the operator restated the rule in the assignment)
+- Root cause: wrong or out-of-date doc
+- Proposed fix: dbesdk-native-java-branching SKILL.md, "Temporary exception", replace condition 1
+  with: "1. The native public API matches the examples: every example on the branch (origin/main's,
+  plus any file the operator kept from an examples branch) compiles against the native library,
+  except files a run report excludes for an operator decision, listed with the reason. No examples
+  branch is merged into `dbesdk-native-java-unverified`; error-handling examples on an open PR are
+  compiled in a scratch copy outside the repository and reported per file. Dafny behavior still wins
+  over an example; list any such conflict for the operator." And in dbesdk-java-api-conventions §2,
+  add: "Examples reach `dbesdk-native-java-unverified` only by merging origin/main."
+- Status: open
