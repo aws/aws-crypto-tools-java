@@ -242,7 +242,9 @@
       "updated": "2026-11-28T06:04:40Z"
     },
     "NativeMplKinds": {
-      "attempts": {},
+      "attempts": {
+        "independent-review:MplFailures.java SECURITY_PROVIDER ranking unapproved": 1
+      },
       "base": "df518a3f0fa1ec80ab11c9b7404833b63d5f9304",
       "features": [
         "raw-aes",
@@ -255,7 +257,7 @@
         "structured-encryption/src/test/java/**/CmmMaterialResolverRoundTripTest*"
       ],
       "status": "in-progress",
-      "updated": "2026-12-04T19:50:44Z"
+      "updated": "2026-12-04T20:06:59Z"
     },
     "PublicItemEncryptor": {
       "attempts": {

@@ -3524,7 +3524,7 @@
       "test": "anAesGcmDecryptFailureIsAFailedCheckOnlyForARejectedTag",
       "component": "NativeMplKinds",
       "status": "TRUSTED",
-      "probe": "every GeneralSecurityException -> VerificationFailed: failed (BadPaddingException is an equivalent mutant, AEADBadTagException extends it)"
+      "probe": "every GeneralSecurityException -> VerificationFailed; BadPaddingException -> VerificationFailed (after review 1 added the case): each failed"
     },
     {
       "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/NativeApiTest.java",
@@ -3573,7 +3573,7 @@
       "test": "(kind table: new kinds, IncorrectDataKey case)",
       "component": "NativeMplKinds",
       "status": "TRUSTED",
-      "probe": "VERIFICATION_FAILED -> SecurityProvider; dropped INCORRECT_DATA_KEY from its case: each failed"
+      "probe": "VERIFICATION_FAILED -> SecurityProvider; dropped INCORRECT_DATA_KEY from its case: each failed; review 1: SECURITY_PROVIDER mapped by AEAD cause again: failed"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyReadFailuresTest.java",
@@ -3587,7 +3587,7 @@
       "test": "onlyAnIncorrectDataKeyIsForAnotherKey",
       "component": "NativeMplKinds",
       "status": "TRUSTED",
-      "probe": "for-another-key read as causeless ValidationException; SECURITY_PROVIDER leaves ranked as failed decryptions: each failed"
+      "probe": "for-another-key read as causeless ValidationException; SECURITY_PROVIDER leaves ranked as failed decryptions: each failed; review 1: SECURITY_PROVIDER dropped from the failed-decryption rank: failed"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
