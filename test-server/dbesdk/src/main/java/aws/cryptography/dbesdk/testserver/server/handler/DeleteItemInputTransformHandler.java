@@ -18,57 +18,79 @@ import software.amazon.smithy.java.server.RequestContext;
  * passes through unchanged.
  */
 public final class DeleteItemInputTransformHandler
-        implements DeleteItemInputTransformOperation {
+  implements DeleteItemInputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public DeleteItemInputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public DeleteItemInputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public DeleteItemInputTransformOutput deleteItemInputTransform(
-            DeleteItemInputTransformInput input, RequestContext context) {
-        return wrapper.invoke("DeleteItemInputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
-            DeleteItemInput wire = input.getSdkInput();
+  @Override
+  public DeleteItemInputTransformOutput deleteItemInputTransform(
+    DeleteItemInputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "DeleteItemInputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
+        DeleteItemInput wire = input.getSdkInput();
 
-            DeleteItemRequest.Builder sdk = DeleteItemRequest.builder()
-                .tableName(wire.getTableName())
-                .key(itemCodec.toDdb(wire.getKey()));
-            if (wire.getConditionExpression() != null) {
-                sdk.conditionExpression(wire.getConditionExpression());
-            }
-            if (wire.getExpressionAttributeNames() != null
-                    && !wire.getExpressionAttributeNames().isEmpty()) {
-                sdk.expressionAttributeNames(wire.getExpressionAttributeNames());
-            }
-            if (wire.getExpressionAttributeValues() != null
-                    && !wire.getExpressionAttributeValues().isEmpty()) {
-                sdk.expressionAttributeValues(itemCodec.toDdb(wire.getExpressionAttributeValues()));
-            }
+        DeleteItemRequest.Builder sdk = DeleteItemRequest
+          .builder()
+          .tableName(wire.getTableName())
+          .key(itemCodec.toDdb(wire.getKey()));
+        if (wire.getConditionExpression() != null) {
+          sdk.conditionExpression(wire.getConditionExpression());
+        }
+        if (
+          wire.getExpressionAttributeNames() != null &&
+          !wire.getExpressionAttributeNames().isEmpty()
+        ) {
+          sdk.expressionAttributeNames(wire.getExpressionAttributeNames());
+        }
+        if (
+          wire.getExpressionAttributeValues() != null &&
+          !wire.getExpressionAttributeValues().isEmpty()
+        ) {
+          sdk.expressionAttributeValues(
+            itemCodec.toDdb(wire.getExpressionAttributeValues())
+          );
+        }
 
-            DeleteItemRequest transformed = client.deleteItemInputTransform(sdk.build());
+        DeleteItemRequest transformed = client.deleteItemInputTransform(
+          sdk.build()
+        );
 
-            DeleteItemInput.Builder out = DeleteItemInput.builder()
-                .tableName(transformed.tableName())
-                .key(itemCodec.toModel(transformed.key()));
-            if (transformed.conditionExpression() != null) {
-                out.conditionExpression(transformed.conditionExpression());
-            }
-            if (transformed.hasExpressionAttributeNames()) {
-                out.expressionAttributeNames(transformed.expressionAttributeNames());
-            }
-            if (transformed.hasExpressionAttributeValues()) {
-                out.expressionAttributeValues(
-                    itemCodec.toModel(transformed.expressionAttributeValues()));
-            }
-            return DeleteItemInputTransformOutput.builder().transformedInput(out.build()).build();
-        });
-    }
+        DeleteItemInput.Builder out = DeleteItemInput
+          .builder()
+          .tableName(transformed.tableName())
+          .key(itemCodec.toModel(transformed.key()));
+        if (transformed.conditionExpression() != null) {
+          out.conditionExpression(transformed.conditionExpression());
+        }
+        if (transformed.hasExpressionAttributeNames()) {
+          out.expressionAttributeNames(transformed.expressionAttributeNames());
+        }
+        if (transformed.hasExpressionAttributeValues()) {
+          out.expressionAttributeValues(
+            itemCodec.toModel(transformed.expressionAttributeValues())
+          );
+        }
+        return DeleteItemInputTransformOutput
+          .builder()
+          .transformedInput(out.build())
+          .build();
+      }
+    );
+  }
 }

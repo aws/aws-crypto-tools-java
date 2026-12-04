@@ -1,0 +1,11 @@
+- [x] 1. Source located: `DynamoDbItemEncryptor/src/AwsCryptographyDbEncryptionSdkDynamoDbItemEncryptorOperations.dfy` at DB-ESDK `origin/main` 2c5c6d2e.
+- [x] 2. Model: the item encryptor's errors wrap StructuredEncryption and MPL errors; the native kinds are D-004 and the examples.
+- [x] 3. Read the EncryptItem and DecryptItem error paths (868-900, 1101-1126) and `DynamoToStruct.dfy` `StructuredToItemDecrypt` (118-146).
+- [x] 4. Contracts: none specific to the error kinds.
+- [x] 5. Tests: Dafny tests check failure, not the wrapper kind.
+- [x] 6. Spec prose: no requirement names these kinds.
+- [x] 7. Non-obvious: DbEsdkExceptionBoundary.md §2.
+- [x] 8. Non-goals: §3.
+- [x] 9. Spec written: DbEsdkExceptionBoundary.md.
+- [x] 10. Source pointers in the spec header and §1.
+- [x] 11. Decisions: the mismatch mapping, `encryptedDataKeys()`, details on the parent, the stored retryable flag, listed in runs/2026-11-30-3.md.

@@ -15,30 +15,41 @@ import software.amazon.smithy.java.server.RequestContext;
  * rather than a registered client. A DBE failure is forwarded as
  * {@code DBESDKClientError}.
  */
-public final class ResolveAuthActionsHandler implements ResolveAuthActionsOperation {
+public final class ResolveAuthActionsHandler
+  implements ResolveAuthActionsOperation {
 
-    private final StructuredClientFactory factory;
-    private final OperationWrapper wrapper;
-    private final StructuredDataCodec codec;
+  private final StructuredClientFactory factory;
+  private final OperationWrapper wrapper;
+  private final StructuredDataCodec codec;
 
-    public ResolveAuthActionsHandler(
-            StructuredClientFactory factory, OperationWrapper wrapper, StructuredDataCodec codec) {
-        this.factory = factory;
-        this.wrapper = wrapper;
-        this.codec = codec;
-    }
+  public ResolveAuthActionsHandler(
+    StructuredClientFactory factory,
+    OperationWrapper wrapper,
+    StructuredDataCodec codec
+  ) {
+    this.factory = factory;
+    this.wrapper = wrapper;
+    this.codec = codec;
+  }
 
-    @Override
-    public ResolveAuthActionsOutput resolveAuthActions(
-            ResolveAuthActionsInput input, RequestContext context) {
-        return wrapper.invoke("ResolveAuthActions", () -> {
-            var resolved = factory.resolveAuthActions(
-                input.getTableName(),
-                codec.toDbeAuthList(input.getAuthActions()),
-                input.getHeaderBytes());
-            return ResolveAuthActionsOutput.builder()
-                .cryptoActions(codec.toWireCryptoList(resolved))
-                .build();
-        });
-    }
+  @Override
+  public ResolveAuthActionsOutput resolveAuthActions(
+    ResolveAuthActionsInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "ResolveAuthActions",
+      () -> {
+        var resolved = factory.resolveAuthActions(
+          input.getTableName(),
+          codec.toDbeAuthList(input.getAuthActions()),
+          input.getHeaderBytes()
+        );
+        return ResolveAuthActionsOutput
+          .builder()
+          .cryptoActions(codec.toWireCryptoList(resolved))
+          .build();
+      }
+    );
+  }
 }

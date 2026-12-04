@@ -1,8 +1,11 @@
-# CI for the native (non-Dafny) DB-ESDK Java test server. Builds the server
-# module and runs its unit tests (the jqwik property tests + the registry
-# concurrency integration test) on every change under
-# test-server/dbesdk. This is the fast, credential-free gate: it does
-# NOT run the cross-language conformance suite. That suite lives in
+# CI for the native (non-Dafny) DB-ESDK Java library and its test server.
+# Runs the unit tests of the StructuredEncryption library (structured-encryption/)
+# and the DB-ESDK library (dbesdk/), then builds the test server and runs its
+# unit tests (the jqwik property tests + the registry concurrency integration
+# test). The library tests need their own steps: the server build pulls both
+# libraries in as included builds, which compiles and jars them but does not
+# run their tests. This is the fast, credential-free gate: it
+# does NOT run the cross-language conformance suite. That suite lives in
 # aws-crypto-tools-commons (.github/workflows/dbesdk-test-server.yml): its
 # orchestrator launches this server via the `java-native` entry in
 # config/server-config.json and needs live AWS credentials, so it is a
@@ -19,6 +22,11 @@ on:
     paths:
       - "test-server/dbesdk/**"
       - "dbesdk/**"
+      - "structured-encryption/**"
+      - "mpl/**"
+      # The library step runs the repository's root Gradle wrapper.
+      - "gradlew"
+      - "gradle/wrapper/**"
       - ".github/workflows/dbesdk-native-test-server.yml"
   push:
     branches:
@@ -27,6 +35,11 @@ on:
     paths:
       - "test-server/dbesdk/**"
       - "dbesdk/**"
+      - "structured-encryption/**"
+      - "mpl/**"
+      # The library step runs the repository's root Gradle wrapper.
+      - "gradlew"
+      - "gradle/wrapper/**"
       - ".github/workflows/dbesdk-native-test-server.yml"
   workflow_dispatch:
     inputs:
@@ -42,10 +55,9 @@ permissions:
   contents: read
 
 env:
-  # The commons ref carrying the DB-ESDK test-server Smithy model. The model is
-  # not yet on commons `main`; pin the feature branch until it merges, then flip
-  # this default to `main`. Overridable via the workflow_dispatch input.
-  COMMONS_REF_DEFAULT: huaye/dbesdk-test-server-common
+  # The commons ref carrying the DB-ESDK test-server Smithy model
+  # (dbesdk/test-server/model). Overridable via the workflow_dispatch input.
+  COMMONS_REF_DEFAULT: main
 
 jobs:
   build:
@@ -61,12 +73,22 @@ jobs:
           ref: ${{ inputs.commons_ref || env.COMMONS_REF_DEFAULT }}
           path: .commons
 
-      - name: Set up JDK 21 (Temurin)
+      # The native MPL build (mpl/, included by every build here) compiles and tests on
+      # a Java 8 toolchain; Gradle and the other builds run on 21, the last one listed.
+      - name: Set up JDK 8 and 21 (Temurin)
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: |
+            8
+            21
           cache: gradle
+
+      - name: Unit test the StructuredEncryption library
+        run: ./gradlew -p structured-encryption test
+
+      - name: Unit test the native library
+        run: ./gradlew -p dbesdk test
 
       - name: Build + unit test the native test server
         working-directory: test-server/dbesdk
@@ -78,6 +100,10 @@ jobs:
         with:
           name: dbesdk-native-test-server-reports
           path: |
+            structured-encryption/build/reports/tests
+            structured-encryption/build/test-results
+            dbesdk/build/reports/tests
+            dbesdk/build/test-results
             test-server/dbesdk/build/reports/tests
             test-server/dbesdk/build/test-results
           if-no-files-found: ignore

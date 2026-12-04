@@ -1,5 +1,7 @@
 # DynamoToStruct — Behavior Spec
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 DynamoDB attribute serialization: convert a DynamoDB `AttributeValue` to/from a
 StructuredEncryption terminal (`value` bytes + a 2-byte `typeId`). This is the
 byte-level bridge the DynamoDbItemEncryptor uses to turn a DynamoDB item into
@@ -28,17 +30,26 @@ Same Dafny module; operates on whole items. `ReservedPrefix = "aws_dbe_"`.
   any attribute whose action is `DO_NOTHING` and which is not reserved-prefix (they neither sign nor
   encrypt). Attributes absent from `actions`, non-DO_NOTHING attributes, and reserved-prefix attributes
   are all kept. (`ItemToStructured` is the plain variant that keeps everything.)
-- `StructuredToItemEncrypt(s, orig, actions) -> AttributeMap`: for each non-reserved key in `orig`,
-  emit `StructuredToAttr(s[k])` when it is `ENCRYPT_AND_SIGN` and present in `s`, else the original
-  value; THEN add every key in `s` not in `orig` (the header/footer the SE client added) via
-  `StructuredToAttr`. Reserved-prefix keys in `orig` are skipped.
+- `StructuredToItemEncrypt(s, orig, actions) -> AttributeMap`: for each key in `orig`, including
+  reserved-prefix keys, emit `StructuredToAttr(s[k])` when it is `ENCRYPT_AND_SIGN` and present in `s`,
+  else the original value; THEN add every key in `s` not in `orig` (the header/footer the SE client
+  added) via `StructuredToAttr`. Reserved-prefix keys in `orig` pass through unchanged: this is how the
+  version tag `aws_dbe_v_1` that the transforms layer adds before encryption reaches the stored item.
+  (Changed in DB-ESDK #2402, commit `2c5c6d2e`, 2026-11-22. Before it the by-method skipped
+  reserved-prefix `orig` keys and so dropped the version tag; the functional body never did. Test:
+  `TestStructuredToItemEncryptKeepsReservedAttributes`, and `TestPutItemInputWritesVersionTag` in
+  `DynamoDbEncryptionTransforms/test/PutItemTransform.dfy`.)
 - `StructuredToItemDecrypt(s, orig, actions) -> AttributeMap`: identical to the first loop above (per
   non-reserved `orig` key: decrypted `ENCRYPT_AND_SIGN` value, else passthrough), with NO second loop —
   so keys in `s` not in `orig` are ignored and reserved header/footer are dropped from the output.
 - Ground truth for these three is the Dafny `by method` block (the compiled path), not the functional
-  body it is bridged to by `assume {:axiom}`; the by-method skips reserved-prefix keys explicitly.
-- Native status: implemented (`DynamoToStruct.itemToStructured`, `structuredToItemEncrypt`,
-  `structuredToItemDecrypt`; the shared per-original-attribute loop is one private helper).
+  body it is bridged to by `assume {:axiom}`; the `StructuredToItemDecrypt` by-method skips
+  reserved-prefix keys explicitly.
+- Native status: `itemToStructured`, `structuredToItemEncrypt` and `structuredToItemDecrypt` match
+  `2c5c6d2e`. Run 2026-11-27-6 made the shared helper keep reserved-prefix `orig` keys on encrypt
+  only (`convertOriginalAttributes(..., keepReserved)`). Pinned through the real item encryptor by
+  `NativeItemEncryptorClientSeamTest.encryptKeepsReservedAttributesDecryptDropsThem` (test server),
+  which fails when the encrypt path drops reserved keys again (probed).
 
 ## 2. Type IDs (2 bytes; confirmed by test golden vectors)
 | Type | typeId | | Type | typeId |

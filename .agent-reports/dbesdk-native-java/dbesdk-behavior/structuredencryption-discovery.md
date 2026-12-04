@@ -1,5 +1,7 @@
 # StructuredEncryption — Dafny behavior-discovery checklist
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 **Module:** `StructuredEncryption` — foundational structured / field-level encryption core.
 **Source of truth:** the Dafny `.dfy` source in `aws-database-encryption-sdk-dynamodb` (NOT the `specification/` prose, NOT transpiled Java).
 **Why this module first:** CDD fewest-correct-answers-first; it is the base the item encryptor and transforms build on, and it backs the test server's simplest declared feature (`raw-aes` item encrypt/decrypt). Confirmed foundational — its `src/` does not reference `DynamoDbItemEncryptor`, `DynamoDbEncryptionTransforms`, or `DynamoDbEncryption`.

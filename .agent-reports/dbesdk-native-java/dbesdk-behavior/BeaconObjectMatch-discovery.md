@@ -1,0 +1,11 @@
+- [x] 1. Located: `DynamoDbEncryption/dafny/DynamoDbEncryption/src/ConfigToInfo.dfy` and the model at DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-02).
+- [x] 2. Smithy: Shared/SharedSet `other`, EncryptedPart `name`, ConstructorPart `name` are strings (BeaconObjectMatch.md §1, lines cited).
+- [x] 3. Read: IsValidShare (585-610), the style match (687-691), GetEncryptedParts (831-864), the constructor part lookup and AddConstructors (925-1021); BeaconConfigConverter's ports of each.
+- [x] 4. Contracts: the constructor lookup `ensures` a found part has the name (936-937); nothing about the referring value beyond its name.
+- [x] 5. Tests: Dafny's beacon tests configure by name only; no object to compare exists in Dafny.
+- [x] 6. Spec prose: beacons.md 148 and 343 and the constructor-part rule refer by name; agrees with Dafny; the native check is a recorded divergence (O-029).
+- [x] 7. Non-obvious (revised 2026-12-03, O-040): the check runs in BeaconConfig.Builder.build() and may fire before Dafny's errors; an unlisted name and a self-share are skipped so Dafny's error is kept; constructor parts resolve in the converter's search order; shared style compares the whole beacon (BeaconObjectMatch.md §3).
+- [x] 8. Non-goals: no change to Dafny's checks; schema-dependent checks stay at conversion. (Revised 2026-12-03 for O-040: the check runs in BeaconConfig.Builder.build().)
+- [x] 9. Spec written: BeaconObjectMatch.md.
+- [x] 10. Source pointers: BeaconObjectMatch.md §6.
+- [x] 11. Decisions: all approved: O-029 (the check), O-039 (accessors), O-040 (in `BeaconConfig.Builder.build()`, earlier than Dafny's errors), O-035 (equality). Commons checked for error-text comparisons (none for beacon configuration, spec §2.2).

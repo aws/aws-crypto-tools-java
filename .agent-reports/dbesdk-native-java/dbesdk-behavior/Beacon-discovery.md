@@ -1,5 +1,7 @@
 # Beacon (standard beacon) — discovery checklist
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 Component: the **standard beacon** primitive in the Dafny `DynamoDbEncryption` module
 (`Beacon.dfy`) — the searchable-encryption feature's most foundational, purely
 byte-testable piece (HMAC over a plaintext terminal value, truncated to a beacon

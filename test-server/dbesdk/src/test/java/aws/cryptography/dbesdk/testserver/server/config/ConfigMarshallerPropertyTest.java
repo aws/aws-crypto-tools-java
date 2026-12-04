@@ -30,95 +30,141 @@ import net.jqwik.api.Provide;
  */
 class ConfigMarshallerPropertyTest {
 
-    private static final int MAX_DEPTH = 4;
+  private static final int MAX_DEPTH = 4;
 
-    private final ConfigMarshaller marshaller = new ConfigMarshaller();
+  private final ConfigMarshaller marshaller = new ConfigMarshaller();
 
-    // Feature: dbesdk-test-server, Property 7: Recursive config marshalling round-trips at any depth
-    @Property(tries = 200, generation = GenerationMode.RANDOMIZED)
-    void recursiveConfigRoundTripsAtAnyDepth(@ForAll("nestedConfigs") DBEClientConfig config) {
-        DBEClientConfig roundTripped = marshaller.roundTrip(config);
-        assertEquals(config, roundTripped,
-            "marshalling a config to the wire form and back must preserve its structure");
+  // Feature: dbesdk-test-server, Property 7: Recursive config marshalling round-trips at any depth
+  @Property(tries = 200, generation = GenerationMode.RANDOMIZED)
+  void recursiveConfigRoundTripsAtAnyDepth(
+    @ForAll("nestedConfigs") DBEClientConfig config
+  ) {
+    DBEClientConfig roundTripped = marshaller.roundTrip(config);
+    assertEquals(
+      config,
+      roundTripped,
+      "marshalling a config to the wire form and back must preserve its structure"
+    );
+  }
+
+  // -----------------------------------------------------------------------
+  // Generators
+  // -----------------------------------------------------------------------
+
+  @Provide
+  Arbitrary<DBEClientConfig> nestedConfigs() {
+    Arbitrary<CryptographicMaterialsManager> cmms = Arbitraries
+      .integers()
+      .between(0, MAX_DEPTH)
+      .flatMap(this::cmmAtDepth);
+
+    return cmms.map(cmm ->
+      DBEClientConfig
+        .builder()
+        .logicalTableName("test-table")
+        .partitionKeyName("pk")
+        .attributeActionsOnEncrypt(Map.of("pk", CryptoAction.SIGN_ONLY))
+        .cmm(cmm)
+        .build()
+    );
+  }
+
+  /** A CMM nested up to {@code depth} levels deep. */
+  private Arbitrary<CryptographicMaterialsManager> cmmAtDepth(int depth) {
+    Arbitrary<CryptographicMaterialsManager> leaf = keyringAtDepth(1)
+      .map(keyring ->
+        CryptographicMaterialsManager
+          .builder()
+          .defaultMember(DefaultCmmConfig.builder().keyring(keyring).build())
+          .build()
+      );
+    if (depth <= 0) {
+      return leaf;
     }
+    Arbitrary<CryptographicMaterialsManager> caching = Combinators
+      .combine(cmmAtDepth(depth - 1), Arbitraries.integers().between(1, 86_400))
+      .as((inner, ttl) ->
+        CryptographicMaterialsManager
+          .builder()
+          .caching(
+            CachingCmmConfig
+              .builder()
+              .underlyingCMM(inner)
+              .cacheLimitTtlSeconds(ttl)
+              .build()
+          )
+          .build()
+      );
+    Arbitrary<CryptographicMaterialsManager> requiredEc = Combinators
+      .combine(
+        cmmAtDepth(depth - 1),
+        Arbitraries.strings().alpha().ofMaxLength(8).list().ofMaxSize(3)
+      )
+      .as((inner, keys) ->
+        CryptographicMaterialsManager
+          .builder()
+          .requiredEncryptionContext(
+            RequiredEncryptionContextCmmConfig
+              .builder()
+              .underlyingCMM(inner)
+              .requiredEncryptionContextKeys(keys)
+              .build()
+          )
+          .build()
+      );
+    return Arbitraries.oneOf(leaf, caching, requiredEc);
+  }
 
-    // -----------------------------------------------------------------------
-    // Generators
-    // -----------------------------------------------------------------------
-
-    @Provide
-    Arbitrary<DBEClientConfig> nestedConfigs() {
-        Arbitrary<CryptographicMaterialsManager> cmms =
-            Arbitraries.integers().between(0, MAX_DEPTH).flatMap(this::cmmAtDepth);
-
-        return cmms.map(cmm -> DBEClientConfig.builder()
-            .logicalTableName("test-table")
-            .partitionKeyName("pk")
-            .attributeActionsOnEncrypt(Map.of("pk", CryptoAction.SIGN_ONLY))
-            .cmm(cmm)
-            .build());
+  /** A keyring nested up to {@code depth} levels deep. */
+  private Arbitrary<Keyring> keyringAtDepth(int depth) {
+    Arbitrary<Keyring> leaf = leafKeyrings();
+    if (depth <= 0) {
+      return leaf;
     }
+    Arbitrary<Keyring> multi = Combinators
+      .combine(
+        keyringAtDepth(depth - 1).list().ofMinSize(1).ofMaxSize(3),
+        keyringAtDepth(depth - 1).optional()
+      )
+      .as((children, generator) -> {
+        MultiKeyringConfig.Builder builder = MultiKeyringConfig
+          .builder()
+          .childKeyrings(children);
+        generator.ifPresent(builder::generator);
+        return Keyring.builder().multi(builder.build()).build();
+      });
+    return Arbitraries.oneOf(leaf, multi);
+  }
 
-    /** A CMM nested up to {@code depth} levels deep. */
-    private Arbitrary<CryptographicMaterialsManager> cmmAtDepth(int depth) {
-        Arbitrary<CryptographicMaterialsManager> leaf = keyringAtDepth(1).map(keyring ->
-            CryptographicMaterialsManager.builder()
-                .defaultMember(DefaultCmmConfig.builder().keyring(keyring).build())
-                .build());
-        if (depth <= 0) {
-            return leaf;
-        }
-        Arbitrary<CryptographicMaterialsManager> caching =
-            Combinators.combine(cmmAtDepth(depth - 1), Arbitraries.integers().between(1, 86_400))
-                .as((inner, ttl) -> CryptographicMaterialsManager.builder()
-                    .caching(CachingCmmConfig.builder()
-                        .underlyingCMM(inner)
-                        .cacheLimitTtlSeconds(ttl)
-                        .build())
-                    .build());
-        Arbitrary<CryptographicMaterialsManager> requiredEc =
-            Combinators.combine(cmmAtDepth(depth - 1),
-                    Arbitraries.strings().alpha().ofMaxLength(8).list().ofMaxSize(3))
-                .as((inner, keys) -> CryptographicMaterialsManager.builder()
-                    .requiredEncryptionContext(RequiredEncryptionContextCmmConfig.builder()
-                        .underlyingCMM(inner)
-                        .requiredEncryptionContextKeys(keys)
-                        .build())
-                    .build());
-        return Arbitraries.oneOf(leaf, caching, requiredEc);
-    }
-
-    /** A keyring nested up to {@code depth} levels deep. */
-    private Arbitrary<Keyring> keyringAtDepth(int depth) {
-        Arbitrary<Keyring> leaf = leafKeyrings();
-        if (depth <= 0) {
-            return leaf;
-        }
-        Arbitrary<Keyring> multi = Combinators.combine(
-                keyringAtDepth(depth - 1).list().ofMinSize(1).ofMaxSize(3),
-                keyringAtDepth(depth - 1).optional())
-            .as((children, generator) -> {
-                MultiKeyringConfig.Builder builder =
-                    MultiKeyringConfig.builder().childKeyrings(children);
-                generator.ifPresent(builder::generator);
-                return Keyring.builder().multi(builder.build()).build();
-            });
-        return Arbitraries.oneOf(leaf, multi);
-    }
-
-    /**
-     * Leaf keyrings backed by an AWS KMS keyring config. String-valued members
-     * (no blobs) keep round-trip equality free of ByteBuffer position concerns
-     * while still exercising the recursion of the enclosing structures.
-     */
-    private Arbitrary<Keyring> leafKeyrings() {
-        Arbitrary<String> keyIds = Arbitraries.strings().alpha().numeric().ofMinLength(1).ofMaxLength(24);
-        Arbitrary<java.util.Optional<List<String>>> grantTokens =
-            Arbitraries.strings().alpha().ofMinLength(1).ofMaxLength(8).list().ofMinSize(1).ofMaxSize(3).optional();
-        return Combinators.combine(keyIds, grantTokens).as((keyId, tokens) -> {
-            AwsKmsKeyringConfig.Builder builder = AwsKmsKeyringConfig.builder().kmsKeyId(keyId);
-            tokens.ifPresent(builder::grantTokens);
-            return Keyring.builder().awsKms(builder.build()).build();
-        });
-    }
+  /**
+   * Leaf keyrings backed by an AWS KMS keyring config. String-valued members
+   * (no blobs) keep round-trip equality free of ByteBuffer position concerns
+   * while still exercising the recursion of the enclosing structures.
+   */
+  private Arbitrary<Keyring> leafKeyrings() {
+    Arbitrary<String> keyIds = Arbitraries
+      .strings()
+      .alpha()
+      .numeric()
+      .ofMinLength(1)
+      .ofMaxLength(24);
+    Arbitrary<java.util.Optional<List<String>>> grantTokens = Arbitraries
+      .strings()
+      .alpha()
+      .ofMinLength(1)
+      .ofMaxLength(8)
+      .list()
+      .ofMinSize(1)
+      .ofMaxSize(3)
+      .optional();
+    return Combinators
+      .combine(keyIds, grantTokens)
+      .as((keyId, tokens) -> {
+        AwsKmsKeyringConfig.Builder builder = AwsKmsKeyringConfig
+          .builder()
+          .kmsKeyId(keyId);
+        tokens.ifPresent(builder::grantTokens);
+        return Keyring.builder().awsKms(builder.build()).build();
+      });
+  }
 }

@@ -1,0 +1,52 @@
+# Notes candidates
+
+Items worth filing in the operator's notes vault (sidekirb files them). Newest last.
+
+## 2026-11-27 | Dafny DB-ESDK now keeps reserved attributes on encrypt, so the version tag is stored
+DB-ESDK #2402 (`2c5c6d2e`, 2026-11-22) changed the `StructuredToItemEncrypt` by-method to keep
+`aws_dbe_*` attributes from the plaintext item. Before it, the `aws_dbe_v_1` version tag added by
+the beacon layer was dropped from every encrypted item, while the functional body kept it.
+Source: `DynamoDbEncryption/dafny/DynamoDbEncryption/src/DynamoToStruct.dfy`; behavior spec
+`dbesdk-behavior/DynamoToStruct.md` §1a.
+
+## 2026-11-27 | DBE header commitment uses SHA-512 in Dafny although the spec says HmacSha384
+`Header.dfy` computes the commitment with `alg.commitment.HKDF.hmac`, which is SHA-512 for both
+DBE suites (MPL `AlgorithmSuites.dfy`), while `specification/structured-encryption/header.md`
+says "the first 32 bytes of an HmacSha384". The footer signature is 103 bytes (`Footer.dfy`).
+Source: DB-ESDK `origin/main` `2c5c6d2e`; behavior spec `dbesdk-behavior/StructuredEncryption.md` §4.5.
+
+## 2026-11-27 | A Gradle configuration can opt out of composite-build substitution, which lets a test load a same-coordinates oracle
+`resolutionStrategy.useGlobalDependencySubstitutionRules.set(false)` on a configuration keeps it on the published artifact even when an included build has the same coordinates. StructuredEncryption uses it (`dafnyOracle`) to resolve the Dafny DB-ESDK and MPL 1.x next to the native MPL 2.0, then loads them in an isolated class loader because they share class names.
+Sources: `structured-encryption/build.gradle.kts`, `structured-encryption/src/test/.../parity/DafnyStructuredEncryption.java`, `mpl/reference-mpl/build.gradle.kts`.
+
+## 2026-11-28 | Dafny's ComputeSetToSequence does not sort
+`SortedSets.ComputeSetToSequence` is an `{:extern}` whose Java body returns the set's iteration order, so Dafny code that loops over a map's keys this way (e.g. the transforms config's tables) has no defined order. Source: MPL `StandardLibrary/src/Sets.dfy` 28-37, `runtimes/java/src/main/java/SortedSets/__default.java` 38-43; behavior spec PublicTableEncryption.md §2.
+
+## 2026-11-28 | DB-ESDK items store no encryption context in the header
+The item encryptor passes its whole base context to StructuredEncryption as required keys, so `storedEncryptionContext` is empty and decrypt rebuilds the context from the item. Source: structured-encryption `StructuredEncryptionClient.storedEncryptionContext`; ParsedHeaderTest.
+
+## 2026-11-30 | Dafny's KMS keyrings never surface a KMS error directly on decrypt
+The native MPL KMS keyring collects each EDK's KMS failure into NoMatchingDataKeyException
+(`mpl/.../internal/KmsDataKeys.java` 287-303), so "a tampered encryption context is a
+ServiceException with InvalidCiphertextException" (proposal 3B) needs an explicit unwrapping rule.
+Source: `dbesdk-behavior/ServiceAndVerificationErrors.md` §3.
+
+## 2026-11-30 | Native MPL keyrings report "EDK for another key" as a causeless ValidationException
+The raw AES keyring adds `new ValidationException(KeyringNames.incorrectRawDataKeys(...))` per non-matching EDK, the same type as a malformed EDK under its own key, so the DB-ESDK can't tell them apart by type. Sources: `mpl/.../keyrings/RawAesKeyring.java:166, 209-211`; `dbesdk-behavior/DbEsdkExceptionBoundary.md` §1.
+
+## 2026-12-01 | Dafny rejects a compound beacon whose constructors name the same shared part twice
+ConfigToInfo.dfy `GetGlobalPartsFrom` adds a global part through `PartSet.add` once per constructor mention, so two constructors naming one global part fail with "Duplicate part name X in Global Parts List." Source: DB-ESDK origin/main 2c5c6d2e ConfigToInfo.dfy 741-748, 1024-1050; dbesdk-behavior/BeaconConfiguration.md §4.
+
+## 2026-12-02 | DB-ESDK reads a beacon or virtual-field source as a string with TermToString, not "S only"
+Dafny `TermLoc.AttrValueToString` turns `N` into its stored text, `BOOL` into `true`/`false`, `NULL` into
+`null`, and fails for `B`, sets, `L` and `M`; virtual.md's "not a plain string value -> no value" is wrong.
+That is why the VirtualBeacon example's boolean `hasTestResult` gives "CAt". Source: `TermLoc.dfy` 155-170
+at 2c5c6d2e; `dbesdk-behavior/AttributeResolution.md` §3.
+
+## 2026-12-03 | Dafny resolves a standard beacon's default location at once, but not a signed part's
+StandardBeacon: `GetLocStr(name, loc)` then `MakeTermLoc`, so unset == name as a path. SignedPart: `GetLoc` gives `TermLocMap(name)` (the name as one attribute, not parsed) when unset, so unset differs from `location(name)` when the name has `.` or `[`.
+Source: DB-ESDK 2c5c6d2e `ConfigToInfo.dfy` 718-734; `dbesdk-behavior/ModelValueMethods.md` §2.3.
+
+## 2026-12-03 | Dafny never compares a compound beacon's own signed and own encrypted part names
+Own vs shared and shared signed vs shared encrypted duplicates are rejected; own signed vs own encrypted is accepted, and a constructor resolves the name to the signed part (`MakeConstructor2` takes the first of signed + encrypted).
+Source: `ConfigToInfo.dfy` 762-766, 1104-1126, 1167-1187; `dbesdk-behavior/BeaconObjectMatch.md` §2.4.

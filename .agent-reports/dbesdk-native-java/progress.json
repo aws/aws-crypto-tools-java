@@ -1,0 +1,469 @@
+{
+  "components": {
+    "AttributeResolution": {
+      "attempts": {},
+      "base": "6dcfedde9ebc468e8f199620857698bafa4070f1",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/internal/search/**",
+        "dbesdk/src/test/java/**/transforms/**",
+        "dbesdk/src/test/java/**/dynamodb/AttributeResolution*"
+      ],
+      "status": "done",
+      "updated": "2026-12-02T00:59:10Z"
+    },
+    "B2-QueryBeaconization": {
+      "attempts": {},
+      "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",
+      "features": [
+        "searchable-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "B3-VirtualFields-CompoundBeacons": {
+      "attempts": {},
+      "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",
+      "features": [
+        "searchable-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "B4-KeyStoreRetrieval": {
+      "attempts": {},
+      "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",
+      "features": [
+        "searchable-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "Beacon": {
+      "attempts": {},
+      "base": "fe32a357e34f94923a2c6ab0c3d9e7be880dd0ff",
+      "features": [
+        "searchable-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "BeaconConfiguration": {
+      "attempts": {},
+      "base": "007e849cbedaeff18ebd190b4e8b54e7628ade0e",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/internal/search/**",
+        "dbesdk/src/test/java/**/transforms/**",
+        "dbesdk/src/test/java/**/dynamodb/BeaconConfig*",
+        "dbesdk/src/test/java/**/dynamodb/BeaconKeyReadFailuresTest*",
+        "dbesdk/src/test/java/**/dynamodb/DynamoDbEncryptionInterceptorTest*",
+        "test-server/dbesdk/src/test/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-01T21:28:20Z"
+    },
+    "BeaconKeyMaterials": {
+      "attempts": {},
+      "base": "595e2c406cd2e8bd43accbe18ca1877cfdc4a213",
+      "features": [
+        "searchable-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "BeaconMatchMessages": {
+      "attempts": {},
+      "base": "13457563fd3f3fda0bb11b5d0ebf2160c6da060b",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/dynamodb/BeaconReferences*",
+        "dbesdk/src/test/java/**/internal/search/BeaconConfigConverter*",
+        "test-server/dbesdk/src/test/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-04T02:05:33Z"
+    },
+    "BeaconObjectMatch": {
+      "attempts": {},
+      "base": "f974bcac7657f3d1a8e3dc86459375298cb307a8",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/dynamodb/BeaconReferences*",
+        "dbesdk/src/test/java/**/dynamodb/ModelValueMethods*",
+        "test-server/dbesdk/src/test/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-03T23:50:37Z"
+    },
+    "BeaconValueLocation": {
+      "attempts": {},
+      "base": "2588a4e9c8f6d75cce79e42d694a298ac6f5b8fb",
+      "features": [
+        "searchable-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "BeaconVirtualFieldMatch": {
+      "attempts": {},
+      "base": "0ec00a54cc53d74c413627c73cf7efe38c505c7b",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/dynamodb/BeaconReferences*",
+        "dbesdk/src/test/java/**/dynamodb/ModelValueMethods*",
+        "dbesdk/src/test/java/**/dynamodb/BeaconConfigBuilders*"
+      ],
+      "status": "done",
+      "updated": "2026-12-04T01:59:13Z"
+    },
+    "ConfigAccessRemoval": {
+      "attempts": {},
+      "base": "8a53dfa2d159386239b615f7a036ff9a575a5cb9",
+      "features": [
+        "ddb-transforms",
+        "raw-aes"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/ItemEncryptionSchema*",
+        "dbesdk/src/test/java/**/enhancedclient/**",
+        "dbesdk/src/test/java/**/DynamoDbEncryptionInterceptor*",
+        "dbesdk/src/test/java/**/transforms/**",
+        "dbesdk/src/test/java/**/itemencryptor/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-01T20:02:05Z"
+    },
+    "DbEsdkExceptionBoundary": {
+      "attempts": {},
+      "base": "188da5df3bcd48e21ab38e256e9be4d8eb043b6b",
+      "features": [
+        "raw-aes"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**",
+        "structured-encryption/src/test/java/**/wire/FooterTest*"
+      ],
+      "status": "done",
+      "updated": "2026-11-30T23:42:00Z"
+    },
+    "DynamoDbEncryptionTransforms": {
+      "attempts": {},
+      "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",
+      "features": [
+        "ddb-transforms"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "DynamoDbItemEncryptor": {
+      "attempts": {},
+      "base": "a961b39754e04a55e135d551bc0ed9f1bf5064d8",
+      "features": [
+        "raw-aes",
+        "aws-kms",
+        "plaintext-override"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "DynamoToStruct": {
+      "attempts": {},
+      "base": "3486fb50fde1ab0983f7f93e27bff1c7d84d3189",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "ItemBranchKeyIdSupplier": {
+      "attempts": {
+        "independent-review:blocking:request-accessors-and-missing-table-name": 1
+      },
+      "base": "c36a2488a822f6df584b68f97bfe69324b4f6dab",
+      "features": [
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/ItemBranchKeyIdSupplierTest*"
+      ],
+      "status": "done",
+      "updated": "2026-11-30T19:17:53Z"
+    },
+    "ModelValueMethods": {
+      "attempts": {},
+      "base": "c3d86e80b57ed7fe24b8a76558adc09ac6b77ef3",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/dynamodb/ModelValueMethods*",
+        "dbesdk/src/test/java/**/dynamodb/*Test.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-03T22:40:21Z"
+    },
+    "MplErrorMetadata": {
+      "attempts": {},
+      "base": "c264205e644efec4ad2841f7e4be98bb66cefc8f",
+      "features": [
+        "aws-kms"
+      ],
+      "paths": [
+        "mpl/src/test/java/**/exceptions/**",
+        "mpl/src/test/java/**/internal/AwsErrorsTest*"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-28T06:04:40Z"
+    },
+    "PublicItemEncryptor": {
+      "attempts": {
+        "independent-review:blocking": 2
+      },
+      "base": "c4991ee5a76a6bb76602b124e96b7cf978a6c93b",
+      "features": [
+        "raw-aes",
+        "aws-kms",
+        "plaintext-override"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/itemencryptor/**",
+        "dbesdk/src/test/java/**/ItemEncryptionSchema*",
+        "dbesdk/src/test/java/**/MplConfinementTest*"
+      ],
+      "status": "done",
+      "updated": "2026-11-28T06:47:00Z"
+    },
+    "PublicTableEncryption": {
+      "attempts": {
+        "independent-review:blocking": 1,
+        "independent-review:blocking:service-exception-skips-structured-encryption-layer-needs-decision": 1
+      },
+      "base": "2703c5ba9ee4ef1f8b7eb71b6b95b83c0a0e109e",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/DynamoDbEncryptionInterceptor*",
+        "dbesdk/src/test/java/**/enhancedclient/**"
+      ],
+      "status": "done",
+      "updated": "2026-11-30T22:48:11Z"
+    },
+    "SearchableEncryptionSeam": {
+      "attempts": {},
+      "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",
+      "features": [
+        "searchable-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:22Z"
+    },
+    "ServiceAndVerificationErrors": {
+      "attempts": {},
+      "base": "404280be0fccf58f62854f09df0c74ede3255b1d",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/itemencryptor/DynamoDbItemEncryptorTest*",
+        "dbesdk/src/test/java/**/DynamoDbEncryptionInterceptorTest*"
+      ],
+      "status": "done",
+      "updated": "2026-12-01T00:02:18Z"
+    },
+    "StructuredEncryption": {
+      "attempts": {},
+      "base": "52d23b33e8eeb80ef55c2faf7333cd81aef85939",
+      "features": [
+        "structured-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-11-27T21:47:21Z"
+    },
+    "StructuredEncryptionMplKinds": {
+      "attempts": {},
+      "base": "05199920bed2040cf664222d4d3d2bddd6a01c99",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "structured-encryption/src/test/java/**",
+        "test-server/dbesdk/src/test/java/**/ItemEncryptorFactoryTest*"
+      ],
+      "status": "done",
+      "updated": "2026-11-30T23:13:19Z"
+    },
+    "TransformsItemEncryptor": {
+      "attempts": {},
+      "base": "d5f53d47657d67233479792c6ef7658744e34fe3",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/transforms/DynamoDbEncryptionTransformsTest*",
+        "dbesdk/src/test/java/**/DynamoDbEncryptionInterceptorTest*"
+      ],
+      "status": "done",
+      "updated": "2026-12-02T00:24:15Z"
+    }
+  },
+  "run": {
+    "active": false,
+    "assignment": "Assigned run: record the operator's answers to run 2026-12-03-1's decisions, then build two small components on dbesdk-native-java-unverified: BeaconVirtualFieldMatch and BeaconMatchMessages. Follow the dbesdk-native-java-unattended-loop skill (`loop_state.py run-start` with this assignment, progress on disk, run report, `run-end`). Do not push, and do not change the branch's history in this run: the operator's decision on how to push the branch is still open. Stop after the two components with progress on disk; don't start component B or any other component.\n\nRepository scope (operator): work only in aws-crypto-tools-java. Read aws-database-encryption-sdk-dynamodb and aws-crypto-tools-commons only; list any change needed there under \"Actions for the operator\". Don't merge any examples branch (`dbesdk-native-java-examples-wip`, `dbesdk-native-java-error-handling-examples`, or origin/main) in this run.\n\nWhere to work: your worktree /local/home/huaye/github/ct-java-se-exceptions (dbesdk-native-java-unverified). Don't touch any other worktree or the operator's checkout. Delete only files you created, by exact path, never with a wildcard.\n\nContext: read run 2026-12-03-1's report first (decisions 2-4 and the reviews of BeaconObjectMatch), then O-029, O-039 and O-040.\n\nOperator answers (2026-12-03) to run 2026-12-03-1's decisions. Record each in decisions/ in this turn, with the operator's words:\n- Decision 1 (run 2026-12-02-1's decisions 1-4: no `Version` argument on the resolve methods; each resolve method computing both halves; the `TermToString` parity fix changing writes; `BeaconException` for an `AttributeValue` with no member): the operator hasn't answered these here. Leave them open.\n- Decision 2, a `type()` discriminator on `CompoundBeaconConstructorPart` (\"Sounds good\", to keeping it as is): keep `encryptedPart()` and `signedPart()` without `type()`. It can be added later without breaking anyone.\n- Decision 3, `StandardBeacon.Builder.virtualField(VirtualField)` (\"sure\"): the beacon keeps the `VirtualField` object, not only its name, and `BeaconConfig.Builder.build()` checks that the field passed equals (value equality, O-035) the one of that name in `virtualFields`, throwing `InvalidConfigurationException` that names the beacon, the field passed, the field listed and what differs, as O-039/O-040 do for beacons and parts. A beacon naming a virtual field that isn't listed keeps today's error.\n- Decision 4, the two message follow-ups (\"Sure\"): skip a standard beacon name that is listed twice, and a constructor part whose own encrypted part's beacon is unlisted, so Dafny's error is reported for those two cases. Do it together with the test gaps the reviews of BeaconObjectMatch list.\n\nSteps: for each component, behavior spec first, probe every new test, pre-review every code commit (AutoSDE, then independent-review.sh) to 0 blocking. Run the local checks the done-check runs.\n\nOut of scope: pushing, branch history, merging any branch, component B, the multi-tenant key source, error-handling changes. Deliverable: the run report under `.agent-reports/dbesdk-native-java/runs/`, ending with one combined list of decisions for the operator, each with options and a recommendation.",
+    "ended": "2026-12-04T02:05:48Z",
+    "report": ".agent-reports/dbesdk-native-java/runs/2026-12-04-1.md",
+    "seconds": 4745,
+    "started": "2026-12-04T00:46:43Z",
+    "stop_blocks": 0
+  },
+  "runs": [
+    {
+      "active": false,
+      "assignment": "Assigned run: make CI run the native library's unit tests. Follow the dbesdk-native-java-unattended-loop skill: start with `loop_state.py run-start` (pass this assignment), end with the run report and `loop_state.py run-end`. Where to work: your worktree /local/home/huaye/github/ct-java-se-exceptions, on dbesdk-native-java-unverified. Don't touch the operator's checkout /local/home/huaye/github/aws-crypto-tools-java. Problem: `.github/workflows/dbesdk-native-test-server.yml` runs `./gradlew build` only in `test-server/dbesdk`. That build pulls `dbesdk/` in as an included build, which builds its jar but, as far as the operator knows, doesn't run its tests, so the 242 `dbesdk/` unit tests may not run in CI at all. First confirm or refute that with evidence (run the same Gradle command locally and check whether `dbesdk` test tasks execute). Then, if they don't run: 1. Add a step that runs the native library's tests the way \"Local checks\" in dbesdk-native-java-overview does (`./gradlew -p dbesdk test` from the repo root, JDK 21), and upload its test reports with the existing reports. 2. Move `COMMONS_REF_DEFAULT` from `huaye/dbesdk-test-server-common` to `main`, since the model is on commons `main` now; confirm the model path exists there first. 3. Keep the workflow's triggers, permissions, and comments accurate for the change. Validate the workflow file locally as far as you can (YAML parse, and run each step's command locally). Commit it as one code commit. Run the pre-review pass on that commit. Don't push: the branch carries unpushed code (HF-6). List the push under \"Actions for the operator\". Out of scope: the #2402 parity fix and any other code change; any design decision.",
+      "ended": "2026-11-27T22:30:49Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-27-2.md",
+      "seconds": 527,
+      "started": "2026-11-27T22:22:02Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: bring dbesdk-native-java-unverified in line with the example PRs, separate StructuredEncryption into its own library, apply the approved exception renames and the #2402 parity fix, then push. Follow the dbesdk-native-java-unattended-loop skill: start with `loop_state.py run-start` (pass this assignment), keep progress on disk, and end with the run report and `loop_state.py run-end`. Read decisions/ first: O-001 to O-004 and D-004 were approved on 2026-11-27. Where to work: your worktree /local/home/huaye/github/ct-java-se-exceptions, on dbesdk-native-java-unverified. Don't touch the operator's checkout /local/home/huaye/github/aws-crypto-tools-java. Steps, in order: 1. Current examples (merge origin/dbesdk-native-java-examples-wip and origin/dbesdk-native-java-error-handling-examples). 2. StructuredEncryption as a separate library. 3. O-004 StructuredEncryption exception renames. 4. DB-ESDK exceptions (O-001, O-002). 5. Public API matches the examples (compile-only check). 6. #2402 parity fix. 7. Pre-review each code commit. 8. Push under the temporary exception if its four conditions hold. Out of scope: changing Dafny versions on test servers or classpaths; any design decision not already recorded.",
+      "ended": "2026-11-27T22:42:56Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-27-3.md",
+      "seconds": 392,
+      "started": "2026-11-27T22:36:24Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: bring dbesdk-native-java-unverified in line with the example PRs, separate StructuredEncryption into its own library, make the native library and test server native-only (no Dafny-compiled DB-ESDK or MPL), apply the approved exception renames and the #2402 parity fix, then push. Follow the dbesdk-native-java-unattended-loop skill: start with `loop_state.py run-start` (pass this assignment), keep progress on disk, and end with the run report and `loop_state.py run-end`. Read decisions/ first: O-001 to O-004 and D-004 were approved on 2026-11-27. Resuming: the operator stopped an earlier session of this run after it started step 2. The worktree has its uncommitted, partly staged move of StructuredEncryption into `structured-encryption/`, and progress.json may show that run as active. Review the partial work and continue from it or redo it; end the stopped run first (its report: \"stopped by the operator to add native-only requirements\", then `loop_state.py run-end`), then `run-start` this one. Where to work: your worktree /local/home/huaye/github/ct-java-se-exceptions, on dbesdk-native-java-unverified. Don't touch the operator's checkout /local/home/huaye/github/aws-crypto-tools-java. Steps, in order. Commit each as its own code commit (`.agent-reports/` separately), and keep the local checks green after each. 1. Current examples. Fetch, then merge `origin/dbesdk-native-java-examples-wip` and `origin/dbesdk-native-java-error-handling-examples` into the branch (no rebase, no force). These two branches are the operator's example PRs and define the public API customers will use. 2. StructuredEncryption as a separate library. Today it is a package inside the single `dbesdk` module and reaches the CMM through `dynamodb.internal.mpl`. Make it its own Gradle project and jar that the DB-ESDK depends on, with no DynamoDB-specific dependency: no `dynamodb.*` package, no AWS SDK DynamoDB, no `DynamoDbEncryptionException` (D-001, O-001). It keeps calling the CMM itself (D-001), through its own confined MPL access, and keeps its `namespace` input (D-003). Mirror how `mpl/` is laid out on main, keep the package names under `software.amazon.cryptography.dbencryptionsdk.structuredencryption` (O-003), and add an ArchUnit or build-level check that it doesn't depend on DynamoDB. This changes D-006 (one module); record the new layout as a decision file marked \"approved direction (operator, 2026-11-27): StructuredEncryption is a separate library; layout chosen by the agent, for review\", and update D-006 to point to it. Update \"Local checks\" commands in your run report if they change, and log a harness-feedback entry with the exact replacement text. 3. O-004: rename the StructuredEncryption exception classes to the D-004 names inside `structuredencryption.exceptions`, under `StructuredEncryptionException`. Choose each throw site's kind against Dafny at the latest DB-ESDK origin/main, and cite the `.dfy` line for each choice in the commit message or run report. 4. DB-ESDK exceptions (O-001, O-002): make the native DB-ESDK exceptions match the hierarchy and names the examples import (`software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.*`, all under `DynamoDbEncryptionException`). Replace the old per-module classes (`BeaconException`, `DynamoToStructException`, `DynamoDbItemEncryptorException`, `DynamoDbEncryptionTransformsException`) where the examples or decisions call for it, keeping Dafny's error conditions. For O-002 questions 1F, 1I and 4E, whose answers aren't in the notes, don't guess: leave that behavior as it is and list it. 5. Public API matches the examples. Compile every example under `dbesdk/examples/src` against the native library (examples aren't in a Gradle build; add a compile-only check, for example a Gradle project or task that compiles them, so this stays enforced). Change the native public API until they compile and run where they can run offline. Dafny behavior wins over an example: when they conflict, keep Dafny's behavior and list the conflict. Don't change the examples. 6a. Native MPL only (rule 12, dbesdk-java-api-conventions \u00a73, decided 2026-11-27). Replace the Dafny-compiled MPL in the library and StructuredEncryption with native MPL from `origin/main`, or from `origin/mpl-native-java-unverified` (merge it in) where main lacks it. Never write or stub MPL functionality. Where native MPL lacks something an implemented feature needs, record the exact gap and take that feature out of the test server's supportedFeatures. Update D-005 to record the change. 6b. Standalone test server. Remove the Dafny-compiled DB-ESDK and MPL from `test-server/dbesdk`. Every handler uses native code; a handler the native code can't serve fails as not implemented, and its feature moves to `unsupportedFeatures` in `feature-config.json`. List every feature that moved and why. Keep the server's own tests green. 6. #2402 parity fix: Dafny's `StructuredToItemEncrypt` now keeps the plaintext item's `aws_dbe_*` attributes on encrypt (DB-ESDK 2c5c6d2e). Make native `DynamoToStruct` keep reserved attributes on the encrypt path only, add a test that pins it (mirroring Dafny's `TestStructuredToItemEncryptKeepsReservedAttributes`) through the real item encryptor, not the `MarkerCryptor` fake, probe it, and update the DynamoToStruct and DynamoDbItemEncryptor behavior specs. 7. Pre-review each code commit: AutoSDE, then the independent reviewer (independent-review.sh). Fix blocking findings. 8. Push. If the five conditions of the branching skill's \"Temporary exception\" hold, push the branch with push-branch.sh and record the evidence for each condition. If any doesn't hold, don't push; say which and why. Out of scope: changing which Dafny versions the test servers or classpaths use; any design decision not already recorded (list new ones under \"Decisions waiting on the operator\" and continue with work that doesn't depend on them).",
+      "ended": "2026-11-27T22:54:02Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-27-4.md",
+      "seconds": 649,
+      "started": "2026-11-27T22:43:13Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: bring dbesdk-native-java-unverified in line with the example PRs and the native MPL work, finish the StructuredEncryption separation and exception renames, make the native library and test server native-only, apply the #2402 parity fix, wire the conformance CI to test this branch's own commit, then push. Follow the dbesdk-native-java-unattended-loop skill: keep progress on disk, and end with the run report and `loop_state.py run-end`. Read decisions/ first (O-001 to O-004, D-004 and D-007 are approved). Resuming: the operator stopped run 2026-11-27-4 twice to add scope. Already committed: 0494e51 (StructuredEncryption is its own library, `structured-encryption/`) and 88d96c7 (D-007, HF-7). In the working tree is a partly staged O-004 rename (SerializationException -> MalformedHeaderOrFooterException, CryptographicException -> VerificationFailedException / SecurityProviderException). Review it and continue from it. End the stopped run 2026-11-27-4 first (report: \"stopped by the operator to add scope; continued in the next run\", then `loop_state.py run-end`), then `run-start` this one. Where to work: your worktree /local/home/huaye/github/ct-java-se-exceptions, on dbesdk-native-java-unverified. Don't touch the operator's checkout /local/home/huaye/github/aws-crypto-tools-java. For aws-crypto-tools-commons, use your own worktree. Operator decisions for this run (2026-11-27), record them in decisions/: - No Dafny-compiled code in the native APIs (library, StructuredEncryption) or the test-runner setup (the native test server and its CI). Tests may still use Dafny-compiled code as an oracle: keep CrossDecryptParityTest and its test-only Dafny DB-ESDK dependency. - Use the native MPL from the MPL working branch, even where its API doesn't match yet; it will keep getting updates from that branch. Steps, in order. Commit each as its own code commit (`.agent-reports/` separately), and keep the local checks green after each. 1. Finish O-004 from the working tree. 2. Native MPL: merge origin/mpl-native-java-unverified, origin/shbikram/mpl-06-dbesdk-examples, origin/shbikram/mpl-03-reference-oracle, origin/lucmcdon/testing-infra (not origin/shbikram/mpl-api-review-code), plus any MPL PR opened since; record PR head SHAs. 3. Switch to native MPL (update D-005; join root composite build if possible). 4. Standalone test server. 5. DB-ESDK exceptions (O-001, O-002; leave 1F, 1I, 4E as they are). 6. Merge origin/dbesdk-native-java-examples-wip and origin/dbesdk-native-java-error-handling-examples; compile every example against the native library with a build check; don't change the examples. 7. #2402 parity fix. 8. Conformance CI tests this branch's own commit via commons dbesdk-test-server-reusable.yml (focus java-native, commons-ref dbesdk-native-java-unverified); point commons java-native entry at dbesdk-native-java-unverified and push that commons branch with push-branch.sh. 9. Pre-review each code commit (AutoSDE, then independent-review.sh). 10. Push if the five Temporary-exception conditions hold, with evidence. Out of scope: any design decision not recorded.",
+      "ended": "2026-11-27T22:59:38Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-27-5.md",
+      "seconds": 318,
+      "started": "2026-11-27T22:54:20Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: bring dbesdk-native-java-unverified in line with the example PRs and the native MPL work, finish the StructuredEncryption separation and exception renames, make the native library and test server native-only, apply the #2402 parity fix, wire the conformance CI to test this branch's own commit, then push. Follow the dbesdk-native-java-unattended-loop skill: keep progress on disk, and end with the run report and `loop_state.py run-end`. Read decisions/ first (O-001 to O-004, D-004 and D-007 are approved). Resuming: the operator stopped the previous session (run 2026-11-27-5) to correct the MPL merge precedence. Already committed: 0494e51 (StructuredEncryption is its own library), 88d96c7 (D-007, HF-7), 6660057 (step 1, O-004 renames). The working tree has an uncommitted progress.json change; it may also hold D-008/D-009 decision drafts. Step 1 is done; start at step 2. End the stopped run first (report: \"stopped by the operator to correct the MPL precedence; continued in the next run\", then `loop_state.py run-end`), then `run-start` this one. Where to work: your worktree /local/home/huaye/github/ct-java-se-exceptions, on dbesdk-native-java-unverified. Don't touch the operator's checkout /local/home/huaye/github/aws-crypto-tools-java. For aws-crypto-tools-commons, use your own worktree. Operator decisions for this run (2026-11-27), record them in decisions/: - No Dafny-compiled code in the native APIs (library, StructuredEncryption) or the test-runner setup (the native test server and its CI). Tests may still use Dafny-compiled code as an oracle: keep CrossDecryptParityTest and its test-only Dafny DB-ESDK dependency. - Use the native MPL from the MPL working branch, even where its API doesn't match yet; it will keep getting updates from that branch. Steps, in order. Commit each as its own code commit (`.agent-reports/` separately), and keep the local checks green after each. 1. Finish O-004 from the working tree: StructuredEncryption exception classes get the D-004 names inside `structuredencryption.exceptions`, under `StructuredEncryptionException`. Choose each throw site's kind against Dafny at the latest DB-ESDK origin/main and cite the `.dfy` line for each choice. 2. Native MPL. Fetch, then merge into this branch: `origin/mpl-native-java-unverified` (the MPL working branch), and the open MPL pull requests' branches, so their changes are included: `origin/shbikram/mpl-06-dbesdk-examples` (stacked on mpl-05 and mpl-04, so it carries #10, #11 and the mpl-05 branch), `origin/shbikram/mpl-03-reference-oracle` (stacked on mpl-02, so it carries #8 and #9), and `origin/lucmcdon/testing-infra` (#12). Don't merge `origin/shbikram/mpl-api-review-code` (#14, marked \"do not merge\"). Check `gh pr list -R aws/aws-crypto-tools-java --state open` for any MPL PR opened since, and include it the same way. Resolve conflicts without changing MPL behavior. When MPL sources disagree, precedence is: `origin/main` first, then an open MPL PR's branch (it is newer and more reviewed than the work branch), then `mpl-native-java-unverified`. List every conflict you resolved and which side won. Record in the run report which PR heads (commit SHAs) are included, so later updates can be merged the same way. 3. Switch to native MPL. Replace the Dafny-compiled MPL in the library and StructuredEncryption with the native MPL from step 2, building them against the in-repo `mpl/` project. Never write or stub MPL functionality. Where the native MPL API differs, adapt the DB-ESDK side; where the native MPL lacks something an implemented feature needs, record the exact gap and take that feature out of the test server's supportedFeatures. Update D-005 to record the change. Re-check that `dbesdk` can now join the root composite build, and do it if it can. 4. Standalone test server. Remove every Dafny-compiled DB-ESDK and MPL dependency from `test-server/dbesdk`. Every handler uses native code; a handler the native code can't serve fails as not implemented, and its feature moves to `unsupportedFeatures` in `feature-config.json`. List every feature that moved and why. Keep the server's own tests green. 5. DB-ESDK exceptions (O-001, O-002): make the native DB-ESDK exceptions match the hierarchy and names the examples import (`software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.*`, all under `DynamoDbEncryptionException`). Replace the old per-module classes (`BeaconException`, `DynamoToStructException`, `DynamoDbItemEncryptorException`, `DynamoDbEncryptionTransformsException`) where the examples or decisions call for it, keeping Dafny's error conditions. For O-002 questions 1F, 1I and 4E, whose answers aren't in the notes, leave that behavior as it is and list it. 6. Current examples, and the native code matching them. Merge `origin/dbesdk-native-java-examples-wip` and `origin/dbesdk-native-java-error-handling-examples`. Compile every example under `dbesdk/examples/src` against the native library, and add a build check that keeps them compiling. Change the native code until they compile and run where they can run offline. Don't change the examples. Dafny behavior wins over an example: when they conflict, keep Dafny's behavior in the code and list the conflict. 7. #2402 parity fix: Dafny's `StructuredToItemEncrypt` now keeps the plaintext item's `aws_dbe_*` attributes on encrypt (DB-ESDK 2c5c6d2e). Make native `DynamoToStruct` keep reserved attributes on the encrypt path only, add a test that pins it through the real item encryptor (not the `MarkerCryptor` fake), probe it, and update the DynamoToStruct and DynamoDbItemEncryptor behavior specs. 8. Conformance CI tests this branch's own commit, the way the ESDK repos do it. Reference: `aws-crypto-tools-rust` `.github/workflows/ci.yml` calls `aws/aws-crypto-tools-commons/.github/workflows/esdk-test-server-reusable.yml@main` with `focus`/`checkout-languages`, and that reusable workflow defaults the language repository to the caller and its ref to the calling commit (`github.sha`), so the server is built from the PR's own commit instead of the configured branch. Do the same for DB-ESDK: in this repo's CI, call commons' `dbesdk-test-server-reusable.yml` (inputs `dbe-repository`, `dbe-ref`, `commons-ref`, `focus`, `languages`, `runner`) so the `java-native` server is built from the calling commit, with `focus: java-native`: a pull request tests its own head commit, and a push tests the pushed branch's commit, whichever branch it is (this branch now; main once the code lands there). Trigger it on pull requests and on pushes that touch the native code. The `java-native` entry exists only on commons `dbesdk-native-java-unverified`, so pass that as `commons-ref` for now. In commons (your own worktree, on its `dbesdk-native-java-unverified`), point the `java-native` entry's `libraryRepository.branch` and `serverLocation.ref` at `dbesdk-native-java-unverified` instead of `main`, so commons runs also test this branch's latest commit; push that commons branch with push-branch.sh. Read the reusable workflow first and confirm with evidence that it can build a server from a caller that isn't the Dafny DB-ESDK repo; if it can't, or a runner label or KMS role for this repo is missing, make the change as far as it goes and list exactly what the operator must add. 9. Pre-review each code commit: AutoSDE, then the independent reviewer (independent-review.sh). Fix blocking findings. 10. Push. If the five conditions of the branching skill's \"Temporary exception\" hold, push this branch with push-branch.sh and record the evidence for each. If any doesn't hold, don't push; say which and why. Out of scope: any design decision not recorded (list new ones under \"Decisions waiting on the operator\" and continue with work that doesn't depend on them). If something in this assignment is ambiguous, make the reasonable choice, record it as needing the operator's confirmation, and continue.",
+      "ended": "2026-11-28T00:15:55Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-27-6.md",
+      "seconds": 4554,
+      "started": "2026-11-27T23:00:01Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: gate GetEncryptedDataKeyDescription in the conformance suite, and make the native DB-ESDK public API match the examples outside `errorhandling/`, then push dbesdk-native-java-unverified. Follow the dbesdk-native-java-unattended-loop skill: `loop_state.py run-start` (pass this assignment), progress on disk, run report, `loop_state.py run-end`. [Full assignment: steps 1-5 (gate EDK description in commons; merge examples-wip, add example compile check, implement public types the non-errorhandling examples use; MPL type mismatches excluded and listed; pre-review; push under temporary exception). Operator decisions 2026-11-28: examples define public API; error-handling examples need not compile; gate GetEncryptedDataKeyDescription for now. Out of scope: error-handling examples; exception classes beyond what non-errorhandling examples need; undecided design decisions.]",
+      "ended": "2026-11-28T01:32:32Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-28-1.md",
+      "seconds": 4003,
+      "started": "2026-11-28T00:25:49Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: continue the public-API work from run 2026-11-28-1 on dbesdk-native-java-unverified, using only what is already approved, then push if the temporary-exception conditions hold. Steps: (1) create O-001/D-004 DynamoDbEncryptionException, ValidationException, InvalidConfigurationException, UnsupportedRequestException, InvalidItemException in dynamodb.exceptions; use InvalidConfigurationException for EnhancedClientSchemas/ItemEncryptionSchema config checks and wrap the DynamoDbItemEncryptorException the transforms builder lets escape. (2) ParsedHeader: write O-005 proposal, don't decide. (3) Apply 2026-11-28-1 reviewers' mechanical non-blocking suggestions and missing tests; probe each. (4) Item branch key ID supplier and beacon configuration API from examples (D-010), behavior from Dafny origin/main, behavior specs first, design proposal per public model class. (5) Pre-review every code commit; re-run independent reviewer for PublicTableEncryption after step 1. (6) Push under the temporary exception if its five conditions hold. Out of scope: error-handling examples; other exception classes; unrecorded decisions.",
+      "ended": "2026-11-28T07:00:13Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-28-2.md",
+      "seconds": 5669,
+      "started": "2026-11-28T05:25:44Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: finish the public API the general examples use on dbesdk-native-java-unverified, apply the operator's 2026-11-30 decisions, then push if the temporary-exception conditions hold. Follow the dbesdk-native-java-unattended-loop skill (loop_state.py run-start with this assignment, progress on disk, run report, run-end). Steps: 1 apply O-006, O-007, O-008, O-009 and re-run the independent reviewer for PublicTableEncryption and ItemBranchKeyIdSupplier; 2 exceptions.ServiceException and exceptions.VerificationFailedException so ManipulationUtils and the two enhanced examples compile; 3 beacon configuration API for searchableencryption/**, then make the map-based transforms constructor non-public and move the test server to the builder; 4 pre-review every code commit; 5 push under the temporary exception if its five conditions hold. Out of scope: error-handling examples, other exception classes, undecided design points.",
+      "ended": "2026-11-30T18:23:39Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-30-1.md",
+      "seconds": 491,
+      "started": "2026-11-30T18:15:28Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: finish the public API the general examples use on dbesdk-native-java-unverified, apply the operator's 2026-11-30 decisions, then push if the temporary-exception conditions hold. Follow the dbesdk-native-java-unattended-loop skill (`loop_state.py run-start` with this assignment, progress on disk, run report, `run-end`). Repository scope (operator): work only in aws-crypto-tools-java; read aws-database-encryption-sdk-dynamodb and aws-crypto-tools-commons only. Resuming run 2026-11-30-1: drop the DB-ESDK CryptoAction enum work, close 2026-11-30-1. Operator decisions (2026-11-30): O-006 SDK v2 exception builders approved; O-007 supplier context and selector-context failures throw InvalidItemException; O-008 (revised) reuse StructuredEncryption's enum, moved to software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction (out of internal) with Javadoc, used everywhere; O-010 remove the public attributeActionsOnEncrypt() getter from ItemEncryptionSchema (internal accessor instead), check every other public getter on the types the examples build, keep what an example reads or Dafny exposes as output, proposal for ParsedHeader.signedAttributeActions() (keep the map meanwhile); O-009 MPL value types allowed in public types; branch key ID request keeps attributes() only, Javadoc names the version-2 keys. Steps: 1 apply O-006, O-007, O-008, O-009, O-010; re-run the independent reviewer for PublicTableEncryption and ItemBranchKeyIdSupplier. 2 exceptions.ServiceException and exceptions.VerificationFailedException (D-004/O-001 names, O-006 builders, D-013 MPL metadata) so ManipulationUtils.java, enhanced/LombokPutGetExample.java and enhanced/TableSchemaBuilderPutGetExample.java compile; remove them from examplesNotYet. 3 beacon configuration API for searchableencryption/** (shapes from examples per D-010, behavior from Dafny origin/main, behavior specs first, a design proposal per public model class); when the builder carries beacons, make DynamoDbEncryptionTransforms(Map<String, TableConfig>) non-public and move the test server to the builder. 4 pre-review every code commit (AutoSDE, then independent-review.sh). 5 push under the branching skill's temporary exception if its five conditions hold, with evidence; only GetEncryptedDataKeyDescriptionExample.java (D-012) may stay excluded. Out of scope: error-handling examples; exception classes beyond step 2; undecided design points (list them). Deliverable: the run report, ending with one combined list of decisions for the operator, each with options and a recommendation.",
+      "ended": "2026-11-30T19:22:45Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-30-2.md",
+      "seconds": 3535,
+      "started": "2026-11-30T18:23:50Z",
+      "stop_blocks": 1
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: apply the operator's 2026-11-30 answers to run 2026-11-30-2's decision list, clear the blocking review finding, then build the beacon configuration API the searchable-encryption examples use, on dbesdk-native-java-unverified. Push if the temporary-exception conditions hold. Follow the dbesdk-native-java-unattended-loop skill. Repository scope: aws-crypto-tools-java only. Operator decisions 2026-11-30: D2 keep ValidationException for itemEncryptor on unconfigured table; D3 ParsedHeader.signedAttributeActions stays Map<String,CryptoAction>; D7 option b: StructuredEncryption MPL-facing exceptions, wrap in CmmMaterialResolver, chain DB-ESDK->SE->MPL->AWS SDK; D5 option b: plain public getters for single-value settings back, map getters stay removed, remove internal.ConfigAccess, amend O-010; D6 ItemEncryptorConfig internal, test server on public builders; D8 DynamoDbTableEncryptionConfig missing table name/schema -> InvalidConfigurationException; D4 beacon config (a)-(e) settled; D1 recorded, built later. Steps: 1 D7 + re-review PublicTableEncryption and ServiceAndVerificationErrors; 2 D5, D8, D6; 3 beacon configuration API A, then C, then B; 4 pre-review; 5 push under the temporary exception if its five conditions hold.",
+      "ended": "2026-12-01T00:03:46Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-11-30-3.md",
+      "seconds": 11357,
+      "started": "2026-11-30T20:54:29Z",
+      "stop_blocks": 19
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: remove ConfigAccess (operator decision O-021), then build beacon configuration component A on dbesdk-native-java-unverified. Push if the temporary-exception conditions hold. Follow the dbesdk-native-java-unattended-loop skill. One session per component: stop cleanly after A with progress on disk; don't start C or B. Repository scope: work only in aws-crypto-tools-java; read DB-ESDK and commons only. Steps: 1. ConfigAccessRemoval (O-021), both reviews to 0 blocking. 2. Beacon configuration component A per the proposal and O-017 (configuration types, DynamoDbTableEncryptionConfig.Builder.beaconConfig, signed-beacon actions, public configuration split from internal computation, test server off SearchInfoFactory; getters per O-021). 3. Push under the temporary exception if its five conditions hold. Out of scope: run 2026-11-30-3 decisions 2-12, beacon components B and C, new exception classes. Deliverable: run report ending with one combined decision list.",
+      "ended": "2026-12-01T21:30:15Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-01-1.md",
+      "seconds": 6011,
+      "started": "2026-12-01T19:50:04Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: record the operator's answers to run 2026-12-01-1's decision list, then build beacon configuration component C (attribute resolution) on dbesdk-native-java-unverified. Push if the temporary-exception conditions hold. Follow the dbesdk-native-java-unattended-loop skill (loop_state.py run-start with this assignment, progress on disk, run report, run-end). One session per component: stop cleanly after C with progress on disk; don't start B or any other component. Repository scope (operator): work only in aws-crypto-tools-java. Read aws-database-encryption-sdk-dynamodb and aws-crypto-tools-commons only; list any change needed there under Actions for the operator. Don't list pushing the DB-ESDK edk-description branch. Where to work: your worktree /local/home/huaye/github/ct-java-se-exceptions (dbesdk-native-java-unverified). Don't touch any other worktree or the operator's checkout. Don't merge the examples branch in this run (the next error-handling run does). Delete only files you created, by exact path, never with a wildcard. Context: read run 2026-12-01-1's report first, then planning/beacon-configuration-proposal.md and O-017. Operator answers (2026-12-01) to run 2026-12-01-1's decisions 1, 2, 4, 5 (revised), 6, 7, 8, 9 to be recorded in decisions/ with the operator's words; decision 3 settled by the next error-handling run. Steps: 1. Decision 1's transforms.itemEncryptor and the interceptor change, through the normal definition of done. 2. Component C: DynamoDbEncryptionTransforms.resolveVirtualFields(String tableName, Map<String, AttributeValue> item) -> Map<String, String> and resolveCompoundBeacons(...), as the proposal and the examples define them (Dafny ResolveAttributes, AttributeResolver.dfy, latest origin/main). Behavior spec first; shapes from the examples (D-010); behavior from Dafny. Probe every new test. Pre-review every code commit (AutoSDE, then independent-review.sh) to 0 blocking. Say which searchable-encryption examples compile after C and which call still blocks each one that doesn't. 3. Push under the branching skill's temporary exception if its five conditions hold, with the evidence for each. Out of scope: components B, the multi-tenant key source, decision 7's methods, decision 5's check, and every error-handling change. Deliverable: the run report under .agent-reports/dbesdk-native-java/runs/, ending with one combined list of decisions for the operator, each with options and a recommendation.",
+      "ended": "2026-12-02T01:00:26Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-02-1.md",
+      "seconds": 2741,
+      "started": "2026-12-02T00:14:45Z",
+      "stop_blocks": 1
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: build two components on dbesdk-native-java-unverified, in order: ModelValueMethods (run 2026-12-01-1's decision 7: toBuilder, equals, hashCode, toString), then BeaconObjectMatch (run 2026-12-01-1's decision 5, revised). Push if the temporary-exception conditions hold. Follow the dbesdk-native-java-unattended-loop skill. Stop cleanly after BeaconObjectMatch, or between the two if the session gets long, with progress on disk; don't start component B or any other component. Repository scope: work only in aws-crypto-tools-java; read DB-ESDK and commons only. Worktree /local/home/huaye/github/ct-java-se-exceptions. Don't merge the examples branch. Context: run 2026-12-02-1's report, decisions O-026..O-034 (5c36fd9); don't build on run 2026-12-02-1's decisions 1-4. Component 1 ModelValueMethods: every public model class gets toBuilder(), value equals, hashCode, toString as SDK v2 ToCopyableBuilder (cite AttributeDefinition); scope: beacon configuration classes, ItemEncryptionSchema, DynamoDbTableEncryptionConfig, every other public configuration or value type in dynamodb.*; components compare by identity (Javadoc); toString never prints key material/plaintext/component internals; toBuilder round trip; tests: labeled equal/unequal loop per field, hashCode consistency, toBuilder round trip, toString secret check. Component 2 BeaconObjectMatch: beacon object passed (EncryptedPart.beacon, BeaconStyle.shared, sharedSet, constructor parts referring to a part) must equal the listed one of that name, else InvalidConfigurationException naming both; missing name keeps today's error; record decision with operator's words; tests: same instance, equal separate instance, each differing setting, missing name. Behavior spec first, probe every new test, pre-review every code commit to 0 blocking. Push under the temporary exception if its five conditions hold. Out of scope: component B, multi-tenant key source, error-handling changes, run 2026-12-02-1's decisions 1-4. Deliverable: run report ending with one combined list of decisions.",
+      "ended": "2026-12-02T19:43:53Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-02-2.md",
+      "seconds": 3145,
+      "started": "2026-12-02T18:51:28Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: resume the two components stopped in run 2026-12-02-2, with the operator's answers to its decision list: ModelValueMethods, then BeaconObjectMatch, on dbesdk-native-java-unverified. Push if the temporary-exception conditions hold. Operator answers (2026-12-02): decision 1 'b sounds good' (equals/hashCode compare resolved values, toBuilder hands back what was configured; same for every defaulted value; logicalTableName default from examples D-010, implement everywhere); decision 2 'toBuilder for now' (drop CopyableBuilder/ToCopyableBuilder, amend O-031); decision 3 'Sure' (no builders for BeaconStyle, CompoundBeaconConstructor, CompoundBeaconConstructorPart); decision 4 'Sure' (ExprContext package-private if no public method uses it; leave responses); decision 5 'Sure' (sharedWith() returns Optional<StandardBeacon>; CompoundBeaconConstructorPart gains encryptedPart()/signedPart()); decision 6 revised (check in BeaconConfig.Builder.build(), more idiomatic, need not match Dafny's error order; fall back to later check only where a commons test compares error text/order). Run 2026-12-02-1's decisions still open. Steps: 1 finish ModelValueMethods; 2 BeaconObjectMatch; 3 push under temporary exception if its five conditions hold. Work only in aws-crypto-tools-java, worktree /local/home/huaye/github/ct-java-se-exceptions; don't merge the examples branch; delete only own files by exact path. Out of scope: component B, multi-tenant key source, error-handling changes, run 2026-12-02-1's decisions 1-4. Deliverable: run report with one combined decision list.",
+      "ended": "2026-12-03T23:51:39Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-03-1.md",
+      "seconds": 6529,
+      "started": "2026-12-03T22:02:50Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: record the operator's answers to run 2026-12-03-1's decisions, then build two small components on dbesdk-native-java-unverified: BeaconVirtualFieldMatch and BeaconMatchMessages. Follow the dbesdk-native-java-unattended-loop skill (`loop_state.py run-start` with this assignment, progress on disk, run report, `run-end`). Do not push, and do not change the branch's history in this run: the operator's decision on how to push the branch is still open. Stop after the two components with progress on disk; don't start component B or any other component.\n\nRepository scope (operator): work only in aws-crypto-tools-java. Read aws-database-encryption-sdk-dynamodb and aws-crypto-tools-commons only; list any change needed there under \"Actions for the operator\". Don't merge any examples branch (`dbesdk-native-java-examples-wip`, `dbesdk-native-java-error-handling-examples`, or origin/main) in this run.\n\nWhere to work: your worktree /local/home/huaye/github/ct-java-se-exceptions (dbesdk-native-java-unverified). Don't touch any other worktree or the operator's checkout. Delete only files you created, by exact path, never with a wildcard.\n\nContext: read run 2026-12-03-1's report first (decisions 2-4 and the reviews of BeaconObjectMatch), then O-029, O-039 and O-040.\n\nOperator answers (2026-12-03) to run 2026-12-03-1's decisions. Record each in decisions/ in this turn, with the operator's words:\n- Decision 1 (run 2026-12-02-1's decisions 1-4: no `Version` argument on the resolve methods; each resolve method computing both halves; the `TermToString` parity fix changing writes; `BeaconException` for an `AttributeValue` with no member): the operator hasn't answered these here. Leave them open.\n- Decision 2, a `type()` discriminator on `CompoundBeaconConstructorPart` (\"Sounds good\", to keeping it as is): keep `encryptedPart()` and `signedPart()` without `type()`. It can be added later without breaking anyone.\n- Decision 3, `StandardBeacon.Builder.virtualField(VirtualField)` (\"sure\"): the beacon keeps the `VirtualField` object, not only its name, and `BeaconConfig.Builder.build()` checks that the field passed equals (value equality, O-035) the one of that name in `virtualFields`, throwing `InvalidConfigurationException` that names the beacon, the field passed, the field listed and what differs, as O-039/O-040 do for beacons and parts. A beacon naming a virtual field that isn't listed keeps today's error.\n- Decision 4, the two message follow-ups (\"Sure\"): skip a standard beacon name that is listed twice, and a constructor part whose own encrypted part's beacon is unlisted, so Dafny's error is reported for those two cases. Do it together with the test gaps the reviews of BeaconObjectMatch list.\n\nSteps: for each component, behavior spec first, probe every new test, pre-review every code commit (AutoSDE, then independent-review.sh) to 0 blocking. Run the local checks the done-check runs.\n\nOut of scope: pushing, branch history, merging any branch, component B, the multi-tenant key source, error-handling changes. Deliverable: the run report under `.agent-reports/dbesdk-native-java/runs/`, ending with one combined list of decisions for the operator, each with options and a recommendation.",
+      "ended": "2026-12-04T02:05:48Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-04-1.md",
+      "seconds": 4745,
+      "started": "2026-12-04T00:46:43Z",
+      "stop_blocks": 0
+    }
+  ]
+}

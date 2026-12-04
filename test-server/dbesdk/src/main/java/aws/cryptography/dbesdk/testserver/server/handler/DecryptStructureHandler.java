@@ -15,31 +15,42 @@ import software.amazon.smithy.java.server.RequestContext;
  * {@code DBESDKClientError}; a missing/unknown {@code ClientId} yields a
  * {@code GenericServerError} before any DBE call.
  */
-public final class DecryptStructureHandler implements DecryptStructureOperation {
+public final class DecryptStructureHandler
+  implements DecryptStructureOperation {
 
-    private final StructuredClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final StructuredDataCodec codec;
+  private final StructuredClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final StructuredDataCodec codec;
 
-    public DecryptStructureHandler(
-            StructuredClientGuard guard, OperationWrapper wrapper, StructuredDataCodec codec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.codec = codec;
-    }
+  public DecryptStructureHandler(
+    StructuredClientGuard guard,
+    OperationWrapper wrapper,
+    StructuredDataCodec codec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.codec = codec;
+  }
 
-    @Override
-    public DecryptStructureOutput decryptStructure(
-            DecryptStructureInput input, RequestContext context) {
-        return wrapper.invoke("DecryptStructure", () -> {
-            StructuredClient client = guard.resolve(input.getClientId());
-            var plaintext = client.decryptStructure(
-                input.getTableName(),
-                codec.toDbe(input.getEncryptedStructure()),
-                codec.toDbeAuthenticateSchema(input.getAuthenticateSchema()));
-            return DecryptStructureOutput.builder()
-                .plaintextStructure(codec.toWire(plaintext))
-                .build();
-        });
-    }
+  @Override
+  public DecryptStructureOutput decryptStructure(
+    DecryptStructureInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "DecryptStructure",
+      () -> {
+        StructuredClient client = guard.resolve(input.getClientId());
+        var plaintext = client.decryptStructure(
+          input.getTableName(),
+          codec.toDbe(input.getEncryptedStructure()),
+          codec.toDbeAuthenticateSchema(input.getAuthenticateSchema())
+        );
+        return DecryptStructureOutput
+          .builder()
+          .plaintextStructure(codec.toWire(plaintext))
+          .build();
+      }
+    );
+  }
 }

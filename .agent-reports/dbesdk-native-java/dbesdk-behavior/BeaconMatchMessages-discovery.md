@@ -1,0 +1,11 @@
+- [x] 1. Located: `DynamoDbEncryption/dafny/DynamoDbEncryption/src/ConfigToInfo.dfy` at DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-04).
+- [x] 2. Smithy: unchanged from BeaconObjectMatch (names only, BeaconObjectMatch.md §1).
+- [x] 3. Read: the conversion order (362-380), AddStandardBeacons' duplicate check (678), GetEncryptedParts (831-864), MakeConstructor2 (938-946).
+- [x] 4. Contracts: AddStandardBeacons ensures a duplicate name fails (640-641); MakeConstructor2 asserts the found part has the name (942-943).
+- [x] 5. Tests: Dafny configures by name; no object exists to compare. Native `BeaconConfigConverterTest` pins the Dafny messages these skips keep.
+- [x] 6. Spec prose: nothing new (BeaconObjectMatch.md §4).
+- [x] 7. Non-obvious: item 1 skips by the passed beacon's name; a listed beacon's own field is still checked; item 2 covers only the beacon's own encrypted parts with an unlisted beacon (O-043's words) (BeaconMatchMessages.md §2-3).
+- [x] 8. Non-goals: Dafny's checks unchanged; the test server's duplicate-name collapse stays.
+- [x] 9. Spec written: BeaconMatchMessages.md.
+- [x] 10. Source pointers: BeaconMatchMessages.md §7.
+- [x] 11. Decisions: O-043 approved, built as worded (own encrypted part, unlisted beacon). Extending the skip to shared parts and to a beacon listed twice, and a cycle-specific message, are listed in run 2026-12-04-1's report. No new public API.

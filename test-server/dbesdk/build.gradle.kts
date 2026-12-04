@@ -45,8 +45,6 @@ repositories {
 
 val smithyJavaVersion: String by project
 val smithyProtocolTraitsVersion: String by project
-val dbeVersion: String by project
-val materialProvidersVersion: String by project
 val awsSdkVersion: String by project
 val jqwikVersion: String by project
 val junitVersion: String by project
@@ -67,21 +65,12 @@ dependencies {
     runtimeOnly("software.amazon.smithy.java:server-netty:$smithyJavaVersion")
 
     // --- Native (non-Dafny) DB-ESDK implementation ---
-    // The native crypto core, substituted from the included build in
-    // settings.gradle.kts. NativeStructuredClient / NativeItemEncryptorClient
-    // resolve materials from the CMM and run this pipeline; the DBE library below
-    // stays for the transforms handlers, which are not yet ported.
+    // Substituted from the included builds in settings.gradle.kts, with
+    // StructuredEncryption and the native MPL it brings in. No Dafny-compiled
+    // library is on this server's classpath (decision D-008); an operation the
+    // native code can't serve fails as not implemented.
     implementation("software.amazon.cryptography.dbesdk:dbesdk-native-java:0.1.0-SNAPSHOT")
 
-    // --- Real DBE Java delegation ---
-    // The CreateClient/EncryptItem/DecryptItem handlers delegate to the real
-    // AWS Database Encryption SDK for DynamoDB (Java). This pass consumes the
-    // published GA artifact from Maven Central; a follow-up wires a
-    // live-tree flow the same way the ESDK server does.
-    implementation("software.amazon.cryptography:aws-database-encryption-sdk-dynamodb:$dbeVersion")
-    // The handlers/factory import the Material Providers keyring & CMM types
-    // directly, so declare the library explicitly.
-    implementation("software.amazon.cryptography:aws-cryptographic-material-providers:$materialProvidersVersion")
     // AWS SDK v2 for the AttributeValue type (DDB item shape) and the KMS
     // client (KMS keyring variants). The BOM aligns their versions.
     implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))

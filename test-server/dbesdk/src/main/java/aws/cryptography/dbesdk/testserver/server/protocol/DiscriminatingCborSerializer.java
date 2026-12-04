@@ -36,130 +36,140 @@ import software.amazon.smithy.java.io.datastream.DataStream;
  */
 final class DiscriminatingCborSerializer implements ShapeSerializer {
 
-    private final ShapeSerializer delegate;
+  private final ShapeSerializer delegate;
 
-    DiscriminatingCborSerializer(ShapeSerializer delegate) {
-        this.delegate = delegate;
+  DiscriminatingCborSerializer(ShapeSerializer delegate) {
+    this.delegate = delegate;
+  }
+
+  @Override
+  public void writeStruct(Schema schema, SerializableStruct struct) {
+    if (struct instanceof ModeledException) {
+      // Serialize as a discriminated document so the CBOR document path emits
+      // the __type discriminator the client needs to pick the modeled error.
+      Document.of(struct).serialize(delegate);
+    } else {
+      delegate.writeStruct(schema, struct);
     }
+  }
 
-    @Override
-    public void writeStruct(Schema schema, SerializableStruct struct) {
-        if (struct instanceof ModeledException) {
-            // Serialize as a discriminated document so the CBOR document path emits
-            // the __type discriminator the client needs to pick the modeled error.
-            Document.of(struct).serialize(delegate);
-        } else {
-            delegate.writeStruct(schema, struct);
-        }
-    }
+  // ---- everything else delegates unchanged -------------------------------
 
-    // ---- everything else delegates unchanged -------------------------------
+  @Override
+  public <T> void writeList(
+    Schema schema,
+    T state,
+    int size,
+    BiConsumer<T, ShapeSerializer> consumer
+  ) {
+    delegate.writeList(schema, state, size, consumer);
+  }
 
-    @Override
-    public <T> void writeList(Schema schema, T state, int size,
-                              BiConsumer<T, ShapeSerializer> consumer) {
-        delegate.writeList(schema, state, size, consumer);
-    }
+  @Override
+  public <T> void writeMap(
+    Schema schema,
+    T state,
+    int size,
+    BiConsumer<T, MapSerializer> consumer
+  ) {
+    delegate.writeMap(schema, state, size, consumer);
+  }
 
-    @Override
-    public <T> void writeMap(Schema schema, T state, int size,
-                             BiConsumer<T, MapSerializer> consumer) {
-        delegate.writeMap(schema, state, size, consumer);
-    }
+  @Override
+  public void writeBoolean(Schema schema, boolean value) {
+    delegate.writeBoolean(schema, value);
+  }
 
-    @Override
-    public void writeBoolean(Schema schema, boolean value) {
-        delegate.writeBoolean(schema, value);
-    }
+  @Override
+  public void writeByte(Schema schema, byte value) {
+    delegate.writeByte(schema, value);
+  }
 
-    @Override
-    public void writeByte(Schema schema, byte value) {
-        delegate.writeByte(schema, value);
-    }
+  @Override
+  public void writeShort(Schema schema, short value) {
+    delegate.writeShort(schema, value);
+  }
 
-    @Override
-    public void writeShort(Schema schema, short value) {
-        delegate.writeShort(schema, value);
-    }
+  @Override
+  public void writeInteger(Schema schema, int value) {
+    delegate.writeInteger(schema, value);
+  }
 
-    @Override
-    public void writeInteger(Schema schema, int value) {
-        delegate.writeInteger(schema, value);
-    }
+  @Override
+  public void writeLong(Schema schema, long value) {
+    delegate.writeLong(schema, value);
+  }
 
-    @Override
-    public void writeLong(Schema schema, long value) {
-        delegate.writeLong(schema, value);
-    }
+  @Override
+  public void writeFloat(Schema schema, float value) {
+    delegate.writeFloat(schema, value);
+  }
 
-    @Override
-    public void writeFloat(Schema schema, float value) {
-        delegate.writeFloat(schema, value);
-    }
+  @Override
+  public void writeDouble(Schema schema, double value) {
+    delegate.writeDouble(schema, value);
+  }
 
-    @Override
-    public void writeDouble(Schema schema, double value) {
-        delegate.writeDouble(schema, value);
-    }
+  @Override
+  public void writeBigInteger(Schema schema, BigInteger value) {
+    delegate.writeBigInteger(schema, value);
+  }
 
-    @Override
-    public void writeBigInteger(Schema schema, BigInteger value) {
-        delegate.writeBigInteger(schema, value);
-    }
+  @Override
+  public void writeBigDecimal(Schema schema, BigDecimal value) {
+    delegate.writeBigDecimal(schema, value);
+  }
 
-    @Override
-    public void writeBigDecimal(Schema schema, BigDecimal value) {
-        delegate.writeBigDecimal(schema, value);
-    }
+  @Override
+  public void writeString(Schema schema, String value) {
+    delegate.writeString(schema, value);
+  }
 
-    @Override
-    public void writeString(Schema schema, String value) {
-        delegate.writeString(schema, value);
-    }
+  @Override
+  public void writeBlob(Schema schema, ByteBuffer value) {
+    delegate.writeBlob(schema, value);
+  }
 
-    @Override
-    public void writeBlob(Schema schema, ByteBuffer value) {
-        delegate.writeBlob(schema, value);
-    }
+  @Override
+  public void writeBlob(Schema schema, byte[] value) {
+    delegate.writeBlob(schema, value);
+  }
 
-    @Override
-    public void writeBlob(Schema schema, byte[] value) {
-        delegate.writeBlob(schema, value);
-    }
+  @Override
+  public void writeDataStream(Schema schema, DataStream value) {
+    delegate.writeDataStream(schema, value);
+  }
 
-    @Override
-    public void writeDataStream(Schema schema, DataStream value) {
-        delegate.writeDataStream(schema, value);
-    }
+  @Override
+  public void writeEventStream(
+    Schema schema,
+    EventStream<? extends SerializableStruct> value
+  ) {
+    delegate.writeEventStream(schema, value);
+  }
 
-    @Override
-    public void writeEventStream(Schema schema,
-                                 EventStream<? extends SerializableStruct> value) {
-        delegate.writeEventStream(schema, value);
-    }
+  @Override
+  public void writeTimestamp(Schema schema, Instant value) {
+    delegate.writeTimestamp(schema, value);
+  }
 
-    @Override
-    public void writeTimestamp(Schema schema, Instant value) {
-        delegate.writeTimestamp(schema, value);
-    }
+  @Override
+  public void writeDocument(Schema schema, Document value) {
+    delegate.writeDocument(schema, value);
+  }
 
-    @Override
-    public void writeDocument(Schema schema, Document value) {
-        delegate.writeDocument(schema, value);
-    }
+  @Override
+  public void writeNull(Schema schema) {
+    delegate.writeNull(schema);
+  }
 
-    @Override
-    public void writeNull(Schema schema) {
-        delegate.writeNull(schema);
-    }
+  @Override
+  public void flush() {
+    delegate.flush();
+  }
 
-    @Override
-    public void flush() {
-        delegate.flush();
-    }
-
-    @Override
-    public void close() {
-        delegate.close();
-    }
+  @Override
+  public void close() {
+    delegate.close();
+  }
 }

@@ -12,25 +12,31 @@ import aws.cryptography.dbesdk.testserver.server.registry.TransformsClientRegist
  */
 public final class TransformsClientGuard {
 
-    private final TransformsClientRegistry registry;
+  private final TransformsClientRegistry registry;
 
-    public TransformsClientGuard(TransformsClientRegistry registry) {
-        this.registry = registry;
-    }
+  public TransformsClientGuard(TransformsClientRegistry registry) {
+    this.registry = registry;
+  }
 
-    /**
-     * Resolve a transforms client by id, or throw a {@link GenericServerError}
-     * if the id is absent, empty, or not present in the registry.
-     *
-     * @param clientId the id from the request.
-     * @return the resolved client, never {@code null}.
-     */
-    public TransformsClient resolve(String clientId) {
-        return registry.resolve(clientId).orElseThrow(() ->
-            GenericServerError.builder()
-                .message("No transforms client is registered under ClientId '"
-                    + (clientId == null ? "" : clientId)
-                    + "'. Call CreateTransformsClient first and pass the returned ClientId.")
-                .build());
-    }
+  /**
+   * Resolve a transforms client by id, or throw a {@link GenericServerError}
+   * if the id is absent, empty, or not present in the registry.
+   *
+   * @param clientId the id from the request.
+   * @return the resolved client, never {@code null}.
+   */
+  public TransformsClient resolve(String clientId) {
+    return registry
+      .resolve(clientId)
+      .orElseThrow(() ->
+        GenericServerError
+          .builder()
+          .message(
+            "No transforms client is registered under ClientId '" +
+            (clientId == null ? "" : clientId) +
+            "'. Call CreateTransformsClient first and pass the returned ClientId."
+          )
+          .build()
+      );
+  }
 }

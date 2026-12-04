@@ -15,13 +15,21 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  */
 final class StubDbesdkClient implements DbesdkClient {
 
-    @Override
-    public Map<String, AttributeValue> encryptItem(Map<String, AttributeValue> plaintextItem) {
-        throw new UnsupportedOperationException("StubDbesdkClient does not encrypt");
-    }
+  @Override
+  public Map<String, AttributeValue> encryptItem(
+    Map<String, AttributeValue> plaintextItem
+  ) {
+    throw new UnsupportedOperationException(
+      "StubDbesdkClient does not encrypt"
+    );
+  }
 
-    @Override
-    public Map<String, AttributeValue> decryptItem(Map<String, AttributeValue> encryptedItem) {
-        throw new UnsupportedOperationException("StubDbesdkClient does not decrypt");
-    }
+  @Override
+  public Map<String, AttributeValue> decryptItem(
+    Map<String, AttributeValue> encryptedItem
+  ) {
+    throw new UnsupportedOperationException(
+      "StubDbesdkClient does not decrypt"
+    );
+  }
 }

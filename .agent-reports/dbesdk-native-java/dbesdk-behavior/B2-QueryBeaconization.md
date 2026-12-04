@@ -1,5 +1,7 @@
 # Behavior Spec: B2 — Query/Scan beaconization (read path)
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 The searchable-encryption read path: rewrite a Query/Scan's key/filter expression
 so DynamoDB matches on beacon attributes, then re-filter the decrypted results.
 A faithful-port target of Dafny `DynamoDBFilterExpr` + `DDBSupport` Query/Scan

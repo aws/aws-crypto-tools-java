@@ -4,175 +4,160 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import aws.cryptography.dbesdk.testserver.server.error.DbesdkClientException;
-import java.nio.ByteBuffer;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.model.DecryptItemInput;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.model.DynamoDbItemEncryptorConfig;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.model.EncryptItemInput;
-import software.amazon.cryptography.dbesdk.dynamodbitemencryptor.ItemEncryptorConfig;
-import software.amazon.cryptography.dbesdk.dynamodbitemencryptor.PlaintextOverride;
-import software.amazon.cryptography.dbesdk.structuredencryption.internal.CryptoAction;
-import software.amazon.cryptography.materialproviders.ICryptographicMaterialsManager;
-import software.amazon.cryptography.materialproviders.IKeyring;
-import software.amazon.cryptography.materialproviders.MaterialProviders;
-import software.amazon.cryptography.materialproviders.model.AesWrappingAlg;
-import software.amazon.cryptography.materialproviders.model.CreateDefaultCryptographicMaterialsManagerInput;
-import software.amazon.cryptography.materialproviders.model.CreateRawAesKeyringInput;
-import software.amazon.cryptography.materialproviders.model.MaterialProvidersConfig;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
+import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
+import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
  * Exercises the {@link NativeItemEncryptorClient} seam end to end through a real
- * MPL CMM (offline, Raw AES keyring). Correctness is proven by cross-decrypting
- * with the published Dafny {@link DynamoDbItemEncryptor} — the same library a peer
- * language server runs — in both directions, which is what {@code make orchestrate}
- * checks across the wire. The version-2 case (a SIGN_AND_INCLUDE attribute) proves
- * the seam composes the item base context with StructuredEncryption's version-2
- * contribution and marks the union required, or the two implementations would not
- * agree on the signature AAD.
+ * native MPL CMM (offline, Raw AES keyring), recording what the seam asks the CMM
+ * for: the item base context on encrypt, joined in the version-2 case (a
+ * SIGN_AND_INCLUDE attribute) with StructuredEncryption's contribution, and the same
+ * context reproduced on decrypt. Interop with the
+ * Dafny item encryptor is checked across the wire by {@code make orchestrate}; this
+ * server links no Dafny-compiled code, tests included (decision D-008).
  */
 class NativeItemEncryptorClientSeamTest {
 
-    private static final String TABLE = "table";
-    private static final String PARTITION = "pk";
+  private static final String TABLE = "table";
+  private static final String PARTITION = "pk";
 
-    private MaterialProviders materialProviders;
-    private IKeyring keyring;
-    private ICryptographicMaterialsManager cmm;
+  private RecordingCmm cmm;
 
-    @BeforeEach
-    void setUp() {
-        materialProviders = MaterialProviders.builder()
-            .MaterialProvidersConfig(MaterialProvidersConfig.builder().build()).build();
-        byte[] wrappingKey = new byte[32];
-        java.util.Arrays.fill(wrappingKey, (byte) 0x2a);
-        keyring = materialProviders.CreateRawAesKeyring(CreateRawAesKeyringInput.builder()
-            .keyNamespace("ns").keyName("key")
-            .wrappingKey(ByteBuffer.wrap(wrappingKey))
-            .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-            .build());
-        cmm = materialProviders.CreateDefaultCryptographicMaterialsManager(
-            CreateDefaultCryptographicMaterialsManagerInput.builder().keyring(keyring).build());
-    }
+  @BeforeEach
+  void setUp() {
+    byte[] wrappingKey = new byte[32];
+    java.util.Arrays.fill(wrappingKey, (byte) 0x2a);
+    cmm = new RecordingCmm(
+      DefaultCryptographicMaterialsManager.create(
+        RawAesKeyring
+          .builder()
+          .keyNamespace("ns")
+          .keyName("key")
+          .wrappingKey(wrappingKey)
+          .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+          .build()
+      )
+    );
+  }
 
-    @Test
-    void nativeRoundTripV1() throws DbesdkClientException {
-        NativeItemEncryptorClient client = nativeClient(v1Actions(), Set.of("plain"));
-        Map<String, AttributeValue> encrypted = client.encryptItem(item());
-        assertRecovered(client.decryptItem(encrypted));
-    }
+  @Test
+  void nativeRoundTripV1() throws DbesdkClientException {
+    NativeItemEncryptorClient client = nativeClient(v1Schema().build());
+    Map<String, AttributeValue> encrypted = client.encryptItem(item());
+    assertRecovered(client.decryptItem(encrypted));
 
-    @Test
-    void nativeEncryptDafnyDecryptV1() throws DbesdkClientException {
-        Map<String, AttributeValue> encrypted = nativeClient(v1Actions(), Set.of("plain")).encryptItem(item());
-        assertRecovered(dafny(v1DafnyActions(), Set.of("plain"))
-            .DecryptItem(DecryptItemInput.builder().encryptedItem(encrypted).build()).plaintextItem());
-    }
+    // Version 1 binds the table, the partition key name, and the key value.
+    Set<String> v1Keys = Set.of(
+      "aws-crypto-table-name",
+      "aws-crypto-partition-name",
+      "aws-crypto-attr." + PARTITION
+    );
+    assertEquals(v1Keys, cmm.encryptRequests.get(0).encryptionContext().keySet());
+    assertEquals(v1Keys, Set.copyOf(cmm.encryptRequests.get(0).requiredEncryptionContextKeys()));
+    assertEquals(
+      cmm.encryptRequests.get(0).encryptionContext(),
+      cmm.decryptRequests.get(0).reproducedEncryptionContext().orElseThrow()
+    );
+  }
 
-    @Test
-    void dafnyEncryptNativeDecryptV1() throws DbesdkClientException {
-        Map<String, AttributeValue> encrypted = dafny(v1DafnyActions(), Set.of("plain"))
-            .EncryptItem(EncryptItemInput.builder().plaintextItem(item()).build()).encryptedItem();
-        assertRecovered(nativeClient(v1Actions(), Set.of("plain")).decryptItem(encrypted));
-    }
+  @Test
+  void nativeRoundTripV2() throws DbesdkClientException {
+    // A SIGN_AND_INCLUDE partition key forces version 2; the key value is bound
+    // in the encryption context via both the item base context and the V2 context.
+    NativeItemEncryptorClient client = nativeClient(
+      v1Schema().signAndIncludePrimaryKeysInEncryptionContext(true).build()
+    );
 
-    @Test
-    void nativeEncryptDafnyDecryptV2() throws DbesdkClientException {
-        // A SIGN_AND_INCLUDE partition key forces version 2; the key value is bound
-        // in the encryption context via both the item base context and the V2 context.
-        Map<String, CryptoAction> nativeActions = v1Actions();
-        nativeActions.put(PARTITION, CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT);
-        Map<String, software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction> dafnyActions =
-            v1DafnyActions();
-        dafnyActions.put(PARTITION,
-            software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT);
+    Map<String, AttributeValue> encrypted = client.encryptItem(item());
+    assertRecovered(client.decryptItem(encrypted));
 
-        Map<String, AttributeValue> encrypted = nativeClient(nativeActions, Set.of("plain")).encryptItem(item());
-        assertRecovered(dafny(dafnyActions, Set.of("plain"))
-            .DecryptItem(DecryptItemInput.builder().encryptedItem(encrypted).build()).plaintextItem());
-    }
+    // The item base context (table and key names) joins StructuredEncryption's
+    // version-2 contribution (the key value and the legend), all required.
+    Set<String> v2Keys = Set.of(
+      "aws-crypto-table-name",
+      "aws-crypto-partition-name",
+      "aws-crypto-attr." + PARTITION,
+      "aws-crypto-legend"
+    );
+    assertEquals(v2Keys, cmm.encryptRequests.get(0).encryptionContext().keySet());
+    assertEquals(v2Keys, Set.copyOf(cmm.encryptRequests.get(0).requiredEncryptionContextKeys()));
+    assertEquals(
+      cmm.encryptRequests.get(0).encryptionContext(),
+      cmm.decryptRequests.get(0).reproducedEncryptionContext().orElseThrow()
+    );
+  }
 
-    @Test
-    void forcePlaintextWriteIsPassthrough() throws DbesdkClientException {
-        ItemEncryptorConfig config = ItemEncryptorConfig.builder()
-            .logicalTableName(TABLE).partitionKeyName(PARTITION)
-            .attributeActionsOnEncrypt(v1Actions())
-            .allowedUnsignedAttributes(Set.of("plain"))
-            .plaintextOverride(PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ)
-            .build();
-        NativeItemEncryptorClient client = new NativeItemEncryptorClient(config, null, materialProviders, cmm);
+  // DB-ESDK #2402 (main 2c5c6d2e): encrypt keeps a reserved aws_dbe_* attribute
+  // of the plaintext item, such as the beacon version tag the transforms add, as
+  // Dafny's TestStructuredToItemEncryptKeepsReservedAttributes pins; decrypt
+  // still drops it.
+  @Test
+  void encryptKeepsReservedAttributesDecryptDropsThem() throws DbesdkClientException {
+    NativeItemEncryptorClient client = nativeClient(v1Schema().build());
+    Map<String, AttributeValue> plaintext = item();
+    plaintext.put("aws_dbe_v_1", AttributeValue.fromS(" "));
 
-        Map<String, AttributeValue> encrypted = client.encryptItem(item());
-        assertEquals(item(), encrypted);
-        assertFalse(encrypted.containsKey("aws_dbe_head"));
-    }
+    Map<String, AttributeValue> encrypted = client.encryptItem(plaintext);
+    assertEquals(AttributeValue.fromS(" "), encrypted.get("aws_dbe_v_1"));
 
-    private NativeItemEncryptorClient nativeClient(Map<String, CryptoAction> actions, Set<String> allowedUnsigned) {
-        ItemEncryptorConfig config = ItemEncryptorConfig.builder()
-            .logicalTableName(TABLE).partitionKeyName(PARTITION)
-            .attributeActionsOnEncrypt(actions)
-            .allowedUnsignedAttributes(allowedUnsigned)
-            .build();
-        return new NativeItemEncryptorClient(config, null, materialProviders, cmm);
-    }
+    Map<String, AttributeValue> decrypted = client.decryptItem(encrypted);
+    assertRecovered(decrypted);
+    assertFalse(decrypted.containsKey("aws_dbe_v_1"));
+  }
 
-    private DynamoDbItemEncryptor dafny(
-            Map<String, software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction> actions,
-            Set<String> allowedUnsigned) {
-        return DynamoDbItemEncryptor.builder()
-            .DynamoDbItemEncryptorConfig(DynamoDbItemEncryptorConfig.builder()
-                .logicalTableName(TABLE).partitionKeyName(PARTITION)
-                .attributeActionsOnEncrypt(actions)
-                .allowedUnsignedAttributes(new ArrayList<>(allowedUnsigned))
-                .keyring(keyring)
-                .build())
-            .build();
-    }
+  @Test
+  void forcePlaintextWriteIsPassthrough() throws DbesdkClientException {
+    NativeItemEncryptorClient client = new NativeItemEncryptorClient(
+      encryptor(v1Schema().build())
+        .plaintextOverride(PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ)
+        .build()
+    );
 
-    private static Map<String, CryptoAction> v1Actions() {
-        Map<String, CryptoAction> actions = new LinkedHashMap<>();
-        actions.put(PARTITION, CryptoAction.SIGN_ONLY);
-        actions.put("enc", CryptoAction.ENCRYPT_AND_SIGN);
-        actions.put("sign", CryptoAction.SIGN_ONLY);
-        actions.put("plain", CryptoAction.DO_NOTHING);
-        return actions;
-    }
+    Map<String, AttributeValue> encrypted = client.encryptItem(item());
+    assertEquals(item(), encrypted);
+    assertFalse(encrypted.containsKey("aws_dbe_head"));
+  }
 
-    private static Map<String, software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction>
-            v1DafnyActions() {
-        var actions = new LinkedHashMap<String,
-            software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction>();
-        actions.put(PARTITION,
-            software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction.SIGN_ONLY);
-        actions.put("enc",
-            software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction.ENCRYPT_AND_SIGN);
-        actions.put("sign",
-            software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction.SIGN_ONLY);
-        actions.put("plain",
-            software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction.DO_NOTHING);
-        return actions;
-    }
+  private NativeItemEncryptorClient nativeClient(ItemEncryptionSchema schema) {
+    return new NativeItemEncryptorClient(encryptor(schema).build());
+  }
 
-    private static Map<String, AttributeValue> item() {
-        Map<String, AttributeValue> item = new LinkedHashMap<>();
-        item.put(PARTITION, AttributeValue.fromS("id-1"));
-        item.put("enc", AttributeValue.fromS("secret"));
-        item.put("sign", AttributeValue.fromN("7"));
-        item.put("plain", AttributeValue.fromS("keep"));
-        return item;
-    }
+  private DynamoDbItemEncryptor.Builder encryptor(ItemEncryptionSchema schema) {
+    return DynamoDbItemEncryptor.builder().logicalTableName(TABLE).schema(schema).cmm(cmm);
+  }
 
-    private static void assertRecovered(Map<String, AttributeValue> decrypted) {
-        assertEquals(AttributeValue.fromS("id-1"), decrypted.get(PARTITION));
-        assertEquals(AttributeValue.fromS("secret"), decrypted.get("enc"));
-        assertEquals(AttributeValue.fromN("7"), decrypted.get("sign"));
-        assertEquals(AttributeValue.fromS("keep"), decrypted.get("plain"));
-    }
+  private static ItemEncryptionSchema.Builder v1Schema() {
+    return ItemEncryptionSchema
+      .builder()
+      .partitionKeyName(PARTITION)
+      .encryptAndSign("enc")
+      .signOnly("sign")
+      .doNothing("plain");
+  }
+
+  private static Map<String, AttributeValue> item() {
+    Map<String, AttributeValue> item = new LinkedHashMap<>();
+    item.put(PARTITION, AttributeValue.fromS("id-1"));
+    item.put("enc", AttributeValue.fromS("secret"));
+    item.put("sign", AttributeValue.fromN("7"));
+    item.put("plain", AttributeValue.fromS("keep"));
+    return item;
+  }
+
+  private static void assertRecovered(Map<String, AttributeValue> decrypted) {
+    assertEquals(AttributeValue.fromS("id-1"), decrypted.get(PARTITION));
+    assertEquals(AttributeValue.fromS("secret"), decrypted.get("enc"));
+    assertEquals(AttributeValue.fromN("7"), decrypted.get("sign"));
+    assertEquals(AttributeValue.fromS("keep"), decrypted.get("plain"));
+  }
 }

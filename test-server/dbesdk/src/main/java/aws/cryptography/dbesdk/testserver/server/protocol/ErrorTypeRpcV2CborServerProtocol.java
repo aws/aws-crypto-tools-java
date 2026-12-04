@@ -25,28 +25,30 @@ import software.amazon.smithy.model.shapes.ShapeId;
  * clash; the accompanying provider ranks ahead of the stock one so this protocol
  * is selected for the rpcv2 requests the service receives.
  */
-public final class ErrorTypeRpcV2CborServerProtocol extends AbstractRpcV2ServerProtocol {
+public final class ErrorTypeRpcV2CborServerProtocol
+  extends AbstractRpcV2ServerProtocol {
 
-    /**
-     * A distinct protocol id (must not equal {@code smithy.protocols#rpcv2Cbor},
-     * which is the stock provider's key). The wire behavior remains rpcv2Cbor.
-     */
-    static final ShapeId PROTOCOL_ID =
-        ShapeId.from("aws.cryptography.dbesdk.testserver#rpcV2CborWithErrorType");
+  /**
+   * A distinct protocol id (must not equal {@code smithy.protocols#rpcv2Cbor},
+   * which is the stock provider's key). The wire behavior remains rpcv2Cbor.
+   */
+  static final ShapeId PROTOCOL_ID = ShapeId.from(
+    "aws.cryptography.dbesdk.testserver#rpcV2CborWithErrorType"
+  );
 
-    private final Codec codec = new DiscriminatingCborCodec();
+  private final Codec codec = new DiscriminatingCborCodec();
 
-    ErrorTypeRpcV2CborServerProtocol(List<Service> services) {
-        super(services, "application/cbor", true);
-    }
+  ErrorTypeRpcV2CborServerProtocol(List<Service> services) {
+    super(services, "application/cbor", true);
+  }
 
-    @Override
-    public ShapeId getProtocolId() {
-        return PROTOCOL_ID;
-    }
+  @Override
+  public ShapeId getProtocolId() {
+    return PROTOCOL_ID;
+  }
 
-    @Override
-    protected Codec codec() {
-        return codec;
-    }
+  @Override
+  protected Codec codec() {
+    return codec;
+  }
 }

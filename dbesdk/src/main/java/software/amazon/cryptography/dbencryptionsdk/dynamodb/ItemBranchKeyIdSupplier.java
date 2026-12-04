@@ -1,0 +1,34 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+package software.amazon.cryptography.dbencryptionsdk.dynamodb;
+
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.ItemBranchKeyIds;
+import software.amazon.cryptography.materialproviders.keyrings.BranchKeyIdSupplier;
+import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdRequest;
+import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdResponse;
+
+/**
+ * Chooses the branch key for an item from its primary key and its
+ * signAndIncludeInEncryptionContext attributes. Pass it to a hierarchical keyring's {@code
+ * branchKeyIdSupplier}; implement only {@link #getBranchKeyId(BranchKeyIdRequest)}.
+ *
+ * <p>The keyring calls it for every item it encrypts or decrypts, possibly from several threads
+ * at once.
+ */
+@FunctionalInterface
+public interface ItemBranchKeyIdSupplier extends BranchKeyIdSupplier {
+  /** The branch key ID to use for the item that {@code request} describes. */
+  String getBranchKeyId(BranchKeyIdRequest request);
+
+  /**
+   * Turns the encryption context the keyring receives back into the item's attributes and calls
+   * {@link #getBranchKeyId(BranchKeyIdRequest)}. Don't override it: the keyring calls this method.
+   *
+   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException
+   *     if the encryption context does not hold the item's key or does not decode
+   */
+  @Override
+  default GetBranchKeyIdResponse getBranchKeyId(GetBranchKeyIdRequest request) {
+    return ItemBranchKeyIds.getBranchKeyId(this, request);
+  }
+}

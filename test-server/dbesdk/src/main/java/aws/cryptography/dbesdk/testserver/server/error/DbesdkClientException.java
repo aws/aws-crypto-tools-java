@@ -13,21 +13,21 @@ package aws.cryptography.dbesdk.testserver.server.error;
  */
 public final class DbesdkClientException extends Exception {
 
-    /**
-     * Wrap a DBE-thrown exception.
-     *
-     * @param cause the exception thrown by the real DBE client; its message is
-     *     forwarded unmodified.
-     */
-    public DbesdkClientException(Throwable cause) {
-        super(cause == null ? null : cause.getMessage(), cause);
-    }
+  /**
+   * Wrap a DBE-thrown exception.
+   *
+   * @param cause the exception thrown by the real DBE client; its message is
+   *     forwarded unmodified.
+   */
+  public DbesdkClientException(Throwable cause) {
+    super(cause == null ? null : cause.getMessage(), cause);
+  }
 
-    /**
-     * @return the DBE exception's message, unmodified. May be {@code null} if
-     *     the underlying DBE exception carried no message.
-     */
-    public String dbeMessage() {
-        return getMessage();
-    }
+  /**
+   * @return the DBE exception's message, unmodified. May be {@code null} if
+   *     the underlying DBE exception carried no message.
+   */
+  public String dbeMessage() {
+    return getMessage();
+  }
 }

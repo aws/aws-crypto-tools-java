@@ -22,56 +22,77 @@ import software.amazon.smithy.java.server.RequestContext;
  * transform, and maps every decrypted item back. A Scan output with no items
  * passes through with no items.
  */
-public final class ScanOutputTransformHandler implements ScanOutputTransformOperation {
+public final class ScanOutputTransformHandler
+  implements ScanOutputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public ScanOutputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public ScanOutputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public ScanOutputTransformOutput scanOutputTransform(
-            ScanOutputTransformInput input, RequestContext context) {
-        return wrapper.invoke("ScanOutputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
-            ScanInput wireInput = input.getOriginalInput();
-            ScanOutput wireOutput = input.getSdkOutput();
+  @Override
+  public ScanOutputTransformOutput scanOutputTransform(
+    ScanOutputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "ScanOutputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
+        ScanInput wireInput = input.getOriginalInput();
+        ScanOutput wireOutput = input.getSdkOutput();
 
-            ScanRequest originalInput = ScanRequest.builder()
-                .tableName(wireInput.getTableName())
-                .build();
+        ScanRequest originalInput = ScanRequest
+          .builder()
+          .tableName(wireInput.getTableName())
+          .build();
 
-            ScanResponse.Builder sdkOutput = ScanResponse.builder();
-            if (wireOutput.getItems() != null) {
-                List<Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>> sdkItems =
-                    new ArrayList<>(wireOutput.getItems().size());
-                for (Map<String, AttributeValue> item : wireOutput.getItems()) {
-                    sdkItems.add(itemCodec.toDdb(item));
-                }
-                sdkOutput.items(sdkItems);
-            }
+        ScanResponse.Builder sdkOutput = ScanResponse.builder();
+        if (wireOutput.getItems() != null) {
+          List<
+            Map<
+              String,
+              software.amazon.awssdk.services.dynamodb.model.AttributeValue
+            >
+          > sdkItems = new ArrayList<>(wireOutput.getItems().size());
+          for (Map<String, AttributeValue> item : wireOutput.getItems()) {
+            sdkItems.add(itemCodec.toDdb(item));
+          }
+          sdkOutput.items(sdkItems);
+        }
 
-            ScanResponse transformed = client.scanOutputTransform(originalInput, sdkOutput.build());
+        ScanResponse transformed = client.scanOutputTransform(
+          originalInput,
+          sdkOutput.build()
+        );
 
-            ScanOutput.Builder result = ScanOutput.builder();
-            if (transformed.hasItems()) {
-                List<Map<String, AttributeValue>> wireItems =
-                    new ArrayList<>(transformed.items().size());
-                for (Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue> item
-                        : transformed.items()) {
-                    wireItems.add(itemCodec.toModel(item));
-                }
-                result.items(wireItems);
-            }
-            return ScanOutputTransformOutput.builder()
-                .transformedOutput(result.build())
-                .build();
-        });
-    }
+        ScanOutput.Builder result = ScanOutput.builder();
+        if (transformed.hasItems()) {
+          List<Map<String, AttributeValue>> wireItems = new ArrayList<>(
+            transformed.items().size()
+          );
+          for (Map<
+            String,
+            software.amazon.awssdk.services.dynamodb.model.AttributeValue
+          > item : transformed.items()) {
+            wireItems.add(itemCodec.toModel(item));
+          }
+          result.items(wireItems);
+        }
+        return ScanOutputTransformOutput
+          .builder()
+          .transformedOutput(result.build())
+          .build();
+      }
+    );
+  }
 }

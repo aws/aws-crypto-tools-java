@@ -1,0 +1,11 @@
+- [x] 1. Located: no Dafny module owns this; the configuration shapes are in `DynamoDbEncryption/dafny/DynamoDbEncryption/Model/DynamoDbEncryption.smithy` (structures 594-860) at DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-02).
+- [x] 2. Smithy: every configuration shape is a structure or union, so a Dafny datatype with structural equality; resource members (keyring, CMM, key store, cache) are references.
+- [x] 3. .dfy read: no runtime comparison or printing of configuration; `git grep` for `config ==` finds only verification clauses (ModelValueMethods.md §1).
+- [x] 4. Contracts: the only ones are the item encryptor's `ensures` (Index.dfy 47-55) that the client keeps the configured fields; they say nothing about equality between two configurations.
+- [x] 5. Tests: no Dafny test compares configurations (same grep, 0 runtime hits under */test).
+- [x] 6. Spec prose: no section covers configuration equality or printing.
+- [x] 7. Non-obvious: unset optional lists stored as List.of() (toBuilder must return null); derived defaults compared by resolved value; components by identity (ModelValueMethods.md §2, §4).
+- [x] 8. Non-goals: SDK marshalling machinery (SdkPojo, sdkFields); no validation change.
+- [x] 9. Spec written: ModelValueMethods.md.
+- [x] 10. Source pointers: ModelValueMethods.md §7, including the SDK v2 2.31.48 classes read.
+- [x] 11. Decisions: O-031 approves the methods. Built per O-031's words: ToCopyableBuilder/CopyableBuilder, and equality over builder-set values (the SDK v2 convention); both listed for confirmation. Two open points (no builder for factory-built classes; results and ExprContext left out) are additive later. All four are in run 2026-12-02-2's report; nothing waits on them.

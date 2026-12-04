@@ -3,15 +3,15 @@ package aws.cryptography.dbesdk.testserver.server.config;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsDiscoveryKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsHierarchicalKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsKeyringConfig;
-import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMrkKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMrkDiscoveryKeyringConfig;
+import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMrkKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMrkMultiKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMultiKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsRsaKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.CachingCmmConfig;
 import aws.cryptography.dbesdk.testserver.server.model.CryptographicMaterialsManager;
-import aws.cryptography.dbesdk.testserver.server.model.DefaultCmmConfig;
 import aws.cryptography.dbesdk.testserver.server.model.DBEClientConfig;
+import aws.cryptography.dbesdk.testserver.server.model.DefaultCmmConfig;
 import aws.cryptography.dbesdk.testserver.server.model.Keyring;
 import aws.cryptography.dbesdk.testserver.server.model.KmsRsaEncryptionAlgorithm;
 import aws.cryptography.dbesdk.testserver.server.model.MultiKeyringConfig;
@@ -20,13 +20,12 @@ import aws.cryptography.dbesdk.testserver.server.model.RawRsaKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.RequiredEncryptionContextCmmConfig;
 import aws.cryptography.dbesdk.testserver.server.registry.DbesdkClient;
 import aws.cryptography.dbesdk.testserver.server.registry.NativeItemEncryptorClient;
-import software.amazon.cryptography.dbesdk.dynamodbitemencryptor.ItemEncryptorConfig;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import software.amazon.awssdk.regions.Region;
@@ -34,30 +33,28 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.kms.model.EncryptionAlgorithmSpec;
 import software.amazon.awssdk.services.kms.model.GetPublicKeyRequest;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.CryptoAction;
-import software.amazon.cryptography.keystore.KeyStore;
-import software.amazon.cryptography.keystore.model.KMSConfiguration;
-import software.amazon.cryptography.keystore.model.KeyStoreConfig;
-import software.amazon.cryptography.materialproviders.ICryptographicMaterialsManager;
-import software.amazon.cryptography.materialproviders.IKeyring;
-import software.amazon.cryptography.materialproviders.MaterialProviders;
-import software.amazon.cryptography.materialproviders.model.AesWrappingAlg;
-import software.amazon.cryptography.materialproviders.model.CreateAwsKmsDiscoveryKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateAwsKmsHierarchicalKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateAwsKmsKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateAwsKmsMrkKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateAwsKmsMrkDiscoveryKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateAwsKmsMrkMultiKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateAwsKmsMultiKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateAwsKmsRsaKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateDefaultCryptographicMaterialsManagerInput;
-import software.amazon.cryptography.materialproviders.model.CreateMultiKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateRawAesKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateRawRsaKeyringInput;
-import software.amazon.cryptography.materialproviders.model.CreateRequiredEncryptionContextCMMInput;
-import software.amazon.cryptography.materialproviders.model.DBEAlgorithmSuiteId;
-import software.amazon.cryptography.materialproviders.model.MaterialProvidersConfig;
-import software.amazon.cryptography.materialproviders.model.PaddingScheme;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
+import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
+import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.cmm.RequiredEncryptionContextCryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsDiscoveryKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkDiscoveryKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMultiKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsRsaKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
+import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
+import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.RawRsaKeyring;
+import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
+import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
  * Translates a validated {@link DBEClientConfig} into a
@@ -87,491 +84,534 @@ import software.amazon.cryptography.materialproviders.model.PaddingScheme;
  */
 public final class ItemEncryptorFactory {
 
-    private final MaterialProviders materialProviders;
+  // Every attribute with this prefix is unsigned in Dafny and in the item encryptor.
+  private static final String DBE_RESERVED_PREFIX = "aws_dbe_";
 
-    public ItemEncryptorFactory() {
-        this.materialProviders = MaterialProviders.builder()
-            .MaterialProvidersConfig(MaterialProvidersConfig.builder().build())
-            .build();
+  /**
+   * Build a configured DBE item encryptor client from the modeled config.
+   *
+   * @throws RuntimeException if a real client cannot be constructed; the caller
+   *     maps this to a {@code GenericServerError}.
+   */
+  public DbesdkClient create(DBEClientConfig config) {
+    DynamoDbItemEncryptor.Builder encryptor = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName(config.getLogicalTableName())
+      .schema(schema(config));
+    if (config.getPlaintextOverride() != null) {
+      encryptor.plaintextOverride(plaintextOverride(config));
     }
-
-    /**
-     * Build a configured DBE item encryptor client from the modeled config.
-     *
-     * @throws RuntimeException if a real client cannot be constructed; the caller
-     *     maps this to a {@code GenericServerError}.
-     */
-    public DbesdkClient create(DBEClientConfig config) {
-        return create(config, List.of());
+    if (config.getAlgorithmSuiteId() != null) {
+      encryptor.algorithmSuite(DbeAlgorithmSuite.valueOf(config.getAlgorithmSuiteId().getValue()));
     }
-
-    /**
-     * Build the item encryptor with the given signed-beacon names configured SIGN_ONLY, so
-     * {@code EncryptItem} authenticates the {@code <name>} attributes the transforms layer
-     * signs into the item before encryption.
-     *
-     * @param signedBeaconNames the fully-signed compound beacon names
-     *     ({@link software.amazon.cryptography.dbesdk.dynamodbencryptiontransforms.SearchInfo#signedBeaconNames()})
-     */
-    public DbesdkClient create(DBEClientConfig config, List<String> signedBeaconNames) {
-        ItemEncryptorConfig.Builder nativeConfig = ItemEncryptorConfig.builder()
-            .logicalTableName(config.getLogicalTableName())
-            .partitionKeyName(config.getPartitionKeyName())
-            .attributeActionsOnEncrypt(augmentedActions(config, signedBeaconNames));
-
-        if (config.getSortKeyName() != null) {
-            nativeConfig.sortKeyName(config.getSortKeyName());
-        }
-        if (config.getAllowedUnsignedAttributePrefix() != null) {
-            nativeConfig.allowedUnsignedAttributePrefix(config.getAllowedUnsignedAttributePrefix());
-        }
-        if (config.hasAllowedUnsignedAttributes()
-                && !config.getAllowedUnsignedAttributes().isEmpty()) {
-            nativeConfig.allowedUnsignedAttributes(new LinkedHashSet<>(config.getAllowedUnsignedAttributes()));
-        }
-        if (config.getPlaintextOverride() != null) {
-            nativeConfig.plaintextOverride(software.amazon.cryptography.dbesdk.dynamodbitemencryptor.PlaintextOverride
-                .valueOf(config.getPlaintextOverride().getValue()));
-        }
-
-        DBEAlgorithmSuiteId algorithmSuiteId = config.getAlgorithmSuiteId() != null
-            ? DBEAlgorithmSuiteId.valueOf(config.getAlgorithmSuiteId().getValue())
-            : null;
-
-        // Exactly one of keyring / cmm is set (validated upstream). A keyring is
-        // wrapped in a default CMM, matching the Dafny item encryptor.
-        ICryptographicMaterialsManager cmm = config.getKeyring() != null
-            ? materialProviders.CreateDefaultCryptographicMaterialsManager(
-                CreateDefaultCryptographicMaterialsManagerInput.builder()
-                    .keyring(buildKeyring(config.getKeyring())).build())
-            : buildCmm(config.getCmm());
-
-        return new NativeItemEncryptorClient(nativeConfig.build(), algorithmSuiteId, materialProviders, cmm);
+    // Exactly one of keyring / cmm is set (validated upstream).
+    if (config.getKeyring() != null) {
+      encryptor.keyring(buildKeyring(config.getKeyring()));
+    } else {
+      encryptor.cmm(buildCmm(config.getCmm()));
     }
+    return new NativeItemEncryptorClient(encryptor.build());
+  }
 
-    /** Maps the modeled {@code Map<String, CryptoAction>} onto the native crypto-action enum. */
-    private static Map<String, software.amazon.cryptography.dbesdk.structuredencryption.internal.CryptoAction>
-            toNativeCryptoActions(
-                Map<String, aws.cryptography.dbesdk.testserver.server.model.CryptoAction> modeled) {
-        Map<String, software.amazon.cryptography.dbesdk.structuredencryption.internal.CryptoAction> out =
-            new HashMap<>(modeled.size());
-        modeled.forEach((name, action) -> out.put(name,
-            software.amazon.cryptography.dbesdk.structuredencryption.internal.CryptoAction.valueOf(action.getValue())));
-        return out;
+  /**
+   * The public table configuration for the modeled config, including its beacons, so a transforms
+   * client applies the same settings as an item encryptor built by {@link #create}.
+   */
+  public DynamoDbTableEncryptionConfig tableConfig(String tableName, DBEClientConfig config) {
+    DynamoDbTableEncryptionConfig.Builder table = DynamoDbTableEncryptionConfig
+      .builder()
+      .tableName(tableName)
+      .logicalTableName(config.getLogicalTableName())
+      .schema(schema(config));
+    if (config.getPlaintextOverride() != null) {
+      table.plaintextOverride(plaintextOverride(config));
     }
-
-    /**
-     * The native attribute actions augmented with a SIGN_ONLY action for each signed-beacon
-     * name (transforms Index.dfy {@code AddSignedBeaconActions}). Used for both the item
-     * encryptor and the transforms table config so each sees the beacon as SIGN_ONLY. The
-     * version tag {@code aws_dbe_v_1} is not added here — it carries the reserved
-     * {@code aws_dbe_} prefix the item encryptor authenticates without an explicit action.
-     *
-     * @throws IllegalArgumentException if a signed-beacon name is already configured — as an
-     *     attribute action, an unauthenticated attribute, or under the unauthenticated prefix
-     *     (predicate {@code IsConfigured}); the caller maps this to a {@code GenericServerError}
-     */
-    public static Map<String, software.amazon.cryptography.dbesdk.structuredencryption.internal.CryptoAction>
-            augmentedActions(DBEClientConfig config, List<String> signedBeaconNames) {
-        Map<String, software.amazon.cryptography.dbesdk.structuredencryption.internal.CryptoAction> actions =
-            toNativeCryptoActions(config.getAttributeActionsOnEncrypt());
-        for (String name : signedBeaconNames) {
-            if (isConfigured(config, name)) {
-                throw new IllegalArgumentException(
-                    "Signed beacon " + name
-                        + " cannot be configured with a crypto action or as an unauthenticated attribute.");
-            }
-            actions.put(name,
-                software.amazon.cryptography.dbesdk.structuredencryption.internal.CryptoAction.SIGN_ONLY);
-        }
-        return actions;
+    if (config.getAlgorithmSuiteId() != null) {
+      table.algorithmSuite(DbeAlgorithmSuite.valueOf(config.getAlgorithmSuiteId().getValue()));
     }
-
-    // A name is already configured (so cannot be auto-added as a signed beacon) if it has an
-    // attribute action, is an allowed-unsigned attribute, or begins with the unauthenticated
-    // prefix (transforms Index.dfy IsConfigured).
-    private static boolean isConfigured(DBEClientConfig config, String name) {
-        if (config.getAttributeActionsOnEncrypt().containsKey(name)) {
-            return true;
-        }
-        if (config.hasAllowedUnsignedAttributes() && config.getAllowedUnsignedAttributes().contains(name)) {
-            return true;
-        }
-        String prefix = config.getAllowedUnsignedAttributePrefix();
-        return prefix != null && name.startsWith(prefix);
+    if (config.getKeyring() != null) {
+      table.keyring(buildKeyring(config.getKeyring()));
+    } else {
+      table.cmm(buildCmm(config.getCmm()));
     }
-
-    /**
-     * Maps the modeled {@code Map<String, CryptoAction>} onto the DBE enum.
-     * Public so the transforms client factory reuses one action mapping.
-     */
-    public static Map<String, CryptoAction> toCryptoActions(
-            Map<String, aws.cryptography.dbesdk.testserver.server.model.CryptoAction> modeled) {
-        Map<String, CryptoAction> out = new HashMap<>(modeled.size());
-        for (Map.Entry<String, aws.cryptography.dbesdk.testserver.server.model.CryptoAction> e
-                : modeled.entrySet()) {
-            out.put(e.getKey(), CryptoAction.valueOf(e.getValue().getValue()));
-        }
-        return out;
+    if (config.getSearch() != null) {
+      table.beaconConfig(BeaconConfigFactory.create(config.getSearch()));
     }
+    return table.build();
+  }
 
-    /**
-     * Build a Material Providers CMM from the modeled config. Public so the
-     * transforms client factory can reuse the exact same recursive
-     * keyring/CMM construction as the item encryptor.
-     */
-    public ICryptographicMaterialsManager buildCmm(CryptographicMaterialsManager cmm) {
-        DefaultCmmConfig defaultCmm = cmm.getDefault();
-        RequiredEncryptionContextCmmConfig requiredEc = cmm.getRequiredEncryptionContext();
-        CachingCmmConfig caching = cmm.getCaching();
+  private static software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride plaintextOverride(
+    DBEClientConfig config
+  ) {
+    return software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride.valueOf(
+      config.getPlaintextOverride().getValue()
+    );
+  }
 
-        if (defaultCmm != null) {
-            IKeyring keyring = buildKeyring(defaultCmm.getKeyring());
-            return materialProviders.CreateDefaultCryptographicMaterialsManager(
-                CreateDefaultCryptographicMaterialsManagerInput.builder()
-                    .keyring(keyring)
-                    .build());
-        }
-        if (requiredEc != null) {
-            ICryptographicMaterialsManager underlying = buildCmm(requiredEc.getUnderlyingCMM());
-            return materialProviders.CreateRequiredEncryptionContextCMM(
-                CreateRequiredEncryptionContextCMMInput.builder()
-                    .underlyingCMM(underlying)
-                    .requiredEncryptionContextKeys(
-                        new ArrayList<>(requiredEc.getRequiredEncryptionContextKeys()))
-                    .build());
-        }
-        if (caching != null) {
-            throw new UnsupportedOperationException(
-                "Caching CMM is not wired in this pass of the DB-ESDK TestServer");
-        }
-        throw new IllegalArgumentException(
-            "CryptographicMaterialsManager had no variant member set");
+  /**
+   * The public schema for Dafny's item encryptor configuration. Each attribute action maps to the
+   * builder method of that action, and each allowed-unsigned attribute to {@code doNothing}: Dafny
+   * gives an unlisted allowed-unsigned attribute DO_NOTHING when an item carries it, so an item
+   * encrypts and decrypts the same way under both.
+   *
+   * <p>The schema can't express three Dafny configurations, and the factory rejects all three. Dafny
+   * rejects the last two too, because the schema always gives the primary keys an action and always
+   * allows its DO_NOTHING attributes unsigned:
+   * <ul>
+   *   <li>An allowed-unsigned name starting with {@code aws-crypto-}, which the native library
+   *       deliberately doesn't support, though Dafny accepts it there (it checks the reserved
+   *       prefixes only on the attribute-action keys): {@code doNothing} puts the name in the
+   *       action map, so the item encryptor rejects it as reserved. An {@code aws_dbe_} name is left
+   *       out instead: both Dafny and the item encryptor already treat that prefix as unsigned.
+   *   <li>A primary key with no attribute action.
+   *   <li>A DO_NOTHING attribute that is neither allowed unsigned nor under the unsigned prefix.
+   * </ul>
+   *
+   * @throws IllegalArgumentException for a primary key with no attribute action, or a DO_NOTHING
+   *     attribute that is neither allowed unsigned nor under the unsigned prefix
+   */
+  static ItemEncryptionSchema schema(DBEClientConfig config) {
+    Map<
+      String,
+      software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction
+    > actions = toNativeCryptoActions(config.getAttributeActionsOnEncrypt());
+    requireKeyAction(actions, config.getPartitionKeyName(), "Partition");
+    if (config.getSortKeyName() != null) {
+      requireKeyAction(actions, config.getSortKeyName(), "Sort");
     }
+    List<String> allowedUnsigned = config.hasAllowedUnsignedAttributes()
+      ? config.getAllowedUnsignedAttributes()
+      : List.of();
+    String prefix = config.getAllowedUnsignedAttributePrefix();
 
-    /**
-     * Build a Material Providers keyring from the modeled config. Public so the
-     * transforms client factory can reuse the exact same recursive keyring
-     * construction as the item encryptor.
-     */
-    public IKeyring buildKeyring(Keyring keyring) {
-        RawAesKeyringConfig rawAes = keyring.getRawAes();
-        RawRsaKeyringConfig rawRsa = keyring.getRawRsa();
-        MultiKeyringConfig multi = keyring.getMulti();
-        AwsKmsKeyringConfig awsKms = keyring.getAwsKms();
-        AwsKmsMrkKeyringConfig awsKmsMrk = keyring.getAwsKmsMrk();
-        AwsKmsMultiKeyringConfig awsKmsMulti = keyring.getAwsKmsMultiKeyring();
-        AwsKmsMrkMultiKeyringConfig awsKmsMrkMulti = keyring.getAwsKmsMrkMultiKeyring();
-        AwsKmsRsaKeyringConfig awsKmsRsa = keyring.getAwsKmsRsa();
-        AwsKmsDiscoveryKeyringConfig awsKmsDiscovery = keyring.getAwsKmsDiscovery();
-        AwsKmsMrkDiscoveryKeyringConfig awsKmsMrkDiscovery = keyring.getAwsKmsMrkDiscovery();
-        AwsKmsHierarchicalKeyringConfig awsKmsHierarchical = keyring.getAwsKmsHierarchical();
-
-        if (rawAes != null) {
-            return materialProviders.CreateRawAesKeyring(
-                CreateRawAesKeyringInput.builder()
-                    .keyNamespace(rawAes.getKeyNamespace())
-                    .keyName(rawAes.getKeyName())
-                    .wrappingKey(rawAes.getWrappingKey())
-                    .wrappingAlg(AesWrappingAlg.valueOf(rawAes.getWrappingAlg().getValue()))
-                    .build());
-        }
-        if (rawRsa != null) {
-            CreateRawRsaKeyringInput.Builder builder = CreateRawRsaKeyringInput.builder()
-                .keyNamespace(rawRsa.getKeyNamespace())
-                .keyName(rawRsa.getKeyName())
-                .paddingScheme(PaddingScheme.valueOf(rawRsa.getPaddingScheme().getValue()));
-            if (rawRsa.getPublicKey() != null) {
-                builder.publicKey(rawRsa.getPublicKey());
-            }
-            if (rawRsa.getPrivateKey() != null) {
-                builder.privateKey(rawRsa.getPrivateKey());
-            }
-            return materialProviders.CreateRawRsaKeyring(builder.build());
-        }
-        if (multi != null) {
-            CreateMultiKeyringInput.Builder builder = CreateMultiKeyringInput.builder();
-            if (multi.getGenerator() != null) {
-                builder.generator(buildKeyring(multi.getGenerator()));
-            }
-            List<IKeyring> children = new ArrayList<>();
-            for (Keyring child : multi.getChildKeyrings()) {
-                children.add(buildKeyring(child));
-            }
-            builder.childKeyrings(children);
-            return materialProviders.CreateMultiKeyring(builder.build());
-        }
-        if (awsKms != null) {
-            // Single symmetric KMS key -> the single-key KMS keyring (the faithful
-            // mapping for one symmetric key). The KMS client is built eagerly; no
-            // network call happens until Encrypt/Decrypt (Requirement 14.1, 14.14).
-            CreateAwsKmsKeyringInput.Builder builder = CreateAwsKmsKeyringInput.builder()
-                .kmsKeyId(awsKms.getKmsKeyId())
-                .kmsClient(kmsClientForKey(awsKms.getKmsKeyId()));
-            if (awsKms.hasGrantTokens() && !awsKms.getGrantTokens().isEmpty()) {
-                builder.grantTokens(new ArrayList<>(awsKms.getGrantTokens()));
-            }
-            return materialProviders.CreateAwsKmsKeyring(builder.build());
-        }
-        if (awsKmsMrk != null) {
-            // Single multi-region key -> the single-key MRK-aware KMS keyring.
-            CreateAwsKmsMrkKeyringInput.Builder builder = CreateAwsKmsMrkKeyringInput.builder()
-                .kmsKeyId(awsKmsMrk.getKmsKeyId())
-                .kmsClient(kmsClientForKey(awsKmsMrk.getKmsKeyId()));
-            if (awsKmsMrk.hasGrantTokens() && !awsKmsMrk.getGrantTokens().isEmpty()) {
-                builder.grantTokens(new ArrayList<>(awsKmsMrk.getGrantTokens()));
-            }
-            return materialProviders.CreateAwsKmsMrkKeyring(builder.build());
-        }
-        if (awsKmsMulti != null) {
-            CreateAwsKmsMultiKeyringInput.Builder builder = CreateAwsKmsMultiKeyringInput.builder();
-            if (awsKmsMulti.getGenerator() != null) {
-                builder.generator(awsKmsMulti.getGenerator());
-            }
-            if (awsKmsMulti.hasKmsKeyIds()) {
-                builder.kmsKeyIds(new ArrayList<>(awsKmsMulti.getKmsKeyIds()));
-            }
-            if (awsKmsMulti.hasGrantTokens() && !awsKmsMulti.getGrantTokens().isEmpty()) {
-                builder.grantTokens(new ArrayList<>(awsKmsMulti.getGrantTokens()));
-            }
-            return materialProviders.CreateAwsKmsMultiKeyring(builder.build());
-        }
-        if (awsKmsMrkMulti != null) {
-            // MRK-aware multi-keyring: an optional MRK generator + child MRK key
-            // ids. Mirrors the non-MRK multi-keyring wiring; the MRK-aware form
-            // matches multi-region keys across regions on decrypt.
-            CreateAwsKmsMrkMultiKeyringInput.Builder builder =
-                CreateAwsKmsMrkMultiKeyringInput.builder();
-            if (awsKmsMrkMulti.getGenerator() != null) {
-                builder.generator(awsKmsMrkMulti.getGenerator());
-            }
-            if (awsKmsMrkMulti.hasKmsKeyIds()) {
-                builder.kmsKeyIds(new ArrayList<>(awsKmsMrkMulti.getKmsKeyIds()));
-            }
-            if (awsKmsMrkMulti.hasGrantTokens() && !awsKmsMrkMulti.getGrantTokens().isEmpty()) {
-                builder.grantTokens(new ArrayList<>(awsKmsMrkMulti.getGrantTokens()));
-            }
-            return materialProviders.CreateAwsKmsMrkMultiKeyring(builder.build());
-        }
-        if (awsKmsRsa != null) {
-            return buildAwsKmsRsaKeyring(awsKmsRsa);
-        }
-        if (awsKmsDiscovery != null) {
-            return buildAwsKmsDiscoveryKeyring(awsKmsDiscovery);
-        }
-        if (awsKmsMrkDiscovery != null) {
-            return buildAwsKmsMrkDiscoveryKeyring(awsKmsMrkDiscovery);
-        }
-        if (awsKmsHierarchical != null) {
-            return buildAwsKmsHierarchicalKeyring(awsKmsHierarchical);
-        }
-        throw new IllegalArgumentException("Keyring had no variant member set");
+    ItemEncryptionSchema.Builder schema = ItemEncryptionSchema
+      .builder()
+      .partitionKeyName(config.getPartitionKeyName());
+    if (config.getSortKeyName() != null) {
+      schema.sortKeyName(config.getSortKeyName());
     }
-
-    /**
-     * Build the AWS KMS RSA keyring (Requirement 14.3, 14.4). The keyring needs
-     * the RSA <em>public key</em> bytes (for encrypt), the KMS key id/ARN and a KMS
-     * client (for decrypt, which calls {@code kms:Decrypt}), and an RSAES-OAEP
-     * encryption algorithm mapped from the modeled {@link KmsRsaEncryptionAlgorithm}.
-     *
-     * <p>Public-key sourcing: if the modeled config carries {@code publicKey}, it
-     * is used and construction stays fully offline. Otherwise the factory fetches
-     * it once via {@code kms:GetPublicKey} — a network call the design permits at
-     * {@code CreateClient} time (KMS scenarios only run when credentials are
-     * present). Either way, no encrypt/decrypt happens at construction.
-     */
-    private IKeyring buildAwsKmsRsaKeyring(AwsKmsRsaKeyringConfig config) {
-        KmsClient kmsClient = kmsClientForKey(config.getKmsKeyId());
-        ByteBuffer publicKey = config.getPublicKey();
-        if (publicKey == null) {
-            // Fetch the RSA public key once from KMS (network call at construction).
-            publicKey = kmsClient.getPublicKey(
-                    GetPublicKeyRequest.builder().keyId(config.getKmsKeyId()).build())
-                .publicKey()
-                .asByteBuffer();
-        }
-        // The MPL's CreateAwsKmsRsaKeyring expects the public key as PEM, but KMS
-        // GetPublicKey returns it as DER (X.509 SubjectPublicKeyInfo). Wrap DER as
-        // a PEM "PUBLIC KEY" block (pass through if it is already PEM).
-        CreateAwsKmsRsaKeyringInput.Builder builder = CreateAwsKmsRsaKeyringInput.builder()
-            .kmsKeyId(config.getKmsKeyId())
-            .publicKey(toPublicKeyPem(publicKey))
-            .encryptionAlgorithm(toEncryptionAlgorithmSpec(config.getEncryptionAlgorithm()))
-            .kmsClient(kmsClient);
-        if (config.hasGrantTokens() && !config.getGrantTokens().isEmpty()) {
-            builder.grantTokens(new ArrayList<>(config.getGrantTokens()));
-        }
-        return materialProviders.CreateAwsKmsRsaKeyring(builder.build());
-    }
-
-    /**
-     * Normalize an RSA public key to PEM, as required by {@code
-     * CreateAwsKmsRsaKeyring}. KMS {@code GetPublicKey} returns the key as DER
-     * (X.509 {@code SubjectPublicKeyInfo}); this base64-wraps those bytes in a
-     * {@code -----BEGIN PUBLIC KEY-----} block. If the input already looks like
-     * PEM it is returned unchanged, so a caller-supplied PEM public key works too.
-     */
-    private static ByteBuffer toPublicKeyPem(ByteBuffer publicKey) {
-        byte[] bytes = new byte[publicKey.remaining()];
-        publicKey.duplicate().get(bytes);
-        String head = new String(bytes, 0, Math.min(bytes.length, 11), StandardCharsets.US_ASCII);
-        if (head.startsWith("-----BEGIN")) {
-            return ByteBuffer.wrap(bytes);
-        }
-        String base64 = Base64.getEncoder().encodeToString(bytes);
-        StringBuilder pem = new StringBuilder("-----BEGIN PUBLIC KEY-----\n");
-        for (int i = 0; i < base64.length(); i += 64) {
-            pem.append(base64, i, Math.min(i + 64, base64.length())).append('\n');
-        }
-        pem.append("-----END PUBLIC KEY-----\n");
-        return ByteBuffer.wrap(pem.toString().getBytes(StandardCharsets.US_ASCII));
-    }
-
-    /**
-     * Build the AWS KMS discovery keyring (Requirement 14.3, 14.4). A discovery
-     * keyring is decrypt-only: it needs a KMS client (its region comes from the
-     * ambient AWS region / credentials the online Tests supply) and, optionally, a
-     * discovery filter scoping decrypt to a partition + account ids. On the
-     * round-trip it pairs with an encrypting KMS keyring on the encrypt leg.
-     */
-    private IKeyring buildAwsKmsDiscoveryKeyring(AwsKmsDiscoveryKeyringConfig config) {
-        CreateAwsKmsDiscoveryKeyringInput.Builder builder = CreateAwsKmsDiscoveryKeyringInput.builder()
-            .kmsClient(kmsClient());
-        aws.cryptography.dbesdk.testserver.server.model.DiscoveryFilter modeledFilter =
-            config.getDiscoveryFilter();
-        if (modeledFilter != null) {
-            builder.discoveryFilter(
-                software.amazon.cryptography.materialproviders.model.DiscoveryFilter.builder()
-                    .partition(modeledFilter.getPartition())
-                    .accountIds(new ArrayList<>(modeledFilter.getAccountIds()))
-                    .build());
-        }
-        if (config.hasGrantTokens() && !config.getGrantTokens().isEmpty()) {
-            builder.grantTokens(new ArrayList<>(config.getGrantTokens()));
-        }
-        return materialProviders.CreateAwsKmsDiscoveryKeyring(builder.build());
-    }
-
-    /**
-     * Build the AWS KMS MRK-aware discovery keyring: a decrypt-only discovery
-     * keyring normalized to {@code region} (built with a KMS client in that
-     * region), so it can decrypt a multi-region key written in another region.
-     */
-    private IKeyring buildAwsKmsMrkDiscoveryKeyring(AwsKmsMrkDiscoveryKeyringConfig config) {
-        CreateAwsKmsMrkDiscoveryKeyringInput.Builder builder =
-            CreateAwsKmsMrkDiscoveryKeyringInput.builder()
-                .kmsClient(KmsClient.builder().region(Region.of(config.getRegion())).build())
-                .region(config.getRegion());
-        aws.cryptography.dbesdk.testserver.server.model.DiscoveryFilter modeledFilter =
-            config.getDiscoveryFilter();
-        if (modeledFilter != null) {
-            builder.discoveryFilter(
-                software.amazon.cryptography.materialproviders.model.DiscoveryFilter.builder()
-                    .partition(modeledFilter.getPartition())
-                    .accountIds(new ArrayList<>(modeledFilter.getAccountIds()))
-                    .build());
-        }
-        if (config.hasGrantTokens() && !config.getGrantTokens().isEmpty()) {
-            builder.grantTokens(new ArrayList<>(config.getGrantTokens()));
-        }
-        return materialProviders.CreateAwsKmsMrkDiscoveryKeyring(builder.build());
-    }
-
-    /**
-     * Build the AWS KMS hierarchical keyring: branch keys live in a DynamoDB key
-     * store and are wrapped by a KMS key. The key store's DynamoDB and KMS clients
-     * are built eagerly without a network call; branch-key retrieval reaches
-     * DynamoDB and KMS only on {@code Encrypt}/{@code Decrypt}.
-     */
-    private IKeyring buildAwsKmsHierarchicalKeyring(AwsKmsHierarchicalKeyringConfig config) {
-        KeyStore keyStore = KeyStore.builder()
-            .KeyStoreConfig(KeyStoreConfig.builder()
-                .ddbTableName(config.getKeyStoreTableName())
-                .logicalKeyStoreName(config.getLogicalKeyStoreName())
-                .kmsConfiguration(KMSConfiguration.builder()
-                    .kmsKeyArn(config.getKmsKeyArn())
-                    .build())
-                .ddbClient(DynamoDbClient.builder().region(Region.of(resolveRegion())).build())
-                .kmsClient(kmsClient())
-                .build())
-            .build();
-        return materialProviders.CreateAwsKmsHierarchicalKeyring(
-            CreateAwsKmsHierarchicalKeyringInput.builder()
-                .keyStore(keyStore)
-                .branchKeyId(config.getBranchKeyId())
-                .ttlSeconds(config.getTtlSeconds())
-                .build());
-    }
-
-    /**
-     * Construct an AWS KMS client. Building the client performs no network call;
-     * the region is resolved from the ambient AWS region provider chain (the
-     * {@code AWS_REGION} / configured region the online KMS Tests supply). Key-ARN
-     * based keyrings encode their own region, but the client is supplied so
-     * discovery (which has no key ARN) and RSA (GetPublicKey) can reach KMS.
-     */
-    private static KmsClient kmsClient() {
-        // Resolve the region explicitly with a safe default so the KMS client
-        // never fails region resolution when the ambient provider chain is empty
-        // (e.g. a nested server JVM that did not inherit AWS_REGION). The ambient
-        // AWS_REGION / aws.region still takes precedence; us-west-2 (where the
-        // KMS_Test_Resources live) is the fallback.
-        return KmsClient.builder().region(Region.of(resolveRegion())).build();
-    }
-
-    /**
-     * A KMS client in the key's own region. KMS rejects an ARN whose region
-     * differs from the client's region ("Invalid arn &lt;region&gt;"), so a
-     * us-east-1 key needs a us-east-1 client even when the ambient region is
-     * us-west-2. Falls back to {@link #resolveRegion()} for a bare key id or
-     * alias that carries no region.
-     */
-    private static KmsClient kmsClientForKey(String kmsKeyId) {
-        return KmsClient.builder().region(Region.of(regionForKey(kmsKeyId))).build();
-    }
-
-    private static String regionForKey(String kmsKeyId) {
-        if (kmsKeyId != null && kmsKeyId.startsWith("arn:")) {
-            String[] parts = kmsKeyId.split(":");
-            if (parts.length > 3 && !isBlank(parts[3])) {
-                return parts[3];
-            }
-        }
-        return resolveRegion();
-    }
-
-    /**
-     * @return the AWS region for the KMS client: {@code aws.region} system
-     *     property, then {@code AWS_REGION} / {@code AWS_DEFAULT_REGION}
-     *     environment, then the {@code us-west-2} default.
-     */
-    private static String resolveRegion() {
-        String region = System.getProperty("aws.region");
-        if (isBlank(region)) {
-            region = System.getenv("AWS_REGION");
-        }
-        if (isBlank(region)) {
-            region = System.getenv("AWS_DEFAULT_REGION");
-        }
-        return isBlank(region) ? "us-west-2" : region.trim();
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
-    }
-
-    private static EncryptionAlgorithmSpec toEncryptionAlgorithmSpec(
-        KmsRsaEncryptionAlgorithm algorithm) {
-        if (algorithm == null) {
+    actions.forEach((name, action) -> {
+      switch (action) {
+        case ENCRYPT_AND_SIGN -> schema.encryptAndSign(name);
+        case SIGN_ONLY -> schema.signOnly(name);
+        case SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT -> schema.signAndIncludeInEncryptionContext(name);
+        case DO_NOTHING -> {
+          if (!allowedUnsigned.contains(name) && (prefix == null || !name.startsWith(prefix))) {
             throw new IllegalArgumentException(
-                "AwsKmsRsa keyring requires an encryptionAlgorithm (RSAES_OAEP_SHA_1 "
-                    + "or RSAES_OAEP_SHA_256)");
+              "Attribute " +
+              name +
+              " is configured as DO_NOTHING but it is not in allowedUnsignedAttributes and does" +
+              " not begin with the allowedUnsignedAttributePrefix; ItemEncryptionSchema can't" +
+              " express this configuration."
+            );
+          }
+          schema.doNothing(name);
         }
-        return switch (algorithm.getValue()) {
-            case "RSAES_OAEP_SHA_1" -> EncryptionAlgorithmSpec.RSAES_OAEP_SHA_1;
-            case "RSAES_OAEP_SHA_256" -> EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256;
-            default -> throw new IllegalArgumentException(
-                "Unknown KMS RSA encryption algorithm: " + algorithm.getValue());
-        };
+      }
+    });
+    // An allowed-unsigned attribute with another action is rejected here by the schema builder.
+    for (String name : allowedUnsigned) {
+      if (!name.startsWith(DBE_RESERVED_PREFIX)) {
+        schema.doNothing(name);
+      }
     }
+    if (prefix != null) {
+      schema.doNothingPrefix(prefix);
+    }
+    return schema.build();
+  }
+
+  private static void requireKeyAction(
+    Map<String, software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction> actions,
+    String keyName,
+    String label
+  ) {
+    if (!actions.containsKey(keyName)) {
+      throw new IllegalArgumentException(
+        label +
+        " key " +
+        keyName +
+        " has no attribute action; ItemEncryptionSchema can't express this configuration."
+      );
+    }
+  }
+
+  /** Maps the modeled {@code Map<String, CryptoAction>} onto the native crypto-action enum. */
+  private static Map<
+    String,
+    software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction
+  > toNativeCryptoActions(
+    Map<
+      String,
+      aws.cryptography.dbesdk.testserver.server.model.CryptoAction
+    > modeled
+  ) {
+    Map<
+      String,
+      software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction
+    > out = new HashMap<>(modeled.size());
+    modeled.forEach((name, action) ->
+      out.put(
+        name,
+        software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction.valueOf(
+          action.getValue()
+        )
+      )
+    );
+    return out;
+  }
+
+  /**
+   * Build a Material Providers CMM from the modeled config. Public so the
+   * transforms client factory can reuse the exact same recursive
+   * keyring/CMM construction as the item encryptor.
+   */
+  public software.amazon.cryptography.materialproviders.CryptographicMaterialsManager buildCmm(
+    CryptographicMaterialsManager cmm
+  ) {
+    DefaultCmmConfig defaultCmm = cmm.getDefault();
+    RequiredEncryptionContextCmmConfig requiredEc =
+      cmm.getRequiredEncryptionContext();
+    CachingCmmConfig caching = cmm.getCaching();
+
+    if (defaultCmm != null) {
+      return DefaultCryptographicMaterialsManager.create(
+        buildKeyring(defaultCmm.getKeyring())
+      );
+    }
+    if (requiredEc != null) {
+      return RequiredEncryptionContextCryptographicMaterialsManager
+        .builder()
+        .underlyingCmm(buildCmm(requiredEc.getUnderlyingCMM()))
+        .requiredEncryptionContextKeys(requiredEc.getRequiredEncryptionContextKeys())
+        .build();
+    }
+    if (caching != null) {
+      throw new UnsupportedOperationException(
+        "Caching CMM is not wired in this pass of the DB-ESDK TestServer"
+      );
+    }
+    throw new IllegalArgumentException(
+      "CryptographicMaterialsManager had no variant member set"
+    );
+  }
+
+  /**
+   * Build a Material Providers keyring from the modeled config. Public so the
+   * transforms client factory can reuse the exact same recursive keyring
+   * construction as the item encryptor.
+   */
+  public software.amazon.cryptography.materialproviders.Keyring buildKeyring(Keyring keyring) {
+    RawAesKeyringConfig rawAes = keyring.getRawAes();
+    RawRsaKeyringConfig rawRsa = keyring.getRawRsa();
+    MultiKeyringConfig multi = keyring.getMulti();
+    AwsKmsKeyringConfig awsKms = keyring.getAwsKms();
+    AwsKmsMrkKeyringConfig awsKmsMrk = keyring.getAwsKmsMrk();
+    AwsKmsMultiKeyringConfig awsKmsMulti = keyring.getAwsKmsMultiKeyring();
+    AwsKmsMrkMultiKeyringConfig awsKmsMrkMulti =
+      keyring.getAwsKmsMrkMultiKeyring();
+    AwsKmsRsaKeyringConfig awsKmsRsa = keyring.getAwsKmsRsa();
+    AwsKmsDiscoveryKeyringConfig awsKmsDiscovery = keyring.getAwsKmsDiscovery();
+    AwsKmsMrkDiscoveryKeyringConfig awsKmsMrkDiscovery =
+      keyring.getAwsKmsMrkDiscovery();
+    AwsKmsHierarchicalKeyringConfig awsKmsHierarchical =
+      keyring.getAwsKmsHierarchical();
+
+    if (rawAes != null) {
+      return RawAesKeyring
+        .builder()
+        .keyNamespace(rawAes.getKeyNamespace())
+        .keyName(rawAes.getKeyName())
+        .wrappingKey(bytes(rawAes.getWrappingKey()))
+        .wrappingAlg(AesWrappingAlg.valueOf(rawAes.getWrappingAlg().getValue()))
+        .build();
+    }
+    if (rawRsa != null) {
+      RawRsaKeyring.Builder builder = RawRsaKeyring
+        .builder()
+        .keyNamespace(rawRsa.getKeyNamespace())
+        .keyName(rawRsa.getKeyName())
+        .paddingScheme(PaddingScheme.valueOf(rawRsa.getPaddingScheme().getValue()));
+      if (rawRsa.getPublicKey() != null) {
+        builder.publicKey(bytes(rawRsa.getPublicKey()));
+      }
+      if (rawRsa.getPrivateKey() != null) {
+        builder.privateKey(bytes(rawRsa.getPrivateKey()));
+      }
+      return builder.build();
+    }
+    if (multi != null) {
+      MultiKeyring.Builder builder = MultiKeyring.builder();
+      if (multi.getGenerator() != null) {
+        builder.generator(buildKeyring(multi.getGenerator()));
+      }
+      List<software.amazon.cryptography.materialproviders.Keyring> children =
+        new ArrayList<>();
+      for (Keyring child : multi.getChildKeyrings()) {
+        children.add(buildKeyring(child));
+      }
+      return builder.childKeyrings(children).build();
+    }
+    if (awsKms != null) {
+      // Single symmetric KMS key -> the single-key KMS keyring. The KMS client is
+      // built eagerly; no network call happens until Encrypt/Decrypt.
+      AwsKmsKeyring.Builder builder = AwsKmsKeyring
+        .builder()
+        .kmsKeyId(awsKms.getKmsKeyId())
+        .kmsClient(kmsClientForKey(awsKms.getKmsKeyId()));
+      if (awsKms.hasGrantTokens() && !awsKms.getGrantTokens().isEmpty()) {
+        builder.grantTokens(awsKms.getGrantTokens());
+      }
+      return builder.build();
+    }
+    if (awsKmsMrk != null) {
+      AwsKmsMrkKeyring.Builder builder = AwsKmsMrkKeyring
+        .builder()
+        .kmsKeyId(awsKmsMrk.getKmsKeyId())
+        .kmsClient(kmsClientForKey(awsKmsMrk.getKmsKeyId()));
+      if (awsKmsMrk.hasGrantTokens() && !awsKmsMrk.getGrantTokens().isEmpty()) {
+        builder.grantTokens(awsKmsMrk.getGrantTokens());
+      }
+      return builder.build();
+    }
+    if (awsKmsMulti != null) {
+      AwsKmsMultiKeyring.Builder builder = AwsKmsMultiKeyring.builder();
+      if (awsKmsMulti.getGenerator() != null) {
+        builder.generator(awsKmsMulti.getGenerator());
+      }
+      if (awsKmsMulti.hasKmsKeyIds()) {
+        builder.kmsKeyIds(awsKmsMulti.getKmsKeyIds());
+      }
+      if (awsKmsMulti.hasGrantTokens() && !awsKmsMulti.getGrantTokens().isEmpty()) {
+        builder.grantTokens(awsKmsMulti.getGrantTokens());
+      }
+      return builder.build();
+    }
+    if (awsKmsMrkMulti != null) {
+      // The MRK-aware form matches multi-region keys across regions on decrypt.
+      AwsKmsMrkMultiKeyring.Builder builder = AwsKmsMrkMultiKeyring.builder();
+      if (awsKmsMrkMulti.getGenerator() != null) {
+        builder.generator(awsKmsMrkMulti.getGenerator());
+      }
+      if (awsKmsMrkMulti.hasKmsKeyIds()) {
+        builder.kmsKeyIds(awsKmsMrkMulti.getKmsKeyIds());
+      }
+      if (
+        awsKmsMrkMulti.hasGrantTokens() &&
+        !awsKmsMrkMulti.getGrantTokens().isEmpty()
+      ) {
+        builder.grantTokens(awsKmsMrkMulti.getGrantTokens());
+      }
+      return builder.build();
+    }
+    if (awsKmsRsa != null) {
+      return buildAwsKmsRsaKeyring(awsKmsRsa);
+    }
+    if (awsKmsDiscovery != null) {
+      AwsKmsDiscoveryKeyring.Builder builder = AwsKmsDiscoveryKeyring
+        .builder()
+        .kmsClient(kmsClient());
+      if (awsKmsDiscovery.getDiscoveryFilter() != null) {
+        builder.discoveryFilter(discoveryFilter(awsKmsDiscovery.getDiscoveryFilter()));
+      }
+      if (
+        awsKmsDiscovery.hasGrantTokens() &&
+        !awsKmsDiscovery.getGrantTokens().isEmpty()
+      ) {
+        builder.grantTokens(awsKmsDiscovery.getGrantTokens());
+      }
+      return builder.build();
+    }
+    if (awsKmsMrkDiscovery != null) {
+      // Decrypt-only, normalized to the configured region, so it can decrypt a
+      // multi-region key written in another region.
+      AwsKmsMrkDiscoveryKeyring.Builder builder = AwsKmsMrkDiscoveryKeyring
+        .builder()
+        .kmsClient(
+          KmsClient.builder().region(Region.of(awsKmsMrkDiscovery.getRegion())).build()
+        )
+        .region(awsKmsMrkDiscovery.getRegion());
+      if (awsKmsMrkDiscovery.getDiscoveryFilter() != null) {
+        builder.discoveryFilter(discoveryFilter(awsKmsMrkDiscovery.getDiscoveryFilter()));
+      }
+      if (
+        awsKmsMrkDiscovery.hasGrantTokens() &&
+        !awsKmsMrkDiscovery.getGrantTokens().isEmpty()
+      ) {
+        builder.grantTokens(awsKmsMrkDiscovery.getGrantTokens());
+      }
+      return builder.build();
+    }
+    if (awsKmsHierarchical != null) {
+      // The key store's clients are built without a network call; branch keys are
+      // read from DynamoDB and unwrapped with KMS only on Encrypt/Decrypt.
+      DynamoDbKeyStore keyStore = DynamoDbKeyStore
+        .builder()
+        .ddbTableName(awsKmsHierarchical.getKeyStoreTableName())
+        .logicalKeyStoreName(awsKmsHierarchical.getLogicalKeyStoreName())
+        .kmsConfiguration(KmsConfiguration.kmsKeyArn(awsKmsHierarchical.getKmsKeyArn()))
+        .ddbClient(DynamoDbClient.builder().region(Region.of(resolveRegion())).build())
+        .kmsClient(kmsClient())
+        .build();
+      return AwsKmsHierarchicalKeyring
+        .builder()
+        .keyStore(keyStore)
+        .branchKeyId(awsKmsHierarchical.getBranchKeyId())
+        .ttl(Duration.ofSeconds(awsKmsHierarchical.getTtlSeconds()))
+        .build();
+    }
+    throw new IllegalArgumentException("Keyring had no variant member set");
+  }
+
+  /**
+   * Build the AWS KMS RSA keyring. The keyring needs the RSA public key (for
+   * encrypt), the KMS key id/ARN and a KMS client (for decrypt, which calls
+   * {@code kms:Decrypt}), and an RSAES-OAEP encryption algorithm.
+   *
+   * <p>If the modeled config carries {@code publicKey}, construction stays offline.
+   * Otherwise the factory fetches it once via {@code kms:GetPublicKey}, a network
+   * call the design permits at {@code CreateClient} time.
+   */
+  private static software.amazon.cryptography.materialproviders.Keyring buildAwsKmsRsaKeyring(
+    AwsKmsRsaKeyringConfig config
+  ) {
+    KmsClient kmsClient = kmsClientForKey(config.getKmsKeyId());
+    ByteBuffer publicKey = config.getPublicKey();
+    if (publicKey == null) {
+      publicKey =
+        kmsClient
+          .getPublicKey(
+            GetPublicKeyRequest.builder().keyId(config.getKmsKeyId()).build()
+          )
+          .publicKey()
+          .asByteBuffer();
+    }
+    // The keyring takes the public key as PEM, but KMS GetPublicKey returns DER.
+    AwsKmsRsaKeyring.Builder builder = AwsKmsRsaKeyring
+      .builder()
+      .kmsKeyId(config.getKmsKeyId())
+      .publicKey(toPublicKeyPem(publicKey))
+      .encryptionAlgorithm(toEncryptionAlgorithmSpec(config.getEncryptionAlgorithm()))
+      .kmsClient(kmsClient);
+    if (config.hasGrantTokens() && !config.getGrantTokens().isEmpty()) {
+      builder.grantTokens(config.getGrantTokens());
+    }
+    return builder.build();
+  }
+
+  /**
+   * An RSA public key as PEM. KMS {@code GetPublicKey} returns DER (X.509
+   * {@code SubjectPublicKeyInfo}); this base64-wraps it in a
+   * {@code -----BEGIN PUBLIC KEY-----} block. Input that is already PEM is
+   * returned unchanged, so a caller-supplied PEM public key works too.
+   */
+  private static byte[] toPublicKeyPem(ByteBuffer publicKey) {
+    byte[] bytes = bytes(publicKey);
+    String head = new String(
+      bytes,
+      0,
+      Math.min(bytes.length, 11),
+      StandardCharsets.US_ASCII
+    );
+    if (head.startsWith("-----BEGIN")) {
+      return bytes;
+    }
+    String base64 = Base64.getEncoder().encodeToString(bytes);
+    StringBuilder pem = new StringBuilder("-----BEGIN PUBLIC KEY-----\n");
+    for (int i = 0; i < base64.length(); i += 64) {
+      pem.append(base64, i, Math.min(i + 64, base64.length())).append('\n');
+    }
+    pem.append("-----END PUBLIC KEY-----\n");
+    return pem.toString().getBytes(StandardCharsets.US_ASCII);
+  }
+
+  private static DiscoveryFilter discoveryFilter(
+    aws.cryptography.dbesdk.testserver.server.model.DiscoveryFilter modeled
+  ) {
+    return DiscoveryFilter.of(modeled.getAccountIds(), modeled.getPartition());
+  }
+
+  private static byte[] bytes(ByteBuffer buffer) {
+    byte[] out = new byte[buffer.remaining()];
+    buffer.duplicate().get(out);
+    return out;
+  }
+
+  /**
+   * Construct an AWS KMS client. Building the client performs no network call;
+   * the region is resolved from the ambient AWS region provider chain (the
+   * {@code AWS_REGION} / configured region the online KMS Tests supply). Key-ARN
+   * based keyrings encode their own region, but the client is supplied so
+   * discovery (which has no key ARN) and RSA (GetPublicKey) can reach KMS.
+   */
+  private static KmsClient kmsClient() {
+    // Resolve the region explicitly with a safe default so the KMS client
+    // never fails region resolution when the ambient provider chain is empty
+    // (e.g. a nested server JVM that did not inherit AWS_REGION). The ambient
+    // AWS_REGION / aws.region still takes precedence; us-west-2 (where the
+    // KMS_Test_Resources live) is the fallback.
+    return KmsClient.builder().region(Region.of(resolveRegion())).build();
+  }
+
+  /**
+   * A KMS client in the key's own region. KMS rejects an ARN whose region
+   * differs from the client's region ("Invalid arn &lt;region&gt;"), so a
+   * us-east-1 key needs a us-east-1 client even when the ambient region is
+   * us-west-2. Falls back to {@link #resolveRegion()} for a bare key id or
+   * alias that carries no region.
+   */
+  private static KmsClient kmsClientForKey(String kmsKeyId) {
+    return KmsClient
+      .builder()
+      .region(Region.of(regionForKey(kmsKeyId)))
+      .build();
+  }
+
+  private static String regionForKey(String kmsKeyId) {
+    if (kmsKeyId != null && kmsKeyId.startsWith("arn:")) {
+      String[] parts = kmsKeyId.split(":");
+      if (parts.length > 3 && !isBlank(parts[3])) {
+        return parts[3];
+      }
+    }
+    return resolveRegion();
+  }
+
+  /**
+   * @return the AWS region for the KMS client: {@code aws.region} system
+   *     property, then {@code AWS_REGION} / {@code AWS_DEFAULT_REGION}
+   *     environment, then the {@code us-west-2} default.
+   */
+  private static String resolveRegion() {
+    String region = System.getProperty("aws.region");
+    if (isBlank(region)) {
+      region = System.getenv("AWS_REGION");
+    }
+    if (isBlank(region)) {
+      region = System.getenv("AWS_DEFAULT_REGION");
+    }
+    return isBlank(region) ? "us-west-2" : region.trim();
+  }
+
+  private static boolean isBlank(String value) {
+    return value == null || value.isBlank();
+  }
+
+  private static EncryptionAlgorithmSpec toEncryptionAlgorithmSpec(
+    KmsRsaEncryptionAlgorithm algorithm
+  ) {
+    if (algorithm == null) {
+      throw new IllegalArgumentException(
+        "AwsKmsRsa keyring requires an encryptionAlgorithm (RSAES_OAEP_SHA_1 " +
+        "or RSAES_OAEP_SHA_256)"
+      );
+    }
+    return switch (algorithm.getValue()) {
+      case "RSAES_OAEP_SHA_1" -> EncryptionAlgorithmSpec.RSAES_OAEP_SHA_1;
+      case "RSAES_OAEP_SHA_256" -> EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256;
+      default -> throw new IllegalArgumentException(
+        "Unknown KMS RSA encryption algorithm: " + algorithm.getValue()
+      );
+    };
+  }
 }

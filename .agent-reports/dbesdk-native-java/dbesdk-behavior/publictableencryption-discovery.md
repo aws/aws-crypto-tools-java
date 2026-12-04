@@ -1,0 +1,13 @@
+- [x] 1. Locate the module's Dafny source tree: `DynamoDbEncryptionTransforms/src/Index.dfy`; the Java runtime's hand-written interceptor and enhancedclient at `2c5c6d2e`.
+- [x] 2. Read the Smithy model: `DynamoDbEncryption/Model/DynamoDbEncryption.smithy` `DynamoDbTableEncryptionConfig` members, mapped in PublicTableEncryption.md §1.
+- [x] 3. Read every source file: Index.dfy table loop; `DynamoDbEncryptionInterceptor.java` (739 lines), `SupportedOperations.java`, `DynamoDbEnhancedClientEncryption.java` (516 lines) and the five tag/annotation files.
+- [x] 4. Contracts: Index.dfy `Need` for duplicate logical names and signed beacons; interceptor checks.
+- [x] 5. Tests: none in Dafny for the hand-written Java; the transforms behavior is covered by DynamoDbEncryptionTransforms.md and the conformance suite.
+- [x] 6. Spec prose: `ddb-sdk-integration.md` not contradicted.
+- [x] 7. Non-obvious: §3 (no copy step needed natively), §4 differences.
+- [x] 8. Non-goals: async client, beacons in this component, legacy override.
+- [x] 9. Spec written: PublicTableEncryption.md.
+- [x] 10. Source pointers: PublicTableEncryption.md header and §5.
+- [x] 11. Decisions: error kinds for the interceptor/schema checks and the wrapped item-encryptor error are listed in runs/2026-11-28-1.md.
+- [x] 12. Run 2026-11-28-2: re-read `DynamoDbEncryptionTransforms/src/Index.dfy` (sorted table order, item-encryptor error mapping) and the Dafny-era `DynamoDbEncryptionInterceptor.java` builder at `origin/main` 2c5c6d2e; PublicTableEncryption.md §2.
+- [x] 13. Run 2026-11-30-2: O-010 getters and `itemEncryptor(String)` added to PublicTableEncryption.md §4a; the Dafny-era `DynamoDbEncryptionInterceptor.java` at `origin/main` 2c5c6d2e has `config()` only (line 40).

@@ -24,49 +24,52 @@ import java.util.concurrent.ConcurrentMap;
  */
 public final class ClientRegistry {
 
-    private final ConcurrentMap<String, DbesdkClient> clients = new ConcurrentHashMap<>();
+  private final ConcurrentMap<String, DbesdkClient> clients =
+    new ConcurrentHashMap<>();
 
-    /**
-     * Register a client and return a fresh, unique {@code ClientId}.
-     *
-     * @param client the configured client to store; must not be {@code null}.
-     * @return a non-empty, UUID-format id distinct from every id currently in
-     *     the registry (Requirements 3.1, 3.2, 3.4).
-     */
-    public String register(DbesdkClient client) {
-        Objects.requireNonNull(client, "client cannot be null");
-        // Generate ids until one atomically claims a free slot. UUID collisions
-        // are astronomically unlikely; the loop makes uniqueness a guarantee
-        // rather than a probability, even under concurrent registration.
-        while (true) {
-            String id = UUID.randomUUID().toString();
-            if (clients.putIfAbsent(id, client) == null) {
-                return id;
-            }
-        }
+  /**
+   * Register a client and return a fresh, unique {@code ClientId}.
+   *
+   * @param client the configured client to store; must not be {@code null}.
+   * @return a non-empty, UUID-format id distinct from every id currently in
+   *     the registry (Requirements 3.1, 3.2, 3.4).
+   */
+  public String register(DbesdkClient client) {
+    Objects.requireNonNull(client, "client cannot be null");
+    // Generate ids until one atomically claims a free slot. UUID collisions
+    // are astronomically unlikely; the loop makes uniqueness a guarantee
+    // rather than a probability, even under concurrent registration.
+    while (true) {
+      String id = UUID.randomUUID().toString();
+      if (clients.putIfAbsent(id, client) == null) {
+        return id;
+      }
     }
+  }
 
-    /**
-     * Resolve the client registered under an id.
-     *
-     * @param clientId the id to look up.
-     * @return the registered client, or {@link Optional#empty()} if the id is
-     *     {@code null}, empty, or not present in the registry.
-     */
-    public Optional<DbesdkClient> resolve(String clientId) {
-        if (clientId == null || clientId.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(clients.get(clientId));
+  /**
+   * Resolve the client registered under an id.
+   *
+   * @param clientId the id to look up.
+   * @return the registered client, or {@link Optional#empty()} if the id is
+   *     {@code null}, empty, or not present in the registry.
+   */
+  public Optional<DbesdkClient> resolve(String clientId) {
+    if (clientId == null || clientId.isEmpty()) {
+      return Optional.empty();
     }
+    return Optional.ofNullable(clients.get(clientId));
+  }
 
-    /** @return whether an id is currently present in the registry. */
-    public boolean contains(String clientId) {
-        return clientId != null && !clientId.isEmpty() && clients.containsKey(clientId);
-    }
+  /** @return whether an id is currently present in the registry. */
+  public boolean contains(String clientId) {
+    return (
+      clientId != null && !clientId.isEmpty() && clients.containsKey(clientId)
+    );
+  }
 
-    /** @return the number of entries currently in the registry. */
-    public int size() {
-        return clients.size();
-    }
+  /** @return the number of entries currently in the registry. */
+  public int size() {
+    return clients.size();
+  }
 }

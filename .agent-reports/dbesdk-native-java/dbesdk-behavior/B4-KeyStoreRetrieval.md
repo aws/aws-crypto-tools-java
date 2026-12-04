@@ -1,5 +1,7 @@
 # B4 — Live Beacon-Key-Store Retrieval (scope)
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 Grounded against `SearchInfo.dfy` (`KeySource`/`getKeyMap`/`getKeysCache`/`getKeyMaterials`/
 `getAllKeys`) and MPL `CMCs/CacheConstants.dfy`. This is a scope, not an implementation —
 it defines what B4 builds, what is offline-testable, what is CI-only, and the one

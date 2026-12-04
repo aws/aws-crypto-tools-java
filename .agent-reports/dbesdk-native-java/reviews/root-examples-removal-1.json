@@ -1,0 +1,14 @@
+{
+  "reviewer": "self-review (agent)",
+  "reason": "AutoSDE refuses the diff: f0c4c02..81e96d0 is 566611 bytes, over its 180000-byte limit, because it deletes 45 files",
+  "commit": "81e96d0",
+  "scope": "git rm of the root examples/ directory; no file added or edited",
+  "checks": [
+    "dbesdk/examples/ (from origin/dbesdk-native-java-error-handling-examples, f0c4c02) holds the operator's current examples. Files only in the root copy were removed or renamed on that branch (ConfigUtils, BeaconConfig, MrkDiscoveryMultiKeyringExample in 44a2cfd; SimpleClass*, RegionalRoleClientSupplierConfig in cc79d42), except the agent-written error-handling examples from 88490c7 (ErrorHandlingExample, KmsKeyNotFoundExample, TamperedItemErrorsExample and others), which were never on that branch; the operator's own error-handling examples (2f7dca0, 23ddb8b, e43a4c0) replace them. They stay in history at 88490c7.",
+    "git grep finds no reference to the root examples/ path outside .agent-reports/",
+    "neither copy is part of any Gradle build, so no build or test changed; local checks green after the commit"
+  ],
+  "findings": [],
+  "blocking": 0,
+  "date": "2026-11-27"
+}

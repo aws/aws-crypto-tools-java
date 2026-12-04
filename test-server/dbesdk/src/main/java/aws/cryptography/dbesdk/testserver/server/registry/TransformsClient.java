@@ -46,299 +46,323 @@ import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
  * message unmodified.
  */
 public interface TransformsClient {
+  /**
+   * Transform a DynamoDB PutItem input, encrypting the item per the table's
+   * Crypto Actions.
+   *
+   * @param sdkInput the PutItem request to transform.
+   * @return the transformed PutItem request whose item is now encrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  PutItemRequest putItemInputTransform(PutItemRequest sdkInput)
+    throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB PutItem input, encrypting the item per the table's
-     * Crypto Actions.
-     *
-     * @param sdkInput the PutItem request to transform.
-     * @return the transformed PutItem request whose item is now encrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    PutItemRequest putItemInputTransform(PutItemRequest sdkInput) throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB PutItem output, restoring the old item's plaintext
+   * when {@code ReturnValues} requested it.
+   *
+   * @param originalInput the PutItem request that produced {@code sdkOutput}.
+   * @param sdkOutput the PutItem response to transform.
+   * @return the transformed response whose old-item attributes (when
+   *     present) are plaintext.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  PutItemResponse putItemOutputTransform(
+    PutItemRequest originalInput,
+    PutItemResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB PutItem output, restoring the old item's plaintext
-     * when {@code ReturnValues} requested it.
-     *
-     * @param originalInput the PutItem request that produced {@code sdkOutput}.
-     * @param sdkOutput the PutItem response to transform.
-     * @return the transformed response whose old-item attributes (when
-     *     present) are plaintext.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    PutItemResponse putItemOutputTransform(PutItemRequest originalInput, PutItemResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB GetItem input, rewriting expression references to
+   * beaconed attributes into their beacons.
+   *
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  GetItemRequest getItemInputTransform(GetItemRequest sdkInput)
+    throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB GetItem input, rewriting expression references to
-     * beaconed attributes into their beacons.
-     *
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    GetItemRequest getItemInputTransform(GetItemRequest sdkInput) throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB GetItem output, decrypting the returned item.
+   *
+   * @param originalInput the GetItem request that produced {@code sdkOutput}.
+   * @param sdkOutput the GetItem response to transform.
+   * @return the transformed GetItem response whose item (when present) is
+   *     decrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  GetItemResponse getItemOutputTransform(
+    GetItemRequest originalInput,
+    GetItemResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB GetItem output, decrypting the returned item.
-     *
-     * @param originalInput the GetItem request that produced {@code sdkOutput}.
-     * @param sdkOutput the GetItem response to transform.
-     * @return the transformed GetItem response whose item (when present) is
-     *     decrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    GetItemResponse getItemOutputTransform(GetItemRequest originalInput, GetItemResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB BatchGetItem input, rewriting every table's key
+   * expressions to beaconed attributes into their beacons.
+   *
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  BatchGetItemRequest batchGetItemInputTransform(BatchGetItemRequest sdkInput)
+    throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB BatchGetItem input, rewriting every table's key
-     * expressions to beaconed attributes into their beacons.
-     *
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    BatchGetItemRequest batchGetItemInputTransform(BatchGetItemRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB BatchWriteItem input, encrypting the item of every
+   * PutRequest and passing DeleteRequests through unchanged.
+   *
+   * @param sdkInput the BatchWriteItem request to transform.
+   * @return the transformed request whose PutRequest items are encrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  BatchWriteItemRequest batchWriteItemInputTransform(
+    BatchWriteItemRequest sdkInput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB BatchWriteItem input, encrypting the item of every
-     * PutRequest and passing DeleteRequests through unchanged.
-     *
-     * @param sdkInput the BatchWriteItem request to transform.
-     * @return the transformed request whose PutRequest items are encrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    BatchWriteItemRequest batchWriteItemInputTransform(BatchWriteItemRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB BatchWriteItem output, restoring each unprocessed
+   * PutRequest item to its original plaintext value (matched against
+   * {@code originalInput} by primary key). A response with no UnprocessedItems
+   * is returned unchanged.
+   *
+   * @param originalInput the original (plaintext) BatchWriteItem request.
+   * @param sdkOutput the BatchWriteItem response to transform.
+   * @return the transformed response whose UnprocessedItems are plaintext.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  BatchWriteItemResponse batchWriteItemOutputTransform(
+    BatchWriteItemRequest originalInput,
+    BatchWriteItemResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB BatchWriteItem output, restoring each unprocessed
-     * PutRequest item to its original plaintext value (matched against
-     * {@code originalInput} by primary key). A response with no UnprocessedItems
-     * is returned unchanged.
-     *
-     * @param originalInput the original (plaintext) BatchWriteItem request.
-     * @param sdkOutput the BatchWriteItem response to transform.
-     * @return the transformed response whose UnprocessedItems are plaintext.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    BatchWriteItemResponse batchWriteItemOutputTransform(
-            BatchWriteItemRequest originalInput, BatchWriteItemResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB TransactWriteItems input, encrypting the item of
+   * every Put action.
+   *
+   * @param sdkInput the TransactWriteItems request to transform.
+   * @return the transformed request whose Put items are encrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  TransactWriteItemsRequest transactWriteItemsInputTransform(
+    TransactWriteItemsRequest sdkInput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB TransactWriteItems input, encrypting the item of
-     * every Put action.
-     *
-     * @param sdkInput the TransactWriteItems request to transform.
-     * @return the transformed request whose Put items are encrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    TransactWriteItemsRequest transactWriteItemsInputTransform(TransactWriteItemsRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB Scan output, decrypting every returned item.
+   *
+   * @param originalInput the Scan request that produced {@code sdkOutput}.
+   * @param sdkOutput the Scan response to transform.
+   * @return the transformed response whose items are decrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  ScanResponse scanOutputTransform(
+    ScanRequest originalInput,
+    ScanResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB Scan output, decrypting every returned item.
-     *
-     * @param originalInput the Scan request that produced {@code sdkOutput}.
-     * @param sdkOutput the Scan response to transform.
-     * @return the transformed response whose items are decrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    ScanResponse scanOutputTransform(ScanRequest originalInput, ScanResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB Query output, decrypting every returned item.
+   *
+   * @param originalInput the Query request that produced {@code sdkOutput}.
+   * @param sdkOutput the Query response to transform.
+   * @return the transformed response whose items are decrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  QueryResponse queryOutputTransform(
+    QueryRequest originalInput,
+    QueryResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB Query output, decrypting every returned item.
-     *
-     * @param originalInput the Query request that produced {@code sdkOutput}.
-     * @param sdkOutput the Query response to transform.
-     * @return the transformed response whose items are decrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    QueryResponse queryOutputTransform(QueryRequest originalInput, QueryResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB BatchGetItem output, decrypting every returned item
+   * across all tables.
+   *
+   * @param originalInput the BatchGetItem request that produced {@code sdkOutput}.
+   * @param sdkOutput the BatchGetItem response to transform.
+   * @return the transformed response whose items are decrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  BatchGetItemResponse batchGetItemOutputTransform(
+    BatchGetItemRequest originalInput,
+    BatchGetItemResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB BatchGetItem output, decrypting every returned item
-     * across all tables.
-     *
-     * @param originalInput the BatchGetItem request that produced {@code sdkOutput}.
-     * @param sdkOutput the BatchGetItem response to transform.
-     * @return the transformed response whose items are decrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    BatchGetItemResponse batchGetItemOutputTransform(
-            BatchGetItemRequest originalInput, BatchGetItemResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Validate a PartiQL ExecuteStatement input. Throws when the statement
+   * targets an encrypted table; otherwise returns the input unchanged.
+   *
+   * @throws DbesdkClientException if the DBE library rejects the statement.
+   */
+  ExecuteStatementRequest executeStatementInputTransform(
+    ExecuteStatementRequest sdkInput
+  ) throws DbesdkClientException;
 
-    /**
-     * Validate a PartiQL ExecuteStatement input. Throws when the statement
-     * targets an encrypted table; otherwise returns the input unchanged.
-     *
-     * @throws DbesdkClientException if the DBE library rejects the statement.
-     */
-    ExecuteStatementRequest executeStatementInputTransform(ExecuteStatementRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB ExecuteStatement (PartiQL) output, decrypting
+   * every returned item.
+   *
+   * @param originalInput the ExecuteStatement request that produced
+   *     {@code sdkOutput}.
+   * @param sdkOutput the ExecuteStatement response to transform.
+   * @return the transformed response whose items are decrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  ExecuteStatementResponse executeStatementOutputTransform(
+    ExecuteStatementRequest originalInput,
+    ExecuteStatementResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB ExecuteStatement (PartiQL) output, decrypting
-     * every returned item.
-     *
-     * @param originalInput the ExecuteStatement request that produced
-     *     {@code sdkOutput}.
-     * @param sdkOutput the ExecuteStatement response to transform.
-     * @return the transformed response whose items are decrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    ExecuteStatementResponse executeStatementOutputTransform(
-            ExecuteStatementRequest originalInput, ExecuteStatementResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Validate a PartiQL BatchExecuteStatement input. Throws when any statement
+   * targets an encrypted table; otherwise returns the input unchanged.
+   *
+   * @throws DbesdkClientException if the DBE library rejects a statement.
+   */
+  BatchExecuteStatementRequest batchExecuteStatementInputTransform(
+    BatchExecuteStatementRequest sdkInput
+  ) throws DbesdkClientException;
 
-    /**
-     * Validate a PartiQL BatchExecuteStatement input. Throws when any statement
-     * targets an encrypted table; otherwise returns the input unchanged.
-     *
-     * @throws DbesdkClientException if the DBE library rejects a statement.
-     */
-    BatchExecuteStatementRequest batchExecuteStatementInputTransform(
-            BatchExecuteStatementRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB BatchExecuteStatement output, decrypting every
+   * returned item across all statement responses.
+   *
+   * @param originalInput the BatchExecuteStatement request that produced
+   *     {@code sdkOutput}.
+   * @param sdkOutput the BatchExecuteStatement response to transform.
+   * @return the transformed response whose items are decrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  BatchExecuteStatementResponse batchExecuteStatementOutputTransform(
+    BatchExecuteStatementRequest originalInput,
+    BatchExecuteStatementResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB BatchExecuteStatement output, decrypting every
-     * returned item across all statement responses.
-     *
-     * @param originalInput the BatchExecuteStatement request that produced
-     *     {@code sdkOutput}.
-     * @param sdkOutput the BatchExecuteStatement response to transform.
-     * @return the transformed response whose items are decrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    BatchExecuteStatementResponse batchExecuteStatementOutputTransform(
-            BatchExecuteStatementRequest originalInput, BatchExecuteStatementResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Validate a PartiQL ExecuteTransaction input. Throws when any transact
+   * statement targets an encrypted table; otherwise returns the input
+   * unchanged.
+   *
+   * @throws DbesdkClientException if the DBE library rejects a statement.
+   */
+  ExecuteTransactionRequest executeTransactionInputTransform(
+    ExecuteTransactionRequest sdkInput
+  ) throws DbesdkClientException;
 
-    /**
-     * Validate a PartiQL ExecuteTransaction input. Throws when any transact
-     * statement targets an encrypted table; otherwise returns the input
-     * unchanged.
-     *
-     * @throws DbesdkClientException if the DBE library rejects a statement.
-     */
-    ExecuteTransactionRequest executeTransactionInputTransform(
-            ExecuteTransactionRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB ExecuteTransaction (PartiQL) output, decrypting
+   * every returned item response.
+   *
+   * @param originalInput the ExecuteTransaction request that produced
+   *     {@code sdkOutput}.
+   * @param sdkOutput the ExecuteTransaction response to transform.
+   * @return the transformed response whose item responses are decrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  ExecuteTransactionResponse executeTransactionOutputTransform(
+    ExecuteTransactionRequest originalInput,
+    ExecuteTransactionResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB ExecuteTransaction (PartiQL) output, decrypting
-     * every returned item response.
-     *
-     * @param originalInput the ExecuteTransaction request that produced
-     *     {@code sdkOutput}.
-     * @param sdkOutput the ExecuteTransaction response to transform.
-     * @return the transformed response whose item responses are decrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    ExecuteTransactionResponse executeTransactionOutputTransform(
-            ExecuteTransactionRequest originalInput, ExecuteTransactionResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB Scan input, rewriting FilterExpression references to
+   * beaconed attributes into their beacons.
+   *
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  ScanRequest scanInputTransform(ScanRequest sdkInput)
+    throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB Scan input, rewriting FilterExpression references to
-     * beaconed attributes into their beacons.
-     *
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    ScanRequest scanInputTransform(ScanRequest sdkInput) throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB Query input, rewriting KeyCondition/Filter expression
+   * references to beaconed attributes into their beacons.
+   *
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  QueryRequest queryInputTransform(QueryRequest sdkInput)
+    throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB Query input, rewriting KeyCondition/Filter expression
-     * references to beaconed attributes into their beacons.
-     *
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    QueryRequest queryInputTransform(QueryRequest sdkInput) throws DbesdkClientException;
+  /**
+   * Validate a DynamoDB UpdateItem input. Throws when the UpdateExpression
+   * references a signed attribute; otherwise returns the input unchanged.
+   *
+   * @throws DbesdkClientException if the DBE library rejects the update.
+   */
+  UpdateItemRequest updateItemInputTransform(UpdateItemRequest sdkInput)
+    throws DbesdkClientException;
 
-    /**
-     * Validate a DynamoDB UpdateItem input. Throws when the UpdateExpression
-     * references a signed attribute; otherwise returns the input unchanged.
-     *
-     * @throws DbesdkClientException if the DBE library rejects the update.
-     */
-    UpdateItemRequest updateItemInputTransform(UpdateItemRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Validate a DynamoDB DeleteItem input. Throws when the ConditionExpression
+   * references an encrypted attribute; otherwise returns the input unchanged.
+   *
+   * @throws DbesdkClientException if the DBE library rejects the delete.
+   */
+  DeleteItemRequest deleteItemInputTransform(DeleteItemRequest sdkInput)
+    throws DbesdkClientException;
 
-    /**
-     * Validate a DynamoDB DeleteItem input. Throws when the ConditionExpression
-     * references an encrypted attribute; otherwise returns the input unchanged.
-     *
-     * @throws DbesdkClientException if the DBE library rejects the delete.
-     */
-    DeleteItemRequest deleteItemInputTransform(DeleteItemRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB DeleteItem output, restoring the deleted item's
+   * plaintext when {@code ReturnValues} requested it.
+   *
+   * @param originalInput the DeleteItem request that produced {@code sdkOutput}.
+   * @param sdkOutput the DeleteItem response to transform.
+   * @return the transformed response whose attributes (when present) are
+   *     plaintext.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  DeleteItemResponse deleteItemOutputTransform(
+    DeleteItemRequest originalInput,
+    DeleteItemResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB DeleteItem output, restoring the deleted item's
-     * plaintext when {@code ReturnValues} requested it.
-     *
-     * @param originalInput the DeleteItem request that produced {@code sdkOutput}.
-     * @param sdkOutput the DeleteItem response to transform.
-     * @return the transformed response whose attributes (when present) are
-     *     plaintext.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    DeleteItemResponse deleteItemOutputTransform(
-            DeleteItemRequest originalInput, DeleteItemResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB UpdateItem output, restoring the updated item's
+   * plaintext when {@code ReturnValues} requested it.
+   *
+   * @param originalInput the UpdateItem request that produced {@code sdkOutput}.
+   * @param sdkOutput the UpdateItem response to transform.
+   * @return the transformed response whose attributes (when present) are
+   *     plaintext.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  UpdateItemResponse updateItemOutputTransform(
+    UpdateItemRequest originalInput,
+    UpdateItemResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB UpdateItem output, restoring the updated item's
-     * plaintext when {@code ReturnValues} requested it.
-     *
-     * @param originalInput the UpdateItem request that produced {@code sdkOutput}.
-     * @param sdkOutput the UpdateItem response to transform.
-     * @return the transformed response whose attributes (when present) are
-     *     plaintext.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    UpdateItemResponse updateItemOutputTransform(
-            UpdateItemRequest originalInput, UpdateItemResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB TransactGetItems input, rewriting every Get
+   * action's key expressions to beaconed attributes into their beacons.
+   *
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  TransactGetItemsRequest transactGetItemsInputTransform(
+    TransactGetItemsRequest sdkInput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB TransactGetItems input, rewriting every Get
-     * action's key expressions to beaconed attributes into their beacons.
-     *
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    TransactGetItemsRequest transactGetItemsInputTransform(TransactGetItemsRequest sdkInput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB TransactGetItems output, decrypting every returned
+   * item response.
+   *
+   * @param originalInput the TransactGetItems request that produced
+   *     {@code sdkOutput}.
+   * @param sdkOutput the TransactGetItems response to transform.
+   * @return the transformed response whose item responses are decrypted.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  TransactGetItemsResponse transactGetItemsOutputTransform(
+    TransactGetItemsRequest originalInput,
+    TransactGetItemsResponse sdkOutput
+  ) throws DbesdkClientException;
 
-    /**
-     * Transform a DynamoDB TransactGetItems output, decrypting every returned
-     * item response.
-     *
-     * @param originalInput the TransactGetItems request that produced
-     *     {@code sdkOutput}.
-     * @param sdkOutput the TransactGetItems response to transform.
-     * @return the transformed response whose item responses are decrypted.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    TransactGetItemsResponse transactGetItemsOutputTransform(
-            TransactGetItemsRequest originalInput, TransactGetItemsResponse sdkOutput)
-        throws DbesdkClientException;
-
-    /**
-     * Transform a DynamoDB TransactWriteItems output. The operation returns no
-     * data on success; this call exists so the DBE library can perform any
-     * decrypt-after bookkeeping the transform requires.
-     *
-     * @param originalInput the (plaintext) TransactWriteItems request.
-     * @param sdkOutput the TransactWriteItems response to transform.
-     * @return the transformed response.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    TransactWriteItemsResponse transactWriteItemsOutputTransform(
-            TransactWriteItemsRequest originalInput, TransactWriteItemsResponse sdkOutput)
-        throws DbesdkClientException;
+  /**
+   * Transform a DynamoDB TransactWriteItems output. The operation returns no
+   * data on success; this call exists so the DBE library can perform any
+   * decrypt-after bookkeeping the transform requires.
+   *
+   * @param originalInput the (plaintext) TransactWriteItems request.
+   * @param sdkOutput the TransactWriteItems response to transform.
+   * @return the transformed response.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  TransactWriteItemsResponse transactWriteItemsOutputTransform(
+    TransactWriteItemsRequest originalInput,
+    TransactWriteItemsResponse sdkOutput
+  ) throws DbesdkClientException;
 }

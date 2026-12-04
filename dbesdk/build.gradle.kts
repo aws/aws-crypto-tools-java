@@ -1,8 +1,9 @@
-// Native (non-Dafny) Java implementation of the DB-ESDK, built as one module and
-// published as one artifact. Package boundaries mirror the Dafny source modules:
-//   software.amazon.cryptography.dbesdk.structuredencryption   — StructuredEncryption core, wire, crypto
-//   software.amazon.cryptography.dbesdk.dynamodbencryption      — DynamoToStruct + beacons
-//   software.amazon.cryptography.dbesdk.dynamodbitemencryptor   — DynamoDbItemEncryptor core
+// Native (non-Dafny) Java implementation of the DB-ESDK for DynamoDB. It builds on the
+// separate StructuredEncryption library (../structured-encryption, decision D-007).
+// Package boundaries mirror the Dafny source modules:
+//   software.amazon.cryptography.dbencryptionsdk.dynamodb                  — DynamoToStruct + beacons
+//   software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms       — DynamoDbEncryptionTransforms
+//   software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor    — DynamoDbItemEncryptor core
 // Behavioral parity target: the Dafny source under
 // aws-database-encryption-sdk-dynamodb/DynamoDbEncryption/dafny. Build with a JDK 21+
 // (set JAVA_HOME to a JDK 21 or newer); no toolchain is pinned.
@@ -21,28 +22,79 @@ repositories {
 
 val jqwikVersion: String by project
 val junitVersion: String by project
-val dbeVersion: String by project
 val materialProvidersVersion: String by project
 val awsSdkVersion: String by project
+val archunitVersion: String by project
+val lombokVersion: String by project
+val bouncyCastleVersion: String by project
+
+// The usage examples in examples/ (decision D-010: they define the public API). This source set
+// compiles them against the library, and `test` depends on it, so an API change that breaks one
+// fails the local checks. They are compiled only; running them needs AWS resources.
+// Excluded files, each for a recorded reason:
+//   errorhandling/: the error-handling examples don't have to compile yet (decision D-011).
+//   GetEncryptedDataKeyDescriptionExample.java: the operation is not implemented yet (D-012).
+// examplesNotYet: examples that call public API not implemented yet. Remove each entry when its
+// API lands; the list must be empty before this work is reviewed.
+//   Basic: beacon partitions (StandardBeacon.numberOfPartitions,
+//     BeaconConfig.maximumNumberOfPartitions, DynamoDbEncryptionTransforms.partitionQueries).
+val examplesNotYet = listOf(
+    "**/examples/searchableencryption/BasicSearchableEncryptionExample.java",
+)
+val examples: SourceSet by sourceSets.creating {
+    java {
+        setSrcDirs(listOf("examples/src/main/java"))
+        exclude("**/errorhandling/**")
+        exclude(
+            "**/examples/GetEncryptedDataKeyDescriptionExample.java",
+        )
+        exclude(examplesNotYet)
+    }
+    compileClasspath += sourceSets.main.get().output + configurations.compileClasspath.get()
+    runtimeClasspath += output + compileClasspath
+}
 
 dependencies {
+    // The format-neutral encrypt/decrypt core this library maps DynamoDB items onto.
+    api("software.amazon.cryptography.dbesdk:structured-encryption-native-java:$version")
+
     // The DynamoDB AttributeValue type the DynamoToStruct layer serializes.
     api(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
     api("software.amazon.awssdk:dynamodb")
+    // The enhanced client's TableSchema and attribute tags, which the enhancedclient package
+    // reads to build a table's encryption configuration from an annotated bean.
+    api("software.amazon.awssdk:dynamodb-enhanced")
+
+    // The native Material Providers Library (../mpl, included in settings.gradle.kts;
+    // decision D-009). api: callers build the MPL keyrings and key stores they use with
+    // this library. The CMM calls live in StructuredEncryption; this library's MPL calls
+    // (key-store getBeaconKey, the default CMM around a keyring, the branch key ID
+    // response) are confined to dynamodb.internal.mpl (MplConfinementTest).
+    api("software.amazon.cryptography:aws-cryptographic-material-providers:$materialProvidersVersion")
+
+    // What the examples use beyond the library: STS for the client-supplier example, Bouncy
+    // Castle's PEM reader for the RSA key files, and Lombok for the Lombok bean example.
+    "examplesImplementation"(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
+    "examplesImplementation"("software.amazon.awssdk:sts")
+    "examplesImplementation"("org.bouncycastle:bcprov-jdk18on:$bouncyCastleVersion")
+    "examplesCompileOnly"("org.projectlombok:lombok:$lombokVersion")
+    "examplesAnnotationProcessor"("org.projectlombok:lombok:$lombokVersion")
 
     testImplementation("net.jqwik:jqwik:$jqwikVersion")
     testImplementation("org.junit.jupiter:junit-jupiter-api:$junitVersion")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:$junitVersion")
 
-    // Test-only: the published Dafny DBE library + MPL, used solely to prove
-    // byte-level interop (native encrypt <-> Dafny decrypt). Main code has no
-    // dependency on either — this stays in the test classpath.
-    testImplementation("software.amazon.cryptography:aws-database-encryption-sdk-dynamodb:$dbeVersion")
-    testImplementation("software.amazon.cryptography:aws-cryptographic-material-providers:$materialProvidersVersion")
+    // Enforces the MPL-call confinement invariant above (architecture test).
+    testImplementation("com.tngtech.archunit:archunit-junit5:$archunitVersion")
+
 }
+
+tasks.test { dependsOn(tasks.named("examplesClasses")) }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform {
-        includeEngines("jqwik", "junit-jupiter")
+        // archunit: the @ArchTest MPL-confinement rule runs on ArchUnit's own
+        // JUnit Platform engine, so it must be listed or the rule never executes.
+        includeEngines("jqwik", "junit-jupiter", "archunit")
     }
 }

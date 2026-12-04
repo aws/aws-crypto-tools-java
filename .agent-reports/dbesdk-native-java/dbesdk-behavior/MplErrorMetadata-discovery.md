@@ -1,0 +1,5 @@
+- [x] 1. Source: native MPL `mpl/` in this branch (merged MPL heads per D-009); every `AwsErrors.from` and `new ServiceException(` site listed in the proposal.
+- [x] 2. Consumers: the PR #16 error-handling examples (`origin/dbesdk-native-java-error-handling-examples` 4ff6625) and `ManipulationUtils.java`, file and line in the proposal.
+- [x] 3. Dafny: the Dafny MPL has no such metadata (it surfaces the SDK exception), so no behavior to port; kinds and messages unchanged.
+- [x] 4. Spec written: MplErrorMetadata.md and planning/mpl-error-metadata-proposal.md.
+- [x] 5. Design decisions: D-013 approves the types; open points (Resource supertype name, nullable vs Optional, KeyringResource name, custom key store wrapping) listed in the proposal and run 2026-11-28-2.

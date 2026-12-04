@@ -1,0 +1,11 @@
+- [x] 1. Located: `DynamoDbEncryption/dafny/DynamoDbEncryption/src/ConfigToInfo.dfy`, `Beacon.dfy`, the model, at DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-04).
+- [x] 2. Smithy: `StandardBeacon` (706-720) has no virtual-field member; `VirtualField` name + parts (401-408).
+- [x] 3. Read: AddVirtualFields (528-571), IsEncryptedV (456-460), AddStandardBeacons (628-714), Beacon.dfy getHashNonSet/GetFields (279-320). A beacon is over a field by its location's first segment.
+- [x] 4. Contracts: AddVirtualFields ensures a duplicate name or a bad field fails (536-556); AddStandardBeacons' ensures (640-674) say nothing about objects.
+- [x] 5. Tests: Dafny's beacon tests configure by location only; no object exists in Dafny to compare.
+- [x] 6. Spec prose: beacons.md 95-104 and virtual.md connect by terminal location; agrees with Dafny.
+- [x] 7. Non-obvious: `location(...)` drops the kept field; equality leaves it out (spec §2.4); a name not listed or listed twice is skipped (§2.5).
+- [x] 8. Non-goals: no public accessor; Dafny's checks unchanged.
+- [x] 9. Spec written: BeaconVirtualFieldMatch.md.
+- [x] 10. Source pointers: BeaconVirtualFieldMatch.md §6.
+- [x] 11. Decisions: O-042 approved (the check), O-040 (where it runs), O-035 (equality). Open, not built on: a public `virtualField()` accessor; whether `equals` should include the field (spec §2.4 says why not). Listed in run 2026-12-04-1's report.

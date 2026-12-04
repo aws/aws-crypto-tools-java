@@ -18,47 +18,60 @@ import software.amazon.smithy.java.server.RequestContext;
  * decrypt-after transform, and maps the transformed response back to the wire
  * shape. A GetItem output with no item passes through with no item.
  */
-public final class GetItemOutputTransformHandler implements GetItemOutputTransformOperation {
+public final class GetItemOutputTransformHandler
+  implements GetItemOutputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public GetItemOutputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public GetItemOutputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public GetItemOutputTransformOutput getItemOutputTransform(
-            GetItemOutputTransformInput input, RequestContext context) {
-        return wrapper.invoke("GetItemOutputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
-            GetItemInput wireInput = input.getOriginalInput();
-            GetItemOutput wireOutput = input.getSdkOutput();
+  @Override
+  public GetItemOutputTransformOutput getItemOutputTransform(
+    GetItemOutputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "GetItemOutputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
+        GetItemInput wireInput = input.getOriginalInput();
+        GetItemOutput wireOutput = input.getSdkOutput();
 
-            GetItemRequest originalInput = GetItemRequest.builder()
-                .tableName(wireInput.getTableName())
-                .key(itemCodec.toDdb(wireInput.getKey()))
-                .build();
+        GetItemRequest originalInput = GetItemRequest
+          .builder()
+          .tableName(wireInput.getTableName())
+          .key(itemCodec.toDdb(wireInput.getKey()))
+          .build();
 
-            GetItemResponse.Builder sdkOutput = GetItemResponse.builder();
-            if (wireOutput.getItem() != null) {
-                sdkOutput.item(itemCodec.toDdb(wireOutput.getItem()));
-            }
+        GetItemResponse.Builder sdkOutput = GetItemResponse.builder();
+        if (wireOutput.getItem() != null) {
+          sdkOutput.item(itemCodec.toDdb(wireOutput.getItem()));
+        }
 
-            GetItemResponse transformed =
-                client.getItemOutputTransform(originalInput, sdkOutput.build());
+        GetItemResponse transformed = client.getItemOutputTransform(
+          originalInput,
+          sdkOutput.build()
+        );
 
-            GetItemOutput.Builder result = GetItemOutput.builder();
-            if (transformed.hasItem() && !transformed.item().isEmpty()) {
-                result.item(itemCodec.toModel(transformed.item()));
-            }
-            return GetItemOutputTransformOutput.builder()
-                .transformedOutput(result.build())
-                .build();
-        });
-    }
+        GetItemOutput.Builder result = GetItemOutput.builder();
+        if (transformed.hasItem() && !transformed.item().isEmpty()) {
+          result.item(itemCodec.toModel(transformed.item()));
+        }
+        return GetItemOutputTransformOutput
+          .builder()
+          .transformedOutput(result.build())
+          .build();
+      }
+    );
+  }
 }

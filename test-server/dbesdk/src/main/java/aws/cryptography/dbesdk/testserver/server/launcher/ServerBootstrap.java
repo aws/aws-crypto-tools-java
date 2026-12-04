@@ -36,75 +36,93 @@ import software.amazon.smithy.java.server.Server;
  */
 public final class ServerBootstrap {
 
-    /** System property carrying the port to bind. */
-    public static final String PORT_PROPERTY = "dbesdk.testserver.port";
+  /** System property carrying the port to bind. */
+  public static final String PORT_PROPERTY = "dbesdk.testserver.port";
 
-    /** Environment variable equivalent of {@link #PORT_PROPERTY}. */
-    public static final String PORT_ENV = "DBESDK_TESTSERVER_PORT";
+  /** Environment variable equivalent of {@link #PORT_PROPERTY}. */
+  public static final String PORT_ENV = "DBESDK_TESTSERVER_PORT";
 
-    /** Default port when none is configured. */
-    public static final int DEFAULT_PORT = 8080;
+  /** Default port when none is configured. */
+  public static final int DEFAULT_PORT = 8080;
 
-    private ServerBootstrap() {
-    }
+  private ServerBootstrap() {}
 
-    public static void main(String[] args) throws InterruptedException {
-        int port = resolvePort(args);
+  public static void main(String[] args) throws InterruptedException {
+    int port = resolvePort(args);
 
-        DbesdkTestServerHandlers handlers = new DbesdkTestServerHandlers();
-        Server server = Server.builder()
-            .endpoints(port)
-            .addService(handlers.service())
-            .build();
+    DbesdkTestServerHandlers handlers = new DbesdkTestServerHandlers();
+    Server server = Server
+      .builder()
+      .endpoints(port)
+      .addService(handlers.service())
+      .build();
 
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+    Runtime
+      .getRuntime()
+      .addShutdownHook(
+        new Thread(
+          () -> {
             System.out.println("Shutting down DB-ESDK TestServer (Java) ...");
             server.shutdown().join();
-        }, "dbesdk-testserver-shutdown"));
+          },
+          "dbesdk-testserver-shutdown"
+        )
+      );
 
-        server.start();
-        System.out.println("DB-ESDK TestServer (Java) listening at http://127.0.0.1:" + port);
-        System.out.println("Point the Tests at it with: "
-            + "-Ddbesdk.testserver.endpoint=http://127.0.0.1:" + port);
-        System.out.println("Press Ctrl-C to stop.");
+    server.start();
+    System.out.println(
+      "DB-ESDK TestServer (Java) listening at http://127.0.0.1:" + port
+    );
+    System.out.println(
+      "Point the Tests at it with: " +
+      "-Ddbesdk.testserver.endpoint=http://127.0.0.1:" +
+      port
+    );
+    System.out.println("Press Ctrl-C to stop.");
 
-        // Block the main thread for the lifetime of the process; the shutdown
-        // hook performs the clean shutdown on SIGINT/SIGTERM.
-        Thread.currentThread().join();
+    // Block the main thread for the lifetime of the process; the shutdown
+    // hook performs the clean shutdown on SIGINT/SIGTERM.
+    Thread.currentThread().join();
+  }
+
+  /**
+   * Resolve the port from (in order) the first CLI arg, the system property,
+   * the environment variable, or the default. Rejects out-of-range or
+   * non-numeric values with a clear error.
+   */
+  static int resolvePort(String[] args) {
+    String raw = null;
+    if (
+      args != null && args.length > 0 && args[0] != null && !args[0].isBlank()
+    ) {
+      raw = args[0].trim();
+    } else {
+      String property = System.getProperty(PORT_PROPERTY);
+      if (property != null && !property.isBlank()) {
+        raw = property.trim();
+      } else {
+        String env = System.getenv(PORT_ENV);
+        if (env != null && !env.isBlank()) {
+          raw = env.trim();
+        }
+      }
     }
-
-    /**
-     * Resolve the port from (in order) the first CLI arg, the system property,
-     * the environment variable, or the default. Rejects out-of-range or
-     * non-numeric values with a clear error.
-     */
-    static int resolvePort(String[] args) {
-        String raw = null;
-        if (args != null && args.length > 0 && args[0] != null && !args[0].isBlank()) {
-            raw = args[0].trim();
-        } else {
-            String property = System.getProperty(PORT_PROPERTY);
-            if (property != null && !property.isBlank()) {
-                raw = property.trim();
-            } else {
-                String env = System.getenv(PORT_ENV);
-                if (env != null && !env.isBlank()) {
-                    raw = env.trim();
-                }
-            }
-        }
-        if (raw == null) {
-            return DEFAULT_PORT;
-        }
-        int port;
-        try {
-            port = Integer.parseInt(raw);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid port '" + raw + "': must be an integer in 1..65535");
-        }
-        if (port < 1 || port > 65535) {
-            throw new IllegalArgumentException("Invalid port " + port + ": must be in the range 1..65535");
-        }
-        return port;
+    if (raw == null) {
+      return DEFAULT_PORT;
     }
+    int port;
+    try {
+      port = Integer.parseInt(raw);
+    } catch (NumberFormatException e) {
+      throw new IllegalArgumentException(
+        "Invalid port '" + raw + "': must be an integer in 1..65535"
+      );
+    }
+    if (port < 1 || port > 65535) {
+      throw new IllegalArgumentException(
+        "Invalid port " + port + ": must be in the range 1..65535"
+      );
+    }
+    return port;
+  }
 }

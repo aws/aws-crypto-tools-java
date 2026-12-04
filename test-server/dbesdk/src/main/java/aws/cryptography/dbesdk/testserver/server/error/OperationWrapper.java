@@ -16,42 +16,42 @@ package aws.cryptography.dbesdk.testserver.server.error;
  */
 public final class OperationWrapper {
 
-    private final ErrorClassifier classifier;
+  private final ErrorClassifier classifier;
 
-    public OperationWrapper() {
-        this(new ErrorClassifier());
-    }
+  public OperationWrapper() {
+    this(new ErrorClassifier());
+  }
 
-    public OperationWrapper(ErrorClassifier classifier) {
-        this.classifier = classifier;
-    }
+  public OperationWrapper(ErrorClassifier classifier) {
+    this.classifier = classifier;
+  }
 
-    /**
-     * A handler body that produces the operation's successful modeled response,
-     * or throws. Unlike {@link java.util.function.Supplier}, it may throw checked
-     * exceptions (notably {@link DbesdkClientException} from the real DB-ESDK client).
-     */
-    @FunctionalInterface
-    public interface HandlerBody<T> {
-        T run() throws Exception;
-    }
+  /**
+   * A handler body that produces the operation's successful modeled response,
+   * or throws. Unlike {@link java.util.function.Supplier}, it may throw checked
+   * exceptions (notably {@link DbesdkClientException} from the real DB-ESDK client).
+   */
+  @FunctionalInterface
+  public interface HandlerBody<T> {
+    T run() throws Exception;
+  }
 
-    /**
-     * Run a handler body under the catch-all contract.
-     *
-     * @param operationName the operation name, used for framework-error messages.
-     * @param body the handler body.
-     * @param <T> the operation's output type.
-     * @return the successful modeled response produced by {@code body}.
-     * @throws aws.cryptography.dbesdk.testserver.server.model.GenericServerError or
-     *     {@link aws.cryptography.dbesdk.testserver.server.model.DBESDKClientError} if
-     *     the body throws; the origin determines which (Property 8, 9).
-     */
-    public <T> T invoke(String operationName, HandlerBody<T> body) {
-        try {
-            return body.run();
-        } catch (Throwable failure) {
-            throw classifier.classify(operationName, failure);
-        }
+  /**
+   * Run a handler body under the catch-all contract.
+   *
+   * @param operationName the operation name, used for framework-error messages.
+   * @param body the handler body.
+   * @param <T> the operation's output type.
+   * @return the successful modeled response produced by {@code body}.
+   * @throws aws.cryptography.dbesdk.testserver.server.model.GenericServerError or
+   *     {@link aws.cryptography.dbesdk.testserver.server.model.DBESDKClientError} if
+   *     the body throws; the origin determines which (Property 8, 9).
+   */
+  public <T> T invoke(String operationName, HandlerBody<T> body) {
+    try {
+      return body.run();
+    } catch (Throwable failure) {
+      throw classifier.classify(operationName, failure);
     }
+  }
 }

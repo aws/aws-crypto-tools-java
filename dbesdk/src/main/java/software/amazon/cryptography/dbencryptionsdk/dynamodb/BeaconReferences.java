@@ -1,0 +1,232 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+package software.amazon.cryptography.dbencryptionsdk.dynamodb;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+
+// Checks that each beacon, part or virtual field object a BeaconConfig refers to equals the one
+// listed under its name. The library uses the listed object and only the name of the passed one,
+// as Dafny refers by name, so a passed object with other settings would be silently ignored.
+//
+// Some mistakes are left to the checks that run when the configuration is converted, because their
+// messages say what is wrong: a name with no listed object, a beacon shared to itself (a beacon
+// can't hold an equal copy of itself), a part or virtual field name that conversion rejects for
+// being listed twice, the beacon of a style or of a listed encrypted part under a name listed
+// twice, and a constructor part naming one of the beacon's own encrypted parts whose beacon is
+// unlisted.
+final class BeaconReferences {
+
+  private static final String STANDARD_BEACONS = "standardBeacons";
+  private static final String SIGNED_PARTS = "signedParts";
+  private static final String ENCRYPTED_PARTS = "encryptedParts";
+  private static final String VIRTUAL_FIELDS = "virtualFields";
+
+  private BeaconReferences() {}
+
+  // A listed part and the list that holds it, as the error message names it.
+  private record Listed(Object part, String listName) {}
+
+  static void check(BeaconConfig config) {
+    for (StandardBeacon beacon : config.standardBeacons()) {
+      checkVirtualField(beacon, config, () -> "standard beacon " + beacon.name());
+      Optional<StandardBeacon> shared = beacon.style().flatMap(BeaconStyle::sharedWith);
+      if (shared.isPresent() && !shared.get().name().equals(beacon.name())) {
+        checkBeacon(shared.get(), config, () -> "standard beacon " + beacon.name() + "'s style");
+      }
+    }
+    for (EncryptedPart part : config.encryptedParts()) {
+      checkBeacon(part.beacon(), config, () -> "the shared encrypted part with prefix " + part.prefix());
+    }
+    for (CompoundBeacon compound : config.compoundBeacons()) {
+      for (EncryptedPart part : compound.encrypted()) {
+        checkBeacon(
+          part.beacon(),
+          config,
+          () -> "compound beacon " + compound.name() + "'s encrypted part with prefix " + part.prefix()
+        );
+      }
+      for (CompoundBeaconConstructor constructor : compound.constructors()) {
+        for (CompoundBeaconConstructorPart part : constructor.parts()) {
+          checkConstructorPart(part, compound, config);
+        }
+      }
+    }
+  }
+
+  private static void checkBeacon(StandardBeacon passed, BeaconConfig config, Supplier<String> referrer) {
+    StandardBeacon listed = listedBeacon(config, passed.name());
+    if (listed == null) {
+      return;
+    }
+    if (!listed.equals(passed)) {
+      throw mismatch(referrer, passed, listed, STANDARD_BEACONS, differences(passed, listed));
+    }
+    // Beacon equality leaves the virtual field out, so the passed beacon's own field is checked.
+    checkVirtualField(
+      passed,
+      config,
+      () -> "standard beacon " + passed.name() + ", passed to " + referrer.get() + ","
+    );
+  }
+
+  // The standard beacon listed under the name; null when none is, or when conversion rejects the
+  // name for being listed twice ("Duplicate StandardBeacon name").
+  private static StandardBeacon listedBeacon(BeaconConfig config, String name) {
+    List<StandardBeacon> listed = named(config.standardBeacons(), StandardBeacon::name, name);
+    return listed.size() == 1 ? listed.get(0) : null;
+  }
+
+  // A field listed twice is left to conversion ("Duplicate VirtualField name"), like a part.
+  private static void checkVirtualField(StandardBeacon beacon, BeaconConfig config, Supplier<String> referrer) {
+    VirtualField passed = beacon.virtualField();
+    if (passed == null) {
+      return;
+    }
+    List<VirtualField> listed = named(config.virtualFields(), VirtualField::name, passed.name());
+    if (listed.size() == 1 && !listed.get(0).equals(passed)) {
+      // The names are equal, so only the parts can differ.
+      throw mismatch(referrer, passed, listed.get(0), VIRTUAL_FIELDS, "parts");
+    }
+  }
+
+  private static void checkConstructorPart(
+    CompoundBeaconConstructorPart part,
+    CompoundBeacon compound,
+    BeaconConfig config
+  ) {
+    Listed listed = listedPart(compound, config, part.name());
+    if (listed == null || isOwnPartWithUnlistedBeacon(listed, compound, config)) {
+      return;
+    }
+    Object passed = part.signedPart().isPresent() ? part.signedPart().get() : part.encryptedPart().orElseThrow();
+    Supplier<String> referrer = () -> "a constructor of compound beacon " + compound.name();
+    if (!listed.part().equals(passed)) {
+      throw mismatch(referrer, passed, listed.part(), listed.listName(), partDifferences(passed, listed.part()));
+    }
+    if (passed instanceof EncryptedPart encrypted) {
+      // As in checkBeacon: the part matched, but beacon equality leaves the virtual field out.
+      checkVirtualField(
+        encrypted.beacon(),
+        config,
+        () -> "standard beacon " + encrypted.beacon().name() + ", passed to " + referrer.get() + ","
+      );
+    }
+  }
+
+  // Conversion rejects the beacon's own encrypted part whose beacon isn't listed ("... refers to
+  // standard beacon N which is not configured.") before it builds the constructors.
+  private static boolean isOwnPartWithUnlistedBeacon(Listed listed, CompoundBeacon compound, BeaconConfig config) {
+    return (
+      listed.part() instanceof EncryptedPart encrypted &&
+      compound.encrypted().contains(encrypted) &&
+      named(config.standardBeacons(), StandardBeacon::name, encrypted.beacon().name()).isEmpty()
+    );
+  }
+
+  // The part a constructor names, found in the order the configuration is converted in: the
+  // beacon's own signed parts, the shared signed parts, its own encrypted parts, then the shared
+  // encrypted parts. Null when no part has the name, or when conversion rejects the name for being
+  // listed twice: twice in one list ("Duplicate part name ..."), in the beacon's own parts and the
+  // shared parts ("... which is already defined as a global part."), or in both shared lists.
+  // Matching against one of those parts would point the caller at the wrong fix. A name in both the
+  // beacon's own signed and own encrypted parts is accepted by conversion, which uses the signed
+  // part, so it is matched against that.
+  private static Listed listedPart(CompoundBeacon compound, BeaconConfig config, String name) {
+    List<SignedPart> ownSigned = named(compound.signed(), SignedPart::name, name);
+    List<SignedPart> sharedSigned = named(config.signedParts(), SignedPart::name, name);
+    List<EncryptedPart> ownEncrypted = named(compound.encrypted(), p -> p.beacon().name(), name);
+    List<EncryptedPart> sharedEncrypted = named(config.encryptedParts(), p -> p.beacon().name(), name);
+    boolean twiceInOneList =
+      ownSigned.size() > 1 || sharedSigned.size() > 1 || ownEncrypted.size() > 1 || sharedEncrypted.size() > 1;
+    boolean own = !ownSigned.isEmpty() || !ownEncrypted.isEmpty();
+    boolean shared = !sharedSigned.isEmpty() || !sharedEncrypted.isEmpty();
+    if (twiceInOneList || (own && shared) || (!sharedSigned.isEmpty() && !sharedEncrypted.isEmpty())) {
+      return null;
+    }
+    String ownList = "compound beacon " + compound.name() + "'s ";
+    if (!ownSigned.isEmpty()) {
+      return new Listed(ownSigned.get(0), ownList + "signed parts");
+    }
+    if (!sharedSigned.isEmpty()) {
+      return new Listed(sharedSigned.get(0), SIGNED_PARTS);
+    }
+    if (!ownEncrypted.isEmpty()) {
+      return new Listed(ownEncrypted.get(0), ownList + "encrypted parts");
+    }
+    if (!sharedEncrypted.isEmpty()) {
+      return new Listed(sharedEncrypted.get(0), ENCRYPTED_PARTS);
+    }
+    return null;
+  }
+
+  private static <T> List<T> named(List<T> parts, Function<T, String> nameOf, String name) {
+    List<T> found = new ArrayList<>(1);
+    for (T part : parts) {
+      if (nameOf.apply(part).equals(name)) {
+        found.add(part);
+      }
+    }
+    return found;
+  }
+
+  private static String partDifferences(Object passed, Object listed) {
+    if (passed instanceof SignedPart p && listed instanceof SignedPart l) {
+      return differences(p, l);
+    }
+    if (passed instanceof EncryptedPart p && listed instanceof EncryptedPart l) {
+      return differences(p, l);
+    }
+    return "kind (" + passed.getClass().getSimpleName() + " vs " + listed.getClass().getSimpleName() + ")";
+  }
+
+  // The settings in which two beacons of one name differ.
+  private static String differences(StandardBeacon passed, StandardBeacon listed) {
+    List<String> fields = new ArrayList<>(3);
+    addIf(passed.bitLength() != listed.bitLength(), "bitLength", fields);
+    addIf(!passed.location().equals(listed.location()), "location", fields);
+    addIf(!passed.style().equals(listed.style()), "style", fields);
+    return String.join(", ", fields);
+  }
+
+  private static String differences(EncryptedPart passed, EncryptedPart listed) {
+    List<String> fields = new ArrayList<>(2);
+    addIf(!passed.beacon().equals(listed.beacon()), "beacon", fields);
+    addIf(!passed.prefix().equals(listed.prefix()), "prefix", fields);
+    return String.join(", ", fields);
+  }
+
+  private static String differences(SignedPart passed, SignedPart listed) {
+    List<String> fields = new ArrayList<>(2);
+    addIf(!passed.prefix().equals(listed.prefix()), "prefix", fields);
+    addIf(!passed.location().equals(listed.location()), "location", fields);
+    return String.join(", ", fields);
+  }
+
+  private static void addIf(boolean differs, String field, List<String> fields) {
+    if (differs) {
+      fields.add(field);
+    }
+  }
+
+  private static InvalidConfigurationException mismatch(
+    Supplier<String> referrer,
+    Object passed,
+    Object listed,
+    String listName,
+    String difference
+  ) {
+    String subject = referrer.get();
+    return InvalidConfigurationException
+      .builder()
+      .message(
+        Character.toUpperCase(subject.charAt(0)) + subject.substring(1) + " is given " + passed + ", but " + listName +
+        " lists " + listed + "; they differ in " + difference + ". Pass the object listed in " + listName + "."
+      )
+      .build();
+  }
+}

@@ -18,33 +18,47 @@ import software.amazon.smithy.java.server.RequestContext;
  * through unchanged.
  */
 public final class ExecuteStatementInputTransformHandler
-        implements ExecuteStatementInputTransformOperation {
+  implements ExecuteStatementInputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
 
-    public ExecuteStatementInputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-    }
+  public ExecuteStatementInputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+  }
 
-    @Override
-    public ExecuteStatementInputTransformOutput executeStatementInputTransform(
-            ExecuteStatementInputTransformInput input, RequestContext context) {
-        return wrapper.invoke("ExecuteStatementInputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
+  @Override
+  public ExecuteStatementInputTransformOutput executeStatementInputTransform(
+    ExecuteStatementInputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "ExecuteStatementInputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
 
-            ExecuteStatementRequest transformed = client.executeStatementInputTransform(
-                ExecuteStatementRequest.builder()
-                    .statement(input.getSdkInput().getStatement())
-                    .build());
+        ExecuteStatementRequest transformed =
+          client.executeStatementInputTransform(
+            ExecuteStatementRequest
+              .builder()
+              .statement(input.getSdkInput().getStatement())
+              .build()
+          );
 
-            return ExecuteStatementInputTransformOutput.builder()
-                .transformedInput(ExecuteStatementInput.builder()
-                    .statement(transformed.statement())
-                    .build())
-                .build();
-        });
-    }
+        return ExecuteStatementInputTransformOutput
+          .builder()
+          .transformedInput(
+            ExecuteStatementInput
+              .builder()
+              .statement(transformed.statement())
+              .build()
+          )
+          .build();
+      }
+    );
+  }
 }

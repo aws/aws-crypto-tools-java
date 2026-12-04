@@ -18,22 +18,23 @@ import software.amazon.smithy.model.shapes.ShapeId;
  * provider's ({@code 0}) makes this protocol win for the rpcv2 requests the service
  * receives, so the {@code __type}-emitting error serialization is what clients see.
  */
-public final class ErrorTypeRpcV2CborServerProtocolProvider implements ServerProtocolProvider {
+public final class ErrorTypeRpcV2CborServerProtocolProvider
+  implements ServerProtocolProvider {
 
-    @Override
-    public ServerProtocol provideProtocolHandler(List<Service> services) {
-        return new ErrorTypeRpcV2CborServerProtocol(services);
-    }
+  @Override
+  public ServerProtocol provideProtocolHandler(List<Service> services) {
+    return new ErrorTypeRpcV2CborServerProtocol(services);
+  }
 
-    @Override
-    public ShapeId getProtocolId() {
-        return ErrorTypeRpcV2CborServerProtocol.PROTOCOL_ID;
-    }
+  @Override
+  public ShapeId getProtocolId() {
+    return ErrorTypeRpcV2CborServerProtocol.PROTOCOL_ID;
+  }
 
-    @Override
-    public int precision() {
-        // Sorted ascending; lower is tried first. Beat the stock provider (0) so
-        // this __type-emitting protocol handles the service's rpcv2 requests.
-        return -100;
-    }
+  @Override
+  public int precision() {
+    // Sorted ascending; lower is tried first. Beat the stock provider (0) so
+    // this __type-emitting protocol handles the service's rpcv2 requests.
+    return -100;
+  }
 }

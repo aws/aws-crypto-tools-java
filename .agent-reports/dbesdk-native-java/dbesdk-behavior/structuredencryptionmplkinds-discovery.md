@@ -1,0 +1,11 @@
+- [x] 1. Source located: `StructuredEncryption/src/AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy` at DB-ESDK `origin/main` 2c5c6d2e (CMM calls 233-243, 1199-1209).
+- [x] 2. Model: StructuredEncryption's errors wrap MPL errors as `AwsCryptographyMaterialProviders`; native kinds are D-004.
+- [x] 3. Read the CMM call error paths (each `MapFailure(e => AwsCryptographyMaterialProviders(e))`).
+- [x] 4. Contracts: none specific to the error kinds.
+- [x] 5. Tests: Dafny tests check failure, not the wrapper kind.
+- [x] 6. Spec prose: no requirement names the kinds.
+- [x] 7. Non-obvious: StructuredEncryptionMplKinds.md §3; every `new CryptographicException` site classified in §2.
+- [x] 8. Non-goals: §4.
+- [x] 9. Spec written: StructuredEncryptionMplKinds.md.
+- [x] 10. Source pointers in the spec header and §2.
+- [x] 11. Decisions: a causeless CryptographicException from a customer component (built: SecurityProviderException), and a customer CMM's non-MPL exception, listed in runs/2026-11-30-3.md.

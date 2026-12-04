@@ -15,39 +15,53 @@ import software.amazon.smithy.java.server.RequestContext;
  * GetItem beacon-rewrite input transform, and maps the transformed request back
  * to the wire shape.
  */
-public final class GetItemInputTransformHandler implements GetItemInputTransformOperation {
+public final class GetItemInputTransformHandler
+  implements GetItemInputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public GetItemInputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public GetItemInputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public GetItemInputTransformOutput getItemInputTransform(
-            GetItemInputTransformInput input, RequestContext context) {
-        return wrapper.invoke("GetItemInputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
-            GetItemInput wireInput = input.getSdkInput();
+  @Override
+  public GetItemInputTransformOutput getItemInputTransform(
+    GetItemInputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "GetItemInputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
+        GetItemInput wireInput = input.getSdkInput();
 
-            GetItemRequest sdkInput = GetItemRequest.builder()
-                .tableName(wireInput.getTableName())
-                .key(itemCodec.toDdb(wireInput.getKey()))
-                .build();
+        GetItemRequest sdkInput = GetItemRequest
+          .builder()
+          .tableName(wireInput.getTableName())
+          .key(itemCodec.toDdb(wireInput.getKey()))
+          .build();
 
-            GetItemRequest transformed = client.getItemInputTransform(sdkInput);
+        GetItemRequest transformed = client.getItemInputTransform(sdkInput);
 
-            return GetItemInputTransformOutput.builder()
-                .transformedInput(GetItemInput.builder()
-                    .tableName(transformed.tableName())
-                    .key(itemCodec.toModel(transformed.key()))
-                    .build())
-                .build();
-        });
-    }
+        return GetItemInputTransformOutput
+          .builder()
+          .transformedInput(
+            GetItemInput
+              .builder()
+              .tableName(transformed.tableName())
+              .key(itemCodec.toModel(transformed.key()))
+              .build()
+          )
+          .build();
+      }
+    );
+  }
 }

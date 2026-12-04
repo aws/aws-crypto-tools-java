@@ -1,5 +1,7 @@
 # DynamoToStruct — behavior discovery checklist  [COMPLETE]
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 The DDB attribute serialization (AttributeValue <-> bytes + 2-byte typeId), the
 byte-level foundation the DynamoDbItemEncryptor relies on. CDD-earlier than the
 item encryptor. Lives in the DynamoDbEncryption module.

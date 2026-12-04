@@ -17,39 +17,53 @@ import software.amazon.smithy.java.server.RequestContext;
  * missing/unknown {@code ClientId} yields a {@code GenericServerError} before
  * any DBE call.
  */
-public final class PutItemInputTransformHandler implements PutItemInputTransformOperation {
+public final class PutItemInputTransformHandler
+  implements PutItemInputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public PutItemInputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public PutItemInputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public PutItemInputTransformOutput putItemInputTransform(
-            PutItemInputTransformInput input, RequestContext context) {
-        return wrapper.invoke("PutItemInputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
-            PutItemInput wireInput = input.getSdkInput();
+  @Override
+  public PutItemInputTransformOutput putItemInputTransform(
+    PutItemInputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "PutItemInputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
+        PutItemInput wireInput = input.getSdkInput();
 
-            PutItemRequest sdkInput = PutItemRequest.builder()
-                .tableName(wireInput.getTableName())
-                .item(itemCodec.toDdb(wireInput.getItem()))
-                .build();
+        PutItemRequest sdkInput = PutItemRequest
+          .builder()
+          .tableName(wireInput.getTableName())
+          .item(itemCodec.toDdb(wireInput.getItem()))
+          .build();
 
-            PutItemRequest transformed = client.putItemInputTransform(sdkInput);
+        PutItemRequest transformed = client.putItemInputTransform(sdkInput);
 
-            return PutItemInputTransformOutput.builder()
-                .transformedInput(PutItemInput.builder()
-                    .tableName(transformed.tableName())
-                    .item(itemCodec.toModel(transformed.item()))
-                    .build())
-                .build();
-        });
-    }
+        return PutItemInputTransformOutput
+          .builder()
+          .transformedInput(
+            PutItemInput
+              .builder()
+              .tableName(transformed.tableName())
+              .item(itemCodec.toModel(transformed.item()))
+              .build()
+          )
+          .build();
+      }
+    );
+  }
 }

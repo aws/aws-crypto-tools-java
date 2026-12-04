@@ -16,24 +16,38 @@ import software.amazon.smithy.java.server.RequestContext;
  */
 public final class DecryptItemHandler implements DecryptItemOperation {
 
-    private final ClientIdGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final ClientIdGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public DecryptItemHandler(ClientIdGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public DecryptItemHandler(
+    ClientIdGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public DecryptItemOutput decryptItem(DecryptItemInput input, RequestContext context) {
-        return wrapper.invoke("DecryptItem", () -> {
-            DbesdkClient client = guard.resolve(input.getClientId());
-            return DecryptItemOutput.builder()
-                .plaintextItem(itemCodec.toModel(
-                    client.decryptItem(itemCodec.toDdb(input.getEncryptedItem()))))
-                .build();
-        });
-    }
+  @Override
+  public DecryptItemOutput decryptItem(
+    DecryptItemInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "DecryptItem",
+      () -> {
+        DbesdkClient client = guard.resolve(input.getClientId());
+        return DecryptItemOutput
+          .builder()
+          .plaintextItem(
+            itemCodec.toModel(
+              client.decryptItem(itemCodec.toDdb(input.getEncryptedItem()))
+            )
+          )
+          .build();
+      }
+    );
+  }
 }

@@ -1,0 +1,12 @@
+- [x] 1. Locate the module's Dafny source tree: `DynamoDbEncryption/dafny/DynamoDbItemEncryptor/` at `2c5c6d2e` (same tree as DynamoDbItemEncryptor-discovery.md).
+- [x] 2. Read the module's Smithy model: `Model/DynamoDbItemEncryptor.smithy`, config members listed in PublicItemEncryptor.md §1.
+- [x] 3. Read every .dfy file under src/: covered by DynamoDbItemEncryptor-discovery.md; no `.dfy` change since (`git log 2c5c6d2e..origin/main` empty on 2026-11-28).
+- [x] 4. Extract requires/ensures/invariant clauses: DynamoDbItemEncryptor.md §2-§5.
+- [x] 5. Read the module's own tests: DynamoDbItemEncryptor-discovery.md.
+- [x] 6. Cross-check against specification/ prose: DynamoDbItemEncryptor.md §9; nothing new for the public mapping.
+- [x] 7. Non-obvious behavior: PublicItemEncryptor.md §2 (key actions kept, v2 key flag, duplicate actions).
+- [x] 8. Explicit non-goals: legacy override not expressible; parsedHeader not exposed.
+- [x] 9. Write or update the spec: PublicItemEncryptor.md.
+- [x] 10. Source pointers: PublicItemEncryptor.md §3.
+- [x] 11. Design decisions: the public shape is set by the examples (D-010); open items (response type names, parsedHeader, CryptoAction's package, duplicate-action error type) are listed in runs/2026-11-28-1.md.
+- [x] 12. Run 2026-11-28-2: re-read `.dfy` 897-912, 1123-1141 and `Util.dfy` 81-260 at `origin/main` 2c5c6d2e for ParsedHeader and ConvertContextForSelector; PublicItemEncryptor.md §2a.

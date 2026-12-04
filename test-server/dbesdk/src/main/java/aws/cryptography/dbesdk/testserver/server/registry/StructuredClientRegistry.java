@@ -15,41 +15,42 @@ import java.util.concurrent.ConcurrentMap;
  */
 public final class StructuredClientRegistry {
 
-    private final ConcurrentMap<String, StructuredClient> clients = new ConcurrentHashMap<>();
+  private final ConcurrentMap<String, StructuredClient> clients =
+    new ConcurrentHashMap<>();
 
-    /**
-     * Register a client and return a fresh, unique {@code ClientId}.
-     *
-     * @param client the configured client to store; must not be {@code null}.
-     * @return a non-empty, UUID-format id distinct from every id currently in
-     *     the registry.
-     */
-    public String register(StructuredClient client) {
-        Objects.requireNonNull(client, "client cannot be null");
-        while (true) {
-            String id = UUID.randomUUID().toString();
-            if (clients.putIfAbsent(id, client) == null) {
-                return id;
-            }
-        }
+  /**
+   * Register a client and return a fresh, unique {@code ClientId}.
+   *
+   * @param client the configured client to store; must not be {@code null}.
+   * @return a non-empty, UUID-format id distinct from every id currently in
+   *     the registry.
+   */
+  public String register(StructuredClient client) {
+    Objects.requireNonNull(client, "client cannot be null");
+    while (true) {
+      String id = UUID.randomUUID().toString();
+      if (clients.putIfAbsent(id, client) == null) {
+        return id;
+      }
     }
+  }
 
-    /**
-     * Resolve the client registered under an id.
-     *
-     * @param clientId the id to look up.
-     * @return the registered client, or {@link Optional#empty()} if the id is
-     *     {@code null}, empty, or not present in the registry.
-     */
-    public Optional<StructuredClient> resolve(String clientId) {
-        if (clientId == null || clientId.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(clients.get(clientId));
+  /**
+   * Resolve the client registered under an id.
+   *
+   * @param clientId the id to look up.
+   * @return the registered client, or {@link Optional#empty()} if the id is
+   *     {@code null}, empty, or not present in the registry.
+   */
+  public Optional<StructuredClient> resolve(String clientId) {
+    if (clientId == null || clientId.isEmpty()) {
+      return Optional.empty();
     }
+    return Optional.ofNullable(clients.get(clientId));
+  }
 
-    /** @return the number of entries currently in the registry. */
-    public int size() {
-        return clients.size();
-    }
+  /** @return the number of entries currently in the registry. */
+  public int size() {
+    return clients.size();
+  }
 }

@@ -16,53 +16,76 @@ import software.amazon.smithy.java.server.RequestContext;
  * beacon-attribute references in the FilterExpression to their beacons), and
  * maps the transformed request back.
  */
-public final class ScanInputTransformHandler implements ScanInputTransformOperation {
+public final class ScanInputTransformHandler
+  implements ScanInputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public ScanInputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public ScanInputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public ScanInputTransformOutput scanInputTransform(
-            ScanInputTransformInput input, RequestContext context) {
-        return wrapper.invoke("ScanInputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
-            ScanInput wire = input.getSdkInput();
+  @Override
+  public ScanInputTransformOutput scanInputTransform(
+    ScanInputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "ScanInputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
+        ScanInput wire = input.getSdkInput();
 
-            ScanRequest.Builder sdk = ScanRequest.builder().tableName(wire.getTableName());
-            if (wire.getFilterExpression() != null) {
-                sdk.filterExpression(wire.getFilterExpression());
-            }
-            if (wire.getExpressionAttributeNames() != null
-                    && !wire.getExpressionAttributeNames().isEmpty()) {
-                sdk.expressionAttributeNames(wire.getExpressionAttributeNames());
-            }
-            if (wire.getExpressionAttributeValues() != null
-                    && !wire.getExpressionAttributeValues().isEmpty()) {
-                sdk.expressionAttributeValues(itemCodec.toDdb(wire.getExpressionAttributeValues()));
-            }
+        ScanRequest.Builder sdk = ScanRequest
+          .builder()
+          .tableName(wire.getTableName());
+        if (wire.getFilterExpression() != null) {
+          sdk.filterExpression(wire.getFilterExpression());
+        }
+        if (
+          wire.getExpressionAttributeNames() != null &&
+          !wire.getExpressionAttributeNames().isEmpty()
+        ) {
+          sdk.expressionAttributeNames(wire.getExpressionAttributeNames());
+        }
+        if (
+          wire.getExpressionAttributeValues() != null &&
+          !wire.getExpressionAttributeValues().isEmpty()
+        ) {
+          sdk.expressionAttributeValues(
+            itemCodec.toDdb(wire.getExpressionAttributeValues())
+          );
+        }
 
-            ScanRequest transformed = client.scanInputTransform(sdk.build());
+        ScanRequest transformed = client.scanInputTransform(sdk.build());
 
-            ScanInput.Builder out = ScanInput.builder().tableName(transformed.tableName());
-            if (transformed.filterExpression() != null) {
-                out.filterExpression(transformed.filterExpression());
-            }
-            if (transformed.hasExpressionAttributeNames()) {
-                out.expressionAttributeNames(transformed.expressionAttributeNames());
-            }
-            if (transformed.hasExpressionAttributeValues()) {
-                out.expressionAttributeValues(
-                    itemCodec.toModel(transformed.expressionAttributeValues()));
-            }
-            return ScanInputTransformOutput.builder().transformedInput(out.build()).build();
-        });
-    }
+        ScanInput.Builder out = ScanInput
+          .builder()
+          .tableName(transformed.tableName());
+        if (transformed.filterExpression() != null) {
+          out.filterExpression(transformed.filterExpression());
+        }
+        if (transformed.hasExpressionAttributeNames()) {
+          out.expressionAttributeNames(transformed.expressionAttributeNames());
+        }
+        if (transformed.hasExpressionAttributeValues()) {
+          out.expressionAttributeValues(
+            itemCodec.toModel(transformed.expressionAttributeValues())
+          );
+        }
+        return ScanInputTransformOutput
+          .builder()
+          .transformedInput(out.build())
+          .build();
+      }
+    );
+  }
 }

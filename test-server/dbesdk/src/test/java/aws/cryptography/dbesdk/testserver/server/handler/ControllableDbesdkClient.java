@@ -13,57 +13,65 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * failure (a raw unchecked exception). It counts crypto invocations so tests
  * can assert that a rejected request performed no DBE operation (Property 5).
  */
-final class ControllableDbesdkClient implements aws.cryptography.dbesdk.testserver.server.registry.DbesdkClient {
+final class ControllableDbesdkClient
+  implements aws.cryptography.dbesdk.testserver.server.registry.DbesdkClient {
 
-    enum Mode { SUCCEED, FAIL_ESDK, FAIL_FRAMEWORK }
+  enum Mode {
+    SUCCEED,
+    FAIL_ESDK,
+    FAIL_FRAMEWORK,
+  }
 
-    private final Mode mode;
-    private final String failureMessage;
-    private final AtomicInteger cryptoCalls = new AtomicInteger();
+  private final Mode mode;
+  private final String failureMessage;
+  private final AtomicInteger cryptoCalls = new AtomicInteger();
 
-    private ControllableDbesdkClient(Mode mode, String failureMessage) {
-        this.mode = mode;
-        this.failureMessage = failureMessage;
+  private ControllableDbesdkClient(Mode mode, String failureMessage) {
+    this.mode = mode;
+    this.failureMessage = failureMessage;
+  }
+
+  static ControllableDbesdkClient succeeding() {
+    return new ControllableDbesdkClient(Mode.SUCCEED, null);
+  }
+
+  static ControllableDbesdkClient failingInsideDbe(String message) {
+    return new ControllableDbesdkClient(Mode.FAIL_ESDK, message);
+  }
+
+  static ControllableDbesdkClient failingInFramework(String message) {
+    return new ControllableDbesdkClient(Mode.FAIL_FRAMEWORK, message);
+  }
+
+  int cryptoCalls() {
+    return cryptoCalls.get();
+  }
+
+  private Map<String, AttributeValue> act(Map<String, AttributeValue> item)
+    throws DbesdkClientException {
+    cryptoCalls.incrementAndGet();
+    switch (mode) {
+      case SUCCEED:
+        return item;
+      case FAIL_ESDK:
+        throw new DbesdkClientException(new RuntimeException(failureMessage));
+      case FAIL_FRAMEWORK:
+      default:
+        throw new IllegalStateException(failureMessage);
     }
+  }
 
-    static ControllableDbesdkClient succeeding() {
-        return new ControllableDbesdkClient(Mode.SUCCEED, null);
-    }
+  @Override
+  public Map<String, AttributeValue> encryptItem(
+    Map<String, AttributeValue> plaintextItem
+  ) throws DbesdkClientException {
+    return act(plaintextItem);
+  }
 
-    static ControllableDbesdkClient failingInsideDbe(String message) {
-        return new ControllableDbesdkClient(Mode.FAIL_ESDK, message);
-    }
-
-    static ControllableDbesdkClient failingInFramework(String message) {
-        return new ControllableDbesdkClient(Mode.FAIL_FRAMEWORK, message);
-    }
-
-    int cryptoCalls() {
-        return cryptoCalls.get();
-    }
-
-    private Map<String, AttributeValue> act(Map<String, AttributeValue> item) throws DbesdkClientException {
-        cryptoCalls.incrementAndGet();
-        switch (mode) {
-            case SUCCEED:
-                return item;
-            case FAIL_ESDK:
-                throw new DbesdkClientException(new RuntimeException(failureMessage));
-            case FAIL_FRAMEWORK:
-            default:
-                throw new IllegalStateException(failureMessage);
-        }
-    }
-
-    @Override
-    public Map<String, AttributeValue> encryptItem(Map<String, AttributeValue> plaintextItem)
-        throws DbesdkClientException {
-        return act(plaintextItem);
-    }
-
-    @Override
-    public Map<String, AttributeValue> decryptItem(Map<String, AttributeValue> encryptedItem)
-        throws DbesdkClientException {
-        return act(encryptedItem);
-    }
+  @Override
+  public Map<String, AttributeValue> decryptItem(
+    Map<String, AttributeValue> encryptedItem
+  ) throws DbesdkClientException {
+    return act(encryptedItem);
+  }
 }

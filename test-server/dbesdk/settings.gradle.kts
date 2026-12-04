@@ -13,8 +13,9 @@ pluginManagement {
 
 rootProject.name = "dbesdk-test-server-java"
 
-// The native (non-Dafny) DB-ESDK implementation is a sibling Gradle build;
-// include it so the Language_Server delegates to native code (via
-// NativeStructuredClient / NativeItemEncryptorClient) instead of the published
-// Dafny library.
+// The native (non-Dafny) DB-ESDK is a sibling Gradle build; include it so the
+// Language_Server runs this working tree's code. It brings StructuredEncryption
+// and the native MPL along; naming ../../mpl here too makes the substitution apply
+// to this build's own MPL imports.
 includeBuild("../../dbesdk")
+includeBuild("../../mpl")

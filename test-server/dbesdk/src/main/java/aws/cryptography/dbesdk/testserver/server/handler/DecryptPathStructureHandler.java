@@ -13,30 +13,41 @@ import software.amazon.smithy.java.server.RequestContext;
  * back to the wire shape. A DBE failure (e.g. a signature mismatch) is forwarded
  * as {@code DBESDKClientError}.
  */
-public final class DecryptPathStructureHandler implements DecryptPathStructureOperation {
+public final class DecryptPathStructureHandler
+  implements DecryptPathStructureOperation {
 
-    private final StructuredClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final StructuredDataCodec codec;
+  private final StructuredClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final StructuredDataCodec codec;
 
-    public DecryptPathStructureHandler(
-            StructuredClientGuard guard, OperationWrapper wrapper, StructuredDataCodec codec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.codec = codec;
-    }
+  public DecryptPathStructureHandler(
+    StructuredClientGuard guard,
+    OperationWrapper wrapper,
+    StructuredDataCodec codec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.codec = codec;
+  }
 
-    @Override
-    public DecryptPathStructureOutput decryptPathStructure(
-            DecryptPathStructureInput input, RequestContext context) {
-        return wrapper.invoke("DecryptPathStructure", () -> {
-            StructuredClient client = guard.resolve(input.getClientId());
-            var plaintext = client.decryptPathStructure(
-                input.getTableName(),
-                codec.toDbeAuthList(input.getEncryptedStructure()));
-            return DecryptPathStructureOutput.builder()
-                .plaintextStructure(codec.toWireCryptoList(plaintext))
-                .build();
-        });
-    }
+  @Override
+  public DecryptPathStructureOutput decryptPathStructure(
+    DecryptPathStructureInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "DecryptPathStructure",
+      () -> {
+        StructuredClient client = guard.resolve(input.getClientId());
+        var plaintext = client.decryptPathStructure(
+          input.getTableName(),
+          codec.toDbeAuthList(input.getEncryptedStructure())
+        );
+        return DecryptPathStructureOutput
+          .builder()
+          .plaintextStructure(codec.toWireCryptoList(plaintext))
+          .build();
+      }
+    );
+  }
 }

@@ -1,0 +1,3460 @@
+{
+  "_comment": [
+    "Per-test trust ledger (dbesdk-test-server-review-tractability \u00a72).",
+    "Rebuilt 2026-11-27 (run 2026-11-27-1) from the dbesdk and test-server JUnit results at commit 47a855f.",
+    "No earlier ledger survived, so every test starts UNREVIEWED. A test moves to TRUSTED or SUSPECT only after the \u00a73 mutation probe, recorded in probe."
+  ],
+  "tests": [
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyDerivationTest.java",
+      "test": "deriveHmacKeysBuildsOneKeyPerName",
+      "component": "BeaconKeyMaterials",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyDerivationTest.java",
+      "test": "deriveHmacKeysRejectsDuplicateName",
+      "component": "BeaconKeyMaterials",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyDerivationTest.java",
+      "test": "endToEndBeaconValuesMatchDafnyGoldenVectors",
+      "component": "BeaconKeyMaterials",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyDerivationTest.java",
+      "test": "numberValueIsNormalizedBeforeHashing",
+      "component": "BeaconKeyMaterials",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyDerivationTest.java",
+      "test": "deriveBeaconKeyProducesSixtyFourBytes",
+      "component": "BeaconKeyMaterials",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeySourceTest.java",
+      "test": "singleTenantRejectsASuppliedKeyId",
+      "component": "B4-KeyStoreRetrieval",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeySourceTest.java",
+      "test": "literalReturnsConfiguredKeysAndRejectsAKeyId",
+      "component": "B4-KeyStoreRetrieval",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeySourceTest.java",
+      "test": "multiTenantDispatchesOnTheKeyIdTriState",
+      "component": "B4-KeyStoreRetrieval",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeySourceTest.java",
+      "test": "cacheIdentifierMatchesTheDafnyByteLayout",
+      "component": "B4-KeyStoreRetrieval",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeySourceTest.java",
+      "test": "expiredCacheEntryIsRefetched",
+      "component": "B4-KeyStoreRetrieval",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeySourceTest.java",
+      "test": "singleTenantDerivesKeysThenServesFromCacheWithinTtl",
+      "component": "B4-KeyStoreRetrieval",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "fullySignedCompoundBeaconWrittenAsNameBeforeEncryption",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "generatePlainBeaconsComputesEveryBeaconKeylessUnderItsBeaconName",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "absentSourceFieldProducesNoBeacon",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "generatesBeaconAttributesMatchingDafnyGoldenVectors",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "sharedBeaconMatchesTheBeaconItSharesWith",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "standardBeaconOverVirtualFieldHashesTheFieldValue",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "encryptedCompoundBeaconWrittenUnderPrefix",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "rejectsDuplicateBeaconName",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "listSignedBeaconsReturnsOnlyFullySignedCompoundBeacons",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "independentBeaconsOnEqualValuesDiffer",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconVersionTest.java",
+      "test": "partOnlyBeaconIsNotWritten",
+      "component": "SearchableEncryptionSeam",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "overlappingPrefixesFailAtConstruction",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "keyIdFromValueEmptyWhenNoPartReadsTheField",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "valueContainingSplitCharacterFails",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "beginsWithQueryKeepsBarePrefixRaw",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "queryEqualityBeaconMatchesWrittenValue",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "nakedValueJoinsSignedPartsOnSplit",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "getFieldsFlattensPartsExpandingVirtualFields",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "optionalAbsentPartIsSkipped",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "requiredAbsentPartFallsToNextConstructor",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "keyIdFromValueStripsPrefixOfTheSignedKeyPart",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "findPartFailsWhenNoPrefixMatches",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/CompoundBeaconTest.java",
+      "test": "encryptedPartHashesValueUnderItsKey",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructItemLayerTest.java",
+      "test": "itemToStructuredOmitsUnsignedDoNothingButKeepsReserved",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructItemLayerTest.java",
+      "test": "structuredToItemDecryptDecryptsPassesThroughAndDropsReserved",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructItemLayerTest.java",
+      "test": "structuredToItemEncryptReplacesEncryptedPassesThroughOthersAndAddsReserved",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "rejectsNullTerminalWithNonZeroLength",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "rejectsDuplicateStringSetEntry",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "scalarsMatchGoldenVectors",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "listMatchesGoldenVector",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "mapMatchesGoldenVector",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "setsMatchGoldenVectors",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "numberIsNormalizedOnEncode",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/FloatCompareTest.java",
+      "test": "equalValuesCompareEqualAcrossForms",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/FloatCompareTest.java",
+      "test": "ordersByMagnitudeNotLexically",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/FloatCompareTest.java",
+      "test": "negativeIsLessThanPositiveAndMoreNegativeIsLess",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/FloatCompareTest.java",
+      "test": "signedAndExponentialZerosAreEqual",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "foldsExponentIntoDecimalPoint",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "rejectsNonDigitCharacter",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "rejectsEmptyString",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "keepsSignExceptForZero",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "normalizesToCanonicalDecimal",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "rejectsMoreThan38SignificantDigits",
+      "component": "DynamoToStruct",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconBuilderTest.java",
+      "test": "plainBeaconDefaultsLocAndKeyToName",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconBuilderTest.java",
+      "test": "sharedSetStyleHashesUnderOtherKeyAndBeaconizesSet",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconBuilderTest.java",
+      "test": "sharedStyleHashesUnderOtherKey",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconBuilderTest.java",
+      "test": "builderMatchesCreateForEquivalentConfig",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconBuilderTest.java",
+      "test": "explicitLocOverridesName",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconBuilderTest.java",
+      "test": "invalidLengthThrowsBeaconException",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconBuilderTest.java",
+      "test": "partOnlyStyleIsNeverStandalone",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "unconstrainedBeaconEncodesPartitionAsIs",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "basicHashOfEmptyValue",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "bytesToHexTruncatesLeadingNibbleForNonByteAlignedLengths",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "bytesToHexKeepsRightmostBitsAsLowercaseHex",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "getHashOfSetBeaconizesEachElementInOrder",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "rejectsBeaconLengthOutsideOneToSixtyThree",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "getHashOfAbsentFieldIsEmpty",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "rejectsPartitionNumberOutsideZeroToTwoFiftyFour",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "basicHashMatchesDafnyVectors",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "getHashLocatesValueThroughNestedPath",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "getHashOfSetDedupesCollidingBeaconValues",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "rejectsPartitionCountOutsideZeroToTwoFiftyFive",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "getHmacMatchesDafnyVector",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "getHashOfTopLevelValueMatchesDafnyGolden",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "getHashOfAbsentSetFieldIsEmpty",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "partitionIsReducedModuloPartitionCount",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/StandardBeaconTest.java",
+      "test": "getHashOfSetBeaconOverNonSetValueFails",
+      "component": "Beacon",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "rejectsListIndexTooLarge",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "parsesMapAndListSegments",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "missingNestedKeyIsEmpty",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "parsesBareFieldNameAsSingleMapSelector",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "rejectsUnterminatedListIndex",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "rejectsEmptyLocation",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "mapSelectorOnListIsEmpty",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "locatesNestedMapValue",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "termToBytesSerializesLocatedValue",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "outOfRangeListIndexIsEmpty",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "rejectsNonNumericListIndex",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "absentTopLevelAttributeIsEmpty",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "selectorPastScalarIsEmpty",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "locatesListElementByIndex",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "locatesTopLevelAttribute",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TermLocTest.java",
+      "test": "listSelectorOnMapIsEmpty",
+      "component": "BeaconValueLocation",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/VirtualFieldTest.java",
+      "test": "getValueAbsentWhenAnyPartMissing",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/VirtualFieldTest.java",
+      "test": "getValueConcatenatesTransformedParts",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/VirtualFieldTest.java",
+      "test": "segmentAndSegmentsSplitOnChar",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/VirtualFieldTest.java",
+      "test": "substringUsesPositionalIndexing",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/VirtualFieldTest.java",
+      "test": "getValueAbsentWhenPartNotString",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/VirtualFieldTest.java",
+      "test": "prefixSuffixHandleNegativeLengths",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/VirtualFieldTest.java",
+      "test": "segmentKeepsEmptyPieces",
+      "component": "B3-VirtualFields-CompoundBeacons",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "nonSigningRoundTrip",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "requiredEncryptionContextRoundTrip",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "encryptRejectsABaseContextKeyThatAnIncludedAttributeAlsoProduces",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "decryptRejectsATableNameThatIsNotUtf8",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "signingRoundTrip",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "rejectsDoNothingNotAllowedUnsigned",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "rejectsSignedAttributeThatIsAllowedUnsigned",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "isPlaintextItemChecksHeaderAndFooter",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "encryptionContextV2CarriesOnlyNames",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "authenticateSchemaFollowsSignatureScope",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "decryptContextSelectedByHeaderVersion",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "rejectsWrongPartitionKeyAction",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "rejectsReservedAttributeName",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "cryptoSchemaMapsActionsAndRejectsUnconfiguredInScope",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "encryptionContextV1CarriesEncodedKeyValues",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "versionDerivedFromActions",
+      "component": "DynamoDbItemEncryptor",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputEncryptsItem",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "updateInputRejectsSignedAttributeInExpression",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "updateOutputUpdatedNewRejectsSignedAttribute",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputRejectsConditionOnEncryptedAttribute",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "batchGetOutputDecryptsConfiguredTableOnly",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "updateExtractorChopsToRootAndResolvesName",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputAllowsConditionOnPlaintextAttribute",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "batchWriteInputEncryptsPutRequests",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputForcePlaintextWriteSkipsEncryption",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "conditionExtractorSkipsAttributeExistsOperand",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "getOutputPassesThroughWhenNoItem",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputPassesThroughUnconfiguredTable",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "updateOutputAllOldDecrypts",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputRejectsReservedAttributeName",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "partiqlPassesThroughUnconfiguredTable",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryInputRejectsLegacyAttributesToGet",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "getOutputStripsVersionTagAndBeacons",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "partiqlRejectsEncryptedTable",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "transactWriteInputRejectsItemWithNoOperation",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryOutputDecryptsItems",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "getOutputDecryptsItem",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputSkipsPartOnlyBeacon",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "transactGetOutputRejectsCountMismatch",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "transactWriteInputEncryptsPut",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputWritesBeaconAndVersionTag",
+      "component": "DynamoDbEncryptionTransforms",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "convertToPrefixRewritesInToPrefixForm",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "inMatchesMembership",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "convertToRpnOrdersOperandsBeforeOperators",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "convertToPrefixRewritesBetweenToPrefixForm",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "beginsWithMatchesPrefix",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "groupingParensDoNotOverridePrecedence",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "numericComparisonIsNumericNotLexical",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "attributeExistsAndNotExistsReflectPresence",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "andRequiresBothOrRequiresEither",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "indirectNameResolvesThroughNamesMap",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "betweenIsNumericInclusive",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "malformedExpressionFailsWithTransformsException",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "equalityMatchesAndMismatches",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "test": "lexesSpecialFunctionsAndPunctuation",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "test": "classifiesAttrsValuesAndOperators",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "test": "keywordMatchingHasNoWordBoundary",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "test": "lexesTwoCharComparators",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "test": "toExpressionRejoinsOnSingleSpaces",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "queryingAnEncryptedNonBeaconFieldIsRejected",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "valueUsedInTwoBeaconContextsIsRejected",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "standardBeaconRejectsInequality",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "equalityRewritesAttrToBeaconNameAndBeaconizesValue",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "nonBeaconAttributePassesThroughUnchanged",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "compoundEqualityRewriteMatchesDirectBeaconValue",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "sizeOnBeaconIsRejected",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "indirectNameIsRemappedToBeaconNameInNamesMap",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "attributeExistsDoesNotBeaconizeItsOperand",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ResultFilterTest.java",
+      "test": "recomputedPlainBeaconOverlaysAnyStoredBeaconAttribute",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ResultFilterTest.java",
+      "test": "noExpressionReturnsItemsUnchanged",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ResultFilterTest.java",
+      "test": "removesFalsePositivesFromTheBeaconSuperset",
+      "component": "B2-QueryBeaconization",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptRejectsMoreDataKeysThanTheHeaderCanHold",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptRejectsMaterialsWithNoDataKey",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "resolveAuthActionsRejectsATableNameThatIsNotUtf8",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "parsedHeaderReportsStoredAndFullContext",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptRejectsMaterialsWithNoEncryptedDataKeys",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptRejectsAnEncryptionContextTheHeaderCannotHold",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "mapStructureRoundTripRecoversPlaintext",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptChecksTheDataKeyBeforeTheSuite",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptRejectsAllDoNothingSchema",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptAppendsHeaderFooterAndOnlyEncryptsEncryptAndSign",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "decryptChecksTheEncryptionContextBeforeTheDataKey",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "decryptStructureRejectsMismatchedKeys",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "roundTripSignedSuiteRecoversPlaintext",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "roundTripUnsignedSuiteRecoversPlaintext",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptStructureRejectsMismatchedKeys",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "resolveAuthActionsRecoversActionsFromHeaderLegend",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "decryptRejectsASuiteThatIsNotADbeSuite",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptRejectsASuiteThatIsNotADbeSuite",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "encryptRejectsADataKeyTheHeaderCannotHold",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "decryptRejectsMaterialsWithNoDataKey",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/V2EncryptionContextTest.java",
+      "test": "rejectsTwoPathsThatProduceTheSameKey",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/V2EncryptionContextTest.java",
+      "test": "buildsAttributeEntriesWithLegendSortedByKeyUtf8",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/V2EncryptionContextTest.java",
+      "test": "returnsEmptyWhenNoSignAndIncludeField",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/CanonicalPathComparatorTest.java",
+      "test": "ordersLengthMajorLikeDafny",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/CanonicalPathComparatorTest.java",
+      "test": "comparesBytesUnsigned",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/CanonicalPathTest.java",
+      "test": "bmpKeyLengthIsCharCountNotByteCount",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/CanonicalPathTest.java",
+      "test": "matchesDafnyPathsVector",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/CanonicalPathTest.java",
+      "test": "supplementaryKeyLengthIsUtf16UnitCount",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/FieldKeyDerivationTest.java",
+      "test": "matchesDafnyFieldKeyVectors",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/FieldKeyDerivationTest.java",
+      "test": "deriveKeyInfoIsLabelThenMessageId",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/HkdfTest.java",
+      "test": "matchesRfc5869CaseA1WithSalt",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/HkdfTest.java",
+      "test": "matchesRfc5869CaseA3WithoutSalt",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/TerminalCryptorTest.java",
+      "test": "decryptRejectsWrongCanonicalPathAad",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/TerminalCryptorTest.java",
+      "test": "encryptSetsBytesTypeIdAndSerializes",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/TerminalCryptorTest.java",
+      "test": "decryptRejectsTamperedCiphertext",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/TerminalCryptorTest.java",
+      "test": "roundTripRecoversTypeIdAndValue",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/TerminalCryptorTest.java",
+      "test": "decryptRejectsTooShortValue",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/AlgorithmSuiteTest.java",
+      "test": "forBinaryIdDescribesTheUnsignedDbeSuite",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/AlgorithmSuiteTest.java",
+      "test": "forBinaryIdReturnsNullForAnEsdkSuite",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/AlgorithmSuiteTest.java",
+      "test": "forBinaryIdDescribesTheSignedDbeSuite",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/AlgorithmSuiteTest.java",
+      "test": "forBinaryIdReturnsNullForAnUnknownDbeFlavor",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "v2NativeEncryptDecryptsUnderDafny",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "signingNativeEncryptDecryptsUnderDafny",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "nonSigningDafnyEncryptDecryptsUnderNative",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "nonSigningNativeEncryptDecryptsUnderDafny",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "v2DafnyEncryptDecryptsUnderNative",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "signingDafnyEncryptDecryptsUnderNative",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/CanonizeTest.java",
+      "test": "forEncryptRejectsUnencodablePath",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/CanonizeTest.java",
+      "test": "resolveLegendMapsSignedFieldsAndSkipsUnsigned",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/CanonizeTest.java",
+      "test": "resolveLegendRejectsTooFewLegendBytes",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/CanonizeTest.java",
+      "test": "forEncryptAssignsCanonicalPathAndSortsLengthMajor",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/CanonizeTest.java",
+      "test": "forDecryptCanonicalizesSortsAndResolves",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/CanonizeTest.java",
+      "test": "resolveLegendRejectsTooManyLegendBytes",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/CanonizeTest.java",
+      "test": "unCanonRecoversOriginalKeyDataAndAction",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "signedFooterRoundTripsThroughTerminal",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "canonicalRecordConcatenatesHeaderAadAndSignedFieldsSkippingDoNothing",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "canonicalPlaintextFieldLayout",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "validateRejectsSignaturePresenceMismatch",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "deserializeRejectsStrangeSignedSize",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "canonicalEncryptedFieldLayout",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "signProduces103ByteSignatureThatVerifies",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "validateAcceptsMatchingTagAndRejectsWrongKey",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "commitmentVerifiesAndRejectsTamper",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "serializeContextSortsByKeyBytes",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "deserializeRejectsZeroDataKeys",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "readContextRejectsOutOfOrderKeys",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "serializeMatchesDafnyRoundTripVector",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "deserializeRecoversAllFields",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "readContextRejectsDuplicateKeys",
+      "component": "StructuredEncryption",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ConfigMarshallerPropertyTest.java",
+      "test": "recursiveConfigRoundTripsAtAnyDepth",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ConfigValidatorPropertyTest.java",
+      "test": "keyringWithoutExactlyOneVariantIsRejected",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ConfigValidatorPropertyTest.java",
+      "test": "cmmWithoutExactlyOneVariantIsRejected",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ConfigValidatorPropertyTest.java",
+      "test": "exactlyOneVariantIsAccepted",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "addsSignOnlyForSignedBeaconsButNotTheVersionTag",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "rejectsSignedBeaconNameAlreadyConfigured",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/error/OperationWrapperPropertyTest.java",
+      "test": "everyOperationYieldsAModeledOutcome",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ClientIdGuardPropertyTest.java",
+      "test": "missingOrUnknownClientIdIsRejectedWithoutSideEffects",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/CreateClientFailurePropertyTest.java",
+      "test": "failedCreateClientLeavesRegistryUnchanged",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ErrorMappingPropertyTest.java",
+      "test": "errorsAreMappedByOrigin",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/RegistryConcurrencyIntegrationTest.java",
+      "test": "registryIsThreadSafeUnderConcurrentCreateAndResolve",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/registry/ClientRegistryPropertyTest.java",
+      "test": "registerAddsExactlyOneResolvableClient",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/registry/ClientRegistryPropertyTest.java",
+      "test": "clientIdsAreUniqueAndWellFormed",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/registry/NativeItemEncryptorClientSeamTest.java",
+      "test": "nativeRoundTripV1",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/registry/NativeItemEncryptorClientSeamTest.java",
+      "test": "forcePlaintextWriteIsPassthrough",
+      "component": "test-server",
+      "status": "UNREVIEWED",
+      "probe": null
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/parity/CrossDecryptParityTest.java",
+      "test": "all six (v1 non-signing/signing, v2, both directions)",
+      "component": "StructuredEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-27-6: gave the Dafny oracle a wrapping key with one bit flipped; all 6 tests failed; and encrypted the native leg under namespace \"tablex\" (canonical paths differ from Dafny's \"table\"): the 3 native-encrypt tests failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/registry/NativeItemEncryptorClientSeamTest.java",
+      "test": "encryptKeepsReservedAttributesDecryptDropsThem",
+      "component": "DynamoToStruct",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-27-6: made structuredToItemEncrypt drop reserved orig keys again (the pre-#2402 behavior); the test failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/registry/NativeItemEncryptorClientSeamTest.java",
+      "test": "nativeRoundTripV1, nativeRoundTripV2",
+      "component": "DynamoDbItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-27-6: passed an empty item base context to the resolver; 3 of 4 tests failed on the recorded CMM context"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/registry/NativeStructuredClientSeamTest.java",
+      "test": "signAndIncludeEncryptStructureRoundTrips",
+      "component": "StructuredEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-27-6: dropped the version-2 contribution in CmmMaterialResolver.forEncrypt; the test failed on the recorded CMM context"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructItemLayerTest.java",
+      "test": "structuredToItemEncryptKeepsReservedAttributes",
+      "component": "DynamoToStruct",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-27-6: made structuredToItemEncrypt drop reserved orig keys; the test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "keysTakeTheActionTheFlagSelects",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "made the key action always SIGN_ONLY; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "keyNamedInAListKeepsThatAction",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "let the key default overwrite a listed action; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "doNothingAttributesAreAlsoAllowedUnsigned",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "stopped adding doNothing names to the allowed-unsigned set; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "attributeWithTwoActionsIsRejected",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "made the second action win silently; then added names before checking them all; test failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "schemaActionsShapeTheEncryptedItem",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "decrypt treated the SIGN_ONLY attribute as DO_NOT_SIGN; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "tamperedSignOnlyValueIsRejected",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "decrypt treated the SIGN_ONLY attribute as DO_NOT_SIGN; baseline decrypt failed, test failed; run 2026-11-30-2: SE VerificationFailedException no longer wrapped: failed; message not copied: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "forcePlaintextWriteReturnsTheItem",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "builder dropped plaintextOverride; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "keyringAndCmmAreExclusive",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "swapped the two keyring/CMM messages; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "contextAttributeNeedsTheKeyFlag",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "defaulted the key action to SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT without the flag; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/MplConfinementTest.java",
+      "test": "mpl_calls_are_confined_to_internal_mpl",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "called DefaultCryptographicMaterialsManager.create from itemencryptor; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "missingKeyFailsBeforeThePlaintextPolicy",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "removed the encrypt key check, then separately the decrypt key check; test failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "missingContextAttributesAreAllNamed",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "removed the context-attribute check before the passthrough; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "cmmPathInteroperatesWithKeyringPath",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "builder ignored the CMM; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "sameActionTwiceIsAccepted",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "treated any repeat as a conflict; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "putItemKeepsTheOverrideConfiguration",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "made putItemInputTransform build a fresh request; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "getItemResponseIsDecryptedWithItsMetadata",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "removed the GetItem route, then made getItemOutputTransform build a fresh response; test failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "unconfiguredTablePassesThrough",
+      "component": "PublicTableEncryption",
+      "status": "SUSPECT",
+      "probe": "not probed: the pass-through is the transforms' existing behavior (DynamoDbEncryptionTransformsTest)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "rejectsWhatItCannotProtect",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "disabled each of the service, async and operation checks in turn; test failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "duplicateLogicalTableNameIsRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "disabled the duplicate logical name check; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "annotationsGiveTheActions",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "dropped the index-key rule, then mapped DO_NOTHING to signOnly; test failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "signAndIncludeWithTheKeyFlag",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "mapped SIGN_AND_INCLUDE to signOnly; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "keyMarkMustMatchTheKeyAction",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "ignored the key flag in the schema reader; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "attributeWithTwoMarksIsRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "disabled the doNothing conflict check; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "schemasThatDisagreeAreRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "disabled the merge conflict check; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "schemasWithDifferentKeysAreRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "dropped the sort key agreement check; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "markOnANestedBeanIsRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "dropped the nested-tag scan; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "staticSchemaTags",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "mapped DO_NOTHING to signOnly, then pointed the doNothing tag at the signOnly key; test failed each time"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "kmsKeyringNamesItsKeyAndCopiesTheAwsAnswer",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "KmsDataKeys GenerateDataKey AwsErrors.from resource set to null: failed; awsErrorCode derivation set to null: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "invalidKmsAnswerHasServiceAndKeyButNoErrorCode",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "service dropped on the invalid-data-key ServiceException: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "keyStoreNamesItsTableForDynamoDbFailures",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "KeyStoreTable GetItem resource set to null: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "keyStoreNamesItsKmsKeyForKmsFailures",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "KeyStoreKms decrypt service changed to DYNAMODB: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "missingBranchKeyNamesTheBranchKeyThroughTheHierarchicalKeyring",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "BranchKeyResource dropped on the missing-item ResourceNotFoundException: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "multiKeyringNamesTheChildThatFailed",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "KeyringResource name from getSimpleName instead of getName: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "kmsKeyResourceRegionComesOnlyFromAnArn",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "first probe (empty region accepted) passed; added the empty-region ARN case; re-probe failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "(helper asserts service, resource, awsErrorCode on every call)",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "Throttling branch resource dropped: errorCodes failed; cancellation-throttling service dropped: transactionCancellationReasons failed; Dispatch service dropped: requestsThatFailedToSend failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "duplicatePhysicalTableIsRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "duplicate-table check disabled: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "anInterceptorNeedsItsTableConfigs",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "missing-tableConfigs check disabled: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "aMissingOperationNameIsRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "null guard removed (Set.of contains(null) NPE): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "describeTablePassesThrough",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "default arm returns a toBuilder copy: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "batchWriteItemsAreEncrypted",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "BatchWriteItem arm passes the request through: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "queryAndScanResponsesAreDecrypted",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "Query output arm passes through: failed; Scan output arm passes through: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "duplicateLogicalTableNameIsRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "exception type changed to InvalidConfigurationException; assertThrowsExactly fails on the old DynamoDbEncryptionTransformsException; message assertion previously probed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "schemasWithDifferentPartitionKeysAreRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "partition-key comparison disabled: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "(rejection tests, type only)",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "expected type IllegalArgumentException -> InvalidConfigurationException with assertThrowsExactly; the old code fails them; messages previously probed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "(duplicate action, type only)",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "expected type IllegalArgumentException -> InvalidConfigurationException with assertThrowsExactly"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ParsedHeaderTest.java",
+      "test": "encryptAndDecryptReportTheSameHeader",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "full context replaced by stored context: failed; sort key dropped from v1 selector: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ParsedHeaderTest.java",
+      "test": "versionTwoSelectorContextHasTheIncludedAttributes",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "N legend decoded as S: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ParsedHeaderTest.java",
+      "test": "plaintextPassthroughHasNoHeader",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "Optional.of instead of ofNullable: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/SelectorContextTest.java",
+      "test": "versionOneKeys",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "attribute name keeps the aws-crypto-attr. prefix: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/SelectorContextTest.java",
+      "test": "missingKeyEntriesFail",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "missing-sort-value check disabled: failed; run 2026-11-30-2: thrown as DynamoDbItemEncryptorException instead of InvalidItemException (O-007): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/SelectorContextTest.java",
+      "test": "legendMustMatchTheAttributes",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "reverse key order: failed; run 2026-11-30-2: thrown as DynamoDbItemEncryptorException instead of InvalidItemException (O-007): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "kmsKeyringDecryptFailureNamesItsKey",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "KmsDataKeys Decrypt resource set to null: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "keyStoreCreateKeyNamesItsKmsKeyAndItsTable",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "KeyStoreKms generate resource null: failed; TransactWriteItems service KMS: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "metadataComesOnlyFromWhatTheConstructorIsGiven",
+      "component": "MplErrorMetadata",
+      "status": "TRUSTED",
+      "probe": "derivation also reads a cause one level down: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "itemEncryptorFailuresAreWrapped",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "wrap removed (rethrow): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/SelectorContextTest.java",
+      "test": "onlyCanonicalBase64IsAccepted",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "re-encode check removed: failed; run 2026-11-30-2: thrown as DynamoDbItemEncryptorException instead of InvalidItemException (O-007): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/SelectorContextTest.java",
+      "test": "anEmptyAttributeNameIsAllowed",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "empty name rejected again: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/SelectorContextTest.java",
+      "test": "legendOrderIsByUtf8Bytes",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "sort by String (UTF-16) order: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/SelectorContextTest.java",
+      "test": "versionTwoBinaryLegendAndSortName",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "aws_dbe_sort_name not added: failed; run 2026-11-30-2: thrown as DynamoDbItemEncryptorException instead of InvalidItemException (O-007): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ParsedHeaderTest.java",
+      "test": "versionTwoSelectorContextHasTheIncludedAttributes (decrypt side)",
+      "component": "PublicItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "decrypt header selector context emptied: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemBranchKeyIdSupplierTest.java",
+      "test": "keyOnlyContextGivesTheKey",
+      "component": "ItemBranchKeyIdSupplier",
+      "status": "TRUSTED",
+      "probe": "supplier given an empty attribute map: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemBranchKeyIdSupplierTest.java",
+      "test": "includedAttributesArriveWithTheTableAndKeyNames",
+      "component": "ItemBranchKeyIdSupplier",
+      "status": "TRUSTED",
+      "probe": "aws_dbe_sort_name dropped: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemBranchKeyIdSupplierTest.java",
+      "test": "aSupplierThatReturnsNoIdFails",
+      "component": "ItemBranchKeyIdSupplier",
+      "status": "TRUSTED",
+      "probe": "null id replaced by \"\": failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemBranchKeyIdSupplierTest.java",
+      "test": "contextWithoutTheKeyFails",
+      "component": "ItemBranchKeyIdSupplier",
+      "status": "TRUSTED",
+      "probe": "failure rewrapped as IllegalStateException: failed (run before the request lost its name accessors; the path is unchanged); run 2026-11-30-2: SelectorContext failures thrown as DynamoDbItemEncryptorException instead of InvalidItemException (O-007): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemBranchKeyIdSupplierTest.java",
+      "test": "theSuppliersOwnFailureReachesTheCaller",
+      "component": "ItemBranchKeyIdSupplier",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-2: supplier failure rewrapped in a new IllegalStateException in ItemBranchKeyIds: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/ConfigAccessTest.java",
+      "test": "aRegisteredReaderCannotBeReplaced",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-2 probe (guard removed: failed); reduced to the schema reader in run 2026-11-30-3"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "serviceFailuresKeepTheirDetails",
+      "component": "ServiceAndVerificationErrors",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-2 probes, plus run 2026-11-30-3: cause set to the MPL exception (skipping StructuredEncryption): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "itemEncryptorIsTheOneTheTableUses",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3 (kind now StructuredEncryption NoMatchingDataKeyException): NO_MATCHING_DATA_KEY not wrapped in CmmMaterialResolver: failed; earlier probes kept"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "materialsManagerFailuresBecomeTheSameKind",
+      "component": "StructuredEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3: requestId not copied, THROTTLING mapped to ServiceException, decrypt leg not wrapped: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbTableEncryptionConfigTest.java",
+      "test": "aMissingTableNameOrSchemaIsAnInvalidConfiguration",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3: required() made a no-op: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/ConfigAccessTest.java",
+      "test": "theConfigurationTypesExposeOnlyTheirSingleValueSettings",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3: public attributeActionsOnEncrypt() added back to the schema: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "aPrimaryKeyWithoutAnActionIsRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "label changed from Partition to Sort: message assertion failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "aDoNothingAttributeThatIsNotAllowedUnsignedIsRejected",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "message text changed: assertion failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "anAllowedUnsignedAttributeWithoutAnActionIsLeftUnsigned",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3 (baselines added): factory skipping every allowed-unsigned name: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "anAllowedUnsignedNameWithTheDbeReservedPrefixIsAccepted",
+      "component": "PublicTableEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3 (round trip): aws_dbe_ filter removed: failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "mismatchAndCryptographicFailuresBecomeTheirStructuredEncryptionKinds",
+      "component": "StructuredEncryptionMplKinds",
+      "status": "TRUSTED",
+      "probe": "failedCheck always false: failed; direct-cause-only check: failed; ENCRYPTION_CONTEXT_MISMATCH to default: failed; message not copied: failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "aSigningKeyTheMplCannotDecodeIsASecurityProviderFailure",
+      "component": "StructuredEncryptionMplKinds",
+      "status": "TRUSTED",
+      "probe": "decode failure thrown at once instead of when the key is used: failed; getter failure mapped same-kind (ValidationException): failed; earlier: getter not wrapped: failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "aVerificationKeyTheMplCannotDecodeIsASecurityProviderFailure",
+      "component": "StructuredEncryptionMplKinds",
+      "status": "TRUSTED",
+      "probe": "decode failure thrown at once instead of when the key is used: failed; getter failure mapped same-kind: failed; earlier: getter not wrapped: failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "materialsWithoutADataKeyFailThatCheckBeforeTheSigningKeyIsRead",
+      "component": "StructuredEncryptionMplKinds",
+      "status": "TRUSTED",
+      "probe": "decode failure thrown at once instead of when the key is used: failed; data-key guard removed from the encrypt key read: failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "signedFooterRoundTripsThroughTerminal",
+      "component": "StructuredEncryptionMplKinds",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3 (key now a supplier): every signature rejected: failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/FooterTest.java",
+      "test": "aSignatureOverAnotherHashFailsVerification",
+      "component": "StructuredEncryptionMplKinds",
+      "status": "TRUSTED",
+      "probe": "ECDSA check skipped: failed (no other native test caught that bypass before this test)"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "roundTripSignedSuiteRecoversPlaintext",
+      "component": "StructuredEncryptionMplKinds",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3 (key now a supplier): footer signature replaced with zeros: failed; every signature rejected: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aWrongKeyNextToAnotherKeyIsVerificationFailed",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "cryptographic attempt ignored: failed; nested attempts not flattened: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aChangedItemIsVerificationFailedAndATruncatedHeaderIsMalformed",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "cryptographic attempt ignored: failed; decrypt conversion removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aPlaintextItemIsMissingEncryptionAttributes",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "not probed by mutation in FailureKindsTest; plaintextReadDependsOnThePolicy pins the same kind (old DynamoDbItemEncryptorException assertion failed against the new code)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aFailedDecryptionWinsOverAnAwsFailureAndIsRetryableIfAnyAttemptIs",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "cryptographic attempt ignored: failed; retryable not copied: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "otherMaterialsManagerFailuresKeepTheirKind",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "mismatch mapped to InternalException: failed; decrypt conversion removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "putItemIsEncryptedUnderTheTableName",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3 (DB-ESDK kind): cryptographic attempt ignored: failed; decrypt conversion removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "itemEncryptorUsesTheTablesConfiguration",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3 (DB-ESDK kind): cryptographic attempt ignored: failed; decrypt conversion removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "plaintextReadDependsOnThePolicy",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3: the earlier DynamoDbItemEncryptorException assertion failed against MissingEncryptionAttributesException, so the assertion distinguishes the kind"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "awsFailuresAreAServiceFailureWithTheFirstOnesDetails",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "last AWS failure used: failed; cause dropped: failed; AWS attempt ignored: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aMissingBranchKeyIsResourceNotFound",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "an MPL exception naming a service counted as an AWS failure: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aKeyringForAnotherKeyIsNoMatchingDataKey",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "VALIDATION attempt not counted as another key: failed; decrypt conversion removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "clientSideAwsFailuresKeepTheirKind",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "any SDK cause counted as an AWS answer: failed; any VALIDATION counted as another key: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aCallersKeyringFailureNextToAnotherKeyReachesTheCaller",
+      "component": "DbEsdkExceptionBoundary",
+      "status": "TRUSTED",
+      "probe": "pass-through of a non-MPL attempt removed (reads as NoMatchingDataKey): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "aDoNothingAttributeIsLeftUnsigned",
+      "component": "ConfigAccessRemoval",
+      "status": "TRUSTED",
+      "probe": "derived allowed-unsigned set made empty (action == null filter); build failed with DynamoDbItemEncryptorException; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "theActionMapCannotBeChanged",
+      "component": "ConfigAccessRemoval",
+      "status": "TRUSTED",
+      "probe": "stored the mutable LinkedHashMap instead of Collections.unmodifiableMap; test failed at line 80"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "doNothingAttributesGetDoNothing",
+      "component": "ConfigAccessRemoval",
+      "status": "TRUSTED",
+      "probe": "read-path change only (ConfigAccess -> public getter); assertion unchanged from the probed PublicItemEncryptor test; the allowed-unsigned half moved to aDoNothingAttributeIsLeftUnsigned"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/enhancedclient/EnhancedClientSchemasTest.java",
+      "test": "annotationsGiveTheActions",
+      "component": "ConfigAccessRemoval",
+      "status": "TRUSTED",
+      "probe": "read-path change only (ConfigAccess -> public getter); doNothingAttributes assertion dropped, covered by aDoNothingAttributeIsLeftUnsigned"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+      "test": "reusingTheBuilderLeavesABuiltSchemaUnchanged",
+      "component": "ConfigAccessRemoval",
+      "status": "TRUSTED",
+      "probe": "constructor used builder.actions directly instead of a copy; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "aKeyNamedInDoNothingIsRejected",
+      "component": "ConfigAccessRemoval",
+      "status": "TRUSTED",
+      "probe": "schema re-put the default key action after the lists; build succeeded; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "anEncryptedBeaconIsTheHashUnderTheKeyDerivedFromTheKeyStoresBeaconKey",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "derived keys for name+\"x\"; failed (no key for secret)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aTableWithoutBeaconsHasNone",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "returned a rebuilt schema when no signed beacons; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aBeaconOnAnUnencryptedAttributeIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the encrypted-location check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aBeaconNamedLikeASignedAttributeIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the unencrypted-attribute name check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aBeaconWithTheReservedPrefixIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the aws_dbe_ check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "twoBeaconsOnOneLocationAreRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the same-location check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aPartOnlyBeaconNoCompoundBeaconUsesIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the PartOnly-use check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aSharedBeaconOfAnotherLengthIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the share length check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aBeaconSharedToItselfIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "skipped share checks; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "anEncryptedPartWhoseBeaconIsNotListedIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "skipped the not-configured check; failed (NPE, not the expected kind)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "anAsSetBeaconCannotBeAPart",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the AsSet part check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aSignedPartOnAnEncryptedAttributeIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the SIGN_ONLY check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aConstructorNamingAnUnknownPartIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the unknown-part check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "twoConstructorsWithTheSameRequiredPartsAreRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the duplicate-required-set check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aSharedPartNamedByTwoConstructorsIsADuplicate",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "added a shared part only once; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "overlappingPrefixesAreRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the prefix-overlap check in CompoundBeaconAssembler; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aVirtualFieldOverAnUnsignedAttributeIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the signed-location check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aSignedBeaconIsAddedToTheItemEncryptorsSchemaAsSignOnly",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "left the signed beacons out of the schema; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aCompoundBeaconWithASharedEncryptedPartIsNotSigned",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "ignored shared encrypted parts named by constructors; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aSignedBeaconNamedLikeAnyAttributeIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the signed-beacon name check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyReadFailuresTest.java",
+      "test": "aWriteGetsTheDbEsdkKindOfTheKeyStoresFailure (13 kinds)",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "rethrew the MPL exception unconverted: all 13 failed; CRYPTOGRAPHIC always SecurityProvider: the AEADBadTag case failed; NO_MATCHING arm removed: that case failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyReadFailuresTest.java",
+      "test": "aQueryGetsTheDbEsdkKindOfTheKeyStoresFailure",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "rethrew unconverted; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyReadFailuresTest.java",
+      "test": "configuringATableGetsTheDbEsdkKindOfTheKeyStoresFailure",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "rethrew unconverted; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "aBitLengthOutsideOneTo63IsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the upper bound; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "aBeaconWithoutABitLengthIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the required check; failed (NPE)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "aBeaconOverAVirtualFieldTakesItsNameAsNameAndLocation",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "virtualField no longer set the name; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "aCacheTtlThatIsNotWholePositiveSecondsIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "accepted sub-second TTLs; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "anEmptyPrefixIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "accepted an empty encrypted-part prefix; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "anEmptyConstructorListIsRejectedButNoneMeansTheDefault",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "accepted an empty constructor list; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "aBeaconConfigWithoutAStandardBeaconIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the standardBeacons check; failed (message named keyStore)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "theListsCannotBeChangedThroughTheirGetters",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "stored a mutable list; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "aSignedPartWithoutALocationReadsTheAttributeOfItsName",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "defaulted the location to the name; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "itemEncryptorSignsTheTablesSignedBeacons",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "interceptor used config.schema(); failed (No Crypto Action configured for attribute signedBeacon)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "aFreshEntryForAnotherBeaconKeyIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the key-ID check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "anExpiredEntryOfAnotherTypeIsReplaced",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "checked the type before the TTL; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "(moved file) cacheIdentifierMatchesTheDafnyByteLayout",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "scope byte 0x03 -> 0x04; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconKeyDerivationTest.java",
+      "test": "(moved file) endToEndBeaconValuesMatchDafnyGoldenVectors",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "changed the HKDF info prefix; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconVersionTest.java",
+      "test": "(moved file) partOnlyBeaconIsNotWritten",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "wrote PartOnly beacons; 3 tests failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/CompoundBeaconAssemblerTest.java",
+      "test": "(moved file) nakedValueJoinsSignedPartsOnSplit",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "default constructor emptied; 3 tests failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/StandardBeaconHasherTest.java",
+      "test": "(moved file) basicHashMatchesDafnyVectors",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "HMAC prefix 8 -> 7 bytes; 3 tests failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TermLocTest.java",
+      "test": "(moved file) locatesListElementByIndex",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "list bound off by one; failed. Lowering MAX_LIST_INDEX to 0xff failed no test (rejectsListIndexTooLarge checks only above the real maximum; pre-existing)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/VirtualFieldEvaluatorTest.java",
+      "test": "(moved file) prefixSuffixHandleNegativeLengths",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "negative prefix returned the input; failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "namedPartsBecomeTheConfiguredObjects",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "always a stand-in beacon: failed; always required: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "partitionSettingsAreNotServedYet",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the partition check; failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aWriteVersionOtherThanOneIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the writeVersion check; failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "anAllowedUnsignedNameWithTheAwsCryptoPrefixIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "item encryptor checked only aws_dbe_; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputWritesBeaconAndVersionTag (imports and package-private types only changed)",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the version tag in SearchInfo.addSignedBeacons; 2 tests failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "equalityRewritesAttrToBeaconNameAndBeaconizesValue (imports only changed)",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "dropped the key-expression rewrite; 3 tests failed. Dropping the filter-expression rewrite failed no test: the class has no filter-expression case (pre-existing gap)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ResultFilterTest.java",
+      "test": "removesFalsePositivesFromTheBeaconSuperset (imports only changed)",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "skipped the filter-expression pass; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/VirtualFieldEvaluatorTest.java",
+      "test": "theMostNegativeIntIsBeyondEveryString",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "negated prefix length as int again; failed (StringIndexOutOfBounds)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "anOptionalListSetEmptyIsRejected",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "optionalList accepted empty lists; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "anEntryExactlyTtlOldIsStillUsed",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "<= changed to <; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "anEncryptedBeaconIsTheHashUnderTheKeyDerivedFromTheKeyStoresBeaconKey (name differs from location)",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "derived keys under the location; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyCacheSharingTest.java",
+      "test": "tablesWithOneCacheAndOnePartitionIdReadTheBeaconKeyOnce",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "ignored the configured cache; failed (2 reads)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyCacheSharingTest.java",
+      "test": "tablesWithOneCacheAndDifferentPartitionIdsReadItEach",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "used one constant partition ID; failed (1 read)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "anOptionalListSetEmptyIsRejected (all lists)",
+      "component": "BeaconConfiguration",
+      "status": "TRUSTED",
+      "probe": "CompoundBeacon.encrypted accepted empty; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "itemEncryptorReadsWhatAPutWrote",
+      "component": "TransformsItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "stored the first table's encryptor under every table name; test failed (other table decrypted)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "itemEncryptorRejectsAnUnconfiguredTable",
+      "component": "TransformsItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "returned null instead of throwing ValidationException; test failed. Separately, mapped a null name to ValidationException; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "itemEncryptorUsesTheTablesConfiguration",
+      "component": "TransformsItemEncryptor",
+      "status": "TRUSTED",
+      "probe": "transforms.itemEncryptor mapped a null name to ValidationException; the new NPE assertion failed; unmodified code passes"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "compoundBeaconsArePlaintextPartsJoinedOnTheSeparator",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "dropped the part prefix from the naked value; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "virtualFieldsReadABooleanAsItsText",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "restored the old TermLoc.termToString (S only, every other type absent); failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aBooleanSourceGetsItsBeaconWritten",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "restored the old TermLoc.termToString (S only, every other type absent); failed (the pre-C write path left the beacon out); strengthened after independent review 1: BOOL read as \"TRUE\"/\"FALSE\"; failed (beacon differs from the string-source beacon)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "numbersAndNullsAreTheirText",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "restored the old TermLoc.termToString (S only, every other type absent); failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aBinarySourceFailsBothHalves",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "restored the old TermLoc.termToString (S only, every other type absent); failed; separately, skipped the virtual-field half in SearchInfo.resolveAttributes; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aListSourceFails",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "restored the old TermLoc.termToString (S only, every other type absent); failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "missingSourcesAreLeftOut",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "treated a missing required compound part as optional; failed. Separately, skipped a missing virtual part instead of returning absent; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aPartValueContainingTheSeparatorFails",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "removed the split-character check; failed; after independent review 3 also asserts resolveVirtualFields fails: made resolveVirtualFields swallow BeaconException; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aTableWithoutBeaconsResolvesNothing",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "threw for a table without beacon configuration; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "anUnconfiguredTableResolvesNothing",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "threw for an unconfigured table; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "nullArgumentsAreRejected",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "returned empty maps for a null table name or item; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "theResultCannotBeChanged",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "returned the mutable LinkedHashMap; failed; after independent review 3 also checks the compound map: returned the mutable compound map; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/VirtualFieldEvaluatorTest.java",
+      "test": "getValueReadsANumberAsItsTextAndRejectsABinary",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "restored the old TermLoc.termToString (S only, every other type absent); failed. Replaces getValueAbsentWhenPartNotString, which asserted a number source is absent, contrary to TermLoc.dfy AttrValueToString"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "fieldsAndBeaconsAreVisitedInNameOrder",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "names chosen after independent review 2 so that no Map.copyOf iteration (16 slots, any start, either direction) is name order; checked by a slot model over all 32 traversals (min 9 inversions) and 60 JVM runs of Map.copyOf (never sorted). Probe: dropped the virtual-field sort (iterate the Map.copyOf map), 3 runs, failed each time; dropped the compound sort, failed. Replaces theFirstFailureInNameOrderIsReported (independent review 1, blocking)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aNumberPartContributesItsText",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "restored the old TermLoc.termToString (S only, every other type absent); failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aBinarySourceFailsAPut",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "restored the old TermLoc.termToString (S only, every other type absent); failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/VirtualFieldEvaluatorTest.java",
+      "test": "getValueRejectsSetsAndMaps",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "returned \"\" for M; failed. Separately, returned \"\" for NS; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aPartOverAVirtualFieldUsesTheFieldsValue",
+      "component": "AttributeResolution",
+      "status": "TRUSTED",
+      "probe": "BeaconPart.locToString ignored virtual fields (read the location directly); failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "objectsThatDifferInOneSettingAreNotEqual",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "SignedPart.equals without prefix, BeaconKeySource.equals without cache, BeaconConfig.equals without virtualFields, CompoundBeacon.equals without separator, BeaconStyle.equals without sharedWith, DynamoDbTableEncryptionConfig.equals without cmm (after adding the cmm-instance case; it survived first), ItemEncryptionSchema.equals over configured actions: each failed; after review 1: BeaconKeySource, BeaconConfig, DynamoDbTableEncryptionConfig equals delegating to the component (Objects.equals), StandardBeacon.equals over location(), ItemEncryptionSchema.equals ignoring the flag: each failed; after review 2: BeaconConfig.standardBeacons and VirtualField.parts compared as sets: each failed; run 2026-12-03-1: StandardBeacon toString printing the raw location; order-insensitive compare of CompoundBeacon.encrypted, VirtualPart.transformations, BeaconConfig.signedParts: each failed the suite; run 2026-12-03-1: (BeaconObjectMatch) BeaconStyle equals by shared beacon name only, CompoundBeaconConstructorPart equals by name only: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "objectsWithTheSameValuesAreEqualAndHashAlike",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "StandardBeacon.equals over the raw location, VirtualPart.hashCode by identity, ItemEncryptionSchema.equals over configured actions: each failed; after review 1: ItemEncryptionSchema.toString in insertion order failed; after review 2: DynamoDbTableEncryptionConfig.hashCode with Objects.hashCode(cmm) failed (the separate hashCode test was removed as redundant); run 2026-12-03-1 (O-035): StandardBeacon equals on the raw location field, DynamoDbTableEncryptionConfig equals on the raw logicalTableName, ItemEncryptionSchema equals on configuredActions, StandardBeacon hashCode on the raw location: each failed the suite"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "noObjectEqualsNullOrAnotherType",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "CompoundBeaconConstructor.equals returning true for null: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "toBuilderBuildsAnEqualObject",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "BeaconConfig.toBuilder passing an empty compoundBeacons list, BeaconKeySource.toBuilder dropping partitionId, ItemEncryptionSchema.toBuilder dropping the key-action flag: each failed; after review 1: StandardBeacon and DynamoDbTableEncryptionConfig toBuilder dropping an explicit value equal to its default: each failed; after review 2: DynamoDbTableEncryptionConfig.toBuilder dropping the cmm failed; run 2026-12-03-1: ItemEncryptionSchema.toBuilder copying the actions in reverse order: the suite failed (new key-order assertion); run 2026-12-03-1: (BeaconObjectMatch) the VirtualField rebuild branch removed: failed (rebuild now throws for an unknown class)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "aDefaultedValueStaysADefaultInTheCopy",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "StandardBeacon.toBuilder copying location(), DynamoDbTableEncryptionConfig.toBuilder copying logicalTableName(): each failed; run 2026-12-03-1: StandardBeacon.toBuilder copying the resolved location: the suite failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "toStringNamesComponentsByClassAndNeverPrintsThem",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "ModelToString.addComponent appending the component itself: failed; after review 1: BeaconConfig printing the key store with add() failed; run 2026-12-03-1: (BeaconObjectMatch) DynamoDbTableEncryptionConfig toString leaving out the keyring: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "toStringUsesTheSdkFormAndLeavesOutUnsetFields",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "ModelToString.add appending null fields: failed; after review 1: ItemEncryptionSchema.toString in insertion order failed; after review 2: CompoundBeacon printing unset lists, StandardBeacon printing the resolved location: each failed; run 2026-12-03-1: (BeaconObjectMatch) BeaconStyle toString swapping Shared/SharedSet: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "anExplicitValueStaysExplicitInTheCopy",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: StandardBeacon.toBuilder dropping a location equal to the name, DynamoDbTableEncryptionConfig.toBuilder dropping a logical name equal to the table name (this test failed: expected <t> but was <u>), ItemEncryptionSchema.toBuilder dropping listed key actions: each failed the suite"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aTableWithNoLogicalTableNameBindsTheTableName",
+      "component": "ModelValueMethods",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: logicalTableName() defaulting to tableName + \"_\": DynamoDbEncryptionTransformsTest failed (1 of 29)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "theListedBeaconItselfMatches",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the beacon check throwing for every listed object: this test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "anEqualBeaconBuiltSeparatelyMatches",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the beacon check comparing by identity (listed != passed): this test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconThatDiffersInOneSettingIsRejectedByBuild",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: probes 1 (no shared-style check), 2 (name-only compare), 3 (no shared encrypted part check), 4 (no compound encrypted part check), 7 (location dropped from differences), 13 (check not called in build()): each failed this test"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aConstructorPartMatchesTheListedPartOrAnEqualOne",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the constructor check comparing by identity: this test failed; re-probed after the single-pass lookup (each lookup list emptied, both kind branches skipped, identity compare): each caught"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aConstructorPartThatDiffersFromTheListedPartIsRejectedByBuild",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: probes 5 (constructor check removed), 14 (kind mismatch skipped): each failed this test; skipping the EncryptedPart-vs-SignedPart kind mismatch: failed (reverse-direction case); re-probed after the lookup refactor (shared signed lookup, shared encrypted lookup, both kind-mismatch branches, the signed check): each failed; re-probed after the single-pass lookup (each lookup list emptied, both kind branches skipped, identity compare): each caught"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aConstructorPartIsMatchedAgainstTheSharedParts",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: probe 6 (shared signed lookup removed): failed; re-probed after the lookup refactor (shared signed lookup, shared encrypted lookup, both kind-mismatch branches, the signed check): each failed; re-probed after the single-pass lookup (each lookup list emptied, both kind branches skipped, identity compare): each caught"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aNameWithNoListedObjectAndASelfShareAreLeftToConversion",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: probes 8 (self-share skip removed), 9 (throw when no listed object): each failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "namedPartsBecomeTheConfiguredObjects",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: probes 17 (signed lookup removed), 18 (encrypted lookup removed): each failed (17 survived before the signed constructor part was added)"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aSharedStyleTakesTheListedBeacon",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: probe 15 (always a stand-in): failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aBeaconSharedToItselfGetsAStandIn",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: probe 16 (no in-progress check, recursion on self-share): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aConstructorPartIsMatchedAgainstTheSharedEncryptedParts",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the shared encrypted lookup removed: failed; re-probed after the lookup refactor (shared signed lookup, shared encrypted lookup, both kind-mismatch branches, the signed check): each failed; re-probed after the single-pass lookup (each lookup list emptied, both kind branches skipped, identity compare): each caught"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aBeaconSharedToAnUnlistedNameGetsAStandIn",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: an unlisted target returning null instead of a stand-in: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aShareCycleIsRejected",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the in-progress check removed (unbounded recursion on the cycle): failed; now also pins the object-match message prefix"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "stylesAreCheckedBeforeConstructors",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: constructors checked before styles: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aMissingRequiredValueIsReportedBeforeAMismatch",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the reference check run before the required-value checks: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "sharedEncryptedPartsAreCheckedBeforeCompoundBeacons",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: compound encrypted parts checked before shared ones: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aCompoundBeaconsOwnEncryptedPartsAreCheckedBeforeItsConstructors",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: constructors checked before own encrypted parts: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aPartNameListedTwiceIsLeftToConversion",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the listed-once condition removed (first match used): failed; each of the three skip conditions removed in turn (twice in one list, own and shared, both shared lists): each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "anOwnPartNamedLikeASharedPartIsRejected",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the converter own-vs-shared signed check removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aSharedSignedAndASharedEncryptedPartOfOneNameAreRejected",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the converter duplicate-name check in combine disabled: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aNameInBothOwnPartListsIsMatchedAgainstTheOwnSignedPart",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: the earlier skip-any-duplicate rule, and the own-signed lookup returning null: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "anOwnSignedAndAnOwnEncryptedPartOfOneNameAreAccepted",
+      "component": "BeaconObjectMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-03-1: pins that conversion accepts the configuration (the premise of the own-signed match); a converter that rejected it would fail. Not mutation-probed: no converter change would be plausible here"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconOverTheListedFieldOrAnEqualOneMatches",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: field compared by identity instead of equals: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconOverAFieldThatDiffersFromTheListedOneIsRejectedByBuild",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: field mismatch throw removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconPassedToAStyleOrAPartIsCheckedForItsField",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: field mismatch throw removed; field check of the passed beacon skipped: each failed; (after review 1, constructor-part case added) the constructor part field check skipped: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aCopyOfTheBeaconKeepsItsField",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: toBuilder() not copying the field; field mismatch throw removed: each failed; message now pinned (review 1), toBuilder() not copying the field re-probed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "settingTheLocationDropsTheField",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: location(String) keeping the field: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconsFieldIsCheckedBeforeItsStyle",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: field check moved after the style check; field mismatch throw removed: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aFieldNotListedOrListedTwiceIsLeftToConversion",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: skip on size == 1 changed to non-empty, and to size <= 1: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ModelValueMethodsTest.java",
+      "test": "objectsWithTheSameValuesAreEqualAndHashAlike",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: (existing test, re-probed for this component) StandardBeacon.equals comparing the kept field: failed on \"StandardBeacon from a virtual field vs named after it\""
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "renamingTheBeaconKeepsItsField",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: name(String) clearing the field: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconPassedOverAnEqualFieldMatches",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: field compared by identity: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aBeaconOverAFieldNotListedOrListedTwiceIsRejected",
+      "component": "BeaconVirtualFieldMatch",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: converter skipping a duplicate field name: failed. It pins conversion messages; the BeaconConfig skip itself is pinned by BeaconReferencesTest.aFieldNotListedOrListedTwiceIsLeftToConversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconNameListedTwiceIsLeftToConversion",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: beacon lookup taking the first of a name listed twice: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aMismatchNamesEveryDifferingField",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: only the first differing field recorded: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aPartNameListedTwiceIsLeftToConversion",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: (extended) each of the own-signed, own-encrypted and shared-encrypted twice conditions removed: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aShareCycleIsRejectedByBuild",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: style beacon check removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aShareChainPassesBuildAndIsRejectedByConversion",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: converter chain message changed: failed. build() runs outside assertThrows, so a build-time rejection would also fail it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aStandardBeaconNameListedTwiceIsRejected",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: converter duplicate-name check removed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aConstructorNamingAnOwnEncryptedPartWithAnUnlistedBeaconIsRejectedForTheBeacon",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: BeaconReferences constructor skip removed (build throws first): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "anOwnSignedAndAnOwnEncryptedPartOfOneNameAreAccepted",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: (strengthened) converter taking the last part of the name (the encrypted one): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aConstructorPartNamingAnOwnEncryptedPartWithAnUnlistedBeaconIsLeftToConversion",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: skip removed; skip applied only when an encrypted part is passed: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "otherConstructorPartsOverABeaconNotListedOnceAreStillMatched",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: skip widened to shared parts; skip widened to a beacon listed twice: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconWhoseOwnNameIsListedTwiceIsStillChecked",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: field check skipped for a listed beacon whose name is listed twice: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconPassedUnderANameListedTwiceIsNotCheckedForItsField",
+      "component": "BeaconMatchMessages",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-04-1: passed beacon field checked without a match: failed"
+    }
+  ]
+}

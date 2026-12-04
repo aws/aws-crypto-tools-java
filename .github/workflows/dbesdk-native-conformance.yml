@@ -1,0 +1,50 @@
+# Cross-language DB-ESDK conformance for the native Java server, built from this
+# repository's own commit, the way the ESDK repositories call commons'
+# esdk-test-server-reusable.yml. Commons' dbesdk-test-server-reusable.yml checks
+# out the calling repository (dbe-repository defaults to the caller) at dbe-ref and
+# overlays it on the `java-native` server entry (workingTreeOverlay keyed by the
+# repository name), so a pull request tests its head commit and a push tests the
+# pushed commit, whichever branch it is. focus: java-native runs only the pairs
+# with the native server on one leg; every server still launches.
+#
+# commons-ref: the `java-native` entry and the JDK 8 the native MPL build needs
+# exist only on commons dbesdk-native-java-unverified for now; switch both refs
+# below to main once that lands there.
+
+name: DB-ESDK Native Java Conformance
+
+on:
+  pull_request:
+    paths:
+      - "test-server/dbesdk/**"
+      - "dbesdk/**"
+      - "structured-encryption/**"
+      - "mpl/**"
+      - "gradlew"
+      - "gradle/wrapper/**"
+      - ".github/workflows/dbesdk-native-conformance.yml"
+  push:
+    paths:
+      - "test-server/dbesdk/**"
+      - "dbesdk/**"
+      - "structured-encryption/**"
+      - "mpl/**"
+      - "gradlew"
+      - "gradle/wrapper/**"
+      - ".github/workflows/dbesdk-native-conformance.yml"
+  workflow_dispatch:
+
+jobs:
+  conformance:
+    uses: aws/aws-crypto-tools-commons/.github/workflows/dbesdk-test-server-reusable.yml@dbesdk-native-java-unverified
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      commons-ref: dbesdk-native-java-unverified
+      # A pull request's github.sha is a merge commit; test the head commit instead.
+      dbe-ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      focus: java-native
+      # This repository has no CodeBuild runner yet.
+      runner: ubuntu-latest

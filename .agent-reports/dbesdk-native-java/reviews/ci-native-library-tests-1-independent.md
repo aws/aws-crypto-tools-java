@@ -1,0 +1,26 @@
+# Independent review: ci-native-library-tests
+Base: 3853cf17ced4964d21eec55177d7c57438ac175c  Head: bfcff16e31abe50d75277f72a4c37c33d7a3d47a  Reviewer: dbesdk-native-java-reviewer
+Blocking findings: 0
+Non-blocking findings: 4
+
+## Blocking
+none
+
+## Non-blocking
+- .github/workflows/dbesdk-native-test-server.yml:55 — `COMMONS_REF_DEFAULT: main` follows a moving branch. A model change on commons `main` can break this repo's CI with no change here, and because the `paths` filters (lines 21-38) only watch this repo, the break surfaces on the next unrelated PR, not on the commons change that caused it. The flip itself was planned: the removed comment said "pin the feature branch until it merges, then flip this default to `main`", and GitHub's compare page reports "main is up to date with all commits from huaye/dbesdk-test-server-common", so the model the server built against is on `main` today. Pinning a commons commit SHA, or noting the trade-off in the comment, would make the failure mode visible. Evidence: https://github.com/aws/aws-crypto-tools-commons/compare/main...huaye/dbesdk-test-server-common ; https://github.com/aws/aws-crypto-tools-commons/tree/main/dbesdk/test-server/model lists `dbesdk-test-server.smithy` and `smithy-build.json`. (unsure whether the operator wants a pin)
+- .github/workflows/dbesdk-native-test-server.yml:78-83 — The new library step runs first with default `if: success()`, so a single failing library test skips the whole test-server step, and that run reports nothing about the server. If both signals are wanted on every run, the server step could use `if: ${{ !cancelled() }}`; the upload step already uses `if: always()` (line 86), so reports from whichever steps ran are kept either way. Evidence: GitHub Actions default step condition is `success()` (https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/evaluate-expressions-in-workflows-and-actions#status-check-functions). (unsure, a design preference)
+- .github/workflows/dbesdk-native-test-server.yml:17 and :89 — The header comment (lines 1-6) now says the workflow covers the library and its test server, but the workflow `name` is still "DB-ESDK Native Java Test Server" and the artifact is still `dbesdk-native-test-server-reports`, which now also holds `dbesdk/build/...` library reports. Someone looking for library test results in the Actions UI won't find them under these names. Renaming changes the required-check name if branch protection references it, so it may be deliberately left. Evidence: diff lines 17, 89, 91-92. (unsure)
+- .github/workflows/dbesdk-native-test-server.yml:24 and :35 — The same comment appears in both trigger blocks. It is accurate (`./gradlew -p dbesdk test` runs the root `gradlew`, and `test-server/dbesdk` has its own wrapper covered by `test-server/dbesdk/**`), so this is only a note: changes to root `settings.gradle.kts`/`build.gradle.kts` correctly are not triggers, because `-p dbesdk` finds `dbesdk/settings.gradle.kts` and runs dbesdk as its own build. The root `settings.gradle.kts` confirms dbesdk is not included ("dbesdk is not included ... Build it with `./gradlew -p dbesdk build`"). No change needed. Evidence: settings.gradle.kts:7-9; dbesdk/settings.gradle.kts:1.
+
+Checked and correct:
+- Commit message and header-comment claim that the included build compiles and jars dbesdk but runs none of its tests. `test-server/dbesdk/settings.gradle.kts:22` has `includeBuild("../../dbesdk")`, and `test-server/dbesdk/build.gradle.kts` has no `includedBuild(...)` task dependency (`grep -n "includedBuild\|dependsOn"` shows only `dependsOn("smithyBuild")` at :143 and :147). Gradle runs included-build tasks only as dependencies of the root build's tasks (https://docs.gradle.org/8.14.1/userguide/composite_builds.html, the `--include-build` example shows only `compileJava`/`jar` of the included build).
+- The "242 dbesdk/ unit tests" count. `grep -rE "^ *@(Test|Property|Example|ArchTest|ParameterizedTest)" dbesdk/src/test | wc -l` printed `242`.
+- The "credential-free" claim for the new step. Only `BeaconKeySourceTest` and `MplConfinementTest` mention KMS or key stores, and `BeaconKeySourceTest` builds `KeyStoreBeaconKeySource` with local fixtures (lines 53-159). I saw no client construction or `getenv`.
+- JDK: `dbesdk/build.gradle.kts:15-16` says "Build with a JDK 21+ ... no toolchain is pinned", matching `setup-java` 21 (workflow :71-76). Both wrappers use Gradle 8.14.1.
+- `dbesdk/build.gradle.kts:63-68` lists the `archunit` engine, so `./gradlew -p dbesdk test` also runs the `@ArchTest` MPL-confinement rule.
+- The root `gradlew` is executable in the worktree (`ls -l gradlew` printed `-rwxr-xr-x`).
+
+## Not checked
+- I did not run the workflow or `./gradlew -p dbesdk test` / the test-server build locally, so I have not confirmed that the 242 tests pass on a clean runner or that the server compiles against the current commons `main` model (only that `main` contains every commit of the old feature branch).
+- I could not read the git index mode of `gradlew` (`git ls-files -s` calls failed in this sandbox), so its executable bit is confirmed for the worktree only.
+- Behavior against Dafny, test falsifiability, and SDK v2 conventions do not apply: the diff touches only a CI workflow file and no Java or tests.

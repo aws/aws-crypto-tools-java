@@ -44,101 +44,146 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  */
 class RegistryConcurrencyIntegrationTest {
 
-    private static final DdbItemCodec ITEM_CODEC = new DdbItemCodec();
-    private static final Map<String, AttributeValue> PLAINTEXT_ITEM =
+  private static final DdbItemCodec ITEM_CODEC = new DdbItemCodec();
+  private static final Map<String, AttributeValue> PLAINTEXT_ITEM = Map.of(
+    "pk",
+    AttributeValue.fromS("concurrency-partition-key"),
+    "payload",
+    AttributeValue.fromS("concurrent-round-trip-plaintext")
+  );
+
+  @Test
+  void registryIsThreadSafeUnderConcurrentCreateAndResolve() throws Exception {
+    DbesdkTestServerHandlers handlers = new DbesdkTestServerHandlers();
+    ClientRegistry registry = handlers.registry();
+
+    int threadCount = 8;
+    int createsPerThread = 25;
+    ExecutorService pool = Executors.newFixedThreadPool(threadCount);
+    CountDownLatch startGate = new CountDownLatch(1);
+    List<Future<List<String>>> futures = new ArrayList<>();
+
+    try {
+      for (int t = 0; t < threadCount; t++) {
+        futures.add(
+          pool.submit(() -> {
+            startGate.await();
+            List<String> ids = new ArrayList<>();
+            for (int i = 0; i < createsPerThread; i++) {
+              CreateClientOutput created = handlers
+                .createClientHandler()
+                .createClient(
+                  CreateClientInput.builder().config(rawAesConfig()).build(),
+                  null
+                );
+              String clientId = created.getClientId();
+              ids.add(clientId);
+
+              // Round-trip a DDB item against the referenced client.
+              EncryptItemOutput encrypted = handlers
+                .encryptItemHandler()
+                .encryptItem(
+                  EncryptItemInput
+                    .builder()
+                    .clientId(clientId)
+                    .plaintextItem(ITEM_CODEC.toModel(PLAINTEXT_ITEM))
+                    .build(),
+                  null
+                );
+              DecryptItemOutput decrypted = handlers
+                .decryptItemHandler()
+                .decryptItem(
+                  DecryptItemInput
+                    .builder()
+                    .clientId(clientId)
+                    .encryptedItem(encrypted.getEncryptedItem())
+                    .build(),
+                  null
+                );
+              assertEquals(
+                ITEM_CODEC.toModel(PLAINTEXT_ITEM),
+                decrypted.getPlaintextItem(),
+                "each client's item round-trip must preserve the plaintext"
+              );
+
+              // Concurrent resolves must always find the entry.
+              assertTrue(
+                registry.resolve(clientId).isPresent(),
+                "a freshly registered ClientId must resolve"
+              );
+            }
+            return ids;
+          })
+        );
+      }
+
+      startGate.countDown();
+
+      Set<String> allIds = new HashSet<>();
+      List<String> collected = new ArrayList<>();
+      for (Future<List<String>> future : futures) {
+        collected.addAll(future.get(120, TimeUnit.SECONDS));
+      }
+      allIds.addAll(collected);
+
+      int expected = threadCount * createsPerThread;
+      assertEquals(
+        expected,
+        collected.size(),
+        "every CreateClient call must have returned an id"
+      );
+      assertEquals(
+        expected,
+        allIds.size(),
+        "every minted ClientId must be unique across all threads"
+      );
+      assertEquals(
+        expected,
+        registry.size(),
+        "the registry must retain exactly one entry per successful CreateClient"
+      );
+      for (String id : Collections.unmodifiableSet(allIds)) {
+        assertTrue(
+          registry.resolve(id).isPresent(),
+          "every minted ClientId must remain resolvable after the stress run"
+        );
+      }
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  private static DBEClientConfig rawAesConfig() {
+    RawAesKeyringConfig rawAes = RawAesKeyringConfig
+      .builder()
+      .keyNamespace("concurrency-namespace")
+      .keyName("concurrency-key")
+      .wrappingKey(ByteBuffer.wrap(new byte[32]))
+      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+      .build();
+    return DBEClientConfig
+      .builder()
+      .logicalTableName("concurrency-table")
+      .partitionKeyName("pk")
+      .attributeActionsOnEncrypt(
         Map.of(
-            "pk", AttributeValue.fromS("concurrency-partition-key"),
-            "payload", AttributeValue.fromS("concurrent-round-trip-plaintext"));
-
-    @Test
-    void registryIsThreadSafeUnderConcurrentCreateAndResolve() throws Exception {
-        DbesdkTestServerHandlers handlers = new DbesdkTestServerHandlers();
-        ClientRegistry registry = handlers.registry();
-
-        int threadCount = 8;
-        int createsPerThread = 25;
-        ExecutorService pool = Executors.newFixedThreadPool(threadCount);
-        CountDownLatch startGate = new CountDownLatch(1);
-        List<Future<List<String>>> futures = new ArrayList<>();
-
-        try {
-            for (int t = 0; t < threadCount; t++) {
-                futures.add(pool.submit(() -> {
-                    startGate.await();
-                    List<String> ids = new ArrayList<>();
-                    for (int i = 0; i < createsPerThread; i++) {
-                        CreateClientOutput created = handlers.createClientHandler().createClient(
-                            CreateClientInput.builder().config(rawAesConfig()).build(), null);
-                        String clientId = created.getClientId();
-                        ids.add(clientId);
-
-                        // Round-trip a DDB item against the referenced client.
-                        EncryptItemOutput encrypted = handlers.encryptItemHandler().encryptItem(
-                            EncryptItemInput.builder()
-                                .clientId(clientId)
-                                .plaintextItem(ITEM_CODEC.toModel(PLAINTEXT_ITEM))
-                                .build(),
-                            null);
-                        DecryptItemOutput decrypted = handlers.decryptItemHandler().decryptItem(
-                            DecryptItemInput.builder()
-                                .clientId(clientId)
-                                .encryptedItem(encrypted.getEncryptedItem())
-                                .build(),
-                            null);
-                        assertEquals(ITEM_CODEC.toModel(PLAINTEXT_ITEM), decrypted.getPlaintextItem(),
-                            "each client's item round-trip must preserve the plaintext");
-
-                        // Concurrent resolves must always find the entry.
-                        assertTrue(registry.resolve(clientId).isPresent(),
-                            "a freshly registered ClientId must resolve");
-                    }
-                    return ids;
-                }));
-            }
-
-            startGate.countDown();
-
-            Set<String> allIds = new HashSet<>();
-            List<String> collected = new ArrayList<>();
-            for (Future<List<String>> future : futures) {
-                collected.addAll(future.get(120, TimeUnit.SECONDS));
-            }
-            allIds.addAll(collected);
-
-            int expected = threadCount * createsPerThread;
-            assertEquals(expected, collected.size(),
-                "every CreateClient call must have returned an id");
-            assertEquals(expected, allIds.size(),
-                "every minted ClientId must be unique across all threads");
-            assertEquals(expected, registry.size(),
-                "the registry must retain exactly one entry per successful CreateClient");
-            for (String id : Collections.unmodifiableSet(allIds)) {
-                assertTrue(registry.resolve(id).isPresent(),
-                    "every minted ClientId must remain resolvable after the stress run");
-            }
-        } finally {
-            pool.shutdownNow();
-        }
-    }
-
-    private static DBEClientConfig rawAesConfig() {
-        RawAesKeyringConfig rawAes = RawAesKeyringConfig.builder()
-            .keyNamespace("concurrency-namespace")
-            .keyName("concurrency-key")
-            .wrappingKey(ByteBuffer.wrap(new byte[32]))
-            .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-            .build();
-        return DBEClientConfig.builder()
-            .logicalTableName("concurrency-table")
-            .partitionKeyName("pk")
-            .attributeActionsOnEncrypt(Map.of(
-                "pk", CryptoAction.SIGN_ONLY,
-                "payload", CryptoAction.ENCRYPT_AND_SIGN))
-            .cmm(CryptographicMaterialsManager.builder()
-                .defaultMember(DefaultCmmConfig.builder()
-                    .keyring(Keyring.builder().rawAes(rawAes).build())
-                    .build())
-                .build())
-            .build();
-    }
+          "pk",
+          CryptoAction.SIGN_ONLY,
+          "payload",
+          CryptoAction.ENCRYPT_AND_SIGN
+        )
+      )
+      .cmm(
+        CryptographicMaterialsManager
+          .builder()
+          .defaultMember(
+            DefaultCmmConfig
+              .builder()
+              .keyring(Keyring.builder().rawAes(rawAes).build())
+              .build()
+          )
+          .build()
+      )
+      .build();
+  }
 }

@@ -1,5 +1,7 @@
 # Beacon (standard beacon) — Behavior Spec
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 Scope: the **standard beacon** primitive of the Dafny `DynamoDbEncryption` module
 (`src/Beacon.dfy`, Dafny module `BaseBeacon`). This is the searchable-encryption
 feature's foundational, byte-testable crypto primitive: it maps a plaintext terminal

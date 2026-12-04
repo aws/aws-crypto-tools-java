@@ -1,0 +1,116 @@
+package software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions;
+
+import software.amazon.cryptography.materialproviders.exceptions.Resource;
+import software.amazon.cryptography.materialproviders.exceptions.Service;
+
+/**
+ * Root of every exception StructuredEncryption throws. Unchecked, with one {@code final} subclass
+ * per kind of failure; branch on the subclass, never on the message, which can change in any
+ * release.
+ *
+ * <p>StructuredEncryption makes no AWS calls itself. When the materials manager throws a Material
+ * Providers Library (MPL) exception, StructuredEncryption throws its own exception of the matching
+ * kind with the MPL exception as the cause, and copies the MPL exception's service details:
+ * {@link #service()}, {@link #resource()}, {@link #awsErrorCode()} and {@link #requestId()}. They
+ * are null for a failure StructuredEncryption detected itself. An MPL exception of a kind
+ * StructuredEncryption doesn't know becomes an {@link InternalException}.
+ */
+public abstract class StructuredEncryptionException extends RuntimeException {
+
+  private static final long serialVersionUID = 1L;
+
+  private final Service service;
+  private final Resource resource;
+  private final String awsErrorCode;
+  private final String requestId;
+
+  StructuredEncryptionException(Builder<?, ?> builder) {
+    super(builder.message, builder.cause);
+    this.service = builder.service;
+    this.resource = builder.resource;
+    this.awsErrorCode = builder.awsErrorCode;
+    this.requestId = builder.requestId;
+  }
+
+  /** The AWS service that failed or answered with the failure; null when unknown. */
+  public Service service() {
+    return service;
+  }
+
+  /**
+   * What the failure is about, such as a KMS key or a key store table; null when unknown. Test it
+   * with {@code instanceof}.
+   */
+  public Resource resource() {
+    return resource;
+  }
+
+  /** The error code AWS returned, such as {@code ThrottlingException}; null when there is none. */
+  public String awsErrorCode() {
+    return awsErrorCode;
+  }
+
+  /** The AWS request ID of the failed call; null when unknown. */
+  public String requestId() {
+    return requestId;
+  }
+
+  /**
+   * Builds one kind of {@link StructuredEncryptionException}.
+   *
+   * @param <B> the concrete builder, returned by each setter
+   * @param <E> the exception it builds
+   */
+  public abstract static class Builder<
+    B extends Builder<B, E>,
+    E extends StructuredEncryptionException
+  > {
+
+    private String message;
+    private Throwable cause;
+    private Service service;
+    private Resource resource;
+    private String awsErrorCode;
+    private String requestId;
+
+    Builder() {}
+
+    public B message(String message) {
+      this.message = message;
+      return self();
+    }
+
+    public B cause(Throwable cause) {
+      this.cause = cause;
+      return self();
+    }
+
+    /** Sets {@link StructuredEncryptionException#service()}. */
+    public B service(Service service) {
+      this.service = service;
+      return self();
+    }
+
+    /** Sets {@link StructuredEncryptionException#resource()}. */
+    public B resource(Resource resource) {
+      this.resource = resource;
+      return self();
+    }
+
+    /** Sets {@link StructuredEncryptionException#awsErrorCode()}. */
+    public B awsErrorCode(String awsErrorCode) {
+      this.awsErrorCode = awsErrorCode;
+      return self();
+    }
+
+    /** Sets {@link StructuredEncryptionException#requestId()}. */
+    public B requestId(String requestId) {
+      this.requestId = requestId;
+      return self();
+    }
+
+    abstract B self();
+
+    public abstract E build();
+  }
+}

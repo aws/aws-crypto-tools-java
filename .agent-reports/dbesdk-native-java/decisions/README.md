@@ -1,0 +1,73 @@
+# Design decisions (rule 14)
+
+One file per decision. Each records its status, the source it was read from, and the date.
+
+- `approved`: the source says the operator chose it. Build on it.
+- `open`: proposed or implied, but no source says the operator settled it. Don't build on it;
+  list it under "Decisions waiting on the operator" in the run report.
+
+Rebuilt 2026-11-27 (run 2026-11-27-1). Earlier records did not survive, so this index was rebuilt
+from the operator's notes vault (read only) and the planning records under `../planning/`.
+
+| ID | Decision | Status |
+|---|---|---|
+| D-001 | StructuredEncryption is a separate, database-agnostic library that calls the CMM | approved |
+| D-002 | StructuredEncryption wraps dependency failures in its own exception of the same kind | approved |
+| D-003 | StructuredEncryption's table name input becomes `namespace` | approved |
+| D-004 | Native exception kind names | approved (confirmed 2026-11-27) |
+| D-005 | MPL target for now: the Dafny-compiled MPL | superseded by D-009 (2026-11-27) |
+| D-006 | One dbesdk module; every MPL call confined to `dynamodb.internal.mpl` | approved; layout superseded by D-007 |
+| D-007 | StructuredEncryption library layout (`structured-encryption/`) | approved direction; layout for review |
+| D-008 | No Dafny-compiled code in the native APIs or the test-runner setup; test-only oracles allowed | approved (2026-11-27) |
+| D-009 | Native MPL from the MPL working branch and open MPL PRs, precedence main > PR > work branch; supersedes D-005 | approved (2026-11-27) |
+| D-010 | The examples (outside `errorhandling/`) define the public API; native code matches them; Dafny wins on behavior | approved (2026-11-28) |
+| D-011 | Error-handling examples don't need to compile yet; the others must | approved (2026-11-28) |
+| D-012 | Gate GetEncryptedDataKeyDescription in the conformance suite; implement later | approved (2026-11-28) |
+| O-001 | Exception hierarchy: unchecked parent `DynamoDbEncryptionException`, `ValidationException` subclasses (proposal 1E); StructuredEncryption keeps its own parent | approved, with a change (2026-11-27) |
+| O-002 | Remaining error-handling proposal questions 1F, 1H, 1I, 3B, 4A, 4D, 4E, 4F | approved: take the proposal (1F, 1I, 4E need the proposal text) |
+| O-003 | Public package root `software.amazon.cryptography.dbencryptionsdk.*`, same as Dafny | approved (2026-11-27) |
+| O-004 | Rename the implemented StructuredEncryption exception classes to the D-004 names | approved (2026-11-27) |
+| D-013 | MPL error metadata (`Service`, resource types, accessors) added to the in-repo native MPL; DB-ESDK-detected resources stay in DB-ESDK | approved (2026-11-28) |
+| O-005 | Expose `ParsedHeader` on the item-encryptor responses, option (a) | approved (2026-11-28) |
+| O-006 | DB-ESDK exceptions built SDK v2 style: `XException.builder()` returning a narrowing `Builder` interface | approved (2026-11-30) |
+| O-007 | Branch key ID supplier context failures and selector-context failures throw `InvalidItemException` | approved (2026-11-30) |
+| O-008 | StructuredEncryption's `CryptoAction` moves out of `internal` and is the one public enum everywhere (revised 2026-11-30) | approved (2026-11-30) |
+| O-009 | Public DB-ESDK types may expose MPL value types (`EncryptedDataKey`, `EncryptionContext`) | approved (2026-11-30) |
+| D-014 | Branch key ID request keeps `attributes()` only; Javadoc names the version-2 keys | approved (2026-11-30) |
+| O-010 | Public getters on example-built types: only what an example reads or Dafny outputs; `ParsedHeader.signedAttributeActions()` gets a proposal | approved (2026-11-30); amended by O-014, O-021 |
+| O-011 | An unconfigured table's `itemEncryptor` throws the DB-ESDK `ValidationException` | approved (2026-11-30) |
+| O-012 | `ParsedHeader.signedAttributeActions()` stays `Map<String, CryptoAction>` | approved (2026-11-30) |
+| O-013 | StructuredEncryption MPL-facing exceptions; chain DB-ESDK -> SE -> MPL -> AWS SDK | approved (2026-11-30) |
+| O-014 | Single-value config getters restored; `internal.ConfigAccess` removed (amends O-010) | approved (2026-11-30); amended by O-021 |
+| O-015 | `ItemEncryptorConfig` internal; test server on the public builders | approved (2026-11-30) |
+| O-016 | Table config missing table name or schema: `InvalidConfigurationException` | approved (2026-11-30) |
+| O-017 | Beacon configuration points (a)-(e) | approved (2026-11-30); (b) amended by O-033 |
+| O-018 | MPL decrypt failure surfaces as one DB-ESDK kind per case; classification next to `MplFailures`; built with O-020 | approved (2026-11-30) |
+| O-019 | StructuredEncryption has a counterpart for every MPL kind that can reach it; `default` wraps in `InternalException` | approved (2026-11-30) |
+| O-020 | No StructuredEncryption or MPL class escapes a DB-ESDK operation; builds O-018 | approved (2026-11-30) |
+| O-021 | `ConfigAccess` deleted; collection settings get public read-only (unmodifiable) getters | approved (2026-12-01) |
+| O-022 | `aws-crypto-` names reserved and unsupported everywhere, allowed-unsigned included (diverges from Dafny) | approved (2026-12-01) |
+| O-023 | `EncryptedDataKeyDescription` proposed in a later run; `encryptedDataKeys()` then | approved (2026-12-01) |
+| O-024 | `retryKind()`, `isCredentialsFailure()` built with the MPL error metadata work | approved (2026-12-01) |
+| O-025 | Beacon key reads convert every MPL failure into its DB-ESDK kind (no SE level) | approved (2026-12-01) |
+| O-026 | `internal.search` stays public; `DynamoDbEncryptionTransforms.itemEncryptor(String)`; interceptor takes encryptors from its transforms | approved (2026-12-01) |
+| O-027 | Keep `ItemEncryptionSchema.attributeActionsOnEncrypt()` | approved (2026-12-01) |
+| O-028 | Multi-tenant key source (`multipleBeaconKeys`) is its own component after C | approved (2026-12-01) |
+| O-029 | A beacon object passed in configuration must equal (value equality) the listed one of that name; after O-031 | approved (2026-12-01) |
+| O-030 | Keep Dafny's duplicate shared-part rule; raise upstream | approved (2026-12-01) |
+| O-031 | `toBuilder`/`equals`/`hashCode`/`toString` on every public model class; own component after C | approved (2026-12-01); amended by O-036 |
+| O-032 | Beacon components gated on `ddb-transforms` until the search features can be declared | approved (2026-12-01) |
+| O-033 | `BeaconKeySource.cache` takes the native MPL cache; supersedes O-017 (b)'s `cache(CacheType)` | approved (2026-12-01) |
+| O-034 | Runtime `BeaconException` settled in the next error-handling run ("one error format for the whole DB-ESDK") | approved direction (2026-12-01) |
+| O-035 | `equals`/`hashCode` compare resolved values; `toBuilder()` keeps what was configured; `logicalTableName` defaults to the table name (examples) | approved (2026-12-02) |
+| O-036 | Plain `toBuilder()`; no `CopyableBuilder`/`ToCopyableBuilder` (amends O-031) | approved (2026-12-02) |
+| O-037 | No builders for `BeaconStyle`, `CompoundBeaconConstructor`, `CompoundBeaconConstructorPart` | approved (2026-12-02) |
+| O-038 | `transforms.ExprContext` package-private if unused publicly; responses unchanged | approved (2026-12-02) |
+| O-039 | `BeaconStyle.sharedWith()` returns `Optional<StandardBeacon>`; constructor parts expose `encryptedPart()`/`signedPart()` | approved (2026-12-02) |
+| O-040 | Beacon object check runs in `BeaconConfig.Builder.build()`; differs from Dafny's error order | approved (2026-12-02) |
+| O-041 | `CompoundBeaconConstructorPart` keeps `encryptedPart()`/`signedPart()`, no `type()` | approved (2026-12-03) |
+| O-042 | `StandardBeacon` keeps its `VirtualField`; `BeaconConfig.build()` checks it equals the listed one | approved (2026-12-03) |
+| O-043 | Object check skips a standard beacon name listed twice and a constructor part whose own encrypted part's beacon is unlisted | approved (2026-12-03) |
+| D-015 | Keep the name `CustomComponentException` (covers every caller-supplied component in 4D) | approved (2026-11-30) |
+
+O-numbered records keep their IDs after approval so earlier run reports stay readable.

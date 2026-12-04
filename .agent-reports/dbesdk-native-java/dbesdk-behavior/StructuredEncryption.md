@@ -1,5 +1,7 @@
 # StructuredEncryption — Behavior Spec
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 **Module:** `StructuredEncryption` — the foundational structured / field-level encryption core of DB-ESDK.
 **Source of truth:** the Dafny `.dfy` source under `aws-database-encryption-sdk-dynamodb/DynamoDbEncryption/dafny/StructuredEncryption/` (NOT the `specification/` prose, NOT transpiled Java). Where the English spec and Dafny disagree, Dafny wins; §7 records the disagreements.
 **Status:** draft, generated from the `structuredencryption-discovery.md` checklist in this same folder (Steps 0–6 verified against source + test vectors). No native Java has been written for this module yet.

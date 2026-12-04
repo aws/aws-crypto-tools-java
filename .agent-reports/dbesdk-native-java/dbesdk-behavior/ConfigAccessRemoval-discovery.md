@@ -1,0 +1,7 @@
+- [x] 1. Source: the native `ConfigAccess` readers (`DynamoDbItemEncryptor`, `DynamoDbEncryptionTransforms`) and `TableItemEncryptors` callers (`DynamoDbEncryptionInterceptor`, transforms), at 8a53dfa.
+- [x] 2. Dafny model: `DynamoDbTableEncryptionConfig.java` (smithy-generated) 128-136 at DB-ESDK `origin/main` 2c5c6d2e, read this run.
+- [x] 3. Behavior unchanged: the allowed-unsigned set derived from `DO_NOTHING` entries equals the old `doNothing` set (ConfigAccessRemoval.md §2).
+- [x] 4. Tests: schema map read-only; a `doNothing` attribute stays unsigned through the item encryptor; both probed.
+- [x] 5. Spec prose: no requirement on how config is read.
+- [x] 6. Decisions: O-021 approved; no new decision needed (no new public getter beyond the one O-021 names).
+- [x] 7. Spec written: ConfigAccessRemoval.md; PublicTableEncryption.md §4a corrected.

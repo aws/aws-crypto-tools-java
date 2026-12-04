@@ -1,0 +1,11 @@
+- [x] 1. Source: `DynamoDbEncryption/dafny/DynamoDbEncryption/src/DynamoDbEncryptionBranchKeyIdSupplier.dfy` at origin/main 2c5c6d2e.
+- [x] 2. Smithy: `Model/DynamoDbEncryption.smithy` 878-930.
+- [x] 3. Read the .dfy: one method, GetBranchKeyId', and ConvertToMplError.
+- [x] 4. Contracts: ConvertContextForSelector's ensures (Util.dfy 81-130).
+- [x] 5. Tests: `test/DynamoDbEncryptionBranchKeyIdSupplierTest.dfy` listed.
+- [x] 6. Spec prose: `specification/dynamodb-encryption-client/ddb-encryption-branch-key-id-supplier.md` (cited by the Util.dfy annotations); no disagreement found.
+- [x] 7. Non-obvious: error mapping (generic MPL error, opaque pass-through).
+- [x] 8. Non-goals: the Create operation (the native interface is itself the MPL supplier).
+- [x] 9. Spec written: ItemBranchKeyIdSupplier.md.
+- [x] 10. Source pointers: above.
+- [x] 11. Design decisions: shape fixed by the examples (D-010); open: request accessor names, error kinds (planning/item-branch-key-id-supplier-proposal.md).

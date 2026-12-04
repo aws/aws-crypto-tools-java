@@ -1,5 +1,7 @@
 # BeaconValueLocation (TermLoc + set beaconization) — discovery checklist
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 - [x] 1. Locate the module's Dafny source tree — `DynamoDbEncryption/dafny/DynamoDbEncryption/src/` (`TermLoc.dfy`, `Beacon.dfy`, `Virtual.dfy`), same module as prior beacon work.
 - [x] 2. Read the module's Smithy model (public surface) — TermLoc is internal (parsed form of a TerminalLocation string); the StandardBeacon surface (loc/style/asSet) was covered in Beacon discovery. No new standalone operation.
 - [x] 3. Read every .dfy file under src/ — read `TermLoc.dfy` in full (285 lines); `Beacon.dfy:215-390` (ValueToSet/getHash/getHashSet/getHashNonSet/Beaconize*Set); `Virtual.dfy:375-387` (VirtToBytes). Virtual-field internals (GetVirtField) deferred (non-goal §7).

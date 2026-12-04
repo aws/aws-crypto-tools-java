@@ -14,31 +14,42 @@ import software.amazon.smithy.java.server.RequestContext;
  * {@code DBESDKClientError}; a missing/unknown {@code ClientId} yields a
  * {@code GenericServerError} before any DBE call.
  */
-public final class EncryptStructureHandler implements EncryptStructureOperation {
+public final class EncryptStructureHandler
+  implements EncryptStructureOperation {
 
-    private final StructuredClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final StructuredDataCodec codec;
+  private final StructuredClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final StructuredDataCodec codec;
 
-    public EncryptStructureHandler(
-            StructuredClientGuard guard, OperationWrapper wrapper, StructuredDataCodec codec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.codec = codec;
-    }
+  public EncryptStructureHandler(
+    StructuredClientGuard guard,
+    OperationWrapper wrapper,
+    StructuredDataCodec codec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.codec = codec;
+  }
 
-    @Override
-    public EncryptStructureOutput encryptStructure(
-            EncryptStructureInput input, RequestContext context) {
-        return wrapper.invoke("EncryptStructure", () -> {
-            StructuredClient client = guard.resolve(input.getClientId());
-            var encrypted = client.encryptStructure(
-                input.getTableName(),
-                codec.toDbe(input.getPlaintextStructure()),
-                codec.toDbeCryptoSchema(input.getCryptoSchema()));
-            return EncryptStructureOutput.builder()
-                .encryptedStructure(codec.toWire(encrypted))
-                .build();
-        });
-    }
+  @Override
+  public EncryptStructureOutput encryptStructure(
+    EncryptStructureInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "EncryptStructure",
+      () -> {
+        StructuredClient client = guard.resolve(input.getClientId());
+        var encrypted = client.encryptStructure(
+          input.getTableName(),
+          codec.toDbe(input.getPlaintextStructure()),
+          codec.toDbeCryptoSchema(input.getCryptoSchema())
+        );
+        return EncryptStructureOutput
+          .builder()
+          .encryptedStructure(codec.toWire(encrypted))
+          .build();
+      }
+    );
+  }
 }

@@ -1,0 +1,11 @@
+- [x] 1. Located: `DynamoDbEncryptionTransforms/src/AttributeResolver.dfy` (48 lines) plus the helpers it calls in DynamoDbMiddlewareSupport.dfy, DdbMiddlewareConfig.dfy, DDBSupport.dfy, CompoundBeacon.dfy, Virtual.dfy, TermLoc.dfy, at 2c5c6d2e.
+- [x] 2. Smithy: `ResolveAttributes`, `ResolveAttributesInput` (TableName, Item required; Version optional), `ResolveAttributesOutput` (two string maps), transforms smithy 62-120.
+- [x] 3. Read in full: AttributeResolver.dfy; the GetVirtualFields/GetCompoundBeacons/GetRandomPartition/TermToString/AttrValueToString/VirtToString/getNaked/TryConstructor(s) functions (pointers in AttributeResolution.md §7).
+- [x] 4. Contracts: `Resolve` requires/ensures only ValidConfig; loops ensure every key is a configured virtual field / beacon; getNaked ensures a non-empty value when present.
+- [x] 5. Tests: no Dafny test calls ResolveAttributes, GetVirtualFields or GetCompoundBeacons (git grep, 0 hits in */test and TestVectors); Beacon.dfy TestNumbersNormalize shows N sources in beacons. Examples give the concrete pairs ("L-5678.U-011899988199", "CAt").
+- [x] 6. Spec prose: virtual.md 56-57 disagrees with TermToString (§5); no spec section for ResolveAttributes.
+- [x] 7. Non-obvious: whole-call failure semantics across the split methods (§2.3); TermToString conversion and the native divergence it fixes (§3); unicode-char:false ordering.
+- [x] 8. Non-goals: partitions (B), multi-tenant source (O-028), commons tests (§6).
+- [x] 9. Spec written: AttributeResolution.md.
+- [x] 10. Source pointers: AttributeResolution.md §7.
+- [x] 11. Decisions: the public shape is D-010 (examples) with proposal item 14's "no Version argument" (O-017 approved the proposal); the error class follows O-034. One point for the operator, listed in the run report: the TermToString parity fix changes write-path beacons for N/BOOL/NULL/B/set/L/M sources (Dafny wins, so built; surfaced for review).

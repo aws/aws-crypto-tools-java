@@ -1,0 +1,369 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+package software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
+import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.DecryptMaterialsRequest;
+import software.amazon.cryptography.materialproviders.DecryptMaterialsResponse;
+import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsRequest;
+import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsResponse;
+import software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource;
+import software.amazon.cryptography.materialproviders.exceptions.Service;
+import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
+import software.amazon.cryptography.materialproviders.Keyring;
+import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
+import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
+
+class DynamoDbItemEncryptorTest {
+
+  private static final ItemEncryptionSchema SCHEMA = ItemEncryptionSchema
+    .builder()
+    .partitionKeyName("pk")
+    .encryptAndSign("secret")
+    .signOnly("signed")
+    .doNothingPrefix(":")
+    .build();
+
+  private static Keyring keyring() {
+    return RawAesKeyring
+      .builder()
+      .keyNamespace("ns")
+      .keyName("name")
+      .wrappingKey(new byte[32])
+      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+      .build();
+  }
+
+  private static DynamoDbItemEncryptor encryptor(PlaintextOverride override) {
+    return DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(SCHEMA)
+      .keyring(keyring())
+      .algorithmSuite(DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384)
+      .plaintextOverride(override)
+      .build();
+  }
+
+  private static final Map<String, AttributeValue> ITEM = Map.of(
+    "pk", AttributeValue.fromS("key"),
+    "secret", AttributeValue.fromS("hidden"),
+    "signed", AttributeValue.fromS("visible"),
+    ":free", AttributeValue.fromS("unsigned")
+  );
+
+  // The schema's actions reach the encrypted item: the ENCRYPT_AND_SIGN value becomes a 0xFFFF
+  // binary that stores the original S type id 0x0001 (ddb-attribute-serialization.md), SIGN_ONLY
+  // and prefixed DO_NOTHING values pass through, and the header and footer are added.
+  @Test
+  void schemaActionsShapeTheEncryptedItem() {
+    Map<String, AttributeValue> encrypted = encryptor(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
+    ).encryptItem(ITEM).encryptedItem();
+
+    byte[] secret = encrypted.get("secret").b().asByteArray();
+    assertArrayEquals(new byte[] { 0x00, 0x01 }, new byte[] { secret[0], secret[1] });
+    assertEquals(2 + "hidden".getBytes(StandardCharsets.UTF_8).length + 16, secret.length);
+    assertEquals("visible", encrypted.get("signed").s());
+    assertEquals("unsigned", encrypted.get(":free").s());
+    assertNotNull(encrypted.get("aws_dbe_head").b());
+    assertNotNull(encrypted.get("aws_dbe_foot").b());
+
+    Map<String, AttributeValue> decrypted = encryptor(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
+    ).decryptItem(encrypted).plaintextItem();
+    assertEquals(ITEM, decrypted);
+  }
+
+  // An attribute named with doNothing(...) is left out of the signature, so changing it after
+  // encryption doesn't fail verification. Dafny accepts DO_NOTHING only for allowed-unsigned
+  // attributes, so the encryptor must make it one.
+  @Test
+  void aDoNothingAttributeIsLeftUnsigned() {
+    DynamoDbItemEncryptor encryptor = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").doNothing("d").build())
+      .keyring(keyring())
+      .build();
+    Map<String, AttributeValue> encrypted = new HashMap<>(
+      encryptor
+        .encryptItem(Map.of("pk", AttributeValue.fromS("key"), "d", AttributeValue.fromS("v1")))
+        .encryptedItem()
+    );
+    assertEquals("v1", encrypted.get("d").s());
+    encrypted.put("d", AttributeValue.fromS("v2"));
+    assertEquals("v2", encryptor.decryptItem(encrypted).plaintextItem().get("d").s());
+  }
+
+  // A partition key named in doNothing(...) keeps DO_NOTHING, and the item encryptor rejects it:
+  // Dafny accepts only SIGN_ONLY or SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT for a key.
+  @Test
+  void aKeyNamedInDoNothingIsRejected() {
+    DynamoDbItemEncryptor.Builder builder = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").doNothing("pk").build())
+      .keyring(keyring());
+    assertThrowsExactly(DynamoDbItemEncryptorException.class, builder::build);
+  }
+
+  // A tampered SIGN_ONLY value fails verification, so the schema's signOnly list is authenticated.
+  // The untampered item decrypts first, so a decrypt that rejects everything can't pass.
+  @Test
+  void tamperedSignOnlyValueIsRejected() {
+    DynamoDbItemEncryptor encryptor = encryptor(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
+    );
+    Map<String, AttributeValue> encrypted = new HashMap<>(
+      encryptor.encryptItem(ITEM).encryptedItem()
+    );
+    assertEquals(ITEM, encryptor.decryptItem(encrypted).plaintextItem());
+    encrypted.put("signed", AttributeValue.fromS("changed"));
+    VerificationFailedException failure = assertThrowsExactly(
+      VerificationFailedException.class,
+      () -> encryptor.decryptItem(encrypted)
+    );
+    // StructuredEncryption detected it; the DB-ESDK kind wraps that failure (D-002).
+    assertEquals(
+      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException.class,
+      failure.getCause().getClass()
+    );
+    assertEquals(failure.getCause().getMessage(), failure.getMessage());
+  }
+
+  // An AWS service failure from the materials manager reaches the caller as the DB-ESDK kind with
+  // the MPL's service details copied through StructuredEncryption, on both encrypt and decrypt.
+  @Test
+  void serviceFailuresKeepTheirDetails() {
+    AwsServiceException awsAnswer = AwsServiceException
+      .builder()
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("KMSInternalException").build())
+      .requestId("request-1")
+      .build();
+    KmsKeyResource key = KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/k");
+    software.amazon.cryptography.materialproviders.exceptions.ServiceException mplFailure =
+      new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
+        "KMS failed",
+        awsAnswer,
+        Service.KMS,
+        key
+      );
+    CryptographicMaterialsManager failingCmm = new CryptographicMaterialsManager() {
+      @Override
+      public GetEncryptionMaterialsResponse getEncryptionMaterials(GetEncryptionMaterialsRequest request) {
+        throw mplFailure;
+      }
+
+      @Override
+      public DecryptMaterialsResponse decryptMaterials(DecryptMaterialsRequest request) {
+        throw mplFailure;
+      }
+    };
+    DynamoDbItemEncryptor failing = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(SCHEMA)
+      .cmm(failingCmm)
+      .build();
+    Map<String, AttributeValue> encrypted = encryptor(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
+    ).encryptItem(ITEM).encryptedItem();
+
+    for (ServiceException failure : new ServiceException[] {
+      assertThrowsExactly(ServiceException.class, () -> failing.encryptItem(ITEM)),
+      assertThrowsExactly(ServiceException.class, () -> failing.decryptItem(encrypted)),
+    }) {
+      // DB-ESDK -> StructuredEncryption -> MPL; the DB-ESDK copies the details from the level below.
+      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException
+        structuredEncryptionFailure = assertInstanceOf(
+          software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException.class,
+          failure.getCause()
+        );
+      assertSame(mplFailure, structuredEncryptionFailure.getCause());
+      assertEquals("request-1", structuredEncryptionFailure.requestId());
+      assertEquals("KMS failed", failure.getMessage());
+      assertEquals(Service.KMS, failure.service());
+      assertSame(key, failure.resource());
+      assertEquals("KMSInternalException", failure.awsErrorCode());
+      assertEquals("request-1", failure.requestId());
+    }
+  }
+
+  // FORCE_PLAINTEXT_WRITE returns the item unchanged, with no header (behavior spec §3 step 4).
+  @Test
+  void forcePlaintextWriteReturnsTheItem() {
+    assertEquals(
+      ITEM,
+      encryptor(PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ)
+        .encryptItem(ITEM)
+        .encryptedItem()
+    );
+  }
+
+  // A plaintext item is rejected unless the policy allows plaintext reads (behavior spec §4 step 4).
+  @Test
+  void plaintextReadDependsOnThePolicy() {
+    assertEquals(
+      ITEM,
+      encryptor(PlaintextOverride.FORBID_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ)
+        .decryptItem(ITEM)
+        .plaintextItem()
+    );
+    DynamoDbItemEncryptor forbidding = encryptor(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
+    );
+    MissingEncryptionAttributesException error = assertThrowsExactly(
+      MissingEncryptionAttributesException.class,
+      () -> forbidding.decryptItem(ITEM)
+    );
+    assertEquals("Encrypted item missing expected header and footer attributes", error.getMessage());
+  }
+
+  // The primary key check comes before the plaintext policies, so an item without its key never
+  // passes through (Dafny EncryptItem and DecryptItem check it first; behavior spec §3, §4 step 1).
+  @Test
+  void missingKeyFailsBeforeThePlaintextPolicy() {
+    Map<String, AttributeValue> keyless = Map.of(
+      "signed", AttributeValue.fromS("visible"),
+      "secret", AttributeValue.fromS("hidden")
+    );
+    DynamoDbItemEncryptor passthrough = encryptor(
+      PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ
+    );
+    DynamoDbItemEncryptorException onEncrypt = assertThrowsExactly(
+      DynamoDbItemEncryptorException.class,
+      () -> passthrough.encryptItem(keyless)
+    );
+    DynamoDbItemEncryptorException onDecrypt = assertThrowsExactly(
+      DynamoDbItemEncryptorException.class,
+      () -> passthrough.decryptItem(keyless)
+    );
+    // Dafny KeyMissingMsg, with the item's names sorted.
+    assertEquals(
+      "On Encrypt : Partition key 'pk' does not exist in item. " +
+      "Item contains these attributes : secret signed.",
+      onEncrypt.getMessage()
+    );
+    assertEquals(
+      "On Decrypt : Partition key 'pk' does not exist in item. " +
+      "Item contains these attributes : secret signed.",
+      onDecrypt.getMessage()
+    );
+  }
+
+  // Every missing signAndIncludeInEncryptionContext attribute is named, sorted (Dafny
+  // ContextMissingMsg), and the check also runs before a FORCE_PLAINTEXT_WRITE passthrough.
+  @Test
+  void missingContextAttributesAreAllNamed() {
+    ItemEncryptionSchema schema = ItemEncryptionSchema
+      .builder()
+      .partitionKeyName("pk")
+      .signAndIncludePrimaryKeysInEncryptionContext(true)
+      .signAndIncludeInEncryptionContext("zeta", "alpha")
+      .build();
+    DynamoDbItemEncryptor passthrough = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(schema)
+      .keyring(keyring())
+      .plaintextOverride(PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ)
+      .build();
+    DynamoDbItemEncryptorException error = assertThrowsExactly(
+      DynamoDbItemEncryptorException.class,
+      () -> passthrough.encryptItem(Map.of("pk", AttributeValue.fromS("key")))
+    );
+    assertEquals(
+      "These attributes were configured with SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT" +
+      " but were not present in item to be encrypted.alpha,zeta",
+      error.getMessage()
+    );
+  }
+
+  // A caller-supplied CMM is used as given: an item encrypted through a CMM over the keyring
+  // decrypts through the keyring path, so both paths reach the same materials.
+  @Test
+  void cmmPathInteroperatesWithKeyringPath() {
+    DynamoDbItemEncryptor viaCmm = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(SCHEMA)
+      .cmm(DefaultCryptographicMaterialsManager.create(keyring()))
+      .build();
+    Map<String, AttributeValue> encrypted = viaCmm.encryptItem(ITEM).encryptedItem();
+    assertEquals(
+      ITEM,
+      encryptor(PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ)
+        .decryptItem(encrypted)
+        .plaintextItem()
+    );
+  }
+
+  // Exactly one of keyring and CMM (behavior spec §2 item 1).
+  @Test
+  void keyringAndCmmAreExclusive() {
+    DynamoDbItemEncryptor.Builder both = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(SCHEMA)
+      .keyring(keyring())
+      .cmm(DefaultCryptographicMaterialsManager.create(keyring()));
+    DynamoDbItemEncryptor.Builder neither = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(SCHEMA);
+    DynamoDbItemEncryptorException bothError = assertThrowsExactly(
+      DynamoDbItemEncryptorException.class,
+      both::build
+    );
+    DynamoDbItemEncryptorException neitherError = assertThrowsExactly(
+      DynamoDbItemEncryptorException.class,
+      neither::build
+    );
+    assertEquals("Cannot provide both a keyring and a CMM", bothError.getMessage());
+    assertEquals("Must provide either a keyring or a CMM", neitherError.getMessage());
+  }
+
+  // signAndIncludeInEncryptionContext without the key flag leaves the keys SIGN_ONLY, which the
+  // item encryptor rejects for a version-2 configuration (behavior spec §2 item 3).
+  @Test
+  void contextAttributeNeedsTheKeyFlag() {
+    ItemEncryptionSchema schema = ItemEncryptionSchema
+      .builder()
+      .partitionKeyName("pk")
+      .signAndIncludeInEncryptionContext("c")
+      .build();
+    DynamoDbItemEncryptor.Builder builder = DynamoDbItemEncryptor
+      .builder()
+      .logicalTableName("table")
+      .schema(schema)
+      .keyring(keyring());
+    DynamoDbItemEncryptorException error = assertThrowsExactly(
+      DynamoDbItemEncryptorException.class,
+      builder::build
+    );
+    assertEquals(
+      "Partition key attribute action MUST be SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT",
+      error.getMessage()
+    );
+  }
+}

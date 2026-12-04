@@ -24,37 +24,42 @@ import software.amazon.smithy.java.core.serde.Codec;
  */
 public final class ConfigMarshaller {
 
-    private final Codec codec;
+  private final Codec codec;
 
-    public ConfigMarshaller() {
-        this.codec = Rpcv2CborCodec.builder().build();
-    }
+  public ConfigMarshaller() {
+    this.codec = Rpcv2CborCodec.builder().build();
+  }
 
-    /** Marshal any config struct to its rpcv2Cbor wire bytes. */
-    public byte[] marshal(SerializableStruct config) {
-        ByteBuffer buffer = codec.serialize(config);
-        byte[] bytes = new byte[buffer.remaining()];
-        buffer.get(bytes);
-        return bytes;
-    }
+  /** Marshal any config struct to its rpcv2Cbor wire bytes. */
+  public byte[] marshal(SerializableStruct config) {
+    ByteBuffer buffer = codec.serialize(config);
+    byte[] bytes = new byte[buffer.remaining()];
+    buffer.get(bytes);
+    return bytes;
+  }
 
-    /** Unmarshal wire bytes back into a config struct using the given builder. */
-    public <T extends SerializableStruct> T unmarshal(byte[] wire, ShapeBuilder<T> builder) {
-        return codec.deserializeShape(wire, builder);
-    }
+  /** Unmarshal wire bytes back into a config struct using the given builder. */
+  public <T extends SerializableStruct> T unmarshal(
+    byte[] wire,
+    ShapeBuilder<T> builder
+  ) {
+    return codec.deserializeShape(wire, builder);
+  }
 
-    /** Round-trip a whole client config through the wire form. */
-    public DBEClientConfig roundTrip(DBEClientConfig config) {
-        return unmarshal(marshal(config), DBEClientConfig.builder());
-    }
+  /** Round-trip a whole client config through the wire form. */
+  public DBEClientConfig roundTrip(DBEClientConfig config) {
+    return unmarshal(marshal(config), DBEClientConfig.builder());
+  }
 
-    /** Round-trip a CMM (possibly deeply nested) through the wire form. */
-    public CryptographicMaterialsManager roundTrip(CryptographicMaterialsManager cmm) {
-        return unmarshal(marshal(cmm), CryptographicMaterialsManager.builder());
-    }
+  /** Round-trip a CMM (possibly deeply nested) through the wire form. */
+  public CryptographicMaterialsManager roundTrip(
+    CryptographicMaterialsManager cmm
+  ) {
+    return unmarshal(marshal(cmm), CryptographicMaterialsManager.builder());
+  }
 
-    /** Round-trip a keyring (possibly deeply nested) through the wire form. */
-    public Keyring roundTrip(Keyring keyring) {
-        return unmarshal(marshal(keyring), Keyring.builder());
-    }
+  /** Round-trip a keyring (possibly deeply nested) through the wire form. */
+  public Keyring roundTrip(Keyring keyring) {
+    return unmarshal(marshal(keyring), Keyring.builder());
+  }
 }

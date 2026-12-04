@@ -14,30 +14,41 @@ import software.amazon.smithy.java.server.RequestContext;
  * {@code DBESDKClientError}; an unknown {@code ClientId} yields a
  * {@code GenericServerError} before any DBE call.
  */
-public final class EncryptPathStructureHandler implements EncryptPathStructureOperation {
+public final class EncryptPathStructureHandler
+  implements EncryptPathStructureOperation {
 
-    private final StructuredClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final StructuredDataCodec codec;
+  private final StructuredClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final StructuredDataCodec codec;
 
-    public EncryptPathStructureHandler(
-            StructuredClientGuard guard, OperationWrapper wrapper, StructuredDataCodec codec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.codec = codec;
-    }
+  public EncryptPathStructureHandler(
+    StructuredClientGuard guard,
+    OperationWrapper wrapper,
+    StructuredDataCodec codec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.codec = codec;
+  }
 
-    @Override
-    public EncryptPathStructureOutput encryptPathStructure(
-            EncryptPathStructureInput input, RequestContext context) {
-        return wrapper.invoke("EncryptPathStructure", () -> {
-            StructuredClient client = guard.resolve(input.getClientId());
-            var encrypted = client.encryptPathStructure(
-                input.getTableName(),
-                codec.toDbeCryptoList(input.getPlaintextStructure()));
-            return EncryptPathStructureOutput.builder()
-                .encryptedStructure(codec.toWireCryptoList(encrypted))
-                .build();
-        });
-    }
+  @Override
+  public EncryptPathStructureOutput encryptPathStructure(
+    EncryptPathStructureInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "EncryptPathStructure",
+      () -> {
+        StructuredClient client = guard.resolve(input.getClientId());
+        var encrypted = client.encryptPathStructure(
+          input.getTableName(),
+          codec.toDbeCryptoList(input.getPlaintextStructure())
+        );
+        return EncryptPathStructureOutput
+          .builder()
+          .encryptedStructure(codec.toWireCryptoList(encrypted))
+          .build();
+      }
+    );
+  }
 }

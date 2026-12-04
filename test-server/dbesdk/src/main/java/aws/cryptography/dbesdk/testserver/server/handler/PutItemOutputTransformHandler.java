@@ -20,47 +20,62 @@ import software.amazon.smithy.java.server.RequestContext;
  * to the wire shape. A PutItem output with no old-item attributes passes
  * through with no attributes.
  */
-public final class PutItemOutputTransformHandler implements PutItemOutputTransformOperation {
+public final class PutItemOutputTransformHandler
+  implements PutItemOutputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public PutItemOutputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public PutItemOutputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public PutItemOutputTransformOutput putItemOutputTransform(
-            PutItemOutputTransformInput input, RequestContext context) {
-        return wrapper.invoke("PutItemOutputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
-            PutItemInput wireInput = input.getOriginalInput();
-            PutItemOutput wireOutput = input.getSdkOutput();
+  @Override
+  public PutItemOutputTransformOutput putItemOutputTransform(
+    PutItemOutputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "PutItemOutputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
+        PutItemInput wireInput = input.getOriginalInput();
+        PutItemOutput wireOutput = input.getSdkOutput();
 
-            PutItemRequest originalInput = PutItemRequest.builder()
-                .tableName(wireInput.getTableName())
-                .item(itemCodec.toDdb(wireInput.getItem()))
-                .build();
+        PutItemRequest originalInput = PutItemRequest
+          .builder()
+          .tableName(wireInput.getTableName())
+          .item(itemCodec.toDdb(wireInput.getItem()))
+          .build();
 
-            PutItemResponse.Builder sdkOutput = PutItemResponse.builder();
-            if (wireOutput.hasAttributes()) {
-                sdkOutput.attributes(itemCodec.toDdb(wireOutput.getAttributes()));
-            }
+        PutItemResponse.Builder sdkOutput = PutItemResponse.builder();
+        if (wireOutput.hasAttributes()) {
+          sdkOutput.attributes(itemCodec.toDdb(wireOutput.getAttributes()));
+        }
 
-            PutItemResponse transformed =
-                client.putItemOutputTransform(originalInput, sdkOutput.build());
+        PutItemResponse transformed = client.putItemOutputTransform(
+          originalInput,
+          sdkOutput.build()
+        );
 
-            PutItemOutput.Builder result = PutItemOutput.builder();
-            if (transformed.hasAttributes() && !transformed.attributes().isEmpty()) {
-                result.attributes(itemCodec.toModel(transformed.attributes()));
-            }
-            return PutItemOutputTransformOutput.builder()
-                .transformedOutput(result.build())
-                .build();
-        });
-    }
+        PutItemOutput.Builder result = PutItemOutput.builder();
+        if (
+          transformed.hasAttributes() && !transformed.attributes().isEmpty()
+        ) {
+          result.attributes(itemCodec.toModel(transformed.attributes()));
+        }
+        return PutItemOutputTransformOutput
+          .builder()
+          .transformedOutput(result.build())
+          .build();
+      }
+    );
+  }
 }

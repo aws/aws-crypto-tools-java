@@ -1,0 +1,11 @@
+- [x] 1. Source located: `DynamoDbItemEncryptor/src/AwsCryptographyDbEncryptionSdkDynamoDbItemEncryptorOperations.dfy` at `origin/main` 2c5c6d2e.
+- [x] 2. Model: `DynamoDbItemEncryptor.smithy` errors are the module's own exception plus the dependency wrappers; no ServiceException/VerificationFailed kinds in Dafny (the native kinds are D-004).
+- [x] 3. Read the EncryptItem and DecryptItem error paths (868-900, 1101-1126).
+- [x] 4. Contracts: none specific to the error kinds.
+- [x] 5. Tests: Dafny tests check failure, not the wrapper kind.
+- [x] 6. Spec prose: no requirement names these kinds.
+- [x] 7. Non-obvious: ServiceAndVerificationErrors.md §3.
+- [x] 8. Non-goals: §4.
+- [x] 9. Spec written: ServiceAndVerificationErrors.md.
+- [x] 10. Source pointers in the spec header and §1.
+- [x] 11. Decisions: which other MPL/SE kinds map to which DB-ESDK kind, and the itemEncryptor miss kind, listed in runs/2026-11-30-2.md.

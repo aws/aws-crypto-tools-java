@@ -20,61 +20,81 @@ import software.amazon.smithy.java.server.RequestContext;
  * back to the wire shape.
  */
 public final class UpdateItemOutputTransformHandler
-        implements UpdateItemOutputTransformOperation {
+  implements UpdateItemOutputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final DdbItemCodec itemCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final DdbItemCodec itemCodec;
 
-    public UpdateItemOutputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.itemCodec = itemCodec;
-    }
+  public UpdateItemOutputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    DdbItemCodec itemCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.itemCodec = itemCodec;
+  }
 
-    @Override
-    public UpdateItemOutputTransformOutput updateItemOutputTransform(
-            UpdateItemOutputTransformInput input, RequestContext context) {
-        return wrapper.invoke("UpdateItemOutputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
-            UpdateItemInput wire = input.getOriginalInput();
-            UpdateItemOutput wireOutput = input.getSdkOutput();
+  @Override
+  public UpdateItemOutputTransformOutput updateItemOutputTransform(
+    UpdateItemOutputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "UpdateItemOutputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
+        UpdateItemInput wire = input.getOriginalInput();
+        UpdateItemOutput wireOutput = input.getSdkOutput();
 
-            UpdateItemRequest.Builder sdk = UpdateItemRequest.builder()
-                .tableName(wire.getTableName())
-                .key(itemCodec.toDdb(wire.getKey()));
-            if (wire.getUpdateExpression() != null) {
-                sdk.updateExpression(wire.getUpdateExpression());
-            }
-            if (wire.getConditionExpression() != null) {
-                sdk.conditionExpression(wire.getConditionExpression());
-            }
-            if (wire.getExpressionAttributeNames() != null
-                    && !wire.getExpressionAttributeNames().isEmpty()) {
-                sdk.expressionAttributeNames(wire.getExpressionAttributeNames());
-            }
-            if (wire.getExpressionAttributeValues() != null
-                    && !wire.getExpressionAttributeValues().isEmpty()) {
-                sdk.expressionAttributeValues(itemCodec.toDdb(wire.getExpressionAttributeValues()));
-            }
-            UpdateItemRequest originalInput = sdk.build();
+        UpdateItemRequest.Builder sdk = UpdateItemRequest
+          .builder()
+          .tableName(wire.getTableName())
+          .key(itemCodec.toDdb(wire.getKey()));
+        if (wire.getUpdateExpression() != null) {
+          sdk.updateExpression(wire.getUpdateExpression());
+        }
+        if (wire.getConditionExpression() != null) {
+          sdk.conditionExpression(wire.getConditionExpression());
+        }
+        if (
+          wire.getExpressionAttributeNames() != null &&
+          !wire.getExpressionAttributeNames().isEmpty()
+        ) {
+          sdk.expressionAttributeNames(wire.getExpressionAttributeNames());
+        }
+        if (
+          wire.getExpressionAttributeValues() != null &&
+          !wire.getExpressionAttributeValues().isEmpty()
+        ) {
+          sdk.expressionAttributeValues(
+            itemCodec.toDdb(wire.getExpressionAttributeValues())
+          );
+        }
+        UpdateItemRequest originalInput = sdk.build();
 
-            UpdateItemResponse.Builder sdkOutput = UpdateItemResponse.builder();
-            if (wireOutput.hasAttributes()) {
-                sdkOutput.attributes(itemCodec.toDdb(wireOutput.getAttributes()));
-            }
+        UpdateItemResponse.Builder sdkOutput = UpdateItemResponse.builder();
+        if (wireOutput.hasAttributes()) {
+          sdkOutput.attributes(itemCodec.toDdb(wireOutput.getAttributes()));
+        }
 
-            UpdateItemResponse transformed =
-                client.updateItemOutputTransform(originalInput, sdkOutput.build());
+        UpdateItemResponse transformed = client.updateItemOutputTransform(
+          originalInput,
+          sdkOutput.build()
+        );
 
-            UpdateItemOutput.Builder result = UpdateItemOutput.builder();
-            if (transformed.hasAttributes() && !transformed.attributes().isEmpty()) {
-                result.attributes(itemCodec.toModel(transformed.attributes()));
-            }
-            return UpdateItemOutputTransformOutput.builder()
-                .transformedOutput(result.build())
-                .build();
-        });
-    }
+        UpdateItemOutput.Builder result = UpdateItemOutput.builder();
+        if (
+          transformed.hasAttributes() && !transformed.attributes().isEmpty()
+        ) {
+          result.attributes(itemCodec.toModel(transformed.attributes()));
+        }
+        return UpdateItemOutputTransformOutput
+          .builder()
+          .transformedOutput(result.build())
+          .build();
+      }
+    );
+  }
 }

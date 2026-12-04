@@ -1,5 +1,7 @@
 # SearchableEncryptionSeam — discovery checklist
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 Slice: the searchable-encryption seam — `GenerateEncryptedBeacons` orchestration
 + beacon-key retrieval (where native code meets the MPL key-store boundary).
 Goal: light up the `searchable-encryption` test-server feature end-to-end over

@@ -13,26 +13,32 @@ import aws.cryptography.dbesdk.testserver.server.registry.DbesdkClient;
  */
 public final class ClientIdGuard {
 
-    private final ClientRegistry registry;
+  private final ClientRegistry registry;
 
-    public ClientIdGuard(ClientRegistry registry) {
-        this.registry = registry;
-    }
+  public ClientIdGuard(ClientRegistry registry) {
+    this.registry = registry;
+  }
 
-    /**
-     * Resolve a client by id, or throw a {@link GenericServerError} if the id is
-     * absent, empty, or not present in the registry.
-     *
-     * @param clientId the id from the request (the generated shapes substitute an
-     *     empty string for an absent required id).
-     * @return the resolved client, never {@code null}.
-     */
-    public DbesdkClient resolve(String clientId) {
-        return registry.resolve(clientId).orElseThrow(() ->
-            GenericServerError.builder()
-                .message("No DB-ESDK client is registered under ClientId '"
-                    + (clientId == null ? "" : clientId)
-                    + "'. Call CreateClient first and pass the returned ClientId.")
-                .build());
-    }
+  /**
+   * Resolve a client by id, or throw a {@link GenericServerError} if the id is
+   * absent, empty, or not present in the registry.
+   *
+   * @param clientId the id from the request (the generated shapes substitute an
+   *     empty string for an absent required id).
+   * @return the resolved client, never {@code null}.
+   */
+  public DbesdkClient resolve(String clientId) {
+    return registry
+      .resolve(clientId)
+      .orElseThrow(() ->
+        GenericServerError
+          .builder()
+          .message(
+            "No DB-ESDK client is registered under ClientId '" +
+            (clientId == null ? "" : clientId) +
+            "'. Call CreateClient first and pass the returned ClientId."
+          )
+          .build()
+      );
+  }
 }

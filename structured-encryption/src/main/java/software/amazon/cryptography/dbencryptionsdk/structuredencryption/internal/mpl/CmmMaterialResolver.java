@@ -1,0 +1,364 @@
+package software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.mpl;
+
+import java.nio.charset.StandardCharsets;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
+import javax.crypto.AEADBadTagException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.StructuredEncryptionClient;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.V2EncryptionContext;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.AccessDeniedException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.EncryptionContextMismatchException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.InvalidMaterialsException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoResponseException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ResourceNotFoundException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.SecurityProviderException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ThrottlingException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ValidationException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AlgorithmSuite;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthItem;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.CryptoItem;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.DecryptionMaterials;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptedDataKey;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptionMaterials;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.Header;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader;
+import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
+import software.amazon.cryptography.materialproviders.DbeCommitmentPolicy;
+import software.amazon.cryptography.materialproviders.DecryptMaterialsRequest;
+import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsRequest;
+import software.amazon.cryptography.materialproviders.SecretBytes;
+import software.amazon.cryptography.materialproviders.cmm.RequiredEncryptionContextCryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
+
+/**
+ * Resolves the {@link EncryptionMaterials}/{@link DecryptionMaterials} the
+ * StructuredEncryption pipeline consumes from a Material Providers CMM, as Dafny's
+ * StructuredEncryption does on encrypt and decrypt. It holds the caller's CMM and
+ * makes every {@code GetEncryptionMaterials}/{@code DecryptMaterials} call, wrapping it in a
+ * Required Encryption Context CMM when there is a context to bind, then converts the
+ * MPL records.
+ *
+ * <p>Callers differ only in the {@code baseContext} they pass. A direct
+ * StructuredEncryption caller passes an empty map (its whole context is the
+ * version-2 SIGN_AND_INCLUDE contribution), while the DB-ESDK item encryptor passes
+ * its item base context (table/key names, plus encoded key values for version 1).
+ * Either way, the base context is merged with the record's version-2 contribution and every key of the union is marked required — so a
+ * Required-Encryption-Context CMM keeps them out of the stored header but binds
+ * them in the signature, and the same union is reproduced on decrypt.
+ */
+public final class CmmMaterialResolver {
+
+  private final CryptographicMaterialsManager cmm;
+
+  public CmmMaterialResolver(CryptographicMaterialsManager cmm) {
+    this.cmm = cmm;
+  }
+
+  public EncryptionMaterials forEncrypt(
+    List<CryptoItem> items,
+    Map<String, byte[]> baseContext,
+    DbeAlgorithmSuite algorithmSuite
+  ) {
+    int encryptedTerminalCount = 0;
+    long encryptedValuesSize = 0;
+    for (CryptoItem item : items) {
+      if (item.action() == CryptoAction.ENCRYPT_AND_SIGN) {
+        encryptedTerminalCount++;
+        encryptedValuesSize += item.data().value().length;
+      }
+    }
+
+    Map<String, byte[]> context = merge(
+      baseContext,
+      V2EncryptionContext.build(items)
+    );
+    long maxPlaintextLength = 2L * encryptedTerminalCount + encryptedValuesSize;
+
+    GetEncryptionMaterialsRequest.Builder request = GetEncryptionMaterialsRequest
+      .builder()
+      .encryptionContext(toStringContext(context))
+      .commitmentPolicy(DbeCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
+      .maxPlaintextLength(maxPlaintextLength);
+    if (algorithmSuite != null) {
+      request.algorithmSuite(algorithmSuite);
+    }
+
+    software.amazon.cryptography.materialproviders.EncryptionMaterials mpl;
+    try {
+      CryptographicMaterialsManager effectiveCmm = context.isEmpty()
+        ? cmm
+        : requiredEcCmm(context.keySet());
+      mpl = effectiveCmm.getEncryptionMaterials(request.build()).encryptionMaterials();
+    } catch (MaterialProvidersException e) {
+      throw sameKind(e);
+    }
+
+    // The caller owns the MPL materials (CryptographicMaterialsManager); the keys are
+    // copied out below, so the MPL copies are destroyed rather than left to the GC.
+    try {
+      AlgorithmSuite suite = nativeSuite(mpl.algorithmSuite());
+      List<EncryptedDataKey> edks = new ArrayList<>(
+        mpl.encryptedDataKeys().size()
+      );
+      for (var edk : mpl.encryptedDataKeys()) {
+        edks.add(
+          new EncryptedDataKey(
+            edk.keyProviderIdUtf8(),
+            edk.keyProviderInfo(),
+            edk.ciphertext()
+          )
+        );
+      }
+      List<byte[]> symmetricSigningKeys = new ArrayList<>(
+        mpl.symmetricSigningKeys().size()
+      );
+      for (SecretBytes key : mpl.symmetricSigningKeys()) {
+        symmetricSigningKeys.add(key.toByteArray());
+      }
+      Map<String, byte[]> materialsContext = toByteContext(mpl.encryptionContext());
+      Supplier<PrivateKey> signingKey = suite != null && suite.hasEcdsaSignature()
+        ? signingKey(mpl)
+        : null;
+
+      // StructuredEncryption checks the data key and the suite, in Dafny's order.
+      return new EncryptionMaterials(
+        mpl.plaintextDataKey().map(SecretBytes::toByteArray).orElse(null),
+        suite,
+        edks,
+        materialsContext,
+        Set.copyOf(mpl.requiredEncryptionContextKeys()),
+        symmetricSigningKeys,
+        signingKey
+      );
+    } finally {
+      mpl.destroy();
+    }
+  }
+
+  public DecryptionMaterials forDecrypt(
+    String namespace,
+    List<AuthItem> authItems,
+    byte[] headerBytes,
+    Map<String, byte[]> baseContext
+  ) {
+    PartialHeader header = Header.deserialize(headerBytes);
+
+    // Rebuild the version-2 contribution from the record's plaintext SIGN_AND_INCLUDE
+    // fields and union it with the caller's base context; this is the encryption
+    // context that was bound at encrypt time and must be reproduced to verify.
+    List<CryptoItem> resolved = StructuredEncryptionClient.resolveAuthActions(
+      namespace,
+      authItems,
+      headerBytes
+    );
+    Map<String, byte[]> reproduced = merge(
+      baseContext,
+      V2EncryptionContext.build(resolved)
+    );
+
+    List<software.amazon.cryptography.materialproviders.EncryptedDataKey> edks =
+      new ArrayList<>(header.dataKeys().size());
+    for (EncryptedDataKey edk : header.dataKeys()) {
+      edks.add(
+        software.amazon.cryptography.materialproviders.EncryptedDataKey
+          .builder()
+          .keyProviderIdUtf8(edk.keyProviderId())
+          .keyProviderInfo(edk.keyProviderInfo())
+          .ciphertext(edk.ciphertext())
+          .build()
+      );
+    }
+
+    DecryptMaterialsRequest request = DecryptMaterialsRequest
+      .builder()
+      .algorithmSuite(suiteForFlavor(header.flavor()))
+      .commitmentPolicy(DbeCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
+      .encryptedDataKeys(edks)
+      .encryptionContext(toStringContext(header.encryptionContext()))
+      .reproducedEncryptionContext(toStringContext(reproduced))
+      .build();
+    software.amazon.cryptography.materialproviders.DecryptionMaterials mpl;
+    try {
+      CryptographicMaterialsManager effectiveCmm = reproduced.isEmpty()
+        ? cmm
+        : requiredEcCmm(reproduced.keySet());
+      mpl = effectiveCmm.decryptMaterials(request).decryptionMaterials();
+    } catch (MaterialProvidersException e) {
+      throw sameKind(e);
+    }
+
+    try {
+      AlgorithmSuite suite = nativeSuite(mpl.algorithmSuite());
+      Map<String, byte[]> materialsContext = toByteContext(mpl.encryptionContext());
+      Supplier<PublicKey> verificationKey = suite != null && suite.hasEcdsaSignature()
+        ? verificationKey(mpl)
+        : null;
+
+      // StructuredEncryption checks the encryption context, the data key and the suite, in
+      // Dafny's order.
+      return new DecryptionMaterials(
+        mpl.plaintextDataKey().map(SecretBytes::toByteArray).orElse(null),
+        suite,
+        materialsContext,
+        mpl.symmetricSigningKey().map(SecretBytes::toByteArray).orElse(null),
+        verificationKey
+      );
+    } finally {
+      mpl.destroy();
+    }
+  }
+
+  // StructuredEncryption's exception of the failure's kind, with the MPL exception as the cause
+  // and its service details copied, so a caller one layer up copies them again without reading
+  // the cause. The MPL raises CONFLICT for a key store's conditional DynamoDB write, a service
+  // failure to this caller. A kind added to the MPL later is one this code doesn't understand, so
+  // it is reported as internal rather than let out as an MPL class.
+  private static StructuredEncryptionException sameKind(MaterialProvidersException failure) {
+    StructuredEncryptionException.Builder<?, ?> builder = switch (failure.kind()) {
+      case SERVICE, CONFLICT -> ServiceException.builder();
+      case THROTTLING -> ThrottlingException.builder();
+      case ACCESS_DENIED -> AccessDeniedException.builder();
+      case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
+      case DISPATCH -> NoResponseException.builder();
+      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
+      case VALIDATION -> ValidationException.builder();
+      case INVALID_MATERIALS -> InvalidMaterialsException.builder();
+      case ENCRYPTION_CONTEXT_MISMATCH -> EncryptionContextMismatchException.builder();
+      case CRYPTOGRAPHIC -> failedCheck(failure)
+        ? VerificationFailedException.builder()
+        : SecurityProviderException.builder();
+      // INTERNAL, and any kind added to the MPL later.
+      default -> InternalException.builder();
+    };
+    return builder
+      .message(failure.getMessage())
+      .cause(failure)
+      .service(failure.service())
+      .resource(failure.resource())
+      .awsErrorCode(failure.awsErrorCode())
+      .requestId(failure.requestId())
+      .build();
+  }
+
+  // The MPL's CRYPTOGRAPHIC kind covers both a check that failed and a primitive that couldn't
+  // run. A rejected AES-GCM tag is a failed check; any other cryptographic failure is treated as
+  // a provider failure, which is what every unwrapped native MPL site raises (key generation, an
+  // unsupported algorithm, a wrap). The MPL's other failed checks, such as the ECDH commitment
+  // comparison, happen inside a keyring's decrypt attempts and arrive inside a
+  // NO_MATCHING_DATA_KEY failure instead.
+  private static boolean failedCheck(MaterialProvidersException failure) {
+    return failure.findCause(AEADBadTagException.class).isPresent();
+  }
+
+  // The MPL decodes the key bytes when the key is read, before the MPL materials are destroyed
+  // below, so materials a custom manager built with bad key bytes fail here. Dafny fails the same
+  // bytes in the signature primitive, after its other checks, so the failure is held until the
+  // key is used and reported as a primitive failure, with the MPL exception as the cause.
+  private static Supplier<PrivateKey> signingKey(
+    software.amazon.cryptography.materialproviders.EncryptionMaterials materials
+  ) {
+    try {
+      PrivateKey key = materials.signingPrivateKey().orElse(null);
+      return () -> key;
+    } catch (MaterialProvidersException e) {
+      return () -> {
+        throw undecodableKey(e);
+      };
+    }
+  }
+
+  private static Supplier<PublicKey> verificationKey(
+    software.amazon.cryptography.materialproviders.DecryptionMaterials materials
+  ) {
+    try {
+      PublicKey key = materials.verificationPublicKey().orElse(null);
+      return () -> key;
+    } catch (MaterialProvidersException e) {
+      return () -> {
+        throw undecodableKey(e);
+      };
+    }
+  }
+
+  private static SecurityProviderException undecodableKey(MaterialProvidersException failure) {
+    return SecurityProviderException.builder().message(failure.getMessage()).cause(failure).build();
+  }
+
+  private CryptographicMaterialsManager requiredEcCmm(Set<String> requiredKeys) {
+    return RequiredEncryptionContextCryptographicMaterialsManager
+      .builder()
+      .underlyingCmm(cmm)
+      .requiredEncryptionContextKeys(requiredKeys)
+      .build();
+  }
+
+  // base first, then the version-2 contribution. The base carries table/key names
+  // and version-1 key values, and the version-2 map carries aws-crypto-attr.<field>
+  // and the legend, so a shared key is a broken invariant, as Dafny's
+  // StructuredEncryption treats it (Operations.dfy:798,1157).
+  private static Map<String, byte[]> merge(
+    Map<String, byte[]> baseContext,
+    Map<String, byte[]> v2Context
+  ) {
+    Map<String, byte[]> merged = new LinkedHashMap<>(baseContext);
+    for (Map.Entry<String, byte[]> entry : v2Context.entrySet()) {
+      if (merged.putIfAbsent(entry.getKey(), entry.getValue()) != null) {
+        throw new IllegalStateException(
+          "Structured encryption context overlaps with the item encryptor's encryption context."
+        );
+      }
+    }
+    return merged;
+  }
+
+  // null when the CMM returned a suite that is not a DBE suite.
+  private static AlgorithmSuite nativeSuite(
+    software.amazon.cryptography.materialproviders.AlgorithmSuite suite
+  ) {
+    return AlgorithmSuite.forBinaryId(suite.binaryId());
+  }
+
+  private static DbeAlgorithmSuite suiteForFlavor(byte flavor) {
+    return switch (flavor) {
+      case 0x00 -> DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384;
+      case 0x01 -> DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384;
+      // Header.deserialize has already rejected any other flavor.
+      default -> throw new IllegalStateException(
+        "Unknown message format flavor: " + (flavor & 0xFF)
+      );
+    };
+  }
+
+  private static Map<String, String> toStringContext(
+    Map<String, byte[]> context
+  ) {
+    Map<String, String> out = new LinkedHashMap<>();
+    context.forEach((key, value) ->
+      out.put(key, new String(value, StandardCharsets.UTF_8))
+    );
+    return out;
+  }
+
+  private static Map<String, byte[]> toByteContext(
+    Map<String, String> context
+  ) {
+    Map<String, byte[]> out = new LinkedHashMap<>();
+    context.forEach((key, value) ->
+      out.put(key, value.getBytes(StandardCharsets.UTF_8))
+    );
+    return out;
+  }
+}

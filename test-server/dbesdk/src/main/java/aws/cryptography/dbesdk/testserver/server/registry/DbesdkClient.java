@@ -21,26 +21,27 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * {@code decryptStream} / {@code isStreamingCapable} members.
  */
 public interface DbesdkClient {
+  /**
+   * Encrypt a DDB item.
+   *
+   * @param plaintextItem the plaintext attribute map.
+   * @return the encrypted attribute map (ENCRYPT_AND_SIGN attributes become
+   *     binary; SIGN_ONLY, SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT, and
+   *     DO_NOTHING attributes retain their original values).
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  Map<String, AttributeValue> encryptItem(
+    Map<String, AttributeValue> plaintextItem
+  ) throws DbesdkClientException;
 
-    /**
-     * Encrypt a DDB item.
-     *
-     * @param plaintextItem the plaintext attribute map.
-     * @return the encrypted attribute map (ENCRYPT_AND_SIGN attributes become
-     *     binary; SIGN_ONLY, SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT, and
-     *     DO_NOTHING attributes retain their original values).
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    Map<String, AttributeValue> encryptItem(Map<String, AttributeValue> plaintextItem)
-        throws DbesdkClientException;
-
-    /**
-     * Decrypt a DDB item.
-     *
-     * @param encryptedItem the encrypted attribute map.
-     * @return the plaintext attribute map.
-     * @throws DbesdkClientException if the DBE library fails.
-     */
-    Map<String, AttributeValue> decryptItem(Map<String, AttributeValue> encryptedItem)
-        throws DbesdkClientException;
+  /**
+   * Decrypt a DDB item.
+   *
+   * @param encryptedItem the encrypted attribute map.
+   * @return the plaintext attribute map.
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  Map<String, AttributeValue> decryptItem(
+    Map<String, AttributeValue> encryptedItem
+  ) throws DbesdkClientException;
 }

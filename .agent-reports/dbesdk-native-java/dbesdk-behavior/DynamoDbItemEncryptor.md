@@ -1,5 +1,7 @@
 # DynamoDbItemEncryptor — Behavior Spec
 
+> Re-verified 2026-11-27 against DB-ESDK `origin/main` `2c5c6d2e` and MPL `origin/main` `dab800a2`. Method: diffed every `.dfy` file from 2026-09-25 (DB-ESDK `96d61327`, before this spec was written) to those commits. The only source change was `DynamoToStruct.dfy` `StructuredToItemEncrypt` (#2402); MPL had no `.dfy` change.
+
 Ground truth: the Dafny source (below), not the spec prose. The item encryptor is
 a **thin orchestration layer**: it converts a DynamoDB item to/from a
 StructuredEncryption structured map, builds the encryption context, wraps the
@@ -117,11 +119,13 @@ These are `DynamoToStruct` functions the item encryptor calls (they are NOT part
 already-implemented terminal layer — see the critical note in §7):
 - `ItemToStructured2(item, actions)`: terminal map of the item, **excluding** attributes whose
   action is `DO_NOTHING` (unless reserved-prefix). DO_NOTHING attributes never reach SE.
-- `StructuredToItemEncrypt(s, orig, actions)`: for each `orig` key (skipping reserved-prefix),
+- `StructuredToItemEncrypt(s, orig, actions)`: for each `orig` key, reserved-prefix keys included,
   if it is in `s` AND its action is `ENCRYPT_AND_SIGN` → `StructuredToAttr(s[k])` (the encrypted
-  bytes re-wrapped as a `B` attribute); otherwise pass `orig[k]` through unchanged. **Additionally**,
+  bytes re-wrapped as a `B` attribute); otherwise pass `orig[k]` through unchanged, so a reserved
+  attribute in the plaintext item such as the version tag `aws_dbe_v_1` is kept. **Additionally**,
   every key in `s` not in `orig` (the SE-added `aws_dbe_head`/`aws_dbe_foot`) is added via
-  `StructuredToAttr`. Result = passthrough/encrypted ∪ added-reserved.
+  `StructuredToAttr`. Result = passthrough/encrypted ∪ added-reserved. (Reserved `orig` keys were
+  dropped before DB-ESDK #2402, commit `2c5c6d2e`; see `DynamoToStruct.md` §1a.)
 - `StructuredToItemDecrypt(s, orig, actions)`: for each `orig` key that is NOT reserved-prefix,
   if in `s` AND `ENCRYPT_AND_SIGN` → `StructuredToAttr(s[k])`; else `orig[k]`. Keys in `s` not in
   `orig` are ignored, and reserved-prefix keys are skipped — so `aws_dbe_head`/`foot` are dropped
@@ -150,6 +154,8 @@ The native `DynamoToStruct` (`dbesdk/`) now covers BOTH layers:
   plus `NumberNormalizer`.
 - **Item layer** (added, this module needs it): `itemToStructured` (= `ItemToStructured2`),
   `structuredToItemEncrypt`, `structuredToItemDecrypt` (§6). See `DynamoToStruct.md` §1a.
+  `structuredToItemEncrypt` keeps reserved `orig` keys per #2402 (`2c5c6d2e`) since run
+  2026-11-27-6; an encrypted item keeps a plaintext `aws_dbe_v_1`, and decrypt drops it.
 
 So the DynamoToStruct dependency is complete for building DynamoDbItemEncryptor. The plain
 `ItemToStructured`/`StructuredToItem` variants (keep-everything) are NOT yet ported — the item

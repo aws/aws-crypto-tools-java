@@ -19,6 +19,7 @@
     "required-encryption-context-cmm",
     "searchable-encryption",
     "beacon-partitions",
-    "legacy-ddbec"
+    "legacy-ddbec",
+    "edk-description"
   ]
 }

@@ -1,0 +1,11 @@
+- [x] 1. Source: native `DynamoDbEncryptionInterceptor` and `DynamoDbEncryptionTransforms` at d5f53d4; Dafny `DynamoDbEncryptionTransforms/src/` listing at 2c5c6d2e.
+- [x] 2. Model: Dafny's transforms model has no item-encryptor operation; the Dafny Java interceptor has no `itemEncryptor` (git grep, 0 hits).
+- [x] 3. Dafny keeps one encryptor per table in `TableConfig` (DdbMiddlewareConfig.dfy), built in Index.dfy; the native builder already did the same.
+- [x] 4. Contracts: none beyond the build (Index.dfy); the accessor's contract is O-011/O-026's.
+- [x] 5. Tests: transforms `itemEncryptorReadsWhatAPutWrote`, `itemEncryptorRejectsAnUnconfiguredTable`; interceptor null case; all probed (ledger).
+- [x] 6. Spec prose: `ddb-sdk-integration.md` says nothing about an item-encryptor accessor; no disagreement.
+- [x] 7. Non-obvious: interceptor's encryptor now eager and shared (TransformsItemEncryptor.md §3).
+- [x] 8. Non-goals: configuration unchanged (§4).
+- [x] 9. Spec written: TransformsItemEncryptor.md.
+- [x] 10. Source pointers in TransformsItemEncryptor.md §1.
+- [x] 11. Decisions: O-026 approved; none new.

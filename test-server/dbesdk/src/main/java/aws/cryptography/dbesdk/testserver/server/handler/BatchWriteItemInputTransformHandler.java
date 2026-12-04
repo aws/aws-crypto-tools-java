@@ -17,36 +17,53 @@ import software.amazon.smithy.java.server.RequestContext;
  * the transformed request back.
  */
 public final class BatchWriteItemInputTransformHandler
-        implements BatchWriteItemInputTransformOperation {
+  implements BatchWriteItemInputTransformOperation {
 
-    private final TransformsClientGuard guard;
-    private final OperationWrapper wrapper;
-    private final WriteRequestCodec writeRequestCodec;
+  private final TransformsClientGuard guard;
+  private final OperationWrapper wrapper;
+  private final WriteRequestCodec writeRequestCodec;
 
-    public BatchWriteItemInputTransformHandler(
-            TransformsClientGuard guard, OperationWrapper wrapper,
-            WriteRequestCodec writeRequestCodec) {
-        this.guard = guard;
-        this.wrapper = wrapper;
-        this.writeRequestCodec = writeRequestCodec;
-    }
+  public BatchWriteItemInputTransformHandler(
+    TransformsClientGuard guard,
+    OperationWrapper wrapper,
+    WriteRequestCodec writeRequestCodec
+  ) {
+    this.guard = guard;
+    this.wrapper = wrapper;
+    this.writeRequestCodec = writeRequestCodec;
+  }
 
-    @Override
-    public BatchWriteItemInputTransformOutput batchWriteItemInputTransform(
-            BatchWriteItemInputTransformInput input, RequestContext context) {
-        return wrapper.invoke("BatchWriteItemInputTransform", () -> {
-            TransformsClient client = guard.resolve(input.getClientId());
+  @Override
+  public BatchWriteItemInputTransformOutput batchWriteItemInputTransform(
+    BatchWriteItemInputTransformInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "BatchWriteItemInputTransform",
+      () -> {
+        TransformsClient client = guard.resolve(input.getClientId());
 
-            BatchWriteItemRequest transformed = client.batchWriteItemInputTransform(
-                BatchWriteItemRequest.builder()
-                    .requestItems(writeRequestCodec.toSdk(input.getSdkInput().getRequestItems()))
-                    .build());
+        BatchWriteItemRequest transformed = client.batchWriteItemInputTransform(
+          BatchWriteItemRequest
+            .builder()
+            .requestItems(
+              writeRequestCodec.toSdk(input.getSdkInput().getRequestItems())
+            )
+            .build()
+        );
 
-            return BatchWriteItemInputTransformOutput.builder()
-                .transformedInput(BatchWriteItemInput.builder()
-                    .requestItems(writeRequestCodec.toWire(transformed.requestItems()))
-                    .build())
-                .build();
-        });
-    }
+        return BatchWriteItemInputTransformOutput
+          .builder()
+          .transformedInput(
+            BatchWriteItemInput
+              .builder()
+              .requestItems(
+                writeRequestCodec.toWire(transformed.requestItems())
+              )
+              .build()
+          )
+          .build();
+      }
+    );
+  }
 }

@@ -25,50 +25,61 @@ import software.amazon.smithy.java.server.RequestContext;
  */
 public final class CreateClientHandler implements CreateClientOperation {
 
-    private final ClientRegistry registry;
-    private final ConfigValidator validator;
-    private final ItemEncryptorFactory factory;
-    private final OperationWrapper wrapper;
+  private final ClientRegistry registry;
+  private final ConfigValidator validator;
+  private final ItemEncryptorFactory factory;
+  private final OperationWrapper wrapper;
 
-    public CreateClientHandler(ClientRegistry registry, ConfigValidator validator,
-                               ItemEncryptorFactory factory, OperationWrapper wrapper) {
-        this.registry = registry;
-        this.validator = validator;
-        this.factory = factory;
-        this.wrapper = wrapper;
-    }
+  public CreateClientHandler(
+    ClientRegistry registry,
+    ConfigValidator validator,
+    ItemEncryptorFactory factory,
+    OperationWrapper wrapper
+  ) {
+    this.registry = registry;
+    this.validator = validator;
+    this.factory = factory;
+    this.wrapper = wrapper;
+  }
 
-    @Override
-    public CreateClientOutput createClient(CreateClientInput input, RequestContext context) {
-        return wrapper.invoke("CreateClient", () -> {
-            // (2.3, 2.4) Exactly-one-variant validation surfaces as a modeled
-            // DBESDKClientError, preserved by the wrapper.
-            validator.validate(input.getConfig());
+  @Override
+  public CreateClientOutput createClient(
+    CreateClientInput input,
+    RequestContext context
+  ) {
+    return wrapper.invoke(
+      "CreateClient",
+      () -> {
+        // (2.3, 2.4) Exactly-one-variant validation surfaces as a modeled
+        // DBESDKClientError, preserved by the wrapper.
+        validator.validate(input.getConfig());
 
-            DbesdkClient client;
-            try {
-                client = factory.create(input.getConfig());
-            } catch (DBESDKClientError modeled) {
-                // A config the ESDK itself rejects at construction is still a
-                // client-construction failure per Requirement 3.6.
-                throw constructionFailure(modeled);
-            } catch (RuntimeException constructionFailure) {
-                // (3.6) Construction failed: leave the registry unchanged and
-                // return a GenericServerError. Registration is not attempted.
-                throw constructionFailure(constructionFailure);
-            }
+        DbesdkClient client;
+        try {
+          client = factory.create(input.getConfig());
+        } catch (DBESDKClientError modeled) {
+          // A config the ESDK itself rejects at construction is still a
+          // client-construction failure per Requirement 3.6.
+          throw constructionFailure(modeled);
+        } catch (RuntimeException constructionFailure) {
+          // (3.6) Construction failed: leave the registry unchanged and
+          // return a GenericServerError. Registration is not attempted.
+          throw constructionFailure(constructionFailure);
+        }
 
-            String clientId = registry.register(client);
-            return CreateClientOutput.builder().clientId(clientId).build();
-        });
-    }
+        String clientId = registry.register(client);
+        return CreateClientOutput.builder().clientId(clientId).build();
+      }
+    );
+  }
 
-    private static GenericServerError constructionFailure(Throwable cause) {
-        String detail = cause.getMessage() == null
-            ? cause.getClass().getName()
-            : cause.getMessage();
-        return GenericServerError.builder()
-            .message("CreateClient failed to construct the DB-ESDK client: " + detail)
-            .build();
-    }
+  private static GenericServerError constructionFailure(Throwable cause) {
+    String detail = cause.getMessage() == null
+      ? cause.getClass().getName()
+      : cause.getMessage();
+    return GenericServerError
+      .builder()
+      .message("CreateClient failed to construct the DB-ESDK client: " + detail)
+      .build();
+  }
 }

@@ -12,18 +12,24 @@ import aws.cryptography.dbesdk.testserver.server.registry.StructuredClientRegist
  */
 public final class StructuredClientGuard {
 
-    private final StructuredClientRegistry registry;
+  private final StructuredClientRegistry registry;
 
-    public StructuredClientGuard(StructuredClientRegistry registry) {
-        this.registry = registry;
-    }
+  public StructuredClientGuard(StructuredClientRegistry registry) {
+    this.registry = registry;
+  }
 
-    public StructuredClient resolve(String clientId) {
-        return registry.resolve(clientId).orElseThrow(() ->
-            GenericServerError.builder()
-                .message("No structured client is registered under ClientId '"
-                    + (clientId == null ? "" : clientId)
-                    + "'. Call CreateStructuredClient first and pass the returned ClientId.")
-                .build());
-    }
+  public StructuredClient resolve(String clientId) {
+    return registry
+      .resolve(clientId)
+      .orElseThrow(() ->
+        GenericServerError
+          .builder()
+          .message(
+            "No structured client is registered under ClientId '" +
+            (clientId == null ? "" : clientId) +
+            "'. Call CreateStructuredClient first and pass the returned ClientId."
+          )
+          .build()
+      );
+  }
 }

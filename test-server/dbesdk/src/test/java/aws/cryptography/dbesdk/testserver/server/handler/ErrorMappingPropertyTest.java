@@ -25,78 +25,108 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  */
 class ErrorMappingPropertyTest {
 
-    private enum Op { ENCRYPT, DECRYPT }
+  private enum Op {
+    ENCRYPT,
+    DECRYPT,
+  }
 
-    // Feature: dbesdk-test-server, Property 8: Errors are mapped by origin
-    @Property(tries = 200, generation = GenerationMode.RANDOMIZED)
-    void errorsAreMappedByOrigin(@ForAll("ops") Op op,
-                                 @ForAll boolean dbeOrigin,
-                                 @ForAll("messages") String message) {
-        ClientRegistry registry = new ClientRegistry();
-        OperationWrapper wrapper = new OperationWrapper();
-        ClientIdGuard guard = new ClientIdGuard(registry);
+  // Feature: dbesdk-test-server, Property 8: Errors are mapped by origin
+  @Property(tries = 200, generation = GenerationMode.RANDOMIZED)
+  void errorsAreMappedByOrigin(
+    @ForAll("ops") Op op,
+    @ForAll boolean dbeOrigin,
+    @ForAll("messages") String message
+  ) {
+    ClientRegistry registry = new ClientRegistry();
+    OperationWrapper wrapper = new OperationWrapper();
+    ClientIdGuard guard = new ClientIdGuard(registry);
 
-        ControllableDbesdkClient client = dbeOrigin
-            ? ControllableDbesdkClient.failingInsideDbe(message)
-            : ControllableDbesdkClient.failingInFramework(message);
-        String clientId = registry.register(client);
-        int sizeBefore = registry.size();
+    ControllableDbesdkClient client = dbeOrigin
+      ? ControllableDbesdkClient.failingInsideDbe(message)
+      : ControllableDbesdkClient.failingInFramework(message);
+    String clientId = registry.register(client);
+    int sizeBefore = registry.size();
 
-        Throwable thrown = runExpectingThrow(op, guard, wrapper, clientId);
+    Throwable thrown = runExpectingThrow(op, guard, wrapper, clientId);
 
-        if (dbeOrigin) {
-            // (5.6, P8) DB-ESDK-origin failure -> DBESDKClientError, message unmodified,
-            // never a GenericServerError.
-            DBESDKClientError error = assertInstanceOf(DBESDKClientError.class, thrown,
-                "an DB-ESDK-origin failure must map to DBESDKClientError");
-            assertEquals(message, error.getMessage(),
-                "DBESDKClientError message must equal the DB-ESDK exception message, unmodified");
-        } else {
-            // (5.5, P8) framework-origin failure -> GenericServerError, never an
-            // DBESDKClientError.
-            assertInstanceOf(GenericServerError.class, thrown,
-                "a framework-origin failure must map to GenericServerError");
-        }
-
-        // In the failure case no ciphertext/plaintext is returned (an exception
-        // was thrown, not an output) and the registry is unchanged.
-        assertEquals(sizeBefore, registry.size(),
-            "a failed operation must leave the registry unchanged");
+    if (dbeOrigin) {
+      // (5.6, P8) DB-ESDK-origin failure -> DBESDKClientError, message unmodified,
+      // never a GenericServerError.
+      DBESDKClientError error = assertInstanceOf(
+        DBESDKClientError.class,
+        thrown,
+        "an DB-ESDK-origin failure must map to DBESDKClientError"
+      );
+      assertEquals(
+        message,
+        error.getMessage(),
+        "DBESDKClientError message must equal the DB-ESDK exception message, unmodified"
+      );
+    } else {
+      // (5.5, P8) framework-origin failure -> GenericServerError, never an
+      // DBESDKClientError.
+      assertInstanceOf(
+        GenericServerError.class,
+        thrown,
+        "a framework-origin failure must map to GenericServerError"
+      );
     }
 
-    private static Throwable runExpectingThrow(Op op, ClientIdGuard guard,
-                                               OperationWrapper wrapper, String clientId) {
-        DdbItemCodec itemCodec = new DdbItemCodec();
-        Map<String, AttributeValue> item = Map.of("k", AttributeValue.fromS("payload"));
-        try {
-            switch (op) {
-                case ENCRYPT -> new EncryptItemHandler(guard, wrapper, itemCodec).encryptItem(
-                    EncryptItemInput.builder()
-                        .clientId(clientId)
-                        .plaintextItem(itemCodec.toModel(item))
-                        .build(),
-                    null);
-                case DECRYPT -> new DecryptItemHandler(guard, wrapper, itemCodec).decryptItem(
-                    DecryptItemInput.builder()
-                        .clientId(clientId)
-                        .encryptedItem(itemCodec.toModel(item))
-                        .build(),
-                    null);
-                default -> fail("unhandled op");
-            }
-        } catch (Throwable t) {
-            return t;
-        }
-        throw new AssertionError("expected the operation to throw a modeled error");
-    }
+    // In the failure case no ciphertext/plaintext is returned (an exception
+    // was thrown, not an output) and the registry is unchanged.
+    assertEquals(
+      sizeBefore,
+      registry.size(),
+      "a failed operation must leave the registry unchanged"
+    );
+  }
 
-    @Provide
-    Arbitrary<Op> ops() {
-        return Arbitraries.of(Op.class);
+  private static Throwable runExpectingThrow(
+    Op op,
+    ClientIdGuard guard,
+    OperationWrapper wrapper,
+    String clientId
+  ) {
+    DdbItemCodec itemCodec = new DdbItemCodec();
+    Map<String, AttributeValue> item = Map.of(
+      "k",
+      AttributeValue.fromS("payload")
+    );
+    try {
+      switch (op) {
+        case ENCRYPT -> new EncryptItemHandler(guard, wrapper, itemCodec)
+          .encryptItem(
+            EncryptItemInput
+              .builder()
+              .clientId(clientId)
+              .plaintextItem(itemCodec.toModel(item))
+              .build(),
+            null
+          );
+        case DECRYPT -> new DecryptItemHandler(guard, wrapper, itemCodec)
+          .decryptItem(
+            DecryptItemInput
+              .builder()
+              .clientId(clientId)
+              .encryptedItem(itemCodec.toModel(item))
+              .build(),
+            null
+          );
+        default -> fail("unhandled op");
+      }
+    } catch (Throwable t) {
+      return t;
     }
+    throw new AssertionError("expected the operation to throw a modeled error");
+  }
 
-    @Provide
-    Arbitrary<String> messages() {
-        return Arbitraries.strings().ofMinLength(1).ofMaxLength(120);
-    }
+  @Provide
+  Arbitrary<Op> ops() {
+    return Arbitraries.of(Op.class);
+  }
+
+  @Provide
+  Arbitrary<String> messages() {
+    return Arbitraries.strings().ofMinLength(1).ofMaxLength(120);
+  }
 }
