@@ -80,5 +80,6 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-024 | `EncryptedDataKeyDescription`, `encryptedDataKeys()`, `retryKind()`, `isCredentialsFailure()` in the error-handling run | approved (2026-12-03) |
 | D-025 | Null arguments stay `NullPointerException` | approved (2026-12-03) |
 | D-026 | Examples on the unverified branch only from origin/main (+ PR #16 `ManipulationUtils.java`); never merge an examples branch | approved (2026-12-04) |
+| D-027 | `partitionQueries` is a method of `DynamoDbTableEncryptionConfig`, not of a separate transforms client or the interceptor | approved (2026-12-04) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
