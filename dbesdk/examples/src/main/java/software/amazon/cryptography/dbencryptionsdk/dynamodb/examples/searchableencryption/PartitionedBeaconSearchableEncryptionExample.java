@@ -21,7 +21,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryp
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.ExampleUtils;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
@@ -165,8 +164,8 @@ public class PartitionedBeaconSearchableEncryptionExample {
         .encryptAndSign("first_name", "display_name")
         .build();
 
-      // 6. Create the DynamoDB Encryption configuration, the interceptor, a DynamoDB client that
-      //    uses it, and a transforms client for building the per-partition queries in step 8.
+      // 6. Create the DynamoDB Encryption configuration, the interceptor, and a DynamoDB client
+      //    that uses it.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()
         .tableName(tableName)
@@ -176,8 +175,6 @@ public class PartitionedBeaconSearchableEncryptionExample {
         .build();
       DynamoDbEncryptionInterceptor encryptionInterceptor =
         DynamoDbEncryptionInterceptor.builder().tableConfigs(config).build();
-      DynamoDbEncryptionTransforms transformClient =
-        DynamoDbEncryptionTransforms.builder().tableConfigs(config).build();
       try (
         DynamoDbClient dynamoDbClient = DynamoDbClient
           .builder()
@@ -215,9 +212,10 @@ public class PartitionedBeaconSearchableEncryptionExample {
           dynamoDbClient.putItem(putRequest);
         }
 
-        // 8. Search the GSI for users named Chris. partitionQueries returns one request per
-        //    partition, here 4, each with its partition number filled in; it does not call
-        //    DynamoDB itself. Send each one, read all of its pages, and merge the results.
+        // 8. Search the GSI for users named Chris. The table configuration's partitionQueries
+        //    returns one request per partition, here 4, each with its partition number filled in;
+        //    it does not call DynamoDB itself. Send each one, read all of its pages, and merge the
+        //    results.
         QueryRequest firstNameQuery = QueryRequest
           .builder()
           .tableName(tableName)
@@ -232,7 +230,7 @@ public class PartitionedBeaconSearchableEncryptionExample {
             )
           )
           .build();
-        List<QueryRequest> partitionQueries = transformClient.partitionQueries(
+        List<QueryRequest> partitionQueries = config.partitionQueries(
           firstNameQuery
         );
         assert partitionQueries.size() == 4;

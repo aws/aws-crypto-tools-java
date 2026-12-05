@@ -27,7 +27,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedPart;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.ExampleUtils;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
@@ -254,8 +253,8 @@ public class LongPrefixSearchableEncryptionExample {
         )
         .build();
 
-      // 8. Create the DynamoDB Encryption configuration, the interceptor, a DynamoDB client that
-      //    uses it, and a transforms client for building the per-partition queries.
+      // 8. Create the DynamoDB Encryption configuration, the interceptor, and a DynamoDB client
+      //    that uses it.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()
         .tableName(tableName)
@@ -265,8 +264,6 @@ public class LongPrefixSearchableEncryptionExample {
         .build();
       DynamoDbEncryptionInterceptor encryptionInterceptor =
         DynamoDbEncryptionInterceptor.builder().tableConfigs(config).build();
-      DynamoDbEncryptionTransforms transformClient =
-        DynamoDbEncryptionTransforms.builder().tableConfigs(config).build();
       try (
         DynamoDbClient dynamoDbClient = DynamoDbClient
           .builder()
@@ -334,7 +331,7 @@ public class LongPrefixSearchableEncryptionExample {
         //     names match.
         Set<String> twoCharacterMatches = queryByLastNamePrefix(
           dynamoDbClient,
-          transformClient,
+          config,
           tableName,
           tenantId,
           "N1-c~N2-ch",
@@ -346,7 +343,7 @@ public class LongPrefixSearchableEncryptionExample {
         //     Christopherson and Christophers match: Christopher is one character too short.
         Set<String> twelveCharacterMatches = queryByLastNamePrefix(
           dynamoDbClient,
-          transformClient,
+          config,
           tableName,
           tenantId,
           "N1-c~N2-ch~N3-chr~N4-chri~N10-christophe~N12-christophers",
@@ -361,7 +358,7 @@ public class LongPrefixSearchableEncryptionExample {
 
   private static Set<String> queryByLastNamePrefix(
     DynamoDbClient dynamoDbClient,
-    DynamoDbEncryptionTransforms transformClient,
+    DynamoDbTableEncryptionConfig config,
     String tableName,
     String tenantId,
     String prefixValue,
@@ -388,12 +385,11 @@ public class LongPrefixSearchableEncryptionExample {
       .expressionAttributeValues(expressionAttributeValues)
       .build();
 
-    // The 1- and 2-character parts have 4 partitions, so partitionQueries returns 4 requests.
-    // Send each, read all of its pages, and merge the results. GSIs do not update instantly, so
-    // if fewer items than expected come back, wait briefly and send them all again.
-    List<QueryRequest> partitionQueries = transformClient.partitionQueries(
-      queryRequest
-    );
+    // The 1- and 2-character parts have 4 partitions, so the table configuration's
+    // partitionQueries returns 4 requests. Send each, read all of its pages, and merge the
+    // results. GSIs do not update instantly, so if fewer items than expected come back, wait
+    // briefly and send them all again.
+    List<QueryRequest> partitionQueries = config.partitionQueries(queryRequest);
     assert partitionQueries.size() == 4;
     int maxQueryAttempts = 10;
     Duration pollInterval = Duration.ofMillis(20);

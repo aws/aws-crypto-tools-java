@@ -22,7 +22,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchem
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.PartitionSelector;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.ExampleUtils;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
@@ -151,8 +150,8 @@ public class PartitionSelectorSearchableEncryptionExample {
         .encryptAndSign("last_name")
         .build();
 
-      // 7. Create the DynamoDB Encryption configuration, the interceptor, a DynamoDB client that
-      //    uses it, and a transforms client for building the per-partition queries.
+      // 7. Create the DynamoDB Encryption configuration, the interceptor, and a DynamoDB client
+      //    that uses it.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()
         .tableName(tableName)
@@ -162,8 +161,6 @@ public class PartitionSelectorSearchableEncryptionExample {
         .build();
       DynamoDbEncryptionInterceptor encryptionInterceptor =
         DynamoDbEncryptionInterceptor.builder().tableConfigs(config).build();
-      DynamoDbEncryptionTransforms transformClient =
-        DynamoDbEncryptionTransforms.builder().tableConfigs(config).build();
       try (
         DynamoDbClient dynamoDbClient = DynamoDbClient
           .builder()
@@ -196,8 +193,8 @@ public class PartitionSelectorSearchableEncryptionExample {
         }
 
         // 9. Search for Smith. A Smith item can be in any partition, so send every query that
-        //    partitionQueries returns and merge the results.
-        List<QueryRequest> smithQueries = transformClient.partitionQueries(
+        //    the table configuration's partitionQueries returns and merge the results.
+        List<QueryRequest> smithQueries = config.partitionQueries(
           lastNameQuery(tableName, tenantId, "Smith")
         );
         List<Map<String, AttributeValue>> smithItems = queryPartitions(
@@ -210,7 +207,7 @@ public class PartitionSelectorSearchableEncryptionExample {
         // 10. Search for Svaboda. The selector always puts a rare name in partition 0, so only
         //     the query for partition 0, the first one that partitionQueries returns, can find
         //     it. The other three would come back empty.
-        List<QueryRequest> svabodaQueries = transformClient.partitionQueries(
+        List<QueryRequest> svabodaQueries = config.partitionQueries(
           lastNameQuery(tableName, tenantId, "Svaboda")
         );
         List<Map<String, AttributeValue>> svabodaItems = queryPartitions(
