@@ -3,10 +3,11 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -113,9 +114,9 @@ class FlatCausesTest {
     );
     assertNull(thrown.getCause());
     Throwable structuredEncryption = onlySuppressed(thrown);
-    assertTrue(structuredEncryption instanceof StructuredEncryptionException, structuredEncryption.toString());
+    assertInstanceOf(StructuredEncryptionException.class, structuredEncryption);
     assertNull(structuredEncryption.getCause());
-    assertTrue(onlySuppressed(structuredEncryption) instanceof MaterialProvidersException);
+    assertInstanceOf(MaterialProvidersException.class, onlySuppressed(structuredEncryption));
     assertNoCausedByThroughTheLibraries(thrown);
   }
 
@@ -128,8 +129,12 @@ class FlatCausesTest {
       VerificationFailedException.class,
       () -> encryptor(rawAes("writer", (byte) 2)).decryptItem(encrypted)
     );
-    assertTrue(thrown.getCause() instanceof AEADBadTagException, String.valueOf(thrown.getCause()));
-    assertTrue(onlySuppressed(thrown) instanceof StructuredEncryptionException);
+    assertInstanceOf(AEADBadTagException.class, thrown.getCause());
+    // The cause is the one the failed MPL attempt holds, under StructuredEncryption's exception.
+    Throwable structuredEncryption = onlySuppressed(thrown);
+    assertInstanceOf(StructuredEncryptionException.class, structuredEncryption);
+    MaterialProvidersException attempt = (MaterialProvidersException) onlySuppressed(onlySuppressed(structuredEncryption));
+    assertSame(attempt.getCause(), thrown.getCause());
     assertNoCausedByThroughTheLibraries(thrown);
   }
 
@@ -152,7 +157,7 @@ class FlatCausesTest {
     );
     for (DynamoDbEncryptionException thrown : new DynamoDbEncryptionException[] { verification, malformed }) {
       assertNull(thrown.getCause(), thrown.toString());
-      assertTrue(onlySuppressed(thrown) instanceof StructuredEncryptionException, thrown.toString());
+      assertInstanceOf(StructuredEncryptionException.class, onlySuppressed(thrown));
       assertNoCausedByThroughTheLibraries(thrown);
     }
   }
@@ -167,10 +172,7 @@ class FlatCausesTest {
     StringWriter trace = new StringWriter();
     thrown.printStackTrace(new PrintWriter(trace));
     for (String line : trace.toString().split("\n")) {
-      assertTrue(
-        !line.trim().startsWith("Caused by: software.amazon.cryptography."),
-        "nested library cause: " + line
-      );
+      assertFalse(line.trim().startsWith("Caused by: software.amazon.cryptography."), "nested library cause: " + line);
     }
   }
 

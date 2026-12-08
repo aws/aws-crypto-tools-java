@@ -180,7 +180,7 @@ class CmmMaterialResolverRoundTripTest {
   }
 
   // A materials manager failure reaches the caller as StructuredEncryption's exception of the same
-  // kind, with the MPL exception as the cause and its service details copied, on both legs.
+  // kind, with the MPL exception suppressed, its cause as the cause, and its service details copied, on both legs.
   @Test
   void materialsManagerFailuresBecomeTheSameKind() {
     AwsServiceException awsAnswer = AwsServiceException
@@ -270,7 +270,7 @@ class CmmMaterialResolverRoundTripTest {
 
   // An encryption context mismatch has its own kind, and each MPL kind maps to the
   // StructuredEncryption kind of the same name whatever its cause. On both legs, with the MPL
-  // exception as the cause and its message.
+  // exception suppressed and its message.
   @Test
   void eachMplKindBecomesTheStructuredEncryptionKindOfTheSameName() {
     Map<MaterialProvidersException, Class<? extends StructuredEncryptionException>> kinds =
@@ -320,7 +320,7 @@ class CmmMaterialResolverRoundTripTest {
   }
 
   // Materials a custom manager built with an empty signing key fail where Dafny first uses the
-  // key, the footer signature, as a provider failure with the MPL exception as the cause.
+  // key, the footer signature, as a provider failure with the MPL exception suppressed.
   @Test
   void aSigningKeyTheMplCannotDecodeIsASecurityProviderFailure() {
     software.amazon.cryptography.materialproviders.EncryptionMaterials badKey =
