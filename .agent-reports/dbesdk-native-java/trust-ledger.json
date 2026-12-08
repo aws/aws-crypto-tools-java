@@ -3756,6 +3756,27 @@
       "component": "ErrorKindAndAccessors",
       "status": "TRUSTED",
       "probe": "errorCode() always empty: failed (15 tests, 1 failed)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "isCredentialsIsTrueOnlyForACredentialsErrorCode (review 1 additions)",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "IncompleteSignatureException dropped: failed; NotAuthorized added to the set: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "findCauseReturnsTheFirstMatchAndStopsOnACycle (suppressed not searched)",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "findCause also searches each cause's suppressed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aRawAwsSdkAttemptIsTheCauseOfTheServiceFailure",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "awsAnswer returns a new AwsServiceException for a raw attempt: failed"
     }
   ]
 }
