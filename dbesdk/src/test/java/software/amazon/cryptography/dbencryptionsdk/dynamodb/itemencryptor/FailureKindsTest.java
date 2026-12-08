@@ -225,7 +225,8 @@ class FailureKindsTest {
     assertEquals(Optional.of("request-raw"), thrown.requestId());
   }
 
-  // A retryable attempt decides, even nested and next to a failed decryption.
+  // A retryable attempt decides, even nested and after an access denial, which the order alone would
+  // put first.
   @Test
   void theFirstRetryableAttemptDecides() {
     Map<String, AttributeValue> item = encrypted();
@@ -236,7 +237,11 @@ class FailureKindsTest {
     ThrottlingException thrown = assertKind(
       ThrottlingException.class,
       () -> encryptor(
-        failingDecrypt(attempts(new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("Tag mismatch"), attempts(throttled)))
+        failingDecrypt(attempts(
+          new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("denied", aws("AccessDeniedException"), Service.KMS, KEY),
+          new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("Tag mismatch"),
+          attempts(throttled)
+        ))
       ).decryptItem(item)
     );
     assertEquals(
