@@ -3826,6 +3826,34 @@
       "component": "FlatCauses",
       "status": "TRUSTED",
       "probe": "findAttempts matches only an NMDK with no failures: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FlatCausesTest.java",
+      "test": "aWrongKeyUnderTheItemsKeyNameHasTheJceExceptionAsItsCause",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "decidedBy drops the attempt cause: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "clientSideAwsFailuresKeepTheirKind (cause)",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "decidedBy drops the attempt cause: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "aCauseNoEncryptionLibraryCreatedStaysTheCause",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "split from the wrapped-MPL test; the constructor mutation that drops every cause (super(message, null)) fails it by construction, not run separately"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/error/ErrorClassifierAttemptsTest.java",
+      "test": "eachAttemptsMessageFollowsTheDbEsdkMessage (pinned kind)",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "findAttempts matches only an NMDK with no failures: failed (earlier probe, assertions narrowed)"
     }
   ]
 }

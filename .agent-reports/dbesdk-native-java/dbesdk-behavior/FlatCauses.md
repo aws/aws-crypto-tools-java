@@ -34,10 +34,15 @@ and the MPL").
 - Kinds, messages and metadata other than the MPL `awsErrorCode` above are unchanged.
 - The test server's `ErrorClassifier` lists the attempts of the first MPL
   `NoMatchingDataKeyException` it finds through causes and suppressed exceptions (it used to take
-  the first exception with suppressed exceptions on the cause chain), so its `[encountered: ...]`
-  text is unchanged.
+  the first exception with suppressed exceptions on the cause chain). Its `[encountered: ...]` text
+  is unchanged except for a decrypt where an AWS answer was among the attempts: there it used to
+  list the StructuredEncryption message (already suppressed at this component's base) and now lists
+  the attempts.
 
 ## 3. Non-obvious
+- StructuredEncryption's public builders keep a library cause as given; only `CmmMaterialResolver`
+  flattens, because SE's `ArchitectureTest` keeps MPL types out of its exceptions package. Every
+  other SE `.cause(` passes a JCE exception.
 - The module-specific types (`DynamoToStructException`, `BeaconException`, ...) are not treated as
   library exceptions; OneErrorFormat (component 5) deletes them. Until then the nesting-depth
   `InvalidItemException` keeps a `DynamoToStructException` cause.
