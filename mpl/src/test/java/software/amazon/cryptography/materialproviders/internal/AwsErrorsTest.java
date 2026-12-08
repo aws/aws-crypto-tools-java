@@ -117,7 +117,9 @@ class AwsErrorsTest {
       assertTrue(from(kms("KMSInternalException", status)).isRetryable(), String.valueOf(status));
     }
     assertFalse(AwsErrors.isRetryable(kms("KMSInternalException", 501)));
-    assertTrue(AwsErrors.isRetryable(kms("RequestTimeoutException", 400)));
+    for (String code : new String[] { "PriorRequestNotComplete", "RequestTimeout", "RequestTimeoutException", "InternalError" }) {
+      assertTrue(AwsErrors.isRetryable(kms(code, 400)), code);
+    }
     assertTrue(AwsErrors.isRetryable(kms("RequestTimeTooSkewed", 400)));
     assertTrue(AwsErrors.isRetryable(kms("ThrottlingException", 400)));
     assertFalse(AwsErrors.isRetryable(kms("AccessDeniedException", 400)));

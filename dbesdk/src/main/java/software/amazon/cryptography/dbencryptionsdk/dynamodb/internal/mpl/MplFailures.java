@@ -120,9 +120,8 @@ public final class MplFailures {
   }
 
   // The MPL says only whether a failure is retryable, so the kind is read from what made it
-  // retryable, checked in the order MaterialProvidersException.isRetryable() and
-  // NoMatchingDataKeyException.isRetryable() check: the MPL kind, then the first AWS SDK exception
-  // among the causes and attempts, then each attempt of a failed decrypt-materials call.
+  // retryable: the MPL kind, then the first AWS SDK exception among the causes and attempts, then
+  // each attempt of a failed decrypt-materials call.
   private static RetryKind retryKind(MaterialProvidersException failure) {
     if (!failure.isRetryable()) {
       return null;
@@ -191,7 +190,8 @@ public final class MplFailures {
    * The order in which a kind decides for several failed attempts that are not retryable and do not
    * share one kind: the first kind in this list that any attempt has. A kind not listed comes after
    * every listed one, in the order tried. The order after {@code ACCESS_DENIED} is the native Rust
-   * ESDK's and can change in a minor release.
+   * ESDK's, with {@code SECURITY_PROVIDER}, which the Rust ESDK doesn't have, after {@code
+   * VERIFICATION_FAILED}; it can change in a minor release.
    */
   private static final List<ErrorKind> KIND_PRIORITY = List.of(
     ErrorKind.ACCESS_DENIED,
@@ -208,9 +208,10 @@ public final class MplFailures {
   // A failed decrypt-materials call reports every attempt behind it, nested ones in place. Each
   // becomes the DB-ESDK exception of its own kind; the attempt that decides the thrown exception's
   // kind is, in order: the only one; the first retryable one; the first, when all share a kind; the
-  // first of the first kind in KIND_PRIORITY. The thrown exception takes that attempt's details and
-  // cause, its retry kind (or, when it has none, that of any retryable attempt), and every attempt
-  // as failures().
+  // first of the first kind in KIND_PRIORITY. The thrown exception takes that attempt's details,
+  // cause and retry kind, so it is retryable exactly when an attempt is, and every attempt as
+  // failures(). A caller's exception that wraps a retryable AWS SDK exception is not a retryable
+  // attempt: only the caller knows what it means.
   // An attempt that is neither an MPL nor an AWS SDK exception is a caller's keyring failing on its
   // own: a CustomComponentException in failures(), and, when it decides, thrown unchanged, as it is
   // when a caller's materials manager throws it.
@@ -219,16 +220,16 @@ public final class MplFailures {
     MaterialProvidersException attempts
   ) {
     List<Throwable> leaves = new ArrayList<>();
-    collectLeaves(attempts, leaves);
+    // A NoMatchingDataKeyException with no failures at the top means the keyring tried nothing.
+    if (!isEmptyAttempts(attempts)) {
+      collectLeaves(attempts, leaves);
+    }
     List<DynamoDbEncryptionException> converted = new ArrayList<>(leaves.size());
     for (Throwable leaf : leaves) {
       converted.add(attempt(leaf));
     }
     if (converted.isEmpty()) {
-      return withSuppressed(
-        NoMatchingDataKeyException.builder().message(failure.getMessage()).retryKind(retryKind(attempts)).build(),
-        failure
-      );
+      return withSuppressed(NoMatchingDataKeyException.builder().message(failure.getMessage()).build(), failure);
     }
     int decidingIndex = deciding(converted);
     DynamoDbEncryptionException deciding = converted.get(decidingIndex);
@@ -240,7 +241,7 @@ public final class MplFailures {
       .cause(deciding.getCause())
       .service(deciding.service().orElse(null))
       .resource(deciding.resource().orElse(null))
-      .retryKind(deciding.retryKind().orElseGet(() -> retryKind(attempts)))
+      .retryKind(deciding.retryKind().orElse(null))
       .failures(converted)
       .build();
     return withSuppressed(thrown, failure);
@@ -312,10 +313,7 @@ public final class MplFailures {
     };
   }
 
-  // The DB-ESDK kind of an MPL failure. In a decrypt-materials call it is used only for an attempt
-  // that is neither a failed decryption, an AWS failure, nor for another key, so the
-  // VERIFICATION_FAILED, SECURITY_PROVIDER, NO_MATCHING_DATA_KEY and INCORRECT_DATA_KEY arms are
-  // reached only from fromMpl.
+  // The DB-ESDK kind of an MPL failure, for one MPL call or for each keyring attempt.
   private static DynamoDbEncryptionException.Builder sameKind(MaterialProvidersException attempt) {
     return switch (attempt.kind()) {
       case VERIFICATION_FAILED -> VerificationFailedException.builder();
@@ -332,6 +330,13 @@ public final class MplFailures {
       // INTERNAL, and any kind added to the MPL later.
       default -> InternalException.builder();
     };
+  }
+
+  private static boolean isEmptyAttempts(MaterialProvidersException attempts) {
+    return (
+      attempts instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException none &&
+      none.failures().isEmpty()
+    );
   }
 
   private static void collectLeaves(Throwable failure, List<Throwable> leaves) {

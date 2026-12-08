@@ -150,6 +150,76 @@ class MultiAttemptKindTest {
     );
   }
 
+  // THROTTLING and NO_RESPONSE in the order: a throttled call is retryable unless the thread was
+  // interrupted, and a call that got no answer unless its whole time ran out.
+  @Test
+  void throttlingAndNoResponseHaveTheirPlacesInTheOrder() {
+    decryptFailing(ResourceNotFoundException.class, interruptedThrottling(), notFound());
+    decryptFailing(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.class,
+      outOfTime(),
+      interruptedThrottling()
+    );
+    decryptFailing(NoResponseException.class, mplService("KMSInternalException", 0, "r"), outOfTime());
+  }
+
+  // The first of several retryable attempts decides, whatever its kind.
+  @Test
+  void theFirstOfSeveralRetryableAttemptsDecides() {
+    software.amazon.cryptography.materialproviders.exceptions.ThrottlingException throttled =
+      new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow", aws("ThrottlingException", 400, "t"), Service.KMS, KEY);
+    decryptFailing(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.class,
+      throttled,
+      mplService("KMSInternalException", 503, "s")
+    );
+    ServiceException unavailable = decryptFailing(ServiceException.class, mplService("KMSInternalException", 503, "s"), throttled);
+    assertEquals(Optional.of(RetryKind.SERVER), unavailable.retryKind());
+  }
+
+  // A keyring that tried nothing reports no attempts; a caller's exception that wraps a retryable
+  // AWS SDK exception is a failed attempt that is not retryable.
+  @Test
+  void noAttemptsAndACallersWrappedRetryableExceptionAreNotRetryable() {
+    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException none = decryptFailing(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException.class
+    );
+    assertTrue(none.failures().isEmpty());
+    assertFalse(none.isRetryable());
+    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException wrapped = decryptFailing(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException.class,
+      new IllegalStateException("my keyring", software.amazon.awssdk.core.exception.RetryableException.create("reset")),
+      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key")
+    );
+    assertEquals(List.of(ErrorKind.CUSTOM_COMPONENT, ErrorKind.NO_MATCHING_DATA_KEY), kinds(wrapped));
+    assertFalse(wrapped.isRetryable());
+  }
+
+  // Attempts that share a kind the order doesn't list: the first one's details.
+  @Test
+  void attemptsThatShareAnUnlistedKindHaveTheFirstOnesDetails() {
+    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException thrown = decryptFailing(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException.class,
+      new software.amazon.cryptography.materialproviders.exceptions.ValidationException("first", null, Service.KMS, KEY),
+      new software.amazon.cryptography.materialproviders.exceptions.ValidationException("second")
+    );
+    assertEquals(Optional.of(KmsKeyResource.of(KEY_ARN)), thrown.resource());
+  }
+
+  private static software.amazon.cryptography.materialproviders.exceptions.ThrottlingException interruptedThrottling() {
+    return new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("cancelled", new InterruptedException());
+  }
+
+  private static software.amazon.cryptography.materialproviders.exceptions.NoResponseException outOfTime() {
+    return new software.amazon.cryptography.materialproviders.exceptions.NoResponseException(
+      "out of time", ApiCallTimeoutException.create(1000), Service.KMS, KEY
+    );
+  }
+
+  private static software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException notFound() {
+    return new software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException("gone", null, Service.KMS, KEY);
+  }
+
   // The AWS SDK's default retry rules: a 503 answer is retryable, so it decides over an access
   // denial; a call whose whole time ran out is not.
   @Test

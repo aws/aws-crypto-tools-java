@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -74,6 +75,8 @@ class ErrorKindTest {
     assertEquals(Optional.empty(), bare.retryKind());
     assertFalse(bare.isRetryable());
     assertEquals(Optional.empty(), bare.findCause(Throwable.class));
+    assertTrue(bare.failures().isEmpty());
+    assertThrows(UnsupportedOperationException.class, () -> bare.failures().add(bare));
   }
 
   @Test
@@ -89,6 +92,11 @@ class ErrorKindTest {
     assertEquals(Optional.of(key), throttled.resource());
     assertEquals(Optional.of(RetryKind.THROTTLING), throttled.retryKind());
     assertTrue(throttled.isRetryable());
+    // The builder copies the list it is given.
+    java.util.List<DynamoDbEncryptionException> attempts = new java.util.ArrayList<>(java.util.List.of(throttled));
+    ServiceException several = ServiceException.builder().failures(attempts).build();
+    attempts.clear();
+    assertEquals(java.util.List.of(throttled), several.failures());
   }
 
   // The AWS SDK exception can be the cause or further down the cause chain.

@@ -3,7 +3,7 @@
 package software.amazon.cryptography.materialproviders.internal.primitives;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import org.bouncycastle.crypto.DataLengthException;
 import org.bouncycastle.crypto.InvalidCipherTextException;
@@ -21,12 +21,12 @@ class RsaDecryptFailureTest {
   void aCiphertextTheKeyDidNotProduceFailsVerification() {
     byte[] wrongPadding = new byte[256];
     wrongPadding[1] = 1;
-    VerificationFailedException padding = assertThrows(
+    VerificationFailedException padding = assertThrowsExactly(
       VerificationFailedException.class,
       () -> Rsa.decrypt(PaddingScheme.OAEP_SHA256_MGF1, KEYS[1], wrongPadding)
     );
     assertInstanceOf(InvalidCipherTextException.class, padding.getCause());
-    VerificationFailedException tooLong = assertThrows(
+    VerificationFailedException tooLong = assertThrowsExactly(
       VerificationFailedException.class,
       () -> Rsa.decrypt(PaddingScheme.OAEP_SHA256_MGF1, KEYS[1], new byte[300])
     );
