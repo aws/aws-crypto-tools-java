@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -86,7 +87,9 @@ class BeaconKeyReadFailuresTest {
         );
 
         assertEquals(expected, e.getClass());
-        assertSame(thrown, e.getCause());
+        // The MPL exception is suppressed; it was built with no cause, so there is none.
+        assertSame(thrown, e.getSuppressed()[0]);
+        assertNull(e.getCause());
       }
     );
   }
@@ -105,7 +108,8 @@ class BeaconKeyReadFailuresTest {
     DynamoDbEncryptionException e = assertThrows(DynamoDbEncryptionException.class, () -> transforms.scanInputTransform(scan));
 
     assertEquals(ThrottlingException.class, e.getClass());
-    assertSame(thrown, e.getCause());
+    assertSame(thrown, e.getSuppressed()[0]);
+    assertNull(e.getCause());
   }
 
   @Test
@@ -118,7 +122,8 @@ class BeaconKeyReadFailuresTest {
     );
 
     assertEquals(AccessDeniedException.class, e.getClass());
-    assertSame(thrown, e.getCause());
+    assertSame(thrown, e.getSuppressed()[0]);
+    assertNull(e.getCause());
   }
 
   private static DynamoDbEncryptionTransforms transforms(TestKeyStore keyStore) {

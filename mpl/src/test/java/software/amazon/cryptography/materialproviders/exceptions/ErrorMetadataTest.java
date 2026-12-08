@@ -4,6 +4,7 @@ package software.amazon.cryptography.materialproviders.exceptions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -133,6 +134,31 @@ class ErrorMetadataTest {
     InvalidMaterialsException wrapped = assertThrows(InvalidMaterialsException.class, () -> multi.onEncrypt(encryptRequest()));
     assertEquals(KeyringResource.of(FailingKeyring.class.getName()), wrapped.resource());
     assertNull(wrapped.service());
+  }
+
+  // A child KMS keyring's failure is an MPL exception, so the multi keyring's exception attaches it as suppressed and
+  // takes its cause, the AWS SDK exception, as its own.
+  @Test
+  void aWrappedMplExceptionIsSuppressedAndItsCauseIsTheCause() {
+    AwsKmsKeyring child = AwsKmsKeyring.builder().kmsKeyId(kmsKey).kmsClient(aws.kmsClient("native", REGION)).build();
+    RawAesKeyring generator = RawAesKeyring
+      .builder()
+      .keyNamespace("ns")
+      .keyName("g")
+      .wrappingKey(SecretBytes.copyOf(new byte[32]))
+      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+      .build();
+    MultiKeyring multi = MultiKeyring.builder().generator(generator).childKeyrings(Collections.singletonList(child)).build();
+    aws.kms().fail("Encrypt", null, ServiceError.accessDenied("denied"));
+    InvalidMaterialsException wrapped = assertThrows(InvalidMaterialsException.class, () -> multi.onEncrypt(encryptRequest()));
+    assertEquals(1, wrapped.getSuppressed().length);
+    AccessDeniedException childFailure = (AccessDeniedException) wrapped.getSuppressed()[0];
+    assertTrue(wrapped.getCause() instanceof KmsException, String.valueOf(wrapped.getCause()));
+    assertSame(childFailure.getCause(), wrapped.getCause());
+    assertEquals("AccessDeniedException", wrapped.awsErrorCode());
+    // A cause that no encryption library created stays the cause.
+    IllegalStateException callers = new IllegalStateException("caller");
+    assertSame(callers, new ServiceException("m", callers).getCause());
   }
 
   @Test

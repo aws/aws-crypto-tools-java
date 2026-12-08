@@ -220,8 +220,8 @@ public final class CmmMaterialResolver {
     }
   }
 
-  // StructuredEncryption's exception of the failure's kind, with the MPL exception as the cause
-  // and its service details copied, so a caller one layer up copies them again without reading
+  // StructuredEncryption's exception of the failure's kind, with the MPL exception suppressed and
+  // its service details copied, so a caller one layer up copies them again without reading
   // the cause. The MPL raises CONFLICT for a key store's conditional DynamoDB write, a service
   // failure to this caller. A kind added to the MPL later is one this code doesn't understand, so
   // it is reported as internal rather than let out as an MPL class.
@@ -243,20 +243,32 @@ public final class CmmMaterialResolver {
       // INTERNAL, and any kind added to the MPL later.
       default -> InternalException.builder();
     };
-    return builder
-      .message(failure.getMessage())
-      .cause(failure)
-      .service(failure.service())
-      .resource(failure.resource())
-      .awsErrorCode(failure.awsErrorCode())
-      .requestId(failure.requestId())
-      .build();
+    return withMplBelow(
+      builder
+        .message(failure.getMessage())
+        .service(failure.service())
+        .resource(failure.resource())
+        .awsErrorCode(failure.awsErrorCode())
+        .requestId(failure.requestId()),
+      failure
+    );
+  }
+
+  // The MPL exception's cause, which is never an MPL exception, becomes the cause, so a stack
+  // trace doesn't repeat the library layers; the MPL exception itself is suppressed.
+  private static <E extends StructuredEncryptionException> E withMplBelow(
+    StructuredEncryptionException.Builder<?, E> builder,
+    MaterialProvidersException failure
+  ) {
+    E thrown = builder.cause(failure.getCause()).build();
+    thrown.addSuppressed(failure);
+    return thrown;
   }
 
   // The MPL decodes the key bytes when the key is read, before the MPL materials are destroyed
   // below, so materials a custom manager built with bad key bytes fail here. Dafny fails the same
   // bytes in the signature primitive, after its other checks, so the failure is held until the
-  // key is used and reported as a primitive failure, with the MPL exception as the cause.
+  // key is used and reported as a primitive failure, with the MPL exception suppressed.
   private static Supplier<PrivateKey> signingKey(
     software.amazon.cryptography.materialproviders.EncryptionMaterials materials
   ) {
@@ -284,7 +296,10 @@ public final class CmmMaterialResolver {
   }
 
   private static SecurityProviderException undecodableKey(MaterialProvidersException failure) {
-    return SecurityProviderException.builder().message(failure.getMessage()).cause(failure).build();
+    return withMplBelow(
+      SecurityProviderException.builder().message(failure.getMessage()),
+      failure
+    );
   }
 
   private CryptographicMaterialsManager requiredEcCmm(Set<String> requiredKeys) {

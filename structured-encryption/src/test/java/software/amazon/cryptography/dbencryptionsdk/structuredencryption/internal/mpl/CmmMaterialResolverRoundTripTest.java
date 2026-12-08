@@ -256,7 +256,9 @@ class CmmMaterialResolverRoundTripTest {
       );
       legs.forEach((leg, thrown) -> {
         String label = failure.kind() + " on " + leg;
-        assertSame(failure, thrown.getCause(), label);
+        // The MPL exception is suppressed and its cause is the cause.
+        assertSame(failure, thrown.getSuppressed()[0], label);
+        assertSame(failure.getCause(), thrown.getCause(), label);
         assertEquals(failure.getMessage(), thrown.getMessage(), label);
         assertEquals(failure.service(), thrown.service(), label);
         assertSame(failure.resource(), thrown.resource(), label);
@@ -310,8 +312,8 @@ class CmmMaterialResolverRoundTripTest {
         () -> failing.forDecrypt(TABLE, authItems, headerBytes, Map.of()),
         label + " on decrypt"
       );
-      assertSame(failure, onEncrypt.getCause(), label + " on encrypt");
-      assertSame(failure, onDecrypt.getCause(), label + " on decrypt");
+      assertSame(failure, onEncrypt.getSuppressed()[0], label + " on encrypt");
+      assertSame(failure, onDecrypt.getSuppressed()[0], label + " on decrypt");
       assertEquals(failure.getMessage(), onEncrypt.getMessage(), label + " on encrypt");
       assertEquals(failure.getMessage(), onDecrypt.getMessage(), label + " on decrypt");
     });
@@ -350,7 +352,7 @@ class CmmMaterialResolverRoundTripTest {
     assertEquals("ECDSA signing key is empty.", thrown.getMessage());
     assertEquals(
       software.amazon.cryptography.materialproviders.exceptions.ValidationException.class,
-      thrown.getCause().getClass()
+      thrown.getSuppressed()[0].getClass()
     );
   }
 
@@ -425,7 +427,7 @@ class CmmMaterialResolverRoundTripTest {
     assertTrue(thrown.getMessage().startsWith("Could not decode Elliptic Curve point"), thrown.getMessage());
     assertEquals(
       software.amazon.cryptography.materialproviders.exceptions.ValidationException.class,
-      thrown.getCause().getClass()
+      thrown.getSuppressed()[0].getClass()
     );
   }
 

@@ -33,11 +33,12 @@ import software.amazon.cryptography.materialproviders.exceptions.MaterialProvide
 
 /**
  * Turns a StructuredEncryption failure, including the MPL failures StructuredEncryption reports,
- * into the DB-ESDK exception of the same kind, with the StructuredEncryption exception as the cause
- * (for an AWS answer among several decrypt attempts, that answer's AWS SDK exception, with the
- * StructuredEncryption exception suppressed) and its details copied into the DB-ESDK's own {@link Service}, {@link Resource} and {@link
- * RetryKind} types. A failed decrypt-materials call is classified by what its keyring attempts
- * report, which only this class reads, because it depends on how the native MPL reports them.
+ * into the DB-ESDK exception of the same kind, with the StructuredEncryption exception suppressed,
+ * its cause (the AWS SDK, JCE or caller's exception, or none) as the cause, and its details copied
+ * into the DB-ESDK's own {@link Service}, {@link Resource} and {@link RetryKind} types. A failed
+ * decrypt-materials call is classified by what its keyring attempts report, which only this class
+ * reads, because it depends on how the native MPL reports them; the deciding attempt's cause is
+ * the cause.
  */
 public final class MplFailures {
 
@@ -49,7 +50,7 @@ public final class MplFailures {
   ) {
     if (
       failure instanceof software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException &&
-      failure.getCause() instanceof MaterialProvidersException attempts
+      mplBelow(failure) instanceof MaterialProvidersException attempts
     ) {
       return decryptMaterialsFailure(failure, attempts);
     }
@@ -94,10 +95,34 @@ public final class MplFailures {
       .build();
   }
 
-  // StructuredEncryption keeps the MPL failure as its cause, and the MPL decides whether it, or
-  // any keyring attempt behind it, is worth retrying.
+  // StructuredEncryption keeps the MPL failure as a suppressed exception, and the MPL decides
+  // whether it, or any keyring attempt behind it, is worth retrying.
   private static RetryKind retryKind(StructuredEncryptionException failure) {
-    return failure.getCause() instanceof MaterialProvidersException mpl ? retryKind(mpl) : null;
+    MaterialProvidersException mpl = mplBelow(failure);
+    return mpl == null ? null : retryKind(mpl);
+  }
+
+  // The MPL exception a StructuredEncryption exception was converted from, or null when
+  // StructuredEncryption detected the failure itself.
+  private static MaterialProvidersException mplBelow(StructuredEncryptionException failure) {
+    for (Throwable suppressed : failure.getSuppressed()) {
+      if (suppressed instanceof MaterialProvidersException mpl) {
+        return mpl;
+      }
+    }
+    return null;
+  }
+
+  // The deciding attempt's outside exception is the cause; the StructuredEncryption exception, with
+  // every attempt behind it, is suppressed.
+  private static DynamoDbEncryptionException decidedBy(
+    DynamoDbEncryptionException.Builder builder,
+    Throwable attempt,
+    StructuredEncryptionException failure
+  ) {
+    DynamoDbEncryptionException thrown = builder.cause(attempt.getCause()).build();
+    thrown.addSuppressed(failure);
+    return thrown;
   }
 
   // The MPL says only whether a failure is retryable, so the kind is read from what made it
@@ -196,12 +221,11 @@ public final class MplFailures {
         leaf instanceof software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException ||
         leaf instanceof software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException
       ) {
-        return VerificationFailedException
-          .builder()
-          .message(failure.getMessage())
-          .cause(failure)
-          .retryKind(retryKind(attempts))
-          .build();
+        return decidedBy(
+          VerificationFailedException.builder().message(failure.getMessage()).retryKind(retryKind(attempts)),
+          leaf,
+          failure
+        );
       }
       if (isAwsFailure(leaf)) {
         if (awsFailure == null) {
@@ -223,13 +247,15 @@ public final class MplFailures {
       return thrown;
     }
     if (otherFailure instanceof MaterialProvidersException other) {
-      return sameKind(other)
-        .message(failure.getMessage())
-        .cause(failure)
-        .service(service(other.service()))
-        .resource(resource(other.resource()))
-        .retryKind(retryKind(attempts))
-        .build();
+      return decidedBy(
+        sameKind(other)
+          .message(failure.getMessage())
+          .service(service(other.service()))
+          .resource(resource(other.resource()))
+          .retryKind(retryKind(attempts)),
+        other,
+        failure
+      );
     }
     if (otherFailure instanceof RuntimeException callersOwn) {
       throw callersOwn;

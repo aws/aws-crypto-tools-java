@@ -205,7 +205,7 @@ class FailureKindsTest {
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
       thrown.getSuppressed()[0].getClass()
     );
-    assertSame(mpl, thrown.getSuppressed()[0].getCause());
+    assertSame(mpl, thrown.getSuppressed()[0].getSuppressed()[0]);
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), thrown.service());
     assertEquals(Optional.of(DB_ESDK_KEY), thrown.resource());
     assertEquals(Optional.of("InvalidCiphertextException"), thrown.errorCode());
@@ -243,6 +243,13 @@ class FailureKindsTest {
     assertEquals(
       Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING),
       thrown.retryKind()
+    );
+    // The failed decryption had no outside cause; StructuredEncryption's exception, with every
+    // attempt under it, is suppressed.
+    assertNull(thrown.getCause());
+    assertEquals(
+      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
+      thrown.getSuppressed()[0].getClass()
     );
   }
 

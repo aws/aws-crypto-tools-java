@@ -3,6 +3,12 @@ package aws.cryptography.dbesdk.testserver.server.error;
 import aws.cryptography.dbesdk.testserver.server.model.DBESDKClientError;
 import aws.cryptography.dbesdk.testserver.server.model.DBESDKTestServerException;
 import aws.cryptography.dbesdk.testserver.server.model.GenericServerError;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.IdentityHashMap;
+import java.util.Set;
+import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 
 /**
  * Maps any {@link Throwable} raised while handling an operation onto exactly one
@@ -81,32 +87,53 @@ public final class ErrorClassifier {
   }
 
   /**
-   * The DBE message, plus — when an exception in its cause chain carries
-   * suppressed exceptions, as the native MPL reports every keyring failure on
-   * {@code NoMatchingDataKeyException} — the list of them, so the per-key causes
-   * (e.g. why each configured key could not decrypt) are visible instead of only
-   * the top-level message.
+   * The DBE message, plus, when the failure came from a keyring that tried several encrypted data
+   * keys, the message of each attempt, so the per-key causes (e.g. why each configured key could
+   * not decrypt) are visible instead of only the top-level message. The library exceptions in
+   * between are suppressed exceptions, not causes, so both are searched.
    */
   private static String dbeMessageWithCauses(DbesdkClientException dbe) {
     String message = dbe.dbeMessage();
     String base = message == null ? "" : message;
-    for (Throwable cause = dbe; cause != null; cause = cause.getCause()) {
-      Throwable[] suppressed = cause.getSuppressed();
-      if (suppressed.length > 0) {
-        StringBuilder encountered = new StringBuilder();
-        for (Throwable nested : suppressed) {
-          if (encountered.length() > 0) {
-            encountered.append("; ");
-          }
-          encountered.append(
-            nested.getMessage() == null
-              ? nested.getClass().getSimpleName()
-              : nested.getMessage()
-          );
-        }
-        return base + " [encountered: " + encountered + "]";
+    NoMatchingDataKeyException attempts = findAttempts(dbe);
+    if (attempts == null) {
+      return base;
+    }
+    StringBuilder encountered = new StringBuilder();
+    for (Throwable nested : attempts.failures()) {
+      if (encountered.length() > 0) {
+        encountered.append("; ");
+      }
+      encountered.append(
+        nested.getMessage() == null
+          ? nested.getClass().getSimpleName()
+          : nested.getMessage()
+      );
+    }
+    return base + " [encountered: " + encountered + "]";
+  }
+
+  // The first MPL exception with attempts, depth first through causes and suppressed exceptions.
+  private static NoMatchingDataKeyException findAttempts(Throwable failure) {
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    Deque<Throwable> pending = new ArrayDeque<>();
+    pending.push(failure);
+    while (!pending.isEmpty()) {
+      Throwable current = pending.pop();
+      if (!seen.add(current)) {
+        continue;
+      }
+      if (current instanceof NoMatchingDataKeyException attempts && !attempts.failures().isEmpty()) {
+        return attempts;
+      }
+      Throwable[] suppressed = current.getSuppressed();
+      for (int i = suppressed.length - 1; i >= 0; i--) {
+        pending.push(suppressed[i]);
+      }
+      if (current.getCause() != null) {
+        pending.push(current.getCause());
       }
     }
-    return base;
+    return null;
   }
 }

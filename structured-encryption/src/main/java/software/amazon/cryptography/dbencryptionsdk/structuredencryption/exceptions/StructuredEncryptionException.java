@@ -10,7 +10,9 @@ import software.amazon.cryptography.materialproviders.exceptions.Service;
  *
  * <p>StructuredEncryption makes no AWS calls itself. When the materials manager throws a Material
  * Providers Library (MPL) exception, StructuredEncryption throws its own exception of the matching
- * kind with the MPL exception as the cause, and copies the MPL exception's service details:
+ * kind, with the MPL exception's cause (the AWS SDK, JCE or caller's exception, or none) as its
+ * cause and the MPL exception attached as a suppressed exception, and copies the MPL exception's
+ * service details:
  * {@link #service()}, {@link #resource()}, {@link #awsErrorCode()} and {@link #requestId()}. They
  * are null for a failure StructuredEncryption detected itself. An MPL exception of a kind
  * StructuredEncryption doesn't know becomes an {@link InternalException}.
