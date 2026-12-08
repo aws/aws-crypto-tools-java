@@ -245,7 +245,7 @@
     },
     "FlatCauses": {
       "attempts": {
-        "independent-review:MplFailures decidedBy cause untested": 1
+        "independent-review:MPL old-API adapter maps a wrapped child failure to its SDK cause": 1
       },
       "base": "19c5a1b0c0f3a4121ba4f14134b6bd05cfd9cbe6",
       "features": [
@@ -259,7 +259,7 @@
         "test-server/dbesdk/src/test/java/**/error/**"
       ],
       "status": "in-progress",
-      "updated": "2026-12-08T22:29:04Z"
+      "updated": "2026-12-08T22:43:00Z"
     },
     "FooterSignatureEncoding": {
       "attempts": {},

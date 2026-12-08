@@ -3854,6 +3854,13 @@
       "component": "FlatCauses",
       "status": "TRUSTED",
       "probe": "findAttempts matches only an NMDK with no failures: failed (earlier probe, assertions narrowed)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/Errors.java",
+      "test": "(test adapter) AwsKmsMultiKeyringTest strict failures through a wrapped child",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "adapter without the wrapped-child condition: AwsKmsMultiKeyringTest 2 of 8 failed, so the differential test sees the change"
     }
   ]
 }
