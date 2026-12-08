@@ -32,8 +32,9 @@ public final class Errors {
   private Errors() {}
 
   public static RuntimeException toOld(RuntimeException e) {
-    // The old API surfaced the AWS SDK exception itself.
-    if (e instanceof MaterialProvidersException && e.getCause() instanceof SdkException) {
+    // The old API surfaced the AWS SDK exception itself. An MPL exception that wraps another one, such as a multi
+    // keyring's for a child that failed, takes the inner one's SDK cause, but the old API reported only its own message.
+    if (e instanceof MaterialProvidersException && e.getCause() instanceof SdkException && !wrapsMplException(e)) {
       return (SdkException) e.getCause();
     }
     // ErrorMessages.IncorrectDataKeys was a plain error, not a collection.
@@ -85,6 +86,15 @@ public final class Errors {
       return AwsCryptographicMaterialProvidersException.builder().message(e.getMessage()).build();
     }
     return e;
+  }
+
+  private static boolean wrapsMplException(Throwable e) {
+    for (Throwable suppressed : e.getSuppressed()) {
+      if (suppressed instanceof MaterialProvidersException) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // The two kinds the native MPL splits the Dafny-based MPL's one primitives failure into.
