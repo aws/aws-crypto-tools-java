@@ -12,7 +12,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | ID | Decision | Status |
 |---|---|---|
 | D-001 | StructuredEncryption is a separate, database-agnostic library that calls the CMM | approved |
-| D-002 | StructuredEncryption wraps dependency failures in its own exception of the same kind | approved |
+| D-002 | StructuredEncryption wraps dependency failures in its own exception of the same kind | superseded by D-030 (2026-12-08) |
 | D-003 | StructuredEncryption's table name input becomes `namespace` | approved |
 | D-004 | Native exception kind names | approved (confirmed 2026-11-27) |
 | D-005 | MPL target for now: the Dafny-compiled MPL | superseded by D-009 (2026-11-27) |
@@ -37,18 +37,18 @@ from the operator's notes vault (read only) and the planning records under `../p
 | O-010 | Public getters on example-built types: only what an example reads or Dafny outputs; `ParsedHeader.signedAttributeActions()` gets a proposal | approved (2026-11-30); amended by O-014, O-021 |
 | O-011 | An unconfigured table's `itemEncryptor` throws the DB-ESDK `ValidationException` | approved (2026-11-30) |
 | O-012 | `ParsedHeader.signedAttributeActions()` stays `Map<String, CryptoAction>` | approved (2026-11-30) |
-| O-013 | StructuredEncryption MPL-facing exceptions; chain DB-ESDK -> SE -> MPL -> AWS SDK | approved (2026-11-30) |
+| O-013 | StructuredEncryption MPL-facing exceptions; chain DB-ESDK -> SE -> MPL -> AWS SDK | superseded by D-030 (2026-12-08) |
 | O-014 | Single-value config getters restored; `internal.ConfigAccess` removed (amends O-010) | approved (2026-11-30); amended by O-021 |
 | O-015 | `ItemEncryptorConfig` internal; test server on the public builders | approved (2026-11-30) |
 | O-016 | Table config missing table name or schema: `InvalidConfigurationException` | approved (2026-11-30) |
 | O-017 | Beacon configuration points (a)-(e) | approved (2026-11-30); (b) amended by O-033 |
-| O-018 | MPL decrypt failure surfaces as one DB-ESDK kind per case; classification next to `MplFailures`; built with O-020 | approved (2026-11-30) |
+| O-018 | MPL decrypt failure surfaces as one DB-ESDK kind per case; classification next to `MplFailures`; built with O-020 | superseded by D-031 (2026-12-08) |
 | O-019 | StructuredEncryption has a counterpart for every MPL kind that can reach it; `default` wraps in `InternalException` | approved (2026-11-30) |
 | O-020 | No StructuredEncryption or MPL class escapes a DB-ESDK operation; builds O-018 | approved (2026-11-30) |
 | O-021 | `ConfigAccess` deleted; collection settings get public read-only (unmodifiable) getters | approved (2026-12-01) |
 | O-022 | `aws-crypto-` names reserved and unsupported everywhere, allowed-unsigned included (diverges from Dafny) | approved (2026-12-01) |
 | O-023 | `EncryptedDataKeyDescription` proposed in a later run; `encryptedDataKeys()` then | approved (2026-12-01) |
-| O-024 | `retryKind()`, `isCredentialsFailure()` built with the MPL error metadata work | approved (2026-12-01) |
+| O-024 | `retryKind()`, `isCredentialsFailure()` built with the MPL error metadata work | approved (2026-12-01); name amended by D-029 |
 | O-025 | Beacon key reads convert every MPL failure into its DB-ESDK kind (no SE level) | approved (2026-12-01) |
 | O-026 | `internal.search` stays public; `DynamoDbEncryptionTransforms.itemEncryptor(String)`; interceptor takes encryptors from its transforms | approved (2026-12-01) |
 | O-027 | Keep `ItemEncryptionSchema.attributeActionsOnEncrypt()` | approved (2026-12-01) |
@@ -73,13 +73,17 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-017 | A custom component's own failed check: MPL `VerificationFailedException` -> DB-ESDK `VerificationFailedException` | approved (2026-12-03) |
 | D-018 | `CustomComponentException.getCause()` is the customer's exception; StructuredEncryption has its own | approved (2026-12-03) |
 | D-019 | Encryption context mismatch stays `VerificationFailedException` | approved (2026-12-03) |
-| D-020 | Decrypt: an AWS-answered error keeps its own kind (amends O-018) | approved (2026-12-03) |
-| D-021 | DB-ESDK's own `Service`, `RetryKind` and resource types; no MPL error type in a DB-ESDK signature | approved (2026-12-03) |
-| D-022 | Native MPL kinds: split `CryptographicException`, `NoResponseException`, `IncorrectDataKeyException`, sealed `Resource`, `keyId()` | approved (2026-12-03) |
+| D-020 | Decrypt: an AWS-answered error keeps its own kind (amends O-018) | superseded by D-031 (2026-12-08) |
+| D-021 | DB-ESDK's own `Service`, `RetryKind` and resource types; no MPL error type in a DB-ESDK signature | approved (2026-12-03); names amended by D-029 |
+| D-022 | Native MPL kinds: split `CryptographicException`, `NoResponseException`, `IncorrectDataKeyException`, sealed `Resource`, `keyId()` | approved (2026-12-03); nullable accessors replaced by D-029 |
 | D-023 | `DynamoDbEncryptionException.failures()` | approved (2026-12-03) |
-| D-024 | `EncryptedDataKeyDescription`, `encryptedDataKeys()`, `retryKind()`, `isCredentialsFailure()` in the error-handling run | approved (2026-12-03) |
+| D-024 | `EncryptedDataKeyDescription`, `encryptedDataKeys()`, `retryKind()`, `isCredentialsFailure()` in the error-handling run | approved (2026-12-03); name amended by D-029 |
 | D-025 | Null arguments stay `NullPointerException` | approved (2026-12-03) |
 | D-026 | Examples on the unverified branch only from origin/main (+ PR #16 `ManipulationUtils.java`); never merge an examples branch | approved (2026-12-04) |
 | D-027 | `partitionQueries` is a method of `DynamoDbTableEncryptionConfig`, not of a separate transforms client or the interceptor | approved (2026-12-04) |
+| D-028 | Every exception has `kind()` returning an `ErrorKind`, one kind per class (doc Q2, Q16); replaces proposal 1C | approved (2026-12-08) |
+| D-029 | `Optional` accessors; `errorCode()`, `isCredentials()`, `findCause(Class)` (doc Q8, Q5); replaces D-021's names, D-022's nullable accessors | approved (2026-12-08) |
+| D-030 | Flat causes: the original outside exception, library exceptions suppressed (doc Q6); replaces D-002, O-013 | approved (2026-12-08) |
+| D-031 | Kind of several failed attempts (doc Q12); replaces D-020, O-018; order after `ACCESS_DENIED` open | approved, order open (2026-12-08) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
