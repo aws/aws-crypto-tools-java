@@ -154,7 +154,9 @@ public class KeyNotFoundExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException exception) {
-      if (exception.resource() instanceof BranchKeyResource branchKey) {
+      if (
+        exception.resource().orElse(null) instanceof BranchKeyResource branchKey
+      ) {
         System.err.println(
           "The key store has no branch key " +
           branchKey.id() +
@@ -176,7 +178,7 @@ public class KeyNotFoundExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException exception) {
-      if (exception.resource() instanceof KmsKeyResource kmsKey) {
+      if (exception.resource().orElse(null) instanceof KmsKeyResource kmsKey) {
         System.err.println(
           "The KMS key " +
           kmsKey.keyId() +
