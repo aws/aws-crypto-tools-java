@@ -84,17 +84,11 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Verifica
  *
  * <p>When an item is decrypted, the keyring can try several encrypted data keys, and a multi
  * keyring several keyrings. When every attempt fails, the DB-ESDK throws one exception. If one
- * attempt failed, it has that attempt's kind. If several failed, its kind is, in this order:
- *
- * <ol>
- *   <li>the kind of the first attempt that is retryable;
- *   <li>otherwise, the kind that all the attempts share;
- *   <li>otherwise, the first kind present in a fixed priority order that starts with {@link
- *       ErrorKind#ACCESS_DENIED}.
- * </ol>
- *
- * <p>{@code failures()} returns every failed attempt, in the order tried, each as a DB-ESDK
- * exception of its own kind.
+ * attempt failed, it has that attempt's kind. If several failed and any of them is retryable, it
+ * has the kind of the first retryable attempt, so {@code isRetryable()} is true. If they all failed
+ * with the same kind, it has that kind. Otherwise, catch {@link DynamoDbEncryptionException} and
+ * read {@code failures()}, which returns every failed attempt, in the order tried, each as a
+ * DB-ESDK exception of its own kind.
  *
  * <h2>Deciding what to do</h2>
  *

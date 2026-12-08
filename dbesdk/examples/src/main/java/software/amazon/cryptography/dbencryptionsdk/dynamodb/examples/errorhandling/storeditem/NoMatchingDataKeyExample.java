@@ -29,11 +29,9 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  *       so you can find the keyring that can read it. It never contains key material.
  *   <li>{@link DynamoDbEncryptionException}: decrypting takes several attempts and every one fails,
  *       for example a multi keyring trying each of its keyrings. The DB-ESDK throws one exception.
- *       Its kind is the kind of the first attempt that is retryable; otherwise the kind that all
- *       the attempts share; otherwise the first kind present in a fixed priority order that starts
- *       with {@code ACCESS_DENIED}. Check {@code isRetryable()} first.
- *       <p>For diagnosis, {@code failures()} returns every failed attempt, in the order tried, each
- *       as a DB-ESDK exception of its own kind. A logged stack trace prints them too.
+ *       Check {@code isRetryable()} first: it is true if any attempt is worth retrying.
+ *       <p>{@code failures()} returns every failed attempt, in the order tried, each as a DB-ESDK
+ *       exception of its own kind. A logged stack trace prints them too.
  * </ul>
  *
  * <p>This example needs no AWS access. It uses Raw AES keyrings with keys generated in the example.
@@ -152,8 +150,8 @@ public class NoMatchingDataKeyExample {
   // - the generator is for another key, so it finds no data key to decrypt;
   // - the child has the right key name but the wrong key bytes, so AES-GCM decryption of the data
   //   key fails.
-  // Neither failure is retryable, and the two have different kinds, so the fixed priority order
-  // decides the kind of the exception thrown.
+  // Neither failure is retryable, and the two have different kinds, so this catches
+  // DynamoDbEncryptionException and reads each attempt from failures().
   private static void readWithMultiKeyringWhoseKeysAllFail(
     DynamoDbItemEncryptor reader,
     Map<String, AttributeValue> encryptedItem
@@ -161,9 +159,6 @@ public class NoMatchingDataKeyExample {
     try {
       reader.decryptItem(encryptedItem);
     } catch (DynamoDbEncryptionException exception) {
-      // TODO(native DB-ESDK error handling): the priority order that decides this kind, after
-      // ACCESS_DENIED, is part of the native DB-ESDK error API, which is not decided yet. Update
-      // this catch if that changes.
       if (exception.isRetryable()) {
         System.err.println(
           "At least one keyring might succeed if you retry later: " +
