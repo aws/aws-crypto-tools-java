@@ -181,7 +181,7 @@ class FailureKindsTest {
   }
 
   // When the attempts are AWS failures and data keys for other keys, the DB-ESDK reports the
-  // first AWS failure's details, with the StructuredEncryption and MPL exceptions below it.
+  // first AWS failure's details; its AWS SDK exception is the cause.
   @Test
   void awsFailuresAreAServiceFailureWithTheFirstOnesDetails() {
     Map<String, AttributeValue> item = encrypted();
@@ -209,7 +209,20 @@ class FailureKindsTest {
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), thrown.service());
     assertEquals(Optional.of(DB_ESDK_KEY), thrown.resource());
     assertEquals(Optional.of("InvalidCiphertextException"), thrown.errorCode());
-    assertEquals(Optional.of("request-1"), thrown.requestId());
+    assertEquals(Optional.of("request-InvalidCiphertextException"), thrown.requestId());
+  }
+
+  // A caller's keyring can let the AWS SDK exception through as its attempt; it is then the cause.
+  @Test
+  void aRawAwsSdkAttemptIsTheCauseOfTheServiceFailure() {
+    Map<String, AttributeValue> item = encrypted();
+    AwsServiceException raw = aws("KMSInternalException", "request-raw");
+    ServiceException thrown = assertKind(
+      ServiceException.class,
+      () -> encryptor(failingDecrypt(attempts(anotherKey(), raw))).decryptItem(item)
+    );
+    assertSame(raw, thrown.getCause());
+    assertEquals(Optional.of("request-raw"), thrown.requestId());
   }
 
   // A failed decryption next to an AWS failure is reported as the failed decryption; a nested
@@ -280,7 +293,8 @@ class FailureKindsTest {
         ))).decryptItem(item)
       );
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource.of("branch-key")), thrown.resource());
-    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB), thrown.service());
+    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB), thrown.service());    // No AWS answer: FailureHandler tells the caller to create the branch key.
+    assertEquals(Optional.empty(), thrown.errorCode());
   }
 
   // A key store read that never reached AWS (no credentials, no answer) is the kind the MPL gave
@@ -497,10 +511,14 @@ class FailureKindsTest {
   }
 
   private static AwsServiceException aws(String errorCode) {
+    return aws(errorCode, "request-1");
+  }
+
+  private static AwsServiceException aws(String errorCode, String requestId) {
     return AwsServiceException
       .builder()
       .awsErrorDetails(AwsErrorDetails.builder().errorCode(errorCode).build())
-      .requestId("request-1")
+      .requestId(requestId)
       .build();
   }
 
@@ -508,7 +526,7 @@ class FailureKindsTest {
     String errorCode
   ) {
     return new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
-      "KMS failed", aws(errorCode), Service.KMS, KEY
+      "KMS failed", aws(errorCode, "request-" + errorCode), Service.KMS, KEY
     );
   }
 

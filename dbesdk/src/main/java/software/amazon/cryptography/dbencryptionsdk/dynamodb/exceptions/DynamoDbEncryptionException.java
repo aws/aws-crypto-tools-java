@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
@@ -95,10 +96,11 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   /**
    * The first exception of {@code type} among this exception's causes, following {@link
-   * #getCause()} down the chain; for example the AWS SDK exception AWS returned, or the exception a
+   * #getCause()} down the chain, without searching suppressed exceptions; for example the AWS SDK exception AWS returned, or the exception a
    * component you implemented threw.
    */
   public <T extends Throwable> Optional<T> findCause(Class<T> type) {
+    Objects.requireNonNull(type, "type");
     Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
     for (Throwable cause = getCause(); cause != null && seen.add(cause); cause = cause.getCause()) {
       if (type.isInstance(cause)) {

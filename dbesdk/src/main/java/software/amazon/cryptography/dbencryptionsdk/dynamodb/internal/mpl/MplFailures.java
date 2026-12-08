@@ -34,7 +34,8 @@ import software.amazon.cryptography.materialproviders.exceptions.MaterialProvide
 /**
  * Turns a StructuredEncryption failure, including the MPL failures StructuredEncryption reports,
  * into the DB-ESDK exception of the same kind, with the StructuredEncryption exception as the cause
- * and its details copied into the DB-ESDK's own {@link Service}, {@link Resource} and {@link
+ * (for an AWS answer among several decrypt attempts, that answer's AWS SDK exception, with the
+ * StructuredEncryption exception suppressed) and its details copied into the DB-ESDK's own {@link Service}, {@link Resource} and {@link
  * RetryKind} types. A failed decrypt-materials call is classified by what its keyring attempts
  * report, which only this class reads, because it depends on how the native MPL reports them.
  */

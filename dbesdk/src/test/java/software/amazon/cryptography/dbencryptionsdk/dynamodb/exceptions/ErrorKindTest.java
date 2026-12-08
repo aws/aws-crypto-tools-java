@@ -16,6 +16,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.SdkClientException;
@@ -127,13 +128,20 @@ class ErrorKindTest {
 
   // findCause returns the first match walking down the causes, and stops on a cycle.
   @Test
+  @Timeout(10)
   void findCauseReturnsTheFirstMatchAndStopsOnACycle() {
     IllegalArgumentException outer = new IllegalArgumentException("outer");
     IllegalArgumentException inner = new IllegalArgumentException("inner");
     outer.initCause(inner);
     InternalException thrown = InternalException.builder().cause(outer).build();
     assertSame(outer, thrown.findCause(IllegalArgumentException.class).orElseThrow());
-    assertSame(inner, thrown.findCause(IllegalArgumentException.class).map(Throwable::getCause).orElseThrow());
+
+    // Suppressed exceptions are not searched, in this exception or in its causes.
+    IllegalArgumentException cause = new IllegalArgumentException("cause");
+    cause.addSuppressed(aws("InvalidCiphertextException"));
+    InternalException suppressedOnly = InternalException.builder().cause(cause).build();
+    suppressedOnly.addSuppressed(aws("InvalidCiphertextException"));
+    assertEquals(Optional.empty(), suppressedOnly.findCause(AwsServiceException.class));
 
     CycleException first = new CycleException();
     CycleException second = new CycleException();
@@ -164,11 +172,14 @@ class ErrorKindTest {
       "UnrecognizedClientException",
       "InvalidSignatureException",
       "IncompleteSignature",
+      "IncompleteSignatureException",
       "MissingAuthenticationTokenException",
     }) {
       assertTrue(AccessDeniedException.builder().cause(aws(code)).build().isCredentials(), code);
     }
-    assertFalse(AccessDeniedException.builder().cause(aws("AccessDeniedException")).build().isCredentials());
+    for (String code : new String[] { "AccessDeniedException", "NotAuthorized", "InvalidGrantTokenException" }) {
+      assertFalse(AccessDeniedException.builder().cause(aws(code)).build().isCredentials(), code);
+    }
     assertFalse(AccessDeniedException.builder().build().isCredentials());
   }
 

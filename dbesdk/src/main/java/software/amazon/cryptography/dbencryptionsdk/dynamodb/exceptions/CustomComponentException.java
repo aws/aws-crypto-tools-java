@@ -4,11 +4,8 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
 /**
  * A component that you implemented, such as a keyring, materials manager, key store or branch key
- * ID supplier, failed with an exception of its own. The cause is that exception; reach it with
- * {@link #findCause(Class)}. {@link #resource()} names the component when the DB-ESDK knows it.
- *
- * <p>A component that throws one of the DB-ESDK's or the Material Providers Library's own exception
- * classes, or lets an AWS SDK exception through, is reported with that failure's kind instead.
+ * ID supplier, failed with an exception of its own, which is the cause; reach it with {@link
+ * #findCause(Class)}.
  */
 public final class CustomComponentException extends DynamoDbEncryptionException {
 
