@@ -2,6 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.errorhand
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
@@ -23,9 +24,10 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchica
  *
  * <ul>
  *   <li>{@link CustomComponentException}: your supplier throws an exception of its own, which
- *       arrives as the cause. {@code resource()} names the component.
+ *       arrives as the cause. {@code findCause} returns it, and {@code resource()} names the
+ *       component.
  *   <li>{@link ServiceException}: a conditional DynamoDB write that your supplier makes fails.
- *       {@code awsErrorCode()} is {@code ConditionalCheckFailedException}, and the exception is not
+ *       {@code errorCode()} is {@code ConditionalCheckFailedException}, and the exception is not
  *       retryable.
  * </ul>
  *
@@ -221,7 +223,7 @@ public class CustomBranchKeyIdSupplierErrorsExample {
   }
 
   // An exception that your branch key ID supplier throws arrives as the cause of a
-  // CustomComponentException, so test the cause for your own type.
+  // CustomComponentException. findCause returns it when it is of the class that you pass.
   private static void putItemWhenSupplierThrows(
     DynamoDbClient dynamoDbClient,
     PutItemRequest tenant2Write
@@ -229,12 +231,13 @@ public class CustomBranchKeyIdSupplierErrorsExample {
     try {
       dynamoDbClient.putItem(tenant2Write);
     } catch (CustomComponentException exception) {
-      if (
-        exception.getCause() instanceof UnknownTenantException unknownTenant
-      ) {
+      Optional<UnknownTenantException> unknownTenant = exception.findCause(
+        UnknownTenantException.class
+      );
+      if (unknownTenant.isPresent()) {
         System.err.println(
           "This application has no branch key for the tenant: " +
-          unknownTenant.getMessage()
+          unknownTenant.get().getMessage()
         );
         return;
       }
@@ -246,7 +249,7 @@ public class CustomBranchKeyIdSupplierErrorsExample {
   }
 
   // Your component can make conditional DynamoDB writes of its own. When one fails, the DB-ESDK
-  // reports it as a ServiceException with awsErrorCode() ConditionalCheckFailedException, which
+  // reports it as a ServiceException with errorCode() ConditionalCheckFailedException, which
   // is not retryable.
   // Here the supplier claims each tenant for this application with a write that fails if another
   // application holds the claim, and another application already does.
@@ -257,8 +260,12 @@ public class CustomBranchKeyIdSupplierErrorsExample {
     try {
       dynamoDbClient.putItem(tenant3Write);
     } catch (ServiceException exception) {
-      // The supplier's own DynamoDB call failed, so awsErrorCode() is DynamoDB's code for it.
-      if ("ConditionalCheckFailedException".equals(exception.awsErrorCode())) {
+      // The supplier's own DynamoDB call failed, so errorCode() is DynamoDB's code for it.
+      if (
+        exception
+          .errorCode()
+          .equals(Optional.of("ConditionalCheckFailedException"))
+      ) {
         System.err.println(
           "Another application already claimed this tenant. Do not retry; resolve the claim " +
           "first."

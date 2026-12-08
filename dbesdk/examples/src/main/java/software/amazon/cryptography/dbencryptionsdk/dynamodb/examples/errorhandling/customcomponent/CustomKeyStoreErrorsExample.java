@@ -188,7 +188,7 @@ public class CustomKeyStoreErrorsExample {
   // DynamoDB answers ResourceNotFoundException for the missing audit table. If the caller's IAM
   // policy allows only certain tables, DynamoDB answers AccessDeniedException instead, so this
   // catches both.
-  // Either way, resource() is the branch key that the key store was reading, and awsErrorCode() is
+  // Either way, resource() is the branch key that the key store was reading, and errorCode() is
   // DynamoDB's error code.
   private static void putItemWhenKeyStoreAwsCallFails(
     DynamoDbClient dynamoDbClient,
@@ -211,10 +211,12 @@ public class CustomKeyStoreErrorsExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ResourceNotFoundException | AccessDeniedException exception) {
-      if (exception.resource() instanceof BranchKeyResource branchKey) {
+      if (
+        exception.resource().orElse(null) instanceof BranchKeyResource branchKey
+      ) {
         System.err.println(
           "The key store failed with " +
-          exception.awsErrorCode() +
+          exception.errorCode().orElse("an AWS error") +
           " while reading the branch key " +
           branchKey.id() +
           ". Check the key store's own tables and permissions."

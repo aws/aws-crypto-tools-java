@@ -15,6 +15,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryp
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
@@ -246,12 +247,19 @@ public class CustomKeyringErrorsExample {
     } catch (ThrottlingException exception) {
       // isRetryable() is true and retryKind() is THROTTLING, as for an AWS throttling error, so
       // the same retry logic covers both. resource() says which keyring throttled the call.
-      if (exception.resource() instanceof KeyringResource throttledKeyring) {
+      if (
+        exception.resource().orElse(null) instanceof
+        KeyringResource throttledKeyring
+      ) {
+        String retryKind = exception
+          .retryKind()
+          .map(RetryKind::name)
+          .orElse("unknown");
         System.err.println(
           "The keyring " +
           throttledKeyring.name() +
           " throttled the write (" +
-          exception.retryKind() +
+          retryKind +
           "). Retry later with backoff."
         );
         return;
