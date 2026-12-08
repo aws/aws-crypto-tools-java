@@ -41,8 +41,12 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   // Package-private: the subclasses are the kinds, and only this package defines them.
   DynamoDbEncryptionException(BuilderImpl builder) {
-    super(builder.message, isLibraryException(builder.cause) ? builder.cause.getCause() : builder.cause);
-    if (isLibraryException(builder.cause)) {
+    this(builder, isLibraryException(builder.cause));
+  }
+
+  private DynamoDbEncryptionException(BuilderImpl builder, boolean causeIsLibraryException) {
+    super(builder.message, causeIsLibraryException ? builder.cause.getCause() : builder.cause);
+    if (causeIsLibraryException) {
       addSuppressed(builder.cause);
     }
     this.service = builder.service;
@@ -51,7 +55,8 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   }
 
   // An exception one of the encryption libraries created. Its cause is already the outside
-  // exception or none, because each library's exceptions take their cause the same way.
+  // exception or none: the DB-ESDK's and the MPL's constructors take their cause this way, and
+  // StructuredEncryption does when it converts an MPL exception.
   private static boolean isLibraryException(Throwable cause) {
     return (
       cause instanceof DynamoDbEncryptionException ||

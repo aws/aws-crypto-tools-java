@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import javax.crypto.AEADBadTagException;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.core.SdkBytes;
@@ -88,7 +89,6 @@ class FlatCausesTest {
     DynamoDbItemEncryptor encryptor = encryptor(kmsKeyring(answer));
     T thrown = assertThrowsExactly(kind, () -> encryptor.encryptItem(ITEM), answer.toString());
     assertSame(answer, thrown.getCause(), kind.getSimpleName());
-    assertSame(answer, thrown.findCause(SdkException.class).orElseThrow());
     StructuredEncryptionException structuredEncryption = (StructuredEncryptionException) onlySuppressed(thrown);
     assertEquals(kind.getSimpleName(), structuredEncryption.getClass().getSimpleName());
     assertSame(answer, structuredEncryption.getCause());
@@ -116,6 +116,20 @@ class FlatCausesTest {
     assertTrue(structuredEncryption instanceof StructuredEncryptionException, structuredEncryption.toString());
     assertNull(structuredEncryption.getCause());
     assertTrue(onlySuppressed(structuredEncryption) instanceof MaterialProvidersException);
+    assertNoCausedByThroughTheLibraries(thrown);
+  }
+
+  // A data key under the item's key name that the reader's key fails to decrypt: the JCE
+  // exception AES-GCM threw is the cause.
+  @Test
+  void aWrongKeyUnderTheItemsKeyNameHasTheJceExceptionAsItsCause() {
+    Map<String, AttributeValue> encrypted = encryptor(rawAes("writer", (byte) 1)).encryptItem(ITEM).encryptedItem();
+    VerificationFailedException thrown = assertThrowsExactly(
+      VerificationFailedException.class,
+      () -> encryptor(rawAes("writer", (byte) 2)).decryptItem(encrypted)
+    );
+    assertTrue(thrown.getCause() instanceof AEADBadTagException, String.valueOf(thrown.getCause()));
+    assertTrue(onlySuppressed(thrown) instanceof StructuredEncryptionException);
     assertNoCausedByThroughTheLibraries(thrown);
   }
 
@@ -189,8 +203,12 @@ class FlatCausesTest {
   }
 
   private static Keyring rawAes(String namespace) {
+    return rawAes(namespace, (byte) 1);
+  }
+
+  private static Keyring rawAes(String namespace, byte fill) {
     byte[] key = new byte[32];
-    Arrays.fill(key, (byte) 1);
+    Arrays.fill(key, fill);
     return RawAesKeyring
       .builder()
       .keyNamespace(namespace)

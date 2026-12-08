@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
@@ -152,7 +153,7 @@ class DynamoDbItemEncryptorTest {
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException.class,
       failure.getSuppressed()[0].getClass()
     );
-    assertEquals(null, failure.getCause());
+    assertNull(failure.getCause());
     assertEquals(failure.getSuppressed()[0].getMessage(), failure.getMessage());
   }
 

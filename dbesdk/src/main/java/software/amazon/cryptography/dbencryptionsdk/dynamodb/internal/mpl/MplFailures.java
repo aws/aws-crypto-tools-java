@@ -83,7 +83,7 @@ public final class MplFailures {
 
   /**
    * The DB-ESDK exception for {@code failure}, which an MPL call made directly by this library
-   * threw, with {@code failure} as the cause and its details copied.
+   * threw, with {@code failure} suppressed, its cause as the cause, and its details copied.
    */
   public static DynamoDbEncryptionException fromMpl(MaterialProvidersException failure) {
     return sameKind(failure)

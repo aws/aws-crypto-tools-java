@@ -39,7 +39,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
  * A beacon key read converts each MPL failure into the DB-ESDK exception of its kind, with the MPL
- * exception as the cause, on writes, queries, and when the table is configured.
+ * exception suppressed, on writes, queries, and when the table is configured.
  */
 class BeaconKeyReadFailuresTest {
 

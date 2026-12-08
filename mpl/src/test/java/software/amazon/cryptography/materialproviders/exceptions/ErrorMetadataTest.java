@@ -156,9 +156,14 @@ class ErrorMetadataTest {
     assertTrue(wrapped.getCause() instanceof KmsException, String.valueOf(wrapped.getCause()));
     assertSame(childFailure.getCause(), wrapped.getCause());
     assertEquals("AccessDeniedException", wrapped.awsErrorCode());
-    // A cause that no encryption library created stays the cause.
+  }
+
+  @Test
+  void aCauseNoEncryptionLibraryCreatedStaysTheCause() {
     IllegalStateException callers = new IllegalStateException("caller");
-    assertSame(callers, new ServiceException("m", callers).getCause());
+    ServiceException failure = new ServiceException("m", callers);
+    assertSame(callers, failure.getCause());
+    assertEquals(0, failure.getSuppressed().length);
   }
 
   @Test

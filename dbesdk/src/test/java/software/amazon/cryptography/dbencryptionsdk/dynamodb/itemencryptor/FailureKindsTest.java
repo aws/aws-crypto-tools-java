@@ -194,8 +194,8 @@ class FailureKindsTest {
       ServiceException.class,
       () -> encryptor(failingDecrypt(mpl)).decryptItem(item)
     );
-    // The cause is the deciding attempt's AWS SDK exception; the StructuredEncryption exception,
-    // whose cause is every attempt, is suppressed.
+    // The cause is the deciding attempt's AWS SDK exception; the StructuredEncryption exception is
+    // suppressed, with the MPL's exception holding every attempt suppressed under it.
     assertSame(
       ((software.amazon.cryptography.materialproviders.exceptions.ServiceException) mpl.failures().get(1)).getCause(),
       thrown.getCause()
@@ -320,14 +320,17 @@ class FailureKindsTest {
         ))).decryptItem(item)
       );
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyStoreTableResource.of("key-store")), noCredentials.resource());
-    assertKind(
+    SdkClientException timedOut = SdkClientException.create("timed out");
+    NoResponseException noAnswer = assertKind(
       NoResponseException.class,
       () -> encryptor(failingDecrypt(attempts(
         new software.amazon.cryptography.materialproviders.exceptions.NoResponseException(
-          "no answer", SdkClientException.create("timed out"), Service.DYNAMODB, table
+          "no answer", timedOut, Service.DYNAMODB, table
         )
       ))).decryptItem(item)
     );
+    // The deciding attempt's cause is the cause.
+    assertSame(timedOut, noAnswer.getCause());
   }
 
   // A caller's keyring inside a multi keyring that fails with its own exception: that exception
