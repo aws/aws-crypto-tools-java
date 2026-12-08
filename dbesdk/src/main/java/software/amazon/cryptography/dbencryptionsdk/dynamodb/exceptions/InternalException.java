@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * A bug in the DB-ESDK or a library it calls: a check that should never fail did. Report it with
  * the message.
@@ -42,6 +44,9 @@ public final class InternalException extends DynamoDbEncryptionException {
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     InternalException build();
   }
 
@@ -76,6 +81,12 @@ public final class InternalException extends DynamoDbEncryptionException {
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

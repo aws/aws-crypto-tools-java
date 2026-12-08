@@ -6,10 +6,14 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.ApiCallAttemptTimeoutException;
 import software.amazon.awssdk.core.exception.ApiCallTimeoutException;
+import software.amazon.awssdk.core.exception.RetryableException;
 import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.awssdk.core.exception.SdkServiceException;
+import software.amazon.awssdk.core.retry.RetryUtils;
 import software.amazon.awssdk.services.dynamodb.model.CancellationReason;
 import software.amazon.awssdk.services.dynamodb.model.TransactionCanceledException;
 import software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException;
@@ -56,7 +60,47 @@ public final class AwsErrors {
   // A reason for a lost write takes precedence, since the caller has to read the item again before retrying.
   private static final Set<String> THROTTLING_REASONS = codes("ThrottlingError", "ProvisionedThroughputExceeded");
 
+  // The HTTP status codes the AWS SDK's default retry strategy retries (sdk-core SdkDefaultRetrySetting), and the
+  // error codes an AWS client's default strategy adds (aws-core AwsRetryStrategy, AwsErrorCode.RETRYABLE_ERROR_CODES).
+  private static final Set<Integer> RETRYABLE_STATUS_CODES = new HashSet<>(Arrays.asList(500, 502, 503, 504));
+  private static final Set<String> RETRYABLE_ERROR_CODES =
+    codes("PriorRequestNotComplete", "RequestTimeout", "RequestTimeoutException", "InternalError");
+
   private AwsErrors() {}
+
+  /**
+   * Whether an AWS client's default retry strategy in the AWS SDK for Java v2 would retry {@code e}: a throttling or
+   * clock-skew answer; an answer the SDK models as retryable, with a retryable error code such as
+   * {@code RequestTimeout}, or with status 500, 502, 503 or 504; or a failure that is or is caused by a
+   * {@link RetryableException}, an {@link IOException} or an {@link ApiCallAttemptTimeoutException}. An
+   * {@link ApiCallTimeoutException}, the call's whole time running out, is not retried. Mirrors sdk-core's
+   * {@code SdkDefaultRetryStrategy.configure} and aws-core's {@code AwsRetryStrategy.configure} (2.31.48).
+   */
+  public static boolean isRetryable(SdkException e) {
+    if (RetryUtils.isThrottlingException(e) || RetryUtils.isClockSkewException(e) || RetryUtils.isRetryableException(e)) {
+      return true;
+    }
+    if (e instanceof SdkServiceException && RETRYABLE_STATUS_CODES.contains(((SdkServiceException) e).statusCode())) {
+      return true;
+    }
+    if (e instanceof AwsServiceException) {
+      AwsErrorDetails details = ((AwsServiceException) e).awsErrorDetails();
+      if (details != null && RETRYABLE_ERROR_CODES.contains(details.errorCode())) {
+        return true;
+      }
+    }
+    for (Throwable current = e; current != null; current = current.getCause()) {
+      // The SDK also lists UncheckedIOException, whose cause is always an IOException.
+      if (
+        current instanceof RetryableException ||
+        current instanceof IOException ||
+        current instanceof ApiCallAttemptTimeoutException
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   private static boolean isTransportFailure(SdkException e) {
     if (e.retryable() || e instanceof ApiCallTimeoutException || e instanceof ApiCallAttemptTimeoutException) {

@@ -92,7 +92,8 @@ class AwsErrorsTest {
     assertEquals(ErrorKind.CONFLICT, from(cancelled("ThrottlingError", "ConditionalCheckFailed")).kind());
   }
 
-  // Network and timeout failures are retryable dispatch failures.
+  // Network and timeout failures are dispatch failures. As in the AWS SDK's default retry strategy, a network
+  // failure or an attempt that timed out is retryable; a call whose whole time ran out is not.
   @Test
   void requestsThatFailedToSend() {
     for (SdkException e : java.util.Arrays.<SdkException>asList(
@@ -102,9 +103,28 @@ class AwsErrorsTest {
     )) {
       MaterialProvidersException mapped = from(e);
       assertEquals(ErrorKind.NO_RESPONSE, mapped.kind(), e.getMessage());
-      assertTrue(mapped.isRetryable(), e.getMessage());
+      assertEquals(!(e instanceof software.amazon.awssdk.core.exception.ApiCallTimeoutException), mapped.isRetryable(), e.getMessage());
       assertSame(e, mapped.getCause());
     }
+  }
+
+  // The AWS SDK's default retry rules for an answer: 500, 502, 503 and 504, a modeled retryable code, throttling and
+  // clock skew are retryable; any other client error is not.
+  @Test
+  void answersFollowTheSdksDefaultRetryRules() {
+    for (int status : new int[] { 500, 502, 503, 504 }) {
+      assertTrue(AwsErrors.isRetryable(kms("KMSInternalException", status)), String.valueOf(status));
+      assertTrue(from(kms("KMSInternalException", status)).isRetryable(), String.valueOf(status));
+    }
+    assertFalse(AwsErrors.isRetryable(kms("KMSInternalException", 501)));
+    assertTrue(AwsErrors.isRetryable(kms("RequestTimeoutException", 400)));
+    assertTrue(AwsErrors.isRetryable(kms("RequestTimeTooSkewed", 400)));
+    assertTrue(AwsErrors.isRetryable(kms("ThrottlingException", 400)));
+    assertFalse(AwsErrors.isRetryable(kms("AccessDeniedException", 400)));
+    assertFalse(from(kms("AccessDeniedException", 400)).isRetryable());
+    assertFalse(AwsErrors.isRetryable(SdkClientException.create("Unable to load credentials")));
+    assertTrue(AwsErrors.isRetryable(SdkClientException.create("wrapped", new java.io.UncheckedIOException(new java.io.IOException("reset")))));
+    assertTrue(AwsErrors.isRetryable(software.amazon.awssdk.core.exception.RetryableException.create("retry")));
   }
 
   // A client-side failure without a transport cause, such as missing credentials, is configuration and not retryable.

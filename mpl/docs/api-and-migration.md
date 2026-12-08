@@ -97,6 +97,8 @@ Status: draft for planning, 2026-11-23 (key store moved to `materialproviders.ke
 | `OpaqueError` | Removed: exceptions thrown by customer code pass through unchanged |
 | `KmsException` / `DynamoDbException` rethrown as-is | `AccessDeniedException`, `ThrottlingException`, `ResourceNotFoundException`, `ServiceException` or `NoResponseException`, with the SDK exception as cause (`findCause(KmsException.class)`) |
 
+`isRetryable()` follows an AWS client's default retry strategy in the AWS SDK for Java v2 when an AWS SDK exception is among the causes: throttling, a 500, 502, 503 or 504 answer, a retryable error code, or a call that got no answer is retryable; a call whose whole time ran out (`ApiCallTimeoutException`) is not. An RSA unwrap whose ciphertext the key doesn't produce is a `VerificationFailedException`; any other failure of the RSA implementation is a `SecurityProviderException`.
+
 An exception's cause is always the exception that no encryption library created (an AWS SDK, JCE or caller's exception), or none. When one MPL exception is built from another, such as a multi keyring's `InvalidMaterialsException` for a child keyring that failed, the inner one is a suppressed exception and its cause becomes the outer one's cause.
 
 The 14 kinds are VALIDATION, INVALID_MATERIALS, ENCRYPTION_CONTEXT_MISMATCH, NO_MATCHING_DATA_KEY, INCORRECT_DATA_KEY, VERIFICATION_FAILED, SECURITY_PROVIDER, ACCESS_DENIED, RESOURCE_NOT_FOUND, THROTTLING, CONFLICT, SERVICE, NO_RESPONSE and INTERNAL.

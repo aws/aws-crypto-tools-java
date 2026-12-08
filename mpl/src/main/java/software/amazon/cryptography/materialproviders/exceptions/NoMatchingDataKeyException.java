@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
  * See {@link ErrorKind#NO_MATCHING_DATA_KEY}.
@@ -53,7 +54,7 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
   }
 
   private static boolean isRetryableSdk(Throwable failure) {
-    return failure instanceof SdkException && ((SdkException) failure).retryable();
+    return failure instanceof SdkException && AwsErrors.isRetryable((SdkException) failure);
   }
 
   @Override

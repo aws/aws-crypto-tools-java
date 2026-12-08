@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * A component that you implemented, such as a keyring, materials manager, key store or branch key
  * ID supplier, failed with an exception of its own, which is the cause; reach it with {@link
@@ -43,6 +45,9 @@ public final class CustomComponentException extends DynamoDbEncryptionException 
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     CustomComponentException build();
   }
 
@@ -77,6 +82,12 @@ public final class CustomComponentException extends DynamoDbEncryptionException 
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

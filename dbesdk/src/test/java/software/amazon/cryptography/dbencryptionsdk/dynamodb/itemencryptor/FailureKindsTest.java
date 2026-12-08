@@ -225,28 +225,27 @@ class FailureKindsTest {
     assertEquals(Optional.of("request-raw"), thrown.requestId());
   }
 
-  // A failed decryption next to an AWS failure is reported as the failed decryption; a nested
-  // throttled attempt makes it retryable.
+  // A retryable attempt decides, even nested and next to a failed decryption.
   @Test
-  void aFailedDecryptionWinsOverAnAwsFailureAndIsRetryableIfAnyAttemptIs() {
+  void theFirstRetryableAttemptDecides() {
     Map<String, AttributeValue> item = encrypted();
     software.amazon.cryptography.materialproviders.exceptions.ThrottlingException throttled =
       new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException(
         "slow down", aws("ThrottlingException"), Service.KMS, KEY
       );
-    VerificationFailedException thrown = assertKind(
-      VerificationFailedException.class,
+    ThrottlingException thrown = assertKind(
+      ThrottlingException.class,
       () -> encryptor(
-        failingDecrypt(attempts(attempts(throttled), new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("Tag mismatch")))
+        failingDecrypt(attempts(new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("Tag mismatch"), attempts(throttled)))
       ).decryptItem(item)
     );
     assertEquals(
       Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING),
       thrown.retryKind()
     );
-    // The failed decryption had no outside cause; StructuredEncryption's exception, with every
+    // The deciding attempt's cause is the cause; StructuredEncryption's exception, with every
     // attempt under it, is suppressed.
-    assertNull(thrown.getCause());
+    assertSame(throttled.getCause(), thrown.getCause());
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
       thrown.getSuppressed()[0].getClass()
@@ -333,41 +332,57 @@ class FailureKindsTest {
     assertSame(timedOut, noAnswer.getCause());
   }
 
-  // A caller's keyring inside a multi keyring that fails with its own exception: that exception
-  // reaches the caller, as it does when a caller's materials manager throws it directly, rather
-  // than reading as a data key for another key.
+  // A caller's keyring that fails with its own exception: alone, that exception reaches the caller,
+  // as it does when a caller's materials manager throws it directly; next to a data key for another
+  // key, the priority order puts the data key first, and the caller's exception is a failed attempt.
   @Test
-  void aCallersKeyringFailureNextToAnotherKeyReachesTheCaller() {
+  void aCallersKeyringFailureIsAFailedAttempt() {
     Map<String, AttributeValue> item = encrypted();
     IllegalStateException callersOwn = new IllegalStateException("keyring bug");
     try {
-      encryptor(failingDecrypt(attempts(anotherKey(), callersOwn))).decryptItem(item);
+      encryptor(failingDecrypt(attempts(callersOwn))).decryptItem(item);
       fail("no exception");
     } catch (IllegalStateException thrown) {
       assertSame(callersOwn, thrown);
     }
+    NoMatchingDataKeyException thrown = assertKind(
+      NoMatchingDataKeyException.class,
+      () -> encryptor(failingDecrypt(attempts(anotherKey(), callersOwn))).decryptItem(item)
+    );
+    assertEquals(2, thrown.failures().size());
+    assertSame(callersOwn, thrown.failures().get(1).getCause());
+    assertEquals(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ErrorKind.CUSTOM_COMPONENT,
+      thrown.failures().get(1).kind()
+    );
   }
 
   // The raw keyrings report an encrypted data key for another key as an IncorrectDataKeyException,
-  // so a malformed encrypted data key under the keyring's own key (a ValidationException) keeps its
-  // own kind. A provider that can't run AES-GCM ranks as a failed decryption, ahead of an AWS
-  // failure.
+  // a NO_MATCHING_DATA_KEY attempt, which the priority order puts ahead of a kind it doesn't list,
+  // such as a malformed encrypted data key (VALIDATION). A provider that can't run AES-GCM keeps its
+  // own kind, after an AWS failure.
   @Test
-  void onlyAnIncorrectDataKeyIsForAnotherKeyAndAProviderFailureIsAFailedDecryption() {
+  void anIncorrectDataKeyIsForAnotherKeyAndAProviderFailureKeepsItsKind() {
     Map<String, AttributeValue> item = encrypted();
     assertKind(
       NoMatchingDataKeyException.class,
       () -> encryptor(failingDecrypt(attempts(new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key")))).decryptItem(item)
     );
     assertKind(
-      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException.class,
+      NoMatchingDataKeyException.class,
       () -> encryptor(failingDecrypt(attempts(
-        new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
-        new software.amazon.cryptography.materialproviders.exceptions.ValidationException("Insufficient data to decrypt.")
+        new software.amazon.cryptography.materialproviders.exceptions.ValidationException("Insufficient data to decrypt."),
+        new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key")
       ))).decryptItem(item)
     );
     assertKind(
-      VerificationFailedException.class,
+      SecurityProviderException.class,
+      () -> encryptor(failingDecrypt(attempts(
+        new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
+      ))).decryptItem(item)
+    );
+    assertKind(
+      ServiceException.class,
       () -> encryptor(failingDecrypt(attempts(
         awsFailure("KMSInternalException"),
         new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
@@ -434,7 +449,7 @@ class FailureKindsTest {
     );
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.TRANSIENT,
-      retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.NoResponseException("no answer", SdkClientException.create("timed out"), Service.DYNAMODB, table))
+      retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.NoResponseException("no answer", SdkClientException.create("reset", new java.io.IOException("reset")), Service.DYNAMODB, table))
     );
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.SERVER,
@@ -452,8 +467,8 @@ class FailureKindsTest {
     // A failed decrypt-materials call takes the kind of the attempt that made it retryable, here a
     // keyring that throttled with no AWS call behind it, after an AWS answer that isn't retryable.
     Map<String, AttributeValue> item = encrypted();
-    ServiceException nested = assertKind(
-      ServiceException.class,
+    ThrottlingException nested = assertKind(
+      ThrottlingException.class,
       () -> encryptor(failingDecrypt(attempts(
         anotherKey(),
         awsFailure("KMSInternalException"),
@@ -461,17 +476,17 @@ class FailureKindsTest {
       ))).decryptItem(item)
     );
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING), nested.retryKind());
-    // The first AWS SDK exception among the attempts decides first, as in the MPL's isRetryable(),
-    // here one that a caller's keyring wrapped in its own exception.
-    ServiceException wrapped = assertKind(
-      ServiceException.class,
+    // A caller's keyring that wraps a retryable AWS SDK exception in its own is not a retryable
+    // attempt, so the throttled attempt decides, with its retry kind.
+    ThrottlingException wrapped = assertKind(
+      ThrottlingException.class,
       () -> encryptor(failingDecrypt(attempts(
         new IllegalStateException("my keyring", RetryableException.create("reset")),
         awsFailure("KMSInternalException"),
         new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down")
       ))).decryptItem(item)
     );
-    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.TRANSIENT), wrapped.retryKind());
+    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING), wrapped.retryKind());
   }
 
   @Test

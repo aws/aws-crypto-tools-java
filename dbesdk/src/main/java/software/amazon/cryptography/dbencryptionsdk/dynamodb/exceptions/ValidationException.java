@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * The input is invalid. Retrying the same input fails the same way.
  *
@@ -46,6 +48,9 @@ public class ValidationException extends DynamoDbEncryptionException {
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     ValidationException build();
   }
 
@@ -80,6 +85,12 @@ public class ValidationException extends DynamoDbEncryptionException {
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

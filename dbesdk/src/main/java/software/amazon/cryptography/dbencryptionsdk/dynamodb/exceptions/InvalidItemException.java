@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * The content of one item is invalid for its table configuration. Other items can still succeed.
  */
@@ -41,6 +43,9 @@ public final class InvalidItemException extends ValidationException {
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     InvalidItemException build();
   }
 
@@ -75,6 +80,12 @@ public final class InvalidItemException extends ValidationException {
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

@@ -4,18 +4,23 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl;
 
 import java.util.ArrayList;
 import java.util.List;
-import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.exception.SdkServiceException;
+import software.amazon.awssdk.core.retry.RetryUtils;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ErrorKind;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyStoreTableResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoResponseException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Resource;
@@ -25,11 +30,12 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Security
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
-import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
+import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
  * Turns a StructuredEncryption failure, including the MPL failures StructuredEncryption reports,
@@ -113,18 +119,6 @@ public final class MplFailures {
     return null;
   }
 
-  // The deciding attempt's outside exception is the cause; the StructuredEncryption exception, with
-  // every attempt behind it, is suppressed.
-  private static DynamoDbEncryptionException decidedBy(
-    DynamoDbEncryptionException.Builder builder,
-    Throwable attempt,
-    StructuredEncryptionException failure
-  ) {
-    DynamoDbEncryptionException thrown = builder.cause(attempt.getCause()).build();
-    thrown.addSuppressed(failure);
-    return thrown;
-  }
-
   // The MPL says only whether a failure is retryable, so the kind is read from what made it
   // retryable, checked in the order MaterialProvidersException.isRetryable() and
   // NoMatchingDataKeyException.isRetryable() check: the MPL kind, then the first AWS SDK exception
@@ -133,14 +127,14 @@ public final class MplFailures {
     if (!failure.isRetryable()) {
       return null;
     }
-    if (failure.kind() == ErrorKind.THROTTLING) {
+    if (failure.kind() == software.amazon.cryptography.materialproviders.exceptions.ErrorKind.THROTTLING) {
       return RetryKind.THROTTLING;
     }
-    if (failure.kind() == ErrorKind.NO_RESPONSE) {
+    if (failure.kind() == software.amazon.cryptography.materialproviders.exceptions.ErrorKind.NO_RESPONSE) {
       return RetryKind.TRANSIENT;
     }
     SdkException firstSdkFailure = failure.findCause(SdkException.class).orElse(null);
-    if (firstSdkFailure != null && firstSdkFailure.retryable()) {
+    if (firstSdkFailure != null && AwsErrors.isRetryable(firstSdkFailure)) {
       return retryKind(firstSdkFailure);
     }
     if (failure instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException attempts) {
@@ -148,7 +142,7 @@ public final class MplFailures {
         if (attempt instanceof MaterialProvidersException mpl && mpl.isRetryable()) {
           return retryKind(mpl);
         }
-        if (attempt instanceof SdkException sdk && sdk.retryable()) {
+        if (attempt instanceof SdkException sdk && AwsErrors.isRetryable(sdk)) {
           return retryKind(sdk);
         }
       }
@@ -159,10 +153,10 @@ public final class MplFailures {
   }
 
   private static RetryKind retryKind(SdkException retryable) {
-    if (retryable instanceof SdkServiceException answered) {
-      return answered.isThrottlingException() ? RetryKind.THROTTLING : RetryKind.SERVER;
+    if (RetryUtils.isThrottlingException(retryable)) {
+      return RetryKind.THROTTLING;
     }
-    return RetryKind.TRANSIENT;
+    return retryable instanceof SdkServiceException ? RetryKind.SERVER : RetryKind.TRANSIENT;
   }
 
   private static Service service(software.amazon.cryptography.materialproviders.exceptions.Service mpl) {
@@ -193,86 +187,129 @@ public final class MplFailures {
     return null;
   }
 
-  // Every attempt in a decrypt-materials call, nested ones included, falls in one of these cases,
-  // as the native MPL reports them today; the first case that any attempt is in decides:
-  // - a data key failed to decrypt (VERIFICATION_FAILED), or the providers couldn't run the
-  //   decryption (SECURITY_PROVIDER): VerificationFailedException, because a wrong key, a changed
-  //   item or a broken provider setup is more actionable than any AWS failure next to it;
-  // - AWS answered a call with an error (an AWS service exception among its causes):
-  //   ServiceException, with the first such attempt's details;
-  // - another failure, such as a branch key the key store doesn't have, missing AWS credentials, or
-  //   a call AWS never answered: the DB-ESDK exception of that attempt's kind, with its details.
-  //   An attempt that isn't an MPL exception is a caller's keyring failing on its own; it reaches
-  //   the caller unchanged, as it does when a caller's materials manager throws it directly;
-  // - the data key is for another key (a NO_MATCHING_DATA_KEY with no failures, or an
-  //   INCORRECT_DATA_KEY, which is how the raw keyrings report each encrypted data key for another
-  //   key): NoMatchingDataKeyException. A malformed encrypted data key under the keyring's own key
-  //   is a VALIDATION failure, so it is the case above.
+  /**
+   * The order in which a kind decides for several failed attempts that are not retryable and do not
+   * share one kind: the first kind in this list that any attempt has. A kind not listed comes after
+   * every listed one, in the order tried. The order after {@code ACCESS_DENIED} is the native Rust
+   * ESDK's and can change in a minor release.
+   */
+  private static final List<ErrorKind> KIND_PRIORITY = List.of(
+    ErrorKind.ACCESS_DENIED,
+    ErrorKind.RESOURCE_NOT_FOUND,
+    ErrorKind.THROTTLING,
+    ErrorKind.NO_RESPONSE,
+    ErrorKind.SERVICE,
+    ErrorKind.INVALID_MATERIALS,
+    ErrorKind.VERIFICATION_FAILED,
+    ErrorKind.SECURITY_PROVIDER,
+    ErrorKind.NO_MATCHING_DATA_KEY
+  );
+
+  // A failed decrypt-materials call reports every attempt behind it, nested ones in place. Each
+  // becomes the DB-ESDK exception of its own kind; the attempt that decides the thrown exception's
+  // kind is, in order: the only one; the first retryable one; the first, when all share a kind; the
+  // first of the first kind in KIND_PRIORITY. The thrown exception takes that attempt's details and
+  // cause, its retry kind (or, when it has none, that of any retryable attempt), and every attempt
+  // as failures().
+  // An attempt that is neither an MPL nor an AWS SDK exception is a caller's keyring failing on its
+  // own: a CustomComponentException in failures(), and, when it decides, thrown unchanged, as it is
+  // when a caller's materials manager throws it.
   private static DynamoDbEncryptionException decryptMaterialsFailure(
     StructuredEncryptionException failure,
     MaterialProvidersException attempts
   ) {
     List<Throwable> leaves = new ArrayList<>();
     collectLeaves(attempts, leaves);
-    Throwable awsFailure = null;
-    Throwable otherFailure = null;
+    List<DynamoDbEncryptionException> converted = new ArrayList<>(leaves.size());
     for (Throwable leaf : leaves) {
-      if (
-        leaf instanceof software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException ||
-        leaf instanceof software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException
-      ) {
-        return decidedBy(
-          VerificationFailedException.builder().message(failure.getMessage()).retryKind(retryKind(attempts)),
-          leaf,
-          failure
-        );
-      }
-      if (isAwsFailure(leaf)) {
-        if (awsFailure == null) {
-          awsFailure = leaf;
-        }
-      } else if (otherFailure == null && !isForAnotherKey(leaf)) {
-        otherFailure = leaf;
-      }
+      converted.add(attempt(leaf));
     }
-    if (awsFailure != null) {
-      // The AWS SDK exception is the cause, so errorCode() and requestId() read the deciding
-      // attempt's; the StructuredEncryption exception, with every attempt behind it, is suppressed.
-      ServiceException thrown = serviceDetails(awsFailure)
-        .message(failure.getMessage())
-        .cause(awsAnswer(awsFailure))
-        .retryKind(retryKind(attempts))
-        .build();
-      thrown.addSuppressed(failure);
-      return thrown;
-    }
-    if (otherFailure instanceof MaterialProvidersException other) {
-      return decidedBy(
-        sameKind(other)
-          .message(failure.getMessage())
-          .service(service(other.service()))
-          .resource(resource(other.resource()))
-          .retryKind(retryKind(attempts)),
-        other,
+    if (converted.isEmpty()) {
+      return withSuppressed(
+        NoMatchingDataKeyException.builder().message(failure.getMessage()).retryKind(retryKind(attempts)).build(),
         failure
       );
     }
-    if (otherFailure instanceof RuntimeException callersOwn) {
+    int decidingIndex = deciding(converted);
+    DynamoDbEncryptionException deciding = converted.get(decidingIndex);
+    if (deciding instanceof CustomComponentException && leaves.get(decidingIndex) instanceof RuntimeException callersOwn) {
       throw callersOwn;
     }
-    return NoMatchingDataKeyException
-      .builder()
+    DynamoDbEncryptionException thrown = builderFor(deciding.kind())
       .message(failure.getMessage())
-      .cause(failure)
-      .retryKind(retryKind(attempts))
+      .cause(deciding.getCause())
+      .service(deciding.service().orElse(null))
+      .resource(deciding.resource().orElse(null))
+      .retryKind(deciding.retryKind().orElseGet(() -> retryKind(attempts)))
+      .failures(converted)
+      .build();
+    return withSuppressed(thrown, failure);
+  }
+
+  private static int deciding(List<DynamoDbEncryptionException> attempts) {
+    for (int i = 0; i < attempts.size(); i++) {
+      if (attempts.get(i).isRetryable()) {
+        return i;
+      }
+    }
+    // Attempts that share a kind need no check of their own: the order then picks the first of
+    // them, as the first kind in the order that any attempt has, or falls back to it.
+    for (ErrorKind kind : KIND_PRIORITY) {
+      for (int i = 0; i < attempts.size(); i++) {
+        if (attempts.get(i).kind() == kind) {
+          return i;
+        }
+      }
+    }
+    return 0;
+  }
+
+  // One attempt as the DB-ESDK exception of its kind. An AWS SDK exception that a caller's keyring
+  // let through is classified as the MPL classifies one from its own calls.
+  private static DynamoDbEncryptionException attempt(Throwable leaf) {
+    if (!(leaf instanceof MaterialProvidersException) && !(leaf instanceof SdkException)) {
+      return CustomComponentException.builder().message(leaf.getMessage()).cause(leaf).build();
+    }
+    MaterialProvidersException mpl = leaf instanceof MaterialProvidersException own
+      ? own
+      : AwsErrors.from((SdkException) leaf, null, null);
+    return sameKind(mpl)
+      .message(mpl.getMessage())
+      .cause(mpl)
+      .service(service(mpl.service()))
+      .resource(resource(mpl.resource()))
+      .retryKind(retryKind(mpl))
       .build();
   }
 
-  private static boolean isForAnotherKey(Throwable attempt) {
-    return (
-      attempt instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException ||
-      attempt instanceof software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException
-    );
+  private static DynamoDbEncryptionException withSuppressed(
+    DynamoDbEncryptionException thrown,
+    StructuredEncryptionException failure
+  ) {
+    thrown.addSuppressed(failure);
+    return thrown;
+  }
+
+  private static DynamoDbEncryptionException.Builder builderFor(ErrorKind kind) {
+    return switch (kind) {
+      case VALIDATION -> ValidationException.builder();
+      case INVALID_CONFIGURATION -> InvalidConfigurationException.builder();
+      case UNSUPPORTED_REQUEST -> UnsupportedRequestException.builder();
+      case INVALID_ITEM -> InvalidItemException.builder();
+      case MISSING_ENCRYPTION_ATTRIBUTES -> MissingEncryptionAttributesException.builder();
+      case MALFORMED_HEADER_OR_FOOTER -> MalformedHeaderOrFooterException.builder();
+      case VERIFICATION_FAILED -> VerificationFailedException.builder();
+      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
+      case INVALID_MATERIALS -> InvalidMaterialsException.builder();
+      case ACCESS_DENIED -> AccessDeniedException.builder();
+      case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
+      case THROTTLING -> ThrottlingException.builder();
+      case SERVICE -> ServiceException.builder();
+      case NO_RESPONSE -> NoResponseException.builder();
+      case CUSTOM_COMPONENT -> CustomComponentException.builder();
+      case SECURITY_PROVIDER -> SecurityProviderException.builder();
+      case INTERNAL -> InternalException.builder();
+    };
   }
 
   // The DB-ESDK kind of an MPL failure. In a decrypt-materials call it is used only for an attempt
@@ -308,32 +345,5 @@ public final class MplFailures {
       return;
     }
     leaves.add(failure);
-  }
-
-  // A keyring reports an error AWS answered with as an MPL exception caused by the AWS service
-  // exception, and a custom keyring can let that exception through as it is. A client-side AWS SDK
-  // failure (missing credentials, no answer) and an MPL exception that only names a service, such
-  // as a branch key missing from the key store table, are not AWS answers.
-  private static boolean isAwsFailure(Throwable failure) {
-    if (failure instanceof MaterialProvidersException mpl) {
-      return mpl.findCause(AwsServiceException.class).isPresent();
-    }
-    return failure instanceof AwsServiceException;
-  }
-
-  private static ServiceException.Builder serviceDetails(Throwable awsFailure) {
-    ServiceException.Builder builder = ServiceException.builder();
-    if (awsFailure instanceof MaterialProvidersException mpl) {
-      return builder.service(service(mpl.service())).resource(resource(mpl.resource()));
-    }
-    return builder;
-  }
-
-  // isAwsFailure(awsFailure) holds, so the attempt is the AWS SDK exception or has one as a cause.
-  private static AwsServiceException awsAnswer(Throwable awsFailure) {
-    if (awsFailure instanceof MaterialProvidersException mpl) {
-      return mpl.findCause(AwsServiceException.class).orElseThrow();
-    }
-    return (AwsServiceException) awsFailure;
   }
 }

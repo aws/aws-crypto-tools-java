@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * An AWS service call made for this operation failed, such as an AWS KMS call a keyring made, or a
  * service answered in a way the library could not use.
@@ -42,6 +44,9 @@ public final class ServiceException extends DynamoDbEncryptionException {
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     ServiceException build();
   }
 
@@ -76,6 +81,12 @@ public final class ServiceException extends DynamoDbEncryptionException {
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

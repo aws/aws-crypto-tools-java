@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * An AWS call made for this operation got no answer, for example because of a network failure or a
  * timeout.
@@ -42,6 +44,9 @@ public final class NoResponseException extends DynamoDbEncryptionException {
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     NoResponseException build();
   }
 
@@ -76,6 +81,12 @@ public final class NoResponseException extends DynamoDbEncryptionException {
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
  * Root of every exception the library throws on purpose. Unchecked; one subclass per {@link ErrorKind}.
@@ -78,18 +79,24 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   /**
-   * Whether repeating the same call might succeed: true for {@link ErrorKind#THROTTLING} and {@link ErrorKind#NO_RESPONSE},
-   * and for other kinds whose AWS SDK cause is retryable. False whenever the thread was interrupted
-   * (an {@link InterruptedException} cause): a retry would fail at once and lose the cancellation.
+   * Whether repeating the same call might succeed. With an AWS SDK exception among the causes, as the AWS SDK for
+   * Java v2's default retry strategy decides for it: throttling, a 5xx answer, or a call that got no answer, but not
+   * a call whose whole time ran out. Without one, true for {@link ErrorKind#THROTTLING} and
+   * {@link ErrorKind#NO_RESPONSE}. False whenever the thread was interrupted (an {@link InterruptedException} cause):
+   * a retry would fail at once and lose the cancellation.
    */
   public boolean isRetryable() {
     if (findCause(InterruptedException.class).isPresent()) {
       return false;
     }
-    if (kind() == ErrorKind.THROTTLING || kind() == ErrorKind.NO_RESPONSE) {
+    if (kind() == ErrorKind.THROTTLING) {
       return true;
     }
-    return findCause(SdkException.class).map(SdkException::retryable).orElse(false);
+    Optional<SdkException> sdk = findCause(SdkException.class);
+    if (sdk.isPresent()) {
+      return AwsErrors.isRetryable(sdk.get());
+    }
+    return kind() == ErrorKind.NO_RESPONSE;
   }
 
   /** The first exception of {@code type} among this exception's causes and suppressed exceptions, searched depth first. */

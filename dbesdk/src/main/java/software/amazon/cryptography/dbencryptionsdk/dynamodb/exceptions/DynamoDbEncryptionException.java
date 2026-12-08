@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -28,8 +29,15 @@ import software.amazon.cryptography.materialproviders.exceptions.MaterialProvide
  * copied into this exception's own types: {@link #service()}, {@link #resource()} and {@link
  * #retryKind()}. {@link #errorCode()} and {@link #requestId()} are read from the AWS SDK exception
  * among the causes. Each accessor returns an empty {@code Optional} when the failure doesn't carry
- * that detail. When a keyring tried several keys and every attempt failed, the kind is that of the
- * attempt most likely to need action.
+ * that detail.
+ *
+ * <p>When a keyring tried several encrypted data keys, or a multi keyring several keyrings, and
+ * every attempt failed, {@link #failures()} lists each attempt as a DB-ESDK exception of its own
+ * kind, and the exception thrown has: the kind of the first retryable attempt, if any is
+ * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
+ * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
+ * details and cause are that attempt's. Which kind several attempts resolve to can change in a
+ * minor release.
  */
 public abstract class DynamoDbEncryptionException extends RuntimeException {
 
@@ -38,6 +46,7 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   private final Service service;
   private final Resource resource;
   private final RetryKind retryKind;
+  private final List<DynamoDbEncryptionException> failures;
 
   // Package-private: the subclasses are the kinds, and only this package defines them.
   DynamoDbEncryptionException(BuilderImpl builder) {
@@ -52,6 +61,7 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     this.service = builder.service;
     this.resource = builder.resource;
     this.retryKind = builder.retryKind;
+    this.failures = builder.failures;
   }
 
   // An exception one of the encryption libraries created. Its cause is already the outside
@@ -118,6 +128,16 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   }
 
   /**
+   * Every attempt that failed behind this exception, in the order tried, each as the DB-ESDK
+   * exception of its own kind; for example each encrypted data key a keyring, or each keyring a
+   * multi keyring, tried while decrypting an item. Attempts nested inside one another are listed
+   * in place, so the list is flat. Empty when the failure was not a set of attempts.
+   */
+  public List<DynamoDbEncryptionException> failures() {
+    return failures;
+  }
+
+  /**
    * The first exception of {@code type} among this exception's causes, following {@link
    * #getCause()} down the chain, without searching suppressed exceptions; for example the AWS SDK exception AWS returned, or the exception a
    * component you implemented threw.
@@ -159,6 +179,9 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
      */
     Builder retryKind(RetryKind retryKind);
 
+    /** Sets {@link DynamoDbEncryptionException#failures()}; empty by default. */
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
     DynamoDbEncryptionException build();
   }
 
@@ -169,6 +192,7 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     private Service service;
     private Resource resource;
     private RetryKind retryKind;
+    private List<DynamoDbEncryptionException> failures = Collections.emptyList();
 
     void setMessage(String message) {
       this.message = message;
@@ -188,6 +212,10 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
     void setRetryKind(RetryKind retryKind) {
       this.retryKind = retryKind;
+    }
+
+    void setFailures(List<? extends DynamoDbEncryptionException> failures) {
+      this.failures = List.copyOf(failures);
     }
   }
 }

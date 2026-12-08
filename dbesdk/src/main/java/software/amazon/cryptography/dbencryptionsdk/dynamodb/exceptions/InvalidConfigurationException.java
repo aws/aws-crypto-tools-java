@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * A configuration you built is invalid, such as a schema, a table configuration or a beacon
  * configuration. Fix the configuration; it fails the same way every time.
@@ -42,6 +44,9 @@ public final class InvalidConfigurationException extends ValidationException {
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     InvalidConfigurationException build();
   }
 
@@ -76,6 +81,12 @@ public final class InvalidConfigurationException extends ValidationException {
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

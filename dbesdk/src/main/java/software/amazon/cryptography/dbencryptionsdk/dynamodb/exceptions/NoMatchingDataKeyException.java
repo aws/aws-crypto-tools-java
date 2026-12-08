@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * The keyring found no encrypted data key on the item that it can decrypt, usually because the item
  * was encrypted for other keys. A malformed encrypted data key under one of the keyring's keys is
@@ -43,6 +45,9 @@ public final class NoMatchingDataKeyException extends DynamoDbEncryptionExceptio
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     NoMatchingDataKeyException build();
   }
 
@@ -77,6 +82,12 @@ public final class NoMatchingDataKeyException extends DynamoDbEncryptionExceptio
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

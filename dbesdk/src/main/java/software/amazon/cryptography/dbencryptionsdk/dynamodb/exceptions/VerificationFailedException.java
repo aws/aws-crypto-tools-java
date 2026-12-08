@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.List;
+
 /**
  * A stored item failed a cryptographic check: its header commitment, a recipient tag, its
  * signature, the decryption of an encrypted attribute or of its data key, or its encryption context.
@@ -46,6 +48,9 @@ public final class VerificationFailedException extends DynamoDbEncryptionExcepti
     Builder retryKind(RetryKind retryKind);
 
     @Override
+    Builder failures(List<? extends DynamoDbEncryptionException> failures);
+
+    @Override
     VerificationFailedException build();
   }
 
@@ -80,6 +85,12 @@ public final class VerificationFailedException extends DynamoDbEncryptionExcepti
     @Override
     public Builder retryKind(RetryKind retryKind) {
       setRetryKind(retryKind);
+      return this;
+    }
+
+    @Override
+    public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
+      setFailures(failures);
       return this;
     }
 

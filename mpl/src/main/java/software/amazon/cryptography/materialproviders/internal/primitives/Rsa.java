@@ -3,6 +3,8 @@
 package software.amazon.cryptography.materialproviders.internal.primitives;
 
 import org.bouncycastle.crypto.AsymmetricBlockCipher;
+import org.bouncycastle.crypto.DataLengthException;
+import org.bouncycastle.crypto.InvalidCipherTextException;
 import org.bouncycastle.crypto.digests.SHA1Digest;
 import org.bouncycastle.crypto.digests.SHA256Digest;
 import org.bouncycastle.crypto.digests.SHA384Digest;
@@ -13,6 +15,7 @@ import org.bouncycastle.crypto.engines.RSABlindedEngine;
 import org.bouncycastle.crypto.params.RSAKeyParameters;
 import org.bouncycastle.crypto.util.PrivateKeyFactory;
 import org.bouncycastle.crypto.util.PublicKeyFactory;
+import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
@@ -61,6 +64,7 @@ public final class Rsa {
   /**
    * @throws ValidationException if the key or ciphertext is empty, or the key does not parse
    * @throws VerificationFailedException if the ciphertext does not decrypt under the key and padding
+   * @throws SecurityProviderException if the RSA implementation fails for another reason
    */
   public static byte[] decrypt(PaddingScheme padding, byte[] privateKeyPem, byte[] ciphertext) {
     if (privateKeyPem.length == 0 || ciphertext.length == 0) {
@@ -71,8 +75,11 @@ public final class Rsa {
       AsymmetricBlockCipher cipher = cipher(padding);
       cipher.init(false, key);
       return cipher.processBlock(ciphertext, 0, ciphertext.length);
-    } catch (Exception e) {
+    } catch (InvalidCipherTextException | DataLengthException e) {
+      // The ciphertext is not one the key and padding produce: a failed check.
       throw new VerificationFailedException(e.getMessage(), e);
+    } catch (RuntimeException e) {
+      throw new SecurityProviderException(e.getMessage(), e);
     }
   }
 
