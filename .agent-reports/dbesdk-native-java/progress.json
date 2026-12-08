@@ -244,9 +244,7 @@
       "updated": "2026-12-04T23:19:12Z"
     },
     "FlatCauses": {
-      "attempts": {
-        "independent-review:MPL old-API adapter maps a wrapped child failure to its SDK cause": 1
-      },
+      "attempts": {},
       "base": "19c5a1b0c0f3a4121ba4f14134b6bd05cfd9cbe6",
       "features": [
         "raw-aes",
