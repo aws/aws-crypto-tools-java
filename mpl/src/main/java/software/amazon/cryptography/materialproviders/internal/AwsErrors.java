@@ -71,10 +71,10 @@ public final class AwsErrors {
   /**
    * Whether an AWS client's default retry strategy in the AWS SDK for Java v2 would retry {@code e}: a throttling or
    * clock-skew answer; an answer the SDK models as retryable, with a retryable error code such as
-   * {@code RequestTimeout}, or with status 500, 502, 503 or 504; or a failure that is or is caused by a
-   * {@link RetryableException}, an {@link IOException} or an {@link ApiCallAttemptTimeoutException}. An
-   * {@link ApiCallTimeoutException}, the call's whole time running out, is not retried. Mirrors sdk-core's
-   * {@code SdkDefaultRetryStrategy.configure} and aws-core's {@code AwsRetryStrategy.configure} (2.31.48).
+   * {@code RequestTimeout}, or with status 500, 502, 503 or 504; or a failure that is a
+   * {@link RetryableException}, an {@link IOException} or an {@link ApiCallAttemptTimeoutException}, or has one as
+   * its direct cause. An {@link ApiCallTimeoutException}, the call's whole time running out, is not retried. Mirrors
+   * sdk-core's {@code SdkDefaultRetryStrategy.configure} and aws-core's {@code AwsRetryStrategy.configure} (2.31.48).
    */
   public static boolean isRetryable(SdkException e) {
     if (RetryUtils.isThrottlingException(e) || RetryUtils.isClockSkewException(e) || RetryUtils.isRetryableException(e)) {
@@ -89,21 +89,24 @@ public final class AwsErrors {
         return true;
       }
     }
-    for (Throwable current = e; current != null; current = current.getCause()) {
-      // The SDK also lists UncheckedIOException, whose cause is always an IOException.
-      if (
-        current instanceof RetryableException ||
-        current instanceof IOException ||
-        current instanceof ApiCallAttemptTimeoutException
-      ) {
-        return true;
-      }
-    }
-    return false;
+    // Like the SDK's retryOnExceptionOrCauseInstanceOf, the exception and its direct cause only. The SDK also lists
+    // UncheckedIOException, which is always caused by an IOException.
+    return isRetryableType(e) || isRetryableType(e.getCause());
+  }
+
+  private static boolean isRetryableType(Throwable t) {
+    return (
+      t instanceof RetryableException ||
+      t instanceof IOException ||
+      t instanceof java.io.UncheckedIOException ||
+      t instanceof ApiCallAttemptTimeoutException
+    );
   }
 
   private static boolean isTransportFailure(SdkException e) {
-    if (e.retryable() || e instanceof ApiCallTimeoutException || e instanceof ApiCallAttemptTimeoutException) {
+    // Whatever the SDK would retry is a transport failure, so a client-side failure that is retryable
+    // is never classified as configuration.
+    if (e.retryable() || isRetryable(e) || e instanceof ApiCallTimeoutException) {
       return true;
     }
     for (Throwable cause = e.getCause(); cause != null; cause = cause.getCause()) {

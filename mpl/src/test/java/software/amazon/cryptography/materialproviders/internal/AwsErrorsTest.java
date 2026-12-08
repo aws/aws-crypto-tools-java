@@ -129,6 +129,20 @@ class AwsErrorsTest {
     assertTrue(AwsErrors.isRetryable(software.amazon.awssdk.core.exception.RetryableException.create("retry")));
   }
 
+  // A client-side failure the SDK would retry, such as one caused by a RetryableException or an attempt timeout, is a
+  // dispatch failure, never a retryable configuration failure.
+  @Test
+  void aRetryableClientFailureIsNoResponse() {
+    for (SdkException e : java.util.Arrays.<SdkException>asList(
+      SdkClientException.create("x", software.amazon.awssdk.core.exception.RetryableException.create("y")),
+      SdkClientException.create("x", software.amazon.awssdk.core.exception.ApiCallAttemptTimeoutException.create(1000))
+    )) {
+      MaterialProvidersException mapped = from(e);
+      assertEquals(ErrorKind.NO_RESPONSE, mapped.kind(), e.getCause().toString());
+      assertTrue(mapped.isRetryable(), e.getCause().toString());
+    }
+  }
+
   // A client-side failure without a transport cause, such as missing credentials, is configuration and not retryable.
   @Test
   void clientFailuresWithoutATransportCause() {
