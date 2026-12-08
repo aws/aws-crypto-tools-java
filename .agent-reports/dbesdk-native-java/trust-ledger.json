@@ -3777,6 +3777,55 @@
       "component": "ErrorKindAndAccessors",
       "status": "TRUSTED",
       "probe": "awsAnswer returns a new AwsServiceException for a raw attempt: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FlatCausesTest.java",
+      "test": "all",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "DB-ESDK constructor keeps the library exception as the cause: 4 of 5 failed; SE withMplBelow keeps the MPL exception as the cause: 3 of 5 failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "materialsManagerFailuresBecomeTheSameKind, eachMplKindBecomesTheStructuredEncryptionKindOfTheSameName (suppressed/cause)",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "SE withMplBelow keeps the MPL exception as the cause: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "aWrappedMplExceptionIsSuppressedAndItsCauseIsTheCause",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "MPL constructor keeps the MPL cause: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aFailedDecryptionWinsOverAnAwsFailureAndIsRetryableIfAnyAttemptIs (suppressed)",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "decidedBy without addSuppressed: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "tamperedSignOnlyValueIsRejected, serviceFailuresKeepTheirDetails (suppressed/cause)",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "DB-ESDK constructor keeps the library exception as the cause: 2 of 15 failed (both rewritten tests)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyReadFailuresTest.java",
+      "test": "all (suppressed, no cause)",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "DB-ESDK constructor without addSuppressed: 15 of 16 failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/error/ErrorClassifierAttemptsTest.java",
+      "test": "eachAttemptsMessageFollowsTheDbEsdkMessage",
+      "component": "FlatCauses",
+      "status": "TRUSTED",
+      "probe": "findAttempts matches only an NMDK with no failures: failed"
     }
   ]
 }
