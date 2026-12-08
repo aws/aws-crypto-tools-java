@@ -42,7 +42,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * and {@link MalformedHeaderOrFooterException}. They are separate classes, and neither is a
  * subclass of the other. With an AWS KMS keyring, AWS KMS checks the key attributes when it
  * decrypts the item's data key, so a changed key attribute is instead a {@code ServiceException}
- * whose {@code awsErrorCode()} is {@code InvalidCiphertextException}.
+ * whose {@code errorCode()} is {@code InvalidCiphertextException}.
  * {@code TamperedItemReadThroughClientExample} shows the same failure on a read through the
  * encrypted DynamoDB client.
  *
@@ -171,7 +171,7 @@ public class TamperedItemExample {
   // The keyring binds the item's data key to the partition key and sort key values, so an item
   // copied to a different key no longer decrypts.
   // With an AWS KMS keyring, AWS KMS makes this check, and the DB-ESDK throws a ServiceException
-  // whose awsErrorCode() is InvalidCiphertextException instead.
+  // whose errorCode() is InvalidCiphertextException instead.
   private static void decryptItemWithChangedPartitionKey(
     DynamoDbItemEncryptor itemEncryptor,
     Map<String, AttributeValue> encryptedItem

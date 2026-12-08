@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service;
@@ -54,7 +55,7 @@ public final class ManipulationUtils {
   // context. The key attribute values are part of the encryption context that AWS KMS checks when
   // it decrypts the data key, so AWS KMS rejects the request with InvalidCiphertextException. The
   // DB-ESDK reports an AWS KMS error as a ServiceException that keeps AWS KMS's error code, so the
-  // check matches on awsErrorCode(). Any other failure is the wrong failure.
+  // check matches on errorCode(). Any other failure is the wrong failure.
   public static void assertProtectedByEncryptionContext(
     DynamoDbItemEncryptor itemEncryptor,
     Map<String, AttributeValue> manipulated,
@@ -64,8 +65,8 @@ public final class ManipulationUtils {
       itemEncryptor.decryptItem(manipulated);
     } catch (ServiceException exception) {
       if (
-        exception.service() == Service.KMS &&
-        "InvalidCiphertextException".equals(exception.awsErrorCode())
+        exception.service().equals(Optional.of(Service.KMS)) &&
+        exception.errorCode().equals(Optional.of("InvalidCiphertextException"))
       ) {
         return;
       }

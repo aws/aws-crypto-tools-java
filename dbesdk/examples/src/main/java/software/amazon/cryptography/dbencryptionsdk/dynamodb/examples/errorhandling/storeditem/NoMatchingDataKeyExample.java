@@ -9,7 +9,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDes
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.SecretBytes;
@@ -18,8 +17,8 @@ import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * {@link NoMatchingDataKeyException} and {@link VerificationFailedException}: you read an item with
- * a keyring that cannot decrypt it.
+ * {@link NoMatchingDataKeyException}, or the {@link DynamoDbEncryptionException} for several failed
+ * attempts: you read an item with a keyring that cannot decrypt it.
  *
  * <p>An encrypted item stores its data key once for each key that it was encrypted for, as an
  * "encrypted data key". To decrypt the item, the keyring must be able to decrypt one of them.
@@ -28,15 +27,13 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  *   <li>{@link NoMatchingDataKeyException}: the keyring has no key that any of the item's encrypted
  *       data keys is for. {@code encryptedDataKeys()} says which keys the item was encrypted for,
  *       so you can find the keyring that can read it. It never contains key material.
- *   <li>{@link VerificationFailedException}, in this example: decrypting takes several attempts and
- *       every one fails, for example a multi keyring trying each of its keyrings. The DB-ESDK
- *       throws one exception, whose kind is that of the attempt that you are most likely to act on;
- *       here, a key that fails to decrypt. A data key that fails to decrypt comes first, then an
- *       error that AWS answered with (reported as that error's kind, for example
- *       ThrottlingException), then a data key for another key. If any attempt is worth retrying,
- *       the exception is retryable, so check {@code isRetryable()} first.
- *       <p>For diagnosis, {@code failures()} returns every attempt, in the order tried, each as a
- *       DB-ESDK exception of its own kind. A logged stack trace prints them too.
+ *   <li>{@link DynamoDbEncryptionException}: decrypting takes several attempts and every one fails,
+ *       for example a multi keyring trying each of its keyrings. The DB-ESDK throws one exception.
+ *       Its kind is the kind of the first attempt that is retryable; otherwise the kind that all
+ *       the attempts share; otherwise the first kind present in a fixed priority order that starts
+ *       with {@code ACCESS_DENIED}. Check {@code isRetryable()} first.
+ *       <p>For diagnosis, {@code failures()} returns every failed attempt, in the order tried, each
+ *       as a DB-ESDK exception of its own kind. A logged stack trace prints them too.
  * </ul>
  *
  * <p>This example needs no AWS access. It uses Raw AES keyrings with keys generated in the example.
@@ -155,8 +152,8 @@ public class NoMatchingDataKeyExample {
   // - the generator is for another key, so it finds no data key to decrypt;
   // - the child has the right key name but the wrong key bytes, so AES-GCM decryption of the data
   //   key fails.
-  // Neither failure is retryable, and a key that fails to decrypt is more actionable than a
-  // missing data key, so the DB-ESDK throws a VerificationFailedException.
+  // Neither failure is retryable, and the two have different kinds, so the fixed priority order
+  // decides the kind of the exception thrown.
   private static void readWithMultiKeyringWhoseKeysAllFail(
     DynamoDbItemEncryptor reader,
     Map<String, AttributeValue> encryptedItem
@@ -164,6 +161,9 @@ public class NoMatchingDataKeyExample {
     try {
       reader.decryptItem(encryptedItem);
     } catch (DynamoDbEncryptionException exception) {
+      // TODO(native DB-ESDK error handling): the priority order that decides this kind, after
+      // ACCESS_DENIED, is part of the native DB-ESDK error API, which is not decided yet. Update
+      // this catch if that changes.
       if (exception.isRetryable()) {
         System.err.println(
           "At least one keyring might succeed if you retry later: " +

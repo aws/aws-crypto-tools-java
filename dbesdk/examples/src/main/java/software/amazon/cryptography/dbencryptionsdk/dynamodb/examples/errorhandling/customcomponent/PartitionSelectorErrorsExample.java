@@ -2,6 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.errorhand
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
@@ -30,7 +31,7 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchica
  *
  * <ul>
  *   <li>{@link CustomComponentException}: your selector throws. Your selector's exception is its
- *       cause.
+ *       cause, and {@code findCause} returns it.
  *   <li>{@link ValidationException}: your selector returns a partition number out of range.
  * </ul>
  *
@@ -225,15 +226,19 @@ public class PartitionSelectorErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (CustomComponentException exception) {
+      Optional<NoInspectorException> noInspector = exception.findCause(
+        NoInspectorException.class
+      );
       if (
-        exception.getCause() instanceof NoInspectorException noInspector &&
-        exception.resource() instanceof EncryptedTableResource table
+        noInspector.isPresent() &&
+        exception.resource().orElse(null) instanceof
+          EncryptedTableResource table
       ) {
         System.err.println(
           "The partition selector for table " +
           table.name() +
           " could not place the item: " +
-          noInspector.getMessage()
+          noInspector.get().getMessage()
         );
         return;
       }

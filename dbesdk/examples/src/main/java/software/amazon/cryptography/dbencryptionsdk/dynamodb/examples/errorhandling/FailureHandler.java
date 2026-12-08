@@ -1,10 +1,12 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.errorhandling;
 
+import java.util.Optional;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ErrorKind;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
@@ -15,11 +17,12 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Malforme
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoResponseException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Resource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ResourceNotFoundException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
@@ -37,8 +40,13 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Verifica
  * writes throw the same exceptions.
  *
  * <p>Each kind of failure is one subclass of {@link DynamoDbEncryptionException}, and every
- * subclass is {@code final} except {@link ValidationException}. Invalid input is a {@link
- * ValidationException}, and three subclasses say where the input came from:
+ * subclass is {@code final} except {@link ValidationException}. Each subclass also has its own
+ * {@link ErrorKind}, which {@code kind()} returns, so you can test the class, as {@link #handle}
+ * does, or switch on the kind, as {@link #handleByKind} does. A {@code switch} over {@code kind()}
+ * needs a {@code default} branch, because a later release can add kinds.
+ *
+ * <p>Invalid input is a {@link ValidationException}, and three subclasses say where the input came
+ * from:
  *
  * <ul>
  *   <li>{@link InvalidConfigurationException}: a configuration that you built, such as a schema, a
@@ -52,55 +60,56 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Verifica
  * catch it first.
  *
  * <p>A failure in a library that the DB-ESDK calls is reported as the DB-ESDK exception of the same
- * kind, and the other library's exception becomes its cause. The Material Providers Library (MPL)
- * and StructuredEncryption have exception classes with the same simple names, such as {@code
- * ThrottlingException}, in their own packages. Those classes are not DB-ESDK exceptions, and a
- * DB-ESDK operation never throws them, so catch only the classes in the DB-ESDK's {@code
- * exceptions} package.
+ * kind. The Material Providers Library (MPL) and StructuredEncryption have exception classes with
+ * the same simple names, such as {@code ThrottlingException}, in their own packages. Those classes
+ * are not DB-ESDK exceptions, and a DB-ESDK operation never throws them, so catch only the classes
+ * in the DB-ESDK's {@code exceptions} package.
  *
- * <p>A failure in a library that the DB-ESDK calls has a cause chain with one level per library.
- * A beacon key read has no StructuredEncryption level. When an item is encrypted:
+ * <p>The cause of a DB-ESDK exception is the original exception that none of the encryption
+ * libraries created: the AWS SDK exception that AWS returned, a Java cryptography (JCE) exception,
+ * or the exception that your own component threw. When there is none, the exception has no cause.
+ * The exceptions from the libraries in between are attached as suppressed exceptions, so a logged
+ * stack trace shows them. For example, AWS KMS denying access while an item is decrypted arrives
+ * as:
  *
  * <pre>
- * DB-ESDK ThrottlingException          what you catch, with every detail copied from below
- *   StructuredEncryption ThrottlingException
- *     MPL ThrottlingException          where the keyring or key store failed
- *       AWS SDK exception              what AWS returned
+ * DB-ESDK AccessDeniedException   what you catch, with every detail copied to its accessors
+ *   cause:      KmsException      what AWS returned
+ *   suppressed: the exceptions from StructuredEncryption and the MPL
  * </pre>
+ *
+ * <p>Read the causes and suppressed exceptions only in logs. The details that you act on are
+ * accessors on the exception that you catch. To reach one outside exception in code, such as the
+ * exception that your own component threw, call {@code findCause} with its class.
  *
  * <p>When an item is decrypted, the keyring can try several encrypted data keys, and a multi
- * keyring several keyrings, so the MPL reports one {@code NoMatchingDataKeyException} that holds
- * every attempt, and StructuredEncryption keeps that kind. The DB-ESDK exception is the kind of
- * the attempt that you are most likely to act on: {@link VerificationFailedException} if a data
- * key failed to decrypt; otherwise, if AWS answered with an error, that error's kind ({@link
- * ThrottlingException}, {@link AccessDeniedException}, {@link ResourceNotFoundException}, or
- * {@link ServiceException} for any other AWS error); otherwise {@link
- * NoMatchingDataKeyException}, because every encrypted data key is for another key. It is
- * retryable if any attempt is. {@code failures()} returns every attempt as a DB-ESDK exception.
+ * keyring several keyrings. When every attempt fails, the DB-ESDK throws one exception. If one
+ * attempt failed, it has that attempt's kind. If several failed, its kind is, in this order:
  *
- * <pre>
- * DB-ESDK VerificationFailedException            what you catch
- *   StructuredEncryption NoMatchingDataKeyException
- *     MPL NoMatchingDataKeyException             each attempt; failures() gives them as DB-ESDK exceptions
- * </pre>
+ * <ol>
+ *   <li>the kind of the first attempt that is retryable;
+ *   <li>otherwise, the kind that all the attempts share;
+ *   <li>otherwise, the first kind present in a fixed priority order that starts with {@link
+ *       ErrorKind#ACCESS_DENIED}.
+ * </ol>
  *
- * <p>Read the cause chain only in logs. The details that you act on are accessors on the exception
- * that you catch. Read the cause in code only for a {@link CustomComponentException}, whose {@code
- * getCause()} is the exception that your own component threw.
+ * <p>{@code failures()} returns every failed attempt, in the order tried, each as a DB-ESDK
+ * exception of its own kind.
  *
  * <h2>Deciding what to do</h2>
  *
- * <p>Decide what to do from the exception's type and accessors, never from its message, which can
- * change in any release:
+ * <p>Decide what to do from the exception's class or kind and its accessors, never from its
+ * message, which can change in any release. The accessors return an empty {@code Optional} when a
+ * detail does not apply:
  *
  * <ol>
  *   <li>{@code isRetryable()}: whether retrying later can help. The AWS SDK clients have already
  *       retried, so retry at a higher level, with backoff.
- *   <li>The exception's class: what went wrong.
+ *   <li>The exception's class, or {@code kind()}: what went wrong.
  *   <li>{@code service()} and {@code resource()}: which AWS service and which resource (KMS key,
  *       branch key, key store table) to look at.
- *   <li>{@code awsErrorCode()} and {@code requestId()}: AWS's own error code and the request ID
- *       that AWS Support asks for.
+ *   <li>{@code errorCode()} and {@code requestId()}: AWS's own error code and the request ID that
+ *       AWS Support asks for.
  * </ol>
  *
  * <p>One kind of failure is not a DB-ESDK exception and reaches you unchanged: DynamoDB's answer
@@ -119,9 +128,14 @@ public final class FailureHandler {
   public static void handle(DynamoDbEncryptionException exception) {
     // One check covers throttling, timeouts and server errors, whatever their kind.
     if (exception.isRetryable()) {
+      // retryKind() says why: throttling, a transient failure, or a server error.
+      String retryKind = exception
+        .retryKind()
+        .map(RetryKind::name)
+        .orElse("retryable");
       System.err.println(
         "Retry later with backoff (" +
-        exception.retryKind() +
+        retryKind +
         "): " +
         exception.getMessage()
       );
@@ -188,9 +202,10 @@ public final class FailureHandler {
         exception.getMessage()
       );
     } else if (exception instanceof CustomComponentException) {
-      // getCause() is the exception that your own component threw.
+      // To act on the exception that your own component threw, call findCause with its class, as
+      // customcomponent.CustomBranchKeyIdSupplierErrorsExample does.
       System.err.println(
-        "A component you implemented failed: " + exception.getCause()
+        "A component you implemented failed: " + exception.getMessage()
       );
     } else if (exception instanceof InternalException) {
       System.err.println(
@@ -209,40 +224,41 @@ public final class FailureHandler {
   }
 
   private static void handleAccessDenied(AccessDeniedException exception) {
-    if (exception.isCredentialsFailure()) {
+    if (exception.isCredentials()) {
       System.err.println("The AWS credentials are expired or invalid");
       return;
     }
-    if (exception.resource() instanceof KmsKeyResource kmsKey) {
+    Resource resource = exception.resource().orElse(null);
+    if (resource instanceof KmsKeyResource kmsKey) {
       System.err.println(
         "Grant this application access to the KMS key " + kmsKey.keyId()
       );
-    } else if (
-      exception.resource() instanceof KeyStoreTableResource keyStoreTable
-    ) {
+    } else if (resource instanceof KeyStoreTableResource keyStoreTable) {
       System.err.println(
         "Grant this application access to the key store table " +
         keyStoreTable.name()
       );
     } else {
-      System.err.println(
-        exception.service() + " denied access: " + exception.getMessage()
-      );
+      String service = exception.service().map(Service::name).orElse("AWS");
+      System.err.println(service + " denied access: " + exception.getMessage());
     }
   }
 
   private static void handleResourceNotFound(
     ResourceNotFoundException exception
   ) {
-    if (exception.resource() instanceof BranchKeyResource branchKey) {
+    Resource resource = exception.resource().orElse(null);
+    if (resource instanceof BranchKeyResource branchKey) {
       // With an AWS error code, an AWS call made while reading the branch key failed, for example
       // one made by a key store that you implemented.
       // Without one, the key store has no such branch key.
-      if (exception.awsErrorCode() != null) {
+      Optional<String> errorCode = exception.errorCode();
+      if (errorCode.isPresent()) {
+        String service = exception.service().map(Service::name).orElse("AWS");
         System.err.println(
-          exception.service() +
+          service +
           " returned " +
-          exception.awsErrorCode() +
+          errorCode.get() +
           " while reading the branch key " +
           branchKey.id() +
           ": " +
@@ -253,7 +269,7 @@ public final class FailureHandler {
           "Create the branch key " + branchKey.id() + " in the key store"
         );
       }
-    } else if (exception.resource() instanceof KmsKeyResource kmsKey) {
+    } else if (resource instanceof KmsKeyResource kmsKey) {
       // keyId() is the key ARN, alias or key ID that the keyring names. region() is null for an
       // alias or a bare key ID.
       System.err.println(
@@ -262,9 +278,7 @@ public final class FailureHandler {
         " does not exist" +
         (kmsKey.region() == null ? "" : " in Region " + kmsKey.region())
       );
-    } else if (
-      exception.resource() instanceof KeyStoreTableResource keyStoreTable
-    ) {
+    } else if (resource instanceof KeyStoreTableResource keyStoreTable) {
       System.err.println(
         "The key store table " + keyStoreTable.name() + " does not exist"
       );
@@ -290,11 +304,10 @@ public final class FailureHandler {
   }
 
   private static void handleServiceException(ServiceException exception) {
+    Optional<Service> service = exception.service();
+    Optional<String> errorCode = exception.errorCode();
     // With no AWS error code, DynamoDB answered, but its answer does not match the request.
-    if (
-      exception.service() == Service.DYNAMODB &&
-      exception.awsErrorCode() == null
-    ) {
+    if (service.equals(Optional.of(Service.DYNAMODB)) && errorCode.isEmpty()) {
       System.err.println(
         "DynamoDB returned a response that does not match the request: " +
         exception.getMessage()
@@ -305,8 +318,8 @@ public final class FailureHandler {
     // encryption context comes from the item; for a hierarchical keyring it is the branch key
     // record. The exception's kind is the same for both, so match on the error code.
     if (
-      exception.service() == Service.KMS &&
-      "InvalidCiphertextException".equals(exception.awsErrorCode())
+      service.equals(Optional.of(Service.KMS)) &&
+      errorCode.equals(Optional.of("InvalidCiphertextException"))
     ) {
       System.err.println(
         "AWS KMS rejected a stored key: the item or its branch key record was changed, or the " +
@@ -317,13 +330,69 @@ public final class FailureHandler {
       return;
     }
     System.err.println(
-      exception.service() +
+      service.map(Service::name).orElse("AWS") +
       " returned " +
-      exception.awsErrorCode() +
+      errorCode.orElse("an error") +
       " (request " +
-      exception.requestId() +
+      exception.requestId().orElse("unknown") +
       "): " +
       exception.getMessage()
     );
+  }
+
+  /**
+   * The same decisions as {@link #handle}, made by switching on {@code kind()} instead of testing
+   * the exception's class. Use whichever style reads better in your application.
+   */
+  public static void handleByKind(DynamoDbEncryptionException exception) {
+    if (exception.isRetryable()) {
+      System.err.println("Retry later with backoff: " + exception.getMessage());
+      return;
+    }
+    switch (exception.kind()) {
+      case INVALID_ITEM -> System.err.println(
+        "Fix or skip this item; other items can still succeed: " +
+        exception.getMessage()
+      );
+      case VALIDATION,
+        INVALID_CONFIGURATION,
+        UNSUPPORTED_REQUEST -> System.err.println(
+        "Fix the configuration or the request: " + exception.getMessage()
+      );
+      case VERIFICATION_FAILED,
+        MALFORMED_HEADER_OR_FOOTER -> System.err.println(
+        "The item failed verification or cannot be read. Do not trust its contents: " +
+        exception.getMessage()
+      );
+      case MISSING_ENCRYPTION_ATTRIBUTES -> System.err.println(
+        "The DB-ESDK did not write this item: " + exception.getMessage()
+      );
+      case NO_MATCHING_DATA_KEY, INVALID_MATERIALS -> System.err.println(
+        "Check the keyring that you read the item with: " +
+        exception.getMessage()
+      );
+      case ACCESS_DENIED,
+        RESOURCE_NOT_FOUND,
+        THROTTLING,
+        SERVICE,
+        NO_RESPONSE -> System.err.println(
+        "An AWS call failed: " + exception.getMessage()
+      );
+      case CUSTOM_COMPONENT -> System.err.println(
+        "A component you implemented failed: " + exception.getMessage()
+      );
+      case SECURITY_PROVIDER -> System.err.println(
+        "The JVM could not run a cryptographic operation: " +
+        exception.getMessage()
+      );
+      case INTERNAL -> System.err.println(
+        "A bug in the DB-ESDK, or a failure it does not recognize; report it with this message: " +
+        exception.getMessage()
+      );
+      // Later releases can add kinds, so handle the rest here.
+      default -> System.err.println(
+        "Failed (" + exception.kind() + "): " + exception.getMessage()
+      );
+    }
   }
 }
