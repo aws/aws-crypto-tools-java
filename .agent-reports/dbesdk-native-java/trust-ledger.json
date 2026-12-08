@@ -3910,6 +3910,13 @@
       "component": "MultiAttemptKind",
       "status": "TRUSTED",
       "probe": "PriorRequestNotComplete dropped: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "aRetryableClientFailureIsNoResponse",
+      "component": "MultiAttemptKind",
+      "status": "TRUSTED",
+      "probe": "transport test without isRetryable(e): failed"
     }
   ]
 }
