@@ -3861,6 +3861,34 @@
       "component": "FlatCauses",
       "status": "TRUSTED",
       "probe": "adapter without the wrapped-child condition: AwsKmsMultiKeyringTest 2 of 8 failed, so the differential test sees the change"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "all",
+      "component": "MultiAttemptKind",
+      "status": "TRUSTED",
+      "probe": "swap VERIFICATION_FAILED/SECURITY_PROVIDER: failed; swap ACCESS_DENIED/RESOURCE_NOT_FOUND: failed; swap SERVICE/INVALID_MATERIALS, INVALID_MATERIALS/VERIFICATION_FAILED, SECURITY_PROVIDER/NO_MATCHING_DATA_KEY: each failed; no retryable rule: failed; deciding cause dropped: 5 failed; failures() not set: 5 failed; raw SDK attempt not classified by AwsErrors: failed; resource dropped: failed. The shared-kind check was an equivalent mutant (the order picks the same attempt), so it was removed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "theFirstRetryableAttemptDecides, anIncorrectDataKeyIsForAnotherKeyAndAProviderFailureKeepsItsKind, aCallersKeyringFailureIsAFailedAttempt, retryKindSaysWhyARetryMightSucceed (updated to D-031/D-038)",
+      "component": "MultiAttemptKind",
+      "status": "TRUSTED",
+      "probe": "no retryable rule: theFirstRetryableAttemptDecides failed (after adding an AccessDenied attempt; with only VF next to the throttle the order alone gave the same kind). Order swap SECURITY_PROVIDER/NO_MATCHING_DATA_KEY: not caught here (MultiAttemptKindTest catches it). The other updated tests pin the new kinds by class"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "answersFollowTheSdksDefaultRetryRules, requestsThatFailedToSend",
+      "component": "MultiAttemptKind",
+      "status": "TRUSTED",
+      "probe": "503 dropped from the status codes: failed; RequestTimeoutException dropped from the codes: failed; isRetryable back to SdkException.retryable(): 2 failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/primitives/RsaDecryptFailureTest.java",
+      "test": "aCiphertextTheKeyDidNotProduceFailsVerification",
+      "component": "MultiAttemptKind",
+      "status": "TRUSTED",
+      "probe": "DataLengthException no longer a failed check: failed"
     }
   ]
 }

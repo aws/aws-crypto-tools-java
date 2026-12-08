@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-08).
+- [x] 2. Smithy models: `CollectionOfErrors` with `list`; no kind.
+- [x] 3. .dfy files: keyrings collect attempt errors and return a collection; the failing inputs are unchanged (D-040).
+- [x] 4. Contracts: none.
+- [x] 5. Tests: new `MultiAttemptKindTest`, `RsaDecryptFailureTest`; `FailureKindsTest`, `AwsErrorsTest` updated.
+- [x] 6. Spec prose: aws-kms-keyring.md#ondecrypt "MUST yield an error that includes all the collected errors": `failures()`.
+- [x] 7. Non-obvious: step 2 implied by step 3; retry kind fallback (spec §1).
+- [x] 8. Non-goals: CustomComponentException conversion of a deciding caller's exception (component 4).
+- [x] 9. Spec written: MultiAttemptKind.md.
+- [x] 10. Source pointers: §5.
+- [x] 11. Decisions: the provisional order and its consequences (§4); listed in run 2026-12-08-1.

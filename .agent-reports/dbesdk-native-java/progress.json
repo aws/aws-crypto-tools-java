@@ -312,6 +312,23 @@
       "status": "in-progress",
       "updated": "2026-11-28T06:04:40Z"
     },
+    "MultiAttemptKind": {
+      "attempts": {},
+      "base": "3f532b5db959aba3610e0c8a864015e86ee2e8b4",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**",
+        "mpl/src/test/java/**/exceptions/**",
+        "mpl/src/test/java/**/internal/AwsErrorsTest*",
+        "mpl/src/test/java/**/NativeApiTest*",
+        "mpl/src/test/java/**/oldapi/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-08T23:21:45Z"
+    },
     "NativeMplKinds": {
       "attempts": {},
       "base": "df518a3f0fa1ec80ab11c9b7404833b63d5f9304",
