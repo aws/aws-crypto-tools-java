@@ -75,8 +75,6 @@ public final class MplFailures {
       .cause(failure)
       .service(service(failure.service()))
       .resource(resource(failure.resource()))
-      .awsErrorCode(failure.awsErrorCode())
-      .requestId(failure.requestId())
       .retryKind(retryKind(failure))
       .build();
   }
@@ -91,8 +89,6 @@ public final class MplFailures {
       .cause(failure)
       .service(service(failure.service()))
       .resource(resource(failure.resource()))
-      .awsErrorCode(failure.awsErrorCode())
-      .requestId(failure.requestId())
       .retryKind(retryKind(failure))
       .build();
   }
@@ -215,11 +211,15 @@ public final class MplFailures {
       }
     }
     if (awsFailure != null) {
-      return serviceDetails(awsFailure)
+      // The AWS SDK exception is the cause, so errorCode() and requestId() read the deciding
+      // attempt's; the StructuredEncryption exception, with every attempt behind it, is suppressed.
+      ServiceException thrown = serviceDetails(awsFailure)
         .message(failure.getMessage())
-        .cause(failure)
+        .cause(awsAnswer(awsFailure))
         .retryKind(retryKind(attempts))
         .build();
+      thrown.addSuppressed(failure);
+      return thrown;
     }
     if (otherFailure instanceof MaterialProvidersException other) {
       return sameKind(other)
@@ -227,8 +227,6 @@ public final class MplFailures {
         .cause(failure)
         .service(service(other.service()))
         .resource(resource(other.resource()))
-        .awsErrorCode(other.awsErrorCode())
-        .requestId(other.requestId())
         .retryKind(retryKind(attempts))
         .build();
     }
@@ -299,17 +297,16 @@ public final class MplFailures {
   private static ServiceException.Builder serviceDetails(Throwable awsFailure) {
     ServiceException.Builder builder = ServiceException.builder();
     if (awsFailure instanceof MaterialProvidersException mpl) {
-      return builder
-        .service(service(mpl.service()))
-        .resource(resource(mpl.resource()))
-        .awsErrorCode(mpl.awsErrorCode())
-        .requestId(mpl.requestId());
-    }
-    if (awsFailure instanceof AwsServiceException aws) {
-      return builder
-        .awsErrorCode(aws.awsErrorDetails() == null ? null : aws.awsErrorDetails().errorCode())
-        .requestId(aws.requestId());
+      return builder.service(service(mpl.service())).resource(resource(mpl.resource()));
     }
     return builder;
+  }
+
+  // isAwsFailure(awsFailure) holds, so the attempt is the AWS SDK exception or has one as a cause.
+  private static AwsServiceException awsAnswer(Throwable awsFailure) {
+    if (awsFailure instanceof MaterialProvidersException mpl) {
+      return mpl.findCause(AwsServiceException.class).orElseThrow();
+    }
+    return (AwsServiceException) awsFailure;
   }
 }

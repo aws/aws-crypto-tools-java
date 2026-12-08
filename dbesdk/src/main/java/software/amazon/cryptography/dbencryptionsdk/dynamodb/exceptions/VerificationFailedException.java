@@ -18,6 +18,11 @@ public final class VerificationFailedException extends DynamoDbEncryptionExcepti
     super(builder);
   }
 
+  @Override
+  public ErrorKind kind() {
+    return ErrorKind.VERIFICATION_FAILED;
+  }
+
   /** A builder with no message, cause or service details. */
   public static Builder builder() {
     return new BuilderImpl();
@@ -36,12 +41,6 @@ public final class VerificationFailedException extends DynamoDbEncryptionExcepti
 
     @Override
     Builder resource(Resource resource);
-
-    @Override
-    Builder awsErrorCode(String awsErrorCode);
-
-    @Override
-    Builder requestId(String requestId);
 
     @Override
     Builder retryKind(RetryKind retryKind);
@@ -75,18 +74,6 @@ public final class VerificationFailedException extends DynamoDbEncryptionExcepti
     @Override
     public Builder resource(Resource resource) {
       setResource(resource);
-      return this;
-    }
-
-    @Override
-    public Builder awsErrorCode(String awsErrorCode) {
-      setAwsErrorCode(awsErrorCode);
-      return this;
-    }
-
-    @Override
-    public Builder requestId(String requestId) {
-      setRequestId(requestId);
       return this;
     }
 

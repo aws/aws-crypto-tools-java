@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStructException;
@@ -204,10 +205,10 @@ class DynamoDbItemEncryptorTest {
       assertSame(mplFailure, structuredEncryptionFailure.getCause());
       assertEquals("request-1", structuredEncryptionFailure.requestId());
       assertEquals("KMS failed", failure.getMessage());
-      assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS, failure.service());
-      assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of(key.keyId()), failure.resource());
-      assertEquals("KMSInternalException", failure.awsErrorCode());
-      assertEquals("request-1", failure.requestId());
+      assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), failure.service());
+      assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of(key.keyId())), failure.resource());
+      assertEquals(Optional.of("KMSInternalException"), failure.errorCode());
+      assertEquals(Optional.of("request-1"), failure.requestId());
     }
   }
 

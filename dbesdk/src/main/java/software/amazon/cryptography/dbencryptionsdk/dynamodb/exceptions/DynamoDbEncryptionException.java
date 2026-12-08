@@ -2,20 +2,28 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Optional;
+import java.util.Set;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.awscore.exception.AwsServiceException;
+
 /**
- * Parent of the DB-ESDK's exception kinds. Unchecked, with one subclass per kind of failure;
- * branch on the subclass, never on the message, which can change in any release.
+ * Parent of the DB-ESDK's exception kinds. Unchecked, with one subclass per {@link ErrorKind};
+ * test the subclass or switch on {@link #kind()}, never parse the message, which can change in
+ * any release.
  *
  * <p>{@code catch (DynamoDbEncryptionException e)} catches these kinds without also catching
  * unrelated bugs such as a {@link NullPointerException}.
  *
  * <p>A failure in a library the DB-ESDK calls, such as the Material Providers Library or
- * StructuredEncryption, is reported as the DB-ESDK exception of the same kind, with that library's
- * exception as the cause and its details copied into this exception's own types: {@link
- * #service()}, {@link #resource()}, {@link #awsErrorCode()}, {@link #requestId()} and {@link
- * #retryKind()}. Each is null when the failure doesn't carry it. When
- * a keyring tried several keys and every attempt failed, the kind is that of the attempt most
- * likely to need action.
+ * StructuredEncryption, is reported as the DB-ESDK exception of the same kind, with its details
+ * copied into this exception's own types: {@link #service()}, {@link #resource()} and {@link
+ * #retryKind()}. {@link #errorCode()} and {@link #requestId()} are read from the AWS SDK exception
+ * among the causes. Each accessor returns an empty {@code Optional} when the failure doesn't carry
+ * that detail. When a keyring tried several keys and every attempt failed, the kind is that of the
+ * attempt most likely to need action.
  */
 public abstract class DynamoDbEncryptionException extends RuntimeException {
 
@@ -23,8 +31,6 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   private final Service service;
   private final Resource resource;
-  private final String awsErrorCode;
-  private final String requestId;
   private final RetryKind retryKind;
 
   // Package-private: the subclasses are the kinds, and only this package defines them.
@@ -32,35 +38,42 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     super(builder.message, builder.cause);
     this.service = builder.service;
     this.resource = builder.resource;
-    this.awsErrorCode = builder.awsErrorCode;
-    this.requestId = builder.requestId;
     this.retryKind = builder.retryKind;
   }
 
-  /** The AWS service that failed or answered with the failure; null when unknown. */
-  public Service service() {
-    return service;
+  /** The kind of failure; each kind has exactly one exception class. */
+  public abstract ErrorKind kind();
+
+  /** The AWS service that failed or answered with the failure. */
+  public Optional<Service> service() {
+    return Optional.ofNullable(service);
   }
 
   /**
-   * What the failure is about, such as a KMS key or a key store table; null when unknown. Test it
-   * with {@code instanceof}.
+   * What the failure is about, such as a KMS key or a key store table. Test it with {@code
+   * instanceof}.
    */
-  public Resource resource() {
-    return resource;
+  public Optional<Resource> resource() {
+    return Optional.ofNullable(resource);
   }
 
   /**
-   * The error code AWS returned, such as {@code InvalidCiphertextException}; null when the service
-   * gave none, including when it answered but the answer was invalid.
+   * The error code AWS returned, such as {@code InvalidCiphertextException}, read from the first
+   * AWS SDK service exception among the causes. Empty when AWS didn't answer, and when it answered
+   * with no error code.
    */
-  public String awsErrorCode() {
-    return awsErrorCode;
+  public Optional<String> errorCode() {
+    return findCause(AwsServiceException.class)
+      .map(AwsServiceException::awsErrorDetails)
+      .map(AwsErrorDetails::errorCode);
   }
 
-  /** The AWS request ID of the failed call; null when unknown. */
-  public String requestId() {
-    return requestId;
+  /**
+   * The AWS request ID of the failed call, read from the first AWS SDK service exception among the
+   * causes.
+   */
+  public Optional<String> requestId() {
+    return findCause(AwsServiceException.class).map(AwsServiceException::requestId);
   }
 
   /**
@@ -73,11 +86,26 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   }
 
   /**
-   * Why repeating the operation later might succeed, such as {@link RetryKind#THROTTLING}; null
+   * Why repeating the operation later might succeed, such as {@link RetryKind#THROTTLING}; empty
    * exactly when {@link #isRetryable()} is false.
    */
-  public RetryKind retryKind() {
-    return retryKind;
+  public Optional<RetryKind> retryKind() {
+    return Optional.ofNullable(retryKind);
+  }
+
+  /**
+   * The first exception of {@code type} among this exception's causes, following {@link
+   * #getCause()} down the chain; for example the AWS SDK exception AWS returned, or the exception a
+   * component you implemented threw.
+   */
+  public <T extends Throwable> Optional<T> findCause(Class<T> type) {
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (Throwable cause = getCause(); cause != null && seen.add(cause); cause = cause.getCause()) {
+      if (type.isInstance(cause)) {
+        return Optional.of(type.cast(cause));
+      }
+    }
+    return Optional.empty();
   }
 
   /** Builds one kind of {@link DynamoDbEncryptionException}; each kind narrows the return types. */
@@ -85,7 +113,11 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     /** The detail message, for logs; don't parse it. */
     Builder message(String message);
 
-    /** The failure that led to this one, such as an exception from a library the DB-ESDK calls. */
+    /**
+     * The failure that led to this one, such as the AWS SDK exception AWS returned; {@link
+     * DynamoDbEncryptionException#errorCode()} and {@link DynamoDbEncryptionException#requestId()}
+     * are read from it.
+     */
     Builder cause(Throwable cause);
 
     /** Sets {@link DynamoDbEncryptionException#service()}. */
@@ -93,12 +125,6 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
     /** Sets {@link DynamoDbEncryptionException#resource()}. */
     Builder resource(Resource resource);
-
-    /** Sets {@link DynamoDbEncryptionException#awsErrorCode()}. */
-    Builder awsErrorCode(String awsErrorCode);
-
-    /** Sets {@link DynamoDbEncryptionException#requestId()}. */
-    Builder requestId(String requestId);
 
     /**
      * Sets {@link DynamoDbEncryptionException#retryKind()}; null, the default, makes the exception
@@ -115,8 +141,6 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     private Throwable cause;
     private Service service;
     private Resource resource;
-    private String awsErrorCode;
-    private String requestId;
     private RetryKind retryKind;
 
     void setMessage(String message) {
@@ -133,14 +157,6 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
     void setResource(Resource resource) {
       this.resource = resource;
-    }
-
-    void setAwsErrorCode(String awsErrorCode) {
-      this.awsErrorCode = awsErrorCode;
-    }
-
-    void setRequestId(String requestId) {
-      this.requestId = requestId;
     }
 
     void setRetryKind(RetryKind retryKind) {

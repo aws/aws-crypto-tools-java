@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.Set;
+
 /**
  * AWS denied a call made for this operation, such as AWS KMS refusing the keyring access to a KMS
  * key, or DynamoDB refusing access to the key store table. {@link #resource()} says what was denied.
@@ -10,8 +12,33 @@ public final class AccessDeniedException extends DynamoDbEncryptionException {
 
   private static final long serialVersionUID = 1L;
 
+  // The error codes with which AWS KMS and DynamoDB reject the request's credentials rather than
+  // its access to a resource: an unknown access key, a wrong secret key or a malformed signature,
+  // no credentials on the request, or an expired session token.
+  private static final Set<String> CREDENTIALS_ERROR_CODES = Set.of(
+    "UnrecognizedClientException",
+    "InvalidSignatureException",
+    "IncompleteSignature",
+    "IncompleteSignatureException",
+    "MissingAuthenticationTokenException",
+    "ExpiredTokenException"
+  );
+
   private AccessDeniedException(DynamoDbEncryptionException.BuilderImpl builder) {
     super(builder);
+  }
+
+  @Override
+  public ErrorKind kind() {
+    return ErrorKind.ACCESS_DENIED;
+  }
+
+  /**
+   * Whether AWS rejected the credentials themselves, because they are expired or invalid, rather
+   * than denying them access to {@link #resource()}. Read from {@link #errorCode()}.
+   */
+  public boolean isCredentials() {
+    return errorCode().map(CREDENTIALS_ERROR_CODES::contains).orElse(false);
   }
 
   /** A builder with no message, cause or service details. */
@@ -32,12 +59,6 @@ public final class AccessDeniedException extends DynamoDbEncryptionException {
 
     @Override
     Builder resource(Resource resource);
-
-    @Override
-    Builder awsErrorCode(String awsErrorCode);
-
-    @Override
-    Builder requestId(String requestId);
 
     @Override
     Builder retryKind(RetryKind retryKind);
@@ -71,18 +92,6 @@ public final class AccessDeniedException extends DynamoDbEncryptionException {
     @Override
     public Builder resource(Resource resource) {
       setResource(resource);
-      return this;
-    }
-
-    @Override
-    public Builder awsErrorCode(String awsErrorCode) {
-      setAwsErrorCode(awsErrorCode);
-      return this;
-    }
-
-    @Override
-    public Builder requestId(String requestId) {
-      setRequestId(requestId);
       return this;
     }
 
