@@ -3889,6 +3889,27 @@
       "component": "MultiAttemptKind",
       "status": "TRUSTED",
       "probe": "DataLengthException no longer a failed check: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "throttlingAndNoResponseHaveTheirPlacesInTheOrder, theFirstOfSeveralRetryableAttemptsDecides, noAttemptsAndACallersWrappedRetryableExceptionAreNotRetryable, attemptsThatShareAnUnlistedKindHaveTheFirstOnesDetails",
+      "component": "MultiAttemptKind",
+      "status": "TRUSTED",
+      "probe": "no empty-attempts check: failed; retry-kind fallback restored: failed; NO_RESPONSE after SERVICE: failed; NO_RESPONSE before THROTTLING: failed; last retryable decides: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "detailsThatDontApplyAreEmpty, setDetailsArePresent (failures)",
+      "component": "MultiAttemptKind",
+      "status": "TRUSTED",
+      "probe": "builder wraps instead of copying the list: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "answersFollowTheSdksDefaultRetryRules (four codes)",
+      "component": "MultiAttemptKind",
+      "status": "TRUSTED",
+      "probe": "PriorRequestNotComplete dropped: failed"
     }
   ]
 }

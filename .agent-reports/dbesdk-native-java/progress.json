@@ -313,7 +313,12 @@
       "updated": "2026-11-28T06:04:40Z"
     },
     "MultiAttemptKind": {
-      "attempts": {},
+      "attempts": {
+        "independent-review:MplFailures empty attempts listed one failure": 1,
+        "independent-review:MplFailures retry fallback not backed by an attempt": 1,
+        "independent-review:MultiAttemptKindTest NO_RESPONSE/THROTTLING order untested": 1,
+        "independent-review:first retryable not pinned": 1
+      },
       "base": "3f532b5db959aba3610e0c8a864015e86ee2e8b4",
       "features": [
         "raw-aes",
@@ -327,7 +332,7 @@
         "mpl/src/test/java/**/oldapi/**"
       ],
       "status": "in-progress",
-      "updated": "2026-12-08T23:21:45Z"
+      "updated": "2026-12-08T23:44:33Z"
     },
     "NativeMplKinds": {
       "attempts": {},

@@ -22,9 +22,10 @@ assignment (the native Rust ESDK's, operator doc cKbsHyYF0upr section 5).
   `KIND_PRIORITY` = ACCESS_DENIED, RESOURCE_NOT_FOUND, THROTTLING, NO_RESPONSE, SERVICE,
   INVALID_MATERIALS, VERIFICATION_FAILED, SECURITY_PROVIDER, NO_MATCHING_DATA_KEY; else the first.
   D-031 step 2 ("the kind all share") is implied: the order then picks the first of them.
-- The thrown exception: the deciding attempt's kind, service, resource and cause; its retry kind,
-  or, when it has none, that of any retryable attempt (a caller's exception that wraps a retryable
-  SDK exception makes the MPL call retryable without being a retryable attempt itself);
+- The thrown exception: the deciding attempt's kind, service, resource, cause and retry kind, so it
+  is retryable exactly when an attempt is. A caller's exception that wraps a retryable AWS SDK
+  exception is not a retryable attempt (the MPL's own `isRetryable()` still says the MPL call is,
+  because its `findCause` searches suppressed exceptions); listed for the operator.
   `failures()` = every attempt; the StructuredEncryption exception suppressed. No attempts at all
   (the keyring found no encrypted data key for it): `NoMatchingDataKeyException`, empty `failures()`.
 - `failures()` on every other exception: empty, unmodifiable. Builders gain `failures(List)`.
