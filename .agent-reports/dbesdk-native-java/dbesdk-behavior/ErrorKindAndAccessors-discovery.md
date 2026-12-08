@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-08). No error kind or metadata accessor exists.
+- [x] 2. Smithy models: error structures carry `message` only (`DynamoDbEncryption/dafny/*/Model/*.smithy`).
+- [x] 3. .dfy files: nothing to port; conversions are module error wrappers (DbEsdkExceptionBoundary.md).
+- [x] 4. Contracts: none relevant.
+- [x] 5. Tests: none in Dafny; native `ErrorKindTest` (new) and `FailureKindsTest`, `DynamoDbItemEncryptorTest` (updated).
+- [x] 6. Spec prose: no requirement on error kinds.
+- [x] 7. Non-obvious: missing credentials never reach `isCredentials()`; decrypt ServiceException cause changed early (spec §2, §3).
+- [x] 8. Non-goals: MPL/SE accessors unchanged (spec §4).
+- [x] 9. Spec written: ErrorKindAndAccessors.md.
+- [x] 10. Source pointers: §5.
+- [x] 11. Decisions: missing credentials and `isCredentials()`; whether D-029 applies to MPL/SE accessors; listed in run 2026-12-08-1.

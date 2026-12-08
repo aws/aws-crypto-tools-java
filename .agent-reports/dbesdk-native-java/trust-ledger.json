@@ -3707,6 +3707,55 @@
       "component": "TransactWriteDelete",
       "status": "TRUSTED",
       "probe": "Delete toWire always sets the names map: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "everyExceptionClassHasTheKindNamedAfterItAndEveryKindHasOneClass",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "ThrottlingException.kind() -> SERVICE: failed; CustomComponentException.kind() -> INTERNAL: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "errorCodeAndRequestIdComeFromTheAwsSdkExceptionAmongTheCauses",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "findCause stops after the first cause: failed; requestId() -> \"x\": failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "findCauseReturnsTheFirstMatchAndStopsOnACycle",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "findCause returns the last match: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "isCredentialsIsTrueOnlyForACredentialsErrorCode",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "every code counts: failed; ExpiredTokenException dropped from the set: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "detailsThatDontApplyAreEmpty",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "retryKind() never empty: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "awsFailuresAreAServiceFailureWithTheFirstOnesDetails",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "cause back to the StructuredEncryption exception: failed; suppressed not attached: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "(ErrorKindAndAccessors) Optional accessors on the KMS ServiceException",
+      "component": "ErrorKindAndAccessors",
+      "status": "TRUSTED",
+      "probe": "errorCode() always empty: failed (15 tests, 1 failed)"
     }
   ]
 }

@@ -215,6 +215,22 @@
       "status": "in-progress",
       "updated": "2026-11-27T21:47:22Z"
     },
+    "ErrorKindAndAccessors": {
+      "attempts": {},
+      "base": "effbe503511d89fb582b8b4b40685a63dabf7ca5",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/exceptions/**",
+        "dbesdk/src/test/java/**/itemencryptor/FailureKindsTest*",
+        "dbesdk/src/test/java/**/itemencryptor/DynamoDbItemEncryptorTest*",
+        "dbesdk/src/test/java/**/DynamoDbEncryptionInterceptorTest*"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-08T21:52:04Z"
+    },
     "ExpressionLengthLimit": {
       "attempts": {},
       "base": "cbadb0988288505c5063609fae5807f61239bcda",
@@ -416,12 +432,10 @@
     }
   },
   "run": {
-    "active": false,
-    "assignment": "fix the 26 failing conformance cases of the workflow dbesdk-native-conformance.yml (run 47423911039, attempt 2, on dbesdk-native-java-unverified at 2239784) on dbesdk-native-java-unverified, then push and confirm the workflow passes; five components (FooterSignatureEncoding, NestingDepthLimit, AttributeNameLimit, ExpressionLengthLimit, TransactWriteDelete); report the ci_summary.py java-native omission under Actions for the operator. Full text in the run report.",
-    "ended": "2026-12-04T23:37:38Z",
-    "report": ".agent-reports/dbesdk-native-java/runs/2026-12-04-3.md",
-    "seconds": 4860,
-    "started": "2026-12-04T22:16:38Z",
+    "active": true,
+    "assignment": "Assigned run: bring the DB-ESDK error-handling code on dbesdk-native-java-unverified in line with the operator's updated error-handling design, recorded as D-027..D-031 (commits f3aa3cc and 7a0a00b, from the Chorus doc 'DB-ESDK native Java error handling: open questions', 3vo1J94gFQEy) and PR #16's updated examples (branch dbesdk-native-java-error-handling-examples, head 32a723e). Then push and confirm the conformance workflow stays green. Record Q1, Q3/Q4, Q5, Q7, Q9, Q10, Q11, Q13, Q14/Q15, Q16 as new decisions. Components in order: 1 ErrorKindAndAccessors (D-028, D-029); 2 FlatCauses (D-030); 3 MultiAttemptKind (D-031, D-023, provisional Rust ESDK order); 4 CustomComponentErrors (D-015, Q5); 5 OneErrorFormat (D-016, Q9, Q13, run 2026-12-04-3 decision 2); 6 EncryptedDataKeyDescription (propose; build encryptedDataKeys() only if the examples fully determine it). After each component, scratch-compile PR #16's errorhandling/ outside the repository and report. Push after each component whose checks pass under the temporary exception; after the last push watch dbesdk-native-conformance.yml (read-only). Repository scope: only aws-crypto-tools-java; never merge an examples branch (D-026). Out of scope: beacon component B, D-027's partitionQueries move, the multi-tenant key source, run 2026-12-04-3's decisions 4-6, run 2026-12-04-1's and 2026-12-02-1's decisions. Deliverable: run report with PR #16 scratch compile results, workflow result, one combined decision list. Stop cleanly between components if the session gets long.",
+    "report": ".agent-reports/dbesdk-native-java/runs/2026-12-08-1.md",
+    "started": "2026-12-08T21:47:40Z",
     "stop_blocks": 0
   },
   "runs": [
