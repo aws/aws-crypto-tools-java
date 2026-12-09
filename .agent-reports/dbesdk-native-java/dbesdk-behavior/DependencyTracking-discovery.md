@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-09, run 2026-12-09-2).
+- [x] 2. Smithy models: one error union per module; nothing to port.
+- [x] 3. .dfy files: none relevant.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: exhaustiveness test; version check task.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: the MPL's platform BOM already decided the resolved SDK version (spec §2).
+- [x] 8. Non-goals: spec §3.
+- [x] 9. Spec written: DependencyTracking.md.
+- [x] 10. Source pointers: §4.
+- [x] 11. Decisions: Gradle dependency locking listed for the operator.

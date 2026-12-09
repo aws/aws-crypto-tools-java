@@ -185,6 +185,20 @@
       "status": "done",
       "updated": "2026-11-30T23:42:00Z"
     },
+    "DependencyTracking": {
+      "attempts": {},
+      "base": "39dff5e110c79c9aa4bab5d27aadf8a98dde4861",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**",
+        "test-server/dbesdk/src/test/java/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-09T20:13:26Z"
+    },
     "DynamoDbEncryptionTransforms": {
       "attempts": {},
       "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",

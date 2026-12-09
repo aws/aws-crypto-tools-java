@@ -4239,6 +4239,13 @@
       "component": "WrappedMessages",
       "status": "TRUSTED",
       "probe": "each site put back its value text (n.substring(preDot), n.substring(len), the exponent character); each test failed for its own site only"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/DependencyExceptionsTest.java",
+      "test": "everyMplKindHasAChosenDbEsdkClass, everyMplExceptionClassConvertsToTheClassOfItsKind, everyStructuredEncryptionExceptionClassHasAChosenDbEsdkClass",
+      "component": "DependencyTracking",
+      "status": "TRUSTED",
+      "probe": "added an MPL ErrorKind PROBE_KIND (first test failed); CONFLICT left to the default branch (second failed); added a StructuredEncryption ProbeException class (third failed). Build check probed by hand: a 2.31.+ property and an sts 2.31.50 test dependency each failed checkAwsSdkVersion"
     }
   ]
 }
