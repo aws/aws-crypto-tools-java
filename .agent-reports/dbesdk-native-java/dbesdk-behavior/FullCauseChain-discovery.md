@@ -4,8 +4,8 @@
 - [x] 4. Contracts: none.
 - [x] 5. Tests: `FlatCausesTest` replaced by `FullCauseChainTest`; MPL `ErrorMetadataTest`, SE and DB-ESDK cause assertions updated.
 - [x] 6. Spec prose: none on causes.
-- [x] 7. Non-obvious: one attempt is the MPL aggregate's cause (spec §1); old-API adapter (spec §3).
+- [x] 7. Non-obvious: the MPL aggregate keeps attempts suppressed (spec §1); old-API adapter (spec §3).
 - [x] 8. Non-goals: spec §4.
 - [x] 9. Spec written: FullCauseChain.md.
 - [x] 10. Source pointers: §5.
-- [x] 11. Decisions: the single-attempt cause in the MPL (listed in the run report).
+- [x] 11. Decisions: whether the MPL aggregate should make an attempt its cause (listed in the run report).
