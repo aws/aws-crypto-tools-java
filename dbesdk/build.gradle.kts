@@ -8,6 +8,9 @@
 // aws-database-encryption-sdk-dynamodb/DynamoDbEncryption/dafny. Build with a JDK 21+
 // (set JAVA_HOME to a JDK 21 or newer); no toolchain is pinned.
 
+import java.util.Properties
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
 plugins {
     `java-library`
 }
@@ -90,7 +93,38 @@ dependencies {
 
 }
 
-tasks.test { dependsOn(tasks.named("examplesClasses")) }
+// The library converts the AWS SDK exceptions that reach it into its own, so every build in this
+// repository uses one exact SDK version: a range, a "+" or a second version could bring in an SDK
+// exception class the conversions were not written for.
+val checkAwsSdkVersion by tasks.registering {
+    val sdkVersions = mapOf(
+        "dbesdk/gradle.properties" to awsSdkVersion,
+        "mpl/gradle.properties" to Properties().apply {
+            file("../mpl/gradle.properties").reader().use { load(it) }
+        }.getProperty("awsSdkVersion"),
+        "test-server/dbesdk/gradle.properties" to Properties().apply {
+            file("../test-server/dbesdk/gradle.properties").reader().use { load(it) }
+        }.getProperty("awsSdkVersion"),
+    )
+    doLast {
+        for ((source, version) in sdkVersions) {
+            require(version != null && Regex("""\d+\.\d+\.\d+""").matches(version)) {
+                "awsSdkVersion in $source must be an exact major.minor.patch version, not $version"
+            }
+            require(version == awsSdkVersion) {
+                "awsSdkVersion is $version in $source but $awsSdkVersion in dbesdk/gradle.properties"
+            }
+        }
+        for (name in listOf("runtimeClasspath", "testRuntimeClasspath")) {
+            configurations.getByName(name).incoming.resolutionResult.allComponents
+                .mapNotNull { it.id as? ModuleComponentIdentifier }
+                .filter { it.group == "software.amazon.awssdk" && it.version != awsSdkVersion }
+                .forEach { throw GradleException("$name resolves ${it.displayName}, not $awsSdkVersion") }
+        }
+    }
+}
+
+tasks.test { dependsOn(tasks.named("examplesClasses"), checkAwsSdkVersion) }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform {
