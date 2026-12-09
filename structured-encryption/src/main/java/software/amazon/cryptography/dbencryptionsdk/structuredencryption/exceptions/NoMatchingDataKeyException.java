@@ -2,7 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.except
 
 /**
  * The materials manager could not decrypt any of the record's encrypted data keys. The Material
- * Providers Library exception that is the cause holds each failed attempt as a suppressed exception.
+ * Providers Library exception that is the cause lists each failed attempt in its {@code failures()}.
  */
 public final class NoMatchingDataKeyException extends StructuredEncryptionException {
 

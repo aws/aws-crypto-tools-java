@@ -3,9 +3,7 @@ package aws.cryptography.dbesdk.testserver.server.error;
 import aws.cryptography.dbesdk.testserver.server.model.DBESDKClientError;
 import aws.cryptography.dbesdk.testserver.server.model.DBESDKTestServerException;
 import aws.cryptography.dbesdk.testserver.server.model.GenericServerError;
-import java.util.ArrayDeque;
 import java.util.Collections;
-import java.util.Deque;
 import java.util.IdentityHashMap;
 import java.util.Set;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
@@ -58,7 +56,7 @@ public final class ErrorClassifier {
     }
 
     // (5.6, P8) DBE-origin failures forward the DBE message unmodified,
-    // plus any suppressed causes so per-key failures are visible.
+    // plus each keyring attempt's message so per-key failures are visible.
     if (failure instanceof DbesdkClientException dbe) {
       return DBESDKClientError
         .builder()
@@ -89,8 +87,8 @@ public final class ErrorClassifier {
   /**
    * The DBE message, plus, when the failure came from a keyring that tried several encrypted data
    * keys, the message of each attempt, so the per-key causes (e.g. why each configured key could
-   * not decrypt) are visible instead of only the top-level message. The library exceptions in
-   * between are suppressed exceptions, not causes, so both are searched.
+   * not decrypt) are visible instead of only the top-level message. The MPL exception that lists
+   * them is in the cause chain, two library layers down.
    */
   private static String dbeMessageWithCauses(DbesdkClientException dbe) {
     String message = dbe.dbeMessage();
@@ -113,25 +111,12 @@ public final class ErrorClassifier {
     return base + " [encountered: " + encountered + "]";
   }
 
-  // The first MPL exception with attempts, depth first through causes and suppressed exceptions.
+  // The first MPL exception with attempts in the cause chain.
   private static NoMatchingDataKeyException findAttempts(Throwable failure) {
     Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-    Deque<Throwable> pending = new ArrayDeque<>();
-    pending.push(failure);
-    while (!pending.isEmpty()) {
-      Throwable current = pending.pop();
-      if (!seen.add(current)) {
-        continue;
-      }
+    for (Throwable current = failure; current != null && seen.add(current); current = current.getCause()) {
       if (current instanceof NoMatchingDataKeyException attempts && !attempts.failures().isEmpty()) {
         return attempts;
-      }
-      Throwable[] suppressed = current.getSuppressed();
-      for (int i = suppressed.length - 1; i >= 0; i--) {
-        pending.push(suppressed[i]);
-      }
-      if (current.getCause() != null) {
-        pending.push(current.getCause());
       }
     }
     return null;

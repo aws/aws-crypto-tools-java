@@ -39,12 +39,10 @@ import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
  * Turns a StructuredEncryption failure, including the MPL failures StructuredEncryption reports,
- * into the DB-ESDK exception of the same kind, with the StructuredEncryption exception suppressed,
- * its cause (the AWS SDK, JCE or caller's exception, or none) as the cause, and its details copied
- * into the DB-ESDK's own {@link Service}, {@link Resource} and {@link RetryKind} types. A failed
- * decrypt-materials call is classified by what its keyring attempts report, which only this class
- * reads, because it depends on how the native MPL reports them; the deciding attempt's cause is
- * the cause.
+ * into the DB-ESDK exception of the same kind, with the StructuredEncryption exception as the cause
+ * and its details copied into the DB-ESDK's own {@link Service}, {@link Resource} and {@link
+ * RetryKind} types. A failed decrypt-materials call is classified by what its keyring attempts
+ * report, which only this class reads, because it depends on how the native MPL reports them.
  */
 public final class MplFailures {
 
@@ -89,7 +87,7 @@ public final class MplFailures {
 
   /**
    * The DB-ESDK exception for {@code failure}, which an MPL call made directly by this library
-   * threw, with {@code failure} suppressed, its cause as the cause, and its details copied.
+   * threw, with {@code failure} as the cause and its details copied.
    */
   public static DynamoDbEncryptionException fromMpl(MaterialProvidersException failure) {
     return sameKind(failure)
@@ -101,8 +99,8 @@ public final class MplFailures {
       .build();
   }
 
-  // StructuredEncryption keeps the MPL failure as a suppressed exception, and the MPL decides
-  // whether it, or any keyring attempt behind it, is worth retrying.
+  // StructuredEncryption keeps the MPL failure as its cause, and the MPL decides whether it, or any
+  // keyring attempt behind it, is worth retrying.
   private static RetryKind retryKind(StructuredEncryptionException failure) {
     MaterialProvidersException mpl = mplBelow(failure);
     return mpl == null ? null : retryKind(mpl);
@@ -111,12 +109,7 @@ public final class MplFailures {
   // The MPL exception a StructuredEncryption exception was converted from, or null when
   // StructuredEncryption detected the failure itself.
   private static MaterialProvidersException mplBelow(StructuredEncryptionException failure) {
-    for (Throwable suppressed : failure.getSuppressed()) {
-      if (suppressed instanceof MaterialProvidersException mpl) {
-        return mpl;
-      }
-    }
-    return null;
+    return failure.getCause() instanceof MaterialProvidersException mpl ? mpl : null;
   }
 
   // The MPL says only whether a failure is retryable, so the kind is read from what made it
@@ -208,10 +201,11 @@ public final class MplFailures {
   // A failed decrypt-materials call reports every attempt behind it, nested ones in place. Each
   // becomes the DB-ESDK exception of its own kind; the attempt that decides the thrown exception's
   // kind is, in order: the only one; the first retryable one; the first, when all share a kind; the
-  // first of the first kind in KIND_PRIORITY. The thrown exception takes that attempt's details,
-  // cause and retry kind, so it is retryable exactly when an attempt is, and every attempt as
-  // failures(). A caller's exception that wraps a retryable AWS SDK exception is not a retryable
-  // attempt: only the caller knows what it means.
+  // first of the first kind in KIND_PRIORITY. The thrown exception takes that attempt's details and
+  // retry kind, so it is retryable exactly when an attempt is, and every attempt as failures(); its
+  // cause is the StructuredEncryption exception, whose chain holds the attempts. A caller's
+  // exception that wraps a retryable AWS SDK exception is not a retryable attempt: only the caller
+  // knows what it means.
   // An attempt that is neither an MPL nor an AWS SDK exception is a caller's keyring failing on its
   // own: a CustomComponentException in failures(), and, when it decides, thrown unchanged, as it is
   // when a caller's materials manager throws it.
@@ -229,22 +223,21 @@ public final class MplFailures {
       converted.add(attempt(leaf));
     }
     if (converted.isEmpty()) {
-      return withSuppressed(NoMatchingDataKeyException.builder().message(failure.getMessage()).build(), failure);
+      return NoMatchingDataKeyException.builder().message(failure.getMessage()).cause(failure).build();
     }
     int decidingIndex = deciding(converted);
     DynamoDbEncryptionException deciding = converted.get(decidingIndex);
     if (deciding instanceof CustomComponentException && leaves.get(decidingIndex) instanceof RuntimeException callersOwn) {
       throw callersOwn;
     }
-    DynamoDbEncryptionException thrown = builderFor(deciding.kind())
+    return builderFor(deciding.kind())
       .message(failure.getMessage())
-      .cause(deciding.getCause())
+      .cause(failure)
       .service(deciding.service().orElse(null))
       .resource(deciding.resource().orElse(null))
       .retryKind(deciding.retryKind().orElse(null))
       .failures(converted)
       .build();
-    return withSuppressed(thrown, failure);
   }
 
   private static int deciding(List<DynamoDbEncryptionException> attempts) {
@@ -265,9 +258,13 @@ public final class MplFailures {
     return 0;
   }
 
-  // One attempt as the DB-ESDK exception of its kind. An AWS SDK exception that a caller's keyring
-  // let through is classified as the MPL classifies one from its own calls.
+  // One attempt as the DB-ESDK exception of its kind, with the attempt as the cause. An AWS SDK
+  // exception that a caller's keyring let through is classified as the MPL classifies one from its
+  // own calls. A DB-ESDK exception a caller's keyring threw is already one, so it is kept as is.
   private static DynamoDbEncryptionException attempt(Throwable leaf) {
+    if (leaf instanceof DynamoDbEncryptionException own) {
+      return own;
+    }
     if (!(leaf instanceof MaterialProvidersException) && !(leaf instanceof SdkException)) {
       return CustomComponentException.builder().message(leaf.getMessage()).cause(leaf).build();
     }
@@ -276,19 +273,11 @@ public final class MplFailures {
       : AwsErrors.from((SdkException) leaf, null, null);
     return sameKind(mpl)
       .message(mpl.getMessage())
-      .cause(mpl)
+      .cause(leaf)
       .service(service(mpl.service()))
       .resource(resource(mpl.resource()))
       .retryKind(retryKind(mpl))
       .build();
-  }
-
-  private static DynamoDbEncryptionException withSuppressed(
-    DynamoDbEncryptionException thrown,
-    StructuredEncryptionException failure
-  ) {
-    thrown.addSuppressed(failure);
-    return thrown;
   }
 
   private static DynamoDbEncryptionException.Builder builderFor(ErrorKind kind) {

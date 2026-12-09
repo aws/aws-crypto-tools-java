@@ -180,7 +180,7 @@ class CmmMaterialResolverRoundTripTest {
   }
 
   // A materials manager failure reaches the caller as StructuredEncryption's exception of the same
-  // kind, with the MPL exception suppressed, its cause as the cause, and its service details copied, on both legs.
+  // kind, with the MPL exception as the cause and its service details copied, on both legs.
   @Test
   void materialsManagerFailuresBecomeTheSameKind() {
     AwsServiceException awsAnswer = AwsServiceException
@@ -256,9 +256,8 @@ class CmmMaterialResolverRoundTripTest {
       );
       legs.forEach((leg, thrown) -> {
         String label = failure.kind() + " on " + leg;
-        // The MPL exception is suppressed and its cause is the cause.
-        assertSame(failure, thrown.getSuppressed()[0], label);
-        assertSame(failure.getCause(), thrown.getCause(), label);
+        assertSame(failure, thrown.getCause(), label);
+        assertEquals(0, thrown.getSuppressed().length, label);
         assertEquals(failure.getMessage(), thrown.getMessage(), label);
         assertEquals(failure.service(), thrown.service(), label);
         assertSame(failure.resource(), thrown.resource(), label);
@@ -270,7 +269,7 @@ class CmmMaterialResolverRoundTripTest {
 
   // An encryption context mismatch has its own kind, and each MPL kind maps to the
   // StructuredEncryption kind of the same name whatever its cause. On both legs, with the MPL
-  // exception suppressed and its message.
+  // exception as the cause and its message.
   @Test
   void eachMplKindBecomesTheStructuredEncryptionKindOfTheSameName() {
     Map<MaterialProvidersException, Class<? extends StructuredEncryptionException>> kinds =
@@ -312,15 +311,15 @@ class CmmMaterialResolverRoundTripTest {
         () -> failing.forDecrypt(TABLE, authItems, headerBytes, Map.of()),
         label + " on decrypt"
       );
-      assertSame(failure, onEncrypt.getSuppressed()[0], label + " on encrypt");
-      assertSame(failure, onDecrypt.getSuppressed()[0], label + " on decrypt");
+      assertSame(failure, onEncrypt.getCause(), label + " on encrypt");
+      assertSame(failure, onDecrypt.getCause(), label + " on decrypt");
       assertEquals(failure.getMessage(), onEncrypt.getMessage(), label + " on encrypt");
       assertEquals(failure.getMessage(), onDecrypt.getMessage(), label + " on decrypt");
     });
   }
 
   // Materials a custom manager built with an empty signing key fail where Dafny first uses the
-  // key, the footer signature, as a provider failure with the MPL exception suppressed.
+  // key, the footer signature, as a provider failure with the MPL exception as the cause.
   @Test
   void aSigningKeyTheMplCannotDecodeIsASecurityProviderFailure() {
     software.amazon.cryptography.materialproviders.EncryptionMaterials badKey =
@@ -352,7 +351,7 @@ class CmmMaterialResolverRoundTripTest {
     assertEquals("ECDSA signing key is empty.", thrown.getMessage());
     assertEquals(
       software.amazon.cryptography.materialproviders.exceptions.ValidationException.class,
-      thrown.getSuppressed()[0].getClass()
+      thrown.getCause().getClass()
     );
   }
 
@@ -427,7 +426,7 @@ class CmmMaterialResolverRoundTripTest {
     assertTrue(thrown.getMessage().startsWith("Could not decode Elliptic Curve point"), thrown.getMessage());
     assertEquals(
       software.amazon.cryptography.materialproviders.exceptions.ValidationException.class,
-      thrown.getSuppressed()[0].getClass()
+      thrown.getCause().getClass()
     );
   }
 

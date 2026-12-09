@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -136,10 +137,11 @@ class ErrorMetadataTest {
     assertNull(wrapped.service());
   }
 
-  // A child KMS keyring's failure is an MPL exception, so the multi keyring's exception attaches it as suppressed and
-  // takes its cause, the AWS SDK exception, as its own.
+  // A child KMS keyring's failure is the cause of the multi keyring's exception, as the AWS SDK sets a cause, and the
+  // child's own cause is the AWS SDK exception, so the chain reaches it. The error code is read from the direct cause
+  // only, so the multi keyring's exception has none.
   @Test
-  void aWrappedMplExceptionIsSuppressedAndItsCauseIsTheCause() {
+  void aWrappedMplExceptionIsTheCause() {
     AwsKmsKeyring child = AwsKmsKeyring.builder().kmsKeyId(kmsKey).kmsClient(aws.kmsClient("native", REGION)).build();
     RawAesKeyring generator = RawAesKeyring
       .builder()
@@ -151,11 +153,11 @@ class ErrorMetadataTest {
     MultiKeyring multi = MultiKeyring.builder().generator(generator).childKeyrings(Collections.singletonList(child)).build();
     aws.kms().fail("Encrypt", null, ServiceError.accessDenied("denied"));
     InvalidMaterialsException wrapped = assertThrows(InvalidMaterialsException.class, () -> multi.onEncrypt(encryptRequest()));
-    assertEquals(1, wrapped.getSuppressed().length);
-    AccessDeniedException childFailure = (AccessDeniedException) wrapped.getSuppressed()[0];
-    assertTrue(wrapped.getCause() instanceof KmsException, String.valueOf(wrapped.getCause()));
-    assertSame(childFailure.getCause(), wrapped.getCause());
-    assertEquals("AccessDeniedException", wrapped.awsErrorCode());
+    assertEquals(0, wrapped.getSuppressed().length);
+    AccessDeniedException childFailure = (AccessDeniedException) wrapped.getCause();
+    assertTrue(childFailure.getCause() instanceof KmsException, String.valueOf(childFailure.getCause()));
+    assertEquals("AccessDeniedException", childFailure.awsErrorCode());
+    assertNull(wrapped.awsErrorCode());
   }
 
   @Test
@@ -164,6 +166,22 @@ class ErrorMetadataTest {
     ServiceException failure = new ServiceException("m", callers);
     assertSame(callers, failure.getCause());
     assertEquals(0, failure.getSuppressed().length);
+  }
+
+  // failures() lists every attempt. The only attempt is the cause, so the cause chain reaches where it started; several
+  // attempts are suppressed exceptions, because none alone caused the failure.
+  @Test
+  void theOnlyAttemptIsTheCauseAndSeveralAreSuppressed() {
+    IncorrectDataKeyException first = new IncorrectDataKeyException("for another key");
+    AccessDeniedException second = new AccessDeniedException("denied", new IllegalStateException("below"));
+    NoMatchingDataKeyException one = new NoMatchingDataKeyException("none", Collections.singletonList(second));
+    assertSame(second, one.getCause());
+    assertEquals(0, one.getSuppressed().length);
+    assertEquals(Collections.singletonList(second), one.failures());
+    NoMatchingDataKeyException several = new NoMatchingDataKeyException("none", Arrays.asList(first, second));
+    assertNull(several.getCause());
+    assertEquals(Arrays.asList(first, second), Arrays.asList(several.getSuppressed()));
+    assertEquals(Arrays.asList(first, second), several.failures());
   }
 
   @Test

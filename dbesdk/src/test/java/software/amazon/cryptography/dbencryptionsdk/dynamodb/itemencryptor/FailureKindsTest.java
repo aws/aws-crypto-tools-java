@@ -194,35 +194,35 @@ class FailureKindsTest {
       ServiceException.class,
       () -> encryptor(failingDecrypt(mpl)).decryptItem(item)
     );
-    // The cause is the deciding attempt's AWS SDK exception; the StructuredEncryption exception is
-    // suppressed, with the MPL's exception holding every attempt suppressed under it.
-    assertSame(
-      ((software.amazon.cryptography.materialproviders.exceptions.ServiceException) mpl.failures().get(1)).getCause(),
-      thrown.getCause()
-    );
-    assertEquals(1, thrown.getSuppressed().length);
+    // The cause is the StructuredEncryption exception, whose cause is the MPL exception holding
+    // every attempt; the deciding attempt's AWS SDK exception is that attempt's cause.
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
-      thrown.getSuppressed()[0].getClass()
+      thrown.getCause().getClass()
     );
-    assertSame(mpl, thrown.getSuppressed()[0].getSuppressed()[0]);
+    assertSame(mpl, thrown.getCause().getCause());
+    assertEquals(0, thrown.getSuppressed().length);
+    assertSame(
+      ((software.amazon.cryptography.materialproviders.exceptions.ServiceException) mpl.failures().get(1)).getCause(),
+      thrown.failures().get(1).findCause(AwsServiceException.class).orElseThrow()
+    );
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), thrown.service());
     assertEquals(Optional.of(DB_ESDK_KEY), thrown.resource());
-    assertEquals(Optional.of("InvalidCiphertextException"), thrown.errorCode());
-    assertEquals(Optional.of("request-InvalidCiphertextException"), thrown.requestId());
+    assertEquals(Optional.of("request-InvalidCiphertextException"), thrown.failures().get(1).requestId());
   }
 
-  // A caller's keyring can let the AWS SDK exception through as its attempt; it is then the cause.
+  // A caller's keyring can let the AWS SDK exception through as its attempt; it is then the
+  // cause of that attempt's entry in failures().
   @Test
-  void aRawAwsSdkAttemptIsTheCauseOfTheServiceFailure() {
+  void aRawAwsSdkAttemptIsTheCauseOfItsAttempt() {
     Map<String, AttributeValue> item = encrypted();
     AwsServiceException raw = aws("KMSInternalException", "request-raw");
     ServiceException thrown = assertKind(
       ServiceException.class,
       () -> encryptor(failingDecrypt(attempts(anotherKey(), raw))).decryptItem(item)
     );
-    assertSame(raw, thrown.getCause());
-    assertEquals(Optional.of("request-raw"), thrown.requestId());
+    assertSame(raw, thrown.failures().get(1).getCause());
+    assertEquals(Optional.of("request-raw"), thrown.failures().get(1).requestId());
   }
 
   // A retryable attempt decides, even nested and after an access denial, which the order alone would
@@ -248,13 +248,13 @@ class FailureKindsTest {
       Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.THROTTLING),
       thrown.retryKind()
     );
-    // The deciding attempt's cause is the cause; StructuredEncryption's exception, with every
-    // attempt under it, is suppressed.
-    assertSame(throttled.getCause(), thrown.getCause());
+    // StructuredEncryption's exception, with every attempt under it, is the cause; the nested
+    // throttled attempt is the third entry of failures(), with the MPL exception as its cause.
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
-      thrown.getSuppressed()[0].getClass()
+      thrown.getCause().getClass()
     );
+    assertSame(throttled, thrown.failures().get(2).getCause());
   }
 
   // A throttled materials manager keeps its kind, and a mismatched encryption context is a
@@ -333,8 +333,8 @@ class FailureKindsTest {
         )
       ))).decryptItem(item)
     );
-    // The deciding attempt's cause is the cause.
-    assertSame(timedOut, noAnswer.getCause());
+    // The only attempt is the MPL exception's cause, so the chain reaches the AWS SDK exception.
+    assertSame(timedOut, noAnswer.findCause(SdkClientException.class).orElseThrow());
   }
 
   // A caller's keyring that fails with its own exception: alone, that exception reaches the caller,

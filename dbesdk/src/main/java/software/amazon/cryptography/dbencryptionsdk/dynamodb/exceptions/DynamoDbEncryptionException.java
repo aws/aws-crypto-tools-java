@@ -10,8 +10,6 @@ import java.util.Optional;
 import java.util.Set;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
-import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 
 /**
  * Parent of the DB-ESDK's exception kinds. Unchecked, with one subclass per {@link ErrorKind};
@@ -21,23 +19,26 @@ import software.amazon.cryptography.materialproviders.exceptions.MaterialProvide
  * <p>{@code catch (DynamoDbEncryptionException e)} catches these kinds without also catching
  * unrelated bugs such as a {@link NullPointerException}.
  *
- * <p>The cause is the original exception that none of the encryption libraries created: the AWS
- * SDK exception AWS returned, a Java cryptography (JCE) exception, or an exception that a component
- * you implemented threw; or none. A failure in a library the DB-ESDK calls, such as the Material
- * Providers Library or StructuredEncryption, is reported as the DB-ESDK exception of the same kind,
- * with that library's exception attached as a suppressed exception, for logs, and its details
- * copied into this exception's own types: {@link #service()}, {@link #resource()} and {@link
+ * <p>The cause is the exception this one was made from, as the AWS SDK for Java v2 sets it, and
+ * each cause keeps its own, so a printed stack trace goes down to where the failure started. A
+ * failure in a library the DB-ESDK calls, such as StructuredEncryption or the Material Providers
+ * Library (MPL), is reported as the DB-ESDK exception of the same kind, with that library's
+ * exception as the cause. For example, AWS KMS denying access while an item is decrypted arrives as
+ * this library's {@link AccessDeniedException}, caused by a StructuredEncryption exception, caused
+ * by an MPL exception, caused by the AWS SDK's {@code KmsException}. The details a caller acts on
+ * are copied into this exception's own types: {@link #service()}, {@link #resource()} and {@link
  * #retryKind()}. {@link #errorCode()} and {@link #requestId()} are read from the AWS SDK exception
- * among the causes. Each accessor returns an empty {@code Optional} when the failure doesn't carry
- * that detail.
+ * in the cause chain. Each accessor returns an empty {@code Optional} when the failure doesn't
+ * carry that detail. Read the cause chain only in logs; {@link #findCause} reaches one exception in
+ * it, such as one that a component you implemented threw.
  *
  * <p>When a keyring tried several encrypted data keys, or a multi keyring several keyrings, and
  * every attempt failed, {@link #failures()} lists each attempt as a DB-ESDK exception of its own
  * kind, and the exception thrown has: the kind of the first retryable attempt, if any is
  * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
  * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
- * details and cause are that attempt's. Which kind several attempts resolve to can change in a
- * minor release.
+ * details are that attempt's. Which kind several attempts resolve to can change in a minor
+ * release.
  */
 public abstract class DynamoDbEncryptionException extends RuntimeException {
 
@@ -50,29 +51,11 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   // Package-private: the subclasses are the kinds, and only this package defines them.
   DynamoDbEncryptionException(BuilderImpl builder) {
-    this(builder, isLibraryException(builder.cause));
-  }
-
-  private DynamoDbEncryptionException(BuilderImpl builder, boolean causeIsLibraryException) {
-    super(builder.message, causeIsLibraryException ? builder.cause.getCause() : builder.cause);
-    if (causeIsLibraryException) {
-      addSuppressed(builder.cause);
-    }
+    super(builder.message, builder.cause);
     this.service = builder.service;
     this.resource = builder.resource;
     this.retryKind = builder.retryKind;
     this.failures = builder.failures;
-  }
-
-  // An exception one of the encryption libraries created. Its cause is already the outside
-  // exception or none: the DB-ESDK's and the MPL's constructors take their cause this way, and
-  // StructuredEncryption does when it converts an MPL exception.
-  private static boolean isLibraryException(Throwable cause) {
-    return (
-      cause instanceof DynamoDbEncryptionException ||
-      cause instanceof StructuredEncryptionException ||
-      cause instanceof MaterialProvidersException
-    );
   }
 
   /** The kind of failure; each kind has exactly one exception class. */
@@ -93,7 +76,7 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   /**
    * The error code AWS returned, such as {@code InvalidCiphertextException}, read from the first
-   * AWS SDK service exception among the causes. Empty when AWS didn't answer, and when it answered
+   * AWS SDK service exception in the cause chain. Empty when AWS didn't answer, and when it answered
    * with no error code.
    */
   public Optional<String> errorCode() {
@@ -103,8 +86,8 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   }
 
   /**
-   * The AWS request ID of the failed call, read from the first AWS SDK service exception among the
-   * causes.
+   * The AWS request ID of the failed call, read from the first AWS SDK service exception in the
+   * cause chain.
    */
   public Optional<String> requestId() {
     return findCause(AwsServiceException.class).map(AwsServiceException::requestId);
@@ -131,16 +114,16 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
    * Every attempt that failed behind this exception, in the order tried, each as the DB-ESDK
    * exception of its own kind; for example each encrypted data key a keyring, or each keyring a
    * multi keyring, tried while decrypting an item. Attempts nested inside one another are listed
-   * in place, so the list is flat. Empty when the failure was not a set of attempts.
+   * in place, in one list. Empty when the failure was not a set of attempts.
    */
   public List<DynamoDbEncryptionException> failures() {
     return failures;
   }
 
   /**
-   * The first exception of {@code type} among this exception's causes, following {@link
-   * #getCause()} down the chain, without searching suppressed exceptions; for example the AWS SDK exception AWS returned, or the exception a
-   * component you implemented threw.
+   * The first exception of {@code type} in this exception's cause chain, following {@link
+   * #getCause()} down, without searching suppressed exceptions; for example the AWS SDK exception
+   * AWS returned, or the exception a component you implemented threw.
    */
   public <T extends Throwable> Optional<T> findCause(Class<T> type) {
     Objects.requireNonNull(type, "type");
@@ -159,11 +142,9 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     Builder message(String message);
 
     /**
-     * The failure that led to this one, such as the AWS SDK exception AWS returned; {@link
-     * DynamoDbEncryptionException#errorCode()} and {@link DynamoDbEncryptionException#requestId()}
-     * are read from it. An exception from the DB-ESDK, StructuredEncryption or the Material
-     * Providers Library is attached as a suppressed exception instead, and its cause becomes this
-     * exception's cause.
+     * The exception that caused this one, stored as given, as the AWS SDK's {@code
+     * SdkException.Builder.cause} does. {@link DynamoDbEncryptionException#errorCode()} and {@link
+     * DynamoDbEncryptionException#requestId()} are read from the AWS SDK exception in its chain.
      */
     Builder cause(Throwable cause);
 

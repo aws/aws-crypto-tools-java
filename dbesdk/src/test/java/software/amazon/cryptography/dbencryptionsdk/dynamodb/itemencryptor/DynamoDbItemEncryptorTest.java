@@ -147,14 +147,13 @@ class DynamoDbItemEncryptorTest {
       VerificationFailedException.class,
       () -> encryptor.decryptItem(encrypted)
     );
-    // StructuredEncryption detected it; its exception is suppressed, and nothing outside the
-    // libraries failed, so there is no cause.
+    // StructuredEncryption detected it, so its exception is the cause and has none of its own.
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException.class,
-      failure.getSuppressed()[0].getClass()
+      failure.getCause().getClass()
     );
-    assertNull(failure.getCause());
-    assertEquals(failure.getSuppressed()[0].getMessage(), failure.getMessage());
+    assertNull(failure.getCause().getCause());
+    assertEquals(failure.getCause().getMessage(), failure.getMessage());
   }
 
   // An AWS service failure from the materials manager reaches the caller as the DB-ESDK kind with
@@ -199,15 +198,14 @@ class DynamoDbItemEncryptorTest {
       assertThrowsExactly(ServiceException.class, () -> failing.encryptItem(ITEM)),
       assertThrowsExactly(ServiceException.class, () -> failing.decryptItem(encrypted)),
     }) {
-      // The cause is the AWS SDK exception; StructuredEncryption's exception is suppressed, with
-      // the MPL's suppressed under it, and the DB-ESDK copies the details from the level below.
-      assertSame(mplFailure.getCause(), failure.getCause());
+      // StructuredEncryption's exception is the cause, the MPL's is its cause, and the DB-ESDK
+      // copies the details from the level below.
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException
         structuredEncryptionFailure = assertInstanceOf(
           software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException.class,
-          failure.getSuppressed()[0]
+          failure.getCause()
         );
-      assertSame(mplFailure, structuredEncryptionFailure.getSuppressed()[0]);
+      assertSame(mplFailure, structuredEncryptionFailure.getCause());
       assertEquals("request-1", structuredEncryptionFailure.requestId());
       assertEquals("KMS failed", failure.getMessage());
       assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), failure.service());

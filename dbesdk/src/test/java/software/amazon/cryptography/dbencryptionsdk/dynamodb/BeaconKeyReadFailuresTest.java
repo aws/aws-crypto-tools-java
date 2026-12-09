@@ -3,7 +3,6 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -39,7 +38,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
  * A beacon key read converts each MPL failure into the DB-ESDK exception of its kind, with the MPL
- * exception suppressed, on writes, queries, and when the table is configured.
+ * exception as the cause, on writes, queries, and when the table is configured.
  */
 class BeaconKeyReadFailuresTest {
 
@@ -87,9 +86,8 @@ class BeaconKeyReadFailuresTest {
         );
 
         assertEquals(expected, e.getClass());
-        // The MPL exception is suppressed; it was built with no cause, so there is none.
-        assertSame(thrown, e.getSuppressed()[0]);
-        assertNull(e.getCause());
+        assertSame(thrown, e.getCause());
+        assertEquals(0, e.getSuppressed().length);
       }
     );
   }
@@ -108,8 +106,8 @@ class BeaconKeyReadFailuresTest {
     DynamoDbEncryptionException e = assertThrows(DynamoDbEncryptionException.class, () -> transforms.scanInputTransform(scan));
 
     assertEquals(ThrottlingException.class, e.getClass());
-    assertSame(thrown, e.getSuppressed()[0]);
-    assertNull(e.getCause());
+    assertSame(thrown, e.getCause());
+    assertEquals(0, e.getSuppressed().length);
   }
 
   @Test
@@ -122,8 +120,8 @@ class BeaconKeyReadFailuresTest {
     );
 
     assertEquals(AccessDeniedException.class, e.getClass());
-    assertSame(thrown, e.getSuppressed()[0]);
-    assertNull(e.getCause());
+    assertSame(thrown, e.getCause());
+    assertEquals(0, e.getSuppressed().length);
   }
 
   private static DynamoDbEncryptionTransforms transforms(TestKeyStore keyStore) {

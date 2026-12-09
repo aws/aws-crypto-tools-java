@@ -44,8 +44,8 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
  * When every attempt to decrypt an item's data key fails, each attempt is a DB-ESDK exception of
- * its own kind in {@code failures()}, and the thrown exception takes the kind, details and cause of
- * the attempt that decides: the only one; the first retryable one; the first, when all share a
+ * its own kind in {@code failures()}, and the thrown exception takes the kind and details of the
+ * attempt that decides: the only one; the first retryable one; the first, when all share a
  * kind; otherwise the first of the first kind in the priority order ACCESS_DENIED,
  * RESOURCE_NOT_FOUND, THROTTLING, NO_RESPONSE, SERVICE, INVALID_MATERIALS, VERIFICATION_FAILED,
  * SECURITY_PROVIDER, NO_MATCHING_DATA_KEY, then any other kind.
@@ -82,20 +82,20 @@ class MultiAttemptKindTest {
       () -> encryptor(reader).decryptItem(encrypted)
     );
     assertEquals(List.of(ErrorKind.NO_MATCHING_DATA_KEY, ErrorKind.VERIFICATION_FAILED), kinds(thrown));
-    assertInstanceOf(AEADBadTagException.class, thrown.getCause());
-    assertSame(thrown.failures().get(1).getCause(), thrown.getCause());
+    // The JCE exception AES-GCM threw is in the failed attempt's chain.
+    assertInstanceOf(AEADBadTagException.class, thrown.failures().get(1).getCause().getCause());
     assertFalse(thrown.isRetryable());
   }
 
   @Test
-  void attemptsThatShareAKindHaveThatKindAndTheFirstOnesDetails() {
+  void attemptsThatShareAKindHaveThatKind() {
     ServiceException thrown = decryptFailing(
       ServiceException.class,
       mplService("KMSInternalException", 0, "request-1"),
       mplService("DisabledException", 0, "request-2")
     );
     assertEquals(List.of(ErrorKind.SERVICE, ErrorKind.SERVICE), kinds(thrown));
-    assertEquals(Optional.of("request-1"), thrown.requestId());
+    assertEquals(Optional.of("request-1"), thrown.failures().get(0).requestId());
   }
 
   // ACCESS_DENIED comes first in the order, wherever it was tried; its details are the thrown
@@ -117,7 +117,7 @@ class MultiAttemptKindTest {
       kinds(thrown)
     );
     assertEquals(Optional.of(KmsKeyResource.of(KEY_ARN)), thrown.resource());
-    assertEquals(Optional.of("request-3"), thrown.requestId());
+    assertEquals(Optional.of("request-3"), thrown.failures().get(2).requestId());
   }
 
   // Each step of the order, against the next kind in it.
@@ -232,7 +232,6 @@ class MultiAttemptKindTest {
       mplService("KMSInternalException", 503, "r2")
     );
     assertEquals(Optional.of(RetryKind.SERVER), unavailable.retryKind());
-    assertEquals(Optional.of("r2"), unavailable.requestId());
     NoResponseException timedOut = decryptFailing(
       NoResponseException.class,
       new software.amazon.cryptography.materialproviders.exceptions.NoResponseException(
@@ -251,8 +250,21 @@ class MultiAttemptKindTest {
       new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
       denied
     );
-    assertSame(denied, thrown.getCause());
     assertSame(denied, thrown.failures().get(1).getCause());
+  }
+
+  // A DB-ESDK exception a caller's keyring threw is already a DB-ESDK exception, so failures()
+  // holds it unchanged.
+  @Test
+  void aDbEsdkExceptionACallersKeyringThrewIsKeptUnchanged() {
+    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException own =
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.builder().message("mine").build();
+    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException thrown = decryptFailing(
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.class,
+      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
+      own
+    );
+    assertSame(own, thrown.failures().get(1));
   }
 
   // Nested attempts are listed in place, and each attempt is converted with its own details.

@@ -15,10 +15,9 @@ import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 /**
  * Root of every exception the library throws on purpose. Unchecked; one subclass per {@link ErrorKind}.
  *
- * <p>The cause is the exception that no encryption library created (an AWS SDK, JCE or caller's exception), or null.
- * A cause passed to a constructor that is itself a {@code MaterialProvidersException}, such as a child keyring's
- * failure, is attached as a suppressed exception instead, and its own cause becomes this exception's cause, so a stack
- * trace stays short and {@link #findCause} reaches the outside exception at once.
+ * <p>The cause is the exception this one was made from, as the AWS SDK for Java v2 sets it: an AWS SDK, JCE or
+ * caller's exception, or another {@code MaterialProvidersException}, such as a child keyring's failure. Each keeps its
+ * own cause, so a printed stack trace goes down to the exception where the failure started.
  */
 public abstract class MaterialProvidersException extends RuntimeException {
 
@@ -35,14 +34,10 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   MaterialProvidersException(String message, Throwable cause, Service service, Resource resource) {
-    super(message, cause instanceof MaterialProvidersException ? cause.getCause() : cause);
-    if (cause instanceof MaterialProvidersException) {
-      addSuppressed(cause);
-    }
+    super(message, cause);
     this.service = service;
     this.resource = resource;
-    Throwable outside = getCause();
-    AwsServiceException aws = outside instanceof AwsServiceException ? (AwsServiceException) outside : null;
+    AwsServiceException aws = cause instanceof AwsServiceException ? (AwsServiceException) cause : null;
     this.awsErrorCode = aws == null || aws.awsErrorDetails() == null ? null : aws.awsErrorDetails().errorCode();
     this.requestId = aws == null ? null : aws.requestId();
   }
