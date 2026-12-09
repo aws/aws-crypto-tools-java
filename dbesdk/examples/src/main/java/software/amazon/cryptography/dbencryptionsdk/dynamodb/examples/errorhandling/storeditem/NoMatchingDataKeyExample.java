@@ -29,7 +29,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  *       so you can find the keyring that can read it. It never contains key material.
  *   <li>{@link DynamoDbEncryptionException}: decrypting takes several attempts and every one fails,
  *       for example a multi keyring trying each of its keyrings. The DB-ESDK throws one exception.
- *       Check {@code isRetryable()} first: it is true if any attempt is worth retrying.
+ *       Check {@code retryable()} first: it is true if any attempt is worth retrying.
  *       <p>{@code failures()} returns every failed attempt, in the order tried, each as a DB-ESDK
  *       exception of its own kind. A logged stack trace prints them too.
  * </ul>
@@ -159,7 +159,7 @@ public class NoMatchingDataKeyExample {
     try {
       reader.decryptItem(encryptedItem);
     } catch (DynamoDbEncryptionException exception) {
-      if (exception.isRetryable()) {
+      if (exception.retryable()) {
         System.err.println(
           "At least one keyring might succeed if you retry later: " +
           exception.getMessage()
