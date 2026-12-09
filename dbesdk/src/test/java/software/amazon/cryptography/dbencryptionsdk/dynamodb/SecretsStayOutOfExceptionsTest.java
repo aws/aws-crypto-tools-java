@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.IdentityHashMap;
@@ -55,7 +56,8 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * library handles never reach an exception it throws: not its message, {@code toString}, accessors,
  * causes, suppressed exceptions or {@code failures()}, at any depth, as text, hex or Base64. Each
  * test drives recognizable values through one failure path. A secret that a dependency puts in its
- * own exception's message is a separate case: only its reach into accessors is checked here.
+ * own exception's message is a separate case: it may be in the copied messages, but in no accessor
+ * and in no message the library writes itself.
  */
 class SecretsStayOutOfExceptionsTest {
 
@@ -194,7 +196,8 @@ class SecretsStayOutOfExceptionsTest {
     context.put("aws-crypto-attr.pk", CONTEXT_VALUE.getBytes(StandardCharsets.UTF_8));
     context.put("aws-crypto-legend", "L".getBytes(StandardCharsets.UTF_8));
 
-    assertNoSecret(secretsOf(Map.of()), InvalidItemException.class, () -> SelectorContext.of(context));
+    String message = assertNoSecret(secretsOf(Map.of()), InvalidItemException.class, () -> SelectorContext.of(context));
+    assertTrue(message.contains("is not true, false or null"), message);
   }
 
   // The compound beacon of the CompoundBeacon example: L-<last4>.U-<unit>.
@@ -398,7 +401,7 @@ class SecretsStayOutOfExceptionsTest {
   // The exception, its causes and suppressed exceptions, and any exception an accessor returns, such
   // as the entries of failures().
   private static Collection<Throwable> graph(Throwable root) {
-    Set<Throwable> seen = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
     List<Throwable> pending = new ArrayList<>(List.of(root));
     while (!pending.isEmpty()) {
       Throwable next = pending.remove(pending.size() - 1);
@@ -466,6 +469,10 @@ class SecretsStayOutOfExceptionsTest {
       for (Object element : collection) {
         unpack(element, values);
       }
+    } else if (value instanceof byte[] bytes) {
+      List<String> forms = new ArrayList<>();
+      addForms(forms, bytes);
+      values.addAll(forms);
     } else {
       values.add(value);
     }

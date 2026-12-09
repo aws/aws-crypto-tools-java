@@ -76,8 +76,7 @@ class ConvertedMessagesTest {
     assertEquals(thrown.getCause().getMessage(), thrown.getMessage());
   }
 
-  // The StructuredEncryption exception's message, not the MPL exception's below it; each attempt
-  // gives its own.
+  // The StructuredEncryption exception's message; each attempt in failures() gives its own.
   @Test
   void aFailedDecryptOfTheDataKeyGivesTheNextLayersMessage() {
     Map<String, AttributeValue> stored = encrypted();
