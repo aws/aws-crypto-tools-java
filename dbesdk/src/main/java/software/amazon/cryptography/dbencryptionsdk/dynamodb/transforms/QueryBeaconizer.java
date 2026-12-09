@@ -486,13 +486,11 @@ final class QueryBeaconizer {
     }
     String leftValue = getStringFromValue(leftName, values, beacon);
     String rightValue = getStringFromValue(rightName, values, beacon);
-    if (
-      !((Beacon.Compound) beacon).beacon()
-        .isBetweenComparable(leftValue, rightValue)
-    ) {
+    CompoundBeaconAssembler compound = ((Beacon.Compound) beacon).beacon();
+    if (!compound.isBetweenComparable(leftValue, rightValue)) {
       throw new DynamoDbEncryptionTransformsException(
         "To use BETWEEN with compound beacon " +
-        ((Beacon.Compound) beacon).beacon().name() +
+        compound.name() +
         ", the part after any common prefix must be LessThanComparable."
       );
     }

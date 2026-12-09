@@ -9,7 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -43,7 +45,7 @@ class ConvertedMessagesTest {
 
   private static Keyring rawAes(byte fill) {
     byte[] key = new byte[32];
-    java.util.Arrays.fill(key, fill);
+    Arrays.fill(key, fill);
     return RawAesKeyring
       .builder()
       .keyNamespace("namespace")
@@ -133,13 +135,14 @@ class ConvertedMessagesTest {
     assertEquals("the key store said no", thrown.getMessage());
   }
 
+  // The context names no partition key attribute.
   @Test
   void theDbEsdksOwnCheckHasItsOwnMessage() {
-    Map<String, byte[]> context = Map.of("aws-crypto-table-name", "t".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    Map<String, byte[]> context = Map.of("aws-crypto-table-name", "t".getBytes(StandardCharsets.UTF_8));
 
     InvalidItemException thrown = assertThrows(InvalidItemException.class, () -> SelectorContext.of(context));
 
     assertNull(thrown.getCause());
-    assertFalse(thrown.getMessage().isEmpty());
+    assertEquals("Invalid encryption context: Missing partition name", thrown.getMessage());
   }
 }

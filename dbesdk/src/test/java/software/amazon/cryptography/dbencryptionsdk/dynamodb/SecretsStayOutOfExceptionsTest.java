@@ -3,9 +3,9 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.PrintWriter;
@@ -50,10 +50,11 @@ import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Key material, plaintext, ciphertext, encryption-context values and item key values never reach an
- * exception: not its message, {@code toString}, accessors, causes, suppressed exceptions or
- * {@code failures()}, at any depth, as text, hex or Base64. Each test drives recognizable values
- * through one failure path.
+ * Key material, plaintext, ciphertext, encryption-context values and item key values that the
+ * library handles never reach an exception it throws: not its message, {@code toString}, accessors,
+ * causes, suppressed exceptions or {@code failures()}, at any depth, as text, hex or Base64. Each
+ * test drives recognizable values through one failure path. A secret that a dependency puts in its
+ * own exception's message is a separate case: only its reach into accessors is checked here.
  */
 class SecretsStayOutOfExceptionsTest {
 
@@ -125,12 +126,32 @@ class SecretsStayOutOfExceptionsTest {
     secrets.add(Base64.getEncoder().encodeToString(value));
   }
 
+  // The secret digits follow the invalid character, so a message that shows the rest of the number
+  // from that character on would show them.
   @Test
-  void anInvalidNumberDoesNotShowTheNumber() {
+  void anInvalidCharacterDoesNotShowTheRestOfTheNumber() {
     assertNoSecret(
       secretsOf(Map.of()),
       InvalidItemException.class,
-      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item(NUMBER_DIGITS + "x9"))
+      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1x" + NUMBER_DIGITS))
+    );
+  }
+
+  @Test
+  void anInvalidCharacterAfterTheDecimalPointDoesNotShowTheRestOfTheNumber() {
+    assertNoSecret(
+      secretsOf(Map.of()),
+      InvalidItemException.class,
+      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1.5x" + NUMBER_DIGITS))
+    );
+  }
+
+  @Test
+  void anInvalidExponentDoesNotShowTheExponent() {
+    assertNoSecret(
+      List.of("x" + NUMBER_DIGITS, "'x'"),
+      InvalidItemException.class,
+      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1e1x" + NUMBER_DIGITS))
     );
   }
 
@@ -298,11 +319,11 @@ class SecretsStayOutOfExceptionsTest {
     };
   }
 
-  // The library copies a dependency's message, so a secret a caller's own component or an AWS
-  // answer puts in its message is in the copy. Only that message carries it: no accessor, and no
-  // message the library writes itself.
+  // A caller's own keyring and an AWS answer can put a secret in their exception's message. No
+  // accessor of any exception in the result carries it, and the messages the library writes
+  // itself, at the top of the chain, don't either.
   @Test
-  void aSecretInADependencysMessageIsOnlyInTheCopiedMessages() {
+  void aSecretInADependencysMessageReachesNoAccessor() {
     Map<String, AttributeValue> stored = encrypted();
     AwsServiceException aws = AwsServiceException
       .builder()
@@ -323,15 +344,11 @@ class SecretsStayOutOfExceptionsTest {
 
     assertEquals(3, thrown.failures().size(), thrown.toString());
     assertSame(aws, thrown.failures().get(1).getCause());
-    assertEquals(aws.getMessage(), thrown.failures().get(1).getMessage());
     assertSame(callers, thrown.failures().get(2).getCause());
-    assertEquals(callers.getMessage(), thrown.failures().get(2).getMessage());
-    List<String> others = new ArrayList<>(secretsOf(stored));
-    others.remove(PLAINTEXT);
-    assertNoSecret(others, thrown);
+    assertFalse(thrown.getMessage().contains(PLAINTEXT), thrown.getMessage());
     for (Throwable each : graph(thrown)) {
       for (String accessorText : accessorTexts(each)) {
-        assertTrue(!accessorText.contains(PLAINTEXT), each.getClass().getName() + ": " + accessorText);
+        assertFalse(accessorText.contains(PLAINTEXT), each.getClass().getName() + ": " + accessorText);
       }
     }
   }

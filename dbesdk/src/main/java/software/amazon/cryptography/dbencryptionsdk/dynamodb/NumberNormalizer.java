@@ -122,9 +122,7 @@ public final class NumberNormalizer {
       if (isExponent(n.charAt(len))) {
         return new Parsed(digits, preDot, strToInt(n.substring(len + 1)));
       }
-      throw new DynamoToStructException(
-        "Invalid character in number."
-      );
+      throw new DynamoToStructException("Invalid character in number.");
     }
     if (preDot == 0) {
       throw new DynamoToStructException(
@@ -138,9 +136,7 @@ public final class NumberNormalizer {
         strToInt(n.substring(preDot + 1))
       );
     }
-    throw new DynamoToStructException(
-      "Invalid character in number."
-    );
+    throw new DynamoToStructException("Invalid character in number.");
   }
 
   private static String trimZerosFromValidNumber(String value) {
