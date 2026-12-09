@@ -101,8 +101,8 @@ class MultiAttemptKindTest {
     assertEquals(Optional.empty(), thrown.errorCode());
   }
 
-  // ACCESS_DENIED comes first in the order, wherever it was tried; its details are the thrown
-  // exception's.
+  // ACCESS_DENIED comes first in the order, wherever it was tried. The attempts name different
+  // resources, so the thrown exception names none.
   @Test
   void accessDeniedDecidesAmongAttemptsThatAreNotRetryable() {
     AccessDeniedException thrown = decryptFailing(
@@ -119,7 +119,9 @@ class MultiAttemptKindTest {
       List.of(ErrorKind.RESOURCE_NOT_FOUND, ErrorKind.NO_MATCHING_DATA_KEY, ErrorKind.ACCESS_DENIED),
       kinds(thrown)
     );
-    assertEquals(Optional.of(KmsKeyResource.of(KEY_ARN)), thrown.resource());
+    assertEquals(Optional.of(KmsKeyResource.of(KEY_ARN)), thrown.failures().get(2).resource());
+    assertEquals(Optional.empty(), thrown.resource());
+    assertEquals(Optional.empty(), thrown.service());
     assertEquals(Optional.of("request-3"), thrown.failures().get(2).requestId());
   }
 
@@ -212,15 +214,34 @@ class MultiAttemptKindTest {
     assertFalse(wrapped.isRetryable());
   }
 
-  // Attempts that share a kind the order doesn't list: the first one's details.
+  // Attempts that share a kind the order doesn't list. Only the first names a resource, so the
+  // thrown exception names none.
   @Test
-  void attemptsThatShareAnUnlistedKindHaveTheFirstOnesDetails() {
+  void attemptsThatShareAnUnlistedKindKeepOnlySharedDetails() {
     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException thrown = decryptFailing(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException.class,
       new software.amazon.cryptography.materialproviders.exceptions.ValidationException("first", null, Service.KMS, KEY),
       new software.amazon.cryptography.materialproviders.exceptions.ValidationException("second")
     );
+    assertEquals(Optional.empty(), thrown.resource());
+    assertEquals(Optional.empty(), thrown.service());
+    assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ErrorKind.VALIDATION, thrown.kind());
+  }
+
+  // Attempts at the same KMS key: the thrown exception names the service and the key. The retry
+  // kind is still the deciding attempt's.
+  @Test
+  void attemptsAtTheSameKeyShareTheServiceAndTheKey() {
+    ServiceException thrown = decryptFailing(
+      ServiceException.class,
+      mplService("KMSInternalException", 0, "request-1"),
+      mplService("KMSInternalException", 503, "request-2")
+    );
+    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), thrown.service());
     assertEquals(Optional.of(KmsKeyResource.of(KEY_ARN)), thrown.resource());
+    assertEquals(Optional.of("KMSInternalException"), thrown.errorCode());
+    assertEquals(Optional.empty(), thrown.requestId());
+    assertEquals(Optional.of(RetryKind.SERVER), thrown.retryKind());
   }
 
   private static software.amazon.cryptography.materialproviders.exceptions.ThrottlingException interruptedThrottling() {

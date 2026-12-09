@@ -4,6 +4,8 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.exception.SdkServiceException;
 import software.amazon.awssdk.core.retry.RetryUtils;
@@ -182,9 +184,10 @@ public final class MplFailures {
   /**
    * The order in which a kind decides for several failed attempts that are not retryable and do not
    * share one kind: the first kind in this list that any attempt has. A kind not listed comes after
-   * every listed one, in the order tried. The order after {@code ACCESS_DENIED} is the native Rust
-   * ESDK's, with {@code SECURITY_PROVIDER}, which the Rust ESDK doesn't have, after {@code
-   * VERIFICATION_FAILED}; it can change in a minor release.
+   * every listed one, in the order tried. It is the native Rust MPL's {@code AGGREGATE_PRIORITY}
+   * (aws-crypto-tools-rust {@code mpl/src/error.rs:370-380} at ffed590e), as decision D-042
+   * records it, with {@code SECURITY_PROVIDER}, which
+   * the Rust MPL doesn't have, after {@code VERIFICATION_FAILED}. It can change in a minor release.
    */
   private static final List<ErrorKind> KIND_PRIORITY = List.of(
     ErrorKind.ACCESS_DENIED,
@@ -201,8 +204,9 @@ public final class MplFailures {
   // A failed decrypt-materials call reports every attempt behind it, nested ones in place, and each
   // becomes the DB-ESDK exception of its own kind in failures(). The deciding attempt is, in order:
   // the only one; the first retryable one; the first, when all share a kind; the first of the first
-  // kind in KIND_PRIORITY. The thrown exception has the deciding attempt's kind, service, resource
-  // and retry kind, so it is retryable exactly when an attempt is. Its cause is the
+  // kind in KIND_PRIORITY. The thrown exception has the deciding attempt's kind and retry kind, so
+  // it is retryable exactly when an attempt is, and the service and resource every attempt has
+  // (D-043). Its cause is the
   // StructuredEncryption exception, whose cause is the MPL exception: a single attempt is that
   // exception's cause, several are its suppressed exceptions.
   //
@@ -235,11 +239,25 @@ public final class MplFailures {
     return builderFor(deciding.kind())
       .message(failure.getMessage())
       .cause(failure)
-      .service(deciding.service().orElse(null))
-      .resource(deciding.resource().orElse(null))
+      .service(shared(converted, DynamoDbEncryptionException::service))
+      .resource(shared(converted, DynamoDbEncryptionException::resource))
       .retryKind(deciding.retryKind().orElse(null))
       .failures(converted)
       .build();
+  }
+
+  // The value every attempt has, or null when any attempt has none or a different one.
+  private static <T> T shared(
+    List<DynamoDbEncryptionException> attempts,
+    Function<DynamoDbEncryptionException, Optional<T>> detail
+  ) {
+    Optional<T> first = detail.apply(attempts.get(0));
+    for (int i = 1; i < attempts.size() && first.isPresent(); i++) {
+      if (!first.equals(detail.apply(attempts.get(i)))) {
+        return null;
+      }
+    }
+    return first.orElse(null);
   }
 
   private static int deciding(List<DynamoDbEncryptionException> attempts) {

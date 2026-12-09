@@ -183,7 +183,7 @@ class FailureKindsTest {
   // When the attempts are AWS failures and data keys for other keys, the DB-ESDK reports the
   // first AWS failure's details; its AWS SDK exception is the cause.
   @Test
-  void awsFailuresAreAServiceFailureWithTheFirstOnesDetails() {
+  void awsFailuresAreAServiceFailureWithOnlySharedDetails() {
     Map<String, AttributeValue> item = encrypted();
     software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException mpl = attempts(
       anotherKey(),
@@ -206,10 +206,12 @@ class FailureKindsTest {
       ((software.amazon.cryptography.materialproviders.exceptions.ServiceException) mpl.failures().get(1)).getCause(),
       thrown.failures().get(1).findCause(AwsServiceException.class).orElseThrow()
     );
-    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), thrown.service());
-    assertEquals(Optional.of(DB_ESDK_KEY), thrown.resource());
+    assertEquals(Optional.of(DB_ESDK_KEY), thrown.failures().get(1).resource());
     assertEquals(Optional.of("request-InvalidCiphertextException"), thrown.failures().get(1).requestId());
-    // The attempts' answers differ, so the thrown exception has no error code or request ID.
+    // The data key for another key names no service or key, and the attempts' answers differ, so
+    // the thrown exception has none of these details.
+    assertEquals(Optional.empty(), thrown.service());
+    assertEquals(Optional.empty(), thrown.resource());
     assertEquals(Optional.empty(), thrown.errorCode());
     assertEquals(Optional.empty(), thrown.requestId());
   }
@@ -306,8 +308,12 @@ class FailureKindsTest {
           )
         ))).decryptItem(item)
       );
-    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource.of("branch-key")), thrown.resource());
-    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB), thrown.service());    // No AWS answer: FailureHandler tells the caller to create the branch key.
+    DynamoDbEncryptionException missing = thrown.failures().get(1);
+    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource.of("branch-key")), missing.resource());
+    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB), missing.service());
+    // The data key for another key names no branch key, so the thrown exception names none.
+    assertEquals(Optional.empty(), thrown.resource());
+    // No AWS answer: FailureHandler tells the caller to create the branch key.
     assertEquals(Optional.empty(), thrown.errorCode());
   }
 

@@ -40,10 +40,11 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * kind, and the exception thrown has: the kind of the first retryable attempt, if any is
  * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
  * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
- * service, resource and retry kind are that attempt's; {@link #errorCode()} and {@link #requestId()} have a value only
- * when every attempt has the same one. Several attempts are not in the cause chain: the MPL keeps
- * them as suppressed exceptions, so read them through {@link #failures()}. Which kind several
- * attempts resolve to can change in a minor release.
+ * {@link #retryKind()} is that attempt's, so {@link #isRetryable()} is true exactly when an attempt
+ * is retryable. {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link
+ * #requestId()} have a value only when every attempt has the same one. Several attempts are not in
+ * the cause chain: the MPL keeps them as suppressed exceptions, so read them through {@link
+ * #failures()}. Which kind several attempts resolve to can change in a minor release.
  */
 public abstract class DynamoDbEncryptionException extends RuntimeException {
 
