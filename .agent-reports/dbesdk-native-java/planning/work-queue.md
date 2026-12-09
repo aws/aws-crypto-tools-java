@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by run 2026-12-09-2)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -21,7 +21,11 @@ Update it at the end of every run (done items out, new decisions in).
   compiles except `BasicSearchableEncryptionExample.java` (beacon component B) and
   `GetEncryptedDataKeyDescriptionExample.java` (D-012)). Then watch
   `.github/workflows/dbesdk-native-conformance.yml` with `gh run list/watch/view` (read-only): it passed on
-  2026-12-09 (run 48226796109). `gh api`, `gh pr merge/comment/review` stay denied.
+  2026-12-09 (run 48396923910, at 1719cf3). `gh api`, `gh pr merge/comment/review` stay denied.
+- `./gradlew -p dbesdk test` runs `checkAwsSdkVersion` first: bump `awsSdkVersion` in `dbesdk`, `mpl` and
+  `test-server/dbesdk` `gradle.properties` together (all 2.31.48).
+- Scratch compile of PR #16: the run 2026-12-09-2 report ("Scratch compile") describes the method (an init
+  script printing the examples compile classpath, then `javac` per file); the scratch folder was deleted.
 - Local checks (JDK 21 at `/usr/lib/jvm/java-21-amazon-corretto`): `./gradlew -p dbesdk test`,
   `./gradlew -p structured-encryption test`, `./gradlew -p mpl test` (about 27 minutes; run it only when
   `mpl/` changed), and in `test-server/dbesdk`:
@@ -34,34 +38,33 @@ Update it at the end of every run (done items out, new decisions in).
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
 ## Build next, in this order (one component per session when each is large; stop between components)
-Full task text for items 1-6 is in `queue/brief-error-handling-doc2.md` (components 3-8 there; its
-components 1-2, FullCauseChain and SharedDetails, are done and pushed). Item 7 and later are in
-`queue/brief-beacon-followups2.md` and `queue/notes-error-handling-run.md`.
-1. RetryableRename: `isRetryable()` -> `retryable()` in the DB-ESDK, the native MPL and StructuredEncryption
-   (D-045, D-047), callers, tests, test server, `mpl/docs/api-and-migration.md`; keep an old-API
-   adapter's names where it mirrors the Dafny-compiled API, and say which.
-2. WrappedMessages and the Q9 secret-leak test (D-046, D-037, D-036).
-3. DependencyTracking (doc Q3, D-045): exhaustiveness test of every StructuredEncryption and MPL exception
-   class and `ErrorKind`; boundary test; one exact AWS SDK version everywhere (`dbesdk` and
-   `test-server/dbesdk` say 2.31.0, `mpl` says 2.31.48) with a build check; dependency locking only if the
-   operator says so.
-4. CustomComponentErrors (D-015, doc Q5).
-5. OneErrorFormat (D-016): delete `DynamoDbItemEncryptorException`, `DynamoDbEncryptionTransformsException`,
+The first three items of the earlier queue (RetryableRename, WrappedMessages and Q9,
+DependencyTracking) are done and pushed (run 2026-12-09-2). Full task text for items 1-3 is in
+`work-queue/brief-error-handling-doc2.md` (its components 6-8) and `work-queue/notes-error-handling-run.md`;
+items 5-6 are in `work-queue/brief-beacon-followups2.md`.
+1. CustomComponentErrors (D-015, doc Q5).
+2. OneErrorFormat (D-016): delete `DynamoDbItemEncryptorException`, `DynamoDbEncryptionTransformsException`,
    `DynamoToStructException`, `BeaconException`; convert every site; decide the kind of an over-long
    Query/Scan expression (run 2026-12-04-3 decision 2) and of an `AttributeValue` with no member (D-054);
-   Q13 positions; null arguments stay `NullPointerException`.
-6. EncryptedDataKeyDescription and `NoMatchingDataKeyException.encryptedDataKeys()` (shared-value rule from
-   D-043): propose the shape from PR #16 first.
-7. Mechanical sweep: no decision IDs in shipped code or Javadoc (D-050).
-8. Beacon follow-ups: D-055 (reject `virtualField` + `location`), D-056 (reject an unlisted virtual field),
+   Q13 positions; null arguments stay `NullPointerException`. Update `SecretsStayOutOfExceptionsTest`,
+   which pins `BeaconException` and `DynamoDbEncryptionTransformsException` today, and rerun it.
+3. EncryptedDataKeyDescription and `NoMatchingDataKeyException.encryptedDataKeys()` (shared-value rule
+   from D-043): propose the shape from PR #16 first. It is the last blocker of `FailureHandler`,
+   `NoMatchingDataKeyExample`, `TamperedItemExample` and `MissingEncryptionAttributesExample`.
+4. Mechanical sweep: no decision IDs in shipped code or Javadoc (D-050).
+5. Beacon follow-ups: D-055 (reject `virtualField` + `location`), D-056 (reject an unlisted virtual field),
    D-057 (widen the skips), D-058 (`StandardBeacon.virtualField()`); report, don't fix, every silent skip
    (D-053). Do not build D-060 and D-061: they are open.
-9. NamingSweep (D-059): its own component, after everything above, mechanical commits only.
-10. Beacon component B (partitions, `PartitionSelector`, `maximumNumberOfPartitions`, and `partitionQueries`
-    on the table config, D-027) and the multi-tenant key source (`multipleBeaconKeys`). Not started.
-    `BasicSearchableEncryptionExample` stays excluded until B lands.
+6. NamingSweep (D-059): its own component, after everything above, mechanical commits only.
+7. Beacon component B (partitions, `PartitionSelector`, `maximumNumberOfPartitions`, and `partitionQueries`
+   on the table config, D-027) and the multi-tenant key source (`multipleBeaconKeys`). Not started.
+   `BasicSearchableEncryptionExample` stays excluded until B lands.
 
 ## Decisions still with the operator (list, don't build on them)
+- Run 2026-12-09-2: 1 (a secret in a dependency's own message is copied; built as copy, not pinned),
+  2 (add `retryable()` to StructuredEncryption; proposed: yes), 3 (StructuredEncryption's JCE
+  conversions copy the JCE message; proposed: yes), 4 (AWS SDK pin for consumers; proposed: build-only,
+  document the tested version), 5 (Gradle dependency locking; proposed: not now).
 - D-060 (does `StandardBeacon.equals` include the kept virtual field; proposed: no) and D-061 (share-chain
   message).
 - Run 2026-12-08-1: 2 (a caller's exception wrapping a retryable AWS error is a non-retryable
