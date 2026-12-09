@@ -168,15 +168,15 @@ class ErrorMetadataTest {
     assertEquals(0, failure.getSuppressed().length);
   }
 
-  // failures() lists every attempt, each also a suppressed exception, so a printed stack trace shows each one down to
-  // where it started. None alone caused the failure, so there is no cause, whatever the number of attempts.
+  // failures() lists every attempt. A single attempt is the cause, so the cause chain reaches where it started; several
+  // are suppressed exceptions, because none alone caused the failure.
   @Test
-  void everyAttemptIsSuppressedAndThereIsNoCause() {
+  void theOnlyAttemptIsTheCauseAndSeveralAreSuppressed() {
     IncorrectDataKeyException first = new IncorrectDataKeyException("for another key");
     AccessDeniedException second = new AccessDeniedException("denied", new IllegalStateException("below"));
     NoMatchingDataKeyException one = new NoMatchingDataKeyException("none", Collections.singletonList(second));
-    assertNull(one.getCause());
-    assertEquals(Collections.singletonList(second), Arrays.asList(one.getSuppressed()));
+    assertSame(second, one.getCause());
+    assertEquals(0, one.getSuppressed().length);
     assertEquals(Collections.singletonList(second), one.failures());
     NoMatchingDataKeyException several = new NoMatchingDataKeyException("none", Arrays.asList(first, second));
     assertNull(several.getCause());

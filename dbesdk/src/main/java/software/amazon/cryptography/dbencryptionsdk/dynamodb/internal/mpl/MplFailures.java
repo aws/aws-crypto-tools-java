@@ -198,17 +198,18 @@ public final class MplFailures {
     ErrorKind.NO_MATCHING_DATA_KEY
   );
 
-  // A failed decrypt-materials call reports every attempt behind it, nested ones in place. Each
-  // becomes the DB-ESDK exception of its own kind; the attempt that decides the thrown exception's
-  // kind is, in order: the only one; the first retryable one; the first, when all share a kind; the
-  // first of the first kind in KIND_PRIORITY. The thrown exception takes that attempt's service,
-  // resource and retry kind, so it is retryable exactly when an attempt is, and every attempt as
-  // failures(); its cause is the StructuredEncryption exception, whose MPL exception holds the
-  // attempts as suppressed exceptions. A caller's exception that wraps a retryable AWS SDK exception
-  // is not a retryable attempt: only the caller knows what it means.
-  // An attempt that is neither an MPL nor an AWS SDK exception is a caller's keyring failing on its
-  // own: a CustomComponentException in failures(), and, when it decides, thrown unchanged, as it is
-  // when a caller's materials manager throws it.
+  // A failed decrypt-materials call reports every attempt behind it, nested ones in place, and each
+  // becomes the DB-ESDK exception of its own kind in failures(). The deciding attempt is, in order:
+  // the only one; the first retryable one; the first, when all share a kind; the first of the first
+  // kind in KIND_PRIORITY. The thrown exception has the deciding attempt's kind, service, resource
+  // and retry kind, so it is retryable exactly when an attempt is. Its cause is the
+  // StructuredEncryption exception, whose chain holds the attempts.
+  //
+  // A caller's exception that wraps a retryable AWS SDK exception is not a retryable attempt,
+  // because only the caller knows what it means. An attempt that is neither an MPL nor an AWS SDK
+  // exception is a caller's keyring failing on its own. It is a CustomComponentException in
+  // failures(), and, when it decides, it is thrown unchanged, as it is when a caller's materials
+  // manager throws it.
   private static DynamoDbEncryptionException decryptMaterialsFailure(
     StructuredEncryptionException failure,
     MaterialProvidersException attempts

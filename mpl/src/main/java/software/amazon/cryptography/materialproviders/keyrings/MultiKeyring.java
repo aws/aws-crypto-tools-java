@@ -204,7 +204,7 @@ public final class MultiKeyring implements Keyring {
     }
     //= spec/framework/multi-keyring.md#ondecrypt
     //= type=exception
-    //= reason=The failure carries the collected failures in failures() and as suppressed exceptions; its message is the fixed no-match text.
+    //= reason=The failure carries the collected failures in failures(), and as its cause or suppressed exceptions; its message is the fixed no-match text.
     //# If, after calling [OnDecrypt](keyring-interface.md#ondecrypt) on every
     //# [child keyring](#child-keyrings) (and possibly the [generator keyring]
     //# (#generator-keyring)), the [decryption materials](structures.md#decryption-

@@ -24,25 +24,26 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * each cause keeps its own, so a printed stack trace goes down to where the failure started. A
  * failure in a library the DB-ESDK calls, such as StructuredEncryption or the Material Providers
  * Library (MPL), is reported as the DB-ESDK exception of the same kind, with that library's
- * exception as the cause. For example, AWS KMS denying access while an item is encrypted arrives
+ * exception as the cause. For example, AWS KMS denying access while an item is decrypted arrives
  * as this library's {@link AccessDeniedException}, caused by a StructuredEncryption exception,
- * caused by an MPL exception, caused by the AWS SDK's {@code KmsException}. The details a caller
- * acts on are copied into this exception's own types: {@link #service()}, {@link #resource()} and
- * {@link #retryKind()}; {@link #errorCode()} and {@link #requestId()} are read from the AWS SDK
- * exception behind the failure. Each accessor returns an empty {@code Optional} when the failure
- * doesn't carry that detail. Decide from these accessors, not from the cause chain, which is for
- * logs; {@link #findCause} reaches one exception in the chain when code needs it, such as one that
- * a component you implemented threw.
+ * caused by MPL exceptions, caused by the AWS SDK's {@code KmsException}.
+ *
+ * <p>The details a caller acts on are this exception's accessors: {@link #service()}, {@link
+ * #resource()} and {@link #retryKind()}, copied from the level below, and {@link #errorCode()} and
+ * {@link #requestId()}, read from the AWS SDK exception behind the failure. Each returns an empty
+ * {@code Optional} when the failure doesn't carry that detail. To reach a particular exception
+ * below, such as one that a component you implemented threw, call {@link #findCause} with its
+ * class.
  *
  * <p>When a keyring tried several encrypted data keys, or a multi keyring several keyrings, and
  * every attempt failed, {@link #failures()} lists each attempt as a DB-ESDK exception of its own
  * kind, and the exception thrown has: the kind of the first retryable attempt, if any is
  * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
  * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
- * service, resource and retry kind are that attempt's; {@link #errorCode()} and {@link
- * #requestId()} have a value only when every attempt has the same one. The attempts are not in the
- * cause chain: the MPL keeps them as suppressed exceptions, so read them through {@link
- * #failures()}. Which kind several attempts resolve to can change in a minor release.
+ * retry kind is that attempt's; {@link #errorCode()} and {@link #requestId()} have a value only
+ * when every attempt has the same one. Several attempts are not in the cause chain: the MPL keeps
+ * them as suppressed exceptions, so read them through {@link #failures()}. Which kind several
+ * attempts resolve to can change in a minor release.
  */
 public abstract class DynamoDbEncryptionException extends RuntimeException {
 

@@ -62,7 +62,8 @@ public abstract class MaterialProvidersException extends RuntimeException {
 
   /**
    * The error code AWS returned, such as {@code AccessDeniedException}, when the cause is the AWS SDK exception
-   * for that answer; null otherwise, including when the service answered but the answer was invalid.
+   * for that answer; null otherwise, including when the service answered but the answer was invalid, and when the
+   * cause is another MPL exception, such as a multi keyring's child failure.
    */
   public String awsErrorCode() {
     return awsErrorCode;

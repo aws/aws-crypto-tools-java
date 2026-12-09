@@ -269,6 +269,9 @@ class MultiAttemptKindTest {
       denied
     );
     assertSame(denied, thrown.failures().get(1).getCause());
+    // The data key for another key has no error code, so the attempts don't share one.
+    assertEquals(Optional.of("AccessDeniedException"), thrown.failures().get(1).errorCode());
+    assertEquals(Optional.empty(), thrown.errorCode());
   }
 
   // A DB-ESDK exception a caller's keyring threw as its only attempt reaches the caller unchanged,
