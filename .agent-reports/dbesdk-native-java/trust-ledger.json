@@ -4176,6 +4176,69 @@
       "component": "RetryableRename",
       "status": "TRUSTED",
       "probe": "RetryableRename probe: MaterialProvidersException.retryable() returned false always; 12 tests failed across every listed file"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aNumberWithTooManyDigitsDoesNotShowTheNumber, anUnexpectedLiteralInTheEncryptionContextIsNotShown, aPartValueWithTheSplitCharacterIsNotShown, aQueryValueMatchingNoPrefixIsNotShown, aQueryValueInAnOrderNoConstructorHasIsNotShown, aComparedValueThatIsNotLessThanComparableIsNotShown, betweenBoundsThatAreNotLessThanComparableAreNotShown",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "each failed against the code before the change (the value was in the message), passes after; each also pins a fragment of its own message (review 2)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aTamperedItemDoesNotShowItsValuesOrCiphertext, aWrongWrappingKeyDoesNotShowEitherKey",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "probe: ItemEncryptorCore decrypt wrapped the failure in an exception whose message holds the item; both failed (hex ciphertext found)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aSecretInADependencysMessageReachesNoAccessor",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "probe: CustomComponentException resource() set to a KeyringResource named by the message; test failed; probe (review 2): the decrypt failure got a suppressed exception holding the item; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ConvertedMessagesTest.java",
+      "test": "aStructuredEncryptionFailureGivesItsOwnMessage",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "probe: fromStructuredEncryption own message; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ConvertedMessagesTest.java",
+      "test": "aFailedDecryptOfTheDataKeyGivesTheNextLayersMessage",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "probes: decryptMaterialsFailure own message; attempt message suffixed; each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ConvertedMessagesTest.java",
+      "test": "aBeaconKeyReadFailureGivesTheMplMessage",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "probe: fromMpl own message; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "rejectsEmptyString, rejectsMoreThan38SignificantDigits",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "expected message changed to the value-free text; failed against the old messages"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/SelectorContextTest.java",
+      "test": "legendMustMatchTheAttributes",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "expected message changed to the value-free text; failed against the old message"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "anInvalidCharacterDoesNotShowTheRestOfTheNumber, anInvalidCharacterAfterTheDecimalPointDoesNotShowTheRestOfTheNumber, anInvalidExponentDoesNotShowTheExponent",
+      "component": "WrappedMessages",
+      "status": "TRUSTED",
+      "probe": "each site put back its value text (n.substring(preDot), n.substring(len), the exponent character); each test failed for its own site only"
     }
   ]
 }

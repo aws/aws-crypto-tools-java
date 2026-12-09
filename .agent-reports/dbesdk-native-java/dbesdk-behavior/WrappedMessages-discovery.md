@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-09, run 2026-12-09-2).
+- [x] 2. Smithy models: error shapes carry `message` only.
+- [x] 3. .dfy files: `NormalizeNumber.dfy` puts the number in its messages (lines 69, 134, 141); message text is not parity.
+- [x] 4. Contracts: none on messages.
+- [x] 5. Tests: new message and secret tests; pinned message tests updated.
+- [x] 6. Spec prose: none on message content.
+- [x] 7. Non-obvious: JDK checks are the DB-ESDK's own; AWS SDK leaf messages come from the leaf (spec §1).
+- [x] 8. Non-goals: spec §5.
+- [x] 9. Spec written: WrappedMessages.md.
+- [x] 10. Source pointers: §6.
+- [x] 11. Decisions: §4 listed for the operator.
