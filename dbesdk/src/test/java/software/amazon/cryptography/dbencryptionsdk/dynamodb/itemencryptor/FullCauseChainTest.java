@@ -114,10 +114,11 @@ class FullCauseChainTest {
     return thrown;
   }
 
-  // D-044's example: KMS denies the Decrypt call of a single KMS keyring. The MPL keyring reports
-  // its one attempt as a NoMatchingDataKeyException with the attempt as the cause.
+  // KMS denies the Decrypt call of a single KMS keyring. The MPL keyring reports its attempt in a
+  // NoMatchingDataKeyException, as a suppressed exception: the chain ends there, and the attempt,
+  // with the KMS exception at the bottom of its own chain, is in failures().
   @Test
-  void aKmsDenialOnDecryptIsAtTheBottomOfTheChain() {
+  void aKmsDenialOnDecryptIsAnAttemptBelowTheChain() {
     KmsException denied = kmsAnswer("AccessDeniedException", 400);
     Map<String, AttributeValue> encrypted = encryptor(kmsKeyring(null, null)).encryptItem(ITEM).encryptedItem();
     AccessDeniedException thrown = assertThrowsExactly(
@@ -129,19 +130,37 @@ class FullCauseChainTest {
       List.of(
         AccessDeniedException.class,
         software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
-        software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class,
-        software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException.class,
-        KmsException.class
+        software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class
       ),
       classes(chain)
     );
-    assertSame(denied, chain.get(4));
     assertFindsEachLevel(thrown, chain);
+    Throwable mplAttempt = chain.get(2).getSuppressed()[0];
+    assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException.class, mplAttempt);
+    assertSame(denied, mplAttempt.getCause());
+    assertEquals(1, thrown.failures().size());
+    assertSame(mplAttempt, thrown.failures().get(0).getCause());
+    assertSame(denied, thrown.failures().get(0).findCause(KmsException.class).orElseThrow());
     assertEquals(Optional.of("AccessDeniedException"), thrown.errorCode());
     assertEquals(Optional.of(denied.requestId()), thrown.requestId());
-    // The one attempt is in failures() too, with the MPL attempt as its cause.
-    assertEquals(1, thrown.failures().size());
-    assertSame(chain.get(3), thrown.failures().get(0).getCause());
+  }
+
+  // A printed decrypt failure shows the attempt, as a suppressed exception, down to the KMS
+  // exception.
+  @Test
+  void aPrintedDecryptFailureShowsTheAttemptDownToTheKmsException() {
+    KmsException denied = kmsAnswer("AccessDeniedException", 400);
+    Map<String, AttributeValue> encrypted = encryptor(kmsKeyring(null, null)).encryptItem(ITEM).encryptedItem();
+    AccessDeniedException thrown = assertThrowsExactly(
+      AccessDeniedException.class,
+      () -> encryptor(kmsKeyring(null, denied)).decryptItem(encrypted)
+    );
+    String trace = printed(thrown);
+    int suppressed = trace.indexOf("Suppressed: " + software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException.class.getName());
+    assertTrue(suppressed > 0, trace);
+    int bottom = trace.indexOf("Caused by: " + KmsException.class.getName(), suppressed);
+    assertTrue(bottom > suppressed, trace);
+    assertTrue(trace.indexOf(FullCauseChainTest.class.getName() + ".kmsAnswer(", bottom) > bottom, trace);
   }
 
   // The operator: "the full stack trace should be included instead of just the lowest layer". The
@@ -153,9 +172,7 @@ class FullCauseChainTest {
       AccessDeniedException.class,
       () -> encryptor(kmsKeyring(denied, null)).encryptItem(ITEM)
     );
-    StringWriter written = new StringWriter();
-    thrown.printStackTrace(new PrintWriter(written));
-    String trace = written.toString();
+    String trace = printed(thrown);
     String bottom = "Caused by: " + KmsException.class.getName();
     String[] causedBy = {
       "Caused by: " + software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.AccessDeniedException.class.getName(),
@@ -174,19 +191,20 @@ class FullCauseChainTest {
   }
 
   // A data key for another key: nothing outside the libraries failed, so the chain ends at the
-  // MPL's exception for the one attempt, which has no cause.
+  // MPL's NoMatchingDataKeyException, and its one attempt has no cause.
   @Test
-  void aDataKeyForAnotherKeyEndsAtTheMplAttempt() {
+  void aDataKeyForAnotherKeyEndsAtTheMplsNoMatchingDataKeyException() {
     Map<String, AttributeValue> encrypted = encryptor(rawAes("writer")).encryptItem(ITEM).encryptedItem();
     NoMatchingDataKeyException thrown = assertThrowsExactly(
       NoMatchingDataKeyException.class,
       () -> encryptor(rawAes("reader")).decryptItem(encrypted)
     );
     List<Throwable> chain = chain(thrown);
-    assertEquals(4, chain.size(), chain.toString());
+    assertEquals(3, chain.size(), chain.toString());
     assertInstanceOf(StructuredEncryptionException.class, chain.get(1));
     assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class, chain.get(2));
-    assertInstanceOf(MaterialProvidersException.class, chain.get(3));
+    assertInstanceOf(MaterialProvidersException.class, chain.get(2).getSuppressed()[0]);
+    assertNull(chain.get(2).getSuppressed()[0].getCause());
     assertFindsEachLevel(thrown, chain);
   }
 
@@ -254,6 +272,12 @@ class FullCauseChainTest {
       assertSame(cause, built.getCause(), cause.toString());
       assertEquals(0, built.getSuppressed().length, cause.toString());
     }
+  }
+
+  private static String printed(Throwable thrown) {
+    StringWriter written = new StringWriter();
+    thrown.printStackTrace(new PrintWriter(written));
+    return written.toString();
   }
 
   private static void assertFindsEachLevel(DynamoDbEncryptionException thrown, List<Throwable> chain) {

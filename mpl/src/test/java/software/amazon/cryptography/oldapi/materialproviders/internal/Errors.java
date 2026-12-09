@@ -32,9 +32,8 @@ public final class Errors {
   private Errors() {}
 
   public static RuntimeException toOld(RuntimeException e) {
-    // The old API surfaced the AWS SDK exception itself. A keyring's only attempt is the cause of its
-    // NoMatchingDataKeyException, which the old API still reported as a collection, below.
-    if (e instanceof MaterialProvidersException && !(e instanceof NoMatchingDataKeyException) && e.getCause() instanceof SdkException) {
+    // The old API surfaced the AWS SDK exception itself.
+    if (e instanceof MaterialProvidersException && e.getCause() instanceof SdkException) {
       return (SdkException) e.getCause();
     }
     // ErrorMessages.IncorrectDataKeys was a plain error, not a collection.

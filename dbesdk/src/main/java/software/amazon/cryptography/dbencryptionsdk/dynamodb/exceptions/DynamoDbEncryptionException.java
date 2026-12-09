@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 
@@ -23,22 +24,25 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * each cause keeps its own, so a printed stack trace goes down to where the failure started. A
  * failure in a library the DB-ESDK calls, such as StructuredEncryption or the Material Providers
  * Library (MPL), is reported as the DB-ESDK exception of the same kind, with that library's
- * exception as the cause. For example, AWS KMS denying access while an item is decrypted arrives as
- * this library's {@link AccessDeniedException}, caused by a StructuredEncryption exception, caused
- * by an MPL exception, caused by the AWS SDK's {@code KmsException}. The details a caller acts on
- * are copied into this exception's own types: {@link #service()}, {@link #resource()} and {@link
- * #retryKind()}. {@link #errorCode()} and {@link #requestId()} are read from the AWS SDK exception
- * in the cause chain. Each accessor returns an empty {@code Optional} when the failure doesn't
- * carry that detail. Read the cause chain only in logs; {@link #findCause} reaches one exception in
- * it, such as one that a component you implemented threw.
+ * exception as the cause. For example, AWS KMS denying access while an item is encrypted arrives
+ * as this library's {@link AccessDeniedException}, caused by a StructuredEncryption exception,
+ * caused by an MPL exception, caused by the AWS SDK's {@code KmsException}. The details a caller
+ * acts on are copied into this exception's own types: {@link #service()}, {@link #resource()} and
+ * {@link #retryKind()}; {@link #errorCode()} and {@link #requestId()} are read from the AWS SDK
+ * exception behind the failure. Each accessor returns an empty {@code Optional} when the failure
+ * doesn't carry that detail. Decide from these accessors, not from the cause chain, which is for
+ * logs; {@link #findCause} reaches one exception in the chain when code needs it, such as one that
+ * a component you implemented threw.
  *
  * <p>When a keyring tried several encrypted data keys, or a multi keyring several keyrings, and
  * every attempt failed, {@link #failures()} lists each attempt as a DB-ESDK exception of its own
  * kind, and the exception thrown has: the kind of the first retryable attempt, if any is
  * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
  * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
- * details are that attempt's. Which kind several attempts resolve to can change in a minor
- * release.
+ * service, resource and retry kind are that attempt's; {@link #errorCode()} and {@link
+ * #requestId()} have a value only when every attempt has the same one. The attempts are not in the
+ * cause chain: the MPL keeps them as suppressed exceptions, so read them through {@link
+ * #failures()}. Which kind several attempts resolve to can change in a minor release.
  */
 public abstract class DynamoDbEncryptionException extends RuntimeException {
 
@@ -77,9 +81,13 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   /**
    * The error code AWS returned, such as {@code InvalidCiphertextException}, read from the first
    * AWS SDK service exception in the cause chain. Empty when AWS didn't answer, and when it answered
-   * with no error code.
+   * with no error code. For a failure made of {@link #failures()}, the code every attempt has, or
+   * empty when they differ.
    */
   public Optional<String> errorCode() {
+    if (!failures.isEmpty()) {
+      return shared(failures, DynamoDbEncryptionException::errorCode);
+    }
     return findCause(AwsServiceException.class)
       .map(AwsServiceException::awsErrorDetails)
       .map(AwsErrorDetails::errorCode);
@@ -87,10 +95,28 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   /**
    * The AWS request ID of the failed call, read from the first AWS SDK service exception in the
-   * cause chain.
+   * cause chain. For a failure made of {@link #failures()}, the ID every attempt has, or empty when
+   * they differ.
    */
   public Optional<String> requestId() {
+    if (!failures.isEmpty()) {
+      return shared(failures, DynamoDbEncryptionException::requestId);
+    }
     return findCause(AwsServiceException.class).map(AwsServiceException::requestId);
+  }
+
+  // The value every attempt has: empty when any attempt has none or a different one.
+  private static <T> Optional<T> shared(
+    List<DynamoDbEncryptionException> attempts,
+    Function<DynamoDbEncryptionException, Optional<T>> detail
+  ) {
+    Optional<T> first = detail.apply(attempts.get(0));
+    for (int i = 1; i < attempts.size() && first.isPresent(); i++) {
+      if (!first.equals(detail.apply(attempts.get(i)))) {
+        return Optional.empty();
+      }
+    }
+    return first;
   }
 
   /**

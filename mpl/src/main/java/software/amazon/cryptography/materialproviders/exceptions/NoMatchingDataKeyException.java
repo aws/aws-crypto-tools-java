@@ -10,10 +10,8 @@ import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
  * See {@link ErrorKind#NO_MATCHING_DATA_KEY}.
- * Each attempt's failure is kept, in order, in {@link #failures()}. The only attempt is the cause; several are
- * suppressed exceptions, because none of them alone caused this one. Either way a printed stack trace shows each
- * attempt down to where it started. Search them with {@link #findCause}, for example for an
- * {@link AccessDeniedException}.
+ * Each attempt's failure is kept, in order, in {@link #failures()} and as a suppressed exception.
+ * Search them with {@link #findCause}, for example for an {@link AccessDeniedException}.
  */
 public final class NoMatchingDataKeyException extends MaterialProvidersException {
 
@@ -22,12 +20,10 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
   private final List<Throwable> failures;
 
   public NoMatchingDataKeyException(String message, List<? extends Throwable> failures) {
-    super(message, failures.size() == 1 ? failures.get(0) : null);
+    super(message, null);
     this.failures = Collections.unmodifiableList(new ArrayList<Throwable>(failures));
-    if (failures.size() > 1) {
-      for (Throwable failure : failures) {
-        addSuppressed(failure);
-      }
+    for (Throwable failure : failures) {
+      addSuppressed(failure);
     }
   }
 

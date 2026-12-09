@@ -96,6 +96,9 @@ class MultiAttemptKindTest {
     );
     assertEquals(List.of(ErrorKind.SERVICE, ErrorKind.SERVICE), kinds(thrown));
     assertEquals(Optional.of("request-1"), thrown.failures().get(0).requestId());
+    // The attempts' request IDs and error codes differ, so the thrown exception has none.
+    assertEquals(Optional.empty(), thrown.requestId());
+    assertEquals(Optional.empty(), thrown.errorCode());
   }
 
   // ACCESS_DENIED comes first in the order, wherever it was tried; its details are the thrown
@@ -118,6 +121,20 @@ class MultiAttemptKindTest {
     );
     assertEquals(Optional.of(KmsKeyResource.of(KEY_ARN)), thrown.resource());
     assertEquals(Optional.of("request-3"), thrown.failures().get(2).requestId());
+  }
+
+  // Attempts that all have the same AWS answer: the thrown exception has its error code and request
+  // ID, read through failures(), which is where the attempts are.
+  @Test
+  void attemptsWithTheSameAwsAnswerShareItsErrorCodeAndRequestId() {
+    ServiceException thrown = decryptFailing(
+      ServiceException.class,
+      mplService("KMSInternalException", 0, "same"),
+      mplService("KMSInternalException", 0, "same")
+    );
+    assertEquals(Optional.of("KMSInternalException"), thrown.errorCode());
+    assertEquals(Optional.of("same"), thrown.requestId());
+    assertEquals(Optional.empty(), thrown.findCause(AwsServiceException.class));
   }
 
   // Each step of the order, against the next kind in it.
@@ -232,6 +249,7 @@ class MultiAttemptKindTest {
       mplService("KMSInternalException", 503, "r2")
     );
     assertEquals(Optional.of(RetryKind.SERVER), unavailable.retryKind());
+    assertEquals(Optional.empty(), unavailable.requestId());
     NoResponseException timedOut = decryptFailing(
       NoResponseException.class,
       new software.amazon.cryptography.materialproviders.exceptions.NoResponseException(
@@ -253,18 +271,13 @@ class MultiAttemptKindTest {
     assertSame(denied, thrown.failures().get(1).getCause());
   }
 
-  // A DB-ESDK exception a caller's keyring threw is already a DB-ESDK exception, so failures()
-  // holds it unchanged.
+  // A DB-ESDK exception a caller's keyring threw as its only attempt reaches the caller unchanged,
+  // as a caller's own exception does.
   @Test
-  void aDbEsdkExceptionACallersKeyringThrewIsKeptUnchanged() {
+  void aDbEsdkExceptionACallersKeyringThrewAloneReachesTheCallerUnchanged() {
     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException own =
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.builder().message("mine").build();
-    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException thrown = decryptFailing(
-      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.class,
-      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
-      own
-    );
-    assertSame(own, thrown.failures().get(1));
+    assertSame(own, decryptFailing(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.class, own));
   }
 
   // Nested attempts are listed in place, and each attempt is converted with its own details.

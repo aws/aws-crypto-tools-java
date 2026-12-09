@@ -201,11 +201,11 @@ public final class MplFailures {
   // A failed decrypt-materials call reports every attempt behind it, nested ones in place. Each
   // becomes the DB-ESDK exception of its own kind; the attempt that decides the thrown exception's
   // kind is, in order: the only one; the first retryable one; the first, when all share a kind; the
-  // first of the first kind in KIND_PRIORITY. The thrown exception takes that attempt's details and
-  // retry kind, so it is retryable exactly when an attempt is, and every attempt as failures(); its
-  // cause is the StructuredEncryption exception, whose chain holds the attempts. A caller's
-  // exception that wraps a retryable AWS SDK exception is not a retryable attempt: only the caller
-  // knows what it means.
+  // first of the first kind in KIND_PRIORITY. The thrown exception takes that attempt's service,
+  // resource and retry kind, so it is retryable exactly when an attempt is, and every attempt as
+  // failures(); its cause is the StructuredEncryption exception, whose MPL exception holds the
+  // attempts as suppressed exceptions. A caller's exception that wraps a retryable AWS SDK exception
+  // is not a retryable attempt: only the caller knows what it means.
   // An attempt that is neither an MPL nor an AWS SDK exception is a caller's keyring failing on its
   // own: a CustomComponentException in failures(), and, when it decides, thrown unchanged, as it is
   // when a caller's materials manager throws it.
@@ -260,11 +260,8 @@ public final class MplFailures {
 
   // One attempt as the DB-ESDK exception of its kind, with the attempt as the cause. An AWS SDK
   // exception that a caller's keyring let through is classified as the MPL classifies one from its
-  // own calls. A DB-ESDK exception a caller's keyring threw is already one, so it is kept as is.
+  // own calls.
   private static DynamoDbEncryptionException attempt(Throwable leaf) {
-    if (leaf instanceof DynamoDbEncryptionException own) {
-      return own;
-    }
     if (!(leaf instanceof MaterialProvidersException) && !(leaf instanceof SdkException)) {
       return CustomComponentException.builder().message(leaf.getMessage()).cause(leaf).build();
     }

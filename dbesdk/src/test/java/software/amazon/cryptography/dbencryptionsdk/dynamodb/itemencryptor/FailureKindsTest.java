@@ -333,8 +333,8 @@ class FailureKindsTest {
         )
       ))).decryptItem(item)
     );
-    // The only attempt is the MPL exception's cause, so the chain reaches the AWS SDK exception.
-    assertSame(timedOut, noAnswer.findCause(SdkClientException.class).orElseThrow());
+    // The attempt is in failures(), with the AWS SDK exception at the bottom of its chain.
+    assertSame(timedOut, noAnswer.failures().get(0).findCause(SdkClientException.class).orElseThrow());
   }
 
   // A caller's keyring that fails with its own exception: alone, that exception reaches the caller,
