@@ -4071,6 +4071,27 @@
       "component": "FullCauseChain",
       "status": "TRUSTED",
       "probe": "wording only"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "accessDeniedDecidesAmongAttemptsThatAreNotRetryable, attemptsThatShareAnUnlistedKindKeepOnlySharedDetails (shared service/resource)",
+      "component": "SharedDetails",
+      "status": "TRUSTED",
+      "probe": "deciding attempt's service and resource (the code before this component): both failed; shared() never compares: both failed; shared() skips attempts without a value: the second failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "attemptsAtTheSameKeyShareTheServiceAndTheKey",
+      "component": "SharedDetails",
+      "status": "TRUSTED",
+      "probe": "shared() always null: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "awsFailuresAreAServiceFailureWithOnlySharedDetails, aMissingBranchKeyIsResourceNotFound",
+      "component": "SharedDetails",
+      "status": "TRUSTED",
+      "probe": "deciding attempt's details: both failed; shared() skips attempts without a value: both failed"
     }
   ]
 }

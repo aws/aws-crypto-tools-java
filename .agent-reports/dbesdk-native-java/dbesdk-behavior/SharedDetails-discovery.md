@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-09, run 2026-12-09-1).
+- [x] 2. Smithy models: `CollectionOfErrors` has `list` and `message` only; no service or resource.
+- [x] 3. .dfy files: nothing to port; the collected errors carry no details.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: `MultiAttemptKindTest`, `FailureKindsTest` updated.
+- [x] 6. Spec prose: none on details.
+- [x] 7. Non-obvious: an empty value is a value for the comparison (spec §1).
+- [x] 8. Non-goals: spec §3.
+- [x] 9. Spec written: SharedDetails.md.
+- [x] 10. Source pointers: §4.
+- [x] 11. Decisions: none new; D-042, D-043 approved.

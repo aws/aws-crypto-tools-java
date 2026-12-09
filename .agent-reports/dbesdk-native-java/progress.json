@@ -436,6 +436,19 @@
       "status": "done",
       "updated": "2026-12-01T00:02:18Z"
     },
+    "SharedDetails": {
+      "attempts": {},
+      "base": "536a7af8770a3e3856d2af45fb3e07a38e8a9620",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/itemencryptor/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-09T03:54:28Z"
+    },
     "StructuredEncryption": {
       "attempts": {},
       "base": "52d23b33e8eeb80ef55c2faf7333cd81aef85939",
