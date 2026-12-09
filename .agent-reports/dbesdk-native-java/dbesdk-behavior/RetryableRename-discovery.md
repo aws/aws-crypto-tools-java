@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-09, run 2026-12-09-2).
+- [x] 2. Smithy models: no retry member on any error shape.
+- [x] 3. .dfy files: `git grep -i retryable origin/main -- '*.dfy'` finds nothing in either repo; nothing to port.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: every call site renamed; probes in the trust ledger.
+- [x] 6. Spec prose: none on retries.
+- [x] 7. Non-obvious: StructuredEncryption has no retry accessor; static predicates keep the `is` form (spec §2).
+- [x] 8. Non-goals: spec §2.
+- [x] 9. Spec written: RetryableRename.md.
+- [x] 10. Source pointers: §3.
+- [x] 11. Decisions: none new; D-045, D-047 approved; whether StructuredEncryption gains `retryable()` listed for the operator.
