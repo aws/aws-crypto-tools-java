@@ -82,8 +82,22 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-026 | Examples on the unverified branch only from origin/main (+ PR #16 `ManipulationUtils.java`); never merge an examples branch | approved (2026-12-04) |
 | D-027 | `partitionQueries` is a method of `DynamoDbTableEncryptionConfig`, not of a separate transforms client or the interceptor | approved (2026-12-04) |
 | D-028 | Every exception has `kind()` returning an `ErrorKind`, one kind per class (doc Q2, Q16); replaces proposal 1C | approved (2026-12-08) |
-| D-029 | `Optional` accessors; `errorCode()`, `isCredentials()`, `findCause(Class)` (doc Q8, Q5); replaces D-021's names, D-022's nullable accessors | approved (2026-12-08) |
-| D-030 | Flat causes: the original outside exception, library exceptions suppressed (doc Q6); replaces D-002, O-013 | approved (2026-12-08) |
-| D-031 | Kind of several failed attempts (doc Q12); replaces D-020, O-018; order after `ACCESS_DENIED` open | approved, order open (2026-12-08) |
+| D-029 | `Optional` accessors; `errorCode()`, `isCredentials()`, `findCause(Class)` (doc Q8, Q5); replaces D-021's names, D-022's nullable accessors | approved (2026-12-08); `isRetryable()` renamed by D-045 |
+| D-030 | Flat causes: the original outside exception, library exceptions suppressed (doc Q6); replaces D-002, O-013 | superseded by D-044 (2026-12-09) |
+| D-031 | Kind of several failed attempts (doc Q12); replaces D-020, O-018 | approved (2026-12-08); order set by D-042, details amended by D-043 |
+| D-032 | Every DB-ESDK exception extends `DynamoDbEncryptionException`, unchecked (doc Q1) | approved (2026-12-08) |
+| D-033 | Every library and JCE exception is converted; only DynamoDB's answer and a null argument pass through (doc Q3, Q4) | approved (2026-12-08); amended by D-045 |
+| D-034 | A custom component's failure: same kind for a library class, the AWS kind for an AWS SDK error, else `CustomComponentException` (doc Q5) | approved (2026-12-08) |
+| D-035 | A read failure reaches the caller as the DB-ESDK exception itself (doc Q7) | approved (2026-12-08) |
+| D-036 | No secret or item key value in an exception (doc Q9) | approved (2026-12-08) |
+| D-037 | No caller relies on message text (doc Q10) | approved (2026-12-08); amended by D-045 |
+| D-038 | AWS errors follow the AWS SDK for Java v2 default retry rules (doc Q11) | approved (2026-12-08) |
+| D-039 | A failed multi-item read names the item by position (doc Q13) | approved (2026-12-08) |
+| D-040 | Parity of failing inputs; a `switch` over `kind()` needs `default` (doc Q14, Q15) | approved (2026-12-08) |
+| D-041 | The kind names may still change; keep them in one enum (doc Q16) | approved (2026-12-08) |
+| D-042 | Priority order for several failed attempts follows the native Rust MPL; closes D-031's open item | approved (2026-12-09) |
+| D-043 | Several failed attempts keep a detail only when every attempt shares it; only the all-failed rule applies | approved (2026-12-09) |
+| D-044 | Causes follow the AWS SDK: each library sets what it caught as the cause, full chain kept; replaces D-030 | approved (2026-12-09) |
+| D-045 | `retryable()`; messages copied from the wrapped exception; pinned dependency versions (doc Q3, Q8, Q10, Q11) | approved (2026-12-09) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
