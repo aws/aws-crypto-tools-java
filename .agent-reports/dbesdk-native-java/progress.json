@@ -196,8 +196,8 @@
         "dbesdk/src/test/java/**",
         "test-server/dbesdk/src/test/java/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-09T20:13:26Z"
+      "status": "done",
+      "updated": "2026-12-09T20:22:17Z"
     },
     "DynamoDbEncryptionTransforms": {
       "attempts": {},
