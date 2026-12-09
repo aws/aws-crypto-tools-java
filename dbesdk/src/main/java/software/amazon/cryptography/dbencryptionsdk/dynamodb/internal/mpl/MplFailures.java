@@ -271,7 +271,7 @@ public final class MplFailures {
       ? own
       : AwsErrors.from((SdkException) leaf, null, null);
     return sameKind(mpl)
-      .message(mpl.getMessage())
+      .message(leaf.getMessage())
       .cause(leaf)
       .service(service(mpl.service()))
       .resource(resource(mpl.resource()))

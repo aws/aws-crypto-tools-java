@@ -40,7 +40,7 @@ class NumberNormalizerTest {
       () -> NumberNormalizer.normalizeNumber("")
     );
     assertEquals(
-      "An empty string is not a valid number. when parsing ''.",
+      "An empty string is not a valid number.",
       thrown.getMessage()
     );
   }
@@ -61,9 +61,7 @@ class NumberNormalizerTest {
       () -> NumberNormalizer.normalizeNumber(thirtyNine)
     );
     assertEquals(
-      "Attempting to store more than 38 significant digits in a Number. when parsing '" +
-      thirtyNine +
-      "'.",
+      "Attempting to store more than 38 significant digits in a Number.",
       thrown.getMessage()
     );
   }

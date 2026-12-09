@@ -1,0 +1,444 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+package software.amazon.cryptography.dbencryptionsdk.dynamodb;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.awssdk.core.SdkBytes;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.SelectorContext;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransformsException;
+import software.amazon.cryptography.materialproviders.Keyring;
+import software.amazon.cryptography.materialproviders.OnDecryptRequest;
+import software.amazon.cryptography.materialproviders.OnDecryptResponse;
+import software.amazon.cryptography.materialproviders.OnEncryptRequest;
+import software.amazon.cryptography.materialproviders.OnEncryptResponse;
+import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
+import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
+import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
+
+/**
+ * Key material, plaintext, ciphertext, encryption-context values and item key values never reach an
+ * exception: not its message, {@code toString}, accessors, causes, suppressed exceptions or
+ * {@code failures()}, at any depth, as text, hex or Base64. Each test drives recognizable values
+ * through one failure path.
+ */
+class SecretsStayOutOfExceptionsTest {
+
+  private static final String TABLE = "table";
+  private static final String PARTITION_VALUE = "partition-7q9-secret";
+  private static final String SORT_VALUE = "sort-7q9-secret";
+  private static final String CONTEXT_VALUE = "context-7q9-secret";
+  private static final String PLAINTEXT = "plaintext-7q9-secret";
+  private static final String NUMBER_DIGITS = "271828182845";
+  private static final byte[] WRAPPING_KEY = "wrapping-key-7q9-secret-32-bytes".getBytes(StandardCharsets.US_ASCII);
+  private static final byte[] OTHER_WRAPPING_KEY = "another-key-7q9-secret-32-bytes!".getBytes(StandardCharsets.US_ASCII);
+  private static final ItemEncryptionSchema SCHEMA = ItemEncryptionSchema
+    .builder()
+    .partitionKeyName("pk")
+    .sortKeyName("sk")
+    .signAndIncludePrimaryKeysInEncryptionContext(true)
+    .signAndIncludeInEncryptionContext("context")
+    .encryptAndSign("secret", "number")
+    .build();
+
+  private static Keyring rawAes(byte[] key) {
+    return RawAesKeyring
+      .builder()
+      .keyNamespace("namespace")
+      .keyName("name")
+      .wrappingKey(key)
+      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+      .build();
+  }
+
+  private static DynamoDbItemEncryptor encryptor(Keyring keyring) {
+    return DynamoDbItemEncryptor.builder().logicalTableName(TABLE).schema(SCHEMA).keyring(keyring).build();
+  }
+
+  private static Map<String, AttributeValue> item(String number) {
+    return Map.of(
+      "pk", AttributeValue.fromS(PARTITION_VALUE),
+      "sk", AttributeValue.fromS(SORT_VALUE),
+      "context", AttributeValue.fromS(CONTEXT_VALUE),
+      "secret", AttributeValue.fromS(PLAINTEXT),
+      "number", AttributeValue.fromN(number)
+    );
+  }
+
+  private static Map<String, AttributeValue> encrypted() {
+    return encryptor(rawAes(WRAPPING_KEY)).encryptItem(item(NUMBER_DIGITS)).encryptedItem();
+  }
+
+  private static List<String> secretsOf(Map<String, AttributeValue> encryptedItem) {
+    List<String> secrets = new ArrayList<>(
+      List.of(PARTITION_VALUE, SORT_VALUE, CONTEXT_VALUE, PLAINTEXT, NUMBER_DIGITS)
+    );
+    for (byte[] key : List.of(WRAPPING_KEY, OTHER_WRAPPING_KEY)) {
+      addForms(secrets, key);
+    }
+    for (String name : List.of("secret", "number")) {
+      AttributeValue stored = encryptedItem.get(name);
+      if (stored != null && stored.b() != null) {
+        addForms(secrets, stored.b().asByteArray());
+      }
+    }
+    return secrets;
+  }
+
+  private static void addForms(List<String> secrets, byte[] value) {
+    secrets.add(new String(value, StandardCharsets.ISO_8859_1));
+    secrets.add(HexFormat.of().formatHex(value));
+    secrets.add(HexFormat.of().withUpperCase().formatHex(value));
+    secrets.add(Base64.getEncoder().encodeToString(value));
+  }
+
+  @Test
+  void anInvalidNumberDoesNotShowTheNumber() {
+    assertNoSecret(
+      secretsOf(Map.of()),
+      InvalidItemException.class,
+      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item(NUMBER_DIGITS + "x9"))
+    );
+  }
+
+  @Test
+  void aNumberWithTooManyDigitsDoesNotShowTheNumber() {
+    assertNoSecret(
+      secretsOf(Map.of()),
+      InvalidItemException.class,
+      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item(NUMBER_DIGITS.repeat(4)))
+    );
+  }
+
+  @Test
+  void aTamperedItemDoesNotShowItsValuesOrCiphertext() {
+    Map<String, AttributeValue> stored = encrypted();
+    Map<String, AttributeValue> tampered = new HashMap<>(stored);
+    byte[] ciphertext = stored.get("secret").b().asByteArray();
+    ciphertext[ciphertext.length - 1] ^= 1;
+    tampered.put("secret", AttributeValue.fromB(SdkBytes.fromByteArray(ciphertext)));
+    List<String> secrets = secretsOf(stored);
+    addForms(secrets, ciphertext);
+
+    assertNoSecret(secrets, VerificationFailedException.class, () -> encryptor(rawAes(WRAPPING_KEY)).decryptItem(tampered));
+  }
+
+  @Test
+  void aWrongWrappingKeyDoesNotShowEitherKey() {
+    Map<String, AttributeValue> stored = encrypted();
+    assertNoSecret(secretsOf(stored), VerificationFailedException.class, () -> encryptor(rawAes(OTHER_WRAPPING_KEY)).decryptItem(stored));
+  }
+
+  @Test
+  void anUnexpectedLiteralInTheEncryptionContextIsNotShown() {
+    Map<String, byte[]> context = new HashMap<>();
+    context.put("aws-crypto-table-name", TABLE.getBytes(StandardCharsets.UTF_8));
+    context.put("aws-crypto-partition-name", "pk".getBytes(StandardCharsets.UTF_8));
+    context.put("aws-crypto-attr.pk", CONTEXT_VALUE.getBytes(StandardCharsets.UTF_8));
+    context.put("aws-crypto-legend", "L".getBytes(StandardCharsets.UTF_8));
+
+    assertNoSecret(secretsOf(Map.of()), InvalidItemException.class, () -> SelectorContext.of(context));
+  }
+
+  // The compound beacon of the CompoundBeacon example: L-<last4>.U-<unit>.
+  private static DynamoDbEncryptionTransforms compoundBeaconTransforms() {
+    StandardBeacon last4 = StandardBeacon
+      .builder()
+      .name("inspector_id_last4")
+      .bitLength(10)
+      .style(BeaconStyle.partOnly())
+      .build();
+    StandardBeacon unit = StandardBeacon.builder().name("unit").bitLength(30).style(BeaconStyle.partOnly()).build();
+    EncryptedPart last4Part = EncryptedPart.builder().beacon(last4).prefix("L-").build();
+    EncryptedPart unitPart = EncryptedPart.builder().beacon(unit).prefix("U-").build();
+    CompoundBeacon compound = CompoundBeacon
+      .builder()
+      .name("last4UnitCompound")
+      .constructors(
+        CompoundBeaconConstructor.of(
+          CompoundBeaconConstructorPart.required(last4Part),
+          CompoundBeaconConstructorPart.required(unitPart)
+        )
+      )
+      .separator('.')
+      .build();
+    BeaconConfig beacons = BeaconConfig
+      .builder()
+      .keyStore(TestKeyStore.returning(new byte[32]))
+      .keySource(BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).build())
+      .encryptedParts(last4Part, unitPart)
+      .standardBeacons(last4, unit)
+      .compoundBeacons(compound)
+      .build();
+    return DynamoDbEncryptionTransforms
+      .builder()
+      .tableConfigs(
+        DynamoDbTableEncryptionConfig
+          .builder()
+          .tableName(TABLE)
+          .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("inspector_id_last4", "unit").build())
+          .keyring(rawAes(WRAPPING_KEY))
+          .beaconConfig(beacons)
+          .build()
+      )
+      .build();
+  }
+
+  @Test
+  void aPartValueWithTheSplitCharacterIsNotShown() {
+    PutItemRequest put = PutItemRequest
+      .builder()
+      .tableName(TABLE)
+      .item(
+        Map.of(
+          "pk", AttributeValue.fromS(PARTITION_VALUE),
+          "inspector_id_last4", AttributeValue.fromS(PLAINTEXT + ".x"),
+          "unit", AttributeValue.fromS("1")
+        )
+      )
+      .build();
+    assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().putItemInputTransform(put));
+  }
+
+  private static QueryRequest query(String condition, Map<String, AttributeValue> values) {
+    return QueryRequest
+      .builder()
+      .tableName(TABLE)
+      .keyConditionExpression("pk = :pk")
+      .filterExpression(condition)
+      .expressionAttributeValues(values)
+      .build();
+  }
+
+  @Test
+  void aQueryValueMatchingNoPrefixIsNotShown() {
+    QueryRequest request = query(
+      "last4UnitCompound = :v",
+      Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("X-" + PLAINTEXT))
+    );
+    assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+  }
+
+  @Test
+  void aQueryValueInAnOrderNoConstructorHasIsNotShown() {
+    QueryRequest request = query(
+      "last4UnitCompound = :v",
+      Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("U-" + PLAINTEXT + ".L-1"))
+    );
+    assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+  }
+
+  @Test
+  void aComparedValueThatIsNotLessThanComparableIsNotShown() {
+    QueryRequest request = query(
+      "last4UnitCompound < :v",
+      Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("L-" + PLAINTEXT))
+    );
+    assertNoSecret(secretsOf(Map.of()), DynamoDbEncryptionTransformsException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+  }
+
+  @Test
+  void betweenBoundsThatAreNotLessThanComparableAreNotShown() {
+    QueryRequest request = query(
+      "last4UnitCompound BETWEEN :lo AND :hi",
+      Map.of(
+        ":pk", AttributeValue.fromS(PARTITION_VALUE),
+        ":lo", AttributeValue.fromS("L-" + PLAINTEXT),
+        ":hi", AttributeValue.fromS("L-" + PLAINTEXT + "z")
+      )
+    );
+    assertNoSecret(secretsOf(Map.of()), DynamoDbEncryptionTransformsException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+  }
+
+  // A keyring that fails every decrypt with the given exception.
+  private static Keyring failingOnDecrypt(RuntimeException failure) {
+    return new Keyring() {
+      @Override
+      public OnEncryptResponse onEncrypt(OnEncryptRequest request) {
+        throw new UnsupportedOperationException();
+      }
+
+      @Override
+      public OnDecryptResponse onDecrypt(OnDecryptRequest request) {
+        throw failure;
+      }
+    };
+  }
+
+  // The library copies a dependency's message, so a secret a caller's own component or an AWS
+  // answer puts in its message is in the copy. Only that message carries it: no accessor, and no
+  // message the library writes itself.
+  @Test
+  void aSecretInADependencysMessageIsOnlyInTheCopiedMessages() {
+    Map<String, AttributeValue> stored = encrypted();
+    AwsServiceException aws = AwsServiceException
+      .builder()
+      .message("aws says " + PLAINTEXT)
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("KMSInternalException").errorMessage("aws says " + PLAINTEXT).build())
+      .build();
+    RuntimeException callers = new IllegalStateException("caller says " + PLAINTEXT);
+    Keyring reader = MultiKeyring
+      .builder()
+      .generator(rawAes(OTHER_WRAPPING_KEY))
+      .childKeyrings(failingOnDecrypt(aws), failingOnDecrypt(callers))
+      .build();
+
+    DynamoDbEncryptionException thrown = assertThrows(
+      DynamoDbEncryptionException.class,
+      () -> encryptor(reader).decryptItem(stored)
+    );
+
+    assertEquals(3, thrown.failures().size(), thrown.toString());
+    assertSame(aws, thrown.failures().get(1).getCause());
+    assertEquals(aws.getMessage(), thrown.failures().get(1).getMessage());
+    assertSame(callers, thrown.failures().get(2).getCause());
+    assertEquals(callers.getMessage(), thrown.failures().get(2).getMessage());
+    List<String> others = new ArrayList<>(secretsOf(stored));
+    others.remove(PLAINTEXT);
+    assertNoSecret(others, thrown);
+    for (Throwable each : graph(thrown)) {
+      for (String accessorText : accessorTexts(each)) {
+        assertTrue(!accessorText.contains(PLAINTEXT), each.getClass().getName() + ": " + accessorText);
+      }
+    }
+  }
+
+  private static void assertNoSecret(List<String> secrets, Class<? extends Throwable> expected, Executable operation) {
+    try {
+      operation.execute();
+    } catch (Throwable thrown) {
+      assertSame(expected, thrown.getClass(), thrown.toString());
+      assertNoSecret(secrets, thrown);
+      return;
+    }
+    fail("no exception");
+  }
+
+  private static void assertNoSecret(List<String> secrets, Throwable thrown) {
+    List<String> texts = new ArrayList<>();
+    StringWriter trace = new StringWriter();
+    thrown.printStackTrace(new PrintWriter(trace));
+    texts.add(trace.toString());
+    for (Throwable each : graph(thrown)) {
+      texts.add(String.valueOf(each.getMessage()));
+      texts.add(each.toString());
+      texts.addAll(accessorTexts(each));
+    }
+    for (String text : texts) {
+      for (String secret : secrets) {
+        if (text.contains(secret)) {
+          fail("exception text holds a secret (" + secret + "): " + text);
+        }
+      }
+    }
+  }
+
+  // The exception, its causes and suppressed exceptions, and any exception an accessor returns, such
+  // as the entries of failures().
+  private static Collection<Throwable> graph(Throwable root) {
+    Set<Throwable> seen = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    List<Throwable> pending = new ArrayList<>(List.of(root));
+    while (!pending.isEmpty()) {
+      Throwable next = pending.remove(pending.size() - 1);
+      if (next == null || !seen.add(next)) {
+        continue;
+      }
+      pending.add(next.getCause());
+      pending.addAll(List.of(next.getSuppressed()));
+      for (Object value : accessorValues(next)) {
+        if (value instanceof Throwable t) {
+          pending.add(t);
+        }
+      }
+    }
+    return seen;
+  }
+
+  private static List<String> accessorTexts(Throwable thrown) {
+    List<String> texts = new ArrayList<>();
+    for (Object value : accessorValues(thrown)) {
+      if (!(value instanceof Throwable)) {
+        texts.add(String.valueOf(value));
+      }
+    }
+    return texts;
+  }
+
+  // The values of the public no-argument methods the library's exception classes declare, with
+  // Optional and collection values unpacked.
+  private static List<Object> accessorValues(Throwable thrown) {
+    List<Object> values = new ArrayList<>();
+    if (!thrown.getClass().getName().startsWith("software.amazon.cryptography.")) {
+      return values;
+    }
+    for (Class<?> type = thrown.getClass(); type != Throwable.class && type != null; type = type.getSuperclass()) {
+      if (!type.getName().startsWith("software.amazon.cryptography.")) {
+        continue;
+      }
+      for (Method method : type.getDeclaredMethods()) {
+        if (
+          !Modifier.isPublic(method.getModifiers()) ||
+          Modifier.isStatic(method.getModifiers()) ||
+          method.getParameterCount() != 0 ||
+          method.getReturnType() == void.class ||
+          method.getName().equals("toBuilder")
+        ) {
+          continue;
+        }
+        Object value;
+        try {
+          value = method.invoke(thrown);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+          throw new AssertionError(method.toString(), e);
+        }
+        unpack(value, values);
+      }
+    }
+    return values;
+  }
+
+  private static void unpack(Object value, List<Object> values) {
+    if (value instanceof Optional<?> optional) {
+      optional.ifPresent(present -> unpack(present, values));
+    } else if (value instanceof Collection<?> collection) {
+      for (Object element : collection) {
+        unpack(element, values);
+      }
+    } else {
+      values.add(value);
+    }
+  }
+}

@@ -131,7 +131,7 @@ public final class SelectorContext {
       case "null":
         return AttributeValue.fromNul(true);
       default:
-        throw failure("Encryption Context literal value has unexpected value : '" + value + "'.");
+        throw failure("Encryption Context literal value is not true, false or null.");
     }
   }
 

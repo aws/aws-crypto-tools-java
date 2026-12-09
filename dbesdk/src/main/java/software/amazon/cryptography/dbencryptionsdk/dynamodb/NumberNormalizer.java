@@ -22,26 +22,13 @@ public final class NumberNormalizer {
 
   private NumberNormalizer() {}
 
-  public static String normalizeNumber(String n) {
-    try {
-      return normalizeNumber2(n);
-    } catch (InvalidNumber e) {
-      throw new DynamoToStructException(
-        e.getMessage() + " when parsing '" + n + "'."
-      );
-    }
-  }
-
-  private static final class InvalidNumber extends RuntimeException {
-
-    InvalidNumber(String message) {
-      super(message);
-    }
-  }
-
-  private static String normalizeNumber2(String input) {
+  /**
+   * The normalized form of {@code input}. A failure message names what is wrong, never the number,
+   * because the number can be an item's plaintext value.
+   */
+  public static String normalizeNumber(String input) {
     if (input.isEmpty()) {
-      throw new InvalidNumber("An empty string is not a valid number.");
+      throw new DynamoToStructException("An empty string is not a valid number.");
     }
     boolean negative = false;
     String n = input;
@@ -53,7 +40,7 @@ public final class NumberNormalizer {
       n = n.substring(1);
     }
     if (n.isEmpty()) {
-      throw new InvalidNumber("An empty string is not a valid number.");
+      throw new DynamoToStructException("An empty string is not a valid number.");
     }
     String normalized = trimZerosFromValidNumber(normalizePositive(n));
     return (negative && !normalized.equals("0"))
@@ -85,7 +72,7 @@ public final class NumberNormalizer {
 
     String digitsOfPrecision = skipAllTrailingZeros(skipLeadingZeros(value));
     if (digitsOfPrecision.length() > MAX_SIGNIFICANT_DIGITS) {
-      throw new InvalidNumber(
+      throw new DynamoToStructException(
         "Attempting to store more than 38 significant digits in a Number."
       );
     }
@@ -97,14 +84,14 @@ public final class NumberNormalizer {
     BigInteger leadingZeros = BigInteger.valueOf(countZeros(value));
     if (newPos.signum() <= 0) {
       if (newPos.subtract(leadingZeros).compareTo(MIN_EXPONENT_MAGNITUDE) < 0) {
-        throw new InvalidNumber(
+        throw new DynamoToStructException(
           "Attempting to store a number with magnitude smaller than supported range."
         );
       }
       return "0." + zeros(newPos.negate().intValueExact()) + value;
     } else if (newPos.compareTo(BigInteger.valueOf(value.length())) >= 0) {
       if (newPos.subtract(leadingZeros).compareTo(MAX_EXPONENT_MAGNITUDE) > 0) {
-        throw new InvalidNumber(
+        throw new DynamoToStructException(
           "Attempting to store a number with magnitude larger than supported range."
         );
       }
@@ -123,7 +110,7 @@ public final class NumberNormalizer {
     if (n.charAt(preDot) == '.') {
       int postDot = countDigits(n, preDot + 1);
       if (preDot + postDot == 0) {
-        throw new InvalidNumber(
+        throw new DynamoToStructException(
           "Number needs digits either before or after the decimal point."
         );
       }
@@ -135,12 +122,12 @@ public final class NumberNormalizer {
       if (isExponent(n.charAt(len))) {
         return new Parsed(digits, preDot, strToInt(n.substring(len + 1)));
       }
-      throw new InvalidNumber(
-        "Invalid Character in number at '" + n.substring(len) + "'."
+      throw new DynamoToStructException(
+        "Invalid character in number."
       );
     }
     if (preDot == 0) {
-      throw new InvalidNumber(
+      throw new DynamoToStructException(
         "Number needs digits either before or after the decimal point."
       );
     }
@@ -151,8 +138,8 @@ public final class NumberNormalizer {
         strToInt(n.substring(preDot + 1))
       );
     }
-    throw new InvalidNumber(
-      "Invalid Character in number at '" + n.substring(preDot) + "'."
+    throw new DynamoToStructException(
+      "Invalid character in number."
     );
   }
 
@@ -208,12 +195,12 @@ public final class NumberNormalizer {
 
   private static BigInteger strToInt(String s) {
     if (s.isEmpty()) {
-      throw new InvalidNumber("An empty string is not a valid number.");
+      throw new DynamoToStructException("An empty string is not a valid number.");
     }
     char first = s.charAt(0);
     if (first == '-' || first == '+') {
       if (s.length() <= 1) {
-        throw new InvalidNumber("An empty string is not a valid number.");
+        throw new DynamoToStructException("An empty string is not a valid number.");
       }
       BigInteger magnitude = strToIntInner(s.substring(1));
       return first == '-' ? magnitude.negate() : magnitude;
@@ -226,8 +213,8 @@ public final class NumberNormalizer {
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (!isDecimalDigit(c)) {
-        throw new InvalidNumber(
-          "The character '" + c + "' is not a valid decimal digit."
+        throw new DynamoToStructException(
+          "The exponent has a character that is not a decimal digit."
         );
       }
       acc = acc.multiply(BigInteger.TEN).add(BigInteger.valueOf(c - '0'));

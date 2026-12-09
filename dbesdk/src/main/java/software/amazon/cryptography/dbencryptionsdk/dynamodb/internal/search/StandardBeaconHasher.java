@@ -438,9 +438,7 @@ public final class StandardBeaconHasher {
       mac.init(new SecretKeySpec(key, HMAC_ALGORITHM));
       return Arrays.copyOf(mac.doFinal(data), HMAC_PREFIX_BYTES);
     } catch (GeneralSecurityException e) {
-      throw new BeaconException(
-        "Failed to compute beacon HMAC: " + e.getMessage()
-      );
+      throw new BeaconException(e.getMessage(), e);
     }
   }
 

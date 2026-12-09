@@ -83,7 +83,7 @@ class SelectorContextTest {
     v2.put("aws-crypto-legend", utf8("XS"));
     assertEquals("Encryption Context Legend has unexpected character : 'X'.", failure(v2));
     v2.put("aws-crypto-legend", utf8("SL"));
-    assertEquals("Encryption Context literal value has unexpected value : 'key'.", failure(v2));
+    assertEquals("Encryption Context literal value is not true, false or null.", failure(v2));
   }
 
   // Dafny's Base64.Decode takes only the canonical padded form; the JDK decoder takes more.

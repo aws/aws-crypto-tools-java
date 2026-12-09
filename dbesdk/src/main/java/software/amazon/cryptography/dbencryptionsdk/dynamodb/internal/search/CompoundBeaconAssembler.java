@@ -210,9 +210,7 @@ public final class CompoundBeaconAssembler {
         String value = located.get();
         if (value.indexOf(split) >= 0) {
           throw new BeaconException(
-            "Value '" +
-            value +
-            "' for beacon part " +
+            "A value for beacon part " +
             part.name() +
             " contains the split character '" +
             split +
@@ -303,7 +301,7 @@ public final class CompoundBeaconAssembler {
     for (String piece : pieces) {
       partsUsed.add(findPart(piece));
     }
-    validatePartOrder(partsUsed, value.s());
+    validatePartOrder(partsUsed);
     List<String> beaconPieces = new ArrayList<>(pieces.size());
     for (String piece : pieces) {
       beaconPieces.add(calcPiece(piece, hmacKeys, partition));
@@ -326,8 +324,7 @@ public final class CompoundBeaconAssembler {
           throw new BeaconException(
             "Internal error. Multiple parts for beacon " +
             name +
-            " matched prefix of " +
-            value
+            " matched the prefix of a value."
           );
         }
         found = part;
@@ -335,9 +332,7 @@ public final class CompoundBeaconAssembler {
     }
     if (found == null) {
       throw new BeaconException(
-        "Value " +
-        value +
-        " for beacon " +
+        "A value for beacon " +
         name +
         " does not match the prefix of any configured part."
       );
@@ -400,18 +395,16 @@ public final class CompoundBeaconAssembler {
 
   // The parsed sequence of parts must match some constructor's order; optional parts may
   // be skipped, but once a part is matched the remainder must follow directly.
-  private void validatePartOrder(List<BeaconPart> inParts, String original) {
+  private void validatePartOrder(List<BeaconPart> inParts) {
     for (List<ConstructorPart> constructor : constructors) {
       if (canConstruct(constructor, 0, inParts, 0, false)) {
         return;
       }
     }
     throw new BeaconException(
-      "Compound Beacon value '" +
-      original +
-      "' cannot be constructed from any available constructor for " +
+      "A value for compound beacon " +
       name +
-      "."
+      " cannot be constructed from any available constructor."
     );
   }
 

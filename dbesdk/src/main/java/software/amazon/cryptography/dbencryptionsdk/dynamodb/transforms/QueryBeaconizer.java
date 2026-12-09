@@ -446,8 +446,9 @@ final class QueryBeaconizer {
           throw new DynamoDbEncryptionTransformsException(
             "The operation '" +
             op.text() +
-            "' cannot be used with a compound beacon, unless the value is LessThanComparable : " +
-            value
+            "' cannot be used with compound beacon " +
+            compound.name() +
+            ", unless the value is LessThanComparable."
           );
         }
       }
@@ -490,11 +491,9 @@ final class QueryBeaconizer {
         .isBetweenComparable(leftValue, rightValue)
     ) {
       throw new DynamoDbEncryptionTransformsException(
-        "To use BETWEEN with a compound beacon, the part after any common prefix must be LessThanComparable : " +
-        "BETWEEN " +
-        leftValue +
-        " AND " +
-        rightValue
+        "To use BETWEEN with compound beacon " +
+        ((Beacon.Compound) beacon).beacon().name() +
+        ", the part after any common prefix must be LessThanComparable."
       );
     }
   }

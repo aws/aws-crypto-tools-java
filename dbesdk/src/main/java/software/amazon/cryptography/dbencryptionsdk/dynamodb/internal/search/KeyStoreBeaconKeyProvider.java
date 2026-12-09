@@ -127,7 +127,7 @@ public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
     try {
       return MessageDigest.getInstance("SHA-384").digest(input);
     } catch (NoSuchAlgorithmException e) {
-      throw new BeaconException("SHA-384 unavailable", e);
+      throw new BeaconException(e.getMessage(), e);
     }
   }
 }
