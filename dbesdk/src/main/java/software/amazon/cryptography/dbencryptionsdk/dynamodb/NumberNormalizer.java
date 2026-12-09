@@ -23,8 +23,10 @@ public final class NumberNormalizer {
   private NumberNormalizer() {}
 
   /**
-   * The normalized form of {@code input}. A failure message names what is wrong, never the number,
-   * because the number can be an item's plaintext value.
+   * Returns the normalized form of {@code input}.
+   *
+   * @throws DynamoToStructException if {@code input} is not a valid DynamoDB number. The message says
+   *     what is wrong, never the number, because the number can be an item's plaintext value.
    */
   public static String normalizeNumber(String input) {
     if (input.isEmpty()) {

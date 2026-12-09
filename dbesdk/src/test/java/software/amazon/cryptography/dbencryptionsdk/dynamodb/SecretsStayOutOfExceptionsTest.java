@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.PrintWriter;
@@ -148,8 +149,10 @@ class SecretsStayOutOfExceptionsTest {
 
   @Test
   void anInvalidExponentDoesNotShowTheExponent() {
+    List<String> secrets = secretsOf(Map.of());
+    secrets.add("'x'");
     assertNoSecret(
-      List.of("x" + NUMBER_DIGITS, "'x'"),
+      secrets,
       InvalidItemException.class,
       () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1e1x" + NUMBER_DIGITS))
     );
@@ -251,7 +254,8 @@ class SecretsStayOutOfExceptionsTest {
         )
       )
       .build();
-    assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().putItemInputTransform(put));
+    String message = assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().putItemInputTransform(put));
+    assertTrue(message.contains("contains the split character"), message);
   }
 
   private static QueryRequest query(String condition, Map<String, AttributeValue> values) {
@@ -270,7 +274,8 @@ class SecretsStayOutOfExceptionsTest {
       "last4UnitCompound = :v",
       Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("X-" + PLAINTEXT))
     );
-    assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    assertTrue(message.contains("does not match the prefix of any configured part"), message);
   }
 
   @Test
@@ -279,7 +284,8 @@ class SecretsStayOutOfExceptionsTest {
       "last4UnitCompound = :v",
       Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("U-" + PLAINTEXT + ".L-1"))
     );
-    assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    assertTrue(message.contains("cannot be constructed from any available constructor"), message);
   }
 
   @Test
@@ -288,7 +294,8 @@ class SecretsStayOutOfExceptionsTest {
       "last4UnitCompound < :v",
       Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("L-" + PLAINTEXT))
     );
-    assertNoSecret(secretsOf(Map.of()), DynamoDbEncryptionTransformsException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Map.of()), DynamoDbEncryptionTransformsException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    assertTrue(message.contains("unless the value is LessThanComparable"), message);
   }
 
   @Test
@@ -301,7 +308,8 @@ class SecretsStayOutOfExceptionsTest {
         ":hi", AttributeValue.fromS("L-" + PLAINTEXT + "z")
       )
     );
-    assertNoSecret(secretsOf(Map.of()), DynamoDbEncryptionTransformsException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Map.of()), DynamoDbEncryptionTransformsException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    assertTrue(message.contains("the part after any common prefix must be LessThanComparable"), message);
   }
 
   // A keyring that fails every decrypt with the given exception.
@@ -346,6 +354,9 @@ class SecretsStayOutOfExceptionsTest {
     assertSame(aws, thrown.failures().get(1).getCause());
     assertSame(callers, thrown.failures().get(2).getCause());
     assertFalse(thrown.getMessage().contains(PLAINTEXT), thrown.getMessage());
+    List<String> others = new ArrayList<>(secretsOf(stored));
+    others.remove(PLAINTEXT);
+    assertNoSecret(others, thrown);
     for (Throwable each : graph(thrown)) {
       for (String accessorText : accessorTexts(each)) {
         assertFalse(accessorText.contains(PLAINTEXT), each.getClass().getName() + ": " + accessorText);
@@ -353,15 +364,16 @@ class SecretsStayOutOfExceptionsTest {
     }
   }
 
-  private static void assertNoSecret(List<String> secrets, Class<? extends Throwable> expected, Executable operation) {
+  // Returns the message, so a test can check which check failed.
+  private static String assertNoSecret(List<String> secrets, Class<? extends Throwable> expected, Executable operation) {
     try {
       operation.execute();
     } catch (Throwable thrown) {
       assertSame(expected, thrown.getClass(), thrown.toString());
       assertNoSecret(secrets, thrown);
-      return;
+      return thrown.getMessage();
     }
-    fail("no exception");
+    return fail("no exception");
   }
 
   private static void assertNoSecret(List<String> secrets, Throwable thrown) {

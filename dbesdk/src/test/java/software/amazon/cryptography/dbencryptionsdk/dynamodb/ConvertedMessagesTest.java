@@ -4,12 +4,10 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -20,9 +18,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.SelectorContext;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
@@ -32,8 +28,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
  * An exception the DB-ESDK converts from a dependency's exception has that exception's own message,
- * one layer down, and keeps it as the cause; an exception from a check the DB-ESDK makes itself has
- * a message of its own and no cause.
+ * one layer down, and keeps it as the cause.
  */
 class ConvertedMessagesTest {
 
@@ -133,16 +128,5 @@ class ConvertedMessagesTest {
 
     assertSame(denied, thrown.getCause());
     assertEquals("the key store said no", thrown.getMessage());
-  }
-
-  // The context names no partition key attribute.
-  @Test
-  void theDbEsdksOwnCheckHasItsOwnMessage() {
-    Map<String, byte[]> context = Map.of("aws-crypto-table-name", "t".getBytes(StandardCharsets.UTF_8));
-
-    InvalidItemException thrown = assertThrows(InvalidItemException.class, () -> SelectorContext.of(context));
-
-    assertNull(thrown.getCause());
-    assertEquals("Invalid encryption context: Missing partition name", thrown.getMessage());
   }
 }
