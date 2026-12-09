@@ -4106,6 +4106,76 @@
       "component": "SharedDetails",
       "status": "TRUSTED",
       "probe": "resource() prefers the builder's resource over failures(): failed; service() ignores failures(): failed (as the test's earlier form in MultiAttemptKindTest)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "retryKindSaysWhyARetryMightSucceed",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: DynamoDbEncryptionException.retryable() returned false; 7 tests failed across ErrorKindTest, FailureKindsTest, MultiAttemptKindTest"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aServerErrorIsRetryableAndACallThatRanOutOfTimeIsNot",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: DynamoDbEncryptionException.retryable() returned false; 7 tests failed across ErrorKindTest, FailureKindsTest, MultiAttemptKindTest"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "theFirstRetryableAttemptDecides",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: DynamoDbEncryptionException.retryable() returned false; 7 tests failed across ErrorKindTest, FailureKindsTest, MultiAttemptKindTest"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/cache/CacheApiTest.java",
+      "test": "stormTrackingWaitTimeoutIsThrottling",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: MaterialProvidersException.retryable() returned false always; 12 tests failed across every listed file"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/NoMatchingDataKeyRetryTest.java",
+      "test": "retryableWhenAnyFailureIsRetryable",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: MaterialProvidersException.retryable() returned false always; 12 tests failed across every listed file"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "answersFollowTheSdksDefaultRetryRules",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: MaterialProvidersException.retryable() returned false always; 12 tests failed across every listed file"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/cache/StormTrackerTest.java",
+      "test": "waitingEndsWithThrottlingAfterInFlightTtl",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: MaterialProvidersException.retryable() returned false always; 12 tests failed across every listed file"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keystore/DynamoDbKeyStoreTest.java",
+      "test": "failureKinds",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: MaterialProvidersException.retryable() returned false always; 12 tests failed across every listed file"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/KmsAsymmetricKeyringsNativeApiTest.java",
+      "test": "ecdhKeyringErrorKinds",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: MaterialProvidersException.retryable() returned false always; 12 tests failed across every listed file"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/KmsKeyringsNativeApiTest.java",
+      "test": "kmsFailuresHaveAKindAndTheSdkCause",
+      "component": "RetryableRename",
+      "status": "TRUSTED",
+      "probe": "RetryableRename probe: MaterialProvidersException.retryable() returned false always; 12 tests failed across every listed file"
     }
   ]
 }

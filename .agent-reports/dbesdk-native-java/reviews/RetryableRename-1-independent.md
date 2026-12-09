@@ -1,0 +1,18 @@
+# Independent review: RetryableRename
+Base: a445dd12fc734719b6fc2e0901169ca228837ed5  Head: e50875d195c07ce650ac20a62b60c0d93e94b084  Reviewer: dbesdk-native-java-reviewer
+Blocking findings: 0
+Non-blocking findings: 2
+
+## Blocking
+none
+
+## Non-blocking
+- mpl/src/main/java/software/amazon/cryptography/materialproviders/exceptions/MaterialProvidersException.java:84, dbesdk/src/main/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/DynamoDbEncryptionException.java:141 — (unsure, informational) The SDK uses two names for this concept. D-045 and the spec cite `SdkException.retryable()`, and that citation is correct: sdk-core 2.31.48 `SdkException.java:84` is `public boolean retryable()`. The same SDK also has `SdkServiceException.isRetryableException()` (sdk-core 2.31.48 `SdkServiceException.java:101`), next to `isThrottlingException()` (line 90) and `isClockSkewException()` (line 78), and `AwsServiceException` uses the `is...Exception()` form too (aws-core 2.31.48 `AwsServiceException.java:98,130`). The operator approved `retryable()` (D-045, D-047), so nothing needs to change. The operator should know the SDK isn't uniform here in case the question comes up again. Evidence: `unzip -p sdk-core-2.31.48-sources.jar .../SdkServiceException.java | grep -n "public boolean"` gave lines 78, 90, 101. `unzip -p aws-core-2.31.48-sources.jar .../AwsServiceException.java | grep -n "public boolean"` gave lines 98 and 130.
+- structured-encryption/src/main/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/exceptions/StructuredEncryptionException.java — D-047 says StructuredEncryption's exceptions also get `retryable()`. StructuredEncryption has no retry accessor to rename: `grep -rli retry --include=*.java` outside `mpl/` finds no file under `structured-encryption/`. The spec (§2) correctly treats adding one as new API for the operator to approve, and the diff doesn't add it. That follows api-conventions §5. Make sure this open item reaches the operator, because D-047 as written expects a StructuredEncryption `retryable()` to exist after this change. Evidence: D-047 "Decision" paragraph; RetryableRename.md §2 first bullet.
+
+## Not checked
+- Compilation and test runs. I did not run Gradle, because a build writes outside the reviews folder. I checked by search instead: `grep -rln "isRetryable()"` over the whole worktree (excluding `.git`, `.agent-reports` and `build`) finds nothing. The only `isRetryable` names left are the static predicate `AwsErrors.isRetryable(SdkException)`, its private helpers, and `NoMatchingDataKeyException.isRetryableSdk`. Spec §2 keeps those deliberately, matching the SDK's static `RetryUtils.isRetryableException`.
+- Dafny behavior. Spec and D-040 say that Dafny DB-ESDK 2c5c6d2e and MPL dab800a2a have no retry accessor. I did not re-run `git grep -i retryable origin/main -- '*.dfy'`, because `git grep` was refused in this session. The diff renames methods only, and every changed hunk replaces `isRetryable` with `retryable` and nothing else. It cannot change any return value.
+- Test falsifiability. Every test change is a mechanical call-site rename in a test that already existed. No assertion, input or expected value changed, so each test's ability to catch a wrong `retryable()` is the same as before the change. I did not re-probe those tests.
+- dbesdk examples. `dbesdk/examples` has no `retryable` call, which matches spec §2. PR #16, which the spec says already uses `retryable()`, is not on this branch, and I did not read it.
+- The review-checklist, no-slop-code and writing-comments skills were not loaded. The diff adds no new code, comments or tests, only renames, so I judged that those checks could not produce findings here.

@@ -413,6 +413,22 @@
       "status": "done",
       "updated": "2026-11-30T22:48:11Z"
     },
+    "RetryableRename": {
+      "attempts": {},
+      "base": "a445dd12fc734719b6fc2e0901169ca228837ed5",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**",
+        "mpl/src/test/java/**",
+        "structured-encryption/src/test/java/**",
+        "test-server/dbesdk/src/test/java/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-09T18:34:51Z"
+    },
     "SearchableEncryptionSeam": {
       "attempts": {},
       "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",
@@ -499,12 +515,10 @@
     }
   },
   "run": {
-    "active": false,
-    "assignment": "Assigned run: bring the DB-ESDK error-handling code on dbesdk-native-java-unverified in line with decisions D-042 to D-045 (commits 157ee9c and e7db43e), then continue run 2026-12-08-1's unfinished components. Push after each component whose checks pass and confirm the conformance workflow stays green. Components in order: 1 FullCauseChain (D-044, replaces D-030); 2 SharedDetails (D-043, D-042); 3 RetryableRename (D-045); 4 WrappedMessages and Q9 (D-045, D-037, D-036); 5 DependencyTracking (D-045 Q3: exhaustiveness test, boundary test, pin sdk-core version with a build check; Gradle locking as a decision); 6 CustomComponentErrors (D-015, Q5, full causes); 7 OneErrorFormat (D-016, Q13, over-long expression kind, Q9 test again); 8 EncryptedDataKeyDescription (propose; build encryptedDataKeys() only if the examples fully determine it). Scratch-compile PR #16 (dbesdk-native-java-error-handling-examples, head 5929f1b or later) after each component. Repository scope: only aws-crypto-tools-java; never merge an examples branch (D-026); ManipulationUtils.java updated from PR head. Stop cleanly between components if the session gets long. Out of scope: beacon component B, D-027 partitionQueries move, the multi-tenant key source, beacon follow-ups, naming sweep. Deliverable: run report with PR #16 scratch compile results and the workflow result, ending with one combined decision list.",
-    "ended": "2026-12-09T04:17:51Z",
-    "report": ".agent-reports/dbesdk-native-java/runs/2026-12-09-1.md",
-    "seconds": 11851,
-    "started": "2026-12-09T01:00:20Z",
+    "active": true,
+    "assignment": "Assigned run: work through the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (planning/work-queue.md items 1-9): 1 RetryableRename (D-045, D-047); 2 WrappedMessages and the Q9 secret-leak test (D-046, D-037, D-036); 3 DependencyTracking (doc Q3, D-045); 4 CustomComponentErrors (D-015, doc Q5); 5 OneErrorFormat (D-016, D-054, D-053); 6 EncryptedDataKeyDescription (propose the shape from PR #16 first); 7 decision-ID sweep (D-050); 8 beacon follow-ups D-055..D-058 and the silent-skip report (D-053), not D-060/D-061; 9 NamingSweep (D-059). After items 1-6 compile PR #16 errorhandling/ (head 5929f1b or later) in a scratch copy and report. Push each finished component with push-branch.sh under the temporary exception, watch dbesdk-native-conformance.yml. Only aws-crypto-tools-java is written. Stop cleanly between components when the session gets long. Deliverable: run report with a combined decision list, and updated planning/work-queue.md.",
+    "report": ".agent-reports/dbesdk-native-java/runs/2026-12-09-2.md",
+    "started": "2026-12-09T18:34:06Z",
     "stop_blocks": 0
   },
   "runs": [
