@@ -272,6 +272,23 @@
       "status": "done",
       "updated": "2026-12-04T22:39:31Z"
     },
+    "FullCauseChain": {
+      "attempts": {},
+      "base": "e7db43e230cbc489289b3c8fbb9d83a670e63df8",
+      "features": [
+        "raw-aes",
+        "aws-kms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**",
+        "structured-encryption/src/test/java/**",
+        "mpl/src/test/java/**/exceptions/**",
+        "mpl/src/test/java/**/oldapi/**",
+        "test-server/dbesdk/src/test/java/**/error/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-09T01:02:28Z"
+    },
     "ItemBranchKeyIdSupplier": {
       "attempts": {
         "independent-review:blocking:request-accessors-and-missing-table-name": 1
@@ -465,12 +482,10 @@
     }
   },
   "run": {
-    "active": false,
-    "assignment": "Assigned run: bring the DB-ESDK error-handling code on dbesdk-native-java-unverified in line with the operator's updated error-handling design, recorded as D-027..D-031 (commits f3aa3cc and 7a0a00b, from the Chorus doc 'DB-ESDK native Java error handling: open questions', 3vo1J94gFQEy) and PR #16's updated examples (branch dbesdk-native-java-error-handling-examples, head 32a723e). Then push and confirm the conformance workflow stays green. Record Q1, Q3/Q4, Q5, Q7, Q9, Q10, Q11, Q13, Q14/Q15, Q16 as new decisions. Components in order: 1 ErrorKindAndAccessors (D-028, D-029); 2 FlatCauses (D-030); 3 MultiAttemptKind (D-031, D-023, provisional Rust ESDK order); 4 CustomComponentErrors (D-015, Q5); 5 OneErrorFormat (D-016, Q9, Q13, run 2026-12-04-3 decision 2); 6 EncryptedDataKeyDescription (propose; build encryptedDataKeys() only if the examples fully determine it). After each component, scratch-compile PR #16's errorhandling/ outside the repository and report. Push after each component whose checks pass under the temporary exception; after the last push watch dbesdk-native-conformance.yml (read-only). Repository scope: only aws-crypto-tools-java; never merge an examples branch (D-026). Out of scope: beacon component B, D-027's partitionQueries move, the multi-tenant key source, run 2026-12-04-3's decisions 4-6, run 2026-12-04-1's and 2026-12-02-1's decisions. Deliverable: run report with PR #16 scratch compile results, workflow result, one combined decision list. Stop cleanly between components if the session gets long.",
-    "ended": "2026-12-09T00:45:16Z",
-    "report": ".agent-reports/dbesdk-native-java/runs/2026-12-08-1.md",
-    "seconds": 10656,
-    "started": "2026-12-08T21:47:40Z",
+    "active": true,
+    "assignment": "Assigned run: bring the DB-ESDK error-handling code on dbesdk-native-java-unverified in line with decisions D-042 to D-045 (commits 157ee9c and e7db43e), then continue run 2026-12-08-1's unfinished components. Push after each component whose checks pass and confirm the conformance workflow stays green. Components in order: 1 FullCauseChain (D-044, replaces D-030); 2 SharedDetails (D-043, D-042); 3 RetryableRename (D-045); 4 WrappedMessages and Q9 (D-045, D-037, D-036); 5 DependencyTracking (D-045 Q3: exhaustiveness test, boundary test, pin sdk-core version with a build check; Gradle locking as a decision); 6 CustomComponentErrors (D-015, Q5, full causes); 7 OneErrorFormat (D-016, Q13, over-long expression kind, Q9 test again); 8 EncryptedDataKeyDescription (propose; build encryptedDataKeys() only if the examples fully determine it). Scratch-compile PR #16 (dbesdk-native-java-error-handling-examples, head 5929f1b or later) after each component. Repository scope: only aws-crypto-tools-java; never merge an examples branch (D-026); ManipulationUtils.java updated from PR head. Stop cleanly between components if the session gets long. Out of scope: beacon component B, D-027 partitionQueries move, the multi-tenant key source, beacon follow-ups, naming sweep. Deliverable: run report with PR #16 scratch compile results and the workflow result, ending with one combined decision list.",
+    "report": ".agent-reports/dbesdk-native-java/runs/2026-12-09-1.md",
+    "started": "2026-12-09T01:00:20Z",
     "stop_blocks": 0
   },
   "runs": [

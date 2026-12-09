@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-09).
+- [x] 2. Smithy models: errors wrap inner errors as members; no cause concept.
+- [x] 3. .dfy files: error conversions are datatype wrappers; nothing to port.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: `FlatCausesTest` replaced by `FullCauseChainTest`; MPL `ErrorMetadataTest`, SE and DB-ESDK cause assertions updated.
+- [x] 6. Spec prose: none on causes.
+- [x] 7. Non-obvious: one attempt is the MPL aggregate's cause (spec §1); old-API adapter (spec §3).
+- [x] 8. Non-goals: spec §4.
+- [x] 9. Spec written: FullCauseChain.md.
+- [x] 10. Source pointers: §5.
+- [x] 11. Decisions: the single-attempt cause in the MPL (listed in the run report).

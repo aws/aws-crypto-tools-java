@@ -98,6 +98,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-042 | Priority order for several failed attempts follows the native Rust MPL; closes D-031's open item | approved (2026-12-09) |
 | D-043 | Several failed attempts keep a detail only when every attempt shares it; only the all-failed rule applies | approved (2026-12-09) |
 | D-044 | Causes follow the AWS SDK: each library sets what it caught as the cause, full chain kept; replaces D-030 | approved (2026-12-09) |
-| D-045 | `retryable()`; messages copied from the wrapped exception; pinned dependency versions (doc Q3, Q8, Q10, Q11) | approved (2026-12-09) |
+| D-045 | `retryable()`; messages copied from the wrapped exception; pinned dependency versions (doc Q3, Q8, Q10, Q11) | approved (2026-12-09); messages refined by D-046 |
+| D-046 | A converted exception copies the dependency's message, one layer; a DB-ESDK exception has its own message | approved (2026-12-09) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
