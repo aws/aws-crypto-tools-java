@@ -3920,7 +3920,7 @@
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FullCauseChainTest.java",
-      "test": "anAwsAnswerOnEncryptIsAtTheBottomOfEachKindsChain, aCallKmsNeverAnsweredIsAtTheBottomWithItsOwnCause, aPrintedStackTraceReachesTheBottomExceptionsOwnFrames, aDataKeyForAnotherKeyEndsAtTheMplsNoMatchingDataKeyException, aChangedOrTruncatedItemEndsAtStructuredEncryption",
+      "test": "anAwsAnswerOnEncryptIsAtTheBottomOfEachKindsChain, aCallKmsNeverAnsweredIsAtTheBottomWithItsOwnCause, aPrintedStackTraceReachesTheBottomExceptionsOwnFrames, aDataKeyForAnotherKeyEndsAtTheMplAttempt, aChangedOrTruncatedItemEndsAtStructuredEncryption",
       "component": "FullCauseChain",
       "status": "TRUSTED",
       "probe": "DB-ESDK constructor flattens a StructuredEncryption cause (old D-030 shape): all five failed; MplFailures thrown cause set to the deciding attempt's cause: aDataKeyForAnotherKey and aKmsDenialOnDecrypt failed"
@@ -3989,20 +3989,6 @@
       "probe": "findAttempts checks only the top exception, not its cause chain: failed"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FullCauseChainTest.java",
-      "test": "aKmsDenialOnDecryptIsAnAttemptBelowTheChain",
-      "component": "FullCauseChain",
-      "status": "TRUSTED",
-      "probe": "errorCode()/requestId() without the failures() branch: failed; MPL NoMatchingDataKeyException without addSuppressed: failed"
-    },
-    {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FullCauseChainTest.java",
-      "test": "aPrintedDecryptFailureShowsTheAttemptDownToTheKmsException",
-      "component": "FullCauseChain",
-      "status": "TRUSTED",
-      "probe": "MPL NoMatchingDataKeyException without addSuppressed: failed"
-    },
-    {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
       "test": "aDbEsdkExceptionACallersKeyringThrewAloneReachesTheCallerUnchanged",
       "component": "FullCauseChain",
@@ -4024,18 +4010,46 @@
       "probe": "shared() never compares, so the first attempt's value wins: both failed"
     },
     {
-      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
-      "test": "everyAttemptIsSuppressedAndThereIsNoCause",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FullCauseChainTest.java",
+      "test": "aKmsDenialOnDecryptIsAtTheBottomOfTheChain",
       "component": "FullCauseChain",
       "status": "TRUSTED",
-      "probe": "NoMatchingDataKeyException makes its only attempt the cause: failed"
+      "probe": "MPL NoMatchingDataKeyException with no cause for one attempt: failed; MPL constructor flattens: failed; errorCode() without the failures() branch: failed (review 2 round)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FullCauseChainTest.java",
+      "test": "aPrintedDecryptFailureReachesTheKmsExceptionsOwnFrames",
+      "component": "FullCauseChain",
+      "status": "TRUSTED",
+      "probe": "MPL NoMatchingDataKeyException with no cause for one attempt: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FullCauseChainTest.java",
+      "test": "aMultiKeyringsChildFailureOnEncryptIsAtTheBottomOfTheChain",
+      "component": "FullCauseChain",
+      "status": "TRUSTED",
+      "probe": "MPL constructor flattens an MPL cause: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "anAwsSdkExceptionACallersKeyringLetThroughHasItsAnswersKind (an attempt without an error code)",
+      "component": "FullCauseChain",
+      "status": "TRUSTED",
+      "probe": "shared() never compares, so the first attempt's value wins: the sibling assertions failed; this case pins the any-attempt-has-none branch (attempt 1 has none, so a first-wins mutation returns empty too; a skip-empty mutation would return the code and fail it, reasoned, not run)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "theOnlyAttemptIsTheCauseAndSeveralAreSuppressed",
+      "component": "FullCauseChain",
+      "status": "TRUSTED",
+      "probe": "NoMatchingDataKeyException with no cause for one attempt: failed; one attempt also suppressed: failed by construction (asserts zero suppressed)"
     },
     {
       "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/Errors.java",
-      "test": "(test adapter) the wrapped-child condition removed, as a child MPL exception is now the cause",
+      "test": "(test adapter) NoMatchingDataKeyException excluded from surfacing its SDK cause",
       "component": "FullCauseChain",
-      "status": "TRUSTED",
-      "probe": "adapter keeps base behavior for a direct SDK cause; a multi keyring's exception caused by a child MPL exception no longer has an SDK cause, so it is reported as before FlatCauses; the full MPL suite in the done-check exercises it (AwsKmsMultiKeyringTest)"
+      "status": "SUSPECT",
+      "probe": "adapter without the exclusion: the oldapi Kms* and *Keyring* tests all passed (20 min), so no targeted test observes it; the full-suite probe hit its 25-minute limit with no result. Kept because a keyring's only attempt being a raw SdkException would otherwise map to the SDK exception, not a collection; unverified"
     }
   ]
 }
