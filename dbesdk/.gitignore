@@ -1,0 +1,7 @@
+# Duvet outputs
+.duvet/reports/
+.duvet/requirements/
+.duvet/snapshot.txt
+
+# Resolved spec dependency (../scripts/resolve-spec.sh)
+/spec/
