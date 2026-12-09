@@ -4050,6 +4050,27 @@
       "component": "FullCauseChain",
       "status": "SUSPECT",
       "probe": "adapter without the exclusion: the oldapi Kms* and *Keyring* tests all passed (20 min), so no targeted test observes it; the full-suite probe hit its 25-minute limit with no result. Kept because a keyring's only attempt being a raw SdkException would otherwise map to the SDK exception, not a collection; unverified"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FullCauseChainTest.java",
+      "test": "aWrongKeyUnderTheItemsKeyNameHasTheJceExceptionAtTheBottom",
+      "component": "FullCauseChain",
+      "status": "TRUSTED",
+      "probe": "MPL NoMatchingDataKeyException with no cause for one attempt: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "awsFailuresAreAServiceFailureWithTheFirstOnesDetails (empty shared errorCode/requestId)",
+      "component": "FullCauseChain",
+      "status": "TRUSTED",
+      "probe": "shared() never compares: the sibling MultiAttemptKindTest cases failed; this pins the differing-attempts result"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/error/ErrorClassifierAttemptsTest.java",
+      "test": "(Javadoc wording)",
+      "component": "FullCauseChain",
+      "status": "TRUSTED",
+      "probe": "wording only"
     }
   ]
 }
