@@ -93,9 +93,10 @@ dependencies {
 
 }
 
-// The library converts the AWS SDK exceptions that reach it into its own, so every build in this
-// repository uses one exact SDK version: a range, a "+" or a second version could bring in an SDK
-// exception class the conversions were not written for.
+// The library classifies the AWS SDK exceptions that reach it (retry, throttling and error-code
+// rules read from sdk-core and aws-core 2.31.48), so the dbesdk, mpl and test-server builds name one
+// exact SDK version, and dbesdk's classpaths resolve exactly it. This pins the repository's builds,
+// not a customer's: the BOM import is a platform, which a consumer's graph can still upgrade.
 val checkAwsSdkVersion by tasks.registering {
     val sdkVersions = mapOf(
         "dbesdk/gradle.properties" to awsSdkVersion,
@@ -108,14 +109,14 @@ val checkAwsSdkVersion by tasks.registering {
     )
     doLast {
         for ((source, version) in sdkVersions) {
-            require(version != null && Regex("""\d+\.\d+\.\d+""").matches(version)) {
-                "awsSdkVersion in $source must be an exact major.minor.patch version, not $version"
+            if (version == null || !Regex("""\d+\.\d+\.\d+""").matches(version)) {
+                throw GradleException("awsSdkVersion in $source must be an exact major.minor.patch version, not $version")
             }
-            require(version == awsSdkVersion) {
-                "awsSdkVersion is $version in $source but $awsSdkVersion in dbesdk/gradle.properties"
+            if (version != awsSdkVersion) {
+                throw GradleException("awsSdkVersion is $version in $source but $awsSdkVersion in dbesdk/gradle.properties")
             }
         }
-        for (name in listOf("runtimeClasspath", "testRuntimeClasspath")) {
+        for (name in listOf("runtimeClasspath", "testRuntimeClasspath", "examplesRuntimeClasspath")) {
             configurations.getByName(name).incoming.resolutionResult.allComponents
                 .mapNotNull { it.id as? ModuleComponentIdentifier }
                 .filter { it.group == "software.amazon.awssdk" && it.version != awsSdkVersion }

@@ -9,7 +9,6 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import java.lang.reflect.Modifier;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -34,15 +33,14 @@ import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 
 /**
- * Every exception class StructuredEncryption and the Material Providers Library (MPL) can throw, and
- * every MPL kind, has a chosen DB-ESDK class. The classes are found from the class files, so a class
+ * Every concrete {@code StructuredEncryptionException} and Material Providers Library (MPL)
+ * {@code MaterialProvidersException} class, and every MPL kind, has a chosen DB-ESDK class. The classes are found from the class files, so a class
  * or kind a dependency adds later fails here until someone decides its DB-ESDK class, instead of
  * reaching callers as an {@code InternalException} nobody chose.
  */
 class DependencyExceptionsTest {
 
-  private static final Map<ErrorKind, Class<? extends DynamoDbEncryptionException>> MPL_KINDS = new EnumMap<>(
-    Map.ofEntries(
+  private static final Map<ErrorKind, Class<? extends DynamoDbEncryptionException>> MPL_KINDS = Map.ofEntries(
       Map.entry(ErrorKind.VALIDATION, ValidationException.class),
       Map.entry(ErrorKind.INVALID_MATERIALS, InvalidMaterialsException.class),
       Map.entry(ErrorKind.ENCRYPTION_CONTEXT_MISMATCH, VerificationFailedException.class),
@@ -57,7 +55,6 @@ class DependencyExceptionsTest {
       Map.entry(ErrorKind.SERVICE, ServiceException.class),
       Map.entry(ErrorKind.NO_RESPONSE, NoResponseException.class),
       Map.entry(ErrorKind.INTERNAL, InternalException.class)
-    )
   );
 
   private static final Map<String, Class<? extends DynamoDbEncryptionException>> STRUCTURED_ENCRYPTION_CLASSES = Map.ofEntries(
@@ -93,22 +90,24 @@ class DependencyExceptionsTest {
 
   @Test
   void everyMplExceptionClassConvertsToTheClassOfItsKind() throws Exception {
-    List<Class<?>> classes = concreteSubclasses(MaterialProvidersException.class);
-    assertEquals(MPL_KINDS.size(), classes.size(), classes.toString());
-    for (Class<?> type : classes) {
+    Set<ErrorKind> converted = EnumSet.noneOf(ErrorKind.class);
+    for (Class<?> type : concreteSubclasses(MaterialProvidersException.class)) {
       MaterialProvidersException mpl = type == software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class
         ? new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("m", List.of())
         : (MaterialProvidersException) type.getConstructor(String.class).newInstance("m");
 
-      DynamoDbEncryptionException converted = MplFailures.fromMpl(mpl);
+      DynamoDbEncryptionException dbEsdk = MplFailures.fromMpl(mpl);
 
-      assertSame(MPL_KINDS.get(mpl.kind()), converted.getClass(), type.getName());
-      assertSame(mpl, converted.getCause(), type.getName());
+      assertSame(MPL_KINDS.get(mpl.kind()), dbEsdk.getClass(), type.getName());
+      assertSame(mpl, dbEsdk.getCause(), type.getName());
+      assertEquals("m", dbEsdk.getMessage(), type.getName());
+      converted.add(mpl.kind());
     }
+    assertEquals(EnumSet.allOf(ErrorKind.class), converted);
   }
 
   @Test
-  void everyStructuredEncryptionExceptionClassHasAChosenDbEsdkClass() throws Exception {
+  void everyStructuredEncryptionExceptionClassConvertsToItsChosenClass() throws Exception {
     Set<String> found = new HashSet<>();
     for (Class<?> type : concreteSubclasses(StructuredEncryptionException.class)) {
       found.add(type.getSimpleName());
@@ -120,6 +119,7 @@ class DependencyExceptionsTest {
 
       assertSame(STRUCTURED_ENCRYPTION_CLASSES.get(type.getSimpleName()), converted.getClass(), type.getName());
       assertSame(failure, converted.getCause(), type.getName());
+      assertEquals("m", converted.getMessage(), type.getName());
     }
     assertEquals(STRUCTURED_ENCRYPTION_CLASSES.keySet(), found);
   }
