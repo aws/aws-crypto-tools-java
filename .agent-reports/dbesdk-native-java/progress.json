@@ -545,9 +545,11 @@
     }
   },
   "run": {
-    "active": true,
+    "active": false,
     "assignment": "Assigned run: work through the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (planning/work-queue.md items 1-9): 1 RetryableRename (D-045, D-047); 2 WrappedMessages and the Q9 secret-leak test (D-046, D-037, D-036); 3 DependencyTracking (doc Q3, D-045); 4 CustomComponentErrors (D-015, doc Q5); 5 OneErrorFormat (D-016, D-054, D-053); 6 EncryptedDataKeyDescription (propose the shape from PR #16 first); 7 decision-ID sweep (D-050); 8 beacon follow-ups D-055..D-058 and the silent-skip report (D-053), not D-060/D-061; 9 NamingSweep (D-059). After items 1-6 compile PR #16 errorhandling/ (head 5929f1b or later) in a scratch copy and report. Push each finished component with push-branch.sh under the temporary exception, watch dbesdk-native-conformance.yml. Only aws-crypto-tools-java is written. Stop cleanly between components when the session gets long. Deliverable: run report with a combined decision list, and updated planning/work-queue.md.",
+    "ended": "2026-12-09T20:39:07Z",
     "report": ".agent-reports/dbesdk-native-java/runs/2026-12-09-2.md",
+    "seconds": 7501,
     "started": "2026-12-09T18:34:06Z",
     "stop_blocks": 0
   },
@@ -721,6 +723,15 @@
       "report": ".agent-reports/dbesdk-native-java/runs/2026-12-09-1.md",
       "seconds": 11851,
       "started": "2026-12-09T01:00:20Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: work through the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (planning/work-queue.md items 1-9): 1 RetryableRename (D-045, D-047); 2 WrappedMessages and the Q9 secret-leak test (D-046, D-037, D-036); 3 DependencyTracking (doc Q3, D-045); 4 CustomComponentErrors (D-015, doc Q5); 5 OneErrorFormat (D-016, D-054, D-053); 6 EncryptedDataKeyDescription (propose the shape from PR #16 first); 7 decision-ID sweep (D-050); 8 beacon follow-ups D-055..D-058 and the silent-skip report (D-053), not D-060/D-061; 9 NamingSweep (D-059). After items 1-6 compile PR #16 errorhandling/ (head 5929f1b or later) in a scratch copy and report. Push each finished component with push-branch.sh under the temporary exception, watch dbesdk-native-conformance.yml. Only aws-crypto-tools-java is written. Stop cleanly between components when the session gets long. Deliverable: run report with a combined decision list, and updated planning/work-queue.md.",
+      "ended": "2026-12-09T20:39:07Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-09-2.md",
+      "seconds": 7501,
+      "started": "2026-12-09T18:34:06Z",
       "stop_blocks": 0
     }
   ]
