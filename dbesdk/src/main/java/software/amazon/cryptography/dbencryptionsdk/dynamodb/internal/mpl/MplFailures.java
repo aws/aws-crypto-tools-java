@@ -120,8 +120,8 @@ public final class MplFailures {
   }
 
   // The MPL says only whether a failure is retryable, so the kind is read from what made it
-  // retryable: the MPL kind, then the first AWS SDK exception among the causes and attempts, then
-  // each attempt of a failed decrypt-materials call.
+  // retryable: a THROTTLING or NO_RESPONSE kind, then the first AWS SDK exception among the causes
+  // and attempts, then each attempt of a failed decrypt-materials call.
   private static RetryKind retryKind(MaterialProvidersException failure) {
     if (!failure.isRetryable()) {
       return null;

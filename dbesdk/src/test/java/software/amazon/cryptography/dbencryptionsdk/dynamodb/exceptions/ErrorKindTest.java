@@ -5,7 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -76,7 +76,7 @@ class ErrorKindTest {
     assertFalse(bare.isRetryable());
     assertEquals(Optional.empty(), bare.findCause(Throwable.class));
     assertTrue(bare.failures().isEmpty());
-    assertThrows(UnsupportedOperationException.class, () -> bare.failures().add(bare));
+    assertThrowsExactly(UnsupportedOperationException.class, () -> bare.failures().add(bare));
   }
 
   @Test

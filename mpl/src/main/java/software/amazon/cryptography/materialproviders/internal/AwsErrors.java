@@ -89,8 +89,7 @@ public final class AwsErrors {
         return true;
       }
     }
-    // Like the SDK's retryOnExceptionOrCauseInstanceOf, the exception and its direct cause only. The SDK also lists
-    // UncheckedIOException, which is always caused by an IOException.
+    // Like the SDK's retryOnExceptionOrCauseInstanceOf, the exception and its direct cause only.
     return isRetryableType(e) || isRetryableType(e.getCause());
   }
 
