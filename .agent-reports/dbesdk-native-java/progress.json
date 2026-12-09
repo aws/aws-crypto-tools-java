@@ -313,9 +313,7 @@
       "updated": "2026-11-28T06:04:40Z"
     },
     "MultiAttemptKind": {
-      "attempts": {
-        "independent-review:AwsErrors retryable VALIDATION": 1
-      },
+      "attempts": {},
       "base": "3f532b5db959aba3610e0c8a864015e86ee2e8b4",
       "features": [
         "raw-aes",
