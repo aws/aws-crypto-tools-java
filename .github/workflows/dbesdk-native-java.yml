@@ -6,6 +6,9 @@ on:
   push:
     paths: ["dbesdk/**", "scripts/**", "gradlew", "gradle/**", "settings.gradle.kts", "build.gradle.kts", ".github/workflows/dbesdk-native-java.yml"]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
