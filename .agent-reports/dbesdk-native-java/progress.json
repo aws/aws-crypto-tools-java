@@ -514,11 +514,7 @@
       "updated": "2026-12-02T00:24:15Z"
     },
     "WrappedMessages": {
-      "attempts": {
-        "review:SecretsStayOutOfExceptionsTest multi-attempt test lost its full sweep": 1,
-        "review:SecretsStayOutOfExceptionsTest pins copying a secret (open decision)": 1,
-        "review:anInvalidNumber test misses the at-rest message site": 1
-      },
+      "attempts": {},
       "base": "39ed768bcff39c4c48421b86f08866b12dfe94e5",
       "features": [
         "raw-aes",
@@ -530,8 +526,8 @@
         "structured-encryption/src/test/java/**",
         "test-server/dbesdk/src/test/java/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-09T20:04:04Z"
+      "status": "done",
+      "updated": "2026-12-09T20:11:31Z"
     }
   },
   "run": {
