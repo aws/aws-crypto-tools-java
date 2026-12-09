@@ -30,3 +30,14 @@ for run 2026-11-27-1.
 - **Examples live in `dbesdk/examples/`**, taken from origin/main (D-026), plus PR #16's
   `ManipulationUtils.java`. PR #16's `errorhandling/` examples define the error-handling API but are
   compiled only in a scratch copy outside the repository. They use the D-004 exception names.
+
+## Do not fail silently
+Operator, 2026-12-04: "Sure. Do not fail silently." Where the native code would skip, ignore or swallow
+something Dafny rejects, fail with an exception that says what to change (D-053).
+
+## Names are full words
+Operator, 2026-12-04: "make sure there is no shorthanded names like loc. The code should be idiomatic,
+consistent, and easy to read." No abbreviated identifiers (D-059).
+
+## Shipped code cites sources, not decision IDs
+No comment, Javadoc or message names a D-, O- or HF- ID: a reader on main cannot look it up (D-050).

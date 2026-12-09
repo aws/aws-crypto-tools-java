@@ -100,5 +100,20 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-044 | Causes follow the AWS SDK: each library sets what it caught as the cause, full chain kept; replaces D-030 | approved (2026-12-09) |
 | D-045 | `retryable()`; messages copied from the wrapped exception; pinned dependency versions (doc Q3, Q8, Q10, Q11) | approved (2026-12-09); messages refined by D-046 |
 | D-046 | A converted exception copies the dependency's message, one layer; a DB-ESDK exception has its own message | approved (2026-12-09) |
+| D-047 | `retryable()` on the MPL and StructuredEncryption exceptions too, one name in all three libraries | approved (2026-12-09); amends D-045 |
+| D-048 | MPL `NoMatchingDataKeyException`: one attempt is the cause, several are suppressed | approved (2026-12-09) |
+| D-049 | The MPL's `awsErrorCode()`/`requestId()` read only the direct cause | approved (2026-12-09) |
+| D-050 | Shipped code and Javadoc cite sources, not decision IDs | approved (2026-12-09) |
+| D-051 | PR #16 `FailureHandler.handleResourceNotFound` looks in `failures()` when `resource()` is empty | approved (2026-12-09); an edit to PR #16 |
+| D-052 | Resolve methods: no `version` argument; each computes both halves | approved (2026-12-04) |
+| D-053 | A beacon source Dafny rejects fails the write clearly; never skip silently | approved (2026-12-04) |
+| D-054 | `AttributeValue` with no member: `BeaconException` until OneErrorFormat settles the kind | approved (2026-12-04) |
+| D-055 | `virtualField(...)` combined with `location(...)` is rejected in `build()` | approved (2026-12-04) |
+| D-056 | A beacon whose `virtualField(f)` is not listed in `virtualFields` is rejected in `BeaconConfig.build()` | approved (2026-12-04) |
+| D-057 | The beacon object check skips more cases so Dafny's error is reported | approved (2026-12-04) |
+| D-058 | `StandardBeacon.virtualField()` accessor | approved (2026-12-04) |
+| D-059 | No abbreviated names in identifiers | approved (2026-12-04) |
+| D-060 | `StandardBeacon` equality leaves out the kept virtual field | open |
+| D-061 | Share chains and cycles fail `build()` with an actionable message | open |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
