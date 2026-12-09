@@ -21,6 +21,11 @@ for run 2026-11-27-1.
 
 ## Conventions
 
+- **A new branch means a branch in the operator's checkout, not a new folder.** On 2026-12-09 the
+  operator asked for a skeleton branch and the agent made it in a new worktree,
+  `aws-crypto-tools-java-skeleton`. The operator: "I don't want a second folder. I want a new working
+  branch." When asked for a new branch, check that `/local/home/huaye/github/aws-crypto-tools-java` is
+  clean and switch it to the branch; if it has uncommitted changes, ask before touching it.
 - **Worktrees.** The agent's `aws-crypto-tools-java` worktree for `dbesdk-native-java-unverified`
   is `/local/home/huaye/github/ct-java-se-exceptions`. The operator's checkout,
   `/local/home/huaye/github/aws-crypto-tools-java`, is often on another branch with work in

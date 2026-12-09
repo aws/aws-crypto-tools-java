@@ -224,3 +224,11 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   JDK 21 (dbesdk-native-java-overview, Local checks)" unless the major version is 21; and run the
   dbesdk and test-server checks before the MPL suite, so a compile failure shows in seconds.
 - Status: open
+
+## HF-16: The worktree rule made a second folder when the operator wanted a branch in their checkout
+- Date / component: 2026-12-09, general (dbesdk skeleton branch)
+- What happened: Asked for "a new branch, not a new repo", the agent followed dbesdk-worktree-isolation and created the branch in a new worktree, `aws-crypto-tools-java-skeleton`. The operator said they didn't want a second folder and wanted a new working branch; the agent moved the work into the operator's checkout, which was clean.
+- Cost: correction
+- Root cause: wrong or ambiguous doc. dbesdk-worktree-isolation forbids switching the operator's checkout in every case, even when it is clean and the operator asks for a branch.
+- Proposed fix: dbesdk-worktree-isolation, "The rule": add "When the operator asks for a new branch and their checkout has no uncommitted changes (`git status --porcelain` prints nothing), create and switch to the branch in their checkout instead of a new worktree. If it has uncommitted changes, ask first."
+- Status: open
