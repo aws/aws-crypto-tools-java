@@ -203,10 +203,10 @@ public final class MplFailures {
   // becomes the DB-ESDK exception of its own kind in failures(). The deciding attempt is, in order:
   // the only one; the first retryable one; the first, when all share a kind; the first of the first
   // kind in KIND_PRIORITY. The thrown exception has the deciding attempt's kind and retry kind, so
-  // it is retryable exactly when an attempt is; DynamoDbEncryptionException reads its other details
-  // from failures(). Its cause is the
-  // StructuredEncryption exception, whose cause is the MPL exception: a single attempt is that
-  // exception's cause, several are its suppressed exceptions.
+  // it is retryable exactly when an attempt is; DynamoDbEncryptionException reads its other
+  // details from failures(). Its cause is the StructuredEncryption exception, whose cause is the
+  // MPL exception: a single attempt is that exception's cause, several are its suppressed
+  // exceptions.
   //
   // A caller's exception that wraps a retryable AWS SDK exception is not a retryable attempt,
   // because only the caller knows what it means. An attempt that is neither an MPL nor an AWS SDK

@@ -14,6 +14,7 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import java.lang.reflect.Modifier;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -93,10 +94,10 @@ class ErrorKindTest {
     assertEquals(Optional.of(RetryKind.THROTTLING), throttled.retryKind());
     assertTrue(throttled.isRetryable());
     // The builder copies the list it is given.
-    java.util.List<DynamoDbEncryptionException> attempts = new java.util.ArrayList<>(java.util.List.of(throttled));
+    java.util.List<DynamoDbEncryptionException> attempts = new java.util.ArrayList<>(List.of(throttled));
     ServiceException several = ServiceException.builder().failures(attempts).build();
     attempts.clear();
-    assertEquals(java.util.List.of(throttled), several.failures());
+    assertEquals(List.of(throttled), several.failures());
   }
 
   // The AWS SDK exception can be the cause or further down the cause chain.
@@ -197,5 +198,27 @@ class ErrorKindTest {
       .awsErrorDetails(AwsErrorDetails.builder().errorCode(errorCode).build())
       .requestId("request-1")
       .build();
+  }
+
+  // An exception built with failures() reports the service and resource its attempts share, not
+  // the ones set on its builder.
+  @Test
+  void aFailureBuiltWithAttemptsReportsOnlyWhatTheyShare() {
+    DynamoDbEncryptionException attempt = ServiceException
+      .builder()
+      .message("a")
+      .service(Service.KMS)
+      .resource(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/a"))
+      .build();
+    DynamoDbEncryptionException other = ServiceException.builder().message("b").service(Service.KMS).build();
+    DynamoDbEncryptionException built = ServiceException
+      .builder()
+      .message("m")
+      .service(Service.DYNAMODB)
+      .resource(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/set"))
+      .failures(List.of(attempt, other))
+      .build();
+    assertEquals(Optional.of(Service.KMS), built.service());
+    assertEquals(Optional.empty(), built.resource());
   }
 }

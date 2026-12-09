@@ -30,7 +30,8 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  *
  * <p>The details a caller acts on are this exception's accessors: {@link #service()}, {@link
  * #resource()} and {@link #retryKind()}, copied from the level below, and {@link #errorCode()} and
- * {@link #requestId()}, read from the AWS SDK exception behind the failure. Each returns an empty
+ * {@link #requestId()}, read from the AWS SDK exception behind the failure; for several attempts,
+ * see below. Each returns an empty
  * {@code Optional} when the failure doesn't carry that detail. To reach a particular exception
  * below, such as one that a component you implemented threw, call {@link #findCause} with its
  * class.
@@ -41,8 +42,8 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
  * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
  * {@link #retryKind()} is that of the attempt that decided the kind (the first retryable one, or
- * the first of the chosen kind), so {@link #isRetryable()} is true exactly when an attempt is
- * retryable. {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link
+ * the first of the chosen kind), so for a failure the DB-ESDK reports, {@link #isRetryable()} is
+ * true exactly when an attempt is retryable. {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link
  * #requestId()} have a value only when every attempt has the same one. Several attempts are not in
  * the cause chain: the MPL keeps them as suppressed exceptions, so read them through {@link
  * #failures()}. Which kind several attempts resolve to can change in a minor release.
@@ -187,10 +188,16 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
      */
     Builder cause(Throwable cause);
 
-    /** Sets {@link DynamoDbEncryptionException#service()} of a failure without {@code failures}. */
+    /**
+     * Sets {@link DynamoDbEncryptionException#service()}. Not used when {@link #failures} is set:
+     * the service is then the one every attempt has.
+     */
     Builder service(Service service);
 
-    /** Sets {@link DynamoDbEncryptionException#resource()} of a failure without {@code failures}. */
+    /**
+     * Sets {@link DynamoDbEncryptionException#resource()}. Not used when {@link #failures} is set:
+     * the resource is then the one every attempt has.
+     */
     Builder resource(Resource resource);
 
     /**
@@ -201,7 +208,8 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
     /**
      * Sets {@link DynamoDbEncryptionException#failures()}; empty by default. When set, the
-     * exception's service, resource, error code and request ID are the ones every attempt has.
+     * exception's service, resource, error code and request ID are the ones every attempt has; its
+     * retry kind is still the one {@link #retryKind} sets.
      */
     Builder failures(List<? extends DynamoDbEncryptionException> failures);
 
