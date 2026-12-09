@@ -33,3 +33,8 @@ MPL API (constraint 12); neither native MPL branch has one.
 ## Library follow-up
 `MplFailures.decryptMaterialsFailure` copies the deciding attempt's service and resource; change it
 to the shared rule.
+
+## No all-failed or any-failed marker (operator, 2026-12-09)
+The DB-ESDK has no counterpart of Rust's `collection()` (`AllFailed`, `AnyFailed`). Every DB-ESDK
+collection of attempts is all-failed, so a marker would tell a caller nothing that a non-empty
+`failures()` doesn't. Revisit only if native MPL adds `allFailed` and `anyFailed` for custom keyrings.
