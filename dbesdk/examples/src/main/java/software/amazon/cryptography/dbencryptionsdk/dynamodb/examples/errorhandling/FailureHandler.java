@@ -65,30 +65,31 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Verifica
  * are not DB-ESDK exceptions, and a DB-ESDK operation never throws them, so catch only the classes
  * in the DB-ESDK's {@code exceptions} package.
  *
- * <p>The cause of a DB-ESDK exception is the original exception that none of the encryption
- * libraries created: the AWS SDK exception that AWS returned, a Java cryptography (JCE) exception,
- * or the exception that your own component threw. When there is none, the exception has no cause.
- * The exceptions from the libraries in between are attached as suppressed exceptions, so a logged
- * stack trace shows them. For example, AWS KMS denying access while an item is decrypted arrives
- * as:
+ * <p>Each library sets the exception that it caught as the cause of its own, as the AWS SDK does,
+ * so the cause chain goes all the way down to the exception where the failure started, and a
+ * logged stack trace shows every level. For example, AWS KMS denying access while an item is
+ * decrypted arrives as:
  *
  * <pre>
- * DB-ESDK AccessDeniedException   what you catch, with every detail copied to its accessors
- *   cause:      KmsException      what AWS returned
- *   suppressed: the exceptions from StructuredEncryption and the MPL
+ * DB-ESDK AccessDeniedException          what you catch, with every detail copied to its accessors
+ *   caused by: a StructuredEncryption exception
+ *     caused by: an MPL exception
+ *       caused by: KmsException          what AWS returned
  * </pre>
  *
- * <p>Read the causes and suppressed exceptions only in logs. The details that you act on are
- * accessors on the exception that you catch. To reach one outside exception in code, such as the
- * exception that your own component threw, call {@code findCause} with its class.
+ * <p>Read the cause chain only in logs. The details that you act on are accessors on the exception
+ * that you catch. To reach one exception in the chain in code, such as the exception that your own
+ * component threw, call {@code findCause} with its class.
  *
  * <p>When an item is decrypted, the keyring can try several encrypted data keys, and a multi
  * keyring several keyrings. When every attempt fails, the DB-ESDK throws one exception. If one
  * attempt failed, it has that attempt's kind. If several failed and any of them is retryable, it
- * has the kind of the first retryable attempt, so {@code isRetryable()} is true. If they all failed
+ * has the kind of the first retryable attempt, so {@code retryable()} is true. If they all failed
  * with the same kind, it has that kind. Otherwise, catch {@link DynamoDbEncryptionException} and
  * read {@code failures()}, which returns every failed attempt, in the order tried, each as a
- * DB-ESDK exception of its own kind.
+ * DB-ESDK exception of its own kind. For several attempts, {@code service()}, {@code resource()},
+ * {@code errorCode()} and {@code requestId()} return a value only when every attempt has the same
+ * one.
  *
  * <h2>Deciding what to do</h2>
  *
@@ -97,7 +98,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Verifica
  * detail does not apply:
  *
  * <ol>
- *   <li>{@code isRetryable()}: whether retrying later can help. The AWS SDK clients have already
+ *   <li>{@code retryable()}: whether retrying later can help. The AWS SDK clients have already
  *       retried, so retry at a higher level, with backoff.
  *   <li>The exception's class, or {@code kind()}: what went wrong.
  *   <li>{@code service()} and {@code resource()}: which AWS service and which resource (KMS key,
@@ -121,7 +122,7 @@ public final class FailureHandler {
   /** What to do about a failed DB-ESDK operation, deciding from coarse to fine. */
   public static void handle(DynamoDbEncryptionException exception) {
     // One check covers throttling, timeouts and server errors, whatever their kind.
-    if (exception.isRetryable()) {
+    if (exception.retryable()) {
       // retryKind() says why: throttling, a transient failure, or a server error.
       String retryKind = exception
         .retryKind()
@@ -339,7 +340,7 @@ public final class FailureHandler {
    * the exception's class. Use whichever style reads better in your application.
    */
   public static void handleByKind(DynamoDbEncryptionException exception) {
-    if (exception.isRetryable()) {
+    if (exception.retryable()) {
       System.err.println("Retry later with backoff: " + exception.getMessage());
       return;
     }
