@@ -210,3 +210,17 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   over an example; list any such conflict for the operator." And in dbesdk-java-api-conventions §2,
   add: "Examples reach `dbesdk-native-java-unverified` only by merging origin/main."
 - Status: open
+
+## HF-15: The done-check uses whatever JDK the shell has, and fails 28 minutes in on JDK 17
+- Date / component: 2026-12-09, FullCauseChain
+- What happened: I ran `loop_state.py set-status` without exporting `JAVA_HOME`; the cloud desktop's
+  default is JDK 17. The full MPL suite ran green (about 25 minutes), then `dbesdk` failed to compile
+  (pattern `switch` is preview on 17) and the test server could not resolve smithy-java 1.4.0
+  (needs 21). The rerun with JDK 21 repeats the MPL suite.
+- Cost: wasted time (about 28 minutes)
+- Root cause: missing script check
+- Proposed fix: `skills/dbesdk-native-java-unattended-loop/scripts/loop_state.py`, before the local
+  checks: run `java -version` under the environment it will use and exit 2 with "set JAVA_HOME to a
+  JDK 21 (dbesdk-native-java-overview, Local checks)" unless the major version is 21; and run the
+  dbesdk and test-server checks before the MPL suite, so a compile failure shows in seconds.
+- Status: open
