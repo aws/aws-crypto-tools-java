@@ -5,6 +5,7 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
@@ -22,7 +23,7 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
   private final List<Throwable> failures;
 
   public NoMatchingDataKeyException(String message, List<? extends Throwable> failures) {
-    super(message, failures.size() == 1 ? failures.get(0) : null);
+    super(message, failures.size() == 1 ? Objects.requireNonNull(failures.get(0), "failures") : null);
     this.failures = Collections.unmodifiableList(new ArrayList<Throwable>(failures));
     if (failures.size() > 1) {
       for (Throwable failure : failures) {

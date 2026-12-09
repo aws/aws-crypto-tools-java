@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import javax.crypto.AEADBadTagException;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.core.SdkBytes;
@@ -223,7 +224,31 @@ class FullCauseChainTest {
     assertEquals(4, chain.size(), chain.toString());
     assertInstanceOf(StructuredEncryptionException.class, chain.get(1));
     assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class, chain.get(2));
-    assertInstanceOf(MaterialProvidersException.class, chain.get(3));
+    assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException.class, chain.get(3));
+    assertFindsEachLevel(thrown, chain);
+  }
+
+  // A data key under the item's key name that the reader's key fails to decrypt: the JCE exception
+  // AES-GCM threw is at the bottom of the chain, below the MPL attempt.
+  @Test
+  void aWrongKeyUnderTheItemsKeyNameHasTheJceExceptionAtTheBottom() {
+    Map<String, AttributeValue> encrypted = encryptor(rawAes("writer")).encryptItem(ITEM).encryptedItem();
+    byte[] otherKey = new byte[32];
+    Arrays.fill(otherKey, (byte) 2);
+    Keyring reader = RawAesKeyring
+      .builder()
+      .keyNamespace("writer")
+      .keyName("key")
+      .wrappingKey(otherKey)
+      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+      .build();
+    VerificationFailedException thrown = assertThrowsExactly(
+      VerificationFailedException.class,
+      () -> encryptor(reader).decryptItem(encrypted)
+    );
+    List<Throwable> chain = chain(thrown);
+    assertInstanceOf(AEADBadTagException.class, chain.get(chain.size() - 1), chain.toString());
+    assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException.class, chain.get(chain.size() - 2));
     assertFindsEachLevel(thrown, chain);
   }
 

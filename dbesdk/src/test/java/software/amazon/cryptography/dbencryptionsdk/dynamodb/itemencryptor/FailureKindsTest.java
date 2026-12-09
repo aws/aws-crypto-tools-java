@@ -209,6 +209,9 @@ class FailureKindsTest {
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), thrown.service());
     assertEquals(Optional.of(DB_ESDK_KEY), thrown.resource());
     assertEquals(Optional.of("request-InvalidCiphertextException"), thrown.failures().get(1).requestId());
+    // The attempts' answers differ, so the thrown exception has no error code or request ID.
+    assertEquals(Optional.empty(), thrown.errorCode());
+    assertEquals(Optional.empty(), thrown.requestId());
   }
 
   // A caller's keyring can let the AWS SDK exception through as its attempt; it is then the

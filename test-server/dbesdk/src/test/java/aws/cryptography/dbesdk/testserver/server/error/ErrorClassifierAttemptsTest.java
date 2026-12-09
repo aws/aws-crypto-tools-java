@@ -18,7 +18,7 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * A keyring that tried several encrypted data keys reports each attempt; the classifier lists
+ * A keyring that tried encrypted data keys reports each attempt; the classifier lists
  * their messages after the DB-ESDK message, from the MPL exception that holds them, two library
  * layers down the cause chain.
  */
