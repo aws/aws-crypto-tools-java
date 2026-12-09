@@ -326,8 +326,8 @@
         "mpl/src/test/java/**/NativeApiTest*",
         "mpl/src/test/java/**/oldapi/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-08T23:52:19Z"
+      "status": "done",
+      "updated": "2026-12-09T00:30:06Z"
     },
     "NativeMplKinds": {
       "attempts": {},
