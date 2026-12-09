@@ -180,8 +180,8 @@ class FailureKindsTest {
     assertKind(MissingEncryptionAttributesException.class, () -> encryptor(WRITER).decryptItem(ITEM));
   }
 
-  // When the attempts are AWS failures and data keys for other keys, the DB-ESDK reports the
-  // first AWS failure's details; its AWS SDK exception is the cause.
+  // When the attempts are AWS failures and data keys for other keys, the DB-ESDK reports a service
+  // failure with only the details every attempt shares.
   @Test
   void awsFailuresAreAServiceFailureWithOnlySharedDetails() {
     Map<String, AttributeValue> item = encrypted();

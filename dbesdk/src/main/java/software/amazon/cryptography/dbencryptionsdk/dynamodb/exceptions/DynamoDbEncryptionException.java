@@ -40,8 +40,9 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * kind, and the exception thrown has: the kind of the first retryable attempt, if any is
  * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
  * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
- * {@link #retryKind()} is that attempt's, so {@link #isRetryable()} is true exactly when an attempt
- * is retryable. {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link
+ * {@link #retryKind()} is that of the attempt that decided the kind (the first retryable one, or
+ * the first of the chosen kind), so {@link #isRetryable()} is true exactly when an attempt is
+ * retryable. {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link
  * #requestId()} have a value only when every attempt has the same one. Several attempts are not in
  * the cause chain: the MPL keeps them as suppressed exceptions, so read them through {@link
  * #failures()}. Which kind several attempts resolve to can change in a minor release.
@@ -67,16 +68,26 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   /** The kind of failure; each kind has exactly one exception class. */
   public abstract ErrorKind kind();
 
-  /** The AWS service that failed or answered with the failure. */
+  /**
+   * The AWS service that failed or answered with the failure. For a failure made of {@link
+   * #failures()}, the service every attempt has, or empty when they differ.
+   */
   public Optional<Service> service() {
+    if (!failures.isEmpty()) {
+      return shared(failures, DynamoDbEncryptionException::service);
+    }
     return Optional.ofNullable(service);
   }
 
   /**
    * What the failure is about, such as a KMS key or a key store table. Test it with {@code
-   * instanceof}.
+   * instanceof}. For a failure made of {@link #failures()}, the resource every attempt has, or
+   * empty when they differ.
    */
   public Optional<Resource> resource() {
+    if (!failures.isEmpty()) {
+      return shared(failures, DynamoDbEncryptionException::resource);
+    }
     return Optional.ofNullable(resource);
   }
 
@@ -176,10 +187,10 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
      */
     Builder cause(Throwable cause);
 
-    /** Sets {@link DynamoDbEncryptionException#service()}. */
+    /** Sets {@link DynamoDbEncryptionException#service()} of a failure without {@code failures}. */
     Builder service(Service service);
 
-    /** Sets {@link DynamoDbEncryptionException#resource()}. */
+    /** Sets {@link DynamoDbEncryptionException#resource()} of a failure without {@code failures}. */
     Builder resource(Resource resource);
 
     /**
@@ -188,7 +199,10 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
      */
     Builder retryKind(RetryKind retryKind);
 
-    /** Sets {@link DynamoDbEncryptionException#failures()}; empty by default. */
+    /**
+     * Sets {@link DynamoDbEncryptionException#failures()}; empty by default. When set, the
+     * exception's service, resource, error code and request ID are the ones every attempt has.
+     */
     Builder failures(List<? extends DynamoDbEncryptionException> failures);
 
     DynamoDbEncryptionException build();

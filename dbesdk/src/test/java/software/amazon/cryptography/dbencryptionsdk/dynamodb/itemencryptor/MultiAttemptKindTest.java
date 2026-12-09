@@ -44,8 +44,8 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
  * When every attempt to decrypt an item's data key fails, each attempt is a DB-ESDK exception of
- * its own kind in {@code failures()}, and the thrown exception takes the kind and details of the
- * attempt that decides: the only one; the first retryable one; the first, when all share a
+ * its own kind in {@code failures()}, and the thrown exception takes the kind and retry kind of the
+ * attempt that decides, and only the details every attempt shares. The attempt that decides is: the only one; the first retryable one; the first, when all share a
  * kind; otherwise the first of the first kind in the priority order ACCESS_DENIED,
  * RESOURCE_NOT_FOUND, THROTTLING, NO_RESPONSE, SERVICE, INVALID_MATERIALS, VERIFICATION_FAILED,
  * SECURITY_PROVIDER, NO_MATCHING_DATA_KEY, then any other kind.
@@ -226,6 +226,36 @@ class MultiAttemptKindTest {
     assertEquals(Optional.empty(), thrown.resource());
     assertEquals(Optional.empty(), thrown.service());
     assertEquals(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ErrorKind.VALIDATION, thrown.kind());
+  }
+
+  // Attempts at two KMS keys share the service but not the key.
+  @Test
+  void attemptsAtTwoKeysShareOnlyTheService() {
+    ServiceException thrown = decryptFailing(
+      ServiceException.class,
+      mplService("KMSInternalException", 0, "request-1"),
+      new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
+        "KMS failed", aws("KMSInternalException", 0, "request-2"), Service.KMS,
+        software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource.of(KEY_ARN + "-other")
+      )
+    );
+    assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), thrown.service());
+    assertEquals(Optional.empty(), thrown.resource());
+  }
+
+  // A failure built with failures() reports the details the attempts share, not ones set on its
+  // builder.
+  @Test
+  void aBuiltFailureWithAttemptsReportsOnlyWhatTheyShare() {
+    DynamoDbEncryptionException attempt = ServiceException.builder().message("a").service(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS).build();
+    DynamoDbEncryptionException other = ServiceException.builder().message("b").build();
+    DynamoDbEncryptionException built = ServiceException
+      .builder()
+      .message("m")
+      .service(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.DYNAMODB)
+      .failures(List.of(attempt, other))
+      .build();
+    assertEquals(Optional.empty(), built.service());
   }
 
   // Attempts at the same KMS key: the thrown exception names the service and the key. The retry
