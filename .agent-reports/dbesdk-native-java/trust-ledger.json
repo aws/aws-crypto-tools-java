@@ -4101,11 +4101,11 @@
       "probe": "service kept only when the resource is shared too (pair compared as a unit): failed"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
-      "test": "aBuiltFailureWithAttemptsReportsOnlyWhatTheyShare",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/ErrorKindTest.java",
+      "test": "aFailureBuiltWithAttemptsReportsOnlyWhatTheyShare",
       "component": "SharedDetails",
       "status": "TRUSTED",
-      "probe": "service() ignores failures(): failed"
+      "probe": "resource() prefers the builder's resource over failures(): failed; service() ignores failures(): failed (as the test's earlier form in MultiAttemptKindTest)"
     }
   ]
 }
