@@ -8,10 +8,11 @@ me); Dafny DB-ESDK 2c5c6d2e and MPL dab800a2a have no such details (a `Collectio
 only messages), so there is no Dafny behavior to port and the failing inputs don't change (D-040).
 
 ## 1. Rule
-- `service()`, `resource()`: the value every attempt has, else empty. Set by
-  `MplFailures.decryptMaterialsFailure`, the only place that builds an exception with attempts.
-- `errorCode()`, `requestId()`: the value every attempt has, else empty; derived in
-  `DynamoDbEncryptionException` from `failures()` (built in FullCauseChain).
+- `service()`, `resource()`, `errorCode()`, `requestId()`: the value every attempt has, else empty,
+  each compared on its own (Rust compares service and resource separately). All four are derived in
+  `DynamoDbEncryptionException` from `failures()` when it is non-empty, so the rule has one place and
+  also holds for an exception a caller builds with `failures(...)`; the builder's `service`/`resource`
+  apply only without failures (review 1 of SharedDetails).
 - `retryKind()` stays the deciding attempt's, so `retryable()` is true exactly when an attempt is.
 - The kind is unchanged: D-031's order with D-042's priority list.
 - "The same value" includes empty: one attempt without a value and one with it share nothing.
