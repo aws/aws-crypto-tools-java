@@ -245,7 +245,7 @@ public class CustomKeyringErrorsExample {
     try {
       dynamoDbClient.putItem(write);
     } catch (ThrottlingException exception) {
-      // isRetryable() is true and retryKind() is THROTTLING, as for an AWS throttling error, so
+      // retryable() is true and retryKind() is THROTTLING, as for an AWS throttling error, so
       // the same retry logic covers both. resource() says which keyring throttled the call.
       if (
         exception.resource().orElse(null) instanceof
