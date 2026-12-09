@@ -446,8 +446,8 @@
       "paths": [
         "dbesdk/src/test/java/**/itemencryptor/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-09T03:54:28Z"
+      "status": "done",
+      "updated": "2026-12-09T04:11:03Z"
     },
     "StructuredEncryption": {
       "attempts": {},
