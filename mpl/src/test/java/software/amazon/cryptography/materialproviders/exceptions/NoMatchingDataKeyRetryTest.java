@@ -24,45 +24,45 @@ import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
 import software.amazon.cryptography.materialproviders.OnDecryptRequest;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
 
-// NoMatchingDataKeyException.isRetryable: any collected failure that is retryable, unless the thread was interrupted.
-// The old API has no isRetryable; AwsKmsMultiKeyringTest compares the throttled decrypt itself with the reference.
+// NoMatchingDataKeyException.retryable: any collected failure that is retryable, unless the thread was interrupted.
+// The old API has no retryable(); AwsKmsMultiKeyringTest compares the throttled decrypt itself with the reference.
 class NoMatchingDataKeyRetryTest {
 
   @Test
   void retryableWhenAnyFailureIsRetryable() {
-    assertTrue(noMatch(new ThrottlingException("slow")).isRetryable());
-    assertTrue(noMatch(new NoResponseException("unreachable")).isRetryable());
-    assertTrue(noMatch(new AccessDeniedException("no"), new ThrottlingException("slow")).isRetryable());
-    assertTrue(noMatch(new ServiceException("busy", RetryableException.builder().message("retry me").build())).isRetryable());
+    assertTrue(noMatch(new ThrottlingException("slow")).retryable());
+    assertTrue(noMatch(new NoResponseException("unreachable")).retryable());
+    assertTrue(noMatch(new AccessDeniedException("no"), new ThrottlingException("slow")).retryable());
+    assertTrue(noMatch(new ServiceException("busy", RetryableException.builder().message("retry me").build())).retryable());
     // A custom keyring can let an AWS SDK exception through unwrapped; its place among the failures does not matter.
     RetryableException unwrapped = RetryableException.builder().message("retry me").build();
     AccessDeniedException denied = new AccessDeniedException("no", software.amazon.awssdk.services.kms.model.KmsException.builder().message("no").build());
-    assertTrue(noMatch(unwrapped).isRetryable());
-    assertTrue(noMatch(denied, unwrapped).isRetryable());
-    assertTrue(noMatch(unwrapped, denied).isRetryable());
+    assertTrue(noMatch(unwrapped).retryable());
+    assertTrue(noMatch(denied, unwrapped).retryable());
+    assertTrue(noMatch(unwrapped, denied).retryable());
     software.amazon.awssdk.core.exception.SdkException notRetryable = software.amazon.awssdk.core.exception.SdkException.builder().message("no").build();
-    assertTrue(noMatch(notRetryable, unwrapped).isRetryable());
-    assertFalse(noMatch(notRetryable).isRetryable());
+    assertTrue(noMatch(notRetryable, unwrapped).retryable());
+    assertFalse(noMatch(notRetryable).retryable());
   }
 
   @Test
   void notRetryableWhenNoFailureIs() {
-    assertFalse(noMatch().isRetryable());
-    assertFalse(noMatch(new AccessDeniedException("no"), new VerificationFailedException("tag")).isRetryable());
-    assertFalse(noMatch(new IllegalStateException("a customer keyring's failure")).isRetryable());
+    assertFalse(noMatch().retryable());
+    assertFalse(noMatch(new AccessDeniedException("no"), new VerificationFailedException("tag")).retryable());
+    assertFalse(noMatch(new IllegalStateException("a customer keyring's failure")).retryable());
   }
 
   @Test
   void nestedFailuresCount() {
-    assertTrue(noMatch(noMatch(new ThrottlingException("slow"))).isRetryable());
-    assertFalse(noMatch(noMatch(new AccessDeniedException("no"))).isRetryable());
+    assertTrue(noMatch(noMatch(new ThrottlingException("slow"))).retryable());
+    assertFalse(noMatch(noMatch(new AccessDeniedException("no"))).retryable());
   }
 
   @Test
   void anInterruptedAttemptIsNeverRetryable() {
     ThrottlingException interrupted = new ThrottlingException("slow", new InterruptedException());
-    assertFalse(noMatch(interrupted).isRetryable());
-    assertFalse(noMatch(new ThrottlingException("slow"), new NoResponseException("cancelled", new InterruptedException())).isRetryable());
+    assertFalse(noMatch(interrupted).retryable());
+    assertFalse(noMatch(new ThrottlingException("slow"), new NoResponseException("cancelled", new InterruptedException())).retryable());
   }
 
   @Test
@@ -76,12 +76,12 @@ class NoMatchingDataKeyRetryTest {
       List<EncryptedDataKey> edks = encrypted.encryptedDataKeys();
 
       aws.kms().fail("Decrypt", null, ServiceError.throttling("slow down"));
-      assertTrue(assertThrows(NoMatchingDataKeyException.class, () -> keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(edks).build())).isRetryable());
-      assertTrue(assertThrows(NoMatchingDataKeyException.class, () -> multi.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(edks).build())).isRetryable());
+      assertTrue(assertThrows(NoMatchingDataKeyException.class, () -> keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(edks).build())).retryable());
+      assertTrue(assertThrows(NoMatchingDataKeyException.class, () -> multi.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(edks).build())).retryable());
       aws.kms().clearFailures();
 
       aws.kms().fail("Decrypt", null, ServiceError.accessDenied("no"));
-      assertFalse(assertThrows(NoMatchingDataKeyException.class, () -> multi.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(edks).build())).isRetryable());
+      assertFalse(assertThrows(NoMatchingDataKeyException.class, () -> multi.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(edks).build())).retryable());
     }
   }
 

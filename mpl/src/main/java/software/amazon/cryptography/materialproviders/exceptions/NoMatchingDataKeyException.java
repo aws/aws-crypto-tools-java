@@ -42,8 +42,8 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
    * False whenever the thread was interrupted.
    */
   @Override
-  public boolean isRetryable() {
-    if (super.isRetryable()) {
+  public boolean retryable() {
+    if (super.retryable()) {
       return true;
     }
     if (findCause(InterruptedException.class).isPresent()) {
@@ -51,7 +51,7 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
     }
     for (Throwable failure : failures) {
       // A caller's keyring can let an AWS SDK exception through unwrapped.
-      if (failure instanceof MaterialProvidersException ? ((MaterialProvidersException) failure).isRetryable() : isRetryableSdk(failure)) {
+      if (failure instanceof MaterialProvidersException ? ((MaterialProvidersException) failure).retryable() : isRetryableSdk(failure)) {
         return true;
       }
     }

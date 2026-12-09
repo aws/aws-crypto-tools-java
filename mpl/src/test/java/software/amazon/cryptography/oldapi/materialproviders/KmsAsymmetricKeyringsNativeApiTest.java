@@ -189,7 +189,7 @@ class KmsAsymmetricKeyringsNativeApiTest {
     aws.kms().clearFailures();
     aws.kms().fail("DeriveSharedSecret", null, ServiceError.throttling("slow"));
     MaterialProvidersException throttled = assertThrows(MaterialProvidersException.class, () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(start()).build()));
-    assertTrue(throttled.isRetryable());
+    assertTrue(throttled.retryable());
     assertTrue(throttled.getCause() instanceof SdkException);
     aws.kms().clearFailures();
   }

@@ -94,7 +94,7 @@ class KmsKeyringsNativeApiTest {
       assertSame(cause, e.getCause());
       assertEquals(kind.getKey().type(), cause.awsErrorDetails().errorCode());
       assertEquals(cause.getMessage(), e.getMessage());
-      assertEquals(kind.getValue() == ErrorKind.THROTTLING, e.isRetryable(), kind.getKey().type());
+      assertEquals(kind.getValue() == ErrorKind.THROTTLING, e.retryable(), kind.getKey().type());
       aws.kms().clearFailures();
     }
   }
@@ -114,7 +114,7 @@ class KmsKeyringsNativeApiTest {
       MaterialProvidersException e = assertThrows(MaterialProvidersException.class, () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(start).build()));
       assertEquals(ErrorKind.NO_RESPONSE, e.kind());
       assertTrue(e.getCause() instanceof SdkClientException, String.valueOf(e.getCause()));
-      assertTrue(e.isRetryable());
+      assertTrue(e.retryable());
     } finally {
       unreachable.close();
     }

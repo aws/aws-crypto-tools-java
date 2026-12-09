@@ -9,7 +9,7 @@ import java.util.List;
  * signature, the decryption of an encrypted attribute or of its data key, or its encryption context.
  * The item was changed after it was written, the table's schema no longer matches the one it was
  * written with, or the keyring has the wrong key under the item's key name. Retrying the same item
- * fails the same way, unless {@link #isRetryable()} says another keyring attempt failed in a way
+ * fails the same way, unless {@link #retryable()} says another keyring attempt failed in a way
  * that a retry might get past.
  */
 public final class VerificationFailedException extends DynamoDbEncryptionException {

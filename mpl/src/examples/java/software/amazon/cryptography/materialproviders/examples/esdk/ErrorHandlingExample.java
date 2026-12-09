@@ -31,7 +31,7 @@ public final class ErrorHandlingExample {
       return Outcome.DECRYPTED;
     } catch (NoMatchingDataKeyException e) {
       // Every keyring that tried a key left its failure in e.failures(); findCause searches them, nested ones included.
-      if (e.isRetryable()) {
+      if (e.retryable()) {
         return Outcome.RETRY_LATER;
       }
       if (e.findCause(AccessDeniedException.class).isPresent()) {
@@ -39,7 +39,7 @@ public final class ErrorHandlingExample {
       }
       return Outcome.NOT_FOR_THIS_KEYRING;
     } catch (MaterialProvidersException e) {
-      if (e.isRetryable()) {
+      if (e.retryable()) {
         return Outcome.RETRY_LATER;
       }
       switch (e.kind()) {

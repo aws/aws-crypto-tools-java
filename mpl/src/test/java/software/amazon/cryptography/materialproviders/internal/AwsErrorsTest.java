@@ -103,7 +103,7 @@ class AwsErrorsTest {
     )) {
       MaterialProvidersException mapped = from(e);
       assertEquals(ErrorKind.NO_RESPONSE, mapped.kind(), e.getMessage());
-      assertEquals(!(e instanceof software.amazon.awssdk.core.exception.ApiCallTimeoutException), mapped.isRetryable(), e.getMessage());
+      assertEquals(!(e instanceof software.amazon.awssdk.core.exception.ApiCallTimeoutException), mapped.retryable(), e.getMessage());
       assertSame(e, mapped.getCause());
     }
   }
@@ -114,7 +114,7 @@ class AwsErrorsTest {
   void answersFollowTheSdksDefaultRetryRules() {
     for (int status : new int[] { 500, 502, 503, 504 }) {
       assertTrue(AwsErrors.isRetryable(kms("KMSInternalException", status)), String.valueOf(status));
-      assertTrue(from(kms("KMSInternalException", status)).isRetryable(), String.valueOf(status));
+      assertTrue(from(kms("KMSInternalException", status)).retryable(), String.valueOf(status));
     }
     assertFalse(AwsErrors.isRetryable(kms("KMSInternalException", 501)));
     for (String code : new String[] { "PriorRequestNotComplete", "RequestTimeout", "RequestTimeoutException", "InternalError" }) {
@@ -123,7 +123,7 @@ class AwsErrorsTest {
     assertTrue(AwsErrors.isRetryable(kms("RequestTimeTooSkewed", 400)));
     assertTrue(AwsErrors.isRetryable(kms("ThrottlingException", 400)));
     assertFalse(AwsErrors.isRetryable(kms("AccessDeniedException", 400)));
-    assertFalse(from(kms("AccessDeniedException", 400)).isRetryable());
+    assertFalse(from(kms("AccessDeniedException", 400)).retryable());
     assertFalse(AwsErrors.isRetryable(SdkClientException.create("Unable to load credentials")));
     assertTrue(AwsErrors.isRetryable(SdkClientException.create("wrapped", new java.io.UncheckedIOException(new java.io.IOException("reset")))));
     assertTrue(AwsErrors.isRetryable(software.amazon.awssdk.core.exception.RetryableException.create("retry")));
@@ -139,7 +139,7 @@ class AwsErrorsTest {
     )) {
       MaterialProvidersException mapped = from(e);
       assertEquals(ErrorKind.NO_RESPONSE, mapped.kind(), e.getCause().toString());
-      assertTrue(mapped.isRetryable(), e.getCause().toString());
+      assertTrue(mapped.retryable(), e.getCause().toString());
     }
   }
 
@@ -149,7 +149,7 @@ class AwsErrorsTest {
     SdkException e = SdkClientException.create("Unable to load credentials from any of the providers in the chain");
     MaterialProvidersException mapped = from(e);
     assertEquals(ErrorKind.VALIDATION, mapped.kind());
-    assertFalse(mapped.isRetryable());
+    assertFalse(mapped.retryable());
     assertSame(e, mapped.getCause());
   }
 

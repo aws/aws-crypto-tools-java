@@ -74,7 +74,7 @@ class ErrorKindTest {
     assertEquals(Optional.empty(), bare.errorCode());
     assertEquals(Optional.empty(), bare.requestId());
     assertEquals(Optional.empty(), bare.retryKind());
-    assertFalse(bare.isRetryable());
+    assertFalse(bare.retryable());
     assertEquals(Optional.empty(), bare.findCause(Throwable.class));
     assertTrue(bare.failures().isEmpty());
     assertThrowsExactly(UnsupportedOperationException.class, () -> bare.failures().add(bare));
@@ -92,7 +92,7 @@ class ErrorKindTest {
     assertEquals(Optional.of(Service.KMS), throttled.service());
     assertEquals(Optional.of(key), throttled.resource());
     assertEquals(Optional.of(RetryKind.THROTTLING), throttled.retryKind());
-    assertTrue(throttled.isRetryable());
+    assertTrue(throttled.retryable());
     // The builder copies the list it is given.
     java.util.List<DynamoDbEncryptionException> attempts = new java.util.ArrayList<>(List.of(throttled));
     ServiceException several = ServiceException.builder().failures(attempts).build();

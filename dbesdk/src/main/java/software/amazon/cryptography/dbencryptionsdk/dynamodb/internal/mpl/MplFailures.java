@@ -116,7 +116,7 @@ public final class MplFailures {
   // retryable: a THROTTLING or NO_RESPONSE kind, then the first AWS SDK exception among the causes
   // and attempts, then each attempt of a failed decrypt-materials call.
   private static RetryKind retryKind(MaterialProvidersException failure) {
-    if (!failure.isRetryable()) {
+    if (!failure.retryable()) {
       return null;
     }
     if (failure.kind() == software.amazon.cryptography.materialproviders.exceptions.ErrorKind.THROTTLING) {
@@ -131,7 +131,7 @@ public final class MplFailures {
     }
     if (failure instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException attempts) {
       for (Throwable attempt : attempts.failures()) {
-        if (attempt instanceof MaterialProvidersException mpl && mpl.isRetryable()) {
+        if (attempt instanceof MaterialProvidersException mpl && mpl.retryable()) {
           return retryKind(mpl);
         }
         if (attempt instanceof SdkException sdk && AwsErrors.isRetryable(sdk)) {
@@ -139,7 +139,7 @@ public final class MplFailures {
         }
       }
     }
-    // Not reached while the checks above mirror the MPL's isRetryable(); it keeps retryKind()
+    // Not reached while the checks above mirror the MPL's retryable(); it keeps retryKind()
     // non-null for every retryable failure if the MPL adds a reason.
     return RetryKind.TRANSIENT;
   }
@@ -244,7 +244,7 @@ public final class MplFailures {
 
   private static int deciding(List<DynamoDbEncryptionException> attempts) {
     for (int i = 0; i < attempts.size(); i++) {
-      if (attempts.get(i).isRetryable()) {
+      if (attempts.get(i).retryable()) {
         return i;
       }
     }

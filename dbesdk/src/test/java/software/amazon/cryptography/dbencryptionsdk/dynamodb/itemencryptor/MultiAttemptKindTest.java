@@ -85,7 +85,7 @@ class MultiAttemptKindTest {
     assertEquals(List.of(ErrorKind.NO_MATCHING_DATA_KEY, ErrorKind.VERIFICATION_FAILED), kinds(thrown));
     // The JCE exception AES-GCM threw is in the failed attempt's chain.
     assertInstanceOf(AEADBadTagException.class, thrown.failures().get(1).getCause().getCause());
-    assertFalse(thrown.isRetryable());
+    assertFalse(thrown.retryable());
   }
 
   @Test
@@ -205,14 +205,14 @@ class MultiAttemptKindTest {
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException.class
     );
     assertTrue(none.failures().isEmpty());
-    assertFalse(none.isRetryable());
+    assertFalse(none.retryable());
     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException wrapped = decryptFailing(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException.class,
       new IllegalStateException("my keyring", software.amazon.awssdk.core.exception.RetryableException.create("reset")),
       new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key")
     );
     assertEquals(List.of(ErrorKind.CUSTOM_COMPONENT, ErrorKind.NO_MATCHING_DATA_KEY), kinds(wrapped));
-    assertFalse(wrapped.isRetryable());
+    assertFalse(wrapped.retryable());
   }
 
   // Attempts that share a kind the order doesn't list. Only the first names a resource, so the
@@ -293,7 +293,7 @@ class MultiAttemptKindTest {
         "out of time", ApiCallTimeoutException.create(1000), Service.KMS, KEY
       )
     );
-    assertFalse(timedOut.isRetryable());
+    assertFalse(timedOut.retryable());
   }
 
   // A caller's keyring can let the AWS SDK exception through; it has that answer's kind.

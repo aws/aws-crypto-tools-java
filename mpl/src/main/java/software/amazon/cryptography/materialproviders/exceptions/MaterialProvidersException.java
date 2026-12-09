@@ -81,7 +81,7 @@ public abstract class MaterialProvidersException extends RuntimeException {
    * {@link ErrorKind#NO_RESPONSE}. False whenever the thread was interrupted (an {@link InterruptedException} cause):
    * a retry would fail at once and lose the cancellation.
    */
-  public boolean isRetryable() {
+  public boolean retryable() {
     if (findCause(InterruptedException.class).isPresent()) {
       return false;
     }

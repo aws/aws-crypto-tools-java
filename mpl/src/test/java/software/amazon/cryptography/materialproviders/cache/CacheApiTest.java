@@ -432,7 +432,7 @@ class CacheApiTest {
     assertFalse(get(cache, key("a")).isPresent());
     ThrottlingException thrown = assertThrows(ThrottlingException.class, () -> get(cache, key("b")));
     assertEquals("Storm cache inFlightTTL exceeded.", thrown.getMessage());
-    assertTrue(thrown.isRetryable());
+    assertTrue(thrown.retryable());
   }
 
   private static Optional<CacheEntry> get(CryptographicMaterialsCache cache, CacheKey key) {

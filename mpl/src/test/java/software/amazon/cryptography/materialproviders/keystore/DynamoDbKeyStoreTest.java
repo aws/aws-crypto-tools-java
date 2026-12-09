@@ -286,11 +286,11 @@ class DynamoDbKeyStoreTest {
     aws.kms().fail("Decrypt", null, ServiceError.accessDenied("denied"));
     AccessDeniedException denied = assertThrows(AccessDeniedException.class, () -> store.getActiveBranchKey(b -> b.branchKeyId("taken")));
     assertInstanceOf(software.amazon.awssdk.services.kms.model.KmsException.class, denied.getCause());
-    assertFalse(denied.isRetryable());
+    assertFalse(denied.retryable());
     aws.kms().clearFailures();
     aws.kms().fail("Decrypt", null, ServiceError.throttling("slow"));
     ThrottlingException throttled = assertThrows(ThrottlingException.class, () -> store.getActiveBranchKey(b -> b.branchKeyId("taken")));
-    assertTrue(throttled.isRetryable());
+    assertTrue(throttled.retryable());
     aws.kms().clearFailures();
     aws.kms().fail("Decrypt", null, ServiceError.of("InvalidCiphertextException", "bad"));
     ServiceException service = assertThrows(ServiceException.class, () -> store.getActiveBranchKey(b -> b.branchKeyId("taken")));
@@ -325,7 +325,7 @@ class DynamoDbKeyStoreTest {
         () -> builder(KmsConfiguration.kmsKeyArn(kmsKey)).kmsClient(unreachable).build().getActiveBranchKey(b -> b.branchKeyId("taken")).branchKeyMaterials()
       );
       assertInstanceOf(SdkClientException.class, dispatch.getCause());
-      assertTrue(dispatch.isRetryable());
+      assertTrue(dispatch.retryable());
     }
   }
 

@@ -290,7 +290,7 @@ class StormTrackerTest {
     waiter.thread.join(5000);
     ThrottlingException thrown = assertInstanceOf(ThrottlingException.class, waiter.result.get());
     assertEquals("Storm cache inFlightTTL exceeded.", thrown.getMessage());
-    assertTrue(thrown.isRetryable());
+    assertTrue(thrown.retryable());
   }
 
   @Test
@@ -305,7 +305,7 @@ class StormTrackerTest {
     ThrottlingException thrown = assertInstanceOf(ThrottlingException.class, waiter.result.get());
     assertEquals("Storm cache wait was interrupted.", thrown.getMessage());
     assertInstanceOf(InterruptedException.class, thrown.getCause());
-    assertFalse(thrown.isRetryable());
+    assertFalse(thrown.retryable());
     assertTrue(waiter.interruptedAfter.get());
   }
 

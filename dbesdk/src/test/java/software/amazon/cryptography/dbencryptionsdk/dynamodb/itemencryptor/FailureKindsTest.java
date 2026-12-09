@@ -126,7 +126,7 @@ class FailureKindsTest {
       NoMatchingDataKeyException.class,
       () -> encryptor(rawAes("reader", (byte) 2)).decryptItem(item)
     );
-    assertFalse(thrown.isRetryable());
+    assertFalse(thrown.retryable());
   }
 
   // NoMatchingDataKeyExample: a multi keyring whose generator is for another key and whose child
@@ -275,7 +275,7 @@ class FailureKindsTest {
         )
       )).decryptItem(item)
     );
-    assertTrue(throttled.isRetryable());
+    assertTrue(throttled.retryable());
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), throttled.service());
     assertEquals(Optional.of(DB_ESDK_KEY), throttled.resource());
     assertEquals(Optional.of("ThrottlingException"), throttled.errorCode());
@@ -511,7 +511,7 @@ class FailureKindsTest {
         new software.amazon.cryptography.materialproviders.exceptions.ServiceException("failed", aws("KMSInternalException"), Service.KMS, KEY)
       )).encryptItem(ITEM)
     );
-    assertFalse(answered.isRetryable());
+    assertFalse(answered.retryable());
     assertEquals(Optional.empty(), answered.retryKind());
     // An interrupted call is never retryable, because a retry would lose the cancellation.
     NoResponseException interrupted = assertKind(
@@ -520,7 +520,7 @@ class FailureKindsTest {
         "interrupted", new InterruptedException(), Service.KMS, KEY
       ))).encryptItem(ITEM)
     );
-    assertFalse(interrupted.isRetryable());
+    assertFalse(interrupted.retryable());
     assertEquals(Optional.empty(), interrupted.retryKind());
   }
 
@@ -528,7 +528,7 @@ class FailureKindsTest {
     try {
       encryptor(failingEncrypt(mplFailure)).encryptItem(ITEM);
     } catch (DynamoDbEncryptionException thrown) {
-      assertTrue(thrown.isRetryable(), thrown.toString());
+      assertTrue(thrown.retryable(), thrown.toString());
       return thrown.retryKind().orElseThrow();
     }
     return fail("no exception");

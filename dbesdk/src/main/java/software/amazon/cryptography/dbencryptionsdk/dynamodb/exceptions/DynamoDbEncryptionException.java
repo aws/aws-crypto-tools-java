@@ -42,7 +42,7 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
  * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
  * {@link #retryKind()} is that of the attempt that decided the kind (the first retryable one, or
- * the first of the chosen kind), so for a failure the DB-ESDK reports, {@link #isRetryable()} is
+ * the first of the chosen kind), so for a failure the DB-ESDK reports, {@link #retryable()} is
  * true exactly when an attempt is retryable. {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link
  * #requestId()} have a value only when every attempt has the same one. Several attempts are not in
  * the cause chain: the MPL keeps them as suppressed exceptions, so read them through {@link
@@ -138,13 +138,13 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
    * is retryable, such as a throttled or unanswered AWS call, including one of several keyring
    * attempts. False when the thread was interrupted, because a retry would lose the cancellation.
    */
-  public boolean isRetryable() {
+  public boolean retryable() {
     return retryKind != null;
   }
 
   /**
    * Why repeating the operation later might succeed, such as {@link RetryKind#THROTTLING}; empty
-   * exactly when {@link #isRetryable()} is false.
+   * exactly when {@link #retryable()} is false.
    */
   public Optional<RetryKind> retryKind() {
     return Optional.ofNullable(retryKind);

@@ -14,7 +14,7 @@ Status: draft for planning, 2026-11-23 (key store moved to `materialproviders.ke
 | The same root package as today (`software.amazon.cryptography.materialproviders`; the key store moves to `materialproviders.keystore`), shipped as `aws-cryptographic-material-providers` 2.0.0; it replaces the Dafny MPL, not runs beside it | Wire format: EDKs, the canonical encryption context, key store items. Existing data decrypts; nothing is re-encrypted. |
 | No `MaterialProviders` factory client and no `*Input`/`*Output` wrappers; every component has `builder()` | Pass/fail for every input (four approved exceptions, sec. 4) |
 | Enums for closed sets, immutable values, secrets as `SecretBytes`, `Optional` instead of null | Defaults, KMS and DynamoDB calls, cache behavior |
-| One unchecked exception root with `kind()` and `isRetryable()` | Member names and enum constants (only casing changes: `ALG_AES_256_...`, `branchKeyVersion`, `ddbTableName`; except `algorithmSuite()` and the key store's `branchKeyId`) |
+| One unchecked exception root with `kind()` and `retryable()` | Member names and enum constants (only casing changes: `ALG_AES_256_...`, `branchKeyVersion`, `ddbTableName`; except `algorithmSuite()` and the key store's `branchKeyId`) |
 
 ## 2. API names: current vs native
 
@@ -97,7 +97,7 @@ Status: draft for planning, 2026-11-23 (key store moved to `materialproviders.ke
 | `OpaqueError` | Removed: exceptions thrown by customer code pass through unchanged |
 | `KmsException` / `DynamoDbException` rethrown as-is | `AccessDeniedException`, `ThrottlingException`, `ResourceNotFoundException`, `ServiceException` or `NoResponseException`, with the SDK exception as cause (`findCause(KmsException.class)`) |
 
-`isRetryable()` follows an AWS client's default retry strategy in the AWS SDK for Java v2 when an AWS SDK exception is among the causes: throttling, a 500, 502, 503 or 504 answer, a retryable error code, or a call that got no answer is retryable; a call whose whole time ran out (`ApiCallTimeoutException`) is not. An RSA unwrap whose ciphertext the key doesn't produce is a `VerificationFailedException`; any other failure of the RSA implementation is a `SecurityProviderException`.
+`retryable()` follows an AWS client's default retry strategy in the AWS SDK for Java v2 when an AWS SDK exception is among the causes: throttling, a 500, 502, 503 or 504 answer, a retryable error code, or a call that got no answer is retryable; a call whose whole time ran out (`ApiCallTimeoutException`) is not. An RSA unwrap whose ciphertext the key doesn't produce is a `VerificationFailedException`; any other failure of the RSA implementation is a `SecurityProviderException`.
 
 An exception's cause is the exception it was made from, as in the AWS SDK for Java v2: an AWS SDK, JCE or caller's exception, or another MPL exception, such as a child keyring's failure under a multi keyring's `InvalidMaterialsException`. Each keeps its own cause, so a stack trace goes down to where the failure started. A `NoMatchingDataKeyException` lists every attempt in `failures()`; a single attempt is also its cause, and several attempts are suppressed exceptions. `awsErrorCode()` and `requestId()` are read from the direct cause only, so an MPL exception caused by another MPL exception has none of its own.
 
@@ -186,7 +186,7 @@ The prototype's results:
 6. Update exception handling:
    - catch `MaterialProvidersException`, or a specific subclass;
    - for SDK errors, use `findCause(KmsException.class)` instead of `catch (KmsException e)`;
-   - use `isRetryable()` for retry decisions.
+   - use `retryable()` for retry decisions.
 7. Pass secrets as `SecretBytes` or `byte[]` (copied; zero your own array), not `ByteBuffer`. A raw AES key can also be a JCA `SecretKey`.
 8. Replace `AlgorithmSuiteId` values with `EsdkAlgorithmSuite` or `DbeAlgorithmSuite` constants, and `GetAlgorithmSuiteInfo` with the matching enum's `fromBinaryId`.
 9. Replace each `CacheType` with a cache object. Build one cache per keyring unless you mean to share it: a `CacheType` reused for several keyrings gave each its own cache, but a reused cache object is one shared cache, whose entries keyrings share when their partition ids and logical key store names are equal. A shared `StormTrackingCache` is TTL-checked (R47).
