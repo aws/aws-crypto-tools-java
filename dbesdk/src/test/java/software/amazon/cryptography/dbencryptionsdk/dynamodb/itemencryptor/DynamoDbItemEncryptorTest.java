@@ -17,7 +17,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStructException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
@@ -454,7 +453,7 @@ class DynamoDbItemEncryptorTest {
     );
     assertEquals("Depth of attribute structure to serialize exceeds limit of 32", onEncrypt.getMessage());
     assertEquals("Depth of attribute structure to serialize exceeds limit of 32", onDecrypt.getMessage());
-    assertInstanceOf(DynamoToStructException.class, onEncrypt.getCause());
+    assertNull(onEncrypt.getCause());
   }
 
   private static void roundTripWithAttributeNamed(String name) {

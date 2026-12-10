@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
 
@@ -28,6 +29,9 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
  * canonicalized on encode: string/number set entries and map keys are ordered by
  * UTF-16 binary order, binary set entries by their raw bytes; lists keep their
  * order. Numbers are DynamoDB-normalized (see {@link NumberNormalizer}).
+ *
+ * <p>A value that can't be converted, in either direction, throws {@link InvalidItemException}:
+ * the values come from an item, and the message names what is wrong without the value.
  */
 public final class DynamoToStruct {
 
@@ -61,14 +65,18 @@ public final class DynamoToStruct {
   /** Deserialize a terminal back to a DynamoDB attribute. Rejects trailing bytes. */
   public static AttributeValue structuredToAttr(Terminal terminal) {
     if (terminal.typeId().length != TYPEID_LEN) {
-      throw new DynamoToStructException("Type ID must be two bytes");
+      throw InvalidItemException
+        .builder()
+        .message("Type ID must be two bytes")
+        .build();
     }
     byte[] value = terminal.value();
     Decoded decoded = decodeValue(value, 0, terminal.typeId(), value.length, 1);
     if (decoded.consumed() != value.length) {
-      throw new DynamoToStructException(
-        "Mismatch between length of encoded data and length of data"
-      );
+      throw InvalidItemException
+        .builder()
+        .message("Mismatch between length of encoded data and length of data")
+        .build();
     }
     return decoded.value();
   }
@@ -182,9 +190,10 @@ public final class DynamoToStruct {
       case L -> LIST;
       case NUL -> NULL;
       case BOOL -> BOOLEAN;
-      default -> throw new DynamoToStructException(
-        "Unsupported attribute type: " + attr.type()
-      );
+      default -> throw InvalidItemException
+        .builder()
+        .message("Unsupported attribute type: " + attr.type())
+        .build();
     };
   }
 
@@ -194,10 +203,13 @@ public final class DynamoToStruct {
     int depth
   ) {
     if (depth > MAX_STRUCTURE_DEPTH) {
-      throw new DynamoToStructException(
-        "Depth of attribute structure to serialize exceeds limit of " +
-        MAX_STRUCTURE_DEPTH
-      );
+      throw InvalidItemException
+        .builder()
+        .message(
+          "Depth of attribute structure to serialize exceeds limit of " +
+          MAX_STRUCTURE_DEPTH
+        )
+        .build();
     }
     byte[] base =
       switch (attr.type()) {
@@ -211,9 +223,10 @@ public final class DynamoToStruct {
         case L -> listToBytes(attr.l(), depth);
         case NUL -> new byte[0];
         case BOOL -> new byte[] { (byte) (attr.bool() ? 1 : 0) };
-        default -> throw new DynamoToStructException(
-          "Unsupported attribute type: " + attr.type()
-        );
+        default -> throw InvalidItemException
+          .builder()
+          .message("Unsupported attribute type: " + attr.type())
+          .build();
       };
     if (!prefix) {
       return base;
@@ -266,7 +279,10 @@ public final class DynamoToStruct {
     entries.sort(Arrays::compareUnsigned);
     for (int i = 1; i < entries.size(); i++) {
       if (Arrays.equals(entries.get(i - 1), entries.get(i))) {
-        throw new DynamoToStructException("Binary Set had duplicate values");
+        throw InvalidItemException
+          .builder()
+          .message("Binary Set had duplicate values")
+          .build();
       }
     }
     ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -294,9 +310,10 @@ public final class DynamoToStruct {
     for (String key : keys) {
       byte[] keyBytes = utf8(key);
       if (keyBytes.length < 1 || keyBytes.length > MAX_ATTR_NAME_LEN) {
-        throw new DynamoToStructException(
-          "Attribute name must be between 1 and 65535 UTF-8 bytes"
-        );
+        throw InvalidItemException
+          .builder()
+          .message("Attribute name must be between 1 and 65535 UTF-8 bytes")
+          .build();
       }
       out.writeBytes(STRING);
       writeU32(out, keyBytes.length);
@@ -316,17 +333,26 @@ public final class DynamoToStruct {
     int depth
   ) {
     if (depth > MAX_STRUCTURE_DEPTH) {
-      throw new DynamoToStructException(
-        "Depth of attribute structure to deserialize exceeds limit of " +
-        MAX_STRUCTURE_DEPTH
-      );
+      throw InvalidItemException
+        .builder()
+        .message(
+          "Depth of attribute structure to deserialize exceeds limit of " +
+          MAX_STRUCTURE_DEPTH
+        )
+        .build();
     }
     if (valueLen < 0 || pos + valueLen > data.length) {
-      throw new DynamoToStructException("Structured Data has too few bytes");
+      throw InvalidItemException
+        .builder()
+        .message("Structured Data has too few bytes")
+        .build();
     }
     if (Arrays.equals(typeId, NULL)) {
       if (valueLen != 0) {
-        throw new DynamoToStructException("NULL type did not have length zero");
+        throw InvalidItemException
+          .builder()
+          .message("NULL type did not have length zero")
+          .build();
       }
       return new Decoded(AttributeValue.fromNul(true), 0);
     }
@@ -352,9 +378,10 @@ public final class DynamoToStruct {
     }
     if (Arrays.equals(typeId, BOOLEAN)) {
       if (valueLen != 1) {
-        throw new DynamoToStructException(
-          "Boolean Structured Data has more than one byte"
-        );
+        throw InvalidItemException
+          .builder()
+          .message("Boolean Structured Data has more than one byte")
+          .build();
       }
       byte b = data[pos];
       if (b == 0x00) {
@@ -363,9 +390,10 @@ public final class DynamoToStruct {
       if (b == 0x01) {
         return new Decoded(AttributeValue.fromBool(true), 1);
       }
-      throw new DynamoToStructException(
-        "Boolean Structured Data had inappropriate value"
-      );
+      throw InvalidItemException
+        .builder()
+        .message("Boolean Structured Data had inappropriate value")
+        .build();
     }
     if (
       Arrays.equals(typeId, STRING_SET) || Arrays.equals(typeId, NUMBER_SET)
@@ -386,7 +414,10 @@ public final class DynamoToStruct {
     if (Arrays.equals(typeId, MAP)) {
       return decodeMap(data, pos, valueLen, depth);
     }
-    throw new DynamoToStructException("Unsupported TerminalTypeId");
+    throw InvalidItemException
+      .builder()
+      .message("Unsupported TerminalTypeId")
+      .build();
   }
 
   private static Decoded decodeStringSet(
@@ -469,7 +500,10 @@ public final class DynamoToStruct {
       requireBytes(p, TYPEID_LEN + LENGTH_LEN, end);
       byte[] keyType = slice(data, p, TYPEID_LEN);
       if (!Arrays.equals(keyType, STRING)) {
-        throw new DynamoToStructException("Key of Map is not String");
+        throw InvalidItemException
+          .builder()
+          .message("Key of Map is not String")
+          .build();
       }
       int keyLen = readU32(data, p + TYPEID_LEN);
       int keyPos = p + TYPEID_LEN + LENGTH_LEN;
@@ -500,9 +534,10 @@ public final class DynamoToStruct {
     String what
   ) {
     if (valueLen < LENGTH_LEN) {
-      throw new DynamoToStructException(
-        what + " Structured Data has less than 4 bytes"
-      );
+      throw InvalidItemException
+        .builder()
+        .message(what + " Structured Data has less than 4 bytes")
+        .build();
     }
     return readU32(data, pos);
   }
@@ -514,7 +549,10 @@ public final class DynamoToStruct {
 
   private static void requireBytes(int pos, int len, int end) {
     if (len < 0 || pos + len > end) {
-      throw new DynamoToStructException("Structured Data has too few bytes");
+      throw InvalidItemException
+        .builder()
+        .message("Structured Data has too few bytes")
+        .build();
     }
   }
 
@@ -525,7 +563,10 @@ public final class DynamoToStruct {
       ((data[pos + 2] & 0xFF) << 8) |
       (data[pos + 3] & 0xFF);
     if (value < 0) {
-      throw new DynamoToStructException("Length was too big");
+      throw InvalidItemException
+        .builder()
+        .message("Length was too big")
+        .build();
     }
     return value;
   }
@@ -556,7 +597,10 @@ public final class DynamoToStruct {
     Set<String> seen = new HashSet<>();
     for (String value : values) {
       if (!seen.add(value)) {
-        throw new DynamoToStructException(message);
+        throw InvalidItemException
+          .builder()
+          .message(message)
+          .build();
       }
     }
   }
@@ -574,7 +618,10 @@ public final class DynamoToStruct {
         .decode(ByteBuffer.wrap(data, pos, len))
         .toString();
     } catch (CharacterCodingException e) {
-      throw new DynamoToStructException("Invalid UTF-8 in encoded value");
+      throw InvalidItemException
+        .builder()
+        .message("Invalid UTF-8 in encoded value")
+        .build();
     }
   }
 

@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStructException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
 
@@ -160,11 +159,7 @@ public final class SelectorContext {
       Arrays.copyOfRange(serialized, 2, serialized.length),
       Arrays.copyOfRange(serialized, 0, 2)
     );
-    try {
-      return DynamoToStruct.structuredToAttr(terminal);
-    } catch (DynamoToStructException e) {
-      throw failure(e.getMessage());
-    }
+    return DynamoToStruct.structuredToAttr(terminal);
   }
 
   // Dafny's DDB.IsValid_AttributeName: at most 65535 UTF-16 code units, and empty is allowed.

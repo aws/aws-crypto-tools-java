@@ -7,7 +7,6 @@ import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStructException;
 
 /**
  * A terminal location: the parsed form of a beacon's source-value path into a DynamoDB
@@ -87,9 +86,10 @@ public final class TermLoc {
 
   /**
    * The located attribute serialized to its top-level value bytes (via
-   * {@link DynamoToStruct}), or empty if the attribute is absent. A genuine
-   * serialization problem surfaces as a {@link DynamoToStructException}, distinct from
-   * the empty "absent" result.
+   * {@link DynamoToStruct}), or empty if the attribute is absent. A value that can't be
+   * serialized throws {@link
+   * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException}
+   * instead of returning empty.
    */
   public Optional<byte[]> termToBytes(Map<String, AttributeValue> item) {
     return termToAttr(item)

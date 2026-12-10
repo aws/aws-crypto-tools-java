@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 class NumberNormalizerTest {
 
@@ -35,8 +36,8 @@ class NumberNormalizerTest {
 
   @Test
   void rejectsEmptyString() {
-    DynamoToStructException thrown = assertThrows(
-      DynamoToStructException.class,
+    InvalidItemException thrown = assertThrows(
+      InvalidItemException.class,
       () -> NumberNormalizer.normalizeNumber("")
     );
     assertEquals(
@@ -48,7 +49,7 @@ class NumberNormalizerTest {
   @Test
   void rejectsNonDigitCharacter() {
     assertThrows(
-      DynamoToStructException.class,
+      InvalidItemException.class,
       () -> NumberNormalizer.normalizeNumber("12a3")
     );
   }
@@ -56,8 +57,8 @@ class NumberNormalizerTest {
   @Test
   void rejectsMoreThan38SignificantDigits() {
     String thirtyNine = "1".repeat(39);
-    DynamoToStructException thrown = assertThrows(
-      DynamoToStructException.class,
+    InvalidItemException thrown = assertThrows(
+      InvalidItemException.class,
       () -> NumberNormalizer.normalizeNumber(thirtyNine)
     );
     assertEquals(

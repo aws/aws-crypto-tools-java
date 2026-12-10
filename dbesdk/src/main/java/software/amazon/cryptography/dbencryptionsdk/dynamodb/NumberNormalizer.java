@@ -1,6 +1,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.math.BigInteger;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
  * DynamoDB number normalization (DynamoToStruct behavior spec §4), a faithful
@@ -25,12 +26,15 @@ public final class NumberNormalizer {
   /**
    * Returns the normalized form of {@code input}.
    *
-   * @throws DynamoToStructException if {@code input} is not a valid DynamoDB number. The message says
+   * @throws InvalidItemException if {@code input} is not a valid DynamoDB number. The message says
    *     what is wrong, never the number, because the number can be an item's plaintext value.
    */
   public static String normalizeNumber(String input) {
     if (input.isEmpty()) {
-      throw new DynamoToStructException("An empty string is not a valid number.");
+      throw InvalidItemException
+        .builder()
+        .message("An empty string is not a valid number.")
+        .build();
     }
     boolean negative = false;
     String n = input;
@@ -42,7 +46,10 @@ public final class NumberNormalizer {
       n = n.substring(1);
     }
     if (n.isEmpty()) {
-      throw new DynamoToStructException("An empty string is not a valid number.");
+      throw InvalidItemException
+        .builder()
+        .message("An empty string is not a valid number.")
+        .build();
     }
     String normalized = trimZerosFromValidNumber(normalizePositive(n));
     return (negative && !normalized.equals("0"))
@@ -74,9 +81,10 @@ public final class NumberNormalizer {
 
     String digitsOfPrecision = skipAllTrailingZeros(skipLeadingZeros(value));
     if (digitsOfPrecision.length() > MAX_SIGNIFICANT_DIGITS) {
-      throw new DynamoToStructException(
-        "Attempting to store more than 38 significant digits in a Number."
-      );
+      throw InvalidItemException
+        .builder()
+        .message("Attempting to store more than 38 significant digits in a Number.")
+        .build();
     }
     if (digitsOfPrecision.isEmpty()) {
       return "0";
@@ -86,16 +94,18 @@ public final class NumberNormalizer {
     BigInteger leadingZeros = BigInteger.valueOf(countZeros(value));
     if (newPos.signum() <= 0) {
       if (newPos.subtract(leadingZeros).compareTo(MIN_EXPONENT_MAGNITUDE) < 0) {
-        throw new DynamoToStructException(
-          "Attempting to store a number with magnitude smaller than supported range."
-        );
+        throw InvalidItemException
+          .builder()
+          .message("Attempting to store a number with magnitude smaller than supported range.")
+          .build();
       }
       return "0." + zeros(newPos.negate().intValueExact()) + value;
     } else if (newPos.compareTo(BigInteger.valueOf(value.length())) >= 0) {
       if (newPos.subtract(leadingZeros).compareTo(MAX_EXPONENT_MAGNITUDE) > 0) {
-        throw new DynamoToStructException(
-          "Attempting to store a number with magnitude larger than supported range."
-        );
+        throw InvalidItemException
+          .builder()
+          .message("Attempting to store a number with magnitude larger than supported range.")
+          .build();
       }
       return value + zeros(newPos.intValueExact() - value.length());
     } else {
@@ -112,9 +122,10 @@ public final class NumberNormalizer {
     if (n.charAt(preDot) == '.') {
       int postDot = countDigits(n, preDot + 1);
       if (preDot + postDot == 0) {
-        throw new DynamoToStructException(
-          "Number needs digits either before or after the decimal point."
-        );
+        throw InvalidItemException
+          .builder()
+          .message("Number needs digits either before or after the decimal point.")
+          .build();
       }
       int len = preDot + postDot + 1;
       String digits = n.substring(0, preDot) + n.substring(preDot + 1, len);
@@ -124,12 +135,16 @@ public final class NumberNormalizer {
       if (isExponent(n.charAt(len))) {
         return new Parsed(digits, preDot, strToInt(n.substring(len + 1)));
       }
-      throw new DynamoToStructException("Invalid character in number.");
+      throw InvalidItemException
+        .builder()
+        .message("Invalid character in number.")
+        .build();
     }
     if (preDot == 0) {
-      throw new DynamoToStructException(
-        "Number needs digits either before or after the decimal point."
-      );
+      throw InvalidItemException
+        .builder()
+        .message("Number needs digits either before or after the decimal point.")
+        .build();
     }
     if (isExponent(n.charAt(preDot))) {
       return new Parsed(
@@ -138,7 +153,10 @@ public final class NumberNormalizer {
         strToInt(n.substring(preDot + 1))
       );
     }
-    throw new DynamoToStructException("Invalid character in number.");
+    throw InvalidItemException
+      .builder()
+      .message("Invalid character in number.")
+      .build();
   }
 
   private static String trimZerosFromValidNumber(String value) {
@@ -193,12 +211,18 @@ public final class NumberNormalizer {
 
   private static BigInteger strToInt(String s) {
     if (s.isEmpty()) {
-      throw new DynamoToStructException("An empty string is not a valid number.");
+      throw InvalidItemException
+        .builder()
+        .message("An empty string is not a valid number.")
+        .build();
     }
     char first = s.charAt(0);
     if (first == '-' || first == '+') {
       if (s.length() <= 1) {
-        throw new DynamoToStructException("An empty string is not a valid number.");
+        throw InvalidItemException
+          .builder()
+          .message("An empty string is not a valid number.")
+          .build();
       }
       BigInteger magnitude = strToIntInner(s.substring(1));
       return first == '-' ? magnitude.negate() : magnitude;
@@ -211,9 +235,10 @@ public final class NumberNormalizer {
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (!isDecimalDigit(c)) {
-        throw new DynamoToStructException(
-          "The exponent has a character that is not a decimal digit."
-        );
+        throw InvalidItemException
+          .builder()
+          .message("The exponent has a character that is not a decimal digit.")
+          .build();
       }
       acc = acc.multiply(BigInteger.TEN).add(BigInteger.valueOf(c - '0'));
     }

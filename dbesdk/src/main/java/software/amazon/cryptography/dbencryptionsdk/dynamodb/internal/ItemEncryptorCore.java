@@ -9,7 +9,6 @@ import java.util.Objects;
 import java.util.TreeSet;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStructException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
@@ -87,7 +86,7 @@ public final class ItemEncryptorCore {
     }
 
     Map<String, CryptoAction> actions = config.attributeActionsOnEncrypt();
-    Map<String, Terminal> structured = toStructured(
+    Map<String, Terminal> structured = DynamoToStruct.itemToStructured(
       plaintextItem,
       actions
     );
@@ -141,7 +140,7 @@ public final class ItemEncryptorCore {
     }
 
     Map<String, CryptoAction> actions = config.attributeActionsOnEncrypt();
-    Map<String, Terminal> structured = toStructured(
+    Map<String, Terminal> structured = DynamoToStruct.itemToStructured(
       encryptedItem,
       actions
     );
@@ -196,19 +195,6 @@ public final class ItemEncryptorCore {
           )
           .build();
       }
-    }
-  }
-
-  // DynamoToStruct refuses an attribute value it can't serialize, for example one nested more than
-  // 32 levels deep. That is a problem with the item's content, on encrypt and decrypt alike.
-  private static Map<String, Terminal> toStructured(
-    Map<String, AttributeValue> item,
-    Map<String, CryptoAction> actions
-  ) {
-    try {
-      return DynamoToStruct.itemToStructured(item, actions);
-    } catch (DynamoToStructException e) {
-      throw InvalidItemException.builder().message(e.getMessage()).cause(e).build();
     }
   }
 

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 class DynamoToStructTest {
 
@@ -266,8 +267,8 @@ class DynamoToStructTest {
 
   @Test
   void rejectsDuplicateStringSetEntry() {
-    DynamoToStructException thrown = assertThrows(
-      DynamoToStructException.class,
+    InvalidItemException thrown = assertThrows(
+      InvalidItemException.class,
       () ->
         DynamoToStruct.attrToStructured(
           AttributeValue.fromSs(List.of("a", "a"))
@@ -278,8 +279,8 @@ class DynamoToStructTest {
 
   @Test
   void rejectsNullTerminalWithNonZeroLength() {
-    DynamoToStructException thrown = assertThrows(
-      DynamoToStructException.class,
+    InvalidItemException thrown = assertThrows(
+      InvalidItemException.class,
       () -> DynamoToStruct.structuredToAttr(new Terminal(b(0), b(0, 0)))
     );
     assertEquals("NULL type did not have length zero", thrown.getMessage());
@@ -300,8 +301,8 @@ class DynamoToStructTest {
     AttributeValue atLimit = alternatingNesting(31);
     AttributeValue overLimit = alternatingNesting(32);
     assertEquals(atLimit, DynamoToStruct.structuredToAttr(DynamoToStruct.attrToStructured(atLimit)));
-    DynamoToStructException thrown = assertThrowsExactly(
-      DynamoToStructException.class,
+    InvalidItemException thrown = assertThrowsExactly(
+      InvalidItemException.class,
       () -> DynamoToStruct.attrToStructured(overLimit)
     );
     assertEquals("Depth of attribute structure to serialize exceeds limit of 32", thrown.getMessage());
@@ -323,8 +324,8 @@ class DynamoToStructTest {
       .put(inner.typeId())
       .putInt(value.length)
       .put(value);
-    DynamoToStructException thrown = assertThrowsExactly(
-      DynamoToStructException.class,
+    InvalidItemException thrown = assertThrowsExactly(
+      InvalidItemException.class,
       () -> DynamoToStruct.structuredToAttr(new Terminal(wrapped, b(2, 0)))
     );
     assertEquals("Depth of attribute structure to deserialize exceeds limit of 32", thrown.getMessage());
