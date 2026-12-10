@@ -106,3 +106,53 @@ still catches `TermLoc.make`'s failure for a query attribute that is not a path 
 
 Not tested: the two `SecurityProviderException` sites (they need a JVM without the algorithm) and the empty
 beacon key from a caller's key store.
+
+## 4. `DynamoDbEncryptionTransformsException` (40 sites)
+
+| Site | Condition | Kind |
+|---|---|---|
+| `DynamoDbEncryptionInterceptor.modifyRequest` x2 | the interceptor on a client of another service; on an async client | `InvalidConfigurationException` (PR #16 `InterceptorConfigurationErrorsExample`: "added to a client for a service other than DynamoDB") |
+| `DynamoDbEncryptionInterceptor.modifyRequest` | an operation the interceptor does not know (or none) | `UnsupportedRequestException` |
+| `DynamoDbEncryptionTransforms` x15 | legacy parameters (`Expected` x2, `AttributeUpdates`, `ConditionalOperator` x3, `AttributesToGet`, `KeyConditions`/`ScanFilter`, `QueryFilter`); PartiQL on an encrypted table or with no table name (2); a condition expression on an encrypted attribute; an update expression on a signed attribute; a `TransactWriteItems` entry with no operation; an `UpdateItem` response with signed attributes but not the whole item | `UnsupportedRequestException` (PR #16 `UnsupportedRequestErrorsExample`, `ExpressionErrorsExample`) |
+| `DynamoDbEncryptionTransforms.requireExpressionLength` | a key condition or filter expression over 4096 characters | `UnsupportedRequestException` (decision 1 below) |
+| `DynamoDbEncryptionTransforms.requireWriteable` | an item to write with an `aws_dbe_` attribute name | `InvalidItemException` (PR #16 `ReservedNameErrorsExample`) |
+| `DynamoDbEncryptionTransforms` x4 | a response that does not fit its request: `TransactGetItems` count; a `BatchWriteItem` `UnprocessedItems` table, item or partition key not in the request | `ServiceException` ("a service answered in a way the library could not use"; decision 3 below) |
+| `SearchInfo.addSignedBeacons` | an item's own value for a signed compound beacon differs from the computed one | `InvalidItemException` (PR #16 `CompoundBeaconErrorsExample`) |
+| `SearchInfo.encryptedBeacons` | a multi-tenant write, "not yet supported on the native write path" | `InternalException`; not reachable |
+| `QueryBeaconizer` x13 | a name or value missing from the expression maps; a value in two contexts; an encrypted field without a beacon or with a part-only beacon; an operation a standard or compound beacon cannot answer; `BETWEEN` bounds not comparable; a compound value not supplied or not matching; a function on an encrypted field | `UnsupportedRequestException` (PR #16 `BeaconSearchErrorsExample`, which catches the parent `ValidationException`) |
+| `ExpressionEvaluator.error` (one factory, 12 messages) | the filter expression, evaluated over decrypted items, is malformed or compares the wrong types | `UnsupportedRequestException`; the expression is the request's |
+
+## 5. Multi-item reads name the failing item by position (D-039, Q13)
+
+`DynamoDbEncryptionTransforms.decryptAt` decrypts one item of a Query, Scan (both paths, with and without
+beacons), `BatchGetItem` or `TransactGetItems` response. When the item's decryption throws a DB-ESDK
+exception, it throws a new exception of the same kind (`internal.ExceptionBuilders.located`): message
+"Failed to decrypt item at index <i> [for table <name>] of the <Operation> response: " + the item's
+message; cause the item's exception; `service()`, `resource()`, `retryKind()` and `failures()` copied, and
+`errorCode()`/`requestId()` read through the cause. The index is the item's 0-based position in the
+response list (for `BatchGetItem`, in that table's list). Key values never appear (Q9 test
+`aTamperedItemInAQueryResponseIsNamedByPositionOnly`). A single-item read (`GetItem`, and the returned item
+of `PutItem`, `UpdateItem`, `DeleteItem`) throws the item's exception as it is. Filter evaluation failures
+are about the expression, not an item, and get no position. Dafny has no position (its message is the
+item's); this changes no failing input.
+
+This is the one place a DB-ESDK exception does not reach the caller unchanged (D-044): D-039 needs the
+position, and the message is the only place a caller-independent position fits without new API. Listed.
+
+`ExceptionBuilders.forKind` is `MplFailures.builderFor` moved to `internal`, so both use it.
+
+## 6. Decisions made here (listed for the operator)
+1. Over-long Query/Scan expression (run 2026-12-04-3 decision 2): `UnsupportedRequestException`. DynamoDB caps
+   expressions at 4 KB too and would reject the request; the DB-ESDK rejects it before rewriting, the
+   same as its other "can't rewrite this request" checks.
+2. `AttributeValue` with no member set (D-054): `InvalidItemException` in an item (attribute serialization,
+   virtual field and compound part sources); `UnsupportedRequestException` in a Query/Scan value.
+3. A DynamoDB response that does not fit its request (`TransactGetItems` count, `BatchWriteItem`
+   `UnprocessedItems`): `ServiceException`. Alternative: `UnsupportedRequestException` (a caller passing
+   mismatched request and response to the transforms directly), or `InternalException`.
+4. A value in a query rejected by a check shared with the write path: `UnsupportedRequestException`,
+   converted in `StandardBeaconHasher.getBeaconValue`.
+5. Unreachable multi-tenant and consistency checks: `InternalException`, except "Need KeyId ... no KeyId
+   found in query", which is `UnsupportedRequestException` so it needs no change when multi-tenant lands.
+6. A caller's cache or key store returning unusable beacon materials: `InvalidMaterialsException`.
+7. Q13's position wraps the item's exception in a new one (section 5).

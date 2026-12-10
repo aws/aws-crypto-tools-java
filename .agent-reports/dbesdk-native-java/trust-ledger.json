@@ -4813,6 +4813,174 @@
       "component": "OneErrorFormat",
       "status": "TRUSTED",
       "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "rejectsWhatItCannotProtect",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kinds changed (InvalidConfigurationException x2, UnsupportedRequestException); failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "aMissingOperationNameIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aComparedValueThatIsNotLessThanComparableIsNotShown",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "betweenBoundsThatAreNotLessThanComparableAreNotShown",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aTamperedItemInAQueryResponseIsNamedByPositionOnly",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new (Q13 with Q9); probe: the item's values added to the position message, test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "sizeOnBeaconIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "standardBeaconRejectsInequality",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "valueUsedInTwoBeaconContextsIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+      "test": "queryingAnEncryptedNonBeaconFieldIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "aMalformedExpressionIsAnUnsupportedRequest",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "renamed; kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputRejectsReservedAttributeName",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "putInputRejectsConditionOnEncryptedAttribute",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "transactGetOutputRejectsCountMismatch",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to ServiceException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "updateInputRejectsSignedAttributeInExpression",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "updateOutputUpdatedNewRejectsSignedAttribute",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "transactWriteInputRejectsItemWithNoOperation",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryInputRejectsLegacyAttributesToGet",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "partiqlRejectsEncryptedTable",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryAndScanRejectAnExpressionOver4096Characters",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryAndScanOutputsRejectAnExpressionOver4096Characters",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "queryAndScanWithBeaconsRejectAnExpressionOver4096Characters",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "transactWriteRejectsAnEmptyItemBeforeCheckingExpressions",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aFailedItemInAMultiItemReadIsNamedByPosition",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new (Q13); failed before decryptAt existed; probe: located() without the retry kind, test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aFailedSingleItemReadThrowsTheItemsException",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new; pins current behavior; probe: GetItem output routed through decryptAt, test failed"
     }
   ]
 }
