@@ -26,7 +26,8 @@ public final class ItemBranchKeyIds {
       utf8.put(entry.getKey(), entry.getValue().getBytes(StandardCharsets.UTF_8));
     }
     BranchKeyIdRequest itemRequest = BranchKeyIdRequest.builder().attributes(SelectorContext.of(utf8)).build();
-    String branchKeyId = supplier.getBranchKeyId(itemRequest);
+    // The DB-ESDK has no resource type for a branch key ID supplier, so its failures name none.
+    String branchKeyId = CallerComponents.call(() -> supplier.getBranchKeyId(itemRequest), null);
     return GetBranchKeyIdResponse.builder().branchKeyId(branchKeyId).build();
   }
 }

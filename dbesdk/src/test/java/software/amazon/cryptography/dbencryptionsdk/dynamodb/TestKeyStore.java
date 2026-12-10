@@ -20,13 +20,13 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 public final class TestKeyStore implements KeyStore {
 
   private final byte[] beaconKey;
-  private final MaterialProvidersException beaconKeyFailure;
+  private final RuntimeException beaconKeyFailure;
   private final MaterialProvidersException keyStoreInfoFailure;
   private int beaconKeyReads;
 
   private TestKeyStore(
     byte[] beaconKey,
-    MaterialProvidersException beaconKeyFailure,
+    RuntimeException beaconKeyFailure,
     MaterialProvidersException keyStoreInfoFailure
   ) {
     this.beaconKey = beaconKey;
@@ -40,7 +40,7 @@ public final class TestKeyStore implements KeyStore {
   }
 
   /** Throws {@code failure} from every beacon key read. */
-  public static TestKeyStore failingBeaconKeyReads(MaterialProvidersException failure) {
+  public static TestKeyStore failingBeaconKeyReads(RuntimeException failure) {
     return new TestKeyStore(null, failure, null);
   }
 

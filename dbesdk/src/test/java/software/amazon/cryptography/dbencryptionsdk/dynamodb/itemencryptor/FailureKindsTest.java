@@ -24,6 +24,7 @@ import software.amazon.awssdk.core.exception.RetryableException;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
@@ -53,8 +54,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 /**
  * Every failure the error-handling examples show for the item encryptor reaches the caller as one
  * DB-ESDK exception kind, never a StructuredEncryption or Material Providers Library class, with
- * the decrypt-materials failures classified by what the keyring attempts reported. A caller's own
- * keyring exception is the one case that reaches the caller unchanged.
+ * the decrypt-materials failures classified by what the keyring attempts reported.
  */
 class FailureKindsTest {
 
@@ -346,19 +346,19 @@ class FailureKindsTest {
     assertSame(timedOut, noAnswer.failures().get(0).findCause(SdkClientException.class).orElseThrow());
   }
 
-  // A caller's keyring that fails with its own exception: alone, that exception reaches the caller,
-  // as it does when a caller's materials manager throws it directly; next to a data key for another
-  // key, the priority order puts the data key first, and the caller's exception is a failed attempt.
+  // A caller's keyring that fails with its own exception: alone, it decides, and the caller gets a
+  // CustomComponentException; next to a data key for another key, the priority order puts the data
+  // key first, and the caller's exception is a failed attempt.
   @Test
   void aCallersKeyringFailureIsAFailedAttempt() {
     Map<String, AttributeValue> item = encrypted();
     IllegalStateException callersOwn = new IllegalStateException("keyring bug");
-    try {
-      encryptor(failingDecrypt(attempts(callersOwn))).decryptItem(item);
-      fail("no exception");
-    } catch (IllegalStateException thrown) {
-      assertSame(callersOwn, thrown);
-    }
+    CustomComponentException alone = assertKind(
+      CustomComponentException.class,
+      () -> encryptor(failingDecrypt(attempts(callersOwn))).decryptItem(item)
+    );
+    assertSame(callersOwn, alone.failures().get(0).getCause());
+    assertSame(callersOwn, alone.findCause(IllegalStateException.class).orElseThrow());
     NoMatchingDataKeyException thrown = assertKind(
       NoMatchingDataKeyException.class,
       () -> encryptor(failingDecrypt(attempts(anotherKey(), callersOwn))).decryptItem(item)

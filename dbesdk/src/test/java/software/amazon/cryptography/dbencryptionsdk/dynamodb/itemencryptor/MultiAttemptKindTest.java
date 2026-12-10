@@ -311,13 +311,14 @@ class MultiAttemptKindTest {
     assertEquals(Optional.empty(), thrown.errorCode());
   }
 
-  // A DB-ESDK exception a caller's keyring threw as its only attempt reaches the caller unchanged,
-  // as a caller's own exception does.
+  // A DB-ESDK exception among the attempts is the attempt itself, and decides with its own kind.
   @Test
-  void aDbEsdkExceptionACallersKeyringThrewAloneReachesTheCallerUnchanged() {
+  void aDbEsdkExceptionAmongTheAttemptsIsTheAttemptItself() {
     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException own =
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.builder().message("mine").build();
-    assertSame(own, decryptFailing(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.class, own));
+    software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException thrown =
+      decryptFailing(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException.class, own);
+    assertSame(own, thrown.failures().get(0));
   }
 
   // Nested attempts are listed in place, and each attempt is converted with its own details.

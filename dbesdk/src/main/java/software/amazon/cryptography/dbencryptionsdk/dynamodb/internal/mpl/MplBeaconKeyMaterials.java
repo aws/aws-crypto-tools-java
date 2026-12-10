@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconKeyMaterialsSource;
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.cache.CacheEntry;
@@ -55,13 +56,15 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
 
   /** The key store's logical name, which beacon key cache identifiers include. */
   public static String logicalKeyStoreName(KeyStore keyStore) {
-    return converted(() -> keyStore.getKeyStoreInfo().logicalKeyStoreName());
+    return fromComponent(keyStore, () -> keyStore.getKeyStoreInfo().logicalKeyStoreName(), null);
   }
 
   @Override
   public Optional<CachedKeys> cached(byte[] cacheIdentifier) {
-    Optional<CacheEntry> entry = converted(() ->
-      cache.getCacheEntry(GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build()).entry()
+    Optional<CacheEntry> entry = fromComponent(
+      cache,
+      () -> cache.getCacheEntry(GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build()).entry(),
+      null
     );
     if (entry.isEmpty()) {
       return Optional.empty();
@@ -88,8 +91,10 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     long creationTimeSeconds,
     long expiryTimeSeconds
   ) {
-    BeaconKeyMaterials materials = converted(() ->
-      keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials()
+    BeaconKeyMaterials materials = fromComponent(
+      keyStore,
+      () -> keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials(),
+      BranchKeyResource.of(beaconKeyId)
     );
     SecretBytes beaconKey = materials
       .beaconKey()
@@ -110,8 +115,10 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
         .creationTime(Instant.ofEpochSecond(creationTimeSeconds))
         .expiryTime(Instant.ofEpochSecond(expiryTimeSeconds))
         .build();
-      converted(() ->
-        cache.putCacheEntry(PutCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).entry(entry).build())
+      fromComponent(
+        cache,
+        () -> cache.putCacheEntry(PutCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).entry(entry).build()),
+        null
       );
     } finally {
       secrets.values().forEach(SecretBytes::destroy);
@@ -123,6 +130,13 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     Map<String, byte[]> arrays = new LinkedHashMap<>();
     keys.forEach((name, key) -> arrays.put(name, key.toByteArray()));
     return arrays;
+  }
+
+  // A key store or cache the caller implemented can throw anything, converted as a caller's
+  // component's exception naming beaconKey; the MPL's throw only MPL exceptions. The DB-ESDK has no
+  // resource type for a cache or a key store as a whole, so those calls name none.
+  private static <T> T fromComponent(Object component, Supplier<T> call, BranchKeyResource beaconKey) {
+    return CallerComponents.isMpls(component) ? converted(call) : CallerComponents.call(call, beaconKey);
   }
 
   private static <T> T converted(Supplier<T> mplCall) {

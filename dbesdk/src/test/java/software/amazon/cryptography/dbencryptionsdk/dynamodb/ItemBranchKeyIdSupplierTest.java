@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
@@ -143,9 +145,9 @@ class ItemBranchKeyIdSupplierTest {
     );
   }
 
-  // Dafny passes the customer's own failure through unchanged (Opaque); so does the default method.
+  // The supplier's own exception is the cause of a CustomComponentException.
   @Test
-  void theSuppliersOwnFailureReachesTheCaller() {
+  void theSuppliersOwnFailureIsACustomComponentFailure() {
     IllegalStateException failure = new IllegalStateException("tenant unknown");
     ItemBranchKeyIdSupplier supplier = request -> {
       throw failure;
@@ -159,6 +161,8 @@ class ItemBranchKeyIdSupplierTest {
         )
       )
       .build();
-    assertSame(failure, assertThrowsExactly(IllegalStateException.class, () -> supplier.getBranchKeyId(request)));
+    CustomComponentException thrown = assertThrowsExactly(CustomComponentException.class, () -> supplier.getBranchKeyId(request));
+    assertSame(failure, thrown.getCause());
+    assertEquals(Optional.empty(), thrown.resource());
   }
 }

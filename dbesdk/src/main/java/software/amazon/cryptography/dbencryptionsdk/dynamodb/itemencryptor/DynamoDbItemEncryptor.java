@@ -10,6 +10,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryptorConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryptorCore;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.CallerComponents;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.DefaultCmm;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
@@ -146,7 +147,9 @@ public final class DynamoDbItemEncryptor {
       return new DynamoDbItemEncryptor(
         new ItemEncryptorCore(
           config.build(),
-          cmm != null ? cmm : DefaultCmm.forKeyring(keyring),
+          cmm != null
+            ? CallerComponents.materialsManager(cmm)
+            : DefaultCmm.forKeyring(CallerComponents.keyring(keyring)),
           algorithmSuite
         )
       );
