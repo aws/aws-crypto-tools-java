@@ -115,5 +115,10 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-059 | No abbreviated names in identifiers | approved (2026-12-04) |
 | D-060 | `StandardBeacon` equality leaves out the kept virtual field | open |
 | D-061 | Share chains and cycles fail `build()` with an actionable message | open |
+| D-062 | A dependency's message is copied as is; documented and pinned by a test | approved (2026-12-09) |
+| D-063 | StructuredEncryption exceptions get `retryable()` from the MPL exception in the cause chain | approved (2026-12-09) |
+| D-064 | StructuredEncryption's JCE conversions copy the JCE message | approved (2026-12-09) |
+| D-065 | AWS SDK pinned in this repository's builds; 2.31.48 documented as the tested version | approved (2026-12-09) |
+| D-066 | No Gradle dependency locking for now | approved (2026-12-09) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.

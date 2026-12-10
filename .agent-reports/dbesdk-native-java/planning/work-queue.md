@@ -37,6 +37,12 @@ Update it at the end of every run (done items out, new decisions in).
   only); no Dafny-compiled code in the native APIs or the test runner; native MPL only; delete files by
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
+## Small follow-ups from run 2026-12-09-2 (do first, one commit each, then the queue below)
+- D-062: Javadoc that a component's or AWS message is copied as is, and a test that pins it.
+- D-063: `StructuredEncryptionException.retryable()` from the MPL exception in the cause chain.
+- D-064: StructuredEncryption's ten JCE conversions copy the JCE message.
+- D-065: document 2.31.48 as the tested AWS SDK version. D-066: nothing to build.
+
 ## Build next, in this order (one component per session when each is large; stop between components)
 The first three items of the earlier queue (RetryableRename, WrappedMessages and Q9,
 DependencyTracking) are done and pushed (run 2026-12-09-2). Full task text for items 1-3 is in
