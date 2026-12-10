@@ -62,7 +62,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
 
   /** The key store's logical name, which beacon key cache identifiers include. */
   public static String logicalKeyStoreName(KeyStore keyStore) {
-    return fromComponent(
+    return read(
       !CallerComponents.isMaterialProvidersClass(keyStore),
       () -> keyStore.getKeyStoreInfo().logicalKeyStoreName(),
       null
@@ -71,7 +71,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
 
   @Override
   public Optional<CachedKeys> cached(byte[] cacheIdentifier) {
-    Optional<CacheEntry> entry = fromComponent(
+    Optional<CacheEntry> entry = read(
       callersCache,
       () -> cache.getCacheEntry(GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build()).entry(),
       null
@@ -101,7 +101,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     long creationTimeSeconds,
     long expiryTimeSeconds
   ) {
-    BeaconKeyMaterials materials = fromComponent(
+    BeaconKeyMaterials materials = read(
       callersKeyStore,
       () -> keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials(),
       BranchKeyResource.of(beaconKeyId)
@@ -125,7 +125,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
         .creationTime(Instant.ofEpochSecond(creationTimeSeconds))
         .expiryTime(Instant.ofEpochSecond(expiryTimeSeconds))
         .build();
-      fromComponent(
+      read(
         callersCache,
         () -> cache.putCacheEntry(PutCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).entry(entry).build()),
         null
@@ -144,8 +144,8 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
 
   // A beacon key read names the beacon key it was reading, as the MPL's key store does. The DB-ESDK
   // has no resource type for a cache or a key store as a whole, so the other calls name none.
-  private static <T> T fromComponent(boolean callers, Supplier<T> call, BranchKeyResource beaconKey) {
-    return callers ? CallerComponents.call(call, beaconKey) : converted(call);
+  private static <T> T read(boolean callersComponent, Supplier<T> call, BranchKeyResource beaconKey) {
+    return callersComponent ? CallerComponents.call(call, beaconKey) : converted(call);
   }
 
   private static <T> T converted(Supplier<T> mplCall) {

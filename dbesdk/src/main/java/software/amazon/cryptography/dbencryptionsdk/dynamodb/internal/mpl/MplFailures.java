@@ -206,8 +206,8 @@ public final class MplFailures {
   // the only one; the first retryable one; the first, when all share a kind; the first of the first
   // kind in KIND_PRIORITY. The thrown exception has the deciding attempt's kind and retry kind, so
   // it is retryable exactly when an attempt is; DynamoDbEncryptionException reads its other
-  // details from failures(). Its cause is the StructuredEncryption exception, whose cause is the
-  // MPL exception: a single attempt is that exception's cause, several are its suppressed
+  // details from failures(). Its cause, except as below, is the StructuredEncryption exception,
+  // whose cause is the MPL exception: a single attempt is that exception's cause, several are its suppressed
   // exceptions.
   //
   // A caller's exception that wraps a retryable AWS SDK exception is not a retryable attempt,

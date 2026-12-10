@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
@@ -195,6 +196,6 @@ class ItemBranchKeyIdSupplierTest {
 
     assertSame(conditionFailed, thrown.getCause());
     assertEquals(Optional.of("ConditionalCheckFailedException"), thrown.errorCode());
-    assertEquals(false, thrown.retryable());
+    assertFalse(thrown.retryable());
   }
 }

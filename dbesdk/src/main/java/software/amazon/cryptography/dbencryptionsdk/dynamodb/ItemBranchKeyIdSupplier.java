@@ -27,10 +27,10 @@ public interface ItemBranchKeyIdSupplier extends BranchKeyIdSupplier {
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException
    *     if the encryption context does not hold the item's key or does not decode
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException
-   *     if {@link #getBranchKeyId(BranchKeyIdRequest)} throws: the same kind for a DB-ESDK or MPL
-   *     exception, the AWS kind for an AWS SDK exception, and otherwise a {@link
+   *     if {@link #getBranchKeyId(BranchKeyIdRequest)} throws: a DB-ESDK exception unchanged, the
+   *     same kind for an MPL exception, the AWS kind for an AWS SDK exception, and otherwise a {@link
    *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException}
-   *     whose cause is that exception
+   *     whose cause is that exception; none of these names a resource
    */
   @Override
   default GetBranchKeyIdResponse getBranchKeyId(GetBranchKeyIdRequest request) {

@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.Arrays;
@@ -35,7 +34,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Validati
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.CallerComponents;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.DecryptMaterialsRequest;
 import software.amazon.cryptography.materialproviders.DecryptMaterialsResponse;
@@ -273,6 +271,7 @@ class CustomComponentFailuresTest {
 
     assertSame(throttled, thrown.getCause());
     assertEquals(Optional.of(RetryKind.THROTTLING), thrown.retryKind());
+    assertEquals(Optional.of(FAILING_KEYRING), thrown.resource());
   }
 
   // A keyring's attempts are classified as the MPL keyrings' are: listed in failures(), with the
@@ -291,7 +290,11 @@ class CustomComponentFailuresTest {
     );
 
     assertSame(denied, thrown.failures().get(0).getCause());
-    assertTrue(thrown.getCause() instanceof StructuredEncryptionException, String.valueOf(thrown.getCause()));
+    assertSame(
+      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
+      thrown.getCause().getClass()
+    );
+    assertSame(attempts, thrown.getCause().getCause());
   }
 
   @Test
@@ -379,5 +382,6 @@ class CustomComponentFailuresTest {
     );
 
     assertSame(callers, thrown.getCause());
+    assertEquals(Optional.empty(), thrown.resource());
   }
 }

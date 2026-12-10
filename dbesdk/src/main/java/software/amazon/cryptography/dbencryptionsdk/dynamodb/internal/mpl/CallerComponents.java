@@ -89,22 +89,22 @@ public final class CallerComponents {
   private static final class CallersKeyring implements Keyring {
 
     private final Keyring delegate;
-    private final KeyringResource name;
+    private final KeyringResource resource;
 
     CallersKeyring(Keyring delegate) {
       this.delegate = delegate;
       // The Keyring interface has no name, so a keyring is named by its class, as the MPL names one.
-      this.name = KeyringResource.of(delegate.getClass().getName());
+      this.resource = KeyringResource.of(delegate.getClass().getName());
     }
 
     @Override
     public OnEncryptResponse onEncrypt(OnEncryptRequest request) {
-      return keyringCall(() -> delegate.onEncrypt(request), name);
+      return keyringCall(() -> delegate.onEncrypt(request), resource);
     }
 
     @Override
     public OnDecryptResponse onDecrypt(OnDecryptRequest request) {
-      return keyringCall(() -> delegate.onDecrypt(request), name);
+      return keyringCall(() -> delegate.onDecrypt(request), resource);
     }
   }
 

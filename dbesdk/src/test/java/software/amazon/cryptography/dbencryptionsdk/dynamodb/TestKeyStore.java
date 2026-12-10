@@ -3,7 +3,6 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import software.amazon.cryptography.materialproviders.EncryptionContext;
-import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials;
 import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyRequest;
 import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyResponse;
