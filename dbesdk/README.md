@@ -1,8 +1,9 @@
-## AWS Database Encryption SDK for DynamoDB, native Java
+# AWS Database Encryption SDK for DynamoDB, native Java
 
-### AWS SDK for Java v2 version
+## AWS SDK for Java v2 version
 
 This library is built and tested with the AWS SDK for Java v2 version 2.31.48. It imports the
-SDK's BOM as a platform and doesn't force that version on your build, so your build can resolve a
-newer one. The exceptions classify AWS failures by `SdkException`, `AwsServiceException` and the
-AWS error code, which don't change across SDK minor versions.
+SDK's BOM as a platform without a strict version, so in a Gradle build the SDK resolves to 2.31.48
+or to the newer version your build asks for. How the exceptions classify an AWS failure (its
+`SdkException` or `AwsServiceException` class, the AWS error code, and the SDK's throttling and
+retry rules) was tested with 2.31.48.
