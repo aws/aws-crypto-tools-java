@@ -33,7 +33,8 @@ class ArchitectureTest {
     )
     .because("StructuredEncryption knows nothing about DynamoDB (D-001)");
 
-  // One package holds every MPL call, so the CMM boundary is reviewable in one place.
+  // One package holds every MPL call, so the CMM boundary is reviewable in one place; the base
+  // exception is the one other class that names an MPL class (the rule below).
   @ArchTest
   static final ArchRule mpl_calls_are_confined_to_internal_mpl = noClasses()
     .that()
@@ -41,10 +42,10 @@ class ArchitectureTest {
     .and(DescribedPredicate.not(JavaClass.Predicates.equivalentTo(StructuredEncryptionException.class)))
     .should()
     .dependOnClassesThat(mplTypesOtherThanServiceDetails())
-    .because("MPL access is confined to structuredencryption.internal.mpl");
+    .because("MPL access is confined to structuredencryption.internal.mpl and the base exception");
 
   // retryable() asks the MPL exception in the cause chain, so the base exception may name that one
-  // class too, and nothing else of the MPL.
+  // class too, and no other MPL class.
   @ArchTest
   static final ArchRule the_base_exception_reads_only_the_mpl_exception = noClasses()
     .that(JavaClass.Predicates.equivalentTo(StructuredEncryptionException.class))
@@ -53,7 +54,7 @@ class ArchitectureTest {
       mplTypesOtherThanServiceDetails()
         .and(DescribedPredicate.not(JavaClass.Predicates.equivalentTo(MaterialProvidersException.class)))
     )
-    .because("StructuredEncryptionException reads only retryable() from the MPL");
+    .because("StructuredEncryptionException names no MPL class but MaterialProvidersException");
 
   // The exceptions copy an MPL failure's service and resource, so those two value types are the
   // MPL types every package may name.
