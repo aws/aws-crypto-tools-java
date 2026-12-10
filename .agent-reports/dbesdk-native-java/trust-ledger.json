@@ -4973,7 +4973,7 @@
       "test": "aFailedItemInAMultiItemReadIsNamedByPosition",
       "component": "OneErrorFormat",
       "status": "TRUSTED",
-      "probe": "new (Q13); failed before decryptAt existed; probe: located() without the retry kind, test failed"
+      "probe": "new (Q13); failed before decryptAt existed; probe: located() without the retry kind, test failed; after review 1 it also pins service and resource (probe: located() without service fails it)"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
@@ -4981,6 +4981,27 @@
       "component": "OneErrorFormat",
       "status": "TRUSTED",
       "probe": "new; pins current behavior; probe: GetItem output routed through decryptAt, test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aFailedItemOnTheBeaconPathIsNamedByPosition",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new (review 1); probes: filterAndStrip without decryptAt fails it; located() without failures fails it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aCallersExceptionStaysTheCauseWhenThePositionIsAdded",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new (review 1 blocking finding); probe: located() with cause(failure) for every kind fails it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "anInvalidNumberInTheFilterValuesIsAnUnsupportedRequest",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new (review 1); probe: compareFloat without the conversion fails it"
     }
   ]
 }

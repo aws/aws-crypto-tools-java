@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-10, run 2026-12-10-2).
+- [x] 2. Smithy models: one error per module (`DynamoDbItemEncryptorException`, `DynamoDbEncryptionTransformsException`, `DynamoDbEncryptionException`), each with only `message`; no finer kind to keep.
+- [x] 3. .dfy: every converted message is the one the native site already ported (spot-checked `ConvertCryptoSchemaToAttributeActions` `...ItemEncryptorOperations.dfy:636-645`, `SearchInfo.dfy:178-196, 464, 579, 633-638`, `CompoundBeacon.dfy:378, 470-472, 641`, `FilterExpr.dfy:1377-1382, 1749`).
+- [x] 4. Contracts: `FilterExpr.dfy:1749` ensures a non-multi-tenant source gets `DontUseKeyId`, so the key-ID checks of single and literal sources are unreachable (InternalException).
+- [x] 5. Tests: every test that pinned one of the four types now pins one `dynamodb.exceptions` kind, and failed before its batch; new tests for header form, no-member values, query-value conversion, positions; each new test probed (trust ledger).
+- [x] 6. Spec prose: none on error kinds in DB-ESDK; PR #16 examples (head 5929f1b) used for the kinds they show.
+- [x] 7. Non-obvious: query values go through write-path checks, converted in `StandardBeaconHasher.getBeaconValue` (spec section 3); positions wrap the item's exception (section 5).
+- [x] 8. Non-goals: multi-tenant paths stay unreachable; partitions (beacon component B) untouched.
+- [x] 9. Spec written: OneErrorFormat.md.
+- [x] 10. Source pointers: the tables name each method.
+- [x] 11. Decisions: section 6 lists the ones made here for the operator; none of run 2026-12-10-1's open decisions 1-6 is built on.

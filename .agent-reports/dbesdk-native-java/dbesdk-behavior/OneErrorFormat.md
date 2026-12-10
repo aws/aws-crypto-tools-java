@@ -60,9 +60,10 @@ which comes from an item, in either direction.
   `InvalidItemException` with the same message). Before, `structuredToItemDecrypt` and the beacon paths let
   the old exception reach the caller unconverted; now they throw `InvalidItemException`.
 - `NumberNormalizer` has no private exception type left; its only exception is `InvalidItemException`.
-- Callers outside an item: the filter comparison in `ExpressionEvaluator` (a number in a filter
-  expression's value or in a returned item) and beacon hashing of a Query/Scan value both reach
-  `NumberNormalizer`/`attrToStructured`; see section 5 for their kind.
+- Callers outside an item: the filter comparison in `ExpressionEvaluator.compareFloat` (a number in a
+  filter expression's values; DynamoDB stores only valid numbers) and beacon hashing of a Query/Scan value
+  both reach `NumberNormalizer`/`attrToStructured`. Both convert `InvalidItemException` into
+  `UnsupportedRequestException` with the same message and it as the cause (section 3 and section 6 item 4).
 
 ## 3. `BeaconException` (37 sites)
 
@@ -95,8 +96,8 @@ query, or never (a check of the library's own state).
 
 A value in a Query or Scan goes through the write path's checks (`DynamoToStruct.attrToStructured`,
 `valueToSet`), which report `InvalidItemException`. `StandardBeaconHasher.getBeaconValue`, which only
-the query rewrite calls, turns that into `UnsupportedRequestException` with the same message, because the
-caller has to change the request, not an item. This covers an `AttributeValue` with no member set in
+the query rewrite calls, turns that into `UnsupportedRequestException` with the same message and the
+`InvalidItemException` as the cause, because the caller has to change the request, not an item. This covers an `AttributeValue` with no member set in
 `ExpressionAttributeValues` too.
 
 Removed: `BeaconConfigConverter.converted`, which rewrapped the old type from `StandardBeaconHasher.create`,
@@ -120,7 +121,7 @@ beacon key from a caller's key store.
 | `SearchInfo.addSignedBeacons` | an item's own value for a signed compound beacon differs from the computed one | `InvalidItemException` (PR #16 `CompoundBeaconErrorsExample`) |
 | `SearchInfo.encryptedBeacons` | a multi-tenant write, "not yet supported on the native write path" | `InternalException`; not reachable |
 | `QueryBeaconizer` x13 | a name or value missing from the expression maps; a value in two contexts; an encrypted field without a beacon or with a part-only beacon; an operation a standard or compound beacon cannot answer; `BETWEEN` bounds not comparable; a compound value not supplied or not matching; a function on an encrypted field | `UnsupportedRequestException` (PR #16 `BeaconSearchErrorsExample`, which catches the parent `ValidationException`) |
-| `ExpressionEvaluator.error` (one factory, 12 messages) | the filter expression, evaluated over decrypted items, is malformed or compares the wrong types | `UnsupportedRequestException`; the expression is the request's |
+| `ExpressionEvaluator.error` (one factory, 13 call sites) | the filter expression, evaluated over decrypted items, is malformed or compares the wrong types | `UnsupportedRequestException`; the expression is the request's |
 
 ## 5. Multi-item reads name the failing item by position (D-039, Q13)
 
@@ -128,7 +129,8 @@ beacon key from a caller's key store.
 beacons), `BatchGetItem` or `TransactGetItems` response. When the item's decryption throws a DB-ESDK
 exception, it throws a new exception of the same kind (`internal.ExceptionBuilders.located`): message
 "Failed to decrypt item at index <i> [for table <name>] of the <Operation> response: " + the item's
-message; cause the item's exception; `service()`, `resource()`, `retryKind()` and `failures()` copied, and
+message; cause the item's exception (for a `CustomComponentException`, the caller's own exception, as
+D-018 requires); `service()`, `resource()`, `retryKind()` and `failures()` copied, and
 `errorCode()`/`requestId()` read through the cause. The index is the item's 0-based position in the
 response list (for `BatchGetItem`, in that table's list). Key values never appear (Q9 test
 `aTamperedItemInAQueryResponseIsNamedByPositionOnly`). A single-item read (`GetItem`, and the returned item
@@ -136,8 +138,10 @@ of `PutItem`, `UpdateItem`, `DeleteItem`) throws the item's exception as it is. 
 are about the expression, not an item, and get no position. Dafny has no position (its message is the
 item's); this changes no failing input.
 
-This is the one place a DB-ESDK exception does not reach the caller unchanged (D-044): D-039 needs the
-position, and the message is the only place a caller-independent position fits without new API. Listed.
+Here, and in the two query-value conversions of section 2, a DB-ESDK exception does not reach the caller
+unchanged (D-044): D-039 needs the position, and the message is the only place it fits without new API
+(an accessor would be a public API change; listed). The position is message text only, which D-037 says
+callers don't parse.
 
 `ExceptionBuilders.forKind` is `MplFailures.builderFor` moved to `internal`, so both use it.
 
@@ -151,8 +155,11 @@ position, and the message is the only place a caller-independent position fits w
    `UnprocessedItems`): `ServiceException`. Alternative: `UnsupportedRequestException` (a caller passing
    mismatched request and response to the transforms directly), or `InternalException`.
 4. A value in a query rejected by a check shared with the write path: `UnsupportedRequestException`,
-   converted in `StandardBeaconHasher.getBeaconValue`.
+   converted in `StandardBeaconHasher.getBeaconValue` and `ExpressionEvaluator.compareFloat`.
 5. Unreachable multi-tenant and consistency checks: `InternalException`, except "Need KeyId ... no KeyId
    found in query", which is `UnsupportedRequestException` so it needs no change when multi-tenant lands.
 6. A caller's cache or key store returning unusable beacon materials: `InvalidMaterialsException`.
 7. Q13's position wraps the item's exception in a new one (section 5).
+8. The `UpdateItem` response check (signed attributes without the whole item) is `UnsupportedRequestException`:
+   the request's `ReturnValues` causes it, and PR #16 `ExpressionErrorsExample` says it "throws the same
+   exception".
