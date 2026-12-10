@@ -6,8 +6,9 @@ import java.util.Objects;
 
 /**
  * A component you implemented that has no resource type of its own: a cryptographic materials
- * manager, an item branch key ID supplier, or the cache or key store that beacon keys are read
- * through. A keyring is a {@link KeyringResource}.
+ * manager, an item branch key ID supplier, the cache beacon keys are read through, or the beacon key
+ * store when it is asked for its name. A keyring is a {@link KeyringResource}, and a failed beacon
+ * key read names the {@link BranchKeyResource}.
  */
 public final class CustomComponentResource implements Resource {
 

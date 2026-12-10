@@ -134,6 +134,10 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
         .expiryTime(Instant.ofEpochSecond(expiryTimeSeconds))
         .build();
       cacheCall(() -> cache.putCacheEntry(PutCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).entry(entry).build()));
+    } catch (RuntimeException failure) {
+      // The keys are returned only on success, so no caller is left to clear them.
+      hmacKeys.values().forEach(key -> Arrays.fill(key, (byte) 0));
+      throw failure;
     } finally {
       secrets.values().forEach(SecretBytes::destroy);
     }

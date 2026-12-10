@@ -11,11 +11,11 @@ import java.util.List;
  * don't put anything in it that a caller who logs this exception must not see.
  *
  * <p>{@link #resource()} names the component: a {@link KeyringResource} for a keyring, a {@link
- * BranchKeyResource} for the beacon key a key store was reading, and a {@link
- * CustomComponentResource} for a materials manager, an item branch key ID supplier, or the cache or
- * key store beacon keys are read through. A key store, cache or client supplier that you configure
- * on one of the Material Providers Library's keyrings is called by that keyring, so its failure
- * names no component.
+ * BranchKeyResource} for the beacon key a beacon key store was reading, and a {@link
+ * CustomComponentResource} for a materials manager, an item branch key ID supplier, a beacon key
+ * cache, or a beacon key store asked for its name. A key store, cache or client supplier that you
+ * configure on one of the Material Providers Library's keyrings is called by that keyring, not by
+ * the DB-ESDK, so its failure names no component.
  */
 public final class CustomComponentException extends DynamoDbEncryptionException {
 

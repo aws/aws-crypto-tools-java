@@ -89,8 +89,9 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   /**
    * What the failure is about, such as a KMS key or a key store table. Test it with {@code
    * instanceof}. For a failure in a component you implemented, the resource its exception names,
-   * or else the component itself ({@link KeyringResource}, {@link CustomComponentResource}). For a
-   * failure made of {@link #failures()}, the resource every attempt has, or empty when they differ.
+   * or else the keyring ({@link KeyringResource}), the beacon key a key store was reading ({@link
+   * BranchKeyResource}), or the component itself ({@link CustomComponentResource}). For a failure
+   * made of {@link #failures()}, the resource every attempt has, or empty when they differ.
    */
   public Optional<Resource> resource() {
     if (!failures.isEmpty()) {
