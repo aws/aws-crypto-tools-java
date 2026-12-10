@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-10, run 2026-12-10-1).
+- [x] 2. Smithy models: no retry member on any error shape; messages are free strings.
+- [x] 3. .dfy files: no retry accessor (`git grep -i retryable origin/main -- '*.dfy'` empty, run 2026-12-09-2); nothing to port.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: new tests in the trust ledger with probes.
+- [x] 6. Spec prose: none on retries or message text.
+- [x] 7. Non-obvious: AEADBadTag keeps its own message; ArchUnit exemption (spec §2, §3).
+- [x] 8. Non-goals: untested JCE sites (spec §3).
+- [x] 9. Spec written: ErrorFollowups.md.
+- [x] 10. Source pointers: §5.
+- [x] 11. Decisions: none new; D-062..D-065 approved.

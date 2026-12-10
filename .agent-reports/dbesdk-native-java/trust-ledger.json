@@ -2309,13 +2309,6 @@
       "probe": "run 2026-11-30-3 (kind now StructuredEncryption NoMatchingDataKeyException): NO_MATCHING_DATA_KEY not wrapped in CmmMaterialResolver: failed; earlier probes kept"
     },
     {
-      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
-      "test": "materialsManagerFailuresBecomeTheSameKind",
-      "component": "StructuredEncryption",
-      "status": "TRUSTED",
-      "probe": "run 2026-11-30-3: requestId not copied, THROTTLING mapped to ServiceException, decrypt leg not wrapped: each failed"
-    },
-    {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbTableEncryptionConfigTest.java",
       "test": "aMissingTableNameOrSchemaIsAnInvalidConfiguration",
       "component": "PublicTableEncryption",
@@ -4246,6 +4239,83 @@
       "component": "DependencyTracking",
       "status": "TRUSTED",
       "probe": "added an MPL ErrorKind PROBE_KIND (first test failed); CONFLICT left to the default branch (second failed); added a StructuredEncryption ProbeException class (third failed). Build check probed by hand: a 2.31.+ property and an sts 2.31.50 test dependency each failed checkAwsSdkVersion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aDependencysMessageIsCopiedAsItIsButReachesNoAccessor",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "MplFailures.attempt writing a fixed message for a caller's keyring failed it; appending a character to the AWS attempt's message failed it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/exceptions/StructuredEncryptionExceptionTest.java",
+      "test": "aRetryableMplExceptionDeeperInTheChainMakesItRetryable",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "retryable() returning false failed it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/exceptions/StructuredEncryptionExceptionTest.java",
+      "test": "theFirstMplExceptionInTheChainDecides",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "searching on for any retryable MPL exception failed it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/exceptions/StructuredEncryptionExceptionTest.java",
+      "test": "aChainWithNoMplExceptionIsNotRetryable",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "returning true with no MPL exception failed it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "materialsManagerFailuresBecomeTheSameKind",
+      "component": "StructuredEncryption",
+      "status": "TRUSTED",
+      "probe": "run 2026-11-30-3: requestId not copied, THROTTLING mapped to ServiceException, decrypt leg not wrapped: each failed; run 2026-12-10-1 (ErrorFollowups): retryable() returning false failed the new retryable assertion"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/ArchitectureTest.java",
+      "test": "the_base_exception_reads_only_the_mpl_exception",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "reading MaterialProvidersException.kind() (an MPL ErrorKind) from StructuredEncryptionException failed it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/TerminalCryptorTest.java",
+      "test": "aCipherFailureOnEncryptCopiesTheJceMessage",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "restoring the fixed message \"AES-GCM field encryption failed\" failed it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/TerminalCryptorTest.java",
+      "test": "aCipherFailureOnDecryptCopiesTheJceMessage",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "restoring the fixed message \"AES-GCM field decryption failed\" failed it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/crypto/HkdfTest.java",
+      "test": "anUnavailableMacCopiesTheJceMessage",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "restoring the fixed message \"HKDF unavailable for ...\" failed it"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/exceptions/StructuredEncryptionExceptionTest.java",
+      "test": "aCauseChainThatLoopsEnds",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "removing the identity set made the loop spin; the 5-second timeout failed the test"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "anUnavailableCommitmentMacCopiesTheJceMessage",
+      "component": "ErrorFollowups",
+      "status": "TRUSTED",
+      "probe": "restoring \"Header commitment HMAC unavailable for ...\" failed it"
     }
   ]
 }
