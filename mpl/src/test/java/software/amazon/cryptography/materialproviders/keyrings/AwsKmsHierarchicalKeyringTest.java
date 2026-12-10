@@ -2,6 +2,21 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.keyrings;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
+import software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException;
+import software.amazon.cryptography.materialproviders.keystore.KeyStore;
+import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyRequest;
+import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyResponse;
+import software.amazon.cryptography.materialproviders.keystore.GetBranchKeyVersionRequest;
+import software.amazon.cryptography.materialproviders.keystore.GetBranchKeyVersionResponse;
+import software.amazon.cryptography.materialproviders.keystore.GetBeaconKeyRequest;
+import software.amazon.cryptography.materialproviders.keystore.GetBeaconKeyResponse;
+import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoRequest;
+import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoResponse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -357,6 +372,73 @@ class AwsKmsHierarchicalKeyringTest {
     assertEquals(2, failed.failures().size());
     assertEquals("Received EDK Ciphertext of incorrect length.", failed.failures().get(1).getMessage());
     assertTrue(keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(encrypted.encryptedDataKeys()).build()).materials().plaintextDataKey().get().contentEquals(encrypted.plaintextDataKey().get()));
+  }
+
+  // A key store the caller implemented that throws on every branch key read, and otherwise is `store`.
+  private KeyStore failingBranchKeyReads(RuntimeException failure) {
+    return new KeyStore() {
+      @Override
+      public GetActiveBranchKeyResponse getActiveBranchKey(GetActiveBranchKeyRequest request) {
+        throw failure;
+      }
+
+      @Override
+      public GetBranchKeyVersionResponse getBranchKeyVersion(GetBranchKeyVersionRequest request) {
+        throw failure;
+      }
+
+      @Override
+      public GetBeaconKeyResponse getBeaconKey(GetBeaconKeyRequest request) {
+        return store.getBeaconKey(request);
+      }
+
+      @Override
+      public GetKeyStoreInfoResponse getKeyStoreInfo(GetKeyStoreInfoRequest request) {
+        return store.getKeyStoreInfo(request);
+      }
+    };
+  }
+
+  // A caller's key store can let an AWS SDK exception through; it is reported as the MPL's own key store reports
+  // that AWS error, naming the branch key: directly on encrypt, as the attempt on decrypt.
+  @Test
+  void anAwsSdkExceptionFromACallersKeyStoreGetsTheAwsKindAndNamesTheBranchKey() {
+    AwsServiceException notFound = AwsServiceException
+      .builder()
+      .message("Requested resource not found")
+      .statusCode(400)
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("ResourceNotFoundException").build())
+      .build();
+    AwsKmsHierarchicalKeyring failing = builder().keyStore(failingBranchKeyReads(notFound)).build();
+    EncryptionMaterials encrypted = builder().build().onEncrypt(OnEncryptRequest.builder().materials(materials()).build()).materials();
+    DecryptionMaterials start = DecryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF).encryptionContext(EncryptionContext.of("a", "b")).build();
+
+    ResourceNotFoundException onEncrypt = assertThrowsExactly(
+      ResourceNotFoundException.class,
+      () -> failing.onEncrypt(OnEncryptRequest.builder().materials(materials()).build())
+    );
+    NoMatchingDataKeyException onDecrypt = assertThrowsExactly(
+      NoMatchingDataKeyException.class,
+      () -> failing.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(encrypted.encryptedDataKeys()).build())
+    );
+
+    assertSame(notFound, onEncrypt.getCause());
+    assertEquals(BranchKeyResource.of(branchKey), onEncrypt.resource());
+    ResourceNotFoundException attempt = assertInstanceOf(ResourceNotFoundException.class, onDecrypt.failures().get(0));
+    assertSame(notFound, attempt.getCause());
+    assertEquals(BranchKeyResource.of(branchKey), attempt.resource());
+  }
+
+  // Only the caller knows what its own exception means, so anything that is not an AWS SDK exception passes.
+  @Test
+  void aCallersKeyStoreOwnExceptionPassesUnchanged() {
+    IllegalStateException callers = new IllegalStateException("key store bug");
+    AwsKmsHierarchicalKeyring failing = builder().keyStore(failingBranchKeyReads(callers)).build();
+
+    assertSame(
+      callers,
+      assertThrowsExactly(IllegalStateException.class, () -> failing.onEncrypt(OnEncryptRequest.builder().materials(materials()).build()))
+    );
   }
 
   @Test

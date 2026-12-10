@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
 import software.amazon.cryptography.materialproviders.DecryptionMaterials;
 import software.amazon.cryptography.materialproviders.EncryptedDataKey;
@@ -37,6 +38,7 @@ import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterial
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
+import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 import software.amazon.cryptography.materialproviders.internal.CanonicalEncryptionContext;
 import software.amazon.cryptography.materialproviders.internal.EdkWrapping;
 import software.amazon.cryptography.materialproviders.internal.KeyringNames;
@@ -174,7 +176,7 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
     //# the hierarchical keyring MUST attempt to obtain the branch key materials
     //# by querying the backing branch keystore specified in
     //# the [retrieve OnEncrypt branch key materials](#query-branch-keystore-onencrypt) section.
-    BranchKeyMaterials branchKey = branchKey(cacheId, () -> keyStore.getActiveBranchKey(GetActiveBranchKeyRequest.builder().branchKeyId(id).build()).branchKeyMaterials());
+    BranchKeyMaterials branchKey = branchKey(cacheId, id, () -> keyStore.getActiveBranchKey(GetActiveBranchKeyRequest.builder().branchKeyId(id).build()).branchKeyMaterials());
     byte[] versionBytes = versionBytes(branchKey);
     EdkWrapping.Wrap<Void> wrap = (plaintext, suite, encryptionContext) ->
       new EdkWrapping.Wrapped<>(wrap(branchKey, idBytes, versionBytes, plaintext, encryptionContext), null);
@@ -263,6 +265,7 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
     byte[] cacheId = cacheId(SCOPE_DECRYPT, idBytes, version);
     BranchKeyMaterials branchKey = branchKey(
       cacheId,
+      id,
       () -> keyStore.getBranchKeyVersion(GetBranchKeyVersionRequest.builder().branchKeyId(id).branchKeyVersion(version).build()).branchKeyMaterials()
     );
     byte[] versionBytes = versionBytes(branchKey);
@@ -331,14 +334,21 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
   }
 
   // The cached branch key, unless it is missing or older than this keyring's TTL; then the key store's, cached.
-  private BranchKeyMaterials branchKey(byte[] cacheId, KeyStoreRead read) {
+  private BranchKeyMaterials branchKey(byte[] cacheId, String branchKeyId, KeyStoreRead read) {
     CacheKey key = CacheKey.of(cacheId);
     Optional<CacheEntry> entry = cache.getCacheEntry(GetCacheEntryRequest.builder().key(key).build()).entry();
     // now - creation <= ttlSeconds, without overflow: now and ttlSeconds are not negative.
     if (entry.isPresent() && entry.get().creationTime().getEpochSecond() >= nowSeconds() - ttlSeconds) {
       return entry.get().branchKeyMaterials().orElseThrow(() -> new InvalidMaterialsException("Invalid Material Type."));
     }
-    BranchKeyMaterials materials = read.read();
+    BranchKeyMaterials materials;
+    try {
+      materials = read.read();
+    } catch (SdkException e) {
+      // Only a key store the caller implemented lets an AWS SDK exception through; it is reported as
+      // the MPL's own key store reports that AWS error. Anything else is the caller's to interpret.
+      throw AwsErrors.from(e, null, BranchKeyResource.of(branchKeyId));
+    }
     long now = nowSeconds();
     // now + ttlSeconds must be below Long.MAX_VALUE, as in Dafny; written as a difference, which cannot overflow.
     if (ttlSeconds >= Long.MAX_VALUE - now) {
