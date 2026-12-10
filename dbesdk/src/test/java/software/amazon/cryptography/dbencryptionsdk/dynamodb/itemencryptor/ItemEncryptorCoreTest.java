@@ -18,6 +18,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryp
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthenticateAction;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 class ItemEncryptorCoreTest {
 
@@ -58,8 +61,8 @@ class ItemEncryptorCoreTest {
 
   @Test
   void rejectsWrongPartitionKeyAction() {
-    DynamoDbItemEncryptorException thrown = assertThrows(
-      DynamoDbItemEncryptorException.class,
+    InvalidConfigurationException thrown = assertThrows(
+      InvalidConfigurationException.class,
       () ->
         ItemEncryptorConfig
           .builder()
@@ -83,8 +86,8 @@ class ItemEncryptorCoreTest {
     Map<String, CryptoAction> actions = new LinkedHashMap<>();
     actions.put("pk", CryptoAction.SIGN_ONLY);
     actions.put("aws_dbe_x", CryptoAction.DO_NOTHING);
-    DynamoDbItemEncryptorException thrown = assertThrows(
-      DynamoDbItemEncryptorException.class,
+    InvalidConfigurationException thrown = assertThrows(
+      InvalidConfigurationException.class,
       () ->
         ItemEncryptorConfig
           .builder()
@@ -104,8 +107,8 @@ class ItemEncryptorCoreTest {
     Map<String, CryptoAction> actions = new LinkedHashMap<>();
     actions.put("pk", CryptoAction.SIGN_ONLY);
     actions.put("d", CryptoAction.DO_NOTHING);
-    DynamoDbItemEncryptorException thrown = assertThrows(
-      DynamoDbItemEncryptorException.class,
+    InvalidConfigurationException thrown = assertThrows(
+      InvalidConfigurationException.class,
       () ->
         ItemEncryptorConfig
           .builder()
@@ -126,8 +129,8 @@ class ItemEncryptorCoreTest {
     Map<String, CryptoAction> actions = new LinkedHashMap<>();
     actions.put("pk", CryptoAction.SIGN_ONLY);
     actions.put("s", CryptoAction.SIGN_ONLY);
-    DynamoDbItemEncryptorException thrown = assertThrows(
-      DynamoDbItemEncryptorException.class,
+    InvalidConfigurationException thrown = assertThrows(
+      InvalidConfigurationException.class,
       () ->
         ItemEncryptorConfig
           .builder()
@@ -221,8 +224,8 @@ class ItemEncryptorCoreTest {
         .containsKey("aws-crypto-attr.pk")
     );
 
-    DynamoDbItemEncryptorException thrown = assertThrows(
-      DynamoDbItemEncryptorException.class,
+    MalformedHeaderOrFooterException thrown = assertThrows(
+      MalformedHeaderOrFooterException.class,
       () ->
         ItemEncryptorOperations.makeEncryptionContextForDecrypt(config, 3, item)
     );
@@ -258,8 +261,8 @@ class ItemEncryptorCoreTest {
     assertEquals(CryptoAction.ENCRYPT_AND_SIGN, schema.get("enc"));
     assertEquals(CryptoAction.DO_NOTHING, schema.get("plain")); // out of scope, unconfigured
 
-    DynamoDbItemEncryptorException thrown = assertThrows(
-      DynamoDbItemEncryptorException.class,
+    InvalidItemException thrown = assertThrows(
+      InvalidItemException.class,
       () ->
         ItemEncryptorOperations.configToCryptoSchema(config, Set.of("surprise"))
     );

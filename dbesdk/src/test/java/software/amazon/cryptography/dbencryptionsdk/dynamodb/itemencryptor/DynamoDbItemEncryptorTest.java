@@ -15,12 +15,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStructException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
@@ -36,6 +38,7 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 class DynamoDbItemEncryptorTest {
 
@@ -128,7 +131,7 @@ class DynamoDbItemEncryptorTest {
       .logicalTableName("table")
       .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").doNothing("pk").build())
       .keyring(keyring());
-    assertThrowsExactly(DynamoDbItemEncryptorException.class, builder::build);
+    assertThrowsExactly(InvalidConfigurationException.class, builder::build);
   }
 
   // A tampered SIGN_ONLY value fails verification, so the schema's signOnly list is authenticated.
@@ -245,6 +248,47 @@ class DynamoDbItemEncryptorTest {
     assertEquals("Encrypted item missing expected header and footer attributes", error.getMessage());
   }
 
+  // An item with only one of the two encryption attributes, or an aws_dbe_head that is not a
+  // non-empty binary, is corrupt rather than unencrypted. Each case starts from an item that
+  // decrypts, so a decrypt that rejects everything can't pass.
+  @Test
+  void aHeaderInTheWrongFormIsMalformed() {
+    DynamoDbItemEncryptor encryptor = encryptor(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
+    );
+    Map<String, AttributeValue> encrypted = encryptor.encryptItem(ITEM).encryptedItem();
+    assertEquals(ITEM, encryptor.decryptItem(encrypted).plaintextItem());
+
+    Map<String, AttributeValue> noHeader = new HashMap<>(encrypted);
+    noHeader.remove("aws_dbe_head");
+    Map<String, AttributeValue> stringHeader = new HashMap<>(encrypted);
+    stringHeader.put("aws_dbe_head", AttributeValue.fromS("header"));
+    Map<String, AttributeValue> emptyHeader = new HashMap<>(encrypted);
+    emptyHeader.put("aws_dbe_head", AttributeValue.fromB(SdkBytes.fromByteArray(new byte[0])));
+
+    assertEquals(
+      "Header field, \"aws_dbe_head\", not in item.",
+      assertThrowsExactly(
+        MalformedHeaderOrFooterException.class,
+        () -> encryptor.decryptItem(noHeader)
+      ).getMessage()
+    );
+    assertEquals(
+      "Header field, \"aws_dbe_head\", not binary",
+      assertThrowsExactly(
+        MalformedHeaderOrFooterException.class,
+        () -> encryptor.decryptItem(stringHeader)
+      ).getMessage()
+    );
+    assertEquals(
+      "Unexpected empty header field.",
+      assertThrowsExactly(
+        MalformedHeaderOrFooterException.class,
+        () -> encryptor.decryptItem(emptyHeader)
+      ).getMessage()
+    );
+  }
+
   // The primary key check comes before the plaintext policies, so an item without its key never
   // passes through (Dafny EncryptItem and DecryptItem check it first; behavior spec §3, §4 step 1).
   @Test
@@ -256,12 +300,12 @@ class DynamoDbItemEncryptorTest {
     DynamoDbItemEncryptor passthrough = encryptor(
       PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ
     );
-    DynamoDbItemEncryptorException onEncrypt = assertThrowsExactly(
-      DynamoDbItemEncryptorException.class,
+    InvalidItemException onEncrypt = assertThrowsExactly(
+      InvalidItemException.class,
       () -> passthrough.encryptItem(keyless)
     );
-    DynamoDbItemEncryptorException onDecrypt = assertThrowsExactly(
-      DynamoDbItemEncryptorException.class,
+    InvalidItemException onDecrypt = assertThrowsExactly(
+      InvalidItemException.class,
       () -> passthrough.decryptItem(keyless)
     );
     // Dafny KeyMissingMsg, with the item's names sorted.
@@ -294,8 +338,8 @@ class DynamoDbItemEncryptorTest {
       .keyring(keyring())
       .plaintextOverride(PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ)
       .build();
-    DynamoDbItemEncryptorException error = assertThrowsExactly(
-      DynamoDbItemEncryptorException.class,
+    InvalidItemException error = assertThrowsExactly(
+      InvalidItemException.class,
       () -> passthrough.encryptItem(Map.of("pk", AttributeValue.fromS("key")))
     );
     assertEquals(
@@ -337,12 +381,12 @@ class DynamoDbItemEncryptorTest {
       .builder()
       .logicalTableName("table")
       .schema(SCHEMA);
-    DynamoDbItemEncryptorException bothError = assertThrowsExactly(
-      DynamoDbItemEncryptorException.class,
+    InvalidConfigurationException bothError = assertThrowsExactly(
+      InvalidConfigurationException.class,
       both::build
     );
-    DynamoDbItemEncryptorException neitherError = assertThrowsExactly(
-      DynamoDbItemEncryptorException.class,
+    InvalidConfigurationException neitherError = assertThrowsExactly(
+      InvalidConfigurationException.class,
       neither::build
     );
     assertEquals("Cannot provide both a keyring and a CMM", bothError.getMessage());
@@ -363,8 +407,8 @@ class DynamoDbItemEncryptorTest {
       .logicalTableName("table")
       .schema(schema)
       .keyring(keyring());
-    DynamoDbItemEncryptorException error = assertThrowsExactly(
-      DynamoDbItemEncryptorException.class,
+    InvalidConfigurationException error = assertThrowsExactly(
+      InvalidConfigurationException.class,
       builder::build
     );
     assertEquals(

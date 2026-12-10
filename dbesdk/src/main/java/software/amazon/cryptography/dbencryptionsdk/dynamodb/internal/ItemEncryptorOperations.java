@@ -8,7 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptorException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthenticateAction;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
@@ -65,9 +66,10 @@ public final class ItemEncryptorOperations {
     if (headerVersion == 1) {
       return contextV1(config, item);
     }
-    throw new DynamoDbItemEncryptorException(
-      "Header attribute has unexpected version number"
-    );
+    throw MalformedHeaderOrFooterException
+      .builder()
+      .message("Header attribute has unexpected version number")
+      .build();
   }
 
   private static Map<String, byte[]> contextV1(
@@ -126,9 +128,10 @@ public final class ItemEncryptorOperations {
       } else if (!config.inSignatureScope(name)) {
         schema.put(name, CryptoAction.DO_NOTHING);
       } else {
-        throw new DynamoDbItemEncryptorException(
-          "No Crypto Action configured for attribute " + name
-        );
+        throw InvalidItemException
+          .builder()
+          .message("No Crypto Action configured for attribute " + name)
+          .build();
       }
     }
     return schema;
@@ -173,12 +176,15 @@ public final class ItemEncryptorOperations {
   ) {
     Terminal terminal = item.get(keyName);
     if (terminal == null) {
-      throw new DynamoDbItemEncryptorException(
-        label +
-        " " +
-        keyName +
-        " not found in Item to be encrypted or decrypted"
-      );
+      throw InvalidItemException
+        .builder()
+        .message(
+          label +
+          " " +
+          keyName +
+          " not found in Item to be encrypted or decrypted"
+        )
+        .build();
     }
     return terminal;
   }

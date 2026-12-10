@@ -8,7 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptorException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 
@@ -250,24 +250,30 @@ public final class ItemEncryptorConfig {
             allowedUnsignedAttributePrefix
           )
         ) {
-          throw new DynamoDbItemEncryptorException(
-            explainNotForwardCompatible(
-              attribute,
-              action,
-              allowedUnsignedAttributes,
-              allowedUnsignedAttributePrefix
+          throw InvalidConfigurationException
+            .builder()
+            .message(
+              explainNotForwardCompatible(
+                attribute,
+                action,
+                allowedUnsignedAttributes,
+                allowedUnsignedAttributePrefix
+              )
             )
-          );
+            .build();
         }
         if (
           attribute.startsWith(DBE_RESERVED_PREFIX) ||
           attribute.startsWith(CRYPTO_RESERVED_PREFIX)
         ) {
-          throw new DynamoDbItemEncryptorException(
-            "Attribute: " +
-            attribute +
-            " is reserved, and may not be configured."
-          );
+          throw InvalidConfigurationException
+            .builder()
+            .message(
+              "Attribute: " +
+              attribute +
+              " is reserved, and may not be configured."
+            )
+            .build();
         }
       }
     }
@@ -278,9 +284,10 @@ public final class ItemEncryptorConfig {
       String label
     ) {
       if (attributeActionsOnEncrypt.get(keyName) != keyAction) {
-        throw new DynamoDbItemEncryptorException(
-          label + " attribute action MUST be " + keyAction
-        );
+        throw InvalidConfigurationException
+          .builder()
+          .message(label + " attribute action MUST be " + keyAction)
+          .build();
       }
     }
   }

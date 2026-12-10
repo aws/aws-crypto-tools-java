@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptorException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 class ItemEncryptorFactoryTest {
 
@@ -104,8 +104,8 @@ class ItemEncryptorFactoryTest {
   void anAllowedUnsignedNameWithTheAwsCryptoPrefixIsRejected() {
     DBEClientConfig config = withAllowedUnsigned(List.of("aws-crypto-extra"));
 
-    DynamoDbItemEncryptorException e = assertThrowsExactly(
-      DynamoDbItemEncryptorException.class,
+    InvalidConfigurationException e = assertThrowsExactly(
+      InvalidConfigurationException.class,
       () -> new ItemEncryptorFactory().create(config)
     );
     assertTrue(e.getMessage().contains("aws-crypto-extra is reserved"), e.getMessage());

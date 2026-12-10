@@ -3,8 +3,8 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
@@ -38,7 +38,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidC
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptorException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransformsException;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
@@ -344,10 +343,10 @@ class DynamoDbEncryptionInterceptorTest {
     assertEquals("Duplicate configuration for table orders", error.getMessage());
   }
 
-  // Dafny maps the item encryptor's build failure into its own error; here a table without a
-  // keyring or CMM fails with that failure as the cause.
+  // The item encryptor's build failure is already a DB-ESDK exception, so it reaches the caller
+  // as it is: a table without a keyring or CMM fails with the item encryptor's own message.
   @Test
-  void itemEncryptorFailuresAreWrapped() {
+  void itemEncryptorFailuresPassThrough() {
     DynamoDbTableEncryptionConfig noMaterials = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(TABLE)
@@ -360,7 +359,8 @@ class DynamoDbEncryptionInterceptorTest {
       InvalidConfigurationException.class,
       builder::build
     );
-    assertInstanceOf(DynamoDbItemEncryptorException.class, error.getCause());
+    assertEquals("Must provide either a keyring or a CMM", error.getMessage());
+    assertNull(error.getCause());
   }
 
   // Forgetting tableConfigs would otherwise give an interceptor that encrypts nothing.

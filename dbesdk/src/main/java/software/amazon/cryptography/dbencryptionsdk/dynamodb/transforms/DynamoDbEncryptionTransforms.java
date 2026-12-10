@@ -59,7 +59,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidC
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconConfigConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptorException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 
@@ -1121,8 +1120,7 @@ public final class DynamoDbEncryptionTransforms {
      * @throws InvalidConfigurationException if {@code tableConfigs} was never set, if two
      *     configurations name the same table or the same
      *     logical table name, if a table's beacon configuration doesn't fit its schema, or if a
-     *     table's schema or keyring and CMM choice is invalid (the item encryptor's {@link
-     *     DynamoDbItemEncryptorException} is the cause)
+     *     table's schema or keyring and CMM choice is invalid
      */
     public DynamoDbEncryptionTransforms build() {
       if (tableConfigs == null) {
@@ -1175,12 +1173,7 @@ public final class DynamoDbEncryptionTransforms {
       config.keyring().ifPresent(encryptor::keyring);
       config.cmm().ifPresent(encryptor::cmm);
       config.algorithmSuite().ifPresent(encryptor::algorithmSuite);
-      try {
-        return encryptor.build();
-      } catch (DynamoDbItemEncryptorException e) {
-        // Dafny maps the item encryptor's failure into this library's error, keeping it inside.
-        throw InvalidConfigurationException.builder().message(e.getMessage()).cause(e).build();
-      }
+      return encryptor.build();
     }
 
     private static TableConfig tableConfig(

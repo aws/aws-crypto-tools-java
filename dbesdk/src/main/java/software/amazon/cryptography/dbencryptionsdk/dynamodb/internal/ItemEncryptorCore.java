@@ -10,19 +10,20 @@ import java.util.TreeSet;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStructException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptorException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.MplFailures;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.ParsedHeaders;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.MapStructureOutput;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.StructuredEncryptionClient;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthItem;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthenticateAction;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.CryptoItem;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.DecryptionMaterials;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptionMaterials;
@@ -217,9 +218,10 @@ public final class ItemEncryptorCore {
   private ParsedHeader parsedHeader(MapStructureOutput output) {
     for (String name : output.cryptoSchema().keySet()) {
       if (!config.inSignatureScope(name)) {
-        throw new DynamoDbItemEncryptorException(
-          "Received unexpected Crypto Schema: mismatch with signature scope"
-        );
+        throw InternalException
+          .builder()
+          .message("Received unexpected Crypto Schema: mismatch with signature scope")
+          .build();
       }
     }
     return ParsedHeaders.of(
@@ -255,7 +257,10 @@ public final class ItemEncryptorCore {
       .append("Item contains these attributes : ")
       .append(item.isEmpty() ? "item is empty" : String.join(" ", new TreeSet<>(item.keySet())))
       .append('.');
-    throw new DynamoDbItemEncryptorException(message.toString());
+    throw InvalidItemException
+      .builder()
+      .message(message.toString())
+      .build();
   }
 
   // Every SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT attribute must be present, because its value is
@@ -275,8 +280,10 @@ public final class ItemEncryptorCore {
     if (missing.isEmpty()) {
       return;
     }
-    throw new DynamoDbItemEncryptorException(
-      missing.size() == 1
+    throw InvalidItemException
+      .builder()
+      .message(
+        missing.size() == 1
         ? "Attribute " +
         missing.first() +
         " was configured with SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT" +
@@ -284,23 +291,28 @@ public final class ItemEncryptorCore {
         : "These attributes were configured with SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT" +
         " but were not present in item to be encrypted." +
         String.join(",", missing)
-    );
+      )
+      .build();
   }
 
   private static byte[] headerBytes(Map<String, AttributeValue> item) {
     AttributeValue header = item.get(HEADER_FIELD);
     if (header == null || header.b() == null) {
-      throw new DynamoDbItemEncryptorException(
-        header == null
+      throw MalformedHeaderOrFooterException
+        .builder()
+        .message(
+          header == null
           ? "Header field, \"aws_dbe_head\", not in item."
           : "Header field, \"aws_dbe_head\", not binary"
-      );
+        )
+        .build();
     }
     byte[] bytes = header.b().asByteArray();
     if (bytes.length == 0) {
-      throw new DynamoDbItemEncryptorException(
-        "Unexpected empty header field."
-      );
+      throw MalformedHeaderOrFooterException
+        .builder()
+        .message("Unexpected empty header field.")
+        .build();
     }
     return bytes;
   }

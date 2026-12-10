@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryptorConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryptorCore;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.CallerComponents;
@@ -37,10 +38,10 @@ public final class DynamoDbItemEncryptor {
   /**
    * Encrypts the schema's encryptAndSign attributes and signs every signed attribute.
    *
-   * @throws DynamoDbItemEncryptorException if the item lacks its primary key or a
-   *     signAndIncludeInEncryptionContext attribute
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException
-   *     if the item's encryption context can't be turned back into the header's selector context
+   *     if the item lacks its primary key or a signAndIncludeInEncryptionContext attribute, has an
+   *     attribute that the schema gives no action, or its encryption context can't be turned back
+   *     into the header's selector context
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException
    *     of the failure's kind if the materials manager or encryption failed, for example a
    *     {@code ServiceException} when an AWS call the materials manager made failed
@@ -53,11 +54,13 @@ public final class DynamoDbItemEncryptor {
   /**
    * Verifies the item's signature and decrypts its encrypted attributes.
    *
-   * @throws DynamoDbItemEncryptorException if the item lacks its primary key
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException
    *     if the item has no header and footer and the plaintext policy forbids reading it
+   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException
+   *     if the item has only one of the header and footer, or a header that can't be read
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException
-   *     if the item's encryption context can't be turned back into the header's selector context
+   *     if the item lacks its primary key, or its encryption context can't be turned back into the
+   *     header's selector context
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException
    *     if the item, or the data key under the keyring's key, fails a cryptographic check
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException
@@ -119,20 +122,23 @@ public final class DynamoDbItemEncryptor {
 
     /**
      * @throws NullPointerException if the logical table name or schema is unset
-     * @throws DynamoDbItemEncryptorException if both or neither of a keyring and a CMM are set,
-     *     or the schema gives an attribute an action the item encryptor rejects
+     * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException
+     *     if both or neither of a keyring and a CMM are set, or the schema gives an attribute an
+     *     action the item encryptor rejects
      */
     public DynamoDbItemEncryptor build() {
       Objects.requireNonNull(schema, "schema is required");
       if (keyring != null && cmm != null) {
-        throw new DynamoDbItemEncryptorException(
-          "Cannot provide both a keyring and a CMM"
-        );
+        throw InvalidConfigurationException
+          .builder()
+          .message("Cannot provide both a keyring and a CMM")
+          .build();
       }
       if (keyring == null && cmm == null) {
-        throw new DynamoDbItemEncryptorException(
-          "Must provide either a keyring or a CMM"
-        );
+        throw InvalidConfigurationException
+          .builder()
+          .message("Must provide either a keyring or a CMM")
+          .build();
       }
       Map<String, CryptoAction> actions = schema.attributeActionsOnEncrypt();
       ItemEncryptorConfig.Builder config = ItemEncryptorConfig
