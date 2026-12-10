@@ -4316,6 +4316,146 @@
       "component": "ErrorFollowups",
       "status": "TRUSTED",
       "probe": "restoring \"Header commitment HMAC unavailable for ...\" failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aKeyringsOwnExceptionOnEncryptIsACustomComponentFailure",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P1 (keyring not wrapped), P2 (no component resource) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aKeyringsOwnExceptionOnDecryptIsACustomComponentFailure",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P1, P2 failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "anMplExceptionFromAKeyringKeepsItsKindAndNamesTheKeyring",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P1 failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "anMplVerificationFailureFromAKeyringIsAVerificationFailure",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P1 failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "anAwsSdkExceptionFromAKeyringGetsTheAwsKind",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P1 failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aDbEsdkExceptionFromAKeyringReachesTheCallerUnchanged",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P9 (a DB-ESDK exception from a component rewrapped) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aMaterialsManagersOwnExceptionIsACustomComponentFailure",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P4 (materials manager not wrapped) failed it; now also checks decryptMaterials"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aWriteThroughTheTransformsConvertsTheKeyringsFailure",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P1 failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aKeyStoresOwnExceptionOnABeaconKeyReadIsACustomComponentFailure",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P6 (key store call not converted), P2 failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemBranchKeyIdSupplierTest.java",
+      "test": "theSuppliersOwnFailureIsACustomComponentFailure",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P5 (supplier call not converted) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aCallersKeyringFailureIsAFailedAttempt",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "run 2026-12-10-1: P7 (the caller's exception rethrown when it decides) failed it; P12 (cause the StructuredEncryption exception) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "aDbEsdkExceptionAmongTheAttemptsIsTheAttemptItself",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P8 (a DB-ESDK attempt rewrapped) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TestKeyStore.java",
+      "test": "(helper)",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "helper widened to RuntimeException; exercised by the probes above"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aKeyringIsNamedOverItsExceptionsOwnResource",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P13 (the exception's own resource preferred) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aRetryableAwsSdkExceptionFromAKeyringStaysRetryable",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P17 (no retry kind) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aKeyringsFailedAttemptsAreClassifiedAsTheMplsAre",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P10 (a keyring's NoMatchingDataKeyException converted at the keyring) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "anErrorFromAKeyringIsNotConverted",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P11 (an Error converted) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "theMplsOwnKeyringIsNotWrapped",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P18 (every keyring wrapped) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aKeyStoresOwnExceptionOnTheKeyStoreNameIsACustomComponentFailure",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P14 (the key store name call not converted) failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemBranchKeyIdSupplierTest.java",
+      "test": "anAwsSdkExceptionFromTheSupplierGetsTheAwsKind",
+      "component": "CustomComponentErrors",
+      "status": "TRUSTED",
+      "probe": "P5 (supplier call not converted) fails it: the raw AwsServiceException reaches the caller"
     }
   ]
 }

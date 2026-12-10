@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by run 2026-12-09-2)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2 and 2026-12-10-1)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -21,11 +21,12 @@ Update it at the end of every run (done items out, new decisions in).
   compiles except `BasicSearchableEncryptionExample.java` (beacon component B) and
   `GetEncryptedDataKeyDescriptionExample.java` (D-012)). Then watch
   `.github/workflows/dbesdk-native-conformance.yml` with `gh run list/watch/view` (read-only): it passed on
-  2026-12-09 (run 48396923910, at 1719cf3). `gh api`, `gh pr merge/comment/review` stay denied.
+  2026-12-10 (run 48447630113, at b218a4c; see run 2026-12-10-1 for the later push). `gh api`,
+  `gh pr merge/comment/review` stay denied.
 - `./gradlew -p dbesdk test` runs `checkAwsSdkVersion` first: bump `awsSdkVersion` in `dbesdk`, `mpl` and
   `test-server/dbesdk` `gradle.properties` together (all 2.31.48).
-- Scratch compile of PR #16: the run 2026-12-09-2 report ("Scratch compile") describes the method (an init
-  script printing the examples compile classpath, then `javac` per file); the scratch folder was deleted.
+- Scratch compile of PR #16: the run 2026-12-10-1 report ("Scratch compile") has the init script and the
+  per-file `javac` loop; the scratch folder was deleted. 12 of 24 compile (unchanged since run 2026-12-09-1).
 - Local checks (JDK 21 at `/usr/lib/jvm/java-21-amazon-corretto`): `./gradlew -p dbesdk test`,
   `./gradlew -p structured-encryption test`, `./gradlew -p mpl test` (about 27 minutes; run it only when
   `mpl/` changed), and in `test-server/dbesdk`:
@@ -37,19 +38,12 @@ Update it at the end of every run (done items out, new decisions in).
   only); no Dafny-compiled code in the native APIs or the test runner; native MPL only; delete files by
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
-## Small follow-ups from run 2026-12-09-2 (do first, one commit each, then the queue below)
-- D-062: Javadoc that a component's or AWS message is copied as is, and a test that pins it.
-- D-063: `StructuredEncryptionException.retryable()` from the MPL exception in the cause chain.
-- D-064: StructuredEncryption's ten JCE conversions copy the JCE message.
-- D-065: document 2.31.48 as the tested AWS SDK version. D-066: nothing to build.
-
 ## Build next, in this order (one component per session when each is large; stop between components)
-The first three items of the earlier queue (RetryableRename, WrappedMessages and Q9,
-DependencyTracking) are done and pushed (run 2026-12-09-2). Full task text for items 1-3 is in
-`work-queue/brief-error-handling-doc2.md` (its components 6-8) and `work-queue/notes-error-handling-run.md`;
+Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (run 2026-12-09-2);
+ErrorFollowups (D-062..D-065) and CustomComponentErrors (run 2026-12-10-1). Full task text for items 2-3
+is in `work-queue/brief-error-handling-doc2.md` (its components 7-8) and `work-queue/notes-error-handling-run.md`;
 items 5-6 are in `work-queue/brief-beacon-followups2.md`.
-1. CustomComponentErrors (D-015, doc Q5).
-2. OneErrorFormat (D-016): delete `DynamoDbItemEncryptorException`, `DynamoDbEncryptionTransformsException`,
+2. OneErrorFormat (121 throw sites at 2872f2a: 13, 40, 31, 37), a session of its own (D-016): delete `DynamoDbItemEncryptorException`, `DynamoDbEncryptionTransformsException`,
    `DynamoToStructException`, `BeaconException`; convert every site; decide the kind of an over-long
    Query/Scan expression (run 2026-12-04-3 decision 2) and of an `AttributeValue` with no member (D-054);
    Q13 positions; null arguments stay `NullPointerException`. Update `SecretsStayOutOfExceptionsTest`,
@@ -67,10 +61,13 @@ items 5-6 are in `work-queue/brief-beacon-followups2.md`.
    `BasicSearchableEncryptionExample` stays excluded until B lands.
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-09-2: 1 (a secret in a dependency's own message is copied; built as copy, not pinned),
-  2 (add `retryable()` to StructuredEncryption; proposed: yes), 3 (StructuredEncryption's JCE
-  conversions copy the JCE message; proposed: yes), 4 (AWS SDK pin for consumers; proposed: build-only,
-  document the tested version), 5 (Gradle dependency locking; proposed: not now).
+- Run 2026-12-10-1: 1 (resource types for a materials manager, a branch key ID supplier, a cache;
+  proposed: one `CustomComponentResource` naming the class), 2 (components the MPL calls inside its own
+  keyrings: key store, cache, client supplier, MPL branch key ID supplier, multi keyring children on
+  encrypt; proposed: an MPL change in the hierarchical and multi keyrings), 3 (a component's resource
+  wins over its exception's own; built per D-034's wording; proposed: keep), 4 (a DB-ESDK exception from
+  a component is not given the component as resource; proposed: keep, D-044), 5 (StructuredEncryption's
+  `retryable()` walks the cause chain, the DB-ESDK reads the direct cause; proposed: keep).
 - D-060 (does `StandardBeacon.equals` include the kept virtual field; proposed: no) and D-061 (share-chain
   message).
 - Run 2026-12-08-1: 2 (a caller's exception wrapping a retryable AWS error is a non-retryable

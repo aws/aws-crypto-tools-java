@@ -158,6 +158,19 @@
       "status": "done",
       "updated": "2026-12-01T20:02:05Z"
     },
+    "CustomComponentErrors": {
+      "attempts": {},
+      "base": "b218a4cd9442e99086d77641ffb7b9b3f5449778",
+      "features": [
+        "raw-aes",
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-10T01:21:30Z"
+    },
     "DbEsdkErrorTypes": {
       "attempts": {},
       "base": "fc3b85f4bcc6c83726105ee46028accf7443590b",

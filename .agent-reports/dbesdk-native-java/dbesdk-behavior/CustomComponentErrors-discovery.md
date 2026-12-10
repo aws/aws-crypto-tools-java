@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-10, run 2026-12-10-1).
+- [x] 2. Smithy models: `@extendable` Keyring, CryptographicMaterialsManager, BranchKeyIdSupplier; errors Opaque/OpaqueWithText.
+- [x] 3. .dfy and generated wrappers: a native component's RuntimeException becomes Opaque unless it is an MPL exception (spec header, `Keyring.java:110,144`, `ToDafny.java:141-187`).
+- [x] 4. Contracts: none on component errors.
+- [x] 5. Tests: CustomComponentFailuresTest and updated tests, each probed (trust ledger).
+- [x] 6. Spec prose: none on caller component errors.
+- [x] 7. Non-obvious: where the conversion happens (spec section 2); CMM MPL exceptions pass.
+- [x] 8. Non-goals: components inside MPL keyrings (spec section 2, last paragraph).
+- [x] 9. Spec written: CustomComponentErrors.md.
+- [x] 10. Source pointers: section 4.
+- [x] 11. Decisions: built under D-015, D-018, D-034, D-044; new ones listed in the run report (resource types for a materials manager, supplier, cache; components inside MPL keyrings).

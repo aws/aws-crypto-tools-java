@@ -11,7 +11,11 @@ is not parity (D-040 compares failing inputs, which do not change: every input t
 An exception thrown by a caller's component, as the library first sees it:
 - a DB-ESDK exception: reaches the caller unchanged;
 - an MPL exception: the DB-ESDK exception of the same kind, cause the component's exception, `resource()`
-  the MPL exception's resource or, when it has none, the component (section 3);
+  the component (section 3), also when the MPL exception names a resource of its own (D-034's wording;
+  listed for the operator). Two pass unconverted, so
+  StructuredEncryption and the DB-ESDK convert them as they do the MPL's own: a keyring's MPL
+  `NoMatchingDataKeyException` (its attempts classify the failure), and every MPL exception from a materials
+  manager (no resource to add; the chain keeps the StructuredEncryption level);
 - an AWS SDK exception (`SdkException`): the DB-ESDK kind the MPL gives that AWS error in its own calls
   (`AwsErrors.from`), cause the SDK exception, `resource()` the component;
 - anything else (any other `RuntimeException`): `CustomComponentException`, message copied (D-046, D-062),
@@ -35,8 +39,8 @@ the call site reaches the caller unchanged.
   one of the MPL's convert what they throw; the MPL's own convert only MPL exceptions, as today.
 - A failed decrypt-materials call whose deciding attempt is a caller's own exception (a custom child of a
   multi keyring, or a caller's materials manager reporting attempts): `CustomComponentException` with every
-  attempt in `failures()` and the StructuredEncryption exception as the cause (D-044); before, the caller's
-  exception itself was thrown. An attempt that is already a DB-ESDK exception (for example from
+  attempt in `failures()` and the caller's exception as the cause (D-018: "however many libraries were in
+  between"; this one class differs from D-044's chain); before, the caller's exception itself was thrown. An attempt that is already a DB-ESDK exception (for example from
   `ItemBranchKeyIds` under a multi keyring) is used as is.
 
 Not converted by the DB-ESDK (the MPL calls them, and the DB-ESDK never sees the call): a caller's key store,
@@ -46,7 +50,8 @@ exceptions reach the caller as the MPL lets them through. Listed for the operato
 
 ## 3. The component in `resource()`
 - Keyring: `KeyringResource.of(<class name>)`, as the MPL names a keyring (`MultiKeyring.java:129`).
-- Beacon key store read: `BranchKeyResource.of(<beacon key id>)`, as the MPL's key store names it.
+- Beacon key store read: `BranchKeyResource.of(<beacon key id>)`, as the MPL's key store names it and as
+  PR #16's `CustomKeyStoreErrorsExample` says ("For a key store, resource() is the branch key that it was reading").
 - Materials manager, branch key ID supplier, cache, key store info call: no resource type fits; empty. Listed.
 
 ## 4. Source pointers
