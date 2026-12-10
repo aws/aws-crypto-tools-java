@@ -61,13 +61,15 @@ items 5-6 are in `work-queue/brief-beacon-followups2.md`.
    `BasicSearchableEncryptionExample` stays excluded until B lands.
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-10-1: 1 (resource types for a materials manager, a branch key ID supplier, a cache;
-  proposed: one `CustomComponentResource` naming the class), 2 (components the MPL calls inside its own
-  keyrings: key store, cache, client supplier, MPL branch key ID supplier, multi keyring children on
-  encrypt; proposed: an MPL change in the hierarchical and multi keyrings), 3 (a component's resource
-  wins over its exception's own; built per D-034's wording; proposed: keep), 4 (a DB-ESDK exception from
-  a component is not given the component as resource; proposed: keep, D-044), 5 (StructuredEncryption's
-  `retryable()` walks the cause chain, the DB-ESDK reads the direct cause; proposed: keep).
+- Run 2026-12-10-1 (details in its report): 1 (resource types for a materials manager, a branch key ID
+  supplier, a cache; proposed: one `CustomComponentResource` naming the class), 2 (components the MPL calls
+  inside its own keyrings: key store, cache, client supplier, MPL branch key ID supplier, multi keyring
+  children on encrypt; proposed: the native hierarchical keyring converts a caller key store's AWS SDK
+  exception, naming the branch key), 3 (a component's resource wins over its exception's own; built as
+  D-034's wording; proposed: the exception's own when it has one), 4 (a DB-ESDK exception from a component
+  gets no resource; proposed: keep), 5 (StructuredEncryption's `retryable()` walks the cause chain, the
+  DB-ESDK reads the direct cause; proposed: keep), 6 (a DB-ESDK exception reported as an attempt is put in
+  `failures()` of a new exception; proposed: keep).
 - D-060 (does `StandardBeacon.equals` include the kept virtual field; proposed: no) and D-061 (share-chain
   message).
 - Run 2026-12-08-1: 2 (a caller's exception wrapping a retryable AWS error is a non-retryable
