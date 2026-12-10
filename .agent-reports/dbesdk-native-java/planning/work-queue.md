@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2 and 2026-12-10-1)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1 and 2026-12-10-2)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -40,16 +40,14 @@ Update it at the end of every run (done items out, new decisions in).
 
 ## Build next, in this order (one component per session when each is large; stop between components)
 Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (run 2026-12-09-2);
-ErrorFollowups (D-062..D-065) and CustomComponentErrors (run 2026-12-10-1). Full task text for items 2-3
+ErrorFollowups (D-062..D-065) and CustomComponentErrors (run 2026-12-10-1).
+Done, NOT pushed (run 2026-12-10-2; the push failed on SAML SSO, see that report's "Actions for the
+operator"): OneErrorFormat, local commits 4b61da34..3010a112. Push them before starting the next item. Full task text for items 2-3
 is in `work-queue/brief-error-handling-doc2.md` (its components 7-8) and `work-queue/notes-error-handling-run.md`;
 items 5-6 are in `work-queue/brief-beacon-followups2.md`.
-2. OneErrorFormat (121 throw sites at 2872f2a: 13, 40, 31, 37), a session of its own (D-016): delete `DynamoDbItemEncryptorException`, `DynamoDbEncryptionTransformsException`,
-   `DynamoToStructException`, `BeaconException`; convert every site; decide the kind of an over-long
-   Query/Scan expression (run 2026-12-04-3 decision 2) and of an `AttributeValue` with no member (D-054);
-   Q13 positions; null arguments stay `NullPointerException`. Update `SecretsStayOutOfExceptionsTest`,
-   which pins `BeaconException` and `DynamoDbEncryptionTransformsException` today, and rerun it.
 3. EncryptedDataKeyDescription and `NoMatchingDataKeyException.encryptedDataKeys()` (shared-value rule
-   from D-043): propose the shape from PR #16 first. It is the last blocker of `FailureHandler`,
+   from D-043): the shape is proposed in run 2026-12-10-2's report (decision 9); build after the operator
+   answers, because PR #16's nullable accessors conflict with D-029's `Optional` rule. It is the last blocker of `FailureHandler`,
    `NoMatchingDataKeyExample`, `TamperedItemExample` and `MissingEncryptionAttributesExample`.
 4. Mechanical sweep: no decision IDs in shipped code or Javadoc (D-050).
 5. Beacon follow-ups: D-055 (reject `virtualField` + `location`), D-056 (reject an unlisted virtual field),
@@ -61,6 +59,11 @@ items 5-6 are in `work-queue/brief-beacon-followups2.md`.
    `BasicSearchableEncryptionExample` stays excluded until B lands.
 
 ## Decisions still with the operator (list, don't build on them)
+- Run 2026-12-10-2 (details in its report): 1-8 (kinds chosen in OneErrorFormat: over-long expression,
+  no-member value, response that doesn't fit its request, query-value conversion, unreachable checks,
+  unusable beacon materials, position wrapping and message-only position, `ExceptionBuilders` as a public
+  internal class), 9 (`EncryptedDataKeyDescription` shape: nullable accessors per PR #16 or `Optional` per
+  D-029).
 - Run 2026-12-10-1 (details in its report): 1 (resource types for a materials manager, a branch key ID
   supplier, a cache; proposed: one `CustomComponentResource` naming the class), 2 (components the MPL calls
   inside its own keyrings: key store, cache, client supplier, MPL branch key ID supplier, multi keyring

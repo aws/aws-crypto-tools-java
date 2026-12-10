@@ -232,3 +232,11 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
 - Root cause: wrong or ambiguous doc. dbesdk-worktree-isolation forbids switching the operator's checkout in every case, even when it is clean and the operator asks for a branch.
 - Proposed fix: dbesdk-worktree-isolation, "The rule": add "When the operator asks for a new branch and their checkout has no uncommitted changes (`git status --porcelain` prints nothing), create and switch to the branch in their checkout instead of a new worktree. If it has uncommitted changes, ask first."
 - Status: open
+
+## HF-17: push-branch.sh fails on the SSH remote because the aws organization enforces SAML SSO
+- Date / component: 2026-12-10, OneErrorFormat (run 2026-12-10-2)
+- What happened: `push-branch.sh` ran `git push` to `git@github.com:aws/aws-crypto-tools-java.git` and GitHub refused it: "The 'aws' organization has enabled or enforced SAML SSO ... use the HTTPS remote with a personal access token or SSH with an SSH key ... authorized for this organization." `git fetch` still works. The run pushed nothing and stopped after its first component.
+- Cost: stopped run (the remaining components were not started, so that their commits don't pile up unpushed)
+- Root cause: access too narrow (the SSH key on this machine is not SSO-authorized, or its authorization expired)
+- Proposed fix: dbesdk-native-java-branching SKILL.md, "Pushing": add "If the push fails with a SAML SSO message, stop pushing, record the push under 'Actions for the operator' with the exact `push-branch.sh` command, and stop the run at the next component boundary; the operator re-authorizes the SSH key at github.com/settings/keys (Configure SSO)."
+- Status: open
