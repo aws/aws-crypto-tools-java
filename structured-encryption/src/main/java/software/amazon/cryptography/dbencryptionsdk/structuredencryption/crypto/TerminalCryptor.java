@@ -48,7 +48,7 @@ public final class TerminalCryptor {
     } catch (GeneralSecurityException failed) {
       throw SecurityProviderException
         .builder()
-        .message("AES-GCM field encryption failed")
+        .message(failed.getMessage())
         .cause(failed)
         .build();
     }
@@ -97,7 +97,7 @@ public final class TerminalCryptor {
     } catch (GeneralSecurityException failed) {
       throw SecurityProviderException
         .builder()
-        .message("AES-GCM field decryption failed")
+        .message(failed.getMessage())
         .cause(failed)
         .build();
     }

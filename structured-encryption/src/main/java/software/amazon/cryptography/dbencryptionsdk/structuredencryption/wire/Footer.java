@@ -148,7 +148,7 @@ public final class Footer {
     } catch (GeneralSecurityException failed) {
       throw SecurityProviderException
         .builder()
-        .message("ECDSA P-384 signing failed")
+        .message(failed.getMessage())
         .cause(failed)
         .build();
     }
@@ -169,7 +169,7 @@ public final class Footer {
     } catch (GeneralSecurityException failed) {
       throw SecurityProviderException
         .builder()
-        .message("ECDSA P-384 verification failed")
+        .message(failed.getMessage())
         .cause(failed)
         .build();
     }
@@ -298,7 +298,7 @@ public final class Footer {
     } catch (NoSuchAlgorithmException unavailable) {
       throw SecurityProviderException
         .builder()
-        .message("SHA-384 unavailable")
+        .message(unavailable.getMessage())
         .cause(unavailable)
         .build();
     }
@@ -312,7 +312,7 @@ public final class Footer {
     } catch (GeneralSecurityException unavailable) {
       throw SecurityProviderException
         .builder()
-        .message("HMAC unavailable for " + algorithm)
+        .message(unavailable.getMessage())
         .cause(unavailable)
         .build();
     }

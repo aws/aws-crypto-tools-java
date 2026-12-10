@@ -2,9 +2,11 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.security.InvalidKeyException;
 import javax.crypto.AEADBadTagException;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto.FieldKeyDerivation.FieldKey;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.SecurityProviderException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Path;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
@@ -12,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 class TerminalCryptorTest {
 
@@ -74,6 +77,40 @@ class TerminalCryptorTest {
       () -> TerminalCryptor.decrypt(FIELD_KEY, AAD, tooShort)
     );
     assertEquals("cipherTxt too short.", thrown.getMessage());
+  }
+
+  // AES rejects a 7-byte key, so the cipher fails before it reads any data; the exception carries
+  // the JCE's message.
+  private static final FieldKey SHORT_KEY = new FieldKey(sequence(7), sequence(12));
+
+  @Test
+  void aCipherFailureOnEncryptCopiesTheJceMessage() {
+    Terminal plaintext = new Terminal("hello".getBytes(StandardCharsets.UTF_8), STRING_TYPE_ID);
+
+    SecurityProviderException thrown = assertThrowsExactly(
+      SecurityProviderException.class,
+      () -> TerminalCryptor.encrypt(SHORT_KEY, AAD, plaintext)
+    );
+
+    InvalidKeyException jce = assertInstanceOf(InvalidKeyException.class, thrown.getCause());
+    assertEquals(jce.getMessage(), thrown.getMessage());
+  }
+
+  @Test
+  void aCipherFailureOnDecryptCopiesTheJceMessage() {
+    Terminal encrypted = TerminalCryptor.encrypt(
+      FIELD_KEY,
+      AAD,
+      new Terminal("hello".getBytes(StandardCharsets.UTF_8), STRING_TYPE_ID)
+    );
+
+    SecurityProviderException thrown = assertThrowsExactly(
+      SecurityProviderException.class,
+      () -> TerminalCryptor.decrypt(SHORT_KEY, AAD, encrypted)
+    );
+
+    InvalidKeyException jce = assertInstanceOf(InvalidKeyException.class, thrown.getCause());
+    assertEquals(jce.getMessage(), thrown.getMessage());
   }
 
   @Test

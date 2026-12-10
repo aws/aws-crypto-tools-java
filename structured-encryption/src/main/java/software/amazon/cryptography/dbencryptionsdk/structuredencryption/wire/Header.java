@@ -82,7 +82,7 @@ public final class Header {
     } catch (GeneralSecurityException unavailable) {
       throw SecurityProviderException
         .builder()
-        .message("Header commitment HMAC unavailable for " + hmacAlgorithm)
+        .message(unavailable.getMessage())
         .cause(unavailable)
         .build();
     }

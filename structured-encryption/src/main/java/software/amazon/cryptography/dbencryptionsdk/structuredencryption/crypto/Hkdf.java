@@ -39,7 +39,7 @@ public final class Hkdf {
     } catch (GeneralSecurityException unavailable) {
       throw SecurityProviderException
         .builder()
-        .message("HKDF unavailable for " + macAlgorithm)
+        .message(unavailable.getMessage())
         .cause(unavailable)
         .build();
     }

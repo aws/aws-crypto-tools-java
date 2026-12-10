@@ -1,8 +1,14 @@
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+
+import java.security.NoSuchAlgorithmException;
 
 import org.junit.jupiter.api.Test;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.SecurityProviderException;
 
 /**
  * HKDF is validated against the RFC 5869 Appendix A vectors, transcribed from
@@ -121,6 +127,17 @@ class HkdfTest {
       expectedOkm,
       Hkdf.deriveKey("HmacSHA256", null, ikm, new byte[0], 42)
     );
+  }
+
+  @Test
+  void anUnavailableMacCopiesTheJceMessage() {
+    SecurityProviderException thrown = assertThrowsExactly(
+      SecurityProviderException.class,
+      () -> Hkdf.deriveKey("HmacNoSuchHash", null, fill((byte) 11, 22), new byte[0], 42)
+    );
+
+    NoSuchAlgorithmException jce = assertInstanceOf(NoSuchAlgorithmException.class, thrown.getCause());
+    assertEquals(jce.getMessage(), thrown.getMessage());
   }
 
   private static byte[] fill(byte value, int length) {

@@ -119,7 +119,7 @@ public final class FieldKeyDerivation {
     } catch (GeneralSecurityException failed) {
       throw SecurityProviderException
         .builder()
-        .message("AES-CTR keystream derivation failed")
+        .message(failed.getMessage())
         .cause(failed)
         .build();
     }
