@@ -25,10 +25,9 @@ val junitVersion: String by project
 val awsSdkVersion: String by project
 
 dependencies {
-    api(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
-    // Exceptions keep an AWS SDK exception as their cause and read its retryable flag, error code, and request ID.
-    api("software.amazon.awssdk:sdk-core")
-    api("software.amazon.awssdk:aws-core")
+    implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
+    // The base exception reads the AWS error code and request ID from an AWS SDK exception in its cause chain.
+    implementation("software.amazon.awssdk:aws-core")
 
     testImplementation(platform("org.junit:junit-bom:$junitVersion"))
     testImplementation("org.junit.jupiter:junit-jupiter")

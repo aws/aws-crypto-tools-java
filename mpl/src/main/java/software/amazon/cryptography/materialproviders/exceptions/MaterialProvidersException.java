@@ -20,7 +20,7 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * <p>Each {@link ErrorKind} has exactly one final subclass. The constructor is package-private, so no other
  * subclasses exist: catching a class and comparing {@link #kind()} always agree.
  *
- * <p>Every accessor returns an empty {@link Optional} when it does not apply.
+ * <p>Accessors that return an {@link Optional} return an empty one when they do not apply.
  */
 public abstract class MaterialProvidersException extends RuntimeException {
 
@@ -30,7 +30,7 @@ public abstract class MaterialProvidersException extends RuntimeException {
   private final Resource resource;
   private final RetryKind retryKind;
 
-  // Package-private: the subclasses are exactly the ErrorKind constants.
+  // Package-private: only this package's exception classes, one per ErrorKind, extend this class.
   MaterialProvidersException(AbstractBuilder<?, ?> b) {
     super(b.message, b.cause);
     this.service = b.service;
@@ -52,8 +52,8 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   /**
-   * AWS's error code, such as {@code AccessDeniedException}, read from the AWS SDK exception in the cause chain.
-   * The code is stable and safe to match on, unlike the message.
+   * AWS's error code, such as {@code AccessDeniedException}, read from the first AWS SDK service exception that
+   * {@link #findCause} finds. The code is stable and safe to match on, unlike the message.
    */
   public Optional<String> errorCode() {
     return findCause(AwsServiceException.class)
@@ -61,14 +61,17 @@ public abstract class MaterialProvidersException extends RuntimeException {
       .map(AwsErrorDetails::errorCode);
   }
 
-  /** The AWS request ID, for AWS Support, read from the AWS SDK exception in the cause chain. */
+  /**
+   * The AWS request ID, for AWS Support, read from the first AWS SDK service exception that {@link #findCause}
+   * finds.
+   */
   public Optional<String> requestId() {
     return findCause(AwsServiceException.class).map(AwsServiceException::requestId);
   }
 
   /**
-   * How to back off before retrying, or empty when retrying cannot help. Empty whenever the failure was caused by
-   * an interrupted thread: a retry would fail at once and lose the cancellation.
+   * How to back off before retrying, or empty when retrying cannot help. Empty whenever an
+   * {@link InterruptedException} is among the causes: a retry would fail at once and lose the cancellation.
    */
   public Optional<RetryKind> retryKind() {
     if (findCause(InterruptedException.class).isPresent()) {
@@ -78,14 +81,17 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   /**
-   * Whether retrying later, at a higher level and with backoff, can help. The AWS SDK client has already retried
-   * by the time a failure reaches the caller.
+   * Whether retrying later, at a higher level and with backoff, can help. For an AWS failure, the AWS SDK client
+   * has already retried before the failure reaches the caller.
    */
   public boolean retryable() {
     return retryKind().isPresent();
   }
 
-  /** The first exception of {@code type} among this exception's causes and suppressed exceptions, depth first. */
+  /**
+   * The first exception of {@code type} among this exception's causes and suppressed exceptions. The search is depth
+   * first: an exception's own cause chain is searched before the exceptions suppressed alongside it.
+   */
   public <T extends Throwable> Optional<T> findCause(Class<T> type) {
     Objects.requireNonNull(type, "type");
     Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());

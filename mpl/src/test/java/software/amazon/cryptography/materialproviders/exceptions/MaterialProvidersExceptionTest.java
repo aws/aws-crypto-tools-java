@@ -175,6 +175,16 @@ class MaterialProvidersExceptionTest {
   }
 
   @Test
+  void findCauseSearchesTheCauseChainBeforeSuppressedExceptions() {
+    IllegalStateException inCauseChain = new IllegalStateException("in the cause chain");
+    IllegalStateException suppressed = new IllegalStateException("suppressed");
+    RuntimeException cause = new RuntimeException("cause", new RuntimeException("middle", inCauseChain));
+    MaterialProvidersException e = SampleException.builder().cause(cause).build();
+    e.addSuppressed(suppressed);
+    assertSame(inCauseChain, e.findCause(IllegalStateException.class).get());
+  }
+
+  @Test
   void findCauseSurvivesCycles() {
     RuntimeException a = new RuntimeException("a");
     RuntimeException b = new RuntimeException("b", a);
