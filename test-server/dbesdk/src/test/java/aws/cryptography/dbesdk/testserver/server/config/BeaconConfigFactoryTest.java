@@ -3,7 +3,6 @@ package aws.cryptography.dbesdk.testserver.server.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import aws.cryptography.dbesdk.testserver.server.model.BeaconKeySource;
 import aws.cryptography.dbesdk.testserver.server.model.BeaconKeyStore;
@@ -89,10 +88,30 @@ class BeaconConfigFactoryTest {
     assertSame(config.signedParts().get(0), signed.signedPart().orElseThrow());
   }
 
-  // A shared style takes the listed beacon object, even one listed after it or itself shared, so
-  // the library's object check passes and its own share checks decide.
+  // A shared style takes the listed beacon object, even one listed after it, so the library's
+  // object check passes.
   @Test
   void aSharedStyleTakesTheListedBeacon() {
+    BeaconVersion version = version()
+      .standardBeacons(
+        List.of(
+          StandardBeacon.builder().name("a").length(16).style(shared("b")).build(),
+          StandardBeacon.builder().name("b").length(16).build(),
+          StandardBeacon.builder().name("c").length(16).style(sharedSet("b")).build()
+        )
+      )
+      .build();
+
+    BeaconConfig config = BeaconConfigFactory.create(search(version));
+
+    List<software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon> beacons = config.standardBeacons();
+    assertSame(beacons.get(1), beacons.get(0).style().orElseThrow().sharedWith().orElseThrow());
+    assertSame(beacons.get(1), beacons.get(2).style().orElseThrow().sharedWith().orElseThrow());
+  }
+
+  // A beacon shared with a shared beacon is the library's share-chain rejection, not an object match.
+  @Test
+  void aShareChainIsRejected() {
     BeaconVersion version = version()
       .standardBeacons(
         List.of(
@@ -103,26 +122,25 @@ class BeaconConfigFactoryTest {
       )
       .build();
 
-    BeaconConfig config = BeaconConfigFactory.create(search(version));
-
-    List<software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon> beacons = config.standardBeacons();
-    assertSame(beacons.get(1), beacons.get(0).style().orElseThrow().sharedWith().orElseThrow());
-    assertSame(beacons.get(2), beacons.get(1).style().orElseThrow().sharedWith().orElseThrow());
+    assertEquals(
+      "Beacon a is shared with b, but b is itself shared with c. A beacon can only share with a beacon that is not " +
+      "shared.",
+      assertThrowsExactly(InvalidConfigurationException.class, () -> BeaconConfigFactory.create(search(version))).getMessage()
+    );
   }
 
-  // A beacon shared to itself can't hold itself, so it gets a stand-in of its name, which the
-  // library leaves to its "shared to itself" check: create returns, with no endless recursion and
-  // no object-match rejection.
+  // A beacon shared to itself can't hold itself, so it gets a stand-in of its name: create ends, with
+  // no endless recursion, in the library's "shared with itself" rejection, not an object match.
   @Test
   void aBeaconSharedToItselfGetsAStandIn() {
     BeaconVersion version = version()
       .standardBeacons(List.of(StandardBeacon.builder().name("a").length(16).style(shared("a")).build()))
       .build();
 
-    BeaconConfig config = BeaconConfigFactory.create(search(version));
-
-    var sharedWith = config.standardBeacons().get(0).style().orElseThrow().sharedWith().orElseThrow();
-    assertEquals("a", sharedWith.name());
+    assertEquals(
+      "Beacon a is shared with itself. A beacon can only share with another beacon that is not shared.",
+      assertThrowsExactly(InvalidConfigurationException.class, () -> BeaconConfigFactory.create(search(version))).getMessage()
+    );
   }
 
   @Test
@@ -136,8 +154,7 @@ class BeaconConfigFactoryTest {
     assertEquals("nope", config.standardBeacons().get(0).style().orElseThrow().sharedWith().orElseThrow().name());
   }
 
-  // In a share cycle the back edge gets a stand-in, which differs from the listed beacon, so the
-  // library's object check rejects the configuration.
+  // In a share cycle the back edge gets a stand-in; the library reports the share itself.
   @Test
   void aShareCycleIsRejected() {
     BeaconVersion version = version()
@@ -149,11 +166,11 @@ class BeaconConfigFactoryTest {
       )
       .build();
 
-    String message = assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> BeaconConfigFactory.create(search(version))
-    ).getMessage();
-    assertTrue(message.startsWith("Standard beacon b's style is given "), message);
+    assertEquals(
+      "Beacon a is shared with b, but b is itself shared with a. A beacon can only share with a beacon that is not " +
+      "shared.",
+      assertThrowsExactly(InvalidConfigurationException.class, () -> BeaconConfigFactory.create(search(version))).getMessage()
+    );
   }
 
   private static BeaconStyle shared(String other) {

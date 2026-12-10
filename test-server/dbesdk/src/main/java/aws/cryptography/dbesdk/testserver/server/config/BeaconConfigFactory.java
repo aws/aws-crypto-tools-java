@@ -122,8 +122,8 @@ final class BeaconConfigFactory {
   // The model names the beacon a shared style shares; the public type takes the beacon, which must
   // equal the listed one, so the target is built first. A name the model doesn't list, the beacon
   // itself, or a beacon already being built (a share cycle) gets a stand-in of that name. The
-  // library rejects each: conversion for an unlisted name or a self-share, as Dafny does, and
-  // BeaconConfig.build() for a cycle, whose stand-in differs from the listed beacon.
+  // library rejects each: conversion for an unlisted name, as Dafny does, and BeaconConfig.build()
+  // for a self-share or a cycle, because the beacon shared with is itself shared.
   private static StandardBeacon standardBeacon(
     String name,
     Map<String, aws.cryptography.dbesdk.testserver.server.model.StandardBeacon> modeledByName,
