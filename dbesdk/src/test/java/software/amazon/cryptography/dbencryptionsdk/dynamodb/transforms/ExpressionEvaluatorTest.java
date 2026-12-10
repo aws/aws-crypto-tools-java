@@ -3,6 +3,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -212,6 +213,17 @@ class ExpressionEvaluatorTest {
       AttributeValue.fromS("z")
     );
     assertTrue(eval("(a = :x OR b = :y) AND c = :z", item, null, values));
+  }
+
+  @Test
+  void anInvalidNumberInTheFilterValuesIsAnUnsupportedRequest() {
+    Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromN("1"));
+    assertTrue(eval("a < :v", item, null, Map.of(":v", AttributeValue.fromN("2"))));
+    UnsupportedRequestException thrown = assertThrowsExactly(
+      UnsupportedRequestException.class,
+      () -> eval("a < :v", item, null, Map.of(":v", AttributeValue.fromN("1x")))
+    );
+    assertEquals("Invalid character in number.", thrown.getMessage());
   }
 
   @Test

@@ -122,9 +122,8 @@ public final class DynamoDbItemEncryptor {
 
     /**
      * @throws NullPointerException if the logical table name or schema is unset
-     * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException
-     *     if both or neither of a keyring and a CMM are set, or the schema gives an attribute an
-     *     action the item encryptor rejects
+     * @throws InvalidConfigurationException if both or neither of a keyring and a CMM are set, or
+     *     the schema gives an attribute an action the item encryptor rejects
      */
     public DynamoDbItemEncryptor build() {
       Objects.requireNonNull(schema, "schema is required");

@@ -319,7 +319,7 @@ public final class StandardBeaconHasher {
     } catch (InvalidItemException e) {
       // The checks are the write path's, which report an item's value; here the value is the
       // query's, so the request is what has to change.
-      throw UnsupportedRequestException.builder().message(e.getMessage()).build();
+      throw UnsupportedRequestException.builder().message(e.getMessage()).cause(e).build();
     }
   }
 

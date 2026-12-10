@@ -30,8 +30,9 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
  * UTF-16 binary order, binary set entries by their raw bytes; lists keep their
  * order. Numbers are DynamoDB-normalized (see {@link NumberNormalizer}).
  *
- * <p>A value that can't be converted, in either direction, throws {@link InvalidItemException}:
- * the values come from an item, and the message names what is wrong without the value.
+ * <p>A value that can't be converted, in either direction, throws {@link InvalidItemException},
+ * with a message that names what is wrong without the value. A caller that converts a request's
+ * value instead of an item's reports it as that request's.
  */
 public final class DynamoToStruct {
 

@@ -53,7 +53,9 @@ public final class ExceptionBuilders {
   /**
    * An exception of {@code failure}'s kind whose message starts with {@code context}, which says
    * where the failure happened, followed by {@code failure}'s message. {@code failure} is the
-   * cause, and its service, resource, retry kind and failed attempts are kept.
+   * cause, and its service, resource, retry kind and failed attempts are kept. A {@link
+   * CustomComponentException}'s cause stays the caller's own exception, which is what a caller
+   * who catches one reads from {@code getCause()}.
    */
   public static DynamoDbEncryptionException located(
     DynamoDbEncryptionException failure,
@@ -61,7 +63,7 @@ public final class ExceptionBuilders {
   ) {
     return forKind(failure.kind())
       .message(context + failure.getMessage())
-      .cause(failure)
+      .cause(failure instanceof CustomComponentException ? failure.getCause() : failure)
       .service(failure.service().orElse(null))
       .resource(failure.resource().orElse(null))
       .retryKind(failure.retryKind().orElse(null))

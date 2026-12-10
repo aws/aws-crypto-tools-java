@@ -40,8 +40,11 @@ import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
@@ -244,14 +247,31 @@ class DynamoDbEncryptionTransformsTest {
   }
 
   // An item that fails to decrypt: the cryptor rejects any item with a "bad" attribute.
+  private static final VerificationFailedException ATTEMPT = VerificationFailedException
+    .builder()
+    .message("attempt")
+    .build();
   private static final VerificationFailedException TAMPERED = VerificationFailedException
     .builder()
     .message("Signature of record does not match")
+    .service(Service.KMS)
+    .resource(KmsKeyResource.of("key"))
     .retryKind(RetryKind.TRANSIENT)
+    .build();
+  // A failure made of attempts reads its service and resource from them.
+  private static final VerificationFailedException TAMPERED_ATTEMPTS = VerificationFailedException
+    .builder()
+    .message("Signature of record does not match")
+    .failures(List.of(ATTEMPT))
     .build();
 
   private static DynamoDbEncryptionTransforms rejectingBadItems() {
-    TableConfig table = TableConfig
+    return rejecting(TAMPERED, null);
+  }
+
+  // The cryptor throws failure for any item with a "bad" attribute.
+  private static DynamoDbEncryptionTransforms rejecting(RuntimeException failure, SearchInfo search) {
+    TableConfig.Builder table = TableConfig
       .builder()
       .logicalTableName(TABLE)
       .partitionKeyName("pk")
@@ -261,20 +281,33 @@ class DynamoDbEncryptionTransformsTest {
         @Override
         public Map<String, AttributeValue> decryptItem(Map<String, AttributeValue> item) {
           if (item.containsKey("bad")) {
-            throw TAMPERED;
+            throw failure;
           }
           return super.decryptItem(item);
         }
-      })
-      .build();
-    return new DynamoDbEncryptionTransforms(Map.of(TABLE, table), Map.of());
+      });
+    if (search != null) {
+      table.search(search);
+    }
+    return new DynamoDbEncryptionTransforms(Map.of(TABLE, table.build()), Map.of());
   }
 
   private static void assertNamesPosition(String expectedPrefix, Executable read) {
+    assertNamesPosition(TAMPERED, expectedPrefix, read);
+  }
+
+  private static void assertNamesPosition(
+    VerificationFailedException expected,
+    String expectedPrefix,
+    Executable read
+  ) {
     VerificationFailedException thrown = assertThrowsExactly(VerificationFailedException.class, read);
-    assertEquals(expectedPrefix + "Signature of record does not match", thrown.getMessage());
-    assertSame(TAMPERED, thrown.getCause());
-    assertEquals(Optional.of(RetryKind.TRANSIENT), thrown.retryKind());
+    assertEquals(expectedPrefix + expected.getMessage(), thrown.getMessage());
+    assertSame(expected, thrown.getCause());
+    assertEquals(expected.service(), thrown.service());
+    assertEquals(expected.resource(), thrown.resource());
+    assertEquals(expected.retryKind(), thrown.retryKind());
+    assertEquals(expected.failures(), thrown.failures());
   }
 
   // A read of several items names the one that failed by its position in the response, never by
@@ -329,6 +362,69 @@ class DynamoDbEncryptionTransformsTest {
             .build()
         )
     );
+  }
+
+  // On a table with beacons, Query and Scan decrypt every item before filtering, and name a failed
+  // one the same way.
+  @Test
+  void aFailedItemOnTheBeaconPathIsNamedByPosition() {
+    StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 16, "std4", false, 0);
+    SearchInfo search = new SearchInfo(
+      BeaconVersion.of(List.of(beacon)),
+      new LiteralBeaconKeyProvider(Map.of("std4", new byte[64]))
+    );
+    DynamoDbEncryptionTransforms transforms = rejecting(TAMPERED_ATTEMPTS, search);
+    List<Map<String, AttributeValue>> items = List.of(
+      Map.of("pk", AttributeValue.fromS("1")),
+      Map.of("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))
+    );
+    assertNamesPosition(
+      TAMPERED_ATTEMPTS,
+      "Failed to decrypt item at index 1 of the Query response: ",
+      () ->
+        transforms.queryOutputTransform(
+          QueryRequest.builder().tableName(TABLE).build(),
+          QueryResponse.builder().items(items).build()
+        )
+    );
+    assertNamesPosition(
+      TAMPERED_ATTEMPTS,
+      "Failed to decrypt item at index 1 of the Scan response: ",
+      () ->
+        transforms.scanOutputTransform(
+          ScanRequest.builder().tableName(TABLE).build(),
+          ScanResponse.builder().items(items).build()
+        )
+    );
+  }
+
+  // A CustomComponentException's cause is the caller's own exception, also when a position is
+  // added to it.
+  @Test
+  void aCallersExceptionStaysTheCauseWhenThePositionIsAdded() {
+    IllegalStateException callers = new IllegalStateException("caller's keyring failed");
+    CustomComponentException failure = CustomComponentException
+      .builder()
+      .message(callers.getMessage())
+      .cause(callers)
+      .build();
+    CustomComponentException thrown = assertThrowsExactly(
+      CustomComponentException.class,
+      () ->
+        rejecting(failure, null)
+          .queryOutputTransform(
+            QueryRequest.builder().tableName(TABLE).build(),
+            QueryResponse
+              .builder()
+              .items(List.of(Map.of("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))))
+              .build()
+          )
+    );
+    assertEquals(
+      "Failed to decrypt item at index 0 of the Query response: caller's keyring failed",
+      thrown.getMessage()
+    );
+    assertSame(callers, thrown.getCause());
   }
 
   // A read of one item has no position to name: its exception reaches the caller as it is.

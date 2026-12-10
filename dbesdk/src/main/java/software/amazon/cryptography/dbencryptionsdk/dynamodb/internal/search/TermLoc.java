@@ -91,9 +91,7 @@ public final class TermLoc {
   /**
    * The located attribute serialized to its top-level value bytes (via
    * {@link DynamoToStruct}), or empty if the attribute is absent. A value that can't be
-   * serialized throws {@link
-   * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException}
-   * instead of returning empty.
+   * serialized throws {@link InvalidItemException} instead of returning empty.
    */
   public Optional<byte[]> termToBytes(Map<String, AttributeValue> item) {
     return termToAttr(item)

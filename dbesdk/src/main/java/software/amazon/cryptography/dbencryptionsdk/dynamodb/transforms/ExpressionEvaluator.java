@@ -6,6 +6,7 @@ import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.FloatCompare;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.NumberNormalizer;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
 
@@ -463,11 +464,17 @@ final class ExpressionEvaluator {
     return false;
   }
 
+  // DynamoDB stores only valid numbers, so an invalid one comes from the filter expression's
+  // values: the request has to change, not an item.
   private static int compareFloat(String x, String y) {
-    return FloatCompare.compareFloat(
-      NumberNormalizer.normalizeNumber(x),
-      NumberNormalizer.normalizeNumber(y)
-    );
+    try {
+      return FloatCompare.compareFloat(
+        NumberNormalizer.normalizeNumber(x),
+        NumberNormalizer.normalizeNumber(y)
+      );
+    } catch (InvalidItemException e) {
+      throw UnsupportedRequestException.builder().message(e.getMessage()).cause(e).build();
+    }
   }
 
   // Surrogate-aware code-unit comparison: with one surrogate pair, the high surrogate ranks
