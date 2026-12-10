@@ -132,7 +132,7 @@ class BeaconConfigFactoryTest {
   // A beacon shared to itself can't hold itself, so it gets a stand-in of its name: create ends, with
   // no endless recursion, in the library's "shared with itself" rejection, not an object match.
   @Test
-  void aBeaconSharedToItselfGetsAStandIn() {
+  void aBeaconSharedToItselfIsRejectedWithoutRecursing() {
     BeaconVersion version = version()
       .standardBeacons(List.of(StandardBeacon.builder().name("a").length(16).style(shared("a")).build()))
       .build();

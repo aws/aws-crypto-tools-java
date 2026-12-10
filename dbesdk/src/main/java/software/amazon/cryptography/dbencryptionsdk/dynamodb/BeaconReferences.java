@@ -62,8 +62,8 @@ final class BeaconReferences {
     }
   }
 
-  // The beacon listed under the shared name must not be shared itself; when it is the sharing beacon,
-  // that holds too, because a shared beacon is listed under its own name.
+  // The beacon listed under the shared name must not be shared itself. A beacon shared with itself
+  // finds itself under that name, and it is shared, so the same check catches it.
   private static void checkShareTarget(StandardBeacon beacon, String sharedName, BeaconConfig config) {
     StandardBeacon target = listedBeacon(config, sharedName);
     Optional<StandardBeacon> targetShares = target == null

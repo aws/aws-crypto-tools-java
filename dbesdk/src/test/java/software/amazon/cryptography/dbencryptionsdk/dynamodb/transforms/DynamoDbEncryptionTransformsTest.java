@@ -254,6 +254,46 @@ class DynamoDbEncryptionTransformsTest {
     assertSame(unnamed, client.scanInputTransform(unnamed));
   }
 
+  // DDBSupport.dfy: ValidateExpressionLength runs before TestBeaconize, and a Scan resolves names
+  // the same way a Query does.
+  @Test
+  void aNoBeaconQueryOrScanChecksLengthFirstAndResolvesNamesInAScan() {
+    DynamoDbEncryptionTransforms client = clientWithActions(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
+      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN)
+    );
+    String longReadOfSecret = "secret = :v" + " ".repeat(4096);
+    ScanRequest overLimit = ScanRequest.builder().tableName(TABLE).filterExpression(longReadOfSecret).build();
+    ScanRequest byName = ScanRequest
+      .builder()
+      .tableName(TABLE)
+      .filterExpression("#s = :v")
+      .expressionAttributeNames(Map.of("#s", "secret"))
+      .build();
+
+    assertEquals("FilterExpression exceeds maximum length of 4096 characters.", refusal(() -> client.scanInputTransform(overLimit)));
+    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.scanInputTransform(byName)));
+  }
+
+  // BatchWriteItemTransform.dfy 55: each put request's item is checked for reserved names.
+  @Test
+  void batchWriteRejectsAReservedAttributeName() {
+    BatchWriteItemRequest input = BatchWriteItemRequest
+      .builder()
+      .requestItems(
+        Map.of(
+          TABLE,
+          List.of(WriteRequest.builder().putRequest(PutRequest.builder().item(Map.of("aws_dbe_x", AttributeValue.fromS("x"))).build()).build())
+        )
+      )
+      .build();
+
+    assertEquals(
+      "Attribute name aws_dbe_x not allowed; names starting with \"aws_dbe_\" are reserved.",
+      assertThrowsExactly(InvalidItemException.class, () -> client().batchWriteItemInputTransform(input)).getMessage()
+    );
+  }
+
   private static String refusal(Executable transform) {
     return assertThrowsExactly(UnsupportedRequestException.class, transform).getMessage();
   }
