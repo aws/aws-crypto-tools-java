@@ -37,14 +37,16 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
   private final KeyStore keyStore;
   private final CryptographicMaterialsCache cache;
   private final boolean callersKeyStore;
-  // Names a cache the caller implemented in what it throws; null for one of the MPL's caches.
-  private final CustomComponentResource callersCache;
+  // The resource of a cache the caller implemented, or null when the cache is one of the MPL's.
+  private final CustomComponentResource callersCacheResource;
 
   private MplBeaconKeyMaterials(KeyStore keyStore, CryptographicMaterialsCache cache) {
     this.keyStore = keyStore;
     this.cache = cache;
     this.callersKeyStore = !CallerComponents.isMaterialProvidersClass(keyStore);
-    this.callersCache = CallerComponents.isMaterialProvidersClass(cache) ? null : CallerComponents.resourceOf(cache);
+    this.callersCacheResource = CallerComponents.isMaterialProvidersClass(cache)
+      ? null
+      : CallerComponents.resourceOf(cache);
   }
 
   /**
@@ -67,7 +69,10 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     if (CallerComponents.isMaterialProvidersClass(keyStore)) {
       return converted(() -> keyStore.getKeyStoreInfo().logicalKeyStoreName());
     }
-    return CallerComponents.callNamedByClass(() -> keyStore.getKeyStoreInfo().logicalKeyStoreName(), keyStore);
+    return CallerComponents.call(
+      () -> keyStore.getKeyStoreInfo().logicalKeyStoreName(),
+      CallerComponents.resourceOf(keyStore)
+    );
   }
 
   @Override
@@ -100,7 +105,8 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     long creationTimeSeconds,
     long expiryTimeSeconds
   ) {
-    // A beacon key read names the beacon key it was reading, as the MPL's key store does.
+    // A failed read names the beacon key, as the MPL's key store does, unless the key store's
+    // exception names a resource of its own.
     Supplier<BeaconKeyMaterials> read = () ->
       keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials();
     BeaconKeyMaterials materials = callersKeyStore
@@ -141,7 +147,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
   }
 
   private <T> T cacheCall(Supplier<T> call) {
-    return callersCache != null ? CallerComponents.call(call, callersCache) : converted(call);
+    return callersCacheResource != null ? CallerComponents.call(call, callersCacheResource) : converted(call);
   }
 
   private static <T> T converted(Supplier<T> mplCall) {

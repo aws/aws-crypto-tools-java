@@ -72,15 +72,6 @@ public final class CallerComponents {
     }
   }
 
-  // As call, for a component named by its class; the name is built only when the call fails.
-  static <T> T callNamedByClass(Supplier<T> call, Object component) {
-    try {
-      return call.get();
-    } catch (RuntimeException failure) {
-      throw MplFailures.fromCallersComponent(failure, resourceOf(component));
-    }
-  }
-
   private static <T> T materialsCall(Supplier<T> call, Resource component) {
     try {
       return call.get();

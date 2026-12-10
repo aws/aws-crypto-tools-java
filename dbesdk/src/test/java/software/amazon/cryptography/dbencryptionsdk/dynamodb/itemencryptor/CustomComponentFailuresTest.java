@@ -27,6 +27,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDe
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentResource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyStoreTableResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind;
@@ -279,6 +280,7 @@ class CustomComponentFailuresTest {
     Map<String, AttributeValue> stored = encrypted();
     CustomComponentException onDecrypt = assertThrowsExactly(CustomComponentException.class, () -> encryptor.decryptItem(stored));
     assertSame(callers, onDecrypt.getCause());
+    assertEquals(Optional.of(FAILING_MATERIALS_MANAGER), onDecrypt.resource());
   }
 
   // CustomKeyringErrorsExample's rule for a materials manager: the MPL kind, and resource() names it.
@@ -314,6 +316,7 @@ class CustomComponentFailuresTest {
       () -> encryptor(new FailingMaterialsManager(denied)).decryptItem(stored)
     );
 
+    assertSame(denied, thrown.getCause());
     assertEquals(Optional.of(KmsKeyResource.of(keyArn)), thrown.resource());
   }
 
@@ -452,7 +455,7 @@ class CustomComponentFailuresTest {
   @Test
   void aCachesOwnExceptionIsACustomComponentFailure() {
     IllegalStateException callers = new IllegalStateException("cache bug");
-    CryptographicMaterialsCache failing = new FailingCache(callers);
+    CryptographicMaterialsCache failing = new FailingCache(callers, callers);
     BeaconConfig beacons = BeaconConfig
       .builder()
       .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
@@ -469,28 +472,81 @@ class CustomComponentFailuresTest {
     assertEquals(Optional.of(CustomComponentResource.of(FailingCache.class.getName())), thrown.resource());
   }
 
-  /** The caller's cache: every call throws {@code failure}. */
+  // A cache whose get finds nothing reaches putCacheEntry, which is named the same way.
+  @Test
+  void aCachesOwnExceptionOnAPutIsACustomComponentFailure() {
+    IllegalStateException callers = new IllegalStateException("cache bug");
+    BeaconConfig beacons = BeaconConfig
+      .builder()
+      .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+      .keyStore(TestKeyStore.returning(new byte[32]))
+      .keySource(
+        BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).cache(new FailingCache(null, callers)).build()
+      )
+      .build();
+
+    CustomComponentException thrown = assertThrowsExactly(
+      CustomComponentException.class,
+      () -> transforms(RAW_AES, beacons).putItemInputTransform(put())
+    );
+
+    assertSame(callers, thrown.getCause());
+    assertEquals(Optional.of(CustomComponentResource.of(FailingCache.class.getName())), thrown.resource());
+  }
+
+  // As for a keyring, a resource the key store's exception names wins over the beacon key.
+  @Test
+  void aKeyStoresExceptionKeepsItsOwnResourceOnABeaconKeyRead() {
+    software.amazon.cryptography.materialproviders.exceptions.ThrottlingException throttled =
+      new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException(
+        "slow down",
+        null,
+        software.amazon.cryptography.materialproviders.exceptions.Service.DYNAMODB,
+        software.amazon.cryptography.materialproviders.exceptions.KeyStoreTableResource.of("key-store-table")
+      );
+    BeaconConfig beacons = BeaconConfig
+      .builder()
+      .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+      .keyStore(TestKeyStore.failingBeaconKeyReads(throttled))
+      .keySource(BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).build())
+      .build();
+
+    ThrottlingException thrown = assertThrowsExactly(
+      ThrottlingException.class,
+      () -> transforms(RAW_AES, beacons).putItemInputTransform(put())
+    );
+
+    assertSame(throttled, thrown.getCause());
+    assertEquals(Optional.of(KeyStoreTableResource.of("key-store-table")), thrown.resource());
+  }
+
+  /** The caller's cache: get throws {@code onGet} or finds nothing, put throws {@code onPut}. */
   static class FailingCache implements CryptographicMaterialsCache {
 
-    private final RuntimeException failure;
+    private final RuntimeException onGet;
+    private final RuntimeException onPut;
 
-    FailingCache(RuntimeException failure) {
-      this.failure = failure;
+    FailingCache(RuntimeException onGet, RuntimeException onPut) {
+      this.onGet = onGet;
+      this.onPut = onPut;
     }
 
     @Override
     public GetCacheEntryResponse getCacheEntry(GetCacheEntryRequest request) {
-      throw failure;
+      if (onGet != null) {
+        throw onGet;
+      }
+      return GetCacheEntryResponse.builder().build();
     }
 
     @Override
     public PutCacheEntryResponse putCacheEntry(PutCacheEntryRequest request) {
-      throw failure;
+      throw onPut;
     }
 
     @Override
     public DeleteCacheEntryResponse deleteCacheEntry(DeleteCacheEntryRequest request) {
-      throw failure;
+      throw new UnsupportedOperationException();
     }
   }
 }

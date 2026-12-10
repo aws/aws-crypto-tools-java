@@ -10,10 +10,12 @@ import java.util.List;
  * #findCause(Class)}. The message of an exception from your own component is copied as it is, so
  * don't put anything in it that a caller who logs this exception must not see.
  *
- * <p>When the DB-ESDK called the component itself, {@link #resource()} names it: a {@link
- * KeyringResource} for a keyring, a {@link BranchKeyResource} for the beacon key a key store was
- * reading, and a {@link CustomComponentResource} for any other component. A component that the
- * Material Providers Library calls inside one of its own keyrings is not named.
+ * <p>{@link #resource()} names the component: a {@link KeyringResource} for a keyring, a {@link
+ * BranchKeyResource} for the beacon key a key store was reading, and a {@link
+ * CustomComponentResource} for a materials manager, an item branch key ID supplier, or the cache or
+ * key store beacon keys are read through. A key store, cache or client supplier that you configure
+ * on one of the Material Providers Library's keyrings is called by that keyring, so its failure
+ * names no component.
  */
 public final class CustomComponentException extends DynamoDbEncryptionException {
 

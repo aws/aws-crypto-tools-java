@@ -26,7 +26,10 @@ public final class ItemBranchKeyIds {
       utf8.put(entry.getKey(), entry.getValue().getBytes(StandardCharsets.UTF_8));
     }
     BranchKeyIdRequest itemRequest = BranchKeyIdRequest.builder().attributes(SelectorContext.of(utf8)).build();
-    String branchKeyId = CallerComponents.callNamedByClass(() -> supplier.getBranchKeyId(itemRequest), supplier);
+    String branchKeyId = CallerComponents.call(
+      () -> supplier.getBranchKeyId(itemRequest),
+      CallerComponents.resourceOf(supplier)
+    );
     return GetBranchKeyIdResponse.builder().branchKeyId(branchKeyId).build();
   }
 }
