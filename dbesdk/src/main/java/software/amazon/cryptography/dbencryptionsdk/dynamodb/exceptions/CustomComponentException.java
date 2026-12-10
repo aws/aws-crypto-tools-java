@@ -7,7 +7,8 @@ import java.util.List;
 /**
  * A component that you implemented, such as a keyring, materials manager, key store or branch key
  * ID supplier, failed with an exception of its own, which is the cause; reach it with {@link
- * #findCause(Class)}.
+ * #findCause(Class)}. The message of an exception from your own component is copied as it is, so
+ * don't put anything in it that a caller who logs this exception must not see.
  */
 public final class CustomComponentException extends DynamoDbEncryptionException {
 

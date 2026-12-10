@@ -56,7 +56,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * library handles never reach an exception it throws: not its message, {@code toString}, accessors,
  * causes, suppressed exceptions or {@code failures()}, at any depth, as text, hex or Base64. Each
  * test drives recognizable values through one failure path. A secret that a dependency puts in its
- * own exception's message is a separate case: it may be in the copied messages, but in no accessor
+ * own exception's message is a separate case: it is in the copied messages, but in no accessor
  * and in no message the library writes itself.
  */
 class SecretsStayOutOfExceptionsTest {
@@ -330,11 +330,12 @@ class SecretsStayOutOfExceptionsTest {
     };
   }
 
-  // A caller's own keyring and an AWS answer can put a secret in their exception's message. No
-  // accessor of any exception in the result carries it, and the messages the library writes
-  // itself, at the top of the chain, don't either.
+  // A caller's own keyring and an AWS answer can put a secret in their exception's message. The
+  // attempt built from each copies that message as it is; no accessor of any exception in the
+  // result carries it, and the messages the library writes itself, at the top of the chain, don't
+  // either.
   @Test
-  void aSecretInADependencysMessageReachesNoAccessor() {
+  void aDependencysMessageIsCopiedAsItIsButReachesNoAccessor() {
     Map<String, AttributeValue> stored = encrypted();
     AwsServiceException aws = AwsServiceException
       .builder()
@@ -356,6 +357,8 @@ class SecretsStayOutOfExceptionsTest {
     assertEquals(3, thrown.failures().size(), thrown.toString());
     assertSame(aws, thrown.failures().get(1).getCause());
     assertSame(callers, thrown.failures().get(2).getCause());
+    assertEquals(aws.getMessage(), thrown.failures().get(1).getMessage());
+    assertEquals(callers.getMessage(), thrown.failures().get(2).getMessage());
     assertFalse(thrown.getMessage().contains(PLAINTEXT), thrown.getMessage());
     List<String> others = new ArrayList<>(secretsOf(stored));
     others.remove(PLAINTEXT);

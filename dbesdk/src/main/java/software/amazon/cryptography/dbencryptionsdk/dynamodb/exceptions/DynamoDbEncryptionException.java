@@ -28,6 +28,12 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * as this library's {@link AccessDeniedException}, caused by a StructuredEncryption exception,
  * caused by MPL exceptions, caused by the AWS SDK's {@code KmsException}.
  *
+ * <p>An exception made from another library's exception has that exception's message. The message
+ * of an exception from your own component, or from AWS, is copied as it is, so what such an
+ * exception says also reaches this exception or the entry of {@link #failures()} made from it. The
+ * messages the DB-ESDK writes itself and its accessors carry no key material, plaintext or item
+ * values.
+ *
  * <p>The details a caller acts on are this exception's accessors: {@link #service()}, {@link
  * #resource()} and {@link #retryKind()}, copied from the level below, and {@link #errorCode()} and
  * {@link #requestId()}, read from the AWS SDK exception behind the failure; for several attempts,
