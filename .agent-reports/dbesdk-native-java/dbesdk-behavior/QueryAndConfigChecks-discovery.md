@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-10, run 2026-12-10-4): DynamoDbEncryptionTransforms/src (PutItemTransform, TransactWriteItemsTransform, DynamoDbMiddlewareSupport), DynamoDbEncryption/src (DDBSupport, FilterExpr, ConfigToInfo).
+- [x] 2. Smithy model: no new shapes; errors are the module's string errors.
+- [x] 3. .dfy read: PutItemTransform 51-57, TransactWriteItemsTransform 40-95, DDBSupport 334-428, FilterExpr 1985-2043, ConfigToInfo 585-612.
+- [x] 4. Contracts: none relevant beyond ordering in the method bodies.
+- [x] 5. Tests: new native tests for each rule, probed (trust ledger).
+- [x] 6. Spec prose: ddb-sdk-integration.md "encrypt-before-transactwriteitems" lists writable before the condition; beacons.md 339-357 has no chain rule (D-061, recorded).
+- [x] 7. Non-obvious: token text vs names-map lookup; key expression before filter; PutItem has the same order as transact Put.
+- [x] 8. Non-goals: spec section 5.
+- [x] 9. Spec written: QueryAndConfigChecks.md.
+- [x] 10. Source pointers: in each section.
+- [x] 11. Decisions: built under D-083, D-084, D-061; D-060 holds. PutItem order extension reported to the operator.

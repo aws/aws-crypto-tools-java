@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, MPL dab800a2a (fetched 2026-12-10, run 2026-12-10-4; same commits CustomComponentErrors read).
+- [x] 2. Smithy models: `@extendable` Keyring, CryptographicMaterialsManager, BranchKeyIdSupplier, CryptographicMaterialsCache, KeyStore; errors Opaque/OpaqueWithText carry no resource.
+- [x] 3. .dfy and generated wrappers: a native component's RuntimeException becomes Opaque unless it is an MPL exception (`ToDafny.java:141-187`); no resource field.
+- [x] 4. Contracts: none on component errors.
+- [x] 5. Tests: CustomComponentFailuresTest additions, each probed (trust ledger).
+- [x] 6. Spec prose: none on component error resources.
+- [x] 7. Non-obvious: own resource wins; materials manager MPL exceptions now converted at the call except NoMatchingDataKeyException (spec section 1).
+- [x] 8. Non-goals: components inside MPL keyrings (spec section 4).
+- [x] 9. Spec written: ComponentResources.md.
+- [x] 10. Source pointers: section 5.
+- [x] 11. Decisions: built under D-067, D-069, D-070, D-091; design proposal planning/custom-component-resource-proposal.md. One consequence listed for the operator: a materials manager's MPL exception loses the StructuredEncryption level in its cause chain.

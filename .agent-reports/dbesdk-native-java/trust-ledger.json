@@ -5002,6 +5002,97 @@
       "component": "OneErrorFormat",
       "status": "TRUSTED",
       "probe": "new (review 1); probe: compareFloat without the conversion fails it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "anExceptionsOwnResourceWinsOverTheKeyring",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "component resource preferred over the MPL exception own (old D-034 rule); test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aMaterialsManagersExceptionKeepsItsOwnResource",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "component resource preferred over own; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "anMplExceptionFromAMaterialsManagerKeepsItsKindAndNamesTheMaterialsManager",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "restored pass-through of MPL exceptions from a materials manager; and set its resource to null; test failed both times"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aMaterialsManagersOwnExceptionIsACustomComponentFailure",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "materials manager resource set to null; test failed; decrypt half: decryptMaterials resource set to null; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aKeyStoresOwnExceptionOnTheKeyStoreNameIsACustomComponentFailure",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "class-named call passed a null resource; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aCachesOwnExceptionIsACustomComponentFailure",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "cache call passed a null resource; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemBranchKeyIdSupplierTest.java",
+      "test": "theSuppliersOwnFailureIsACustomComponentFailure",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "class-named call passed a null resource; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "serviceFailuresKeepTheirDetails",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "component resource preferred over own; and pass-through of MPL exceptions from a materials manager restored; test failed both times"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aCachesOwnExceptionOnAPutIsACustomComponentFailure",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "putCacheEntry sent through converted(); test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "aKeyStoresExceptionKeepsItsOwnResourceOnABeaconKeyRead",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "key store read rewrapped with the beacon key as resource; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/CustomComponentResourceTest.java",
+      "test": "resourcesAreEqualExactlyWhenTheirNamesAre",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "equals made true for any CustomComponentResource; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/exceptions/CustomComponentResourceTest.java",
+      "test": "aNullNameIsRejected",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "removed the null check; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/MplBeaconKeyMaterialsTest.java",
+      "test": "derivedKeysAreClearedWhenTheCachePutFails",
+      "component": "ComponentResources",
+      "status": "TRUSTED",
+      "probe": "removed the zeroing on put failure; test failed"
     }
   ]
 }
