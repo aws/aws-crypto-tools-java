@@ -4610,6 +4610,209 @@
       "component": "OneErrorFormat",
       "status": "TRUSTED",
       "probe": "now pins no cause (thrown directly); failed before the conversion (cause was the old exception); probe: depth site made ValidationException, test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aBinarySourceFailsBothHalves",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aListSourceFails",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aBinarySourceFailsAPut",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/AttributeResolutionTest.java",
+      "test": "aPartValueContainingTheSeparatorFails",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconVersionTest.java",
+      "test": "rejectsDuplicateBeaconName",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/CompoundBeaconAssemblerTest.java",
+      "test": "valueContainingSplitCharacterFails",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/CompoundBeaconAssemblerTest.java",
+      "test": "overlappingPrefixesFailAtConstruction",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/CompoundBeaconAssemblerTest.java",
+      "test": "findPartFailsWhenNoPrefixMatches",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconKeyDerivationTest.java",
+      "test": "deriveHmacKeysRejectsDuplicateName",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InternalException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "literalReturnsConfiguredKeysAndRejectsAKeyId",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InternalException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "singleTenantRejectsASuppliedKeyId",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InternalException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "multiTenantDispatchesOnTheKeyIdTriState",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InternalException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "aFreshEntryForAnotherBeaconKeyIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidMaterialsException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TermLocTest.java",
+      "test": "rejectsEmptyLocation",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TermLocTest.java",
+      "test": "rejectsNonNumericListIndex",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TermLocTest.java",
+      "test": "rejectsUnterminatedListIndex",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TermLocTest.java",
+      "test": "rejectsListIndexTooLarge",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/StandardBeaconHasherTest.java",
+      "test": "rejectsBeaconLengthOutsideOneToSixtyThree",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/StandardBeaconHasherTest.java",
+      "test": "rejectsPartitionCountOutsideZeroToTwoFiftyFive",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/StandardBeaconHasherTest.java",
+      "test": "rejectsPartitionNumberOutsideZeroToTwoFiftyFour",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InternalException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/StandardBeaconHasherTest.java",
+      "test": "getHashOfSetBeaconOverNonSetValueFails",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/StandardBeaconHasherTest.java",
+      "test": "aQueryValueTheBeaconCannotUseIsAnUnsupportedRequest",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new; failed before the conversion; probes: getBeaconValue catching UnsupportedRequestException instead of InvalidItemException fails it; the attrToStructured no-member site made InvalidConfigurationException fails it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/VirtualFieldEvaluatorTest.java",
+      "test": "getValueReadsANumberAsItsTextAndRejectsABinary",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/VirtualFieldEvaluatorTest.java",
+      "test": "getValueRejectsSetsAndMaps",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/VirtualFieldEvaluatorTest.java",
+      "test": "getValueRejectsAnAttributeValueWithNoMemberSet",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new (D-054); failed before the conversion (BeaconException)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "rejectsAnAttributeValueWithNoMemberSet",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new (D-054); passed after batch 2; probe: the no-member site in attrToStructured's value switch made InvalidConfigurationException, test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aPartValueWithTheSplitCharacterIsNotShown",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aQueryValueMatchingNoPrefixIsNotShown",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/SecretsStayOutOfExceptionsTest.java",
+      "test": "aQueryValueInAnOrderNoConstructorHasIsNotShown",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to UnsupportedRequestException; failed before the conversion"
     }
   ]
 }

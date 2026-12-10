@@ -63,3 +63,46 @@ which comes from an item, in either direction.
 - Callers outside an item: the filter comparison in `ExpressionEvaluator` (a number in a filter
   expression's value or in a returned item) and beacon hashing of a Query/Scan value both reach
   `NumberNormalizer`/`attrToStructured`; see section 5 for their kind.
+
+## 3. `BeaconException` (37 sites)
+
+Dafny's messages are the ones the sites already had (`Beacon.dfy`, `CompoundBeacon.dfy`, `SearchInfo.dfy`,
+`TermLoc.dfy`, `ConfigToInfo.dfy` at 2c5c6d2e); Dafny reports all of them as `DynamoDbEncryptionException`.
+The kind follows when the check runs: building the configuration, writing or reading an item, rewriting a
+query, or never (a check of the library's own state).
+
+| Site | Condition | Kind |
+|---|---|---|
+| `StandardBeaconHasher.create` x2 | beacon length outside 1..63; partition count outside 0..255 | `InvalidConfigurationException` |
+| `CompoundBeaconAssembler.validatePrefixes` x2 | an empty part prefix; two prefixes where one starts the other | `InvalidConfigurationException` |
+| `TermLoc.make` x4 | empty path; `[` not closed; a non-digit or too large list index | `InvalidConfigurationException` |
+| `BeaconVersion.create` | two beacons with one name | `InvalidConfigurationException` |
+| `TermLoc.attributeToString` x7 | a virtual field or compound part source that is a binary, a set (3), a list, a map, or has no member set (D-054) | `InvalidItemException` |
+| `StandardBeaconHasher.valueToSet` | an `asSet` beacon's source is not a set | `InvalidItemException` (write); `UnsupportedRequestException` (query, below) |
+| `CompoundBeaconAssembler.tryConstructor` | a part value contains the separator | `InvalidItemException` (PR #16 `CompoundBeaconErrorsExample`) |
+| `CompoundBeaconAssembler.getBeaconValue` | a compound query value that is not a string | `UnsupportedRequestException` |
+| `CompoundBeaconAssembler.findPart` | a query value piece with no configured prefix (Dafny "No part found in beacon ...") | `UnsupportedRequestException` (the example catches its parent `ValidationException`) |
+| `CompoundBeaconAssembler.validatePartOrder` | query pieces in an order no constructor has | `UnsupportedRequestException` |
+| `Beacon.Standard.getBeaconValue` | a multi-tenant query with no key ID (Dafny `SearchInfo.dfy:633`) | `UnsupportedRequestException`; not reachable until the multi-tenant key source exists |
+| `Beacon.Compound.getBeaconValue` | multi-tenant compound query, "not yet supported on the native read path" | `InternalException`; not reachable (no multi-tenant source can be configured) |
+| `Beacon.Standard` x2, `BeaconPart`, `CompoundBeaconAssembler.tryConstructor` ("Empty beacon created"), `findPart` ("Multiple parts ... matched") | a beacon with no key, an empty compound value, two parts for one prefix | `InternalException` (Dafny labels each "Internal error") |
+| `StandardBeaconHasher.hash` | partition number outside 0..254 | `InternalException` (the library passes 0; partitions are beacon component B) |
+| `BeaconKeyDerivation.deriveHmacKeys` | a beacon name twice (the caller passes a deduplicated list) | `InternalException` |
+| `LiteralBeaconKeyProvider`, `KeyStoreBeaconKeyProvider` x2 | a key ID with a literal or single-tenant source; none with a multi-tenant one | `InternalException` (Dafny's `FilterExpr.dfy:1749` ensures the rewrite never asks) |
+| `KeyStoreBeaconKeyProvider.keysFor` | a cache hit whose entry has no HMAC keys or another key ID ("Invalid Material Type.") | `InvalidMaterialsException`; only a caller's cache can return one (listed) |
+| `MplBeaconKeyMaterials.retrieve` | the key store's beacon materials have no beacon key | `InvalidMaterialsException`; only a caller's key store can return one |
+| `StandardBeaconHasher.getHmac`, `KeyStoreBeaconKeyProvider.sha384` | the JCE has no HMAC-SHA384 or SHA-384 | `SecurityProviderException`, JCE message copied, JCE exception the cause (as D-064) |
+
+A value in a Query or Scan goes through the write path's checks (`DynamoToStruct.attrToStructured`,
+`valueToSet`), which report `InvalidItemException`. `StandardBeaconHasher.getBeaconValue`, which only
+the query rewrite calls, turns that into `UnsupportedRequestException` with the same message, because the
+caller has to change the request, not an item. This covers an `AttributeValue` with no member set in
+`ExpressionAttributeValues` too.
+
+Removed: `BeaconConfigConverter.converted`, which rewrapped the old type from `StandardBeaconHasher.create`,
+`CompoundBeaconAssembler.create` and `TermLoc.make` as `InvalidConfigurationException` with it as the
+cause; those now throw `InvalidConfigurationException` themselves, with no cause. `ExpressionTokenizer.makeAttr`
+still catches `TermLoc.make`'s failure for a query attribute that is not a path (unchanged).
+
+Not tested: the two `SecurityProviderException` sites (they need a JVM without the algorithm) and the empty
+beacon key from a caller's key store.
