@@ -5,8 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
  * A terminal location: the parsed form of a beacon's source-value path into a DynamoDB
@@ -44,12 +45,15 @@ public final class TermLoc {
    * index. The result always begins with a map key, so a bare {@code "foo"} parses to a
    * single map selector.
    *
-   * @throws BeaconException if the string is empty, a {@code [} segment is unterminated,
-   *     or a list index is non-numeric or exceeds the maximum
+   * @throws InvalidConfigurationException if the string is empty, a {@code [} segment is
+   *     unterminated, or a list index is non-numeric or exceeds the maximum
    */
   public static TermLoc make(String loc) {
     if (loc.isEmpty()) {
-      throw new BeaconException("Path specification must not be empty.");
+      throw InvalidConfigurationException
+        .builder()
+        .message("Path specification must not be empty.")
+        .build();
     }
     int pos = findStartOfNext(loc);
     if (pos < 0) {
@@ -111,7 +115,8 @@ public final class TermLoc {
    * string as is, a number as its stored text, a boolean as {@code "true"} or {@code "false"},
    * and null as {@code "null"}.
    *
-   * @throws BeaconException if the located value is a binary, a set, a list or a map
+   * @throws InvalidItemException if the located value is a binary, a set, a list, a map or has no
+   *     member set
    */
   Optional<String> termToString(Map<String, AttributeValue> item) {
     return termToAttr(item).map(TermLoc::attributeToString);
@@ -124,16 +129,20 @@ public final class TermLoc {
       case N -> value.n();
       case BOOL -> value.bool() ? "true" : "false";
       case NUL -> "null";
-      case B -> throw new BeaconException("Can't convert Binary to string");
-      case SS -> throw new BeaconException("Can't convert String Set to string.");
-      case NS -> throw new BeaconException("Can't convert Number Set to string.");
-      case BS -> throw new BeaconException("Can't convert Binary Set to string.");
-      case L -> throw new BeaconException("Can't convert List to string.");
-      case M -> throw new BeaconException("Can't convert Map to string.");
-      case UNKNOWN_TO_SDK_VERSION -> throw new BeaconException(
+      case B -> throw notAString("Can't convert Binary to string");
+      case SS -> throw notAString("Can't convert String Set to string.");
+      case NS -> throw notAString("Can't convert Number Set to string.");
+      case BS -> throw notAString("Can't convert Binary Set to string.");
+      case L -> throw notAString("Can't convert List to string.");
+      case M -> throw notAString("Can't convert Map to string.");
+      case UNKNOWN_TO_SDK_VERSION -> throw notAString(
         "Can't convert an attribute of unknown type to string."
       );
     };
+  }
+
+  private static InvalidItemException notAString(String message) {
+    return InvalidItemException.builder().message(message).build();
   }
 
   // The single map key when this location is one bare segment, else empty — used to
@@ -207,7 +216,10 @@ public final class TermLoc {
       return new MapKey(s.substring(1));
     }
     if (s.charAt(s.length() - 1) != ']') {
-      throw new BeaconException("List index must end with ]");
+      throw InvalidConfigurationException
+        .builder()
+        .message("List index must end with ]")
+        .build();
     }
     return new ListIndex(parseIndex(s.substring(1, s.length() - 1)));
   }
@@ -217,12 +229,18 @@ public final class TermLoc {
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (c < '0' || c > '9') {
-        throw new BeaconException("Unexpected character in number : " + c);
+        throw InvalidConfigurationException
+          .builder()
+          .message("Unexpected character in number : " + c)
+          .build();
       }
       // Dafny accumulates in uint64; compare unsigned so a value past the signed
       // long range is still bounded by MAX_LIST_INDEX rather than wrapping negative.
       if (Long.compareUnsigned(acc, MAX_LIST_INDEX) >= 0) {
-        throw new BeaconException("Number is too big for list index : " + s);
+        throw InvalidConfigurationException
+          .builder()
+          .message("Number is too big for list index : " + s)
+          .build();
       }
       acc = acc * 10 + (c - '0');
     }

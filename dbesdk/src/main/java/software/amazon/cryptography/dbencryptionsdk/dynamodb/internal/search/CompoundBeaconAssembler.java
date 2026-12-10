@@ -5,7 +5,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 
 /**
  * A compound beacon (CompoundBeacon.dfy): a value assembled from ordered {@link BeaconPart}s,
@@ -45,7 +48,7 @@ public final class CompoundBeaconAssembler {
    * constructor list defaults to a single constructor of all parts, each required, in
    * order.
    *
-   * @throws BeaconException if a prefix is empty or one prefix is a prefix of another
+   * @throws InvalidConfigurationException if a prefix is empty or one prefix is a prefix of another
    */
   public static CompoundBeaconAssembler create(
     String name,
@@ -209,13 +212,16 @@ public final class CompoundBeaconAssembler {
       if (located.isPresent()) {
         String value = located.get();
         if (value.indexOf(split) >= 0) {
-          throw new BeaconException(
-            "A value for beacon part " +
-            part.name() +
-            " contains the split character '" +
-            split +
-            "'."
-          );
+          throw InvalidItemException
+            .builder()
+            .message(
+              "A value for beacon part " +
+              part.name() +
+              " contains the split character '" +
+              split +
+              "'."
+            )
+            .build();
         }
         String partValue = hmacKeys == null
           ? part.prefix() + value
@@ -230,7 +236,10 @@ public final class CompoundBeaconAssembler {
       }
     }
     if (!any) {
-      throw new BeaconException("Internal Error : Empty beacon created.");
+      throw InternalException
+        .builder()
+        .message("Internal Error : Empty beacon created.")
+        .build();
     }
     return Optional.of(acc.toString());
   }
@@ -240,9 +249,10 @@ public final class CompoundBeaconAssembler {
   private static void validatePrefixes(List<BeaconPart> parts) {
     for (BeaconPart part : parts) {
       if (part.prefix().isEmpty()) {
-        throw new BeaconException(
-          "Beacon part " + part.name() + " has an empty prefix."
-        );
+        throw InvalidConfigurationException
+          .builder()
+          .message("Beacon part " + part.name() + " has an empty prefix.")
+          .build();
       }
     }
     for (int i = 0; i < parts.size(); i++) {
@@ -250,14 +260,17 @@ public final class CompoundBeaconAssembler {
         String a = parts.get(i).prefix();
         String b = parts.get(j).prefix();
         if (a.startsWith(b) || b.startsWith(a)) {
-          throw new BeaconException(
-            "Compound beacon prefixes '" +
-            a +
-            "' and '" +
-            b +
-            "' overlap; " +
-            "no prefix may be a prefix of another."
-          );
+          throw InvalidConfigurationException
+            .builder()
+            .message(
+              "Compound beacon prefixes '" +
+              a +
+              "' and '" +
+              b +
+              "' overlap; " +
+              "no prefix may be a prefix of another."
+            )
+            .build();
         }
       }
     }
@@ -282,7 +295,7 @@ public final class CompoundBeaconAssembler {
    * non-equality query whose last piece is a bare prefix (e.g. begins_with), the last
    * piece is kept raw so the DB can still range/prefix match it.
    *
-   * @throws BeaconException if the value is not a string, a piece matches no part, or the
+   * @throws UnsupportedRequestException if the value is not a string, a piece matches no part, or the
    *     pieces do not match any constructor's part order
    */
   public AttributeValue getBeaconValue(
@@ -292,9 +305,10 @@ public final class CompoundBeaconAssembler {
     int partition
   ) {
     if (value.type() != AttributeValue.Type.S) {
-      throw new BeaconException(
-        "CompoundBeacon " + name + " can only be queried as a string."
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message("CompoundBeacon " + name + " can only be queried as a string.")
+        .build();
     }
     List<String> pieces = VirtualTransforms.splitOn(value.s(), split);
     List<BeaconPart> partsUsed = new ArrayList<>(pieces.size());
@@ -321,21 +335,27 @@ public final class CompoundBeaconAssembler {
     for (BeaconPart part : parts) {
       if (value.startsWith(part.prefix())) {
         if (found != null) {
-          throw new BeaconException(
-            "Internal error. Multiple parts for beacon " +
-            name +
-            " matched the prefix of a value."
-          );
+          throw InternalException
+            .builder()
+            .message(
+              "Internal error. Multiple parts for beacon " +
+              name +
+              " matched the prefix of a value."
+            )
+            .build();
         }
         found = part;
       }
     }
     if (found == null) {
-      throw new BeaconException(
-        "A value for beacon " +
-        name +
-        " does not match the prefix of any configured part."
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "A value for beacon " +
+          name +
+          " does not match the prefix of any configured part."
+        )
+        .build();
     }
     return found;
   }
@@ -401,11 +421,14 @@ public final class CompoundBeaconAssembler {
         return;
       }
     }
-    throw new BeaconException(
-      "A value for compound beacon " +
-      name +
-      " cannot be constructed from any available constructor."
-    );
+    throw UnsupportedRequestException
+      .builder()
+      .message(
+        "A value for compound beacon " +
+        name +
+        " cannot be constructed from any available constructor."
+      )
+      .build();
   }
 
   private static boolean canConstruct(

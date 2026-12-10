@@ -3,6 +3,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -10,8 +11,11 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 
 class StandardBeaconHasherTest {
 
@@ -122,21 +126,21 @@ class StandardBeaconHasherTest {
 
   @Test
   void rejectsBeaconLengthOutsideOneToSixtyThree() {
-    assertThrows(BeaconException.class, () -> primitive(0, 0));
-    assertThrows(BeaconException.class, () -> primitive(64, 0));
+    assertThrows(InvalidConfigurationException.class, () -> primitive(0, 0));
+    assertThrows(InvalidConfigurationException.class, () -> primitive(64, 0));
   }
 
   @Test
   void rejectsPartitionCountOutsideZeroToTwoFiftyFive() {
-    assertThrows(BeaconException.class, () -> primitive(8, -1));
-    assertThrows(BeaconException.class, () -> primitive(8, 256));
+    assertThrows(InvalidConfigurationException.class, () -> primitive(8, -1));
+    assertThrows(InvalidConfigurationException.class, () -> primitive(8, 256));
   }
 
   @Test
   void rejectsPartitionNumberOutsideZeroToTwoFiftyFour() {
     StandardBeaconHasher beacon = primitive(8, 5);
-    assertThrows(BeaconException.class, () -> beacon.hash(VALUE_123, KEY, -1));
-    assertThrows(BeaconException.class, () -> beacon.hash(VALUE_123, KEY, 255));
+    assertThrows(InternalException.class, () -> beacon.hash(VALUE_123, KEY, -1));
+    assertThrows(InternalException.class, () -> beacon.hash(VALUE_123, KEY, 255));
   }
 
   @Test
@@ -227,7 +231,31 @@ class StandardBeaconHasherTest {
       "s",
       AttributeValue.fromS("notaset")
     );
-    assertThrows(BeaconException.class, () -> beacon.getHash(item, key, 0));
+    assertThrows(InvalidItemException.class, () -> beacon.getHash(item, key, 0));
+  }
+
+  // A query value goes through the same checks as an item's value, but a bad one is the
+  // request's, not an item's. The set value is accepted first, so a beacon that rejects every
+  // query value can't pass.
+  @Test
+  void aQueryValueTheBeaconCannotUseIsAnUnsupportedRequest() {
+    byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "setb");
+    StandardBeaconHasher beacon = StandardBeaconHasher.create("setb", 32, "s", true, 0);
+    assertEquals(
+      AttributeValue.Type.SS,
+      beacon.getBeaconValue(AttributeValue.fromSs(List.of("abc")), key, false, 0).type()
+    );
+
+    UnsupportedRequestException notASet = assertThrowsExactly(
+      UnsupportedRequestException.class,
+      () -> beacon.getBeaconValue(AttributeValue.fromBool(true), key, false, 0)
+    );
+    assertEquals("Beacon setb has style AsSet, but attribute has type BOOL.", notASet.getMessage());
+    UnsupportedRequestException noMember = assertThrowsExactly(
+      UnsupportedRequestException.class,
+      () -> primitive(32, 0).getBeaconValue(AttributeValue.builder().build(), key, false, 0)
+    );
+    assertEquals("Unsupported attribute type: UNKNOWN_TO_SDK_VERSION", noMember.getMessage());
   }
 
   @Test

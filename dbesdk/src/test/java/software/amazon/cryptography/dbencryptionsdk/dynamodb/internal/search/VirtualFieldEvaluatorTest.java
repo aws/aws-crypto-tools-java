@@ -10,8 +10,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualTransform;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 class VirtualFieldEvaluatorTest {
 
@@ -94,9 +94,24 @@ class VirtualFieldEvaluatorTest {
     );
     assertEquals(Optional.of("5"), field.getValue(Map.of("a", AttributeValue.fromN("5"))));
     assertThrowsExactly(
-      BeaconException.class,
+      InvalidItemException.class,
       () -> field.getValue(Map.of("a", AttributeValue.fromB(SdkBytes.fromUtf8String("x"))))
     );
+  }
+
+  // An AttributeValue built with no member set has no Dafny counterpart; it fails the write like
+  // a binary does instead of being skipped.
+  @Test
+  void getValueRejectsAnAttributeValueWithNoMemberSet() {
+    VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
+      "v",
+      List.of(new VirtualFieldEvaluator.Part(TermLoc.make("a"), List.of()))
+    );
+    InvalidItemException thrown = assertThrowsExactly(
+      InvalidItemException.class,
+      () -> field.getValue(Map.of("a", AttributeValue.builder().build()))
+    );
+    assertEquals("Can't convert an attribute of unknown type to string.", thrown.getMessage());
   }
 
   // The remaining kinds TermLoc.dfy AttrValueToString can't convert.
@@ -114,7 +129,7 @@ class VirtualFieldEvaluatorTest {
     );
     for (AttributeValue value : unconvertible) {
       assertThrowsExactly(
-        BeaconException.class,
+        InvalidItemException.class,
         () -> field.getValue(Map.of("a", value)),
         value.type().toString()
       );

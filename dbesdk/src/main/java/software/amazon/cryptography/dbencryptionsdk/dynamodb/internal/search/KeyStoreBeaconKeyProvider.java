@@ -10,7 +10,9 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
 
 /**
  * A beacon key source that retrieves a branch key from a key store, derives the per-beacon
@@ -65,16 +67,18 @@ public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
     return switch (location) {
       case KeyLocation.Single single -> {
         if (!(keyId instanceof MaybeKeyId.DontUse)) {
-          throw new BeaconException(
-            "Key ID should not be supplied with a single-tenant key store."
-          );
+          throw InternalException
+            .builder()
+            .message("Key ID should not be supplied with a single-tenant key store.")
+            .build();
         }
         yield new MaybeKeyMap.Keys(keysFor(single.keyId()));
       }
       case KeyLocation.Multi ignored -> switch (keyId) {
-        case MaybeKeyId.DontUse d -> throw new BeaconException(
-          "A key ID is required for a multi-tenant key store."
-        );
+        case MaybeKeyId.DontUse d -> throw InternalException
+          .builder()
+          .message("A key ID is required for a multi-tenant key store.")
+          .build();
         case MaybeKeyId.ShouldHave s -> new MaybeKeyMap.ShouldHaveKeys();
         case MaybeKeyId.Explicit explicit -> new MaybeKeyMap.Keys(
           keysFor(explicit.id())
@@ -92,7 +96,10 @@ public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
     Optional<BeaconKeyMaterialsSource.CachedKeys> cached = context.materials().cached(cacheId);
     if (cached.isPresent() && now - cached.get().creationTimeSeconds() <= context.cacheTtlSeconds()) {
       if (cached.get().hmacKeys().isEmpty() || !keyId.equals(cached.get().beaconKeyId())) {
-        throw new BeaconException("Invalid Material Type.");
+        throw InvalidMaterialsException
+          .builder()
+          .message("Invalid Material Type.")
+          .build();
       }
       return cached.get().hmacKeys();
     }
@@ -127,7 +134,11 @@ public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
     try {
       return MessageDigest.getInstance("SHA-384").digest(input);
     } catch (NoSuchAlgorithmException e) {
-      throw new BeaconException(e.getMessage(), e);
+      throw SecurityProviderException
+        .builder()
+        .message(e.getMessage())
+        .cause(e)
+        .build();
     }
   }
 }

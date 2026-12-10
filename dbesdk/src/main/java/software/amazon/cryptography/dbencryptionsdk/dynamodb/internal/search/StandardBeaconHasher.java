@@ -10,8 +10,12 @@ import java.util.Optional;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 
 /**
  * A standard beacon (Beacon behavior spec §2; BeaconValueLocation spec): maps a plaintext
@@ -129,15 +133,19 @@ public final class StandardBeaconHasher {
     boolean partOnly
   ) {
     if (lengthBits < MIN_LENGTH_BITS || lengthBits > MAX_LENGTH_BITS) {
-      throw new BeaconException(
-        "Beacon length must be between 1 and 63 bits, got " + lengthBits
-      );
+      throw InvalidConfigurationException
+        .builder()
+        .message("Beacon length must be between 1 and 63 bits, got " + lengthBits)
+        .build();
     }
     if (numberOfPartitions < 0 || numberOfPartitions > MAX_PARTITION_COUNT) {
-      throw new BeaconException(
-        "Number of partitions must be between 0 and 255, got " +
-        numberOfPartitions
-      );
+      throw InvalidConfigurationException
+        .builder()
+        .message(
+          "Number of partitions must be between 0 and 255, got " +
+          numberOfPartitions
+        )
+        .build();
     }
     return new StandardBeaconHasher(
       name,
@@ -207,7 +215,7 @@ public final class StandardBeaconHasher {
    * @param item      the DynamoDB item being written or queried
    * @param key       the per-beacon HMAC key ({@link BeaconKeyDerivation})
    * @param partition the write/query partition number, 0..254
-   * @throws BeaconException if an {@code asSet} beacon's located value is not a Set
+   * @throws InvalidItemException if an {@code asSet} beacon's located value is not a Set
    */
   public Optional<AttributeValue> getHash(
     Map<String, AttributeValue> item,
@@ -297,9 +305,25 @@ public final class StandardBeaconHasher {
    *
    * @param key         the per-beacon HMAC key ({@link BeaconKeyDerivation})
    * @param forContains whether the surrounding operation is {@code contains}
-   * @throws BeaconException if an {@code asSet} query value is not a Set type
+   * @throws UnsupportedRequestException if an {@code asSet} query value is not a Set type, or the
+   *     value can't be serialized
    */
   public AttributeValue getBeaconValue(
+    AttributeValue value,
+    byte[] key,
+    boolean forContains,
+    int partition
+  ) {
+    try {
+      return queryValueBeacon(value, key, forContains, partition);
+    } catch (InvalidItemException e) {
+      // The checks are the write path's, which report an item's value; here the value is the
+      // query's, so the request is what has to change.
+      throw UnsupportedRequestException.builder().message(e.getMessage()).build();
+    }
+  }
+
+  private AttributeValue queryValueBeacon(
     AttributeValue value,
     byte[] key,
     boolean forContains,
@@ -334,7 +358,7 @@ public final class StandardBeaconHasher {
   }
 
   // Beaconize each element of a Set attribute (Beacon spec §6). An asSet beacon over a
-  // non-Set value is a configuration error. The result is always an "SS", even for a
+  // non-Set value fails as the item's value. The result is always an "SS", even for a
   // number or binary source set.
   private AttributeValue valueToSet(
     AttributeValue value,
@@ -346,13 +370,16 @@ public final class StandardBeaconHasher {
         case SS -> value.ss().stream().map(AttributeValue::fromS).toList();
         case NS -> value.ns().stream().map(AttributeValue::fromN).toList();
         case BS -> value.bs().stream().map(AttributeValue::fromB).toList();
-        default -> throw new BeaconException(
-          "Beacon " +
-          name +
-          " has style AsSet, but attribute has type " +
-          value.type() +
-          "."
-        );
+        default -> throw InvalidItemException
+          .builder()
+          .message(
+            "Beacon " +
+            name +
+            " has style AsSet, but attribute has type " +
+            value.type() +
+            "."
+          )
+          .build();
       };
     return AttributeValue.fromSs(beaconizeSet(elements, key, partition));
   }
@@ -389,9 +416,10 @@ public final class StandardBeaconHasher {
    */
   public String hash(byte[] value, byte[] key, int partition) {
     if (partition < 0 || partition > MAX_PARTITION_NUMBER) {
-      throw new BeaconException(
-        "Partition number must be between 0 and 254, got " + partition
-      );
+      throw InternalException
+        .builder()
+        .message("Partition number must be between 0 and 254, got " + partition)
+        .build();
     }
     return basicHash(value, key, lengthBits, constrainedPartition(partition));
   }
@@ -438,7 +466,11 @@ public final class StandardBeaconHasher {
       mac.init(new SecretKeySpec(key, HMAC_ALGORITHM));
       return Arrays.copyOf(mac.doFinal(data), HMAC_PREFIX_BYTES);
     } catch (GeneralSecurityException e) {
-      throw new BeaconException(e.getMessage(), e);
+      throw SecurityProviderException
+        .builder()
+        .message(e.getMessage())
+        .cause(e)
+        .build();
     }
   }
 

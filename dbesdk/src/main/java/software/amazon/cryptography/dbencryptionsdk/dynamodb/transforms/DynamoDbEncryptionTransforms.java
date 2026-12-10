@@ -52,10 +52,10 @@ import software.amazon.awssdk.services.dynamodb.model.Update;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconConfigConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
@@ -126,7 +126,7 @@ public final class DynamoDbEncryptionTransforms {
    * @param item a plaintext item
    * @return an unmodifiable map from virtual field name to value
    * @throws NullPointerException if {@code tableName} or {@code item} is null
-   * @throws BeaconException if a value can't be computed: a source attribute is a binary, a
+   * @throws InvalidItemException if a value can't be computed: a source attribute is a binary, a
    *     set, a list or a map, or a compound beacon part's value contains its split character
    */
   public Map<String, String> resolveVirtualFields(
@@ -149,7 +149,7 @@ public final class DynamoDbEncryptionTransforms {
    * @param item a plaintext item
    * @return an unmodifiable map from compound beacon name to value
    * @throws NullPointerException if {@code tableName} or {@code item} is null
-   * @throws BeaconException if a value can't be computed: a source attribute is a binary, a
+   * @throws InvalidItemException if a value can't be computed: a source attribute is a binary, a
    *     set, a list or a map, or a compound beacon part's value contains its split character
    */
   public Map<String, String> resolveCompoundBeacons(

@@ -37,6 +37,7 @@ import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.SelectorContext;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
@@ -257,7 +258,7 @@ class SecretsStayOutOfExceptionsTest {
         )
       )
       .build();
-    String message = assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().putItemInputTransform(put));
+    String message = assertNoSecret(secretsOf(Map.of()), InvalidItemException.class, () -> compoundBeaconTransforms().putItemInputTransform(put));
     assertTrue(message.contains("contains the split character"), message);
   }
 
@@ -277,7 +278,7 @@ class SecretsStayOutOfExceptionsTest {
       "last4UnitCompound = :v",
       Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("X-" + PLAINTEXT))
     );
-    String message = assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Map.of()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("does not match the prefix of any configured part"), message);
   }
 
@@ -287,7 +288,7 @@ class SecretsStayOutOfExceptionsTest {
       "last4UnitCompound = :v",
       Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("U-" + PLAINTEXT + ".L-1"))
     );
-    String message = assertNoSecret(secretsOf(Map.of()), BeaconException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Map.of()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("cannot be constructed from any available constructor"), message);
   }
 

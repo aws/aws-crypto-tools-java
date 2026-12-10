@@ -15,9 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
-import java.util.function.Supplier;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconConfig;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconKeySource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconStyle;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.CompoundBeacon;
@@ -225,7 +223,7 @@ public final class BeaconConfigConverter {
       List<VirtualFieldEvaluator.Part> parts = new ArrayList<>();
       Set<TermLoc> fieldLocations = new LinkedHashSet<>();
       for (VirtualPart part : field.parts()) {
-        TermLoc loc = location(part.location());
+        TermLoc loc = TermLoc.make(part.location());
         parts.add(new VirtualFieldEvaluator.Part(loc, part.transformations()));
         fieldLocations.add(loc);
       }
@@ -261,16 +259,14 @@ public final class BeaconConfigConverter {
       }
       checkBeaconName(name, "StandardBeacon", false);
       Optional<BeaconStyle> style = beacon.style();
-      StandardBeaconHasher hasher = converted(() ->
-        StandardBeaconHasher.create(
-          name,
-          beacon.bitLength(),
-          beacon.location(),
-          style.map(BeaconStyle::isAsSet).orElse(false),
-          PARTITION_COUNT,
-          style.flatMap(BeaconStyle::sharedWith).map(StandardBeacon::name).orElse(null),
-          style.map(BeaconStyle::isPartOnly).orElse(false)
-        )
+      StandardBeaconHasher hasher = StandardBeaconHasher.create(
+        name,
+        beacon.bitLength(),
+        beacon.location(),
+        style.map(BeaconStyle::isAsSet).orElse(false),
+        PARTITION_COUNT,
+        style.flatMap(BeaconStyle::sharedWith).map(StandardBeacon::name).orElse(null),
+        style.map(BeaconStyle::isPartOnly).orElse(false)
       );
       if (!isEncrypted(hasher.loc(), virtualFields)) {
         throw invalid("StandardBeacon " + name + " not defined on an encrypted field.");
@@ -302,7 +298,7 @@ public final class BeaconConfigConverter {
     for (SignedPart part : configured) {
       // Without a location the part reads the attribute of its name, which is not parsed as a
       // path (ConfigToInfo GetLoc).
-      TermLoc loc = part.location().map(this::location).orElseGet(() -> TermLoc.ofKey(part.name()));
+      TermLoc loc = part.location().map(TermLoc::make).orElseGet(() -> TermLoc.ofKey(part.name()));
       if (!isSignOnly(loc)) {
         throw invalid(
           "Signed Part " + part.name() + " is built from " + part.location().orElse(part.name()) +
@@ -383,7 +379,7 @@ public final class BeaconConfigConverter {
     if (beaconName.isEmpty() || beaconName.length() > MAX_ATTRIBUTE_NAME_LENGTH) {
       throw invalid(beaconName + " is not a valid attribute name.");
     }
-    return converted(() -> CompoundBeaconAssembler.create(name, beacon.separator(), allParts, constructors));
+    return CompoundBeaconAssembler.create(name, beacon.separator(), allParts, constructors);
   }
 
   private static void checkNotShared(String kind, String partName, String prefix, PartList shared, String beacon) {
@@ -619,19 +615,6 @@ public final class BeaconConfigConverter {
     return matches.isEmpty() ? Optional.empty() : Optional.of(matches.first());
   }
 
-  private TermLoc location(String path) {
-    return converted(() -> TermLoc.make(path));
-  }
-
-  // The computation classes report a bad location or prefix as a BeaconException; at
-  // configuration it is a configuration error.
-  private static <T> T converted(Supplier<T> build) {
-    try {
-      return build.get();
-    } catch (BeaconException e) {
-      throw InvalidConfigurationException.builder().message(e.getMessage()).cause(e).build();
-    }
-  }
 
   private static InvalidConfigurationException invalid(String message) {
     return InvalidConfigurationException.builder().message(message).build();

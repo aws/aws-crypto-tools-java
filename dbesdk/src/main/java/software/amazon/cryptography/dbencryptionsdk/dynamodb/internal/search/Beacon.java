@@ -3,7 +3,8 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import java.util.Map;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 
 /**
  * A beacon as the write path sees it, unifying standard and compound beacons so a
@@ -52,7 +53,8 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
    *
    * @param forEquality whether the operation is equality ({@code =}, {@code <>}, {@code IN})
    * @param forContains whether the operation is {@code contains}
-   * @throws BeaconException if a required key is missing or a key id was required but absent
+   * @throws UnsupportedRequestException if a key id was required but the query has none
+   * @throws InternalException if a required key is missing
    */
   AttributeValue getBeaconValue(
     AttributeValue value,
@@ -96,9 +98,10 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
       }
       byte[] key = hmacKeys.get(beacon.keyName());
       if (key == null) {
-        throw new BeaconException(
-          "Internal error, no key for " + beacon.keyName()
-        );
+        throw InternalException
+          .builder()
+          .message("Internal error, no key for " + beacon.keyName())
+          .build();
       }
       return beacon.getHash(item, virtualFields, key, partition);
     }
@@ -115,17 +118,21 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
         return value;
       }
       if (keys instanceof MaybeKeyMap.ShouldHaveKeys) {
-        throw new BeaconException(
-          "Need KeyId because of beacon " +
-          beacon.keyName() +
-          " but no KeyId found in query"
-        );
+        throw UnsupportedRequestException
+          .builder()
+          .message(
+            "Need KeyId because of beacon " +
+            beacon.keyName() +
+            " but no KeyId found in query"
+          )
+          .build();
       }
       byte[] key = ((MaybeKeyMap.Keys) keys).keys().get(beacon.keyName());
       if (key == null) {
-        throw new BeaconException(
-          "Internal error. Beacon " + beacon.keyName() + " has no key."
-        );
+        throw InternalException
+          .builder()
+          .message("Internal error. Beacon " + beacon.keyName() + " has no key.")
+          .build();
       }
       return beacon.getBeaconValue(value, key, forContains, partition);
     }
@@ -183,9 +190,12 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
         return value;
       }
       if (keys instanceof MaybeKeyMap.ShouldHaveKeys) {
-        throw new BeaconException(
-          "Multi-tenant compound beacon queries are not yet supported on the native read path."
-        );
+        throw InternalException
+          .builder()
+          .message(
+            "Multi-tenant compound beacon queries are not yet supported on the native read path."
+          )
+          .build();
       }
       return beacon.getBeaconValue(
         value,

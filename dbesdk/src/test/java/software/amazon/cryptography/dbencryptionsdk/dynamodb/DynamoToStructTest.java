@@ -277,6 +277,16 @@ class DynamoToStructTest {
     assertEquals("String Set had duplicate values", thrown.getMessage());
   }
 
+  // An AttributeValue built with no member set has no DynamoDB type to serialize.
+  @Test
+  void rejectsAnAttributeValueWithNoMemberSet() {
+    InvalidItemException thrown = assertThrowsExactly(
+      InvalidItemException.class,
+      () -> DynamoToStruct.attrToStructured(AttributeValue.builder().build())
+    );
+    assertEquals("Unsupported attribute type: UNKNOWN_TO_SDK_VERSION", thrown.getMessage());
+  }
+
   @Test
   void rejectsNullTerminalWithNonZeroLength() {
     InvalidItemException thrown = assertThrows(

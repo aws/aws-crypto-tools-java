@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
  * A beacon version's write-path assembly (SearchInfo.dfy {@code BeaconVersion}): given an
@@ -77,7 +79,7 @@ public final class BeaconVersion {
    * Build a beacon version from standard beacons only — no compound beacons or virtual
    * fields. Convenience for the standard-beacon write path.
    *
-   * @throws BeaconException if two beacons share a name
+   * @throws InvalidConfigurationException if two beacons share a name
    */
   public static BeaconVersion of(List<StandardBeaconHasher> standardBeacons) {
     List<Beacon> wrapped = new ArrayList<>(standardBeacons.size());
@@ -91,7 +93,8 @@ public final class BeaconVersion {
    * Build a beacon version from its full set of beacons (standard and compound) and the
    * virtual fields they may read.
    *
-   * @throws BeaconException if two beacons share a name (ConfigToInfo: "Duplicate ... name")
+   * @throws InvalidConfigurationException if two beacons share a name (ConfigToInfo: "Duplicate ...
+   *     name")
    */
   public static BeaconVersion create(
     List<Beacon> beacons,
@@ -105,7 +108,8 @@ public final class BeaconVersion {
    * (ENCRYPT_AND_SIGN) field names that are not themselves beacons — the latter so the
    * query rewrite can reject a query that references an encrypted field with no beacon.
    *
-   * @throws BeaconException if two beacons share a name (ConfigToInfo: "Duplicate ... name")
+   * @throws InvalidConfigurationException if two beacons share a name (ConfigToInfo: "Duplicate ...
+   *     name")
    */
   public static BeaconVersion create(
     List<Beacon> beacons,
@@ -116,7 +120,10 @@ public final class BeaconVersion {
     Map<String, Beacon> byName = new LinkedHashMap<>();
     for (Beacon beacon : beacons) {
       if (byName.containsKey(beacon.name())) {
-        throw new BeaconException("Duplicate beacon name : " + beacon.name());
+        throw InvalidConfigurationException
+          .builder()
+          .message("Duplicate beacon name : " + beacon.name())
+          .build();
       }
       byName.put(beacon.name(), beacon);
       if (beacon instanceof Beacon.Standard) {
@@ -189,7 +196,7 @@ public final class BeaconVersion {
    * beacons and the compound beacons with an encrypted part. Added after encryption.
    *
    * @param hmacKeys beacon name -&gt; per-beacon HMAC key ({@link BeaconKeyDerivation})
-   * @throws BeaconException if a required HMAC key is missing from {@code hmacKeys}
+   * @throws InternalException if a required HMAC key is missing from {@code hmacKeys}
    */
   public Map<String, AttributeValue> generateEncryptedBeacons(
     Map<String, AttributeValue> item,
@@ -221,7 +228,7 @@ public final class BeaconVersion {
    * Every virtual field's value for an item, by field name (DDBSupport.dfy
    * {@code GetVirtualFields}). A field whose value is absent is left out.
    *
-   * @throws BeaconException if a field's part location holds a binary, a set, a list or a map
+   * @throws InvalidItemException if a field's part location holds a binary, a set, a list or a map
    */
   public Map<String, String> virtualFieldValues(Map<String, AttributeValue> item) {
     Map<String, String> values = new LinkedHashMap<>();
@@ -236,7 +243,7 @@ public final class BeaconVersion {
    * {@code GetCompoundBeacons}, which calls {@code getNaked}): each part contributes its prefix
    * and plaintext, encrypted parts included. A beacon no constructor can build is left out.
    *
-   * @throws BeaconException if a part's value contains the beacon's split character, or a part's
+   * @throws InvalidItemException if a part's value contains the beacon's split character, or a part's
    *     location holds a binary, a set, a list or a map
    */
   public Map<String, String> compoundBeaconValues(

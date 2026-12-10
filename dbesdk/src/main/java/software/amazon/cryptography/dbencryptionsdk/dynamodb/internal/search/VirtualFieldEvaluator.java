@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualTransform;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
  * A virtual field: a value computed by concatenating, in order, the transformed
@@ -63,7 +63,7 @@ public final class VirtualFieldEvaluator {
    * {@code TermLoc.termToString}) with its transforms applied in order, concatenated. Absent if
    * any part's location is absent.
    *
-   * @throws BeaconException if a part's location holds a binary, a set, a list or a map
+   * @throws InvalidItemException if a part's location holds a binary, a set, a list or a map
    */
   public Optional<String> getValue(Map<String, AttributeValue> item) {
     StringBuilder acc = new StringBuilder();

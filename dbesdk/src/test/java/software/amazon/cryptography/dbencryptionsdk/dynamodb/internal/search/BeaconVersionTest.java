@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 class BeaconVersionTest {
 
@@ -151,7 +151,7 @@ class BeaconVersionTest {
   @Test
   void rejectsDuplicateBeaconName() {
     assertThrows(
-      BeaconException.class,
+      InvalidConfigurationException.class,
       () ->
         BeaconVersion.of(
           List.of(

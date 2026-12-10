@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconKeyMaterialsSource;
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.cache.CacheEntry;
@@ -108,7 +108,9 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     );
     SecretBytes beaconKey = materials
       .beaconKey()
-      .orElseThrow(() -> new BeaconException("beacon key unexpectedly empty"));
+      .orElseThrow(() ->
+        InvalidMaterialsException.builder().message("beacon key unexpectedly empty").build()
+      );
     byte[] keyBytes = beaconKey.toByteArray();
     Map<String, byte[]> hmacKeys;
     try {

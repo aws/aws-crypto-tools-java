@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto.Hkdf;
 
 /**
@@ -62,7 +62,10 @@ public final class BeaconKeyDerivation {
     Map<String, byte[]> keys = new LinkedHashMap<>();
     for (String name : beaconNames) {
       if (keys.containsKey(name)) {
-        throw new BeaconException("Duplicate beacon name: " + name);
+        throw InternalException
+          .builder()
+          .message("Duplicate beacon name: " + name)
+          .build();
       }
       keys.put(name, deriveBeaconKey(beaconKey, name));
     }

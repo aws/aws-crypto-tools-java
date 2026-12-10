@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
@@ -192,8 +193,8 @@ class AttributeResolutionTest {
     DynamoDbEncryptionTransforms transforms = oneVirtualField();
     Map<String, AttributeValue> item = item("a", AttributeValue.fromB(SdkBytes.fromUtf8String("x")));
 
-    assertThrowsExactly(BeaconException.class, () -> transforms.resolveVirtualFields(TABLE, item));
-    assertThrowsExactly(BeaconException.class, () -> transforms.resolveCompoundBeacons(TABLE, item));
+    assertThrowsExactly(InvalidItemException.class, () -> transforms.resolveVirtualFields(TABLE, item));
+    assertThrowsExactly(InvalidItemException.class, () -> transforms.resolveCompoundBeacons(TABLE, item));
   }
 
   @Test
@@ -201,7 +202,7 @@ class AttributeResolutionTest {
     DynamoDbEncryptionTransforms transforms = oneVirtualField();
     Map<String, AttributeValue> item = item("a", AttributeValue.fromL(List.of(AttributeValue.fromS("x"))));
 
-    assertThrowsExactly(BeaconException.class, () -> transforms.resolveVirtualFields(TABLE, item));
+    assertThrowsExactly(InvalidItemException.class, () -> transforms.resolveVirtualFields(TABLE, item));
   }
 
   // Dafny visits virtual fields and compound beacons in name order, so with several failures
@@ -311,7 +312,7 @@ class AttributeResolutionTest {
     Map<String, AttributeValue> item = item("a", AttributeValue.fromB(SdkBytes.fromUtf8String("x")));
 
     assertThrowsExactly(
-      BeaconException.class,
+      InvalidItemException.class,
       () -> oneVirtualField().putItemInputTransform(PutItemRequest.builder().tableName(TABLE).item(item).build())
     );
   }
@@ -341,9 +342,9 @@ class AttributeResolutionTest {
 
     DynamoDbEncryptionTransforms transforms = compoundBeaconExample();
 
-    assertThrowsExactly(BeaconException.class, () -> transforms.resolveCompoundBeacons(TABLE, item));
+    assertThrowsExactly(InvalidItemException.class, () -> transforms.resolveCompoundBeacons(TABLE, item));
     // One Dafny call computes both maps, so the virtual-field half fails too.
-    assertThrowsExactly(BeaconException.class, () -> transforms.resolveVirtualFields(TABLE, item));
+    assertThrowsExactly(InvalidItemException.class, () -> transforms.resolveVirtualFields(TABLE, item));
   }
 
   @Test

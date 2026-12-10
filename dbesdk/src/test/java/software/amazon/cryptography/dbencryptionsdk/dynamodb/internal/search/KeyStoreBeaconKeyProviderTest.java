@@ -21,7 +21,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
 
 class KeyStoreBeaconKeyProviderTest {
 
@@ -45,7 +46,7 @@ class KeyStoreBeaconKeyProviderTest {
       source.getKeyMap(new MaybeKeyId.DontUse())
     );
     assertThrows(
-      BeaconException.class,
+      InternalException.class,
       () -> source.getKeyMap(new MaybeKeyId.Explicit("x"))
     );
   }
@@ -88,7 +89,7 @@ class KeyStoreBeaconKeyProviderTest {
     );
 
     assertThrows(
-      BeaconException.class,
+      InternalException.class,
       () -> source.getKeyMap(new MaybeKeyId.Explicit("x"))
     );
   }
@@ -102,7 +103,7 @@ class KeyStoreBeaconKeyProviderTest {
     );
 
     assertThrows(
-      BeaconException.class,
+      InternalException.class,
       () -> source.getKeyMap(new MaybeKeyId.DontUse())
     );
     assertInstanceOf(
@@ -176,7 +177,7 @@ class KeyStoreBeaconKeyProviderTest {
       context(cache, new MutableClock(1000))
     );
 
-    BeaconException e = assertThrows(BeaconException.class, () -> source.getKeyMap(new MaybeKeyId.DontUse()));
+    InvalidMaterialsException e = assertThrows(InvalidMaterialsException.class, () -> source.getKeyMap(new MaybeKeyId.DontUse()));
     assertEquals("Invalid Material Type.", e.getMessage());
   }
 

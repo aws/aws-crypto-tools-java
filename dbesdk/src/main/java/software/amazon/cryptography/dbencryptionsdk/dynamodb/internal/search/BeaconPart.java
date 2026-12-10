@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 
 /**
  * One part of a compound beacon (CompoundBeacon.dfy {@code BeaconPart}). A part has a
@@ -85,9 +85,10 @@ public sealed interface BeaconPart
     ) {
       byte[] key = hmacKeys.get(beacon.keyName());
       if (key == null) {
-        throw new BeaconException(
-          "Internal error, no key for " + beacon.keyName()
-        );
+        throw InternalException
+          .builder()
+          .message("Internal error, no key for " + beacon.keyName())
+          .build();
       }
       return (
         prefix +

@@ -10,7 +10,9 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 
 class CompoundBeaconAssemblerTest {
 
@@ -111,7 +113,7 @@ class CompoundBeaconAssemblerTest {
       AttributeValue.fromS("has.dot")
     );
     assertThrows(
-      BeaconException.class,
+      InvalidItemException.class,
       () -> cb.getValue(item, Map.of(), null, 0)
     );
   }
@@ -121,7 +123,7 @@ class CompoundBeaconAssemblerTest {
     BeaconPart a = signed("P_", "a");
     BeaconPart b = signed("P_X", "b");
     assertThrows(
-      BeaconException.class,
+      InvalidConfigurationException.class,
       () -> CompoundBeaconAssembler.create("cb", '.', List.of(a, b), List.of())
     );
   }
@@ -194,7 +196,7 @@ class CompoundBeaconAssemblerTest {
       List.of(signed("S_", "s")),
       List.of()
     );
-    assertThrows(BeaconException.class, () -> cb.findPart("Z_x"));
+    assertThrows(UnsupportedRequestException.class, () -> cb.findPart("Z_x"));
   }
 
   @Test

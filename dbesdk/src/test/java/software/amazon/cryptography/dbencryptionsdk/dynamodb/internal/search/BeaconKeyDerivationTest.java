@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 
 class BeaconKeyDerivationTest {
 
@@ -76,7 +76,7 @@ class BeaconKeyDerivationTest {
   @Test
   void deriveHmacKeysRejectsDuplicateName() {
     assertThrows(
-      BeaconException.class,
+      InternalException.class,
       () ->
         BeaconKeyDerivation.deriveHmacKeys(BASE_KEY, List.of("std2", "std2"))
     );

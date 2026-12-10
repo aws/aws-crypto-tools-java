@@ -1,7 +1,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.Map;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 
 /**
  * A beacon key source whose keys are configured directly, with no key store (Dafny
@@ -18,9 +18,10 @@ public final class LiteralBeaconKeyProvider implements BeaconKeyProvider {
   @Override
   public MaybeKeyMap getKeyMap(MaybeKeyId keyId) {
     if (!(keyId instanceof MaybeKeyId.DontUse)) {
-      throw new BeaconException(
-        "Key ID should not be supplied with a literal key store."
-      );
+      throw InternalException
+        .builder()
+        .message("Key ID should not be supplied with a literal key store.")
+        .build();
     }
     return new MaybeKeyMap.Keys(keys);
   }

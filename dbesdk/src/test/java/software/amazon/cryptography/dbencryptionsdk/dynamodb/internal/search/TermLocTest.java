@@ -10,8 +10,8 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 class TermLocTest {
 
@@ -38,23 +38,23 @@ class TermLocTest {
 
   @Test
   void rejectsEmptyLocation() {
-    assertThrows(BeaconException.class, () -> TermLoc.make(""));
+    assertThrows(InvalidConfigurationException.class, () -> TermLoc.make(""));
   }
 
   @Test
   void rejectsNonNumericListIndex() {
-    assertThrows(BeaconException.class, () -> TermLoc.make("a[x]"));
+    assertThrows(InvalidConfigurationException.class, () -> TermLoc.make("a[x]"));
   }
 
   @Test
   void rejectsUnterminatedListIndex() {
-    assertThrows(BeaconException.class, () -> TermLoc.make("a[3"));
+    assertThrows(InvalidConfigurationException.class, () -> TermLoc.make("a[3"));
   }
 
   @Test
   void rejectsListIndexTooLarge() {
     assertThrows(
-      BeaconException.class,
+      InvalidConfigurationException.class,
       () -> TermLoc.make("a[99999999999999999999]")
     );
   }
