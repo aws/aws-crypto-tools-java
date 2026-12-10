@@ -21,13 +21,13 @@ public final class TestKeyStore implements KeyStore {
 
   private final byte[] beaconKey;
   private final RuntimeException beaconKeyFailure;
-  private final MaterialProvidersException keyStoreInfoFailure;
+  private final RuntimeException keyStoreInfoFailure;
   private int beaconKeyReads;
 
   private TestKeyStore(
     byte[] beaconKey,
     RuntimeException beaconKeyFailure,
-    MaterialProvidersException keyStoreInfoFailure
+    RuntimeException keyStoreInfoFailure
   ) {
     this.beaconKey = beaconKey;
     this.beaconKeyFailure = beaconKeyFailure;
@@ -45,7 +45,7 @@ public final class TestKeyStore implements KeyStore {
   }
 
   /** Throws {@code failure} when asked for its logical name. */
-  public static TestKeyStore failingKeyStoreInfo(MaterialProvidersException failure) {
+  public static TestKeyStore failingKeyStoreInfo(RuntimeException failure) {
     return new TestKeyStore(null, null, failure);
   }
 

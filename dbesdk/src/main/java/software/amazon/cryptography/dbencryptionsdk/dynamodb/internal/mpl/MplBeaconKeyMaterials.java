@@ -27,16 +27,22 @@ import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 /**
  * Beacon keys read through the MPL key store and cache (SearchInfo.dfy {@code getKeysCache}).
  * Every MPL failure becomes the DB-ESDK exception of its kind, because a beacon key read has no
- * StructuredEncryption level in between.
+ * StructuredEncryption level in between. A key store or cache the caller implemented can throw
+ * anything; what it throws is converted as a caller's component's failure ({@link
+ * CallerComponents}).
  */
 public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
 
   private final KeyStore keyStore;
   private final CryptographicMaterialsCache cache;
+  private final boolean callersKeyStore;
+  private final boolean callersCache;
 
   private MplBeaconKeyMaterials(KeyStore keyStore, CryptographicMaterialsCache cache) {
     this.keyStore = keyStore;
     this.cache = cache;
+    this.callersKeyStore = !CallerComponents.isMaterialProvidersClass(keyStore);
+    this.callersCache = !CallerComponents.isMaterialProvidersClass(cache);
   }
 
   /**
@@ -56,13 +62,17 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
 
   /** The key store's logical name, which beacon key cache identifiers include. */
   public static String logicalKeyStoreName(KeyStore keyStore) {
-    return fromComponent(keyStore, () -> keyStore.getKeyStoreInfo().logicalKeyStoreName(), null);
+    return fromComponent(
+      !CallerComponents.isMaterialProvidersClass(keyStore),
+      () -> keyStore.getKeyStoreInfo().logicalKeyStoreName(),
+      null
+    );
   }
 
   @Override
   public Optional<CachedKeys> cached(byte[] cacheIdentifier) {
     Optional<CacheEntry> entry = fromComponent(
-      cache,
+      callersCache,
       () -> cache.getCacheEntry(GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build()).entry(),
       null
     );
@@ -92,7 +102,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     long expiryTimeSeconds
   ) {
     BeaconKeyMaterials materials = fromComponent(
-      keyStore,
+      callersKeyStore,
       () -> keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials(),
       BranchKeyResource.of(beaconKeyId)
     );
@@ -116,7 +126,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
         .expiryTime(Instant.ofEpochSecond(expiryTimeSeconds))
         .build();
       fromComponent(
-        cache,
+        callersCache,
         () -> cache.putCacheEntry(PutCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).entry(entry).build()),
         null
       );
@@ -132,11 +142,10 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     return arrays;
   }
 
-  // A key store or cache the caller implemented can throw anything, converted as a caller's
-  // component's exception naming beaconKey; the MPL's throw only MPL exceptions. The DB-ESDK has no
-  // resource type for a cache or a key store as a whole, so those calls name none.
-  private static <T> T fromComponent(Object component, Supplier<T> call, BranchKeyResource beaconKey) {
-    return CallerComponents.isMpls(component) ? converted(call) : CallerComponents.call(call, beaconKey);
+  // A beacon key read names the beacon key it was reading, as the MPL's key store does. The DB-ESDK
+  // has no resource type for a cache or a key store as a whole, so the other calls name none.
+  private static <T> T fromComponent(boolean callers, Supplier<T> call, BranchKeyResource beaconKey) {
+    return callers ? CallerComponents.call(call, beaconKey) : converted(call);
   }
 
   private static <T> T converted(Supplier<T> mplCall) {

@@ -357,8 +357,8 @@ class FailureKindsTest {
       CustomComponentException.class,
       () -> encryptor(failingDecrypt(attempts(callersOwn))).decryptItem(item)
     );
+    assertSame(callersOwn, alone.getCause());
     assertSame(callersOwn, alone.failures().get(0).getCause());
-    assertSame(callersOwn, alone.findCause(IllegalStateException.class).orElseThrow());
     NoMatchingDataKeyException thrown = assertKind(
       NoMatchingDataKeyException.class,
       () -> encryptor(failingDecrypt(attempts(anotherKey(), callersOwn))).decryptItem(item)

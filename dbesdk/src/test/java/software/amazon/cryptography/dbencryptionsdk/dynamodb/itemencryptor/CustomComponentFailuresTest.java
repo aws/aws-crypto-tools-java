@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -23,16 +24,18 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryp
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestKeyStore;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.CallerComponents;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.DecryptMaterialsRequest;
 import software.amazon.cryptography.materialproviders.DecryptMaterialsResponse;
@@ -47,10 +50,11 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * A failure inside a keyring or materials manager that the caller implemented reaches the caller as
- * one DB-ESDK exception: the same kind for a library exception, the AWS kind for an AWS SDK
- * exception, otherwise {@link CustomComponentException}, with the component's exception as the
- * cause and the keyring named in {@code resource()}.
+ * A failure inside a keyring, materials manager or beacon key store that the caller implemented
+ * reaches the caller as one DB-ESDK exception: the same kind for a library exception, the AWS kind
+ * for an AWS SDK exception, otherwise {@link CustomComponentException}, with the component's
+ * exception as the cause. {@code resource()} names a keyring, or the beacon key a key store was
+ * reading; a materials manager has no resource.
  */
 class CustomComponentFailuresTest {
 
@@ -79,7 +83,7 @@ class CustomComponentFailuresTest {
   }
 
   /** The caller's keyring: it wraps a Raw AES keyring and throws on encrypt, decrypt or neither. */
-  static final class FailingKeyring implements Keyring {
+  static class FailingKeyring implements Keyring {
 
     private final RuntimeException onEncrypt;
     private final RuntimeException onDecrypt;
@@ -174,11 +178,12 @@ class CustomComponentFailuresTest {
 
     assertSame(revoked, thrown.getCause());
     assertFalse(thrown.retryable());
+    assertEquals(Optional.of(FAILING_KEYRING), thrown.resource());
   }
 
-  // A resource the component set itself is kept.
+  // resource() names the component, even when its exception names a resource of its own.
   @Test
-  void anMplExceptionsOwnResourceIsKept() {
+  void aKeyringIsNamedOverItsExceptionsOwnResource() {
     String keyArn = "arn:aws:kms:us-west-2:111122223333:key/k";
     software.amazon.cryptography.materialproviders.exceptions.ValidationException invalid =
       new software.amazon.cryptography.materialproviders.exceptions.ValidationException(
@@ -193,10 +198,12 @@ class CustomComponentFailuresTest {
       () -> encryptor(new FailingKeyring(invalid, null)).encryptItem(ITEM)
     );
 
-    assertEquals(Optional.of(KmsKeyResource.of(keyArn)), thrown.resource());
+    assertEquals(Optional.of(FAILING_KEYRING), thrown.resource());
+    assertSame(invalid, thrown.getCause());
   }
 
-  // CustomBranchKeyIdSupplierErrorsExample: the component's own failed conditional write.
+  // A failed conditional write that the component made itself, as in
+  // CustomBranchKeyIdSupplierErrorsExample.
   @Test
   void anAwsSdkExceptionFromAKeyringGetsTheAwsKind() {
     AwsServiceException conditionFailed = AwsServiceException
@@ -244,7 +251,65 @@ class CustomComponentFailuresTest {
 
     assertSame(callers, thrown.getCause());
     assertEquals(Optional.empty(), thrown.resource());
-    assertTrue(thrown.findCause(IllegalStateException.class).isPresent());
+    Map<String, AttributeValue> stored = encrypted();
+    CustomComponentException onDecrypt = assertThrowsExactly(CustomComponentException.class, () -> encryptor.decryptItem(stored));
+    assertSame(callers, onDecrypt.getCause());
+  }
+
+  // A throttled AWS call that the component let through stays retryable.
+  @Test
+  void aRetryableAwsSdkExceptionFromAKeyringStaysRetryable() {
+    AwsServiceException throttled = AwsServiceException
+      .builder()
+      .message("Rate exceeded")
+      .statusCode(400)
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("ThrottlingException").build())
+      .build();
+
+    ThrottlingException thrown = assertThrowsExactly(
+      ThrottlingException.class,
+      () -> encryptor(new FailingKeyring(throttled, null)).encryptItem(ITEM)
+    );
+
+    assertSame(throttled, thrown.getCause());
+    assertEquals(Optional.of(RetryKind.THROTTLING), thrown.retryKind());
+  }
+
+  // A keyring's attempts are classified as the MPL keyrings' are: listed in failures(), with the
+  // StructuredEncryption exception as the cause.
+  @Test
+  void aKeyringsFailedAttemptsAreClassifiedAsTheMplsAre() {
+    Map<String, AttributeValue> stored = encrypted();
+    software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException denied =
+      new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("denied");
+    software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException attempts =
+      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("none", List.of(denied));
+
+    AccessDeniedException thrown = assertThrowsExactly(
+      AccessDeniedException.class,
+      () -> encryptor(new FailingKeyring(null, attempts)).decryptItem(stored)
+    );
+
+    assertSame(denied, thrown.failures().get(0).getCause());
+    assertTrue(thrown.getCause() instanceof StructuredEncryptionException, String.valueOf(thrown.getCause()));
+  }
+
+  @Test
+  void anErrorFromAKeyringIsNotConverted() {
+    AssertionError broken = new AssertionError("broken");
+    Keyring throwingError = new FailingKeyring(null, null) {
+      @Override
+      public OnEncryptResponse onEncrypt(OnEncryptRequest request) {
+        throw broken;
+      }
+    };
+
+    assertSame(broken, assertThrowsExactly(AssertionError.class, () -> encryptor(throwingError).encryptItem(ITEM)));
+  }
+
+  @Test
+  void theMplsOwnKeyringIsNotWrapped() {
+    assertSame(RAW_AES, CallerComponents.keyring(RAW_AES));
   }
 
   private static DynamoDbEncryptionTransforms transforms(Keyring keyring, BeaconConfig beacons) {
@@ -296,5 +361,23 @@ class CustomComponentFailuresTest {
 
     assertSame(callers, thrown.getCause());
     assertEquals(Optional.of(BranchKeyResource.of("beacon-key")), thrown.resource());
+  }
+
+  // Configuring a table reads the key store's name.
+  @Test
+  void aKeyStoresOwnExceptionOnTheKeyStoreNameIsACustomComponentFailure() {
+    IllegalStateException callers = new IllegalStateException("key store bug");
+    BeaconConfig.Builder beacons = BeaconConfig
+      .builder()
+      .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+      .keyStore(TestKeyStore.failingKeyStoreInfo(callers))
+      .keySource(BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).build());
+
+    CustomComponentException thrown = assertThrowsExactly(
+      CustomComponentException.class,
+      () -> transforms(RAW_AES, beacons.build())
+    );
+
+    assertSame(callers, thrown.getCause());
   }
 }

@@ -19,10 +19,11 @@ import software.amazon.cryptography.materialproviders.exceptions.MaterialProvide
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 
 /**
- * Converts what a caller's keyring, materials manager or other component throws where the DB-ESDK
- * hands control to it, because only there is it known that the exception came from the caller's
- * code ({@link MplFailures#fromCallersComponent}). The MPL and StructuredEncryption pass a
- * DB-ESDK exception through, so the converted exception reaches the caller as it is.
+ * Converts what a component the caller implemented throws, at the call where the DB-ESDK hands
+ * control to it. Only there does the DB-ESDK know that an exception came from the caller's code
+ * and which component threw it. The conversion rules are {@link
+ * MplFailures#fromCallersComponent}. The MPL and StructuredEncryption pass a DB-ESDK exception
+ * through, so the converted exception reaches the caller as it is.
  *
  * <p>Some MPL exceptions pass unconverted, so that StructuredEncryption and the DB-ESDK convert them
  * as they convert the MPL's own: a keyring's {@link NoMatchingDataKeyException}, whose attempts
@@ -31,30 +32,33 @@ import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataK
  */
 public final class CallerComponents {
 
-  private static final String MPL_PACKAGE = "software.amazon.cryptography.materialproviders.";
+  private static final String MATERIAL_PROVIDERS_PACKAGE = "software.amazon.cryptography.materialproviders.";
 
   private CallerComponents() {}
 
-  /** {@code keyring}, converting what it throws when the caller implemented it. */
+  /**
+   * Returns {@code keyring} itself when it is one of the MPL's keyrings, and otherwise a keyring
+   * that calls it and converts what it throws.
+   */
   public static Keyring keyring(Keyring keyring) {
-    return isMpls(keyring) ? keyring : new CallersKeyring(keyring);
-  }
-
-  /** {@code materialsManager}, converting what it throws when the caller implemented it. */
-  public static CryptographicMaterialsManager materialsManager(CryptographicMaterialsManager materialsManager) {
-    return isMpls(materialsManager) ? materialsManager : new CallersMaterialsManager(materialsManager);
-  }
-
-  /** Whether {@code component} is one of the MPL's own classes, which throw only MPL exceptions. */
-  public static boolean isMpls(Object component) {
-    return component.getClass().getName().startsWith(MPL_PACKAGE);
+    return isMaterialProvidersClass(keyring) ? keyring : new CallersKeyring(keyring);
   }
 
   /**
-   * Runs {@code call} into a caller's component, converting what it throws, naming {@code
-   * component}, which may be null.
+   * Returns {@code materialsManager} itself when it is one of the MPL's, and otherwise a materials
+   * manager that calls it and converts what it throws.
    */
-  public static <T> T call(Supplier<T> call, Resource component) {
+  public static CryptographicMaterialsManager materialsManager(CryptographicMaterialsManager materialsManager) {
+    return isMaterialProvidersClass(materialsManager) ? materialsManager : new CallersMaterialsManager(materialsManager);
+  }
+
+  // The MPL's own classes throw only MPL exceptions, which the usual conversions handle.
+  static boolean isMaterialProvidersClass(Object component) {
+    return component.getClass().getName().startsWith(MATERIAL_PROVIDERS_PACKAGE);
+  }
+
+  // Runs a call into a caller's component and converts what it throws; component may be null.
+  static <T> T call(Supplier<T> call, Resource component) {
     try {
       return call.get();
     } catch (RuntimeException failure) {

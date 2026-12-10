@@ -10,10 +10,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
@@ -164,5 +167,34 @@ class ItemBranchKeyIdSupplierTest {
     CustomComponentException thrown = assertThrowsExactly(CustomComponentException.class, () -> supplier.getBranchKeyId(request));
     assertSame(failure, thrown.getCause());
     assertEquals(Optional.empty(), thrown.resource());
+  }
+
+  // CustomBranchKeyIdSupplierErrorsExample: the supplier's own failed conditional write.
+  @Test
+  void anAwsSdkExceptionFromTheSupplierGetsTheAwsKind() {
+    AwsServiceException conditionFailed = AwsServiceException
+      .builder()
+      .message("The conditional request failed")
+      .statusCode(400)
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("ConditionalCheckFailedException").build())
+      .build();
+    ItemBranchKeyIdSupplier supplier = request -> {
+      throw conditionFailed;
+    };
+    GetBranchKeyIdRequest request = GetBranchKeyIdRequest
+      .builder()
+      .encryptionContext(
+        contextOf(
+          ItemEncryptionSchema.builder().partitionKeyName("pk").build(),
+          Map.of("pk", AttributeValue.fromS("key"))
+        )
+      )
+      .build();
+
+    ServiceException thrown = assertThrowsExactly(ServiceException.class, () -> supplier.getBranchKeyId(request));
+
+    assertSame(conditionFailed, thrown.getCause());
+    assertEquals(Optional.of("ConditionalCheckFailedException"), thrown.errorCode());
+    assertEquals(false, thrown.retryable());
   }
 }

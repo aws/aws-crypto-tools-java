@@ -42,7 +42,9 @@ import software.amazon.cryptography.materialproviders.internal.AwsErrors;
  * into the DB-ESDK exception of the same kind, with the StructuredEncryption exception as the cause
  * and its details copied into the DB-ESDK's own {@link Service}, {@link Resource} and {@link
  * RetryKind} types. A failed decrypt-materials call is classified by what its keyring attempts
- * report, which only this class reads, because it depends on how the native MPL reports them.
+ * report, which only this class reads, because it depends on how the native MPL reports them. An
+ * exception from a component the caller implemented is converted by the same rules ({@link
+ * CallerComponents}).
  */
 public final class MplFailures {
 
@@ -211,7 +213,7 @@ public final class MplFailures {
   // A caller's exception that wraps a retryable AWS SDK exception is not a retryable attempt,
   // because only the caller knows what it means. An attempt that is neither an MPL nor an AWS SDK
   // exception is a caller's keyring failing on its own: a CustomComponentException in failures(),
-  // and the kind thrown when it decides.
+  // and the kind thrown when it decides, with that exception as the cause.
   private static DynamoDbEncryptionException decryptMaterialsFailure(
     StructuredEncryptionException failure,
     MaterialProvidersException attempts
@@ -229,9 +231,12 @@ public final class MplFailures {
       return NoMatchingDataKeyException.builder().message(failure.getMessage()).cause(failure).build();
     }
     DynamoDbEncryptionException deciding = converted.get(deciding(converted));
+    // A CustomComponentException's cause is the caller's own exception, however many libraries
+    // were in between, so a caller who catches it reads their exception from getCause().
+    Throwable cause = deciding instanceof CustomComponentException ? deciding.getCause() : failure;
     return builderFor(deciding.kind())
       .message(failure.getMessage())
-      .cause(failure)
+      .cause(cause)
       .retryKind(deciding.retryKind().orElse(null))
       .failures(converted)
       .build();
@@ -266,10 +271,10 @@ public final class MplFailures {
    * The DB-ESDK exception for {@code failure}, which a component the caller implemented threw,
    * with {@code failure} as the cause: the same kind for an MPL exception; for an AWS SDK
    * exception, the kind the MPL gives that AWS error in its own calls; otherwise a {@link
-   * CustomComponentException}. Its resource is the MPL exception's, or else {@code component},
-   * which may be null. A DB-ESDK exception is returned unchanged.
+   * CustomComponentException}. Its resource is {@code component} when that is not null, and else
+   * the MPL exception's. A DB-ESDK exception is returned unchanged.
    */
-  public static DynamoDbEncryptionException fromCallersComponent(RuntimeException failure, Resource component) {
+  static DynamoDbEncryptionException fromCallersComponent(RuntimeException failure, Resource component) {
     return failure instanceof DynamoDbEncryptionException converted ? converted : fromComponent(failure, component);
   }
 
@@ -280,12 +285,11 @@ public final class MplFailures {
     MaterialProvidersException mpl = failure instanceof MaterialProvidersException own
       ? own
       : AwsErrors.from((SdkException) failure, null, null);
-    Resource resource = resource(mpl.resource());
     return sameKind(mpl)
       .message(failure.getMessage())
       .cause(failure)
       .service(service(mpl.service()))
-      .resource(resource != null ? resource : component)
+      .resource(component != null ? component : resource(mpl.resource()))
       .retryKind(retryKind(mpl))
       .build();
   }
