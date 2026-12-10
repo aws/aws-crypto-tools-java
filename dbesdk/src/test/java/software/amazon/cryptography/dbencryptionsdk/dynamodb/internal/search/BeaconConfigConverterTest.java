@@ -137,14 +137,6 @@ class BeaconConfigConverterTest {
   }
 
   @Test
-  void aBeaconSharedToItselfIsRejected() {
-    // A beacon can't name itself before it is built, so a stand-in of the same name is shared to.
-    StandardBeacon self = StandardBeacon.builder().name("secret").bitLength(16).style(BeaconStyle.shared(beacon("secret"))).build();
-
-    assertEquals("Beacon secret is shared to itself.", rejection(config(self).build()));
-  }
-
-  @Test
   void anEncryptedPartWhoseBeaconIsNotListedIsRejected() {
     EncryptedPart part = EncryptedPart.builder().beacon(beacon("other_secret")).prefix("O-").build();
 
@@ -352,20 +344,6 @@ class BeaconConfigConverterTest {
     assertEquals(
       "Duplicate VirtualField name : v",
       rejection(config(beacon("secret"), overField).virtualFields(field, again).build())
-    );
-  }
-
-  // BeaconConfig matches a chain's objects (secret's style passes the listed other_secret), so
-  // conversion's rule reports it.
-  @Test
-  void aShareChainPassesBuildAndIsRejectedByConversion() {
-    StandardBeacon city = beacon("city");
-    StandardBeacon otherSecret = StandardBeacon.builder().name("other_secret").bitLength(16).style(BeaconStyle.shared(city)).build();
-    StandardBeacon secret = StandardBeacon.builder().name("secret").bitLength(16).style(BeaconStyle.shared(otherSecret)).build();
-
-    assertEquals(
-      "Beacon secret is shared to other_secret which is in turn shared to city. Share chains are not allowed.",
-      rejection(config(secret, otherSecret, city).build())
     );
   }
 

@@ -179,6 +179,85 @@ class DynamoDbEncryptionTransformsTest {
     );
   }
 
+  // PutItemTransform.dfy 56-57 and TransactWriteItemsTransform.dfy 83-87: the reserved-name check
+  // runs before the condition expression check, so when both fail the reserved name is reported.
+  @Test
+  void aWriteReportsAReservedNameBeforeItsConditionExpression() {
+    Map<String, AttributeValue> reserved = Map.of("aws_dbe_x", AttributeValue.fromS("x"));
+    String readsSecret = "secret = :v";
+    DynamoDbEncryptionTransforms client = clientWithActions(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
+      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN)
+    );
+    PutItemRequest put = PutItemRequest.builder().tableName(TABLE).item(reserved).conditionExpression(readsSecret).build();
+    TransactWriteItemsRequest transact = TransactWriteItemsRequest
+      .builder()
+      .transactItems(
+        TransactWriteItem.builder().put(Put.builder().tableName(TABLE).item(reserved).conditionExpression(readsSecret).build()).build()
+      )
+      .build();
+    String expected = "Attribute name aws_dbe_x not allowed; names starting with \"aws_dbe_\" are reserved.";
+
+    assertEquals(expected, assertThrowsExactly(InvalidItemException.class, () -> client.putItemInputTransform(put)).getMessage());
+    assertEquals(
+      expected,
+      assertThrowsExactly(InvalidItemException.class, () -> client.transactWriteItemsInputTransform(transact)).getMessage()
+    );
+  }
+
+  // DDBSupport.dfy QueryInputForBeacons and ScanInputForBeacons: with no beacons, an expression that
+  // reads an ENCRYPT_AND_SIGN attribute is refused (FilterExpr.dfy TestBeaconize).
+  @Test
+  void aQueryOrScanWithNoBeaconsRefusesAnEncryptedAttribute() {
+    DynamoDbEncryptionTransforms client = clientWithActions(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
+      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN, "other", CryptoAction.ENCRYPT_AND_SIGN, "signed", CryptoAction.SIGN_ONLY)
+    );
+    QueryRequest byKey = QueryRequest.builder().tableName(TABLE).keyConditionExpression("pk = :p AND secret = :v").build();
+    // The key condition is checked before the filter.
+    QueryRequest keyThenFilter = QueryRequest
+      .builder()
+      .tableName(TABLE)
+      .keyConditionExpression("other = :v")
+      .filterExpression("secret = :v")
+      .build();
+    QueryRequest byName = QueryRequest
+      .builder()
+      .tableName(TABLE)
+      .keyConditionExpression("pk = :p")
+      .filterExpression("#s = :v")
+      .expressionAttributeNames(Map.of("#s", "secret"))
+      .build();
+    ScanRequest scan = ScanRequest.builder().tableName(TABLE).filterExpression("begins_with(secret, :v)").build();
+
+    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(byKey)));
+    assertEquals("Query is using encrypted field : other.", refusal(() -> client.queryInputTransform(keyThenFilter)));
+    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(byName)));
+    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.scanInputTransform(scan)));
+  }
+
+  // The names that TestBeaconize does not resolve to an encrypted attribute pass unchanged: a
+  // signed or unlisted attribute, a document path (one token, not an attribute name), and a
+  // placeholder missing from ExpressionAttributeNames.
+  @Test
+  void aQueryOrScanWithNoBeaconsPassesWhatItCannotNameAsEncrypted() {
+    DynamoDbEncryptionTransforms client = clientWithActions(
+      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
+      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN, "signed", CryptoAction.SIGN_ONLY)
+    );
+    QueryRequest signed = QueryRequest.builder().tableName(TABLE).keyConditionExpression("pk = :p AND signed = :v").build();
+    QueryRequest path = QueryRequest.builder().tableName(TABLE).keyConditionExpression("pk = :p").filterExpression("secret.a = :v").build();
+    ScanRequest unnamed = ScanRequest.builder().tableName(TABLE).filterExpression("#s = :v").build();
+
+    assertSame(signed, client.queryInputTransform(signed));
+    assertSame(path, client.queryInputTransform(path));
+    assertSame(unnamed, client.scanInputTransform(unnamed));
+  }
+
+  private static String refusal(Executable transform) {
+    return assertThrowsExactly(UnsupportedRequestException.class, transform).getMessage();
+  }
+
   @Test
   void putInputAllowsConditionOnPlaintextAttribute() {
     PutItemRequest input = PutItemRequest

@@ -187,6 +187,7 @@ public final class DynamoDbEncryptionTransforms {
       sdkInput.hasExpected(),
       sdkInput.conditionalOperator() != null
     );
+    requireWriteable(sdkInput.item());
     testConditionExpression(
       table,
       sdkInput.conditionExpression(),
@@ -456,6 +457,7 @@ public final class DynamoDbEncryptionTransforms {
           if (request.putRequest() == null) {
             encrypted.add(request);
           } else {
+            requireWriteable(request.putRequest().item());
             Map<String, AttributeValue> item = encryptForWrite(
               table,
               request.putRequest().item()
@@ -581,6 +583,7 @@ public final class DynamoDbEncryptionTransforms {
       Put put = item.put();
       if (put != null && !isPlainWrite(put.tableName())) {
         TableConfig table = tableConfigs.get(put.tableName());
+        requireWriteable(put.item());
         testConditionExpression(
           table,
           put.conditionExpression(),
@@ -620,10 +623,11 @@ public final class DynamoDbEncryptionTransforms {
       sdkInput.conditionalOperator() != null
     );
     requireExpressionLengths(sdkInput.keyConditionExpression(), sdkInput.filterExpression());
-    Optional<SearchInfo> search = tableConfigs
-      .get(sdkInput.tableName())
-      .search();
+    TableConfig table = tableConfigs.get(sdkInput.tableName());
+    Optional<SearchInfo> search = table.search();
     if (search.isEmpty()) {
+      refuseEncryptedAttribute(table, sdkInput.keyConditionExpression(), sdkInput.expressionAttributeNames());
+      refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
       return sdkInput;
     }
     ExprContext context = new ExprContext(
@@ -698,10 +702,10 @@ public final class DynamoDbEncryptionTransforms {
       sdkInput.conditionalOperator() != null
     );
     requireExpressionLengths(null, sdkInput.filterExpression());
-    Optional<SearchInfo> search = tableConfigs
-      .get(sdkInput.tableName())
-      .search();
+    TableConfig table = tableConfigs.get(sdkInput.tableName());
+    Optional<SearchInfo> search = table.search();
     if (search.isEmpty()) {
+      refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
       return sdkInput;
     }
     ExprContext context = new ExprContext(
@@ -886,6 +890,24 @@ public final class DynamoDbEncryptionTransforms {
     }
   }
 
+  // Dafny TestBeaconize, for a table with no beacons: DynamoDB holds only the ciphertext of an
+  // ENCRYPT_AND_SIGN attribute, so an expression that reads one can't match. An attribute token is
+  // looked up in names when it is a key there; a document path is one token and is not an
+  // attribute name. A null expression passes.
+  private static void refuseEncryptedAttribute(TableConfig table, String expr, Map<String, String> names) {
+    if (expr == null) {
+      return;
+    }
+    for (ExpressionTokenizer.Token token : ExpressionTokenizer.parse(expr)) {
+      if (token instanceof ExpressionTokenizer.Token.Attr attribute) {
+        String name = names.getOrDefault(attribute.s(), attribute.s());
+        if (table.attributeActionsOnEncrypt().get(name) == CryptoAction.ENCRYPT_AND_SIGN) {
+          throw UnsupportedRequestException.builder().message("Query is using encrypted field : " + name + ".").build();
+        }
+      }
+    }
+  }
+
   // Fails if the update expression references a signed attribute, per Dafny
   // TestUpdateExpression. A null expression trivially passes.
   private void testUpdateExpression(
@@ -942,13 +964,12 @@ public final class DynamoDbEncryptionTransforms {
     }
   }
 
-  // Encrypt a plaintext item for a write: reject reserved names, add signed
+  // Encrypt a plaintext item for a write, after requireWriteable: add signed
   // beacons (no-op), encrypt, then append encrypted beacons (empty).
   private Map<String, AttributeValue> encryptForWrite(
     TableConfig table,
     Map<String, AttributeValue> item
   ) {
-    requireWriteable(item);
     Map<String, AttributeValue> signed = addSignedBeacons(table, item);
     Map<String, AttributeValue> encrypted = table
       .itemCryptor()

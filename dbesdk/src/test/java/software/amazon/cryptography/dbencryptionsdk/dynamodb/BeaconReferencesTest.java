@@ -599,19 +599,18 @@ class BeaconReferencesTest {
     );
   }
 
-  // A cycle can't be built from equal objects: b's style holds a stand-in for a, which differs from
-  // the listed a in its style.
+  // A cycle can't be built from equal objects: b's style holds a stand-in for a. The object check's
+  // advice to pass the listed a can't be followed, so the share itself is reported, for the first
+  // beacon listed.
   @Test
   void aShareCycleIsRejectedByBuild() {
-    StandardBeacon standIn = beacon("a").build();
-    StandardBeacon b = beacon("b").style(BeaconStyle.shared(standIn)).build();
+    StandardBeacon b = beacon("b").style(BeaconStyle.shared(beacon("a").build())).build();
     StandardBeacon a = beacon("a").style(BeaconStyle.shared(b)).build();
 
-    String message = assertThrowsExactly(InvalidConfigurationException.class, () -> config(a, b).build()).getMessage();
     assertEquals(
-      "Standard beacon b's style is given " + standIn + ", but standardBeacons lists " + a +
-      "; they differ in style. Pass the object listed in standardBeacons.",
-      message
+      "Beacon a is shared with b, but b is itself shared with a. A beacon can only share with a beacon that is not " +
+      "shared.",
+      assertThrowsExactly(InvalidConfigurationException.class, () -> config(a, b).build()).getMessage()
     );
   }
 
@@ -728,9 +727,9 @@ class BeaconReferencesTest {
   }
 
   // These are left to the checks at conversion, whose messages BeaconConfigConverterTest pins
-  // ("which is not configured", "Beacon secret is shared to itself.", "no part by that name").
+  // ("which is not configured", "no part by that name").
   @Test
-  void aNameWithNoListedObjectAndASelfShareAreLeftToConversion() {
+  void aNameWithNoListedObjectIsLeftToConversion() {
     StandardBeacon unlisted = beacon("other_secret").build();
     assertDoesNotThrow(() -> config(LISTED, sharing(unlisted)).build(), "shared style");
     assertDoesNotThrow(
@@ -742,7 +741,36 @@ class BeaconReferencesTest {
       () -> config(LISTED).compoundBeacons(constructing(CompoundBeaconConstructorPart.required(unlistedPart))).build(),
       "constructor part"
     );
+  }
+
+  // ConfigToInfo.dfy IsValidShare rejects a share to a shared beacon only after conversion, and the
+  // object check would first tell the caller to pass the listed beacon, which is what makes the
+  // chain. So build() says what to change, whether the passed object is the listed one or not.
+  @Test
+  void aShareWithASharedBeaconIsRejectedWithWhatToChange() {
+    StandardBeacon fruit = beacon("fruit").style(BeaconStyle.shared(beacon("basket").build())).build();
+    String expected =
+      "Beacon dessert is shared with fruit, but fruit is itself shared with basket. A beacon can only share with a " +
+      "beacon that is not shared.";
+
+    for (StandardBeacon passed : List.of(fruit, beacon("fruit").build())) {
+      StandardBeacon dessert = beacon("dessert").style(BeaconStyle.shared(passed)).build();
+      assertEquals(
+        expected,
+        assertThrowsExactly(InvalidConfigurationException.class, () -> config(dessert, fruit, beacon("basket").build()).build())
+          .getMessage(),
+        passed.toString()
+      );
+    }
+  }
+
+  @Test
+  void aBeaconSharedWithItselfIsRejectedWithWhatToChange() {
     StandardBeacon self = beacon("secret").style(BeaconStyle.shared(beacon("secret").bitLength(1).build())).build();
-    assertDoesNotThrow(() -> config(self).build(), "self share");
+
+    assertEquals(
+      "Beacon secret is shared with itself. A beacon can only share with another beacon that is not shared.",
+      assertThrowsExactly(InvalidConfigurationException.class, () -> config(self).build()).getMessage()
+    );
   }
 }

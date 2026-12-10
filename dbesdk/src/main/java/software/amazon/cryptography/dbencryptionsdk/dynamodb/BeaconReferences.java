@@ -13,12 +13,15 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidC
 // listed under its name. The library uses the listed object and only the name of the passed one,
 // as Dafny refers by name, so a passed object with other settings would be silently ignored.
 //
+// A beacon shared with a beacon that is itself shared, or with itself, is rejected first: the object
+// check's advice to pass the listed beacon would build that chain. Conversion checks it again
+// (ConfigToInfo.dfy IsValidShare).
+//
 // Some mistakes are left to the checks that run when the configuration is converted, because their
-// messages say what is wrong: a name with no listed object, a beacon shared to itself (a beacon
-// can't hold an equal copy of itself), a part or virtual field name that conversion rejects for
-// being listed twice, the beacon of a style or of a listed encrypted part under a name listed
-// twice, and a constructor part naming one of the beacon's own encrypted parts whose beacon is
-// unlisted.
+// messages say what is wrong: a name with no listed object, a part or virtual field name that
+// conversion rejects for being listed twice, the beacon of a style or of a listed encrypted part
+// under a name listed twice, and a constructor part naming one of the beacon's own encrypted parts
+// whose beacon is unlisted.
 final class BeaconReferences {
 
   private static final String STANDARD_BEACONS = "standardBeacons";
@@ -35,7 +38,8 @@ final class BeaconReferences {
     for (StandardBeacon beacon : config.standardBeacons()) {
       checkVirtualField(beacon, config, () -> "standard beacon " + beacon.name());
       Optional<StandardBeacon> shared = beacon.style().flatMap(BeaconStyle::sharedWith);
-      if (shared.isPresent() && !shared.get().name().equals(beacon.name())) {
+      if (shared.isPresent()) {
+        checkShareTarget(beacon, shared.get().name(), config);
         checkBeacon(shared.get(), config, () -> "standard beacon " + beacon.name() + "'s style");
       }
     }
@@ -56,6 +60,23 @@ final class BeaconReferences {
         }
       }
     }
+  }
+
+  // The beacon listed under the shared name must not be shared itself; when it is the sharing beacon,
+  // that holds too, because a shared beacon is listed under its own name.
+  private static void checkShareTarget(StandardBeacon beacon, String sharedName, BeaconConfig config) {
+    StandardBeacon target = listedBeacon(config, sharedName);
+    Optional<StandardBeacon> targetShares = target == null
+      ? Optional.empty()
+      : target.style().flatMap(BeaconStyle::sharedWith);
+    if (targetShares.isEmpty()) {
+      return;
+    }
+    String message = sharedName.equals(beacon.name())
+      ? "Beacon " + beacon.name() + " is shared with itself. A beacon can only share with another beacon that is not shared."
+      : "Beacon " + beacon.name() + " is shared with " + sharedName + ", but " + sharedName + " is itself shared with " +
+      targetShares.get().name() + ". A beacon can only share with a beacon that is not shared.";
+    throw InvalidConfigurationException.builder().message(message).build();
   }
 
   private static void checkBeacon(StandardBeacon passed, BeaconConfig config, Supplier<String> referrer) {
