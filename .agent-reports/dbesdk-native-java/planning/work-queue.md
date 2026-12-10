@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1 and 2026-12-10-2)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2 and 2026-12-10-3)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -41,53 +41,46 @@ Update it at the end of every run (done items out, new decisions in).
 ## Build next, in this order (one component per session when each is large; stop between components)
 Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (run 2026-12-09-2);
 ErrorFollowups (D-062..D-065) and CustomComponentErrors (run 2026-12-10-1).
-Done, NOT pushed (run 2026-12-10-2; the push failed on SAML SSO, see that report's "Actions for the
-operator"): OneErrorFormat, local commits 4b61da34..3010a112. Push them before starting the next item. Full task text for items 2-3
-is in `work-queue/brief-error-handling-doc2.md` (its components 7-8) and `work-queue/notes-error-handling-run.md`;
-items 5-6 are in `work-queue/brief-beacon-followups2.md`.
-3. EncryptedDataKeyDescription and `NoMatchingDataKeyException.encryptedDataKeys()` (shared-value rule
-   from D-043): the shape is proposed in run 2026-12-10-2's report (decision 9); build after the operator
-   answers, because PR #16's nullable accessors conflict with D-029's `Optional` rule. It is the last blocker of `FailureHandler`,
-   `NoMatchingDataKeyExample`, `TamperedItemExample` and `MissingEncryptionAttributesExample`.
-4. Mechanical sweep: no decision IDs in shipped code or Javadoc (D-050).
-5. Beacon follow-ups: D-055 (reject `virtualField` + `location`), D-056 (reject an unlisted virtual field),
-   D-057 (widen the skips), D-058 (`StandardBeacon.virtualField()`); report, don't fix, every silent skip
-   (D-053). Do not build D-060 and D-061: they are open.
-6. NamingSweep (D-059): its own component, after everything above, mechanical commits only.
-7. Beacon component B (partitions, `PartitionSelector`, `maximumNumberOfPartitions`, and `partitionQueries`
-   on the table config, D-027) and the multi-tenant key source (`multipleBeaconKeys`). Not started.
-   `BasicSearchableEncryptionExample` stays excluded until B lands.
+Done, NOT pushed: OneErrorFormat (run 2026-12-10-2, local commits 4b61da34..3010a112), and the
+`.agent-reports/` commits of runs 2026-12-10-2 and 2026-12-10-3. Run 2026-12-10-3 tried the push again on
+2026-12-10 after the operator re-authorized GitHub access: `gh` works (HTTPS token) but `push-branch.sh`
+still fails with the SAML SSO message, because origin is the SSH remote and the SSH key is what needs SSO
+authorization (HF-17). **First step of the next run:** push with push-branch.sh (re-verify the five
+conditions at the pushed commit) and watch `dbesdk-native-conformance.yml`; if it fails with SAML again,
+stop and report. Don't build on unpushed work.
+All decisions below are approved (recorded 2026-12-10 as D-060, D-061, D-067..D-094). Full task text for
+older items is in `work-queue/brief-error-handling-doc2.md`, `work-queue/notes-error-handling-run.md` and
+`work-queue/brief-beacon-followups2.md`.
+1. The approved answers that need code, each through the definition of done:
+   - `CustomComponentResource` (D-067): design proposal under `planning/` first (shape from `KeyringResource`,
+     Javadoc, equality, why one type), then build; say in the report that PR #16's
+     `CustomBranchKeyIdSupplierErrorsExample` sentence "resource() names the component" holds.
+   - Native MPL hierarchical keyring converts a caller key store's AWS SDK exception (D-068,
+     `AwsErrors.from(sdk, null, BranchKeyResource.of(id))`); list the non-AWS case for the MPL owners. Needs
+     `./gradlew -p mpl test` (about 27 minutes).
+   - Resource rule (D-069, amends D-034): the exception's own resource wins; update the tests that pin the old rule.
+   - Transact `Put` check order: reserved names, then the condition expression (D-083), with a test.
+   - No-beacon Query/Scan refusal of an `ENCRYPT_AND_SIGN` attribute (D-084); write the commons conformance
+     test text under "Actions for the operator".
+   - D-061's share-chain message in `BeaconConfig.Builder.build()`; D-060 equality (check whether it already holds).
+   - `InvalidMaterialsException` Javadoc says "a component" (D-091).
+2. `EncryptedDataKeyDescription` and `NoMatchingDataKeyException.encryptedDataKeys()` with `Optional<String>`
+   accessors (D-094). Put PR #16's two replacement lines (`keyProviderInfo() == null`,
+   `branchKeyVersion() != null` to the `Optional` form) under "Actions for the operator".
+   After items 1-2: scratch-compile PR #16 `errorhandling/` (fetch its head first) and report per file.
+3. Mechanical sweep: no decision IDs in shipped code or Javadoc (D-050). Beacon follow-ups D-055..D-058 and
+   the silent-skip report (D-053).
+4. Beacon component B (`StandardBeacon.numberOfPartitions`, `BeaconConfig.maximumNumberOfPartitions`,
+   `defaultNumberOfPartitions`, `PartitionSelector`, `DynamoDbTableEncryptionConfig.partitionQueries(QueryRequest)`
+   per D-027) and the multi-tenant key source (`BeaconKeySource.multipleBeaconKeys(String)`, O-028): a design
+   proposal first for every new public type. Then take `BasicSearchableEncryptionExample.java` off the
+   exclusion list and scratch-compile PR #16 again.
+5. NamingSweep (D-059), last, mechanical commits only.
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-10-2 (details in its report): 1-8 (kinds chosen in OneErrorFormat: over-long expression,
-  no-member value, response that doesn't fit its request, query-value conversion, unreachable checks,
-  unusable beacon materials, position wrapping and message-only position, `ExceptionBuilders` as a public
-  internal class), 9 (`EncryptedDataKeyDescription` shape: nullable accessors per PR #16 or `Optional` per
-  D-029).
-- Run 2026-12-10-1 (details in its report): 1 (resource types for a materials manager, a branch key ID
-  supplier, a cache; proposed: one `CustomComponentResource` naming the class), 2 (components the MPL calls
-  inside its own keyrings: key store, cache, client supplier, MPL branch key ID supplier, multi keyring
-  children on encrypt; proposed: the native hierarchical keyring converts a caller key store's AWS SDK
-  exception, naming the branch key), 3 (a component's resource wins over its exception's own; built as
-  D-034's wording; proposed: the exception's own when it has one), 4 (a DB-ESDK exception from a component
-  gets no resource; proposed: keep), 5 (StructuredEncryption's `retryable()` walks the cause chain, the
-  DB-ESDK reads the direct cause; proposed: keep), 6 (a DB-ESDK exception reported as an attempt is put in
-  `failures()` of a new exception; proposed: keep).
-- D-060 (does `StandardBeacon.equals` include the kept virtual field; proposed: no) and D-061 (share-chain
-  message).
-- Run 2026-12-08-1: 2 (a caller's exception wrapping a retryable AWS error is a non-retryable
-  `CustomComponentException`), 3 (the shared retry rule lives in `mpl/.../internal/AwsErrors`; proposed:
-  public MPL API later), 4 (missing credentials are a `ValidationException`), 5 (the six credentials error
-  codes), 6 (`Optional` accessors only in the DB-ESDK).
-- Run 2026-12-04-2: 1 (`RetryKind` constants `THROTTLING`, `TRANSIENT`, `SERVER`), 3 (`Resource` as an
-  abstract class with a package-private constructor on Java 8), 7 (StructuredEncryption keeps the MPL's
-  `Service` and `Resource`), 8 (builders take `retryKind(RetryKind)`), 9 (PR #16 uses
-  `software.amazon.cryptography.keystore.BranchKeyStore`, `KmsConfiguration` and `awssdk.arns.Arn` in 8
-  files; proposed: change PR #16 to the native MPL's names).
-- Run 2026-12-04-3: 4 (swap the transact Put's check order to Dafny's), 5 (native skips `TestBeaconize` on a
-  no-beacon Query/Scan, where Dafny refuses an expression that reads an `ENCRYPT_AND_SIGN` attribute;
-  proposed: build it with a commons test), 6 (`footer.md` says 96 bytes, every implementation writes 103;
-  the operator's to change).
+- None open from the earlier lists (all recorded approved 2026-12-10). Still the operator's, not the agent's:
+  the PR #16 edits (D-051, D-082, D-094's two lines), the footer spec (D-085), and whether to raise the missing
+  share-chain spec text with the DB-ESDK owners (D-061).
 
 ## Only the operator can do
 - Commons: register the native server in `dbesdk/test-server/config/server-config.json` on `main` (so
