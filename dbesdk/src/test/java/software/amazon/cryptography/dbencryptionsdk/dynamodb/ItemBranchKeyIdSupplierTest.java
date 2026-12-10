@@ -16,6 +16,7 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
@@ -149,7 +150,7 @@ class ItemBranchKeyIdSupplierTest {
     );
   }
 
-  // The supplier's own exception is the cause of a CustomComponentException.
+  // The supplier's own exception is the cause of a CustomComponentException, which names the supplier.
   @Test
   void theSuppliersOwnFailureIsACustomComponentFailure() {
     IllegalStateException failure = new IllegalStateException("tenant unknown");
@@ -167,7 +168,7 @@ class ItemBranchKeyIdSupplierTest {
       .build();
     CustomComponentException thrown = assertThrowsExactly(CustomComponentException.class, () -> supplier.getBranchKeyId(request));
     assertSame(failure, thrown.getCause());
-    assertEquals(Optional.empty(), thrown.resource());
+    assertEquals(Optional.of(CustomComponentResource.of(supplier.getClass().getName())), thrown.resource());
   }
 
   // CustomBranchKeyIdSupplierErrorsExample: the supplier's own failed conditional write.

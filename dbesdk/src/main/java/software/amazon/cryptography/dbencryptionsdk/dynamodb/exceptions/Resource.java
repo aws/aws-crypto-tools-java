@@ -15,4 +15,5 @@ public sealed interface Resource
     BranchKeyResource,
     KeyStoreTableResource,
     KeyringResource,
+    CustomComponentResource,
     EncryptedTableResource {}

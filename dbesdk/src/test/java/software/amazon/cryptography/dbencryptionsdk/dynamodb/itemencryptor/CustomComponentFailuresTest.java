@@ -26,7 +26,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestKeyStore;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
@@ -40,6 +42,13 @@ import software.amazon.cryptography.materialproviders.DecryptMaterialsResponse;
 import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsRequest;
 import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsResponse;
 import software.amazon.cryptography.materialproviders.Keyring;
+import software.amazon.cryptography.materialproviders.cache.CryptographicMaterialsCache;
+import software.amazon.cryptography.materialproviders.cache.DeleteCacheEntryRequest;
+import software.amazon.cryptography.materialproviders.cache.DeleteCacheEntryResponse;
+import software.amazon.cryptography.materialproviders.cache.GetCacheEntryRequest;
+import software.amazon.cryptography.materialproviders.cache.GetCacheEntryResponse;
+import software.amazon.cryptography.materialproviders.cache.PutCacheEntryRequest;
+import software.amazon.cryptography.materialproviders.cache.PutCacheEntryResponse;
 import software.amazon.cryptography.materialproviders.OnDecryptRequest;
 import software.amazon.cryptography.materialproviders.OnDecryptResponse;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
@@ -51,8 +60,9 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * A failure inside a keyring, materials manager or beacon key store that the caller implemented
  * reaches the caller as one DB-ESDK exception: the same kind for a library exception, the AWS kind
  * for an AWS SDK exception, otherwise {@link CustomComponentException}, with the component's
- * exception as the cause. {@code resource()} names a keyring, or the beacon key a key store was
- * reading; a materials manager has no resource.
+ * exception as the cause. {@code resource()} is the exception's own resource when it has one, and
+ * otherwise names the component: a keyring, the beacon key a key store was reading, or another
+ * component by its class.
  */
 class CustomComponentFailuresTest {
 
@@ -179,9 +189,9 @@ class CustomComponentFailuresTest {
     assertEquals(Optional.of(FAILING_KEYRING), thrown.resource());
   }
 
-  // resource() names the component, even when its exception names a resource of its own.
+  // The exception's own resource is more specific than the keyring, which stays in the cause chain.
   @Test
-  void aKeyringIsNamedOverItsExceptionsOwnResource() {
+  void anExceptionsOwnResourceWinsOverTheKeyring() {
     String keyArn = "arn:aws:kms:us-west-2:111122223333:key/k";
     software.amazon.cryptography.materialproviders.exceptions.ValidationException invalid =
       new software.amazon.cryptography.materialproviders.exceptions.ValidationException(
@@ -196,7 +206,7 @@ class CustomComponentFailuresTest {
       () -> encryptor(new FailingKeyring(invalid, null)).encryptItem(ITEM)
     );
 
-    assertEquals(Optional.of(FAILING_KEYRING), thrown.resource());
+    assertEquals(Optional.of(KmsKeyResource.of(keyArn)), thrown.resource());
     assertSame(invalid, thrown.getCause());
   }
 
@@ -229,29 +239,82 @@ class CustomComponentFailuresTest {
     assertSame(own, assertThrowsExactly(ThrottlingException.class, () -> encryptor(new FailingKeyring(own, null)).encryptItem(ITEM)));
   }
 
+  /** The caller's materials manager: it throws {@code failure} on every call. */
+  static class FailingMaterialsManager implements CryptographicMaterialsManager {
+
+    private final RuntimeException failure;
+
+    FailingMaterialsManager(RuntimeException failure) {
+      this.failure = failure;
+    }
+
+    @Override
+    public GetEncryptionMaterialsResponse getEncryptionMaterials(GetEncryptionMaterialsRequest request) {
+      throw failure;
+    }
+
+    @Override
+    public DecryptMaterialsResponse decryptMaterials(DecryptMaterialsRequest request) {
+      throw failure;
+    }
+  }
+
+  private static final CustomComponentResource FAILING_MATERIALS_MANAGER = CustomComponentResource.of(
+    FailingMaterialsManager.class.getName()
+  );
+
+  private static DynamoDbItemEncryptor encryptor(CryptographicMaterialsManager materialsManager) {
+    return DynamoDbItemEncryptor.builder().logicalTableName("table").schema(SCHEMA).cmm(materialsManager).build();
+  }
+
   @Test
   void aMaterialsManagersOwnExceptionIsACustomComponentFailure() {
     IllegalStateException callers = new IllegalStateException("cmm bug");
-    CryptographicMaterialsManager failing = new CryptographicMaterialsManager() {
-      @Override
-      public GetEncryptionMaterialsResponse getEncryptionMaterials(GetEncryptionMaterialsRequest request) {
-        throw callers;
-      }
-
-      @Override
-      public DecryptMaterialsResponse decryptMaterials(DecryptMaterialsRequest request) {
-        throw callers;
-      }
-    };
-    DynamoDbItemEncryptor encryptor = DynamoDbItemEncryptor.builder().logicalTableName("table").schema(SCHEMA).cmm(failing).build();
+    DynamoDbItemEncryptor encryptor = encryptor(new FailingMaterialsManager(callers));
 
     CustomComponentException thrown = assertThrowsExactly(CustomComponentException.class, () -> encryptor.encryptItem(ITEM));
 
     assertSame(callers, thrown.getCause());
-    assertEquals(Optional.empty(), thrown.resource());
+    assertEquals(Optional.of(FAILING_MATERIALS_MANAGER), thrown.resource());
     Map<String, AttributeValue> stored = encrypted();
     CustomComponentException onDecrypt = assertThrowsExactly(CustomComponentException.class, () -> encryptor.decryptItem(stored));
     assertSame(callers, onDecrypt.getCause());
+  }
+
+  // CustomKeyringErrorsExample's rule for a materials manager: the MPL kind, and resource() names it.
+  @Test
+  void anMplExceptionFromAMaterialsManagerKeepsItsKindAndNamesTheMaterialsManager() {
+    software.amazon.cryptography.materialproviders.exceptions.ThrottlingException throttled =
+      new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down", null, null, null);
+
+    ThrottlingException thrown = assertThrowsExactly(
+      ThrottlingException.class,
+      () -> encryptor(new FailingMaterialsManager(throttled)).encryptItem(ITEM)
+    );
+
+    assertSame(throttled, thrown.getCause());
+    assertEquals(Optional.of(FAILING_MATERIALS_MANAGER), thrown.resource());
+    assertEquals(Optional.of(RetryKind.THROTTLING), thrown.retryKind());
+  }
+
+  @Test
+  void aMaterialsManagersExceptionKeepsItsOwnResource() {
+    String keyArn = "arn:aws:kms:us-west-2:111122223333:key/k";
+    software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException denied =
+      new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException(
+        "denied",
+        null,
+        software.amazon.cryptography.materialproviders.exceptions.Service.KMS,
+        software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource.of(keyArn)
+      );
+    Map<String, AttributeValue> stored = encrypted();
+
+    AccessDeniedException thrown = assertThrowsExactly(
+      AccessDeniedException.class,
+      () -> encryptor(new FailingMaterialsManager(denied)).decryptItem(stored)
+    );
+
+    assertEquals(Optional.of(KmsKeyResource.of(keyArn)), thrown.resource());
   }
 
   // A throttled AWS call that the component let through stays retryable.
@@ -382,6 +445,52 @@ class CustomComponentFailuresTest {
     );
 
     assertSame(callers, thrown.getCause());
-    assertEquals(Optional.empty(), thrown.resource());
+    assertEquals(Optional.of(CustomComponentResource.of(TestKeyStore.class.getName())), thrown.resource());
+  }
+
+  // A beacon key cache the caller implemented is named by its class.
+  @Test
+  void aCachesOwnExceptionIsACustomComponentFailure() {
+    IllegalStateException callers = new IllegalStateException("cache bug");
+    CryptographicMaterialsCache failing = new FailingCache(callers);
+    BeaconConfig beacons = BeaconConfig
+      .builder()
+      .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+      .keyStore(TestKeyStore.returning(new byte[32]))
+      .keySource(BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).cache(failing).build())
+      .build();
+
+    CustomComponentException thrown = assertThrowsExactly(
+      CustomComponentException.class,
+      () -> transforms(RAW_AES, beacons).putItemInputTransform(put())
+    );
+
+    assertSame(callers, thrown.getCause());
+    assertEquals(Optional.of(CustomComponentResource.of(FailingCache.class.getName())), thrown.resource());
+  }
+
+  /** The caller's cache: every call throws {@code failure}. */
+  static class FailingCache implements CryptographicMaterialsCache {
+
+    private final RuntimeException failure;
+
+    FailingCache(RuntimeException failure) {
+      this.failure = failure;
+    }
+
+    @Override
+    public GetCacheEntryResponse getCacheEntry(GetCacheEntryRequest request) {
+      throw failure;
+    }
+
+    @Override
+    public PutCacheEntryResponse putCacheEntry(PutCacheEntryRequest request) {
+      throw failure;
+    }
+
+    @Override
+    public DeleteCacheEntryResponse deleteCacheEntry(DeleteCacheEntryRequest request) {
+      throw failure;
+    }
   }
 }

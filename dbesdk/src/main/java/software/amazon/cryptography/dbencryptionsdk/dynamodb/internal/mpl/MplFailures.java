@@ -268,8 +268,9 @@ public final class MplFailures {
    * The DB-ESDK exception for {@code failure}, which a component the caller implemented threw,
    * with {@code failure} as the cause: the same kind for an MPL exception; for an AWS SDK
    * exception, the kind the MPL gives that AWS error in its own calls; otherwise a {@link
-   * CustomComponentException}. Its resource is {@code component} when that is not null, and else
-   * the MPL exception's. A DB-ESDK exception is returned unchanged.
+   * CustomComponentException}. Its resource is the MPL exception's when it names one, because that
+   * is more specific than the component, and else {@code component}. A DB-ESDK exception is
+   * returned unchanged.
    */
   static DynamoDbEncryptionException fromCallersComponent(RuntimeException failure, Resource component) {
     return failure instanceof DynamoDbEncryptionException converted ? converted : fromComponent(failure, component);
@@ -282,11 +283,12 @@ public final class MplFailures {
     MaterialProvidersException mpl = failure instanceof MaterialProvidersException own
       ? own
       : AwsErrors.from((SdkException) failure, null, null);
+    Resource own = resource(mpl.resource());
     return sameKind(mpl)
       .message(failure.getMessage())
       .cause(failure)
       .service(service(mpl.service()))
-      .resource(component != null ? component : resource(mpl.resource()))
+      .resource(own != null ? own : component)
       .retryKind(retryKind(mpl))
       .build();
   }

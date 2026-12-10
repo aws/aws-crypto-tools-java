@@ -4,7 +4,6 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -158,8 +157,9 @@ class DynamoDbItemEncryptorTest {
     assertEquals(failure.getCause().getMessage(), failure.getMessage());
   }
 
-  // An AWS service failure from the materials manager reaches the caller as the DB-ESDK kind with
-  // the MPL's service details copied through StructuredEncryption, on both encrypt and decrypt.
+  // An AWS service failure from the caller's materials manager reaches the caller as the DB-ESDK
+  // kind with the MPL's details copied, on both encrypt and decrypt. The MPL exception names a KMS
+  // key, which wins over the materials manager.
   @Test
   void serviceFailuresKeepTheirDetails() {
     AwsServiceException awsAnswer = AwsServiceException
@@ -200,15 +200,8 @@ class DynamoDbItemEncryptorTest {
       assertThrowsExactly(ServiceException.class, () -> failing.encryptItem(ITEM)),
       assertThrowsExactly(ServiceException.class, () -> failing.decryptItem(encrypted)),
     }) {
-      // StructuredEncryption's exception is the cause, the MPL's is its cause, and the DB-ESDK
-      // copies the details from the level below.
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException
-        structuredEncryptionFailure = assertInstanceOf(
-          software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException.class,
-          failure.getCause()
-        );
-      assertSame(mplFailure, structuredEncryptionFailure.getCause());
-      assertEquals("request-1", structuredEncryptionFailure.requestId());
+      // Converted where the DB-ESDK calls the materials manager, so the MPL's exception is the cause.
+      assertSame(mplFailure, failure.getCause());
       assertEquals("KMS failed", failure.getMessage());
       assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), failure.service());
       assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of(key.keyId())), failure.resource());

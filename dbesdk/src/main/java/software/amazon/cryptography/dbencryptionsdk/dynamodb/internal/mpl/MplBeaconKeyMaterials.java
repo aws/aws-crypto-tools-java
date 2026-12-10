@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconKeyMaterialsSource;
 import software.amazon.cryptography.materialproviders.SecretBytes;
@@ -36,13 +37,14 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
   private final KeyStore keyStore;
   private final CryptographicMaterialsCache cache;
   private final boolean callersKeyStore;
-  private final boolean callersCache;
+  // Names a cache the caller implemented in what it throws; null for one of the MPL's caches.
+  private final CustomComponentResource callersCache;
 
   private MplBeaconKeyMaterials(KeyStore keyStore, CryptographicMaterialsCache cache) {
     this.keyStore = keyStore;
     this.cache = cache;
     this.callersKeyStore = !CallerComponents.isMaterialProvidersClass(keyStore);
-    this.callersCache = !CallerComponents.isMaterialProvidersClass(cache);
+    this.callersCache = CallerComponents.isMaterialProvidersClass(cache) ? null : CallerComponents.resourceOf(cache);
   }
 
   /**
@@ -62,19 +64,16 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
 
   /** The key store's logical name, which beacon key cache identifiers include. */
   public static String logicalKeyStoreName(KeyStore keyStore) {
-    return read(
-      !CallerComponents.isMaterialProvidersClass(keyStore),
-      () -> keyStore.getKeyStoreInfo().logicalKeyStoreName(),
-      null
-    );
+    if (CallerComponents.isMaterialProvidersClass(keyStore)) {
+      return converted(() -> keyStore.getKeyStoreInfo().logicalKeyStoreName());
+    }
+    return CallerComponents.callNamedByClass(() -> keyStore.getKeyStoreInfo().logicalKeyStoreName(), keyStore);
   }
 
   @Override
   public Optional<CachedKeys> cached(byte[] cacheIdentifier) {
-    Optional<CacheEntry> entry = read(
-      callersCache,
-      () -> cache.getCacheEntry(GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build()).entry(),
-      null
+    Optional<CacheEntry> entry = cacheCall(() ->
+      cache.getCacheEntry(GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build()).entry()
     );
     if (entry.isEmpty()) {
       return Optional.empty();
@@ -101,11 +100,12 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     long creationTimeSeconds,
     long expiryTimeSeconds
   ) {
-    BeaconKeyMaterials materials = read(
-      callersKeyStore,
-      () -> keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials(),
-      BranchKeyResource.of(beaconKeyId)
-    );
+    // A beacon key read names the beacon key it was reading, as the MPL's key store does.
+    Supplier<BeaconKeyMaterials> read = () ->
+      keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials();
+    BeaconKeyMaterials materials = callersKeyStore
+      ? CallerComponents.call(read, BranchKeyResource.of(beaconKeyId))
+      : converted(read);
     SecretBytes beaconKey = materials
       .beaconKey()
       .orElseThrow(() ->
@@ -127,11 +127,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
         .creationTime(Instant.ofEpochSecond(creationTimeSeconds))
         .expiryTime(Instant.ofEpochSecond(expiryTimeSeconds))
         .build();
-      read(
-        callersCache,
-        () -> cache.putCacheEntry(PutCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).entry(entry).build()),
-        null
-      );
+      cacheCall(() -> cache.putCacheEntry(PutCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).entry(entry).build()));
     } finally {
       secrets.values().forEach(SecretBytes::destroy);
     }
@@ -144,10 +140,8 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     return arrays;
   }
 
-  // A beacon key read names the beacon key it was reading, as the MPL's key store does. The DB-ESDK
-  // has no resource type for a cache or a key store as a whole, so the other calls name none.
-  private static <T> T read(boolean callersComponent, Supplier<T> call, BranchKeyResource beaconKey) {
-    return callersComponent ? CallerComponents.call(call, beaconKey) : converted(call);
+  private <T> T cacheCall(Supplier<T> call) {
+    return callersCache != null ? CallerComponents.call(call, callersCache) : converted(call);
   }
 
   private static <T> T converted(Supplier<T> mplCall) {

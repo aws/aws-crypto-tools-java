@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl;
 
 import java.util.function.Supplier;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
@@ -15,7 +16,6 @@ import software.amazon.cryptography.materialproviders.OnDecryptRequest;
 import software.amazon.cryptography.materialproviders.OnDecryptResponse;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
 import software.amazon.cryptography.materialproviders.OnEncryptResponse;
-import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 
 /**
@@ -25,10 +25,9 @@ import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataK
  * MplFailures#fromCallersComponent}. The MPL and StructuredEncryption pass a DB-ESDK exception
  * through, so the converted exception reaches the caller as it is.
  *
- * <p>Some MPL exceptions pass unconverted, so that StructuredEncryption and the DB-ESDK convert them
- * as they convert the MPL's own: a keyring's {@link NoMatchingDataKeyException}, whose attempts
- * classify the decrypt-materials failure further up, and every MPL exception of a materials
- * manager, which has no resource for the DB-ESDK to add.
+ * <p>A keyring's or materials manager's {@link NoMatchingDataKeyException} passes unconverted, so
+ * that StructuredEncryption and the DB-ESDK classify the decrypt-materials failure by its attempts,
+ * as they do for the MPL's own.
  */
 public final class CallerComponents {
 
@@ -57,7 +56,14 @@ public final class CallerComponents {
     return component.getClass().getName().startsWith(MATERIAL_PROVIDERS_PACKAGE);
   }
 
-  // Runs a call into a caller's component and converts what it throws; component may be null.
+  /**
+   * A component the DB-ESDK has no resource type for, named by its class, as the MPL names a keyring.
+   */
+  static CustomComponentResource resourceOf(Object component) {
+    return CustomComponentResource.of(component.getClass().getName());
+  }
+
+  // Runs a call into a caller's component and converts what it throws.
   static <T> T call(Supplier<T> call, Resource component) {
     try {
       return call.get();
@@ -66,23 +72,22 @@ public final class CallerComponents {
     }
   }
 
-  private static <T> T keyringCall(Supplier<T> call, KeyringResource keyring) {
+  // As call, for a component named by its class; the name is built only when the call fails.
+  static <T> T callNamedByClass(Supplier<T> call, Object component) {
+    try {
+      return call.get();
+    } catch (RuntimeException failure) {
+      throw MplFailures.fromCallersComponent(failure, resourceOf(component));
+    }
+  }
+
+  private static <T> T materialsCall(Supplier<T> call, Resource component) {
     try {
       return call.get();
     } catch (NoMatchingDataKeyException attempts) {
       throw attempts;
     } catch (RuntimeException failure) {
-      throw MplFailures.fromCallersComponent(failure, keyring);
-    }
-  }
-
-  private static <T> T materialsManagerCall(Supplier<T> call) {
-    try {
-      return call.get();
-    } catch (MaterialProvidersException mpl) {
-      throw mpl;
-    } catch (RuntimeException failure) {
-      throw MplFailures.fromCallersComponent(failure, null);
+      throw MplFailures.fromCallersComponent(failure, component);
     }
   }
 
@@ -99,32 +104,33 @@ public final class CallerComponents {
 
     @Override
     public OnEncryptResponse onEncrypt(OnEncryptRequest request) {
-      return keyringCall(() -> delegate.onEncrypt(request), resource);
+      return materialsCall(() -> delegate.onEncrypt(request), resource);
     }
 
     @Override
     public OnDecryptResponse onDecrypt(OnDecryptRequest request) {
-      return keyringCall(() -> delegate.onDecrypt(request), resource);
+      return materialsCall(() -> delegate.onDecrypt(request), resource);
     }
   }
 
-  // The DB-ESDK has no resource type for a materials manager, so its failures name none.
   private static final class CallersMaterialsManager implements CryptographicMaterialsManager {
 
     private final CryptographicMaterialsManager delegate;
+    private final CustomComponentResource resource;
 
     CallersMaterialsManager(CryptographicMaterialsManager delegate) {
       this.delegate = delegate;
+      this.resource = resourceOf(delegate);
     }
 
     @Override
     public GetEncryptionMaterialsResponse getEncryptionMaterials(GetEncryptionMaterialsRequest request) {
-      return materialsManagerCall(() -> delegate.getEncryptionMaterials(request));
+      return materialsCall(() -> delegate.getEncryptionMaterials(request), resource);
     }
 
     @Override
     public DecryptMaterialsResponse decryptMaterials(DecryptMaterialsRequest request) {
-      return materialsManagerCall(() -> delegate.decryptMaterials(request));
+      return materialsCall(() -> delegate.decryptMaterials(request), resource);
     }
   }
 }

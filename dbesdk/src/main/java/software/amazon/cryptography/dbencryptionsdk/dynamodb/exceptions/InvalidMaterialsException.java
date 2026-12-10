@@ -5,8 +5,9 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 import java.util.List;
 
 /**
- * A keyring or cryptographic materials manager, often a custom one, returned materials that cannot
- * be used, such as materials with no data key.
+ * A component, often a custom one, returned materials that cannot be used: a keyring or
+ * cryptographic materials manager returned materials with no data key, or the key store or cache
+ * that beacon keys are read through returned no beacon key or the wrong type of materials.
  */
 public final class InvalidMaterialsException extends DynamoDbEncryptionException {
 
