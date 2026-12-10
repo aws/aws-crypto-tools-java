@@ -4554,6 +4554,62 @@
       "component": "OneErrorFormat",
       "status": "TRUSTED",
       "probe": "kind changed to InvalidConfigurationException; the old class no longer exists, and the test pins the exact class"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "valueNestedToTheDepthLimitRoundTripsAndOneDeeperIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion; probe: depth site made ValidationException, test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "rejectsNullTerminalWithNonZeroLength",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "rejectsDuplicateStringSetEntry",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "decodingAValueNestedPastTheDepthLimitIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "rejectsNonDigitCharacter",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "rejectsEmptyString",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/NumberNormalizerTest.java",
+      "test": "rejectsMoreThan38SignificantDigits",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "anItemNestedPastTheDepthLimitIsAnInvalidItem",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "now pins no cause (thrown directly); failed before the conversion (cause was the old exception); probe: depth site made ValidationException, test failed"
     }
   ]
 }
