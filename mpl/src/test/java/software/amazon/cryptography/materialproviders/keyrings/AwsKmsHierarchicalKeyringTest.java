@@ -2,25 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.keyrings;
 
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
-import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
-import software.amazon.awssdk.awscore.exception.AwsServiceException;
-import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
-import software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException;
-import software.amazon.cryptography.materialproviders.keystore.KeyStore;
-import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyRequest;
-import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyResponse;
-import software.amazon.cryptography.materialproviders.keystore.GetBranchKeyVersionRequest;
-import software.amazon.cryptography.materialproviders.keystore.GetBranchKeyVersionResponse;
-import software.amazon.cryptography.materialproviders.keystore.GetBeaconKeyRequest;
-import software.amazon.cryptography.materialproviders.keystore.GetBeaconKeyResponse;
-import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoRequest;
-import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoResponse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
@@ -42,6 +30,8 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.IntFunction;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.cryptography.materialproviders.DecryptionMaterials;
 import software.amazon.cryptography.materialproviders.EncryptedDataKey;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
@@ -63,13 +53,24 @@ import software.amazon.cryptography.materialproviders.cache.PutCacheEntryRequest
 import software.amazon.cryptography.materialproviders.cache.PutCacheEntryResponse;
 import software.amazon.cryptography.materialproviders.cache.SingleThreadedCache;
 import software.amazon.cryptography.materialproviders.cache.StormTrackingCache;
+import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
+import software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.fakeaws.FakeAws;
 import software.amazon.cryptography.materialproviders.internal.KeyMaterialsAccess;
 import software.amazon.cryptography.materialproviders.internal.cache.CacheClock;
 import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
+import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyRequest;
+import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyResponse;
+import software.amazon.cryptography.materialproviders.keystore.GetBeaconKeyRequest;
+import software.amazon.cryptography.materialproviders.keystore.GetBeaconKeyResponse;
+import software.amazon.cryptography.materialproviders.keystore.GetBranchKeyVersionRequest;
+import software.amazon.cryptography.materialproviders.keystore.GetBranchKeyVersionResponse;
+import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoRequest;
+import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoResponse;
+import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 // The native API: builder checks, accessors, exception kinds, and time-dependent cache use on a test clock.
@@ -374,7 +375,7 @@ class AwsKmsHierarchicalKeyringTest {
     assertTrue(keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(encrypted.encryptedDataKeys()).build()).materials().plaintextDataKey().get().contentEquals(encrypted.plaintextDataKey().get()));
   }
 
-  // A key store the caller implemented that throws on every branch key read, and otherwise is `store`.
+  // A key store the caller implemented: it throws on every branch key read and delegates its other calls to `store`.
   private KeyStore failingBranchKeyReads(RuntimeException failure) {
     return new KeyStore() {
       @Override
@@ -424,9 +425,12 @@ class AwsKmsHierarchicalKeyringTest {
 
     assertSame(notFound, onEncrypt.getCause());
     assertEquals(BranchKeyResource.of(branchKey), onEncrypt.resource());
+    assertNull(onEncrypt.service());
+    assertEquals(1, onDecrypt.failures().size());
     ResourceNotFoundException attempt = assertInstanceOf(ResourceNotFoundException.class, onDecrypt.failures().get(0));
     assertSame(notFound, attempt.getCause());
     assertEquals(BranchKeyResource.of(branchKey), attempt.resource());
+    assertNull(attempt.service());
   }
 
   // Only the caller knows what its own exception means, so anything that is not an AWS SDK exception passes.
@@ -434,11 +438,19 @@ class AwsKmsHierarchicalKeyringTest {
   void aCallersKeyStoreOwnExceptionPassesUnchanged() {
     IllegalStateException callers = new IllegalStateException("key store bug");
     AwsKmsHierarchicalKeyring failing = builder().keyStore(failingBranchKeyReads(callers)).build();
+    EncryptionMaterials encrypted = builder().build().onEncrypt(OnEncryptRequest.builder().materials(materials()).build()).materials();
+    DecryptionMaterials start = DecryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF).encryptionContext(EncryptionContext.of("a", "b")).build();
 
     assertSame(
       callers,
       assertThrowsExactly(IllegalStateException.class, () -> failing.onEncrypt(OnEncryptRequest.builder().materials(materials()).build()))
     );
+    NoMatchingDataKeyException onDecrypt = assertThrowsExactly(
+      NoMatchingDataKeyException.class,
+      () -> failing.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(encrypted.encryptedDataKeys()).build())
+    );
+    assertEquals(1, onDecrypt.failures().size());
+    assertSame(callers, onDecrypt.failures().get(0));
   }
 
   @Test

@@ -345,8 +345,9 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
     try {
       materials = read.read();
     } catch (SdkException e) {
-      // Only a key store the caller implemented lets an AWS SDK exception through; it is reported as
-      // the MPL's own key store reports that AWS error. Anything else is the caller's to interpret.
+      // The MPL's key store converts its AWS SDK exceptions, so this is a key store the caller
+      // implemented: the AWS error gets the kind the MPL gives it, naming the branch key. Any other
+      // exception is the caller's to interpret and passes unchanged.
       throw AwsErrors.from(e, null, BranchKeyResource.of(branchKeyId));
     }
     long now = nowSeconds();
