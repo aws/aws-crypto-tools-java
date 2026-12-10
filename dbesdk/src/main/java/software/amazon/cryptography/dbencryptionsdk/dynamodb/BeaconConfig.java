@@ -212,12 +212,12 @@ public final class BeaconConfig {
     }
 
     /**
-     * @throws InvalidConfigurationException if there is no standard beacon, the key store or key
-     *     source is unset, another list was set empty, a beacon or part passed to a style, an
-     *     encrypted part or a constructor differs from the one listed here under its name, a
-     *     field passed to {@link StandardBeacon.Builder#virtualField} differs from the one listed
-     *     in {@link #virtualFields} under its name, or a beacon is shared with itself or with a
-     *     beacon that is itself shared
+     * @throws InvalidConfigurationException if there is no standard beacon; the key store or key
+     *     source is unset; another list was set empty; a beacon or part passed to a style, an
+     *     encrypted part or a constructor differs from the one listed here under its name; a field
+     *     passed to {@link StandardBeacon.Builder#virtualField} differs from the one listed in
+     *     {@link #virtualFields} under its name; or a beacon is shared with itself or with a beacon
+     *     that is itself shared
      */
     public BeaconConfig build() {
       Required.nonEmpty(standardBeacons, "standardBeacons");

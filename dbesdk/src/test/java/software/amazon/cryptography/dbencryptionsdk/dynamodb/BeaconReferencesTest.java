@@ -764,6 +764,17 @@ class BeaconReferencesTest {
     }
   }
 
+  // A shared name listed twice is left to conversion's duplicate-name check, even when one copy is
+  // itself shared.
+  @Test
+  void aShareWithANameListedTwiceIsLeftToConversion() {
+    StandardBeacon fruit = beacon("fruit").build();
+    StandardBeacon sharedFruit = beacon("fruit").style(BeaconStyle.shared(beacon("basket").build())).build();
+    StandardBeacon dessert = beacon("dessert").style(BeaconStyle.shared(fruit)).build();
+
+    assertDoesNotThrow(() -> config(dessert, sharedFruit, fruit, beacon("basket").build()).build());
+  }
+
   @Test
   void aBeaconSharedWithItselfIsRejectedWithWhatToChange() {
     StandardBeacon self = beacon("secret").style(BeaconStyle.shared(beacon("secret").bitLength(1).build())).build();

@@ -229,11 +229,14 @@ class DynamoDbEncryptionTransformsTest {
       .expressionAttributeNames(Map.of("#s", "secret"))
       .build();
     ScanRequest scan = ScanRequest.builder().tableName(TABLE).filterExpression("begins_with(secret, :v)").build();
+    // The first encrypted attribute in the expression is named.
+    ScanRequest otherFirst = ScanRequest.builder().tableName(TABLE).filterExpression("other = :v AND secret = :v").build();
 
     assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(byKey)));
     assertEquals("Query is using encrypted field : other.", refusal(() -> client.queryInputTransform(keyThenFilter)));
     assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(byName)));
     assertEquals("Query is using encrypted field : secret.", refusal(() -> client.scanInputTransform(scan)));
+    assertEquals("Query is using encrypted field : other.", refusal(() -> client.scanInputTransform(otherFirst)));
   }
 
   // The names that TestBeaconize does not resolve to an encrypted attribute pass unchanged: a
