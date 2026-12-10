@@ -87,7 +87,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-031 | Kind of several failed attempts (doc Q12); replaces D-020, O-018 | approved (2026-12-08); order set by D-042, details amended by D-043 |
 | D-032 | Every DB-ESDK exception extends `DynamoDbEncryptionException`, unchecked (doc Q1) | approved (2026-12-08) |
 | D-033 | Every library and JCE exception is converted; only DynamoDB's answer and a null argument pass through (doc Q3, Q4) | approved (2026-12-08); amended by D-045 |
-| D-034 | A custom component's failure: same kind for a library class, the AWS kind for an AWS SDK error, else `CustomComponentException` (doc Q5) | approved (2026-12-08) |
+| D-034 | A custom component's failure: same kind for a library class, the AWS kind for an AWS SDK error, else `CustomComponentException` (doc Q5) | approved (2026-12-08); resource rule amended by D-069 |
 | D-035 | A read failure reaches the caller as the DB-ESDK exception itself (doc Q7) | approved (2026-12-08) |
 | D-036 | No secret or item key value in an exception (doc Q9) | approved (2026-12-08) |
 | D-037 | No caller relies on message text (doc Q10) | approved (2026-12-08); amended by D-045 |
@@ -107,18 +107,46 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-051 | PR #16 `FailureHandler.handleResourceNotFound` looks in `failures()` when `resource()` is empty | approved (2026-12-09); an edit to PR #16 |
 | D-052 | Resolve methods: no `version` argument; each computes both halves | approved (2026-12-04) |
 | D-053 | A beacon source Dafny rejects fails the write clearly; never skip silently | approved (2026-12-04) |
-| D-054 | `AttributeValue` with no member: `BeaconException` until OneErrorFormat settles the kind | approved (2026-12-04) |
+| D-054 | `AttributeValue` with no member: `BeaconException` until OneErrorFormat settles the kind | approved (2026-12-04); kind set by D-087 |
 | D-055 | `virtualField(...)` combined with `location(...)` is rejected in `build()` | approved (2026-12-04) |
 | D-056 | A beacon whose `virtualField(f)` is not listed in `virtualFields` is rejected in `BeaconConfig.build()` | approved (2026-12-04) |
 | D-057 | The beacon object check skips more cases so Dafny's error is reported | approved (2026-12-04) |
 | D-058 | `StandardBeacon.virtualField()` accessor | approved (2026-12-04) |
 | D-059 | No abbreviated names in identifiers | approved (2026-12-04) |
-| D-060 | `StandardBeacon` equality leaves out the kept virtual field | open |
-| D-061 | Share chains and cycles fail `build()` with an actionable message | open |
+| D-060 | `StandardBeacon` equality leaves out the kept virtual field | approved (2026-12-10) |
+| D-061 | Share chains and cycles fail `build()` with an actionable message | approved (2026-12-10) |
 | D-062 | A dependency's message is copied as is; documented and pinned by a test | approved (2026-12-09) |
 | D-063 | StructuredEncryption exceptions get `retryable()` from the MPL exception in the cause chain | approved (2026-12-09) |
 | D-064 | StructuredEncryption's JCE conversions copy the JCE message | approved (2026-12-09) |
 | D-065 | AWS SDK pinned in this repository's builds; 2.31.48 documented as the tested version | approved (2026-12-09) |
 | D-066 | No Gradle dependency locking for now | approved (2026-12-09) |
+| D-067 | One `CustomComponentResource` naming the class, for components with no resource type (run 2026-12-10-1 d1) | approved (2026-12-10) |
+| D-068 | Native MPL hierarchical keyring converts a caller key store's AWS SDK exception (run 2026-12-10-1 d2) | approved (2026-12-10) |
+| D-069 | An exception's own resource wins over its component's; amends D-034 (run 2026-12-10-1 d3) | approved (2026-12-10) |
+| D-070 | A DB-ESDK exception from a component gets no component resource (run 2026-12-10-1 d4) | approved (2026-12-10) |
+| D-071 | SE `retryable()` walks the chain; DB-ESDK reads the direct cause (run 2026-12-10-1 d5) | approved (2026-12-10) |
+| D-072 | A DB-ESDK exception reported as an attempt gives a new exception of its kind (run 2026-12-10-1 d6) | approved (2026-12-10) |
+| D-073 | A caller's exception wrapping a retryable AWS error is non-retryable `CustomComponentException` (run 2026-12-08-1 d2) | approved (2026-12-10) |
+| D-074 | Shared retry rule stays in `mpl/.../internal/AwsErrors` (run 2026-12-08-1 d3) | approved (2026-12-10) |
+| D-075 | Missing credentials are a `ValidationException` (run 2026-12-08-1 d4) | approved (2026-12-10) |
+| D-076 | The six credentials error codes (run 2026-12-08-1 d5) | approved (2026-12-10) |
+| D-077 | `Optional` accessors only in the DB-ESDK (run 2026-12-08-1 d6) | approved (2026-12-10) |
+| D-078 | `RetryKind` constants `THROTTLING`, `TRANSIENT`, `SERVER` (run 2026-12-04-2 d1) | approved (2026-12-10) |
+| D-079 | `Resource` abstract class, package-private constructor (run 2026-12-04-2 d3) | approved (2026-12-10) |
+| D-080 | StructuredEncryption keeps the MPL's `Service` and `Resource` (run 2026-12-04-2 d7) | approved (2026-12-10) |
+| D-081 | Builders take `retryKind(RetryKind)` (run 2026-12-04-2 d8) | approved (2026-12-10) |
+| D-082 | PR #16 uses the native MPL key store names; the operator's edit (run 2026-12-04-2 d9) | approved (2026-12-10) |
+| D-083 | Transact `Put` checks reserved names before the condition expression (run 2026-12-04-3 d4) | approved (2026-12-10) |
+| D-084 | Refuse a Query/Scan reading an `ENCRYPT_AND_SIGN` attribute even with no beacon (run 2026-12-04-3 d5) | approved (2026-12-10) |
+| D-085 | The footer spec change is the operator's (run 2026-12-04-3 d6) | approved (2026-12-10) |
+| D-086 | Over-long Query/Scan expression: `UnsupportedRequestException` (run 2026-12-10-2 d1) | approved (2026-12-10) |
+| D-087 | No-member `AttributeValue`: `InvalidItemException` in an item, `UnsupportedRequestException` in a query value (run 2026-12-10-2 d2) | approved (2026-12-10) |
+| D-088 | A DynamoDB response that doesn't fit its request: `ServiceException` (run 2026-12-10-2 d3) | approved (2026-12-10) |
+| D-089 | Query value rejected by a write-path check: `UnsupportedRequestException`, cause `InvalidItemException` (run 2026-12-10-2 d4) | approved (2026-12-10) |
+| D-090 | Unreachable checks `InternalException`, except "no KeyId found in query" (run 2026-12-10-2 d5) | approved (2026-12-10) |
+| D-091 | Unusable beacon materials: `InvalidMaterialsException`, Javadoc says "a component" (run 2026-12-10-2 d6) | approved (2026-12-10) |
+| D-092 | Item position: new exception of its kind, position in the message only (run 2026-12-10-2 d7) | approved (2026-12-10) |
+| D-093 | `internal.ExceptionBuilders` stays public in `internal` (run 2026-12-10-2 d8) | approved (2026-12-10) |
+| D-094 | `EncryptedDataKeyDescription` with `Optional<String>` accessors; `encryptedDataKeys()` (run 2026-12-10-2 d9) | approved (2026-12-10) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.

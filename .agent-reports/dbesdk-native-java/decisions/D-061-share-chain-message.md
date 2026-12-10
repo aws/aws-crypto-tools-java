@@ -1,7 +1,7 @@
 # D-061-share-chain-message: A share chain or cycle fails `BeaconConfig.Builder.build()` with a message that says what to change
-- Status: open
-- Decided: proposed in the Kiro default agent's reply of 2026-12-04 after the operator asked what the spec and Dafny say; the operator has not confirmed
-- Recorded: 2026-12-09, by the Kiro default agent after the operator's answers; no code built yet
+- Status: approved
+- Decided: by the operator, 2026-12-10: "D-061: approved as proposed (a share chain or cycle fails `BeaconConfig.Builder.build()` with the actionable message in D-061; keep Dafny's check as a backstop)", given with the open decision lists, to which the operator answered "Queue them."
+- Recorded: 2026-12-09, by the Kiro default agent after the operator's answers; approved 2026-12-10 (run 2026-12-10-3)
 
 ## Proposal
 The spec (`beacons.md` 339-357) says only that `other` names a previously defined standard beacon, that
@@ -14,5 +14,4 @@ In `build()`, before the object check for a shared style, if the beacon listed u
 itself shared (or is the beacon itself), throw `InvalidConfigurationException`: "Beacon dessert is shared
 with fruit, but fruit is itself shared with basket. A beacon can only share with a beacon that is not
 shared." The object check's "pass the object listed" advice can't be followed for a chain or cycle with
-immutable objects. Keep Dafny's check as a backstop. Open: whether to raise the missing spec text with
-the DB-ESDK owners.
+immutable objects. Keep Dafny's check as a backstop. Still open (the operator's): whether to raise the missing spec text with the DB-ESDK owners.
