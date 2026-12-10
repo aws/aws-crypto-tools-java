@@ -263,6 +263,7 @@ class CmmMaterialResolverRoundTripTest {
         assertSame(failure.resource(), thrown.resource(), label);
         assertEquals(failure.awsErrorCode(), thrown.awsErrorCode(), label);
         assertEquals(failure.requestId(), thrown.requestId(), label);
+        assertEquals(failure.retryable(), thrown.retryable(), label);
       });
     });
   }

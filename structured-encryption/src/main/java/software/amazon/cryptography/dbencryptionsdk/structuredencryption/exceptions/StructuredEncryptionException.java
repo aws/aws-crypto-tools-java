@@ -1,5 +1,9 @@
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
+import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.exceptions.Service;
 
@@ -12,7 +16,8 @@ import software.amazon.cryptography.materialproviders.exceptions.Service;
  * Providers Library (MPL) exception, StructuredEncryption throws its own exception of the matching
  * kind with the MPL exception as the cause, and copies the MPL exception's service details:
  * {@link #service()}, {@link #resource()}, {@link #awsErrorCode()} and {@link #requestId()}. They
- * are null for a failure StructuredEncryption detected itself. An MPL exception of a kind
+ * are null for a failure StructuredEncryption detected itself. {@link #retryable()} is read from
+ * that MPL exception. An MPL exception of a kind
  * StructuredEncryption doesn't know becomes an {@link InternalException}.
  */
 public abstract class StructuredEncryptionException extends RuntimeException {
@@ -53,6 +58,21 @@ public abstract class StructuredEncryptionException extends RuntimeException {
   /** The AWS request ID of the failed call; null when unknown. */
   public String requestId() {
     return requestId;
+  }
+
+  /**
+   * Whether repeating the same operation later might succeed, as the first MPL exception in the
+   * cause chain answers it, such as for a throttled AWS call; false when the chain has no MPL
+   * exception.
+   */
+  public boolean retryable() {
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (Throwable cause = getCause(); cause != null && seen.add(cause); cause = cause.getCause()) {
+      if (cause instanceof MaterialProvidersException mpl) {
+        return mpl.retryable();
+      }
+    }
+    return false;
   }
 
   /**

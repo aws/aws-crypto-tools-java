@@ -8,6 +8,8 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
+import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.exceptions.Service;
 
@@ -36,9 +38,22 @@ class ArchitectureTest {
   static final ArchRule mpl_calls_are_confined_to_internal_mpl = noClasses()
     .that()
     .resideOutsideOfPackage("..structuredencryption.internal.mpl..")
+    .and(DescribedPredicate.not(JavaClass.Predicates.equivalentTo(StructuredEncryptionException.class)))
     .should()
     .dependOnClassesThat(mplTypesOtherThanServiceDetails())
     .because("MPL access is confined to structuredencryption.internal.mpl");
+
+  // retryable() asks the MPL exception in the cause chain, so the base exception may name that one
+  // class too, and nothing else of the MPL.
+  @ArchTest
+  static final ArchRule the_base_exception_reads_only_the_mpl_exception = noClasses()
+    .that(JavaClass.Predicates.equivalentTo(StructuredEncryptionException.class))
+    .should()
+    .dependOnClassesThat(
+      mplTypesOtherThanServiceDetails()
+        .and(DescribedPredicate.not(JavaClass.Predicates.equivalentTo(MaterialProvidersException.class)))
+    )
+    .because("StructuredEncryptionException reads only retryable() from the MPL");
 
   // The exceptions copy an MPL failure's service and resource, so those two value types are the
   // MPL types every package may name.
