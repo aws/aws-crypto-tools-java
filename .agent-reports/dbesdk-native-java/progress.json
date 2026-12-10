@@ -421,9 +421,7 @@
       "updated": "2026-12-04T22:53:39Z"
     },
     "OneErrorFormat": {
-      "attempts": {
-        "independent-review:ExceptionBuilders.located drops the caller's exception as CustomComponentException cause": 1
-      },
+      "attempts": {},
       "base": "bf1e8c6ea263a7d338913b3c2791192d8c8de7fb",
       "features": [
         "ddb-transforms",
@@ -433,8 +431,8 @@
         "dbesdk/src/test/java/**",
         "test-server/dbesdk/src/test/java/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-10T18:57:30Z"
+      "status": "done",
+      "updated": "2026-12-10T19:14:46Z"
     },
     "PublicItemEncryptor": {
       "attempts": {
