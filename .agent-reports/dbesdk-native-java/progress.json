@@ -240,8 +240,8 @@
         "dbesdk/src/test/java/**",
         "structured-encryption/src/test/java/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-10T01:00:44Z"
+      "status": "done",
+      "updated": "2026-12-10T01:20:26Z"
     },
     "ErrorKindAndAccessors": {
       "attempts": {},
