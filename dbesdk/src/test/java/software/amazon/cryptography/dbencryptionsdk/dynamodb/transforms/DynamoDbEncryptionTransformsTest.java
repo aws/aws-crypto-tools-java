@@ -10,7 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.BatchGetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.BatchGetItemResponse;
@@ -39,6 +41,9 @@ import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
@@ -57,7 +62,7 @@ class DynamoDbEncryptionTransformsTest {
 
   // Reversible fake: encrypt stamps a marker attribute, decrypt removes it, so a
   // test can tell whether the middleware ran encrypt/decrypt without any MPL.
-  private static final class MarkerCryptor implements ItemCryptor {
+  private static class MarkerCryptor implements ItemCryptor {
 
     @Override
     public Map<String, AttributeValue> encryptItem(
@@ -148,7 +153,7 @@ class DynamoDbEncryptionTransformsTest {
       .item(Map.of("aws_dbe_x", AttributeValue.fromS("x")))
       .build();
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      InvalidItemException.class,
       () -> client().putItemInputTransform(input)
     );
   }
@@ -166,7 +171,7 @@ class DynamoDbEncryptionTransformsTest {
       Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN)
     );
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client.putItemInputTransform(input)
     );
   }
@@ -238,6 +243,114 @@ class DynamoDbEncryptionTransformsTest {
     assertFalse(out.responses().get(TABLE).get(0).containsKey(MARKER));
   }
 
+  // An item that fails to decrypt: the cryptor rejects any item with a "bad" attribute.
+  private static final VerificationFailedException TAMPERED = VerificationFailedException
+    .builder()
+    .message("Signature of record does not match")
+    .retryKind(RetryKind.TRANSIENT)
+    .build();
+
+  private static DynamoDbEncryptionTransforms rejectingBadItems() {
+    TableConfig table = TableConfig
+      .builder()
+      .logicalTableName(TABLE)
+      .partitionKeyName("pk")
+      .plaintextOverride(PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ)
+      .attributeActionsOnEncrypt(Map.of())
+      .itemCryptor(new MarkerCryptor() {
+        @Override
+        public Map<String, AttributeValue> decryptItem(Map<String, AttributeValue> item) {
+          if (item.containsKey("bad")) {
+            throw TAMPERED;
+          }
+          return super.decryptItem(item);
+        }
+      })
+      .build();
+    return new DynamoDbEncryptionTransforms(Map.of(TABLE, table), Map.of());
+  }
+
+  private static void assertNamesPosition(String expectedPrefix, Executable read) {
+    VerificationFailedException thrown = assertThrowsExactly(VerificationFailedException.class, read);
+    assertEquals(expectedPrefix + "Signature of record does not match", thrown.getMessage());
+    assertSame(TAMPERED, thrown.getCause());
+    assertEquals(Optional.of(RetryKind.TRANSIENT), thrown.retryKind());
+  }
+
+  // A read of several items names the one that failed by its position in the response, never by
+  // its key values; the exception keeps the item's kind and details, with the item's exception as
+  // the cause. The item before it decrypts, so the position is the failing item's.
+  @Test
+  void aFailedItemInAMultiItemReadIsNamedByPosition() {
+    DynamoDbEncryptionTransforms transforms = rejectingBadItems();
+    List<Map<String, AttributeValue>> items = List.of(
+      Map.of("pk", AttributeValue.fromS("1")),
+      Map.of("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))
+    );
+    assertNamesPosition(
+      "Failed to decrypt item at index 1 of the Query response: ",
+      () ->
+        transforms.queryOutputTransform(
+          QueryRequest.builder().tableName(TABLE).build(),
+          QueryResponse.builder().items(items).build()
+        )
+    );
+    assertNamesPosition(
+      "Failed to decrypt item at index 1 of the Scan response: ",
+      () ->
+        transforms.scanOutputTransform(
+          ScanRequest.builder().tableName(TABLE).build(),
+          ScanResponse.builder().items(items).build()
+        )
+    );
+    assertNamesPosition(
+      "Failed to decrypt item at index 1 for table " + TABLE + " of the BatchGetItem response: ",
+      () ->
+        transforms.batchGetItemOutputTransform(
+          BatchGetItemRequest.builder().build(),
+          BatchGetItemResponse.builder().responses(Map.of(TABLE, items)).build()
+        )
+    );
+    TransactGetItem get = TransactGetItem
+      .builder()
+      .get(Get.builder().tableName(TABLE).key(Map.of("pk", AttributeValue.fromS("1"))).build())
+      .build();
+    assertNamesPosition(
+      "Failed to decrypt item at index 1 of the TransactGetItems response: ",
+      () ->
+        transforms.transactGetItemsOutputTransform(
+          TransactGetItemsRequest.builder().transactItems(get, get).build(),
+          TransactGetItemsResponse
+            .builder()
+            .responses(
+              ItemResponse.builder().item(items.get(0)).build(),
+              ItemResponse.builder().item(items.get(1)).build()
+            )
+            .build()
+        )
+    );
+  }
+
+  // A read of one item has no position to name: its exception reaches the caller as it is.
+  @Test
+  void aFailedSingleItemReadThrowsTheItemsException() {
+    assertSame(
+      TAMPERED,
+      assertThrowsExactly(
+        VerificationFailedException.class,
+        () ->
+          rejectingBadItems()
+            .getItemOutputTransform(
+              GetItemRequest.builder().tableName(TABLE).build(),
+              GetItemResponse
+                .builder()
+                .item(Map.of("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x")))
+                .build()
+            )
+      )
+    );
+  }
+
   @Test
   void transactGetOutputRejectsCountMismatch() {
     TransactGetItemsRequest original = TransactGetItemsRequest
@@ -260,7 +373,7 @@ class DynamoDbEncryptionTransformsTest {
       .responses(ItemResponse.builder().build(), ItemResponse.builder().build())
       .build();
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      ServiceException.class,
       () -> client().transactGetItemsOutputTransform(original, response)
     );
   }
@@ -277,7 +390,7 @@ class DynamoDbEncryptionTransformsTest {
       Map.of("signedAttr", CryptoAction.SIGN_ONLY)
     );
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client.updateItemInputTransform(input)
     );
   }
@@ -298,7 +411,7 @@ class DynamoDbEncryptionTransformsTest {
       Map.of("signedAttr", CryptoAction.SIGN_ONLY)
     );
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client.updateItemOutputTransform(original, response)
     );
   }
@@ -360,7 +473,7 @@ class DynamoDbEncryptionTransformsTest {
       .transactItems(TransactWriteItem.builder().build())
       .build();
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client().transactWriteItemsInputTransform(input)
     );
   }
@@ -414,7 +527,7 @@ class DynamoDbEncryptionTransformsTest {
       .attributesToGet("a")
       .build();
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client().queryInputTransform(input)
     );
   }
@@ -426,7 +539,7 @@ class DynamoDbEncryptionTransformsTest {
       .statement("SELECT * FROM " + TABLE)
       .build();
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client().executeStatementInputTransform(input)
     );
   }
@@ -662,21 +775,21 @@ class DynamoDbEncryptionTransformsTest {
     assertEquals(
       "KeyConditionExpression exceeds maximum length of 4096 characters.",
       assertThrowsExactly(
-        DynamoDbEncryptionTransformsException.class,
+        UnsupportedRequestException.class,
         () -> client().queryInputTransform(keyOverLimit)
       ).getMessage()
     );
     assertEquals(
       "FilterExpression exceeds maximum length of 4096 characters.",
       assertThrowsExactly(
-        DynamoDbEncryptionTransformsException.class,
+        UnsupportedRequestException.class,
         () -> client().queryInputTransform(filterOverLimit)
       ).getMessage()
     );
     assertEquals(
       "FilterExpression exceeds maximum length of 4096 characters.",
       assertThrowsExactly(
-        DynamoDbEncryptionTransformsException.class,
+        UnsupportedRequestException.class,
         () -> client().scanInputTransform(scanOverLimit)
       ).getMessage()
     );
@@ -695,11 +808,11 @@ class DynamoDbEncryptionTransformsTest {
     ScanRequest scan = ScanRequest.builder().tableName(TABLE).filterExpression(overLimit).build();
 
     assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client().queryOutputTransform(query, QueryResponse.builder().items(List.of(stored)).build())
     );
     assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client().scanOutputTransform(scan, ScanResponse.builder().items(List.of(stored)).build())
     );
   }
@@ -721,19 +834,19 @@ class DynamoDbEncryptionTransformsTest {
     );
 
     assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client.queryInputTransform(query),
       "query input"
     );
     assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> client.scanInputTransform(scan),
       "scan input"
     );
     assertEquals(
       "FilterExpression exceeds maximum length of 4096 characters.",
       assertThrowsExactly(
-        DynamoDbEncryptionTransformsException.class,
+        UnsupportedRequestException.class,
         () -> client.queryOutputTransform(query, QueryResponse.builder().items(List.of(stored)).build()),
         "query output"
       ).getMessage()
@@ -741,7 +854,7 @@ class DynamoDbEncryptionTransformsTest {
     assertEquals(
       "FilterExpression exceeds maximum length of 4096 characters.",
       assertThrowsExactly(
-        DynamoDbEncryptionTransformsException.class,
+        UnsupportedRequestException.class,
         () -> client.scanOutputTransform(scan, ScanResponse.builder().items(List.of(stored)).build()),
         "scan output"
       ).getMessage()
@@ -772,8 +885,8 @@ class DynamoDbEncryptionTransformsTest {
       Map.of("signedAttr", CryptoAction.SIGN_ONLY)
     );
 
-    DynamoDbEncryptionTransformsException thrown = assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+    UnsupportedRequestException thrown = assertThrowsExactly(
+      UnsupportedRequestException.class,
       () -> client.transactWriteItemsInputTransform(request)
     );
     assertEquals(

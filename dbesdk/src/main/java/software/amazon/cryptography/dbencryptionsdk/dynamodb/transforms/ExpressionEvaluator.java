@@ -6,6 +6,7 @@ import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.FloatCompare;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.NumberNormalizer;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
 
 /**
@@ -206,7 +207,7 @@ final class ExpressionEvaluator {
    * resolve through {@code values}, attributes through {@code names}/the item; the single
    * remaining boolean on the stack is the result.
    *
-   * @throws DynamoDbEncryptionTransformsException if the expression is malformed (bad stack,
+   * @throws UnsupportedRequestException if the expression is malformed (bad stack,
    *     wrong operand types) or references a value name absent from {@code values}
    */
   static boolean evalExpr(
@@ -701,7 +702,9 @@ final class ExpressionEvaluator {
     );
   }
 
-  private static DynamoDbEncryptionTransformsException error(String message) {
-    return new DynamoDbEncryptionTransformsException(message);
+  // The expression comes from the request, so a filter the DB-ESDK can't evaluate is a request it
+  // can't serve.
+  private static UnsupportedRequestException error(String message) {
+    return UnsupportedRequestException.builder().message(message).build();
   }
 }

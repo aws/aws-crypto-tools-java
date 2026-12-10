@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
 
 class ExpressionEvaluatorTest {
@@ -214,10 +215,10 @@ class ExpressionEvaluatorTest {
   }
 
   @Test
-  void malformedExpressionFailsWithTransformsException() {
+  void aMalformedExpressionIsAnUnsupportedRequest() {
     // A dangling operator leaves the stack malformed.
     assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+      UnsupportedRequestException.class,
       () -> eval("a = ", Map.of("a", AttributeValue.fromS("x")), null, Map.of())
     );
   }

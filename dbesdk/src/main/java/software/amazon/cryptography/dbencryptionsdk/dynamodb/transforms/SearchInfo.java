@@ -4,6 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconKeyProvider;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyId;
@@ -77,7 +79,7 @@ final class SearchInfo {
    * (each as attribute {@code <name>}, from plaintext part values) plus the version tag
    * (a single space). All are authenticated with the rest of the signed item.
    *
-   * @throws DynamoDbEncryptionTransformsException if a signed beacon's name already exists
+   * @throws InvalidItemException if a signed beacon's name already exists
    *     in the item with a different value (DDBSupport AddSignedBeacons consistency check)
    */
   Map<String, AttributeValue> addSignedBeacons(
@@ -90,11 +92,14 @@ final class SearchInfo {
     for (Map.Entry<String, AttributeValue> entry : signed.entrySet()) {
       AttributeValue existing = item.get(entry.getKey());
       if (existing != null && !existing.equals(entry.getValue())) {
-        throw new DynamoDbEncryptionTransformsException(
-          "Signed beacon " +
-          entry.getKey() +
-          " does not match the supplied attribute value."
-        );
+        throw InvalidItemException
+          .builder()
+          .message(
+            "Signed beacon " +
+            entry.getKey() +
+            " does not match the supplied attribute value."
+          )
+          .build();
       }
     }
     Map<String, AttributeValue> out = new LinkedHashMap<>(item);
@@ -132,8 +137,9 @@ final class SearchInfo {
     }
     // A literal or single-tenant source always yields keys for a no-key-id write; a
     // multi-tenant source needs the item's key id, which is a later write slice.
-    throw new DynamoDbEncryptionTransformsException(
-      "Multi-tenant beacon writes are not yet supported on the native write path."
-    );
+    throw InternalException
+      .builder()
+      .message("Multi-tenant beacon writes are not yet supported on the native write path.")
+      .build();
   }
 }

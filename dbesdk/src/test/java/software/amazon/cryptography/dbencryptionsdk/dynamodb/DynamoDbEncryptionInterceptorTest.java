@@ -35,10 +35,10 @@ import software.amazon.awssdk.services.dynamodb.model.ScanRequest;
 import software.amazon.awssdk.services.dynamodb.model.ScanResponse;
 import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransformsException;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
@@ -273,16 +273,16 @@ class DynamoDbEncryptionInterceptorTest {
       .tableConfigs(config(TABLE))
       .build();
     PutItemRequest request = PutItemRequest.builder().tableName(TABLE).item(ITEM).build();
-    DynamoDbEncryptionTransformsException otherService = assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+    InvalidConfigurationException otherService = assertThrowsExactly(
+      InvalidConfigurationException.class,
       () -> modifyRequest(interceptor, request, attributes("S3", ClientType.SYNC, "PutItem"))
     );
-    DynamoDbEncryptionTransformsException async = assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+    InvalidConfigurationException async = assertThrowsExactly(
+      InvalidConfigurationException.class,
       () -> modifyRequest(interceptor, request, attributes("DynamoDb", ClientType.ASYNC, "PutItem"))
     );
-    DynamoDbEncryptionTransformsException unknown = assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+    UnsupportedRequestException unknown = assertThrowsExactly(
+      UnsupportedRequestException.class,
       () -> modifyRequest(interceptor, request, attributes("DynamoDb", ClientType.SYNC, "NewOp"))
     );
     assertEquals(
@@ -391,8 +391,8 @@ class DynamoDbEncryptionInterceptorTest {
       .tableConfigs(config(TABLE))
       .build();
     PutItemRequest request = PutItemRequest.builder().tableName(TABLE).item(ITEM).build();
-    DynamoDbEncryptionTransformsException error = assertThrowsExactly(
-      DynamoDbEncryptionTransformsException.class,
+    UnsupportedRequestException error = assertThrowsExactly(
+      UnsupportedRequestException.class,
       () -> modifyRequest(interceptor, request, attributes("DynamoDb", ClientType.SYNC, null))
     );
     assertEquals(

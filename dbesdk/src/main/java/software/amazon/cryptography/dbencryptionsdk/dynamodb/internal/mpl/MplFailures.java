@@ -13,14 +13,11 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomCo
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ErrorKind;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyStoreTableResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoResponseException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Resource;
@@ -30,9 +27,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Security
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionBuilders;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
@@ -234,7 +231,7 @@ public final class MplFailures {
     // A CustomComponentException's cause is the caller's own exception, however many libraries
     // were in between, so a caller who catches it reads their exception from getCause().
     Throwable cause = deciding instanceof CustomComponentException ? deciding.getCause() : failure;
-    return builderFor(deciding.kind())
+    return ExceptionBuilders.forKind(deciding.kind())
       .message(failure.getMessage())
       .cause(cause)
       .retryKind(deciding.retryKind().orElse(null))
@@ -292,28 +289,6 @@ public final class MplFailures {
       .resource(component != null ? component : resource(mpl.resource()))
       .retryKind(retryKind(mpl))
       .build();
-  }
-
-  private static DynamoDbEncryptionException.Builder builderFor(ErrorKind kind) {
-    return switch (kind) {
-      case VALIDATION -> ValidationException.builder();
-      case INVALID_CONFIGURATION -> InvalidConfigurationException.builder();
-      case UNSUPPORTED_REQUEST -> UnsupportedRequestException.builder();
-      case INVALID_ITEM -> InvalidItemException.builder();
-      case MISSING_ENCRYPTION_ATTRIBUTES -> MissingEncryptionAttributesException.builder();
-      case MALFORMED_HEADER_OR_FOOTER -> MalformedHeaderOrFooterException.builder();
-      case VERIFICATION_FAILED -> VerificationFailedException.builder();
-      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
-      case INVALID_MATERIALS -> InvalidMaterialsException.builder();
-      case ACCESS_DENIED -> AccessDeniedException.builder();
-      case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
-      case THROTTLING -> ThrottlingException.builder();
-      case SERVICE -> ServiceException.builder();
-      case NO_RESPONSE -> NoResponseException.builder();
-      case CUSTOM_COMPONENT -> CustomComponentException.builder();
-      case SECURITY_PROVIDER -> SecurityProviderException.builder();
-      case INTERNAL -> InternalException.builder();
-    };
   }
 
   // The DB-ESDK kind of an MPL failure, for one MPL call or for each keyring attempt.

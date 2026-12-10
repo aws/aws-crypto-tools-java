@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Beacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.CompoundBeaconAssembler;
@@ -133,9 +134,10 @@ final class QueryBeaconizer {
       if (token instanceof Token.Attr attr) {
         boolean indirect = attr.s().startsWith("#");
         if (indirect && (curNames == null || !curNames.containsKey(attr.s()))) {
-          throw new DynamoDbEncryptionTransformsException(
-            "Name " + attr.s() + " not in ExpressionAttributeNameMap."
-          );
+          throw UnsupportedRequestException
+            .builder()
+            .message("Name " + attr.s() + " not in ExpressionAttributeNameMap.")
+            .build();
         }
         String oldName = indirect ? curNames.get(attr.s()) : attr.s();
         boolean exclude =
@@ -161,9 +163,10 @@ final class QueryBeaconizer {
       } else if (token instanceof Token.Value value) {
         String name = value.s();
         if (!oldValues.containsKey(name)) {
-          throw new DynamoDbEncryptionTransformsException(
-            name + " not found in ExpressionAttributeValueMap"
-          );
+          throw UnsupportedRequestException
+            .builder()
+            .message(name + " not found in ExpressionAttributeValueMap")
+            .build();
         }
         AttributeValue oldValue = oldValues.get(name);
         EqualityBeacon eb = beaconForValue(b, expr, pos, curNames, oldValues);
@@ -182,9 +185,10 @@ final class QueryBeaconizer {
         if (
           curValues.containsKey(name) && !curValues.get(name).equals(newValue)
         ) {
-          throw new DynamoDbEncryptionTransformsException(
-            name + " used in two different contexts, which is not allowed."
-          );
+          throw UnsupportedRequestException
+            .builder()
+            .message(name + " used in two different contexts, which is not allowed.")
+            .build();
         }
         curValues.put(name, newValue);
         acc.add(token);
@@ -374,11 +378,14 @@ final class QueryBeaconizer {
     if (b.isBeacon(name)) {
       Beacon beacon = b.getBeacon(name);
       if (beacon.isPartOnly()) {
-        throw new DynamoDbEncryptionTransformsException(
-          "Field " +
-          name +
-          " is encrypted, and has a PartOnly beacon, and so can only be used as part of a compound beacon."
-        );
+        throw UnsupportedRequestException
+          .builder()
+          .message(
+            "Field " +
+            name +
+            " is encrypted, and has a PartOnly beacon, and so can only be used as part of a compound beacon."
+          )
+          .build();
       }
       return beacon;
     }
@@ -390,17 +397,23 @@ final class QueryBeaconizer {
       return b.getBeacon(realName(names.get(name)));
     }
     if (b.encryptedFields().contains(name)) {
-      throw new DynamoDbEncryptionTransformsException(
-        "Field " +
-        name +
-        " is encrypted, and cannot be searched without a beacon."
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "Field " +
+          name +
+          " is encrypted, and cannot be searched without a beacon."
+        )
+        .build();
     }
-    throw new DynamoDbEncryptionTransformsException(
-      "Field " +
-      realName(names.get(name)) +
-      " is encrypted, and cannot be searched without a beacon."
-    );
+    throw UnsupportedRequestException
+      .builder()
+      .message(
+        "Field " +
+        realName(names.get(name)) +
+        " is encrypted, and cannot be searched without a beacon."
+      )
+      .build();
   }
 
   // Does attr token t name (or alias) a beacon or an encrypted field? (HasBeacon)
@@ -443,13 +456,16 @@ final class QueryBeaconizer {
       ) {
         CompoundBeaconAssembler compound = ((Beacon.Compound) beacon).beacon();
         if (!compound.isLessThanComparable(value)) {
-          throw new DynamoDbEncryptionTransformsException(
-            "The operation '" +
-            op.text() +
-            "' cannot be used with compound beacon " +
-            compound.name() +
-            ", unless the value is LessThanComparable."
-          );
+          throw UnsupportedRequestException
+            .builder()
+            .message(
+              "The operation '" +
+              op.text() +
+              "' cannot be used with compound beacon " +
+              compound.name() +
+              ", unless the value is LessThanComparable."
+            )
+            .build();
         }
       }
     }
@@ -465,11 +481,14 @@ final class QueryBeaconizer {
       op == Token.Symbol.BETWEEN ||
       op == Token.Symbol.BEGINS_WITH
     ) {
-      throw new DynamoDbEncryptionTransformsException(
-        "The operation '" +
-        op.text() +
-        "' cannot be used with a standard beacon."
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "The operation '" +
+          op.text() +
+          "' cannot be used with a standard beacon."
+        )
+        .build();
     }
   }
 
@@ -480,19 +499,23 @@ final class QueryBeaconizer {
     Map<String, AttributeValue> values
   ) {
     if (beacon instanceof Beacon.Standard) {
-      throw new DynamoDbEncryptionTransformsException(
-        "The operation BETWEEN cannot be used with a standard beacon."
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message("The operation BETWEEN cannot be used with a standard beacon.")
+        .build();
     }
     String leftValue = getStringFromValue(leftName, values, beacon);
     String rightValue = getStringFromValue(rightName, values, beacon);
     CompoundBeaconAssembler compound = ((Beacon.Compound) beacon).beacon();
     if (!compound.isBetweenComparable(leftValue, rightValue)) {
-      throw new DynamoDbEncryptionTransformsException(
-        "To use BETWEEN with compound beacon " +
-        compound.name() +
-        ", the part after any common prefix must be LessThanComparable."
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "To use BETWEEN with compound beacon " +
+          compound.name() +
+          ", the part after any common prefix must be LessThanComparable."
+        )
+        .build();
     }
   }
 
@@ -503,23 +526,29 @@ final class QueryBeaconizer {
     Beacon beacon
   ) {
     if (!values.containsKey(valueName)) {
-      throw new DynamoDbEncryptionTransformsException(
-        "Value " +
-        valueName +
-        " used in query string, but not supplied in value map."
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "Value " +
+          valueName +
+          " used in query string, but not supplied in value map."
+        )
+        .build();
     }
     AttributeValue value = values.get(valueName);
     if (value.type() != AttributeValue.Type.S) {
-      throw new DynamoDbEncryptionTransformsException(
-        "Value " +
-        valueName +
-        " supplied for compound beacon " +
-        beacon.name() +
-        " is of type " +
-        value.type() +
-        " but must be of type S (string)."
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "Value " +
+          valueName +
+          " supplied for compound beacon " +
+          beacon.name() +
+          " is of type " +
+          value.type() +
+          " but must be of type S (string)."
+        )
+        .build();
     }
     return value.s();
   }
@@ -572,12 +601,15 @@ final class QueryBeaconizer {
     String name
   ) {
     if (!isAllowedOnBeaconPred(expr, pos)) {
-      throw new DynamoDbEncryptionTransformsException(
-        "Function " +
-        expr.get(pos - 2).text() +
-        " cannot be used on encrypted fields, but it is being used with " +
-        name
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "Function " +
+          expr.get(pos - 2).text() +
+          " cannot be used on encrypted fields, but it is being used with " +
+          name
+        )
+        .build();
     }
   }
 

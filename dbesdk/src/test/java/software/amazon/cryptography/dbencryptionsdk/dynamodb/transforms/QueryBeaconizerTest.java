@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Beacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconKeyDerivation;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconPart;
@@ -129,8 +130,8 @@ class QueryBeaconizerTest {
       null
     );
 
-    DynamoDbEncryptionTransformsException ex = assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+    UnsupportedRequestException ex = assertThrows(
+      UnsupportedRequestException.class,
       () -> QueryBeaconizer.beaconize(version, in, keysFor(version), 0)
     );
     assertTrue(ex.getMessage().contains("size"));
@@ -148,8 +149,8 @@ class QueryBeaconizerTest {
       null
     );
 
-    DynamoDbEncryptionTransformsException ex = assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+    UnsupportedRequestException ex = assertThrows(
+      UnsupportedRequestException.class,
       () -> QueryBeaconizer.beaconize(version, in, keysFor(version), 0)
     );
     assertTrue(ex.getMessage().contains("standard beacon"));
@@ -172,8 +173,8 @@ class QueryBeaconizerTest {
       null
     );
 
-    DynamoDbEncryptionTransformsException ex = assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+    UnsupportedRequestException ex = assertThrows(
+      UnsupportedRequestException.class,
       () -> QueryBeaconizer.beaconize(version, in, keysFor(version), 0)
     );
     assertTrue(ex.getMessage().contains("two different contexts"));
@@ -195,8 +196,8 @@ class QueryBeaconizerTest {
       null
     );
 
-    DynamoDbEncryptionTransformsException ex = assertThrows(
-      DynamoDbEncryptionTransformsException.class,
+    UnsupportedRequestException ex = assertThrows(
+      UnsupportedRequestException.class,
       () -> QueryBeaconizer.beaconize(version, in, keysFor(version), 0)
     );
     assertTrue(ex.getMessage().contains("secret"));

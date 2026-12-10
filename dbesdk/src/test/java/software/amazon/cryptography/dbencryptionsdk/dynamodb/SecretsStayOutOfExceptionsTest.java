@@ -35,6 +35,7 @@ import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
+import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
@@ -42,7 +43,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Verifica
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.SelectorContext;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransformsException;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.OnDecryptRequest;
 import software.amazon.cryptography.materialproviders.OnDecryptResponse;
@@ -183,6 +183,35 @@ class SecretsStayOutOfExceptionsTest {
     assertNoSecret(secrets, VerificationFailedException.class, () -> encryptor(rawAes(WRAPPING_KEY)).decryptItem(tampered));
   }
 
+  // A failed item in a Query response is named by its position, so its key values stay out.
+  @Test
+  void aTamperedItemInAQueryResponseIsNamedByPositionOnly() {
+    Map<String, AttributeValue> stored = encrypted();
+    Map<String, AttributeValue> tampered = new HashMap<>(stored);
+    byte[] ciphertext = stored.get("secret").b().asByteArray();
+    ciphertext[ciphertext.length - 1] ^= 1;
+    tampered.put("secret", AttributeValue.fromB(SdkBytes.fromByteArray(ciphertext)));
+    List<String> secrets = secretsOf(stored);
+    addForms(secrets, ciphertext);
+    DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
+      .builder()
+      .tableConfigs(
+        DynamoDbTableEncryptionConfig.builder().tableName(TABLE).schema(SCHEMA).keyring(rawAes(WRAPPING_KEY)).build()
+      )
+      .build();
+
+    String message = assertNoSecret(
+      secrets,
+      VerificationFailedException.class,
+      () ->
+        transforms.queryOutputTransform(
+          QueryRequest.builder().tableName(TABLE).build(),
+          QueryResponse.builder().items(stored, tampered).build()
+        )
+    );
+    assertTrue(message.startsWith("Failed to decrypt item at index 1 of the Query response: "), message);
+  }
+
   @Test
   void aWrongWrappingKeyDoesNotShowEitherKey() {
     Map<String, AttributeValue> stored = encrypted();
@@ -298,7 +327,7 @@ class SecretsStayOutOfExceptionsTest {
       "last4UnitCompound < :v",
       Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("L-" + PLAINTEXT))
     );
-    String message = assertNoSecret(secretsOf(Map.of()), DynamoDbEncryptionTransformsException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Map.of()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("unless the value is LessThanComparable"), message);
   }
 
@@ -312,7 +341,7 @@ class SecretsStayOutOfExceptionsTest {
         ":hi", AttributeValue.fromS("L-" + PLAINTEXT + "z")
       )
     );
-    String message = assertNoSecret(secretsOf(Map.of()), DynamoDbEncryptionTransformsException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Map.of()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("the part after any common prefix must be LessThanComparable"), message);
   }
 

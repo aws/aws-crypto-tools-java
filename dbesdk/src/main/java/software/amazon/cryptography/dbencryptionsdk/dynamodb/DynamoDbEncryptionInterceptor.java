@@ -42,10 +42,10 @@ import software.amazon.awssdk.services.dynamodb.model.TransactWriteItemsResponse
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransformsException;
 
 /**
  * An SDK {@link ExecutionInterceptor} that encrypts items on their way to DynamoDB and decrypts
@@ -198,22 +198,29 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
   // request check passed, but it keeps the interceptor closed if the SDK ever calls one alone.
   private static String checkedOperation(ExecutionAttributes attributes) {
     if (!DDB_NAME.equals(attributes.getAttribute(SdkExecutionAttribute.SERVICE_NAME))) {
-      throw new DynamoDbEncryptionTransformsException(
-        "DynamoDbEncryptionInterceptor does not support use with services other than DynamoDb."
-      );
+      throw InvalidConfigurationException
+        .builder()
+        .message(
+          "DynamoDbEncryptionInterceptor does not support use with services other than DynamoDb."
+        )
+        .build();
     }
     if (attributes.getAttribute(SdkExecutionAttribute.CLIENT_TYPE) != ClientType.SYNC) {
-      throw new DynamoDbEncryptionTransformsException(
-        "DynamoDbEncryptionInterceptor does not support use with the Async client."
-      );
+      throw InvalidConfigurationException
+        .builder()
+        .message("DynamoDbEncryptionInterceptor does not support use with the Async client.")
+        .build();
     }
     String operation = attributes.getAttribute(SdkExecutionAttribute.OPERATION_NAME);
     // Set.of(...).contains(null) throws, and the attribute may be unset.
     if (operation == null || !SUPPORTED_OPERATIONS.contains(operation)) {
-      throw new DynamoDbEncryptionTransformsException(
-        "DynamoDbEncryptionInterceptor does not support use with unrecognized operation: " +
-        operation
-      );
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "DynamoDbEncryptionInterceptor does not support use with unrecognized operation: " +
+          operation
+        )
+        .build();
     }
     return operation;
   }
