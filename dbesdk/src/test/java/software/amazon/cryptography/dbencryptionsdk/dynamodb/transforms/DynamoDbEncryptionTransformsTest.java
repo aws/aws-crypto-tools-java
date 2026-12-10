@@ -214,12 +214,12 @@ class DynamoDbEncryptionTransformsTest {
       Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN, "other", CryptoAction.ENCRYPT_AND_SIGN, "signed", CryptoAction.SIGN_ONLY)
     );
     QueryRequest byKey = QueryRequest.builder().tableName(TABLE).keyConditionExpression("pk = :p AND secret = :v").build();
-    // The key condition is checked before the filter.
+    // The key condition is checked before the filter, whatever the names' alphabetical order.
     QueryRequest keyThenFilter = QueryRequest
       .builder()
       .tableName(TABLE)
-      .keyConditionExpression("other = :v")
-      .filterExpression("secret = :v")
+      .keyConditionExpression("secret = :v")
+      .filterExpression("other = :v")
       .build();
     QueryRequest byName = QueryRequest
       .builder()
@@ -229,14 +229,14 @@ class DynamoDbEncryptionTransformsTest {
       .expressionAttributeNames(Map.of("#s", "secret"))
       .build();
     ScanRequest scan = ScanRequest.builder().tableName(TABLE).filterExpression("begins_with(secret, :v)").build();
-    // The first encrypted attribute in the expression is named.
-    ScanRequest otherFirst = ScanRequest.builder().tableName(TABLE).filterExpression("other = :v AND secret = :v").build();
+    // The first encrypted attribute in the expression is named, not the alphabetically first.
+    ScanRequest secretFirst = ScanRequest.builder().tableName(TABLE).filterExpression("secret = :v AND other = :v").build();
 
     assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(byKey)));
-    assertEquals("Query is using encrypted field : other.", refusal(() -> client.queryInputTransform(keyThenFilter)));
+    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(keyThenFilter)));
     assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(byName)));
     assertEquals("Query is using encrypted field : secret.", refusal(() -> client.scanInputTransform(scan)));
-    assertEquals("Query is using encrypted field : other.", refusal(() -> client.scanInputTransform(otherFirst)));
+    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.scanInputTransform(secretFirst)));
   }
 
   // The names that TestBeaconize does not resolve to an encrypted attribute pass unchanged: a
