@@ -464,8 +464,9 @@ final class ExpressionEvaluator {
     return false;
   }
 
-  // DynamoDB stores only valid numbers, so an invalid one comes from the filter expression's
-  // values: the request has to change, not an item.
+  // A number that isn't valid fails the filter, which the request supplies, so the request is
+  // reported: usually the number is one of the expression's values, though it can also be an
+  // item's decrypted value.
   private static int compareFloat(String x, String y) {
     try {
       return FloatCompare.compareFloat(

@@ -308,7 +308,7 @@ public final class DynamoDbEncryptionTransforms {
             decrypted.add(
               removeBeacons(
                 table,
-                decryptAt(table, items.get(i), i, "for table " + tableName + " of the BatchGetItem")
+                decryptAt(table, items.get(i), i, "BatchGetItem", tableName)
               )
             );
           }
@@ -356,7 +356,7 @@ public final class DynamoDbEncryptionTransforms {
       } else {
         Map<String, AttributeValue> plaintext = removeBeacons(
           table,
-          decryptAt(table, response.item(), i, "of the TransactGetItems")
+          decryptAt(table, response.item(), i, "TransactGetItems", null)
         );
         result.add(ItemResponse.builder().item(plaintext).build());
       }
@@ -963,26 +963,29 @@ public final class DynamoDbEncryptionTransforms {
   ) {
     List<Map<String, AttributeValue>> decrypted = new ArrayList<>(items.size());
     for (int i = 0; i < items.size(); i++) {
-      decrypted.add(removeBeacons(table, decryptAt(table, items.get(i), i, "of the " + operation)));
+      decrypted.add(removeBeacons(table, decryptAt(table, items.get(i), i, operation, null)));
     }
     return decrypted;
   }
 
   // A read of several items names a failing item by its index in the response, never by its key
-  // values, which can be secret; the exception keeps the item's kind and details. Only failure
-  // paths build the message.
+  // values, which can be secret; the exception keeps the item's kind and details. The message is
+  // built only when an item fails.
   private static Map<String, AttributeValue> decryptAt(
     TableConfig table,
     Map<String, AttributeValue> item,
     int index,
-    String response
+    String operation,
+    String tableName
   ) {
     try {
       return table.itemCryptor().decryptItem(item);
     } catch (DynamoDbEncryptionException e) {
+      String inTable = tableName == null ? "" : "for table " + tableName + " ";
       throw ExceptionBuilders.located(
         e,
-        "Failed to decrypt item at index " + index + " " + response + " response: "
+        "Failed to decrypt item at index " + index + " " + inTable + "of the " + operation +
+        " response: "
       );
     }
   }
@@ -1001,7 +1004,7 @@ public final class DynamoDbEncryptionTransforms {
       encrypted.size()
     );
     for (int i = 0; i < encrypted.size(); i++) {
-      decrypted.add(decryptAt(table, encrypted.get(i), i, "of the " + operation));
+      decrypted.add(decryptAt(table, encrypted.get(i), i, operation, null));
     }
     requireExpressionLengths(originalContext.keyExpr(), originalContext.filterExpr());
     List<Map<String, AttributeValue>> filtered = search.filterResults(

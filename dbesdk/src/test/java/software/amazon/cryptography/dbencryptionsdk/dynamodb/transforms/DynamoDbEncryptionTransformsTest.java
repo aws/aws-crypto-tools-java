@@ -250,6 +250,8 @@ class DynamoDbEncryptionTransformsTest {
   private static final VerificationFailedException ATTEMPT = VerificationFailedException
     .builder()
     .message("attempt")
+    .service(Service.KMS)
+    .resource(KmsKeyResource.of("attempt key"))
     .build();
   private static final VerificationFailedException TAMPERED = VerificationFailedException
     .builder()

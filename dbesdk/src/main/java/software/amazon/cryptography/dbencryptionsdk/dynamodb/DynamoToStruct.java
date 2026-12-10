@@ -31,8 +31,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
  * order. Numbers are DynamoDB-normalized (see {@link NumberNormalizer}).
  *
  * <p>A value that can't be converted, in either direction, throws {@link InvalidItemException},
- * with a message that names what is wrong without the value. A caller that converts a request's
- * value instead of an item's reports it as that request's.
+ * with a message that names what is wrong without the value. The query rewrite reports the same
+ * failure for a request's value as {@code UnsupportedRequestException}.
  */
 public final class DynamoToStruct {
 

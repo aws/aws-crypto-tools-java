@@ -2,6 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
 
@@ -224,6 +226,7 @@ class ExpressionEvaluatorTest {
       () -> eval("a < :v", item, null, Map.of(":v", AttributeValue.fromN("1x")))
     );
     assertEquals("Invalid character in number.", thrown.getMessage());
+    assertInstanceOf(InvalidItemException.class, thrown.getCause());
   }
 
   @Test

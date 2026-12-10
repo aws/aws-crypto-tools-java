@@ -2,6 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -251,6 +252,7 @@ class StandardBeaconHasherTest {
       () -> beacon.getBeaconValue(AttributeValue.fromBool(true), key, false, 0)
     );
     assertEquals("Beacon setb has style AsSet, but attribute has type BOOL.", notASet.getMessage());
+    assertInstanceOf(InvalidItemException.class, notASet.getCause());
     UnsupportedRequestException noMember = assertThrowsExactly(
       UnsupportedRequestException.class,
       () -> primitive(32, 0).getBeaconValue(AttributeValue.builder().build(), key, false, 0)
