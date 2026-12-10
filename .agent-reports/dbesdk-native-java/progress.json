@@ -586,9 +586,11 @@
     }
   },
   "run": {
-    "active": true,
+    "active": false,
     "assignment": "Work through the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (operator assignment 2026-12-10, second run): 1. OneErrorFormat (D-016, D-054, D-053): delete DynamoDbItemEncryptorException, DynamoDbEncryptionTransformsException, DynamoToStructException, BeaconException, convert every site to a dynamodb.exceptions kind, list each site; decide over-long Query/Scan expression kind and AttributeValue-with-no-member kind; Q13 positions; null args stay NPE; rerun Q9 test; batches by exception type, push when all four gone. 2. EncryptedDataKeyDescription (propose shape from PR #16 first). 3. Decision-ID sweep (D-050). 4. Beacon follow-ups D-055..D-058 and silent-skip report (D-053), not D-060/D-061. 5. NamingSweep (D-059). After items 1 and 2 compile PR #16 errorhandling/ in a scratch copy. Push each finished component with push-branch.sh under the temporary exception and watch dbesdk-native-conformance.yml. Do not build on run 2026-12-10-1's decisions 1-6. Stop cleanly between components when the session gets long. Deliverable: run report and updated planning/work-queue.md.",
+    "ended": "2026-12-10T19:17:47Z",
     "report": ".agent-reports/dbesdk-native-java/runs/2026-12-10-2.md",
+    "seconds": 3426,
     "started": "2026-12-10T18:20:41Z",
     "stop_blocks": 1
   },
@@ -781,6 +783,15 @@
       "seconds": 3618,
       "started": "2026-12-10T00:58:21Z",
       "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Work through the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (operator assignment 2026-12-10, second run): 1. OneErrorFormat (D-016, D-054, D-053): delete DynamoDbItemEncryptorException, DynamoDbEncryptionTransformsException, DynamoToStructException, BeaconException, convert every site to a dynamodb.exceptions kind, list each site; decide over-long Query/Scan expression kind and AttributeValue-with-no-member kind; Q13 positions; null args stay NPE; rerun Q9 test; batches by exception type, push when all four gone. 2. EncryptedDataKeyDescription (propose shape from PR #16 first). 3. Decision-ID sweep (D-050). 4. Beacon follow-ups D-055..D-058 and silent-skip report (D-053), not D-060/D-061. 5. NamingSweep (D-059). After items 1 and 2 compile PR #16 errorhandling/ in a scratch copy. Push each finished component with push-branch.sh under the temporary exception and watch dbesdk-native-conformance.yml. Do not build on run 2026-12-10-1's decisions 1-6. Stop cleanly between components when the session gets long. Deliverable: run report and updated planning/work-queue.md.",
+      "ended": "2026-12-10T19:17:47Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-10-2.md",
+      "seconds": 3426,
+      "started": "2026-12-10T18:20:41Z",
+      "stop_blocks": 1
     }
   ]
 }
