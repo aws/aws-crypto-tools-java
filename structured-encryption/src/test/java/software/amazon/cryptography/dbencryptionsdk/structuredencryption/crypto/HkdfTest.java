@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.security.NoSuchAlgorithmException;
-
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.SecurityProviderException;
 

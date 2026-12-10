@@ -5,7 +5,9 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.except
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 class StructuredEncryptionExceptionTest {
 
@@ -49,6 +51,18 @@ class StructuredEncryptionExceptionTest {
       .message("bug")
       .cause(new IllegalStateException("bug"))
       .build();
+
+    assertFalse(thrown.retryable());
+  }
+
+  // Throwable.initCause refuses only an exception as its own cause, so a chain can loop.
+  @Test
+  @Timeout(value = 5, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+  void aCauseChainThatLoopsEnds() {
+    IllegalStateException first = new IllegalStateException("first");
+    IllegalStateException second = new IllegalStateException("second", first);
+    first.initCause(second);
+    InternalException thrown = InternalException.builder().message("bug").cause(first).build();
 
     assertFalse(thrown.retryable());
   }

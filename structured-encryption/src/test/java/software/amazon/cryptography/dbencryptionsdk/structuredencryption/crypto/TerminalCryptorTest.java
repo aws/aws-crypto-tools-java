@@ -1,8 +1,8 @@
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.security.InvalidKeyException;
+import java.util.Arrays;
 import javax.crypto.AEADBadTagException;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto.FieldKeyDerivation.FieldKey;
@@ -27,6 +27,8 @@ class TerminalCryptorTest {
     Path.ofAttribute("attr")
   );
   private static final byte[] STRING_TYPE_ID = { 0x00, 0x01 };
+  // AES rejects a 7-byte key, so the cipher fails before it reads any data.
+  private static final FieldKey SHORT_KEY = new FieldKey(sequence(7), sequence(12));
 
   @Test
   void roundTripRecoversTypeIdAndValue() {
@@ -78,10 +80,6 @@ class TerminalCryptorTest {
     );
     assertEquals("cipherTxt too short.", thrown.getMessage());
   }
-
-  // AES rejects a 7-byte key, so the cipher fails before it reads any data; the exception carries
-  // the JCE's message.
-  private static final FieldKey SHORT_KEY = new FieldKey(sequence(7), sequence(12));
 
   @Test
   void aCipherFailureOnEncryptCopiesTheJceMessage() {

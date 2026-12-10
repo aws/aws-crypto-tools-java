@@ -1,15 +1,19 @@
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire;
 
 import java.nio.charset.StandardCharsets;
+import java.security.NoSuchAlgorithmException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.MalformedHeaderOrFooterException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.SecurityProviderException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptedDataKey;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class HeaderTest {
@@ -332,5 +336,16 @@ class HeaderTest {
       () -> Header.verifyCommitment(commitKey, tampered, "HmacSHA384")
     );
     assertEquals("Key commitment mismatch.", thrown.getMessage());
+  }
+
+  @Test
+  void anUnavailableCommitmentMacCopiesTheJceMessage() {
+    SecurityProviderException thrown = assertThrowsExactly(
+      SecurityProviderException.class,
+      () -> Header.commitment(new byte[32], new byte[] { 1 }, "HmacNoSuchHash")
+    );
+
+    NoSuchAlgorithmException jce = assertInstanceOf(NoSuchAlgorithmException.class, thrown.getCause());
+    assertEquals(jce.getMessage(), thrown.getMessage());
   }
 }
