@@ -4456,6 +4456,104 @@
       "component": "CustomComponentErrors",
       "status": "TRUSTED",
       "probe": "P5 (supplier call not converted) fails it: the raw AwsServiceException reaches the caller"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "aHeaderInTheWrongFormIsMalformed",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "new test; failed before the conversion (DynamoDbItemEncryptorException thrown); probe: empty-header site made InvalidItemException, test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "keyringAndCmmAreExclusive",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion (old class thrown)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "missingKeyFailsBeforeThePlaintextPolicy",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "missingContextAttributesAreAllNamed",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "contextAttributeNeedsTheKeyFlag",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "aKeyNamedInDoNothingIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "rejectsWrongPartitionKeyAction",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "rejectsReservedAttributeName",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "rejectsDoNothingNotAllowedUnsigned",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "rejectsSignedAttributeThatIsAllowedUnsigned",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "decryptContextSelectedByHeaderVersion",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to MalformedHeaderOrFooterException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+      "test": "cryptoSchemaMapsActionsAndRejectsUnconfiguredInScope",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidItemException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbEncryptionInterceptorTest.java",
+      "test": "itemEncryptorFailuresPassThrough",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "now pins pass-through (message, no cause); failed before the conversion (cause was the old exception)"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "anAllowedUnsignedNameWithTheAwsCryptoPrefixIsRejected",
+      "component": "OneErrorFormat",
+      "status": "TRUSTED",
+      "probe": "kind changed to InvalidConfigurationException; the old class no longer exists, and the test pins the exact class"
     }
   ]
 }
