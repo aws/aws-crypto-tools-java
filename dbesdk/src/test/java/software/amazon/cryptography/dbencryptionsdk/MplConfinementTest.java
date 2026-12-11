@@ -17,7 +17,7 @@ import com.tngtech.archunit.lang.ArchRule;
  * supplier's response.
  *
  * <p>Public configuration types may still name MPL handle types (keyring, CMM,
- * algorithm suite, key store), because the examples build them and pass them in, so
+ * algorithm suite, key store), because callers build those and pass them in, so
  * the rule is on calls and constructions, not on every reference.
  */
 @AnalyzeClasses(
@@ -51,5 +51,5 @@ class MplConfinementTest {
         )
       )
     )
-    .because("MPL access stays in dynamodb.internal.mpl");
+    .because("every MPL call is then in one package, where the MPL boundary can be reviewed");
 }

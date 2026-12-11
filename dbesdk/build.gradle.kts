@@ -72,8 +72,8 @@ dependencies {
     api("software.amazon.awssdk:dynamodb-enhanced")
 
     // The native Material Providers Library (../mpl, included in settings.gradle.kts).
-    // api: callers build the MPL keyrings and key stores they use with
-    // this library. The CMM calls live in StructuredEncryption; this library's MPL calls
+    // api: callers build the MPL keyrings and key stores they use with this library. The
+    // CMM calls live in StructuredEncryption; this library's MPL calls
     // (key-store getBeaconKey, the default CMM around a keyring, the branch key ID
     // response) are confined to dynamodb.internal.mpl (MplConfinementTest).
     api("software.amazon.cryptography:aws-cryptographic-material-providers:$materialProvidersVersion")
