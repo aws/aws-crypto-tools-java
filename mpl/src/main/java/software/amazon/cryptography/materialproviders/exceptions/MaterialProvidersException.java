@@ -25,7 +25,7 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  *
  * <p>{@link #getMessage()} appends the service, resource, AWS error code, and request ID, when present, to the message
  * the exception was built with, so logs and stack traces show them, for example
- * {@code KMS Decrypt was denied (AWS KMS, KMS key arn:aws:kms:..., AccessDeniedException, request 6f1c2e9a)}.
+ * {@code KMS Decrypt was denied (AWS KMS, KMS key arn:aws:kms:..., AccessDeniedException, Request ID: 6f1c2e9a)}.
  */
 public abstract class MaterialProvidersException extends RuntimeException {
 
@@ -59,7 +59,7 @@ public abstract class MaterialProvidersException extends RuntimeException {
       details.add(resource.toString());
     }
     errorCode().ifPresent(details::add);
-    requestId().ifPresent(id -> details.add("request " + id));
+    requestId().ifPresent(id -> details.add("Request ID: " + id));
     if (details.length() == 0) {
       return message;
     }

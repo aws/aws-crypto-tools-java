@@ -134,7 +134,7 @@ class MaterialProvidersExceptionTest {
       SampleException.builder().message("m").resource(new SampleResource()).build().getMessage()
     );
     assertEquals(
-      "m (AccessDeniedException, request req-1)",
+      "m (AccessDeniedException, Request ID: req-1)",
       SampleException.builder().message("m").cause(awsError("AccessDeniedException", "req-1")).build().getMessage()
     );
   }
@@ -148,7 +148,7 @@ class MaterialProvidersExceptionTest {
       .resource(new SampleResource())
       .cause(new RuntimeException("wrapper", awsError("AccessDeniedException", "req-1")))
       .build();
-    String expected = "KMS Decrypt was denied (AWS KMS, keyring my-keyring, AccessDeniedException, request req-1)";
+    String expected = "KMS Decrypt was denied (AWS KMS, keyring my-keyring, AccessDeniedException, Request ID: req-1)";
     assertEquals(expected, all.getMessage());
     assertTrue(all.toString().endsWith(": " + expected));
   }
