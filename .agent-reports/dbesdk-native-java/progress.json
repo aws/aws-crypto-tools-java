@@ -42,6 +42,19 @@
       "status": "done",
       "updated": "2026-12-11T20:21:34Z"
     },
+    "B2-PartitionWritePath": {
+      "attempts": {},
+      "base": "ec7ef1228ff2c7fdbc2c7fb775efcf3d87257191",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/transforms/PartitionWritePathTest.java",
+        "dbesdk/src/test/java/**/internal/search/DefaultPartitionSelectorTest.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-11T20:40:14Z"
+    },
     "B2-QueryBeaconization": {
       "attempts": {},
       "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",

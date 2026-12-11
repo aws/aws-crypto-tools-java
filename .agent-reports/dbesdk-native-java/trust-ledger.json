@@ -5429,6 +5429,76 @@
       "component": "B1-PartitionConfiguration",
       "status": "TRUSTED",
       "probe": "P17: compared the configured Integer instead of the resolved count; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "theSelectorsPartitionIsTheOneTheBeaconIsHashedFor",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q1 selector result replaced by 0; Q2 encrypted beacons computed for 0; Q13 logical name replaced by table name: failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "aBeaconWithItsOwnCountHashesThePartitionModuloThatCount",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q3 hasher dropped the modulo: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "withOnePartitionTheSelectorIsNotCalled",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q4 selector called with one partition: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "aPartitionNotBelowTheMaximumIsRejected",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q5 accepted partition == maximum: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "aNegativePartitionIsRejected",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q6 dropped the negative check: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "aSelectorThatThrowsFailsTheWriteAsACustomComponentOfTheTable",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q7 no conversion; Q8 no resource: failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "eachBatchWriteAndTransactWritePutGetsItsOwnPartition",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q9 selector called twice per put: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "resolvingAttributesCallsTheSelector",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q10 ResolveAttributes used partition 0 without the selector: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "theDefaultSelectorChoosesEveryPartitionBelowTheMaximumAndNoOther",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q11 always 0; Q12 modulo maximum + 1 (survived the first version, which read beacons; rewritten to read partitions): failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionWritePathTest.java",
+      "test": "aDeleteChoosesNoPartition",
+      "component": "B2-PartitionWritePath",
+      "status": "TRUSTED",
+      "probe": "Q14 BatchWriteItem delete called the selector: failed"
     }
   ]
 }

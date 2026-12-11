@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-11, run 2026-12-11-2), DdbMiddlewareConfig.dfy, PutItemTransform.dfy, BatchWriteItemTransform.dfy, TransactWriteItemsTransform.dfy, AttributeResolver.dfy, ConfigToInfo.dfy.
+- [x] 2. Smithy model: PartitionSelector resource, GetPartitionNumber(item, numberOfPartitions, logicalTableName) -> partitionNumber.
+- [x] 3. .dfy read: GetRandomPartition 34-58 and its four callers; DefaultPartitionSelector 276-315.
+- [x] 4. Contracts: one partition per written item, used for both signed and encrypted beacons; no selector call with one partition.
+- [x] 5. Tests: PartitionWritePathTest (9), each failed to compile before the change and was probed (Q1-Q13, trust ledger).
+- [x] 6. Spec prose: search-config.md#partition-selector (Dafny annotation at 298-299); no disagreement.
+- [x] 7. Non-obvious: Dafny's message says "no more than" for a value equal to the maximum; native says "less than". The default keeps Dafny's modulo bias.
+- [x] 8. Non-goals: spec section 4.
+- [x] 9. Spec written: B2-PartitionWritePath.md.
+- [x] 10. Source pointers: header of the spec.
+- [x] 11. Decisions: O-017 (a) and the PR #16 example fix the shape and kinds; D-034 the conversion; no new decision.
