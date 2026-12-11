@@ -426,6 +426,8 @@ class BeaconConfigConverterTest {
     );
     StandardBeacon three = StandardBeacon.builder().name("secret").bitLength(16).numberOfPartitions(3).build();
     assertTrue(rejection(config(three).maximumNumberOfPartitions(2).build()).startsWith("Constrained numberOfPartitions"));
+    // The example's configuration: one partition per beacon under a maximum of 2.
+    assertTrue(BeaconConfigConverter.convert(table(config(one).maximumNumberOfPartitions(2).build())).isPresent());
   }
 
   // Written as partition 5, a beacon with N partitions hashes as partition 5 % N (Beacon.dfy 151-160):

@@ -10,8 +10,8 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * BeaconConfig.Builder#partitionSelector}; without one, each item goes to a random partition.
  *
  * <p>It is called for each item that PutItem, BatchWriteItem or a TransactWriteItems Put writes,
- * when {@link BeaconConfig#maximumNumberOfPartitions()} is more than 1. It may be called
- * concurrently from several threads.
+ * and for each ResolveAttributes call, when {@link BeaconConfig#maximumNumberOfPartitions()} is more
+ * than 1.
  */
 @FunctionalInterface
 public interface PartitionSelector {

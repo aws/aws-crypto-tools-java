@@ -248,9 +248,8 @@ public final class BeaconConfigConverter {
     Map<String, VirtualFieldEvaluator> virtualFields,
     Map<String, Beacon> beacons
   ) {
-    // BeaconConfig.build() checked these: the maximum is 1 when unset, the default the maximum.
-    int maximumPartitions = config.maximumNumberOfPartitions().orElse(1);
-    int defaultPartitions = config.defaultNumberOfPartitions().orElse(maximumPartitions);
+    int maximumPartitions = config.maximumNumberOfPartitions();
+    int defaultPartitions = config.defaultNumberOfPartitions();
     Map<String, Set<TermLoc>> virtualLocations = virtualFieldLocations(virtualFields);
     Map<String, StandardBeaconHasher> standard = new LinkedHashMap<>();
     for (StandardBeacon beacon : config.standardBeacons()) {

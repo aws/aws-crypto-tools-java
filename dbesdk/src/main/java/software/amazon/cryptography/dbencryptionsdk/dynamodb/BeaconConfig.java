@@ -5,9 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalInt;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 
@@ -21,7 +19,8 @@ import software.amazon.cryptography.materialproviders.keystore.KeyStore;
  */
 public final class BeaconConfig {
 
-  // ConfigToInfo.dfy 336 accepts a maximum below 255 only; the Dafny-era Java builder rejects 0.
+  // ConvertVersionWithSource rejects a maximum of 255 or more; Dafny reads 0 as unset, but the
+  // Dafny-era Java builder rejects it before Dafny runs.
   private static final int LARGEST_MAXIMUM_NUMBER_OF_PARTITIONS = 254;
 
   private final List<StandardBeacon> standardBeacons;
@@ -103,17 +102,17 @@ public final class BeaconConfig {
     return keySource;
   }
 
-  /** How many partitions each item's beacons can be written to; empty means 1. */
-  public OptionalInt maximumNumberOfPartitions() {
-    return optionalInt(maximumNumberOfPartitions);
+  /** How many partitions each item's beacons can be written to: the value set, else 1. */
+  public int maximumNumberOfPartitions() {
+    return maximumNumberOfPartitions == null ? 1 : maximumNumberOfPartitions;
   }
 
   /**
    * How many partitions a beacon that doesn't set {@link StandardBeacon.Builder#numberOfPartitions}
-   * is split across; empty means {@link #maximumNumberOfPartitions()}.
+   * is split across: the value set, else {@link #maximumNumberOfPartitions()}.
    */
-  public OptionalInt defaultNumberOfPartitions() {
-    return optionalInt(defaultNumberOfPartitions);
+  public int defaultNumberOfPartitions() {
+    return defaultNumberOfPartitions == null ? maximumNumberOfPartitions() : defaultNumberOfPartitions;
   }
 
   /** The selector set on the builder; empty when each item goes to a random partition. */
@@ -121,14 +120,11 @@ public final class BeaconConfig {
     return Optional.ofNullable(partitionSelector);
   }
 
-  private static OptionalInt optionalInt(Integer value) {
-    return value == null ? OptionalInt.empty() : OptionalInt.of(value);
-  }
-
   /**
-   * Equal when the lists, in order, the key sources and the partition counts are equal, and the key
-   * store and partition selector are the same objects: neither has value equality of its own, so
-   * they compare by identity.
+   * Equal when the lists, in order, the key sources and the {@linkplain #maximumNumberOfPartitions()
+   * partition counts} are equal, and the key store and partition selector are the same objects:
+   * neither has value equality of its own, so they compare by identity. The counts are compared as
+   * resolved, so an unset maximum equals a maximum of 1.
    */
   @Override
   public boolean equals(Object o) {
@@ -146,8 +142,8 @@ public final class BeaconConfig {
       signedParts.equals(other.signedParts) &&
       keyStore == other.keyStore &&
       keySource.equals(other.keySource) &&
-      Objects.equals(maximumNumberOfPartitions, other.maximumNumberOfPartitions) &&
-      Objects.equals(defaultNumberOfPartitions, other.defaultNumberOfPartitions) &&
+      maximumNumberOfPartitions() == other.maximumNumberOfPartitions() &&
+      defaultNumberOfPartitions() == other.defaultNumberOfPartitions() &&
       partitionSelector == other.partitionSelector
     );
   }
@@ -162,8 +158,8 @@ public final class BeaconConfig {
     hashCode = 31 * hashCode + signedParts.hashCode();
     hashCode = 31 * hashCode + System.identityHashCode(keyStore);
     hashCode = 31 * hashCode + keySource.hashCode();
-    hashCode = 31 * hashCode + Objects.hashCode(maximumNumberOfPartitions);
-    hashCode = 31 * hashCode + Objects.hashCode(defaultNumberOfPartitions);
+    hashCode = 31 * hashCode + maximumNumberOfPartitions();
+    hashCode = 31 * hashCode + defaultNumberOfPartitions();
     hashCode = 31 * hashCode + System.identityHashCode(partitionSelector);
     return hashCode;
   }
@@ -308,7 +304,7 @@ public final class BeaconConfig {
       return config;
     }
 
-    // ConvertVersionWithSource checks these first (ConfigToInfo.dfy 335-360).
+    // ConvertVersionWithSource checks these before any beacon.
     private void checkPartitionCounts() {
       int maximum = maximumNumberOfPartitions == null ? 1 : maximumNumberOfPartitions;
       if (maximum < 1 || maximum > LARGEST_MAXIMUM_NUMBER_OF_PARTITIONS) {

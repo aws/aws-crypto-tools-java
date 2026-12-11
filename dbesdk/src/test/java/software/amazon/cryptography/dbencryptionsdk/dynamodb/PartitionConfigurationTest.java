@@ -63,9 +63,9 @@ class PartitionConfigurationTest {
     String message = "Invalid maximumNumberOfPartitions specified, 255, must be 0 < maximumNumberOfPartitions < 255.";
     assertEquals(message, rejection(beaconConfig().maximumNumberOfPartitions(255)));
     assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().maximumNumberOfPartitions(0).build());
-    assertEquals(OptionalInt.of(254), beaconConfig().maximumNumberOfPartitions(254).build().maximumNumberOfPartitions());
-    assertEquals(OptionalInt.of(1), beaconConfig().maximumNumberOfPartitions(1).build().maximumNumberOfPartitions());
-    assertEquals(OptionalInt.empty(), beaconConfig().build().maximumNumberOfPartitions());
+    assertEquals(254, beaconConfig().maximumNumberOfPartitions(254).build().maximumNumberOfPartitions());
+    assertEquals(2, beaconConfig().maximumNumberOfPartitions(2).build().maximumNumberOfPartitions());
+    assertEquals(1, beaconConfig().build().maximumNumberOfPartitions());
   }
 
   @Test
@@ -83,8 +83,8 @@ class PartitionConfigurationTest {
       () -> beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(0).build()
     );
     BeaconConfig config = beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(2).build();
-    assertEquals(OptionalInt.of(2), config.defaultNumberOfPartitions());
-    assertEquals(OptionalInt.empty(), beaconConfig().maximumNumberOfPartitions(3).build().defaultNumberOfPartitions());
+    assertEquals(2, config.defaultNumberOfPartitions());
+    assertEquals(3, beaconConfig().maximumNumberOfPartitions(3).build().defaultNumberOfPartitions());
   }
 
   @Test
@@ -109,5 +109,16 @@ class PartitionConfigurationTest {
     assertNotEquals(config, config.toBuilder().defaultNumberOfPartitions(3).build());
     assertTrue(config.toString().contains("maximumNumberOfPartitions=4"), config.toString());
     assertTrue(config.toString().contains("defaultNumberOfPartitions=2"), config.toString());
+  }
+
+  // Equality compares the resolved counts, as for every defaulted value. An explicit default equal
+  // to the maximum is rejected, so only the maximum can be compared this way.
+  @Test
+  void anUnsetMaximumEqualsAMaximumOfOne() {
+    BeaconConfig unset = beaconConfig().build();
+    BeaconConfig one = unset.toBuilder().maximumNumberOfPartitions(1).build();
+
+    assertEquals(unset, one);
+    assertEquals(unset.hashCode(), one.hashCode());
   }
 }

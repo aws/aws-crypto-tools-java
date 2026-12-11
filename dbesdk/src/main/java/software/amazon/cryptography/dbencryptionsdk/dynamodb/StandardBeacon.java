@@ -92,7 +92,7 @@ public final class StandardBeacon {
 
   /**
    * How many partitions the beacon is split across; empty when it takes {@link
-   * BeaconConfig#defaultNumberOfPartitions()}.
+   * BeaconConfig#defaultNumberOfPartitions()}, which only the beacon configuration knows.
    */
   public OptionalInt numberOfPartitions() {
     return numberOfPartitions == null ? OptionalInt.empty() : OptionalInt.of(numberOfPartitions);
@@ -104,7 +104,8 @@ public final class StandardBeacon {
    * to its name equals one whose location is set to its name. A field passed to {@link
    * Builder#virtualField} is not compared: the field listed under its name is the one used, and
    * when exactly one is listed {@link BeaconConfig.Builder#build()} requires the passed field to
-   * equal it.
+   * equal it. The number of partitions is compared as set: an unset one resolves only in a beacon
+   * configuration, so a beacon without it differs from one that sets the configuration's default.
    */
   @Override
   public boolean equals(Object o) {
