@@ -20,8 +20,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidC
 // Some mistakes are left to the checks that run when the configuration is converted, because their
 // messages say what is wrong: a name with no listed object, a part or virtual field name that
 // conversion rejects for being listed twice, the beacon of a style or of a listed encrypted part
-// under a name listed twice, and every constructor part when a shared encrypted part, or one of the
-// compound beacon's own, has a beacon that is not listed exactly once.
+// under a name listed twice, and every constructor part of a compound beacon whose own encrypted
+// parts, or the shared encrypted parts its constructors name, have a beacon not listed exactly once.
 final class BeaconReferences {
 
   private static final String STANDARD_BEACONS = "standardBeacons";
@@ -155,30 +155,28 @@ final class BeaconReferences {
     }
   }
 
-  // Conversion fails before it reads the compound beacon's constructors when a shared encrypted part,
-  // or one of the compound beacon's own, has a beacon that is listed twice (AddStandardBeacons,
-  // "Duplicate StandardBeacon name") or not at all (GetEncryptedParts, "... refers to standard beacon
-  // N which is not configured."; ConvertConfig converts the shared parts before any compound beacon,
-  // and CreateCompoundBeacon its own parts before AddConstructors). Matching a constructor part would
-  // point at a fix that conversion then rejects.
+  // Conversion fails before it reads the compound beacon's constructors when one of its own
+  // encrypted parts, or a shared encrypted part a constructor names, has a beacon that is listed
+  // twice (AddStandardBeacons, "Duplicate StandardBeacon name") or not at all (GetEncryptedParts,
+  // "... refers to standard beacon N which is not configured."; CreateCompoundBeacon converts its
+  // encrypted parts before AddConstructors). Matching a constructor part would point at a fix that
+  // conversion then rejects.
   private static boolean hasEncryptedPartWithoutOneListedBeacon(CompoundBeacon compound, BeaconConfig config) {
-    for (EncryptedPart part : config.encryptedParts()) {
-      if (!isListedOnce(part.beacon().name(), config)) {
-        return true;
-      }
-    }
     for (EncryptedPart part : compound.encrypted()) {
       if (!isListedOnce(part.beacon().name(), config)) {
         return true;
       }
     }
+    for (CompoundBeaconConstructor constructor : compound.constructors()) {
+      for (CompoundBeaconConstructorPart part : constructor.parts()) {
+        for (EncryptedPart shared : named(config.encryptedParts(), p -> p.beacon().name(), part.name())) {
+          if (!isListedOnce(shared.beacon().name(), config)) {
+            return true;
+          }
+        }
+      }
+    }
     return false;
-  }
-
-  // The referrer as the start of a sentence.
-  private static String sentence(Supplier<String> referrer) {
-    String subject = referrer.get();
-    return Character.toUpperCase(subject.charAt(0)) + subject.substring(1);
   }
 
   private static boolean isListedOnce(String beaconName, BeaconConfig config) {
@@ -284,5 +282,11 @@ final class BeaconReferences {
         " lists " + listed + "; they differ in " + difference + ". Pass the object listed in " + listName + "."
       )
       .build();
+  }
+
+  // The referrer as the start of a sentence.
+  private static String sentence(Supplier<String> referrer) {
+    String subject = referrer.get();
+    return Character.toUpperCase(subject.charAt(0)) + subject.substring(1);
   }
 }

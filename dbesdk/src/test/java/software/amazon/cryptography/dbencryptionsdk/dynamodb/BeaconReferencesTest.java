@@ -483,9 +483,9 @@ class BeaconReferencesTest {
     }
   }
 
-  // Conversion fails before it reads a compound beacon's constructors when a shared encrypted part,
-  // or one of the beacon's own, has a beacon not listed exactly once, so none of its constructor
-  // parts is matched.
+  // Conversion fails before it reads a compound beacon's constructors when one of its own encrypted
+  // parts, or a shared encrypted part a constructor names, has a beacon not listed exactly once, so
+  // none of its constructor parts is matched.
   @Test
   void constructorPartsOfABeaconWithAnEncryptedPartNotListedOnceAreLeftToConversion() {
     StandardBeacon unlisted = beacon("other_secret").build();
@@ -498,17 +498,7 @@ class BeaconReferencesTest {
       .constructors(CompoundBeaconConstructor.of(CompoundBeaconConstructorPart.required(passed)))
       .build();
     assertDoesNotThrow(() -> config(LISTED).encryptedParts(shared).compoundBeacons(naming).build(), "shared part");
-    // Conversion rejects such a shared part first, whether or not a constructor names it.
     SignedPart otherSigned = SignedPart.builder().name("signed").prefix("X-").location("a.b").build();
-    assertDoesNotThrow(
-      () ->
-        config(LISTED)
-          .encryptedParts(shared)
-          .compoundBeacons(constructing(CompoundBeaconConstructorPart.required(otherSigned)))
-          .build(),
-      "unnamed shared part"
-    );
-
     EncryptedPart otherPrefix = EncryptedPart.builder().beacon(LISTED).prefix("R-").build();
     assertDoesNotThrow(
       () ->
@@ -520,13 +510,20 @@ class BeaconReferencesTest {
 
     StandardBeacon twice = beacon("twice").build();
     EncryptedPart sharedOverListedTwice = EncryptedPart.builder().beacon(twice).prefix("T-").build();
+    EncryptedPart namedOverListedTwice = EncryptedPart.builder().beacon(twice).prefix("U-").build();
+    CompoundBeacon namingTwice = CompoundBeacon
+      .builder()
+      .name("c")
+      .separator('.')
+      .constructors(CompoundBeaconConstructor.of(CompoundBeaconConstructorPart.required(namedOverListedTwice)))
+      .build();
     assertDoesNotThrow(
       () ->
         config(LISTED, twice, beacon("twice").bitLength(8).build())
           .encryptedParts(sharedOverListedTwice)
-          .compoundBeacons(constructing(CompoundBeaconConstructorPart.required(otherSigned)))
+          .compoundBeacons(namingTwice)
           .build(),
-      "shared part over a beacon listed twice"
+      "named shared part over a beacon listed twice"
     );
 
     // A constructor's signed part is skipped too: conversion never reaches it.
