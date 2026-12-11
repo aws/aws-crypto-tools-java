@@ -7,7 +7,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Shared utilities for the examples.
  *
- * <p>Each example writes items under a fixed partition key name such as "rawEcdhKeyringItem". If
+ * <p>Each example writes items under a fixed partition key value such as "rawEcdhKeyringItem". If
  * several runs of the examples use the same table at the same time, one run can overwrite another
  * run's item, and the other run then fails to decrypt what it reads back. {@link
  * #uniquePartitionKey(String)} appends a random suffix chosen once per JVM, so each run writes its
@@ -23,7 +23,7 @@ public final class ExampleUtils {
 
   /**
    * Returns a partition key value unique to this JVM process. Example: "rawEcdhKeyringItem" becomes
-   * "rawEcdhKeyringItem-482913"
+   * "rawEcdhKeyringItem-482913".
    */
   public static String uniquePartitionKey(String baseName) {
     return baseName + runSuffix();
@@ -31,8 +31,8 @@ public final class ExampleUtils {
 
   /**
    * Returns the suffix uniquePartitionKey appends in this JVM process, such as "-482913". Queries
-   * that read several items can filter on it, for example {@code contains(partition_key, :suffix)},
-   * so they see only the items this run wrote.
+   * that read several items can filter on it, for example
+   * {@code contains(partition_key, :runSuffix)}, so they see only the items this run wrote.
    */
   public static String runSuffix() {
     return "-" + RUN_SUFFIX;

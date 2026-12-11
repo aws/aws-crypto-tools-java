@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.enhanced;
 
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
@@ -10,8 +12,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.enhancedclient.Dyna
 
 /**
  * An item class like {@link SimpleItem} with one more attribute, attribute4, that is signed and
- * also included in the encryption context. A table schema built from it must include the primary
- * key in the encryption context too.
+ * also included in the encryption context. A table schema built from it must include the partition
+ * key and sort key in the encryption context too.
  */
 @DynamoDbBean
 public class SimpleEncryptionContextItem {

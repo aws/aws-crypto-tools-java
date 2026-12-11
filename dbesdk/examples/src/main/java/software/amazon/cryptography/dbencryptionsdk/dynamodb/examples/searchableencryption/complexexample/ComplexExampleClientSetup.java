@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption.complexexample;
 
 import java.time.Duration;
@@ -22,7 +24,7 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 /**
  * This class is used in an example to demonstrate complex queries you can perform using beacons.
  * The example data used is for demonstrative purposes only, and might not meet the distribution
- * and correlation uniqueness recommendations for beacons. See our documentation for whether
+ * and correlation uniqueness recommendations for beacons. See the DB-ESDK documentation for whether
  * beacons are right for your particular data set:
  * https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/searchable-encryption.html#are-beacons-right-for-me
  *
@@ -41,8 +43,9 @@ public final class ComplexExampleClientSetup {
     DynamoDbClient keyStoreDynamoDbClient,
     KmsClient keyStoreKmsClient
   ) {
-    // 1. Create Keystore and branch key.
-    //    These are the same constructions as in the Basic examples, which describe this in more detail.
+    // 1. Create the keystore.
+    //    This is the same construction as in BasicSearchableEncryptionExample, which describes
+    //    it in more detail.
     //    The keystore uses the caller's DynamoDB and AWS KMS clients. The returned client uses the
     //    keystore, so the caller must keep those clients open until it has closed the returned client.
     DynamoDbKeyStore keyStore = DynamoDbKeyStore
@@ -57,7 +60,7 @@ public final class ComplexExampleClientSetup {
     // 2. Define the standard beacons, encrypted parts, signed parts and constructors.
 
     // Standard beacons
-    // For this example, we use a standard beacon length of 4.
+    // This example uses a standard beacon length of 4.
     // The BasicSearchableEncryptionExample gives a more thorough consideration of beacon length.
     // For production applications, one should always exercise rigor when deciding beacon length,
     // including examining population size and considering performance.
@@ -223,9 +226,9 @@ public final class ComplexExampleClientSetup {
       .build();
 
     // Signed parts
-    // These are unencrypted attributes we would like to use in beacon queries.
+    // These are unencrypted attributes that this example uses in beacon queries.
     // In this example, all of these represent dates or times.
-    // Keeping these attributes unencrypted allows us to use them in comparison-based queries.
+    // Keeping these attributes unencrypted allows them to be used in comparison-based queries.
     // If a signed part is the first part in a compound beacon, then that part can be used in
     // comparison for sorting.
     SignedPart ticketModTimePart = SignedPart
@@ -256,8 +259,8 @@ public final class ComplexExampleClientSetup {
     //    optional, and the parts are written in the order they are listed. When an item is
     //    written, the compound beacon's constructors are tried in order, and the first one whose
     //    required parts are all on the item is used; an optional part that is missing is left
-    //    out. The constructors below build the PK and SK values for each record type in this
-    //    example. All their parts are required.
+    //    out. The constructors below build the values of the compound beacons PK, SK, PK1, SK1,
+    //    PK2, PK3 and SK3 for each record type in this example. All their parts are required.
 
     // The employee ID constructor only requires an employee ID.
     // If an item has an attribute with name "EmployeeID", it will match this constructor.
@@ -389,7 +392,7 @@ public final class ComplexExampleClientSetup {
       )
       // Define compound beacons
       // Compound beacon construction is defined in more detail in CompoundBeaconSearchableEncryptionExample.
-      // Note that the separator must not appear in any prefix, or in any value written into the
+      // The separator must not appear in any prefix, or in any value written into the
       // compound beacon. Writing an item fails if one of those values contains it.
       //
       // Add constructors to each compound beacon's constructor list in desired construction order.
@@ -399,8 +402,8 @@ public final class ComplexExampleClientSetup {
       // The client will evaluate constructors until one matches, and will use the first one that matches.
       // If no constructors match, an attribute value is not written for that beacon.
       // A general strategy is to add constructors with unique conditions at the beginning of the list,
-      //    and add constructors with general conditions at the end of the list. This would allow a given
-      //    item would trigger the constructor most specific to its attributes.
+      //    and add constructors with general conditions at the end of the list. This lets a given
+      //    item trigger the constructor most specific to its attributes.
       .compoundBeacons(
         CompoundBeacon
           .builder()
@@ -509,16 +512,17 @@ public final class ComplexExampleClientSetup {
 
     // 5. Decide how each attribute of your items is protected. BasicPutGetExample
     //    explains each action (encryptAndSign, signOnly, signAndIncludeInEncryptionContext,
-    //    doNothing), and why the partition and sort keys get none.
-    //     Every attribute you write must have an action; writing an item with any other attribute
-    //     fails.
+    //    doNothing), and why the table's keys get none. This example's table has only a
+    //    partition key, partition_key.
+    //    Every attribute you write must have an action; writing an item with any other attribute
+    //    fails.
 
     // Build the schema from these choices.
     ItemEncryptionSchema schema = ItemEncryptionSchema
       .builder()
       .partitionKeyName("partition_key")
       .encryptAndSign(
-        // Attributes used in beacons must be configured as ENCRYPT_AND_SIGN
+        // Attributes that standard beacons are built from must use encryptAndSign
         "EmployeeID",
         "TicketNumber",
         "ProjectName",
@@ -532,12 +536,14 @@ public final class ComplexExampleClientSetup {
         "City",
         "Severity",
         "Location",
-        // These are not beaconized attributes, but are sensitive data that must be encrypted
+        // These attributes are not used in beacons, but they hold sensitive data that
+        // must be encrypted.
         "Attendees",
         "Subject"
       )
-      // signed parts and unencrypted attributes can be configured as SIGN_ONLY or DO_NOTHING
-      // For this example, we will set these to SIGN_ONLY to ensure authenticity
+      // Signed parts must use signOnly or signAndIncludeInEncryptionContext. Other unencrypted
+      // attributes can also use doNothing.
+      // This example sets all of these to signOnly to ensure authenticity
       .signOnly(
         "TicketModTime",
         "MeetingStart",
@@ -553,7 +559,7 @@ public final class ComplexExampleClientSetup {
       )
       .build();
 
-    // 6. Set up table config
+    // 6. Set up the table's encryption configuration
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)

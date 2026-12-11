@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.keyring;
 
 import java.io.IOException;
@@ -27,12 +29,12 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsRsaKeyring;
 
 /**
  * This example sets up DynamoDB Encryption for the AWS SDK client using the KMS RSA Keyring. This
- * keyring uses a KMS RSA key pair to encrypt and decrypt records. The client uses the downloaded
- * public key to encrypt items it adds to the table. The keyring uses the private key to decrypt
- * existing table items it retrieves, by calling KMS' decrypt API.
+ * keyring uses a KMS RSA key pair to encrypt and decrypt items. The keyring uses the downloaded
+ * public key to encrypt items the client adds to the table. The keyring uses the private key to
+ * decrypt existing table items the client retrieves, by calling the AWS KMS Decrypt API.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  * This example also requires access to a KMS RSA key. For that key, you must have either:
@@ -54,8 +56,8 @@ public class KmsRsaKeyringExample {
   ) {
     // 1. Load UTF-8 encoded public key PEM file.
     //    You may have an RSA public key file already defined.
-    //    If not, the main method in this class will call
-    //    the KMS RSA key, retrieve its public key, and store it
+    //    If not, the main method in this class calls AWS KMS
+    //    to get the public key of the KMS RSA key, and stores it
     //    in a PEM file for example use.
     byte[] publicKeyUtf8EncodedBytes;
     try {
@@ -74,7 +76,7 @@ public class KmsRsaKeyringExample {
     // - publicKey: A byte[] of a UTF-8 encoded PEM file representing the public key for the key
     // passed into kmsKeyId
     // - encryptionAlgorithm: Must be either RSAES_OAEP_SHA_256 or RSAES_OAEP_SHA_1
-    // KmsClient.create() uses your environment's default region and credentials. The try block
+    // KmsClient.create() uses your environment's default Region and credentials. The try block
     // closes the client when it ends, so everything that uses the keyring stays inside it.
     try (KmsClient kmsClient = KmsClient.create()) {
       Keyring kmsRsaKeyring = AwsKmsRsaKeyring
@@ -95,9 +97,11 @@ public class KmsRsaKeyringExample {
       //    do different jobs, and you can use either one, both, or neither:
       //
       //    - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text
-      //      is treated as doNothing, without being listed anywhere. It lets you add new unsigned
-      //      attributes later just by naming them with the prefix, with no configuration change. Pick
-      //      the prefix before you write any items, and do not change it afterwards.
+      //      is treated as doNothing, without being listed anywhere. The prefix is compared as plain
+      //      text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+      //      you add new unsigned attributes later just by naming them with the prefix, with no
+      //      configuration change. Pick the prefix before you write any items, and do not change it
+      //      afterwards.
       //
       //    - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
       //      names do not start with the prefix. Never remove a name from this list while items that
@@ -117,9 +121,9 @@ public class KmsRsaKeyringExample {
         .doNothingPrefix(":")
         .build();
 
-      // 5. Create the DynamoDB Encryption configuration for the table we will be writing to.
-      //    Note: To use the KMS RSA keyring, your table config must specify an algorithmSuite
-      //    that does not use asymmetric signing.
+      // 5. Create the DynamoDB Encryption configuration for the table that this example writes to.
+      //    Note: To use the KMS RSA keyring, your table configuration must specify an
+      //    algorithmSuite that does not use asymmetric signing.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()
         .tableName(tableName)
@@ -146,9 +150,9 @@ public class KmsRsaKeyringExample {
           )
           .build()
       ) {
-        // 8. Put an item into our table using the above client.
+        // 8. Put an item into the table using the above client.
         //    Before the item gets sent to DynamoDB, it will be encrypted
-        //    client-side, according to our configuration.
+        //    client-side, according to the configuration.
         Map<String, AttributeValue> item = Map.of(
           "partition_key",
           AttributeValue.fromS(
@@ -167,7 +171,7 @@ public class KmsRsaKeyringExample {
 
         dynamoDbClient.putItem(putRequest);
 
-        // 9. Get the item back from our table using the client.
+        // 9. Get the item back from the table using the client.
         //    The client will decrypt the item client-side using the RSA keyring
         //    and return the original item.
         Map<String, AttributeValue> keyToGet = Map.of(
@@ -209,9 +213,10 @@ public class KmsRsaKeyringExample {
       ? args[2]
       : DEFAULT_EXAMPLE_RSA_PUBLIC_KEY_FILENAME;
 
-    // You may provide your own RSA public key at DEFAULT_EXAMPLE_RSA_PUBLIC_KEY_FILENAME.
-    // This must be the public key for the RSA key represented at rsaKeyArn.
-    // If this file is not present, this will write a UTF-8 encoded PEM file for you.
+    // You may provide your own RSA public key at rsaPublicKeyFilename (the third argument, which
+    // defaults to DEFAULT_EXAMPLE_RSA_PUBLIC_KEY_FILENAME).
+    // This must be the public key for the RSA key identified by rsaKeyArn.
+    // If this file is not present, main writes a UTF-8 encoded PEM file for you.
     if (shouldGetNewPublicKey(rsaPublicKeyFilename)) {
       writePublicKeyPemForRsaKey(rsaKeyArn, rsaPublicKeyFilename);
     }
@@ -228,7 +233,7 @@ public class KmsRsaKeyringExample {
     String rsaKeyArn,
     String rsaPublicKeyFilename
   ) {
-    // Safety check: Validate file is not present
+    // Safety check: make sure the file is not present
     Path publicKeyFile = Path.of(rsaPublicKeyFilename);
     if (Files.exists(publicKeyFile)) {
       throw new IllegalStateException(

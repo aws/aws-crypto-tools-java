@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples;
 
 import java.time.Duration;
@@ -24,17 +26,17 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * each data key and, for the Hierarchical Keyring, which branch key and branch key version.
  * Describing the data keys does not decrypt the item, so the read uses a plain DynamoDB client.
  * That step is its own method, {@link #describeEncryptedDataKeys(String, Map)}, which takes only a
- * table name and an item's primary key, so you can use it on items already in your table.
+ * table name and an item's partition key and sort key, so you can use it on items already in your
+ * table.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  *
- * <p>It also requires a KeyStore with a branch key, and the KMS Key that protects that branch key.
- * See the "Create KeyStore Table Example" and "Create KeyStore Key Example" for how to create them.
- * You need the following access on the KMS Key:
- *   - GenerateDataKeyWithoutPlaintext
+ * <p>It also requires a keystore with a branch key, and the KMS key that protects that branch key.
+ * See CreateKeyStoreTableExample and CreateKeyStoreKeyExample for how to create them.
+ * You need the following access on the KMS key:
  *   - Decrypt
  */
 public class GetEncryptedDataKeyDescriptionExample {
@@ -46,7 +48,7 @@ public class GetEncryptedDataKeyDescriptionExample {
     String logicalKeyStoreName,
     String kmsKeyArn
   ) {
-    // 1. Configure your KeyStore resource. This SHOULD be the same configuration that you used to
+    // 1. Configure your keystore resource. This SHOULD be the same configuration that you used to
     //    create the branch key. The DynamoDB and AWS KMS clients the keystore uses are optional;
     //    HierarchicalKeyringExample describes them. The try block closes them when it ends, so
     //    everything that uses the keystore stays inside it.
@@ -68,7 +70,7 @@ public class GetEncryptedDataKeyDescriptionExample {
         .builder()
         .keyStore(keyStore)
         .branchKeyId(branchKeyId)
-        // This dictates how often we call back to KMS to authorize use of the branch key
+        // How often the keyring calls AWS KMS again to authorize use of the branch key
         .ttl(Duration.ofSeconds(600))
         .cache(DefaultCache.builder().entryCapacity(100).build())
         .build();
@@ -126,8 +128,9 @@ public class GetEncryptedDataKeyDescriptionExample {
       }
 
       // 6. Describe the encrypted data keys on the item just written. describeEncryptedDataKeys
-      //    (below) needs only the table name and the item's primary key, so it works the same on
-      //    any item already in the table, including ones written long ago or by other code.
+      //    (below) needs only the table name and the item's partition key and sort key, so it works
+      //    the same on any item already in the table, including ones written long ago or by other
+      //    code.
       List<EncryptedDataKeyDescription> descriptions =
         describeEncryptedDataKeys(tableName, key);
 
@@ -153,7 +156,7 @@ public class GetEncryptedDataKeyDescriptionExample {
    * which KMS key or branch key protects it. This needs no keyring and does not decrypt the item.
    *
    * @param tableName the table that holds the item
-   * @param key the item's primary key
+   * @param key the item's partition key and sort key
    * @return one description per encrypted data key on the item
    * @throws IllegalArgumentException if the table has no item with this key
    */
