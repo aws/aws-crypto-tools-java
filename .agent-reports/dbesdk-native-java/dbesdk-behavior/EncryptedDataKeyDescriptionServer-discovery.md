@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-11); operation already specified in EncryptedDataKeyDescription.md.
+- [x] 2. Wire model read: commons smithy 2142-2205 (union header|item; four description fields, keyProviderId required).
+- [x] 3. Reference adapter read: java-v3-server GetEncryptedDataKeyDescriptionHandler (origin/main).
+- [x] 4. Contracts: description order = header order; optional fields absent when empty.
+- [x] 5. Tests: commons EncryptedDataKeyDescriptionTests (header, item, missing header; hierarchy, kms-rsa, raw-rsa, multi gated on features this server leaves unsupported).
+- [x] 6. Spec prose: no new disagreement (branchKeyId line 25 already recorded).
+- [x] 7. Non-obvious: the missing-header message must reach the client unchanged.
+- [x] 8. Non-goals: section 4.
+- [x] 9. Spec written: EncryptedDataKeyDescriptionServer.md.
+- [x] 10. Source pointers: header of the spec.
+- [x] 11. Decisions: none new; D-094 shape, D-012 gate lifted by declaring edk-description.

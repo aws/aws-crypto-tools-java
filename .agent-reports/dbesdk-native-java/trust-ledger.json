@@ -5275,6 +5275,41 @@
       "component": "EncryptedDataKeyDescription",
       "status": "TRUSTED",
       "probe": "E12 (describing failure thrown instead of the decrypt failure): failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/GetEncryptedDataKeyDescriptionHandlerTest.java",
+      "test": "aHeaderDescribesEachKeyInOrderAndLeavesEmptyFieldsAbsent",
+      "component": "EncryptedDataKeyDescriptionServer",
+      "status": "TRUSTED",
+      "probe": "failed to compile before the handler existed; P1 dropped branchKeyVersion, P2 empty string for an absent info, P4 reversed order, P6 branchKeyId from the provider ID: each failed it"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/GetEncryptedDataKeyDescriptionHandlerTest.java",
+      "test": "anItemIsDescribedFromItsHeaderAttribute",
+      "component": "EncryptedDataKeyDescriptionServer",
+      "status": "TRUSTED",
+      "probe": "P5 described an empty map instead of the item: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/GetEncryptedDataKeyDescriptionHandlerTest.java",
+      "test": "anItemWithoutAHeaderIsAClientErrorWithTheLibrarysMessage",
+      "component": "EncryptedDataKeyDescriptionServer",
+      "status": "TRUSTED",
+      "probe": "P3 let the library exception through unwrapped (GenericServerError): failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/GetEncryptedDataKeyDescriptionHandlerTest.java",
+      "test": "aHeaderThatDoesNotParseIsAClientError",
+      "component": "EncryptedDataKeyDescriptionServer",
+      "status": "TRUSTED",
+      "probe": "P7 left a header-path library failure unwrapped (GenericServerError): failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/GetEncryptedDataKeyDescriptionHandlerTest.java",
+      "test": "anUnknownInputMemberIsAServerError",
+      "component": "EncryptedDataKeyDescriptionServer",
+      "status": "TRUSTED",
+      "probe": "P8 answered an unknown member with an empty list: failed"
     }
   ]
 }
