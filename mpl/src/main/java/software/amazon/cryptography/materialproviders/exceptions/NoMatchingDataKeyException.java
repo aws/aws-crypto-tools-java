@@ -24,7 +24,9 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
   private final List<Throwable> failures;
 
   private NoMatchingDataKeyException(Builder builder) {
-    super(builder.withSoleFailureAsCause());
+    super(
+      builder.failures.size() == 1 && builder.cause == null ? builder.copyWithCause(builder.failures.get(0)) : builder
+    );
     this.failures = builder.failures;
     // Every failure that is not the cause is suppressed, so the stack trace and findCause reach each one.
     for (Throwable failure : failures) {
@@ -43,6 +45,7 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
     this(builder().message(message).failures(failures));
   }
 
+  /** A builder for a {@link NoMatchingDataKeyException}. */
   public static Builder builder() {
     return new Builder();
   }
@@ -52,9 +55,9 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
   }
 
   /**
-   * Its own retry kind, else the first of {@link #failures()} that has one, for example a KMS call that was
-   * throttled: a retry might reach the key that failed and decrypt with it. Empty whenever the thread was
-   * interrupted.
+   * Its own retry kind, else that of the first of {@link #failures()} that has one, for example a KMS call that was
+   * throttled: a retry might reach the key that failed and decrypt with it. A null retry kind set on the builder
+   * therefore doesn't make it non-retryable when an attempt is retryable. Empty whenever the thread was interrupted.
    */
   @Override
   public Optional<RetryKind> retryKind() {
@@ -64,9 +67,14 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
     }
     for (Throwable failure : failures) {
       // A caller's keyring can let an AWS SDK exception through unwrapped.
-      Optional<RetryKind> attempt = failure instanceof MaterialProvidersException
-        ? ((MaterialProvidersException) failure).retryKind()
-        : failure instanceof SdkException ? Optional.ofNullable(AwsErrors.retryKind((SdkException) failure)) : Optional.empty();
+      Optional<RetryKind> attempt;
+      if (failure instanceof MaterialProvidersException) {
+        attempt = ((MaterialProvidersException) failure).retryKind();
+      } else if (failure instanceof SdkException) {
+        attempt = Optional.ofNullable(AwsErrors.retryKind((SdkException) failure));
+      } else {
+        attempt = Optional.empty();
+      }
       if (attempt.isPresent()) {
         return attempt;
       }
@@ -106,12 +114,16 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
       return this;
     }
 
-    // Runs before the base constructor reads the cause.
-    private Builder withSoleFailureAsCause() {
-      if (failures.size() == 1 && cause == null) {
-        cause = failures.get(0);
-      }
-      return this;
+    // A copy with the sole failure as the cause, so that building leaves this builder unchanged.
+    private Builder copyWithCause(Throwable soleFailure) {
+      Builder copy = new Builder();
+      copy.message = message;
+      copy.cause = soleFailure;
+      copy.service = service;
+      copy.resource = resource;
+      copy.retryKind = retryKind;
+      copy.failures = failures;
+      return copy;
     }
 
     @Override

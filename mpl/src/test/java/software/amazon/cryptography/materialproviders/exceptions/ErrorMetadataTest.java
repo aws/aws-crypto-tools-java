@@ -39,7 +39,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
-// service(), resource(), awsErrorCode() and requestId() at the throw sites that set them.
+// service(), resource(), errorCode() and requestId() at the throw sites that set them.
 class ErrorMetadataTest {
 
   private static final String REGION = "us-west-2";
@@ -190,6 +190,10 @@ class ErrorMetadataTest {
       NoMatchingDataKeyException.builder().message("none").cause(other).failures(Collections.singletonList(second)).build();
     assertSame(other, withCause.getCause());
     assertEquals(Collections.singletonList(second), Arrays.asList(withCause.getSuppressed()));
+    // Building leaves the builder as it was: a reused builder doesn't keep an earlier sole failure as its cause.
+    NoMatchingDataKeyException.Builder reused = NoMatchingDataKeyException.builder().message("none").failures(Collections.singletonList(first));
+    assertSame(first, reused.build().getCause());
+    assertNull(reused.failures(Arrays.asList(first, second)).build().getCause());
   }
 
   @Test

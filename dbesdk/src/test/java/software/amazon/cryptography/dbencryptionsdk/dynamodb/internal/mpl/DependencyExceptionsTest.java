@@ -58,7 +58,7 @@ class DependencyExceptionsTest {
       Map.entry(ErrorKind.CONFLICT, ServiceException.class),
       Map.entry(ErrorKind.SERVICE, ServiceException.class),
       Map.entry(ErrorKind.DISPATCH, NoResponseException.class),
-      // The MPL declares the kind but raises it nowhere; a caller's component's exception passes unchanged.
+      // A caller's component can throw it; the MPL raises it nowhere itself.
       Map.entry(ErrorKind.CUSTOM_COMPONENT, InternalException.class),
       Map.entry(ErrorKind.INTERNAL, InternalException.class)
   );
@@ -98,9 +98,7 @@ class DependencyExceptionsTest {
   void everyMplExceptionClassConvertsToTheClassOfItsKind() throws Exception {
     Set<ErrorKind> converted = EnumSet.noneOf(ErrorKind.class);
     for (Class<?> type : concreteSubclasses(MaterialProvidersException.class)) {
-      MaterialProvidersException mpl = type == software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class
-        ? new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("m", List.of())
-        : (MaterialProvidersException) type.getConstructor(String.class).newInstance("m");
+      MaterialProvidersException mpl = (MaterialProvidersException) type.getConstructor(String.class).newInstance("m");
 
       DynamoDbEncryptionException dbEsdk = MplFailures.fromMpl(mpl);
 
@@ -109,8 +107,7 @@ class DependencyExceptionsTest {
       assertEquals("m", dbEsdk.getMessage(), type.getName());
       converted.add(mpl.kind());
     }
-    // CUSTOM_COMPONENT has no MPL class: the MPL declares the kind and raises it nowhere.
-    assertEquals(EnumSet.complementOf(EnumSet.of(ErrorKind.CUSTOM_COMPONENT)), converted);
+    assertEquals(EnumSet.allOf(ErrorKind.class), converted);
   }
 
   // A converted MPL exception copies the MPL's message, which ends with its service, resource,

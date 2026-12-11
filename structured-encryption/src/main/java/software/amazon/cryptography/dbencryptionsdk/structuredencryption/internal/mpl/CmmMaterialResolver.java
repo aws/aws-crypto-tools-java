@@ -40,6 +40,7 @@ import software.amazon.cryptography.materialproviders.DecryptMaterialsRequest;
 import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsRequest;
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.cmm.RequiredEncryptionContextCryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 
 /**
@@ -236,9 +237,10 @@ public final class CmmMaterialResolver {
       case VALIDATION -> ValidationException.builder();
       case INVALID_MATERIALS -> InvalidMaterialsException.builder();
       case ENCRYPTION_CONTEXT_MISMATCH -> EncryptionContextMismatchException.builder();
-      // The MPL reports a failed check of its data (a wrong key, a changed ciphertext) and a provider
-      // that can't run an algorithm with one kind; the first is what its keyrings report in practice.
-      case CRYPTOGRAPHIC -> VerificationFailedException.builder();
+      // One MPL kind for a failed check and for a provider that can't run an operation.
+      case CRYPTOGRAPHIC -> MplCryptographicFailures.isFailedCheck((CryptographicException) failure)
+        ? VerificationFailedException.builder()
+        : SecurityProviderException.builder();
       // INTERNAL, CUSTOM_COMPONENT (which the MPL doesn't raise), and any kind added to the MPL later.
       default -> InternalException.builder();
     };

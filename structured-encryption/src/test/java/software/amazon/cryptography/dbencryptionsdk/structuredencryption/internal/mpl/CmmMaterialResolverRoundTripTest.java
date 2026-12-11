@@ -269,9 +269,19 @@ class CmmMaterialResolverRoundTripTest {
     });
   }
 
-  // An encryption context mismatch has its own kind; the MPL's one cryptographic kind, whatever
-  // its cause, is a failed verification; a data key for another key is a no-match. On both legs,
-  // with the MPL exception as the cause and its message.
+  // StructuredEncryption doesn't compile against Bouncy Castle; the MPL brings it at run time.
+  private static Throwable bouncyCastle(String simpleName) {
+    try {
+      return (Throwable) Class.forName("org.bouncycastle.crypto." + simpleName).getConstructor(String.class).newInstance("bc");
+    } catch (ReflectiveOperationException e) {
+      throw new AssertionError(e);
+    }
+  }
+
+  // An encryption context mismatch has its own kind; the MPL's one cryptographic kind is a failed
+  // verification with no cause, a rejected tag or Bouncy Castle's failed RSA unwrap as the cause,
+  // and a provider failure with another cause; a data key for another key is a no-match. On both
+  // legs, with the MPL exception as the cause and its message.
   @Test
   void eachMplKindBecomesItsStructuredEncryptionKind() {
     Map<MaterialProvidersException, Class<? extends StructuredEncryptionException>> kinds =
@@ -284,9 +294,14 @@ class CmmMaterialResolverRoundTripTest {
       new CryptographicException("Tag mismatch", new AEADBadTagException("Tag mismatch")),
       VerificationFailedException.class
     );
+    kinds.put(new CryptographicException("Commitment keys do not match"), VerificationFailedException.class);
+    kinds.put(new CryptographicException("rsa", bouncyCastle("InvalidCipherTextException")), VerificationFailedException.class);
+    // OutputLengthException extends DataLengthException.
+    kinds.put(new CryptographicException("rsa", bouncyCastle("OutputLengthException")), VerificationFailedException.class);
+    kinds.put(new CryptographicException("rsa", new IllegalStateException("RSA engine")), SecurityProviderException.class);
     kinds.put(
       new CryptographicException("no EC", new NoSuchAlgorithmException("no EC")),
-      VerificationFailedException.class
+      SecurityProviderException.class
     );
     kinds.put(
       new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key"),

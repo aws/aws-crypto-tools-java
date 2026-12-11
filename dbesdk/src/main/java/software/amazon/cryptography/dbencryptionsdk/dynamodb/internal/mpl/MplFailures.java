@@ -30,6 +30,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Validati
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionBuilders;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.mpl.MplCryptographicFailures;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
@@ -152,6 +154,8 @@ public final class MplFailures {
       case THROTTLING -> RetryKind.THROTTLING;
       case TRANSIENT -> RetryKind.TRANSIENT;
       case SERVER -> RetryKind.SERVER;
+      // A kind added to the MPL later: still retryable.
+      default -> RetryKind.TRANSIENT;
     };
   }
 
@@ -301,10 +305,10 @@ public final class MplFailures {
   // The DB-ESDK kind of an MPL failure, for one MPL call or for each keyring attempt.
   private static DynamoDbEncryptionException.Builder sameKind(MaterialProvidersException attempt) {
     return switch (attempt.kind()) {
-      // The MPL reports a failed check of its data (a wrong key, a changed ciphertext) and a
-      // provider that can't run an algorithm with one kind; the first is what its keyrings report
-      // in practice.
-      case CRYPTOGRAPHIC -> VerificationFailedException.builder();
+      // One MPL kind for a failed check and for a provider that can't run an operation.
+      case CRYPTOGRAPHIC -> MplCryptographicFailures.isFailedCheck((CryptographicException) attempt)
+        ? VerificationFailedException.builder()
+        : SecurityProviderException.builder();
       case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
       case ACCESS_DENIED -> AccessDeniedException.builder();
       case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();

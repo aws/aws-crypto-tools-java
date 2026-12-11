@@ -30,6 +30,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Malforme
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoResponseException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
@@ -320,9 +321,8 @@ class FailureKindsTest {
       VerificationFailedException.class,
       () -> encryptor(failingDecrypt(new EncryptionContextMismatchException("differs"))).decryptItem(item)
     );
-    // The MPL's one cryptographic kind covers a provider that can't run an algorithm too.
     assertKind(
-      VerificationFailedException.class,
+      SecurityProviderException.class,
       () -> encryptor(failingEncrypt(
         new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no EC", new java.security.NoSuchAlgorithmException("no EC"))
       )).encryptItem(ITEM)
@@ -411,9 +411,9 @@ class FailureKindsTest {
   // The raw keyrings report an encrypted data key for another key as a NoMatchingDataKeyException
   // with no failures, a NO_MATCHING_DATA_KEY attempt, which the priority order puts ahead of a kind
   // it doesn't list, such as a malformed encrypted data key (VALIDATION). A provider that can't run
-  // AES-GCM is the MPL's cryptographic kind, a failed verification, after an AWS failure.
+  // AES-GCM, an MPL cryptographic failure with the JCA exception as the cause, keeps its own kind, after an AWS failure.
   @Test
-  void aDataKeyForAnotherKeyIsNoMatchAndAProviderFailureIsAFailedCheck() {
+  void aDataKeyForAnotherKeyIsNoMatchAndAProviderFailureKeepsItsKind() {
     Map<String, AttributeValue> item = encrypted();
     assertKind(
       NoMatchingDataKeyException.class,
@@ -427,7 +427,7 @@ class FailureKindsTest {
       ))).decryptItem(item)
     );
     assertKind(
-      VerificationFailedException.class,
+      SecurityProviderException.class,
       () -> encryptor(failingDecrypt(attempts(
         new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
       ))).decryptItem(item)

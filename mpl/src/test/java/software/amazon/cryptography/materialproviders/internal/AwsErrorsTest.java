@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.internal;
 
-import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
@@ -27,6 +27,7 @@ import software.amazon.cryptography.materialproviders.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.exceptions.RetryKind;
 import software.amazon.cryptography.materialproviders.exceptions.Service;
 import software.amazon.cryptography.materialproviders.exceptions.ServiceException;
+import software.amazon.cryptography.materialproviders.exceptions.ThrottlingException;
 
 // The error code of every failed AWS call picks the kind; the SDK exception stays the cause.
 class AwsErrorsTest {
@@ -116,6 +117,14 @@ class AwsErrorsTest {
       new ServiceException("m", new IllegalStateException(kms("ThrottlingException", 400))).retryKind()
     );
     assertEquals(Optional.empty(), new ServiceException("m", kms("AccessDeniedException", 400)).retryKind());
+    // The builder takes it from the cause the same way, unless its retry kind is set.
+    assertEquals(Optional.of(RetryKind.SERVER), ServiceException.builder().cause(kms("KMSInternalException", 503)).build().retryKind());
+    assertEquals(
+      Optional.empty(),
+      ServiceException.builder().retryKind(null).cause(kms("KMSInternalException", 503)).build().retryKind()
+    );
+    // A throttling exception is retryable whatever its cause says.
+    assertEquals(Optional.of(RetryKind.THROTTLING), new ThrottlingException("m", kms("AccessDeniedException", 400)).retryKind());
   }
 
   // Network and timeout failures are dispatch failures. As in the AWS SDK's default retry strategy, a network

@@ -160,13 +160,13 @@ class MultiAttemptKindTest {
     );
     decryptFailing(
       VerificationFailedException.class,
-      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM"),
+      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM", new java.security.NoSuchAlgorithmException("no GCM")),
       new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("tag")
     );
     decryptFailing(
-      VerificationFailedException.class,
+      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException.class,
       new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key"),
-      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM")
+      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
     );
   }
 

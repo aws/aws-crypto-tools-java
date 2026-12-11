@@ -62,8 +62,8 @@ public final class Rsa {
 
   /**
    * @throws ValidationException if the key or ciphertext is empty, or the key does not parse
-   * @throws CryptographicException if the ciphertext does not decrypt under the key and padding
-   * @throws CryptographicException if the RSA implementation fails for another reason
+   * @throws CryptographicException if the ciphertext does not decrypt under the key and padding (with Bouncy Castle's
+   *     exception as the cause), or the RSA implementation fails for another reason
    */
   public static byte[] decrypt(PaddingScheme padding, byte[] privateKeyPem, byte[] ciphertext) {
     if (privateKeyPem.length == 0 || ciphertext.length == 0) {

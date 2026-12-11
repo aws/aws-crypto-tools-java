@@ -136,7 +136,10 @@ public final class Ecdsa {
     try {
       return Signature.getInstance(RAW_SIGNATURE);
     } catch (NoSuchAlgorithmException e) {
-      throw new CryptographicException("Requested Signature Algorithm is not supported. Requested " + RAW_SIGNATURE + ".", e);
+      throw new CryptographicException(
+        "Requested Signature Algorithm is not supported. Requested " + RAW_SIGNATURE + ".",
+        e
+      );
     }
   }
 

@@ -17,19 +17,17 @@ public final class ConflictException extends MaterialProvidersException {
     this(builder().message(message));
   }
 
-  /**
-   * The retry kind comes from the first AWS SDK exception among {@code cause}, its causes and its suppressed
-   * exceptions, by the AWS SDK's default retry rules; with none, it is the class's default.
-   */
+  /** With {@code cause}, which sets the retry kind as {@link Builder#cause} does. */
   public ConflictException(String message, Throwable cause) {
-    this(builder().message(message).cause(cause).retryKind(AwsErrors.retryKindOf(cause, null)));
+    this(builder().message(message).cause(cause));
   }
 
-  /** With the AWS service and the resource the failure is about; either may be null. Retry kind as above. */
+  /** With the AWS service and the resource the failure is about; either may be null. */
   public ConflictException(String message, Throwable cause, Service service, Resource resource) {
-    this(builder().message(message).cause(cause).service(service).resource(resource).retryKind(AwsErrors.retryKindOf(cause, null)));
+    this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
+  /** A builder for a {@link ConflictException}. */
   public static Builder builder() {
     return new Builder();
   }
@@ -42,8 +40,30 @@ public final class ConflictException extends MaterialProvidersException {
   /** Builds a {@link ConflictException}. */
   public static final class Builder extends AbstractBuilder<Builder, ConflictException> {
 
+    private boolean retryKindSet;
+
     private Builder() {
       super(null);
+    }
+
+    /**
+     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception among
+     * {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry rules, or the class's
+     * default (none) when there is none.
+     */
+    @Override
+    public Builder cause(Throwable cause) {
+      super.cause(cause);
+      if (!retryKindSet) {
+        this.retryKind = AwsErrors.retryKindOf(cause, null);
+      }
+      return this;
+    }
+
+    @Override
+    public Builder retryKind(RetryKind retryKind) {
+      retryKindSet = true;
+      return super.retryKind(retryKind);
     }
 
     @Override

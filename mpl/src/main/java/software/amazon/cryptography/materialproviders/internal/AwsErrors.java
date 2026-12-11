@@ -172,7 +172,8 @@ public final class AwsErrors {
     RetryKind retryKind = retryKind(e);
     if (!(e instanceof AwsServiceException)) {
       // Only a transport failure is worth retrying; a client-side failure such as missing credentials is configuration.
-      MaterialProvidersException.AbstractBuilder<?, ?> builder = isTransportFailure(e) ? DispatchException.builder() : ValidationException.builder();
+      MaterialProvidersException.AbstractBuilder<?, ?> builder =
+        isTransportFailure(e) ? DispatchException.builder() : ValidationException.builder();
       return builder.message(message).cause(e).service(service).resource(resource).retryKind(retryKind).build();
     }
     AwsServiceException answer = (AwsServiceException) e;

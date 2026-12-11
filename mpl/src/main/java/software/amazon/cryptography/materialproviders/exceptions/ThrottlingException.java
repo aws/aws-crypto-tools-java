@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.exceptions;
 
-/** See {@link ErrorKind#THROTTLING}. Retryable by default. */
+/**
+ * See {@link ErrorKind#THROTTLING}. Retryable with {@link RetryKind#THROTTLING} whatever the cause, unless the builder
+ * sets another retry kind.
+ */
 public final class ThrottlingException extends MaterialProvidersException {
 
   private static final long serialVersionUID = 1L;
@@ -24,6 +27,7 @@ public final class ThrottlingException extends MaterialProvidersException {
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
+  /** A builder for a {@link ThrottlingException}. */
   public static Builder builder() {
     return new Builder();
   }

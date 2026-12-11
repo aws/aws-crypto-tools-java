@@ -5,6 +5,7 @@ package software.amazon.cryptography.materialproviders;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
@@ -16,6 +17,7 @@ import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMa
 import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.EncryptionContextMismatchException;
 import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
+import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.primitives.AesGcm;
@@ -166,14 +168,20 @@ class NativeApiTest {
     assertInstanceOf(NoMatchingDataKeyException.class, rsaAnotherKey.failures().get(0));
   }
 
-  // A rejected tag means a wrong key or changed data; any other JCA failure means AES-GCM couldn't run.
+  // A rejected tag (a wrong key or changed data) and a provider that couldn't run AES-GCM are both cryptographic
+  // failures; the JCA exception is the cause, which tells them apart.
   @Test
-  void anAesGcmDecryptFailureIsAFailedCheckOnlyForARejectedTag() {
-    assertEquals(ErrorKind.CRYPTOGRAPHIC, AesGcm.decryptFailure(new AEADBadTagException("Tag mismatch")).kind());
-    assertEquals(ErrorKind.CRYPTOGRAPHIC, AesGcm.decryptFailure(new java.security.NoSuchAlgorithmException("no GCM")).kind());
-    assertInstanceOf(CryptographicException.class, AesGcm.decryptFailure(new java.security.InvalidKeyException("bad key")));
-    // AEADBadTagException extends BadPaddingException; only the tag subclass is a failed check.
-    assertInstanceOf(CryptographicException.class, AesGcm.decryptFailure(new javax.crypto.BadPaddingException("padding")));
+  void anAesGcmDecryptFailureIsCryptographicWithTheJcaExceptionAsTheCause() {
+    for (java.security.GeneralSecurityException jca : Arrays.asList(
+      new AEADBadTagException("Tag mismatch"),
+      new java.security.NoSuchAlgorithmException("no GCM"),
+      new java.security.InvalidKeyException("bad key"),
+      new javax.crypto.BadPaddingException("padding")
+    )) {
+      MaterialProvidersException failure = AesGcm.decryptFailure(jca);
+      assertInstanceOf(CryptographicException.class, failure);
+      assertSame(jca, failure.getCause());
+    }
   }
 
   private static RawAesKeyring aes(String namespace, byte fill) {

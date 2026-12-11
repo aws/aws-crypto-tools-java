@@ -372,12 +372,8 @@ class AwsKmsHierarchicalKeyringTest {
         .build());
     NoMatchingDataKeyException failed = assertThrows(NoMatchingDataKeyException.class, () -> keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(tampered).build()));
     assertEquals(2, failed.failures().size());
-    MaterialProvidersException tooShort = (MaterialProvidersException) failed.failures().get(1);
     // The message names the branch key the attempt was for.
-    assertEquals(
-      "Received EDK Ciphertext of incorrect length. (branch key " + ((BranchKeyResource) tooShort.resource().get()).id() + ")",
-      tooShort.getMessage()
-    );
+    assertEquals("Received EDK Ciphertext of incorrect length. (branch key " + branchKey + ")", failed.failures().get(1).getMessage());
     assertTrue(keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(encrypted.encryptedDataKeys()).build()).materials().plaintextDataKey().get().contentEquals(encrypted.plaintextDataKey().get()));
   }
 
