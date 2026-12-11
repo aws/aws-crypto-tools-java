@@ -52,6 +52,7 @@ import software.amazon.awssdk.services.dynamodb.model.Update;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
@@ -964,17 +965,22 @@ public final class DynamoDbEncryptionTransforms {
     }
   }
 
-  // Encrypt a plaintext item for a write, after requireWriteable: add signed
-  // beacons (no-op), encrypt, then append encrypted beacons (empty).
+  // Encrypt a plaintext item for a write, after requireWriteable. With beacons: choose the
+  // item's partition, add the signed beacons, encrypt, then append the encrypted beacons, both
+  // computed for that partition.
   private Map<String, AttributeValue> encryptForWrite(
     TableConfig table,
     Map<String, AttributeValue> item
   ) {
-    Map<String, AttributeValue> signed = addSignedBeacons(table, item);
+    if (table.search().isEmpty()) {
+      return table.itemCryptor().encryptItem(item);
+    }
+    SearchInfo search = table.search().get();
+    int partition = search.writePartition(item);
     Map<String, AttributeValue> encrypted = table
       .itemCryptor()
-      .encryptItem(signed);
-    return merge(encrypted, encryptedBeacons(table, item));
+      .encryptItem(search.addSignedBeacons(item, partition));
+    return merge(encrypted, search.encryptedBeacons(item, partition));
   }
 
   private List<Map<String, AttributeValue>> decryptItems(
@@ -1127,28 +1133,6 @@ public final class DynamoDbEncryptionTransforms {
       .build();
   }
 
-  // Beacon write-path seams: a table without a search config is a no-op; a
-  // configured table runs the native beacon layer.
-  private static Map<String, AttributeValue> addSignedBeacons(
-    TableConfig table,
-    Map<String, AttributeValue> item
-  ) {
-    return table
-      .search()
-      .map(search -> search.addSignedBeacons(item))
-      .orElse(item);
-  }
-
-  private static Map<String, AttributeValue> encryptedBeacons(
-    TableConfig table,
-    Map<String, AttributeValue> item
-  ) {
-    return table
-      .search()
-      .map(search -> search.encryptedBeacons(item))
-      .orElse(Map.of());
-  }
-
   // Strips every attribute whose name begins with the reserved "aws_dbe_"
   // prefix, leaving the rest unchanged (Dafny RemoveBeacons/DoRemoveBeacons).
   // Search-independent: a decrypted item still carries any stored beacon
@@ -1261,6 +1245,16 @@ public final class DynamoDbEncryptionTransforms {
       return encryptor.build();
     }
 
+    private static WritePartitions writePartitions(DynamoDbTableEncryptionConfig config) {
+      BeaconConfig beacons = config.beaconConfig().orElseThrow();
+      return new WritePartitions(
+        beacons.maximumNumberOfPartitions(),
+        beacons.partitionSelector().orElse(null),
+        config.logicalTableName(),
+        config.tableName()
+      );
+    }
+
     private static TableConfig tableConfig(
       DynamoDbTableEncryptionConfig config,
       ItemEncryptionSchema schema,
@@ -1285,7 +1279,15 @@ public final class DynamoDbEncryptionTransforms {
           }
         });
       schema.sortKeyName().ifPresent(table::sortKeyName);
-      search.ifPresent(beacons -> table.search(new SearchInfo(beacons.beaconVersion(), beacons.keyProvider())));
+      search.ifPresent(beacons ->
+        table.search(
+          new SearchInfo(
+            beacons.beaconVersion(),
+            beacons.keyProvider(),
+            writePartitions(config)
+          )
+        )
+      );
       return table.build();
     }
   }

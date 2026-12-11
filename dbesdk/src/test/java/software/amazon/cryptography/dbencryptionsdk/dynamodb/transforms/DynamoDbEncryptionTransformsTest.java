@@ -495,7 +495,8 @@ class DynamoDbEncryptionTransformsTest {
     StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 16, "std4", false, 0);
     SearchInfo search = new SearchInfo(
       BeaconVersion.of(List.of(beacon)),
-      new LiteralBeaconKeyProvider(Map.of("std4", new byte[64]))
+      new LiteralBeaconKeyProvider(Map.of("std4", new byte[64])),
+      new WritePartitions(1, null, "t", "t")
     );
     DynamoDbEncryptionTransforms transforms = rejecting(TAMPERED_ATTEMPTS, search);
     List<Map<String, AttributeValue>> items = List.of(
@@ -797,7 +798,8 @@ class DynamoDbEncryptionTransformsTest {
   ) {
     SearchInfo search = new SearchInfo(
       BeaconVersion.of(List.of(beacon)),
-      new LiteralBeaconKeyProvider(keys)
+      new LiteralBeaconKeyProvider(keys),
+      new WritePartitions(1, null, "t", "t")
     );
     TableConfig table = TableConfig
       .builder()

@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl;
 
+import java.util.Map;
 import java.util.function.Supplier;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.PartitionSelector;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KeyringResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Resource;
@@ -61,6 +64,24 @@ public final class CallerComponents {
    */
   static CustomComponentResource resourceOf(Object component) {
     return CustomComponentResource.of(component.getClass().getName());
+  }
+
+  /**
+   * Calls the caller's partition selector and converts what it throws, naming {@code table}, whose
+   * configuration holds the selector, as the resource.
+   */
+  public static int partitionNumber(
+    PartitionSelector selector,
+    Map<String, AttributeValue> item,
+    int numberOfPartitions,
+    String logicalTableName,
+    Resource table
+  ) {
+    try {
+      return selector.partitionNumber(item, numberOfPartitions, logicalTableName);
+    } catch (RuntimeException failure) {
+      throw MplFailures.fromCallersComponent(failure, table);
+    }
   }
 
   // Runs a call into a caller's component and converts what it throws.

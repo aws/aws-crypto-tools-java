@@ -18,8 +18,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.May
  * {@code SearchInfo}, composing the already-native {@link BeaconVersion}.
  *
  * <p>The per-beacon HMAC keys come from a {@link BeaconKeyProvider}: configured directly
- * (literal) or retrieved from a key store and cached. The write partition is 0 (the base
- * case; a configured partition selector is a later slice).
+ * (literal) or retrieved from a key store and cached. Each write's partition comes from {@link
+ * #writePartition}, and its signed and encrypted beacons are computed for that partition. Queries
+ * still use partition 0.
  *
  * <p>Standard and compound beacons (including virtual-field sources) are supported: the
  * fully-signed compound beacons are written by {@link #addSignedBeacons} before encryption,
@@ -34,10 +35,22 @@ final class SearchInfo {
 
   private final BeaconVersion beaconVersion;
   private final BeaconKeyProvider keySource;
+  private final WritePartitions writePartitions;
 
-  SearchInfo(BeaconVersion beaconVersion, BeaconKeyProvider keySource) {
+  SearchInfo(BeaconVersion beaconVersion, BeaconKeyProvider keySource, WritePartitions writePartitions) {
     this.beaconVersion = beaconVersion;
     this.keySource = keySource;
+    this.writePartitions = writePartitions;
+  }
+
+  /**
+   * The partition {@code item} is written to, chosen once per written item before its beacons.
+   *
+   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException
+   *     if the partition selector returns a partition out of range
+   */
+  int writePartition(Map<String, AttributeValue> item) {
+    return writePartitions.partitionFor(item);
   }
 
   /**
@@ -83,11 +96,12 @@ final class SearchInfo {
    *     in the item with a different value (DDBSupport AddSignedBeacons consistency check)
    */
   Map<String, AttributeValue> addSignedBeacons(
-    Map<String, AttributeValue> item
+    Map<String, AttributeValue> item,
+    int partition
   ) {
     Map<String, AttributeValue> signed = beaconVersion.generateSignedBeacons(
       item,
-      0
+      partition
     );
     for (Map.Entry<String, AttributeValue> entry : signed.entrySet()) {
       AttributeValue existing = item.get(entry.getKey());
@@ -111,14 +125,13 @@ final class SearchInfo {
   /**
    * The item's virtual field values, then its compound beacon values (AttributeResolver.dfy
    * {@code Resolve}), both computed in one call so a failure in either fails both, as in Dafny.
-   * The partition is 0: without partitions Dafny's {@code GetRandomPartition} returns 0 without
-   * calling a selector, and the plaintext values don't depend on it. Once a configuration can
-   * set partitions, this must call the selector first, as Dafny does, so that a selector failure
-   * or an out-of-range partition fails the call.
+   * The partition is chosen first, as for a write, so a selector failure or an out-of-range
+   * partition fails the call.
    */
   ResolvedAttributes resolveAttributes(Map<String, AttributeValue> item) {
+    int partition = writePartition(item);
     Map<String, String> virtualFields = beaconVersion.virtualFieldValues(item);
-    Map<String, String> compoundBeacons = beaconVersion.compoundBeaconValues(item, 0);
+    Map<String, String> compoundBeacons = beaconVersion.compoundBeaconValues(item, partition);
     return new ResolvedAttributes(virtualFields, compoundBeacons);
   }
 
@@ -129,11 +142,12 @@ final class SearchInfo {
 
   /** The {@code aws_dbe_b_*} beacon attributes for the item, appended after encryption. */
   Map<String, AttributeValue> encryptedBeacons(
-    Map<String, AttributeValue> item
+    Map<String, AttributeValue> item,
+    int partition
   ) {
     MaybeKeyMap keys = keySource.getKeyMap(new MaybeKeyId.DontUse());
     if (keys instanceof MaybeKeyMap.Keys resolved) {
-      return beaconVersion.generateEncryptedBeacons(item, resolved.keys(), 0);
+      return beaconVersion.generateEncryptedBeacons(item, resolved.keys(), partition);
     }
     // A literal or single-tenant source always yields keys for a no-key-id write; a
     // multi-tenant source needs the item's key id, which is a later write slice.

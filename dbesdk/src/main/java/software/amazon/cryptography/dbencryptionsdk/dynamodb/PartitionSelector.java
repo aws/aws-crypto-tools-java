@@ -11,7 +11,12 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  *
  * <p>It is called for each item that PutItem, BatchWriteItem or a TransactWriteItems Put writes,
  * and for each ResolveAttributes call, when {@link BeaconConfig#maximumNumberOfPartitions()} is more
- * than 1.
+ * than 1. A partition outside 0 to {@code numberOfPartitions - 1} fails the call with a {@link
+ * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException}. An exception
+ * the selector throws fails it too, with that exception as the cause: a {@link
+ * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException} whose
+ * resource is the table, unless the exception is already a DB-ESDK or AWS SDK exception, which keeps
+ * its kind. The call is not sent.
  */
 @FunctionalInterface
 public interface PartitionSelector {
