@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e, ConfigToInfo.dfy (re-read this run).
+- [x] 2. Smithy model: StandardBeacon has name, length, loc, style, numberOfPartitions; no virtual-field member (refers by name).
+- [x] 3. .dfy read: ConvertConfig 360-380, GetEncryptedParts 831-865, GetAllEncryptedParts 1052-1066, AddCompoundBeacons 1150-1189.
+- [x] 4. Contracts: encrypted parts converted (and rejected) before constructors.
+- [x] 5. Tests: BeaconReferencesTest, BeaconConfigBuildersTest, BeaconConfigConverterTest updated; each new assertion probed.
+- [x] 6. Spec prose: beacons.md "The name MUST be the name of a configured standard beacon" (Dafny annotation at 842-844); no disagreement.
+- [x] 7. Non-obvious: Dafny accepts a beacon named after an encrypted attribute when no field has the name; native now rejects when the beacon was built over a field (D-056).
+- [x] 8. Non-goals: section 5.
+- [x] 9. Spec written: BeaconFollowups.md.
+- [x] 10. Source pointers: header of the spec.
+- [x] 11. Decisions: D-055, D-056, D-057, D-058 (all approved 2026-12-04); D-060 equality unchanged.

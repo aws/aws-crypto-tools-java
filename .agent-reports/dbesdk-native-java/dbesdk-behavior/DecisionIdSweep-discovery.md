@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: not applicable (comment-only sweep); DB-ESDK origin/main 2c5c6d2e fetched.
+- [x] 2. Smithy model: not applicable.
+- [x] 3. Scope listed with the grep in DecisionIdSweep.md.
+- [x] 4. Contracts: no code or message text changes; ArchUnit `because` strings change only in the failure text.
+- [x] 5. Tests: the existing suites (no behavior to test); the grep is the check.
+- [x] 6. Spec prose: not applicable.
+- [x] 7. Non-obvious: ArchUnit `because(...)` text is a message, so it is in scope.
+- [x] 8. Non-goals: decision IDs under .agent-reports/ stay.
+- [x] 9. Spec written: DecisionIdSweep.md.
+- [x] 10. Source pointers: the grep command.
+- [x] 11. Decisions: none new.

@@ -5310,6 +5310,62 @@
       "component": "EncryptedDataKeyDescriptionServer",
       "status": "TRUSTED",
       "probe": "P8 answered an unknown member with an empty list: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "aBeaconGivenBothAVirtualFieldAndALocationIsRejected",
+      "component": "BeaconFollowups",
+      "status": "TRUSTED",
+      "probe": "failed before the change; Q1 removed the both-set check: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconConfigBuildersTest.java",
+      "test": "aBeaconOverAVirtualFieldTakesItsNameAsNameAndLocation",
+      "component": "BeaconFollowups",
+      "status": "TRUSTED",
+      "probe": "failed before (virtualField() not Optional); Q2 location ignoring the field, Q8 empty accessor: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconOverAFieldThatIsNotListedIsRejectedByBuild",
+      "component": "BeaconFollowups",
+      "status": "TRUSTED",
+      "probe": "failed before the change; Q3 removed the unlisted check, Q8: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aFieldListedTwiceIsLeftToConversion",
+      "component": "BeaconFollowups",
+      "status": "TRUSTED",
+      "probe": "Q9 rejected a field listed twice as unlisted (size() != 1): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "constructorPartsOfABeaconWithAnEncryptedPartNotListedOnceAreLeftToConversion",
+      "component": "BeaconFollowups",
+      "status": "TRUSTED",
+      "probe": "failed before the change; Q4 no skip, Q6b named shared parts ignored, Q7 listed-twice counted as listed, Q12b named shared part listed twice counted as listed: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "constructorPartsAreMatchedWhenEveryEncryptedPartsBeaconIsListedOnce",
+      "component": "BeaconFollowups",
+      "status": "TRUSTED",
+      "probe": "guard: Q5 skipping every compound beacon failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aBeaconOverAFieldListedTwiceIsRejected",
+      "component": "BeaconFollowups",
+      "status": "TRUSTED",
+      "probe": "narrowed from the old test; pins Dafny message \"Duplicate VirtualField name : v\""
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconPassedOverAFieldThatIsNotListedIsRejectedByBuild",
+      "component": "BeaconFollowups",
+      "status": "TRUSTED",
+      "probe": "Q11 skipped the passed beacon's field check: failed"
     }
   ]
 }

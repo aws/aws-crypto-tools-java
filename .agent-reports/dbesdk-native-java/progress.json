@@ -81,6 +81,19 @@
       "status": "done",
       "updated": "2026-12-01T21:28:20Z"
     },
+    "BeaconFollowups": {
+      "attempts": {},
+      "base": "cbf46c5dfb2ec09d7e2afe0748bc515d7b893434",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/dynamodb/*Beacon*",
+        "dbesdk/src/test/java/**/dynamodb/ModelValueMethodsTest.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-11T02:04:18Z"
+    },
     "BeaconKeyMaterials": {
       "attempts": {},
       "base": "595e2c406cd2e8bd43accbe18ca1877cfdc4a213",
@@ -210,6 +223,21 @@
       ],
       "status": "done",
       "updated": "2026-11-30T23:42:00Z"
+    },
+    "DecisionIdSweep": {
+      "attempts": {},
+      "base": "488ab1ffc600f46b0a036ca5083450569fa32a27",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/MplConfinementTest.java",
+        "dbesdk/src/test/java/**/FullCauseChainTest.java",
+        "structured-encryption/src/test/java/**/ArchitectureTest.java",
+        "test-server/dbesdk/src/test/java/**/NativeItemEncryptorClientSeamTest.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-11T01:34:05Z"
     },
     "DependencyTracking": {
       "attempts": {},
