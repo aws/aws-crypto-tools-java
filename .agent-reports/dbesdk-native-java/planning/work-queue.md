@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4 and 2026-12-11-1)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1 and 2026-12-11-2)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -43,23 +43,33 @@ Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (ru
 ErrorFollowups and CustomComponentErrors (run 2026-12-10-1); OneErrorFormat (run 2026-12-10-2); ComponentResources,
 QueryAndConfigChecks, MplKeyStoreSdkErrors, EncryptedDataKeyDescription (run 2026-12-10-4);
 EncryptedDataKeyDescriptionServer (edk-description declared), DecisionIdSweep (D-050), BeaconFollowups (D-055..D-058)
-and the D-053 silent-skip report `planning/silent-skip-report.md` (run 2026-12-11-1, pushed 4f32ffda).
+and the D-053 silent-skip report `planning/silent-skip-report.md` (run 2026-12-11-1, pushed 4f32ffda);
+B1-PartitionConfiguration and B2-PartitionWritePath (run 2026-12-11-2, pushed 43951d79; specs in `dbesdk-behavior/`).
 1. Beacon component B, per `planning/beacon-partitions-proposal.md` (read it first; it has Dafny's behavior with line
-   numbers at 2c5c6d2e and the public shapes): B-1 configuration (`StandardBeacon.numberOfPartitions`,
-   `BeaconConfig.maximumNumberOfPartitions`, `defaultNumberOfPartitions`, `partitionSelector`, the `PartitionSelector`
-   type, conversion checks replacing `BeaconConfigConverter.PARTITION_COUNT`); B-2 write path (the selector per put in
-   PutItem, BatchWriteItem, TransactWriteItems; `transforms/SearchInfo.java` passes partition 0 today at 52, 121, 136);
-   B-3 query path (`:aws_dbe_partition`, the OR fan-out of `FilterExpr.dfy` 1872-1930, Scan rejection,
-   `GetNumberOfQueries`, `DynamoDbTableEncryptionConfig.partitionQueries` per D-027); B-4 the test server's
+   numbers at 2c5c6d2e and the public shapes; its `OptionalInt` for the two `BeaconConfig` counts is superseded by
+   O-035: they are resolved `int`s, see run 2026-12-11-2). B-1 and B-2 are done. Next: B-3 query path
+   (`:aws_dbe_partition` via `DDBSupport.dfy` `ExtractPartition` 300-331, `QueryInputForBeacons` 334-365 including
+   "Partition number was X but should have been less than number of queries", the `DoBeaconize` OR fan-out of
+   `FilterExpr.dfy` 1872-1930 with `AddContext`/`MakeNewName` 1811-1870, Scan's `TestPartitionForScan` and its
+   `DoBeaconize(..., 0, 1)` fan-out over every partition, `GetNumQueries` 1704-1730 with `lcmPartition` (`Util.dfy`
+   169) and the compound `getNumQueries` (`CompoundBeacon.dfy` 135), and `DynamoDbTableEncryptionConfig.partitionQueries`
+   per D-027; `ExtractPartition` rejects `:aws_dbe_partition` when the maximum is 1, so `partitionQueries` must not add
+   it then; `SearchInfo.beaconizeQuery` and `filterResults` still pass partition 0); B-4 the test server's
    `GetNumberOfQueries` handler (`beacon-partitions` stays undeclared with `searchable-encryption`, O-032). Then the
    multi-tenant key source (`BeaconKeySource.multipleBeaconKeys(String)`, O-028). `BasicSearchableEncryptionExample.java`
    comes off the exclusion list only if decision 2 of run 2026-12-11-1 is answered (its `transformClient.partitionQueries`
    call conflicts with D-027). Scratch-compile PR #16 after B lands.
 2. NamingSweep (D-059), last, mechanical commits only.
+After B-3 and after the key source, scratch-compile PR #16 (not yet done for this batch). Then the
+   `ExpressionTokenizer.makeAttr` catch narrowing (run 2026-12-11-1 decision 8; only if it changes no Dafny behavior,
+   else list it).
 Scratch-compile procedure: run 2026-12-10-1's report; run 2026-12-11-1 got 15 of 24 at PR #16 head 5929f1b8 (same files
 as run 2026-12-10-4).
 
 ## Decisions still with the operator (list, don't build on them)
+- Run 2026-12-11-2's report lists 5 new (the beacon count's `OptionalInt`, `int` setters that can't unset, the
+  selector's threading contract, `CallerComponents.partitionNumber`'s package, the selector's positional signature).
+  None blocks B-3.
 - Run 2026-12-11-1's report lists 11, first among them origin/main's MPL base exception (#34, eb51b79e), which is not
   merged into this branch because it conflicts in 7 files and with D-077. None blocks item 1 except decision 2 (the
   example's `partitionQueries` call), which only blocks lifting the example's exclusion.

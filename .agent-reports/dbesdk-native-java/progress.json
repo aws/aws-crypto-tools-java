@@ -702,9 +702,11 @@
     }
   },
   "run": {
-    "active": true,
+    "active": false,
     "assignment": "Assigned run: work through the rest of the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time: beacon component B (B-1 configuration, B-2 write path, B-3 query path with DynamoDbTableEncryptionConfig.partitionQueries, B-4 the test server's GetNumberOfQueries handler), then the multi-tenant key source (design proposal first), the ExpressionTokenizer.makeAttr catch narrowing if it changes no Dafny behavior, then NamingSweep (D-059); scratch-compile PR #16 errorhandling/ after B-3 and after the key source; push each finished component under the temporary exception and watch the conformance run; after first watching the conformance workflow for the newest push. Do not merge origin/main; keep BasicSearchableEncryptionExample.java excluded.",
+    "ended": "2026-12-11T20:48:32Z",
     "report": ".agent-reports/dbesdk-native-java/runs/2026-12-11-2.md",
+    "seconds": 4429,
     "started": "2026-12-11T19:34:43Z",
     "stop_blocks": 0
   },
@@ -932,6 +934,15 @@
       "report": ".agent-reports/dbesdk-native-java/runs/2026-12-11-1.md",
       "seconds": 5409,
       "started": "2026-12-11T01:03:56Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: work through the rest of the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time: beacon component B (B-1 configuration, B-2 write path, B-3 query path with DynamoDbTableEncryptionConfig.partitionQueries, B-4 the test server's GetNumberOfQueries handler), then the multi-tenant key source (design proposal first), the ExpressionTokenizer.makeAttr catch narrowing if it changes no Dafny behavior, then NamingSweep (D-059); scratch-compile PR #16 errorhandling/ after B-3 and after the key source; push each finished component under the temporary exception and watch the conformance run; after first watching the conformance workflow for the newest push. Do not merge origin/main; keep BasicSearchableEncryptionExample.java excluded.",
+      "ended": "2026-12-11T20:48:32Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-11-2.md",
+      "seconds": 4429,
+      "started": "2026-12-11T19:34:43Z",
       "stop_blocks": 0
     }
   ]
