@@ -9,7 +9,10 @@ package software.amazon.cryptography.materialproviders.exceptions;
 public enum ErrorKind {
   /** An argument or configuration value is invalid; fix the input. */
   VALIDATION,
-  /** A keyring, materials manager, or key store produced inconsistent materials; fix the component or record. */
+  /**
+   * A keyring, cryptographic materials manager, or key store produced inconsistent materials; fix the component or
+   * record.
+   */
   INVALID_MATERIALS,
   /** The encryption context supplied on decrypt does not match the message. */
   ENCRYPTION_CONTEXT_MISMATCH,

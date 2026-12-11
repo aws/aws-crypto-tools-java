@@ -10,6 +10,7 @@ import java.util.IdentityHashMap;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.StringJoiner;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 
@@ -21,6 +22,10 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * subclasses exist: catching a class and comparing {@link #kind()} always agree.
  *
  * <p>Accessors that return an {@link Optional} return an empty one when they do not apply.
+ *
+ * <p>{@link #getMessage()} appends the service, resource, AWS error code, and request ID, when present, to the message
+ * the exception was built with, so logs and stack traces show them, for example
+ * {@code KMS Decrypt was denied (AWS KMS, KMS key arn:aws:kms:..., AccessDeniedException, request 6f1c2e9a)}.
  */
 public abstract class MaterialProvidersException extends RuntimeException {
 
@@ -38,6 +43,29 @@ public abstract class MaterialProvidersException extends RuntimeException {
     this.retryKind = b.retryKind;
   }
 
+  /**
+   * The message the exception was built with, followed by whichever of its service, resource, AWS error code, and
+   * request ID are present, in that order.
+   */
+  @Override
+  public String getMessage() {
+    String message = super.getMessage();
+    StringJoiner details = new StringJoiner(", ", "(", ")");
+    details.setEmptyValue("");
+    if (service != null) {
+      details.add(service.toString());
+    }
+    if (resource != null) {
+      details.add(resource.toString());
+    }
+    errorCode().ifPresent(details::add);
+    requestId().ifPresent(id -> details.add("request " + id));
+    if (details.length() == 0) {
+      return message;
+    }
+    return message == null ? details.toString() : message + " " + details;
+  }
+
   /** What the caller should do about the failure. */
   public abstract ErrorKind kind();
 
@@ -46,7 +74,10 @@ public abstract class MaterialProvidersException extends RuntimeException {
     return Optional.ofNullable(service);
   }
 
-  /** What failed: a KMS key, DynamoDB table, branch key, materials cache, keyring, or materials manager. */
+  /**
+   * What failed: a KMS key, DynamoDB table, branch key, materials cache, keyring, or cryptographic materials
+   * manager.
+   */
   public Optional<Resource> resource() {
     return Optional.ofNullable(resource);
   }

@@ -16,4 +16,11 @@ public abstract class Resource implements Serializable {
   Resource() {}
 
   public abstract ResourceType type();
+
+  /**
+   * Names the resource for messages and logs, for example {@code KMS key arn:aws:kms:...}: identifiers only, never
+   * data values.
+   */
+  @Override
+  public abstract String toString();
 }

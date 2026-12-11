@@ -4,6 +4,7 @@ package software.amazon.cryptography.materialproviders.exceptions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -71,6 +72,11 @@ class MaterialProvidersExceptionTest {
     public ResourceType type() {
       return ResourceType.KEYRING;
     }
+
+    @Override
+    public String toString() {
+      return "keyring my-keyring";
+    }
   }
 
   private static AwsServiceException awsError(String code, String requestId) {
@@ -112,11 +118,57 @@ class MaterialProvidersExceptionTest {
       .service(Service.KMS)
       .resource(resource)
       .build();
-    assertEquals("outer", e.getMessage());
+    assertEquals("outer (AWS KMS, keyring my-keyring)", e.getMessage());
     assertSame(cause, e.getCause());
     assertEquals(Optional.of(Service.KMS), e.service());
     assertEquals(Optional.of(resource), e.resource());
     assertEquals(ErrorKind.SERVICE, e.kind());
+  }
+
+  @Test
+  void theMessageAppendsTheDetailsThatArePresent() {
+    assertEquals("m", SampleException.builder().message("m").build().getMessage());
+    assertEquals("m (AWS KMS)", SampleException.builder().message("m").service(Service.KMS).build().getMessage());
+    assertEquals(
+      "m (keyring my-keyring)",
+      SampleException.builder().message("m").resource(new SampleResource()).build().getMessage()
+    );
+    assertEquals(
+      "m (AccessDeniedException, request req-1)",
+      SampleException.builder().message("m").cause(awsError("AccessDeniedException", "req-1")).build().getMessage()
+    );
+  }
+
+  @Test
+  void theDetailsFollowAFixedOrder() {
+    MaterialProvidersException all = SampleException
+      .builder()
+      .message("KMS Decrypt was denied")
+      .service(Service.KMS)
+      .resource(new SampleResource())
+      .cause(new RuntimeException("wrapper", awsError("AccessDeniedException", "req-1")))
+      .build();
+    String expected = "KMS Decrypt was denied (AWS KMS, keyring my-keyring, AccessDeniedException, request req-1)";
+    assertEquals(expected, all.getMessage());
+    assertTrue(all.toString().endsWith(": " + expected));
+  }
+
+  @Test
+  void anAwsErrorWithoutACodeOrRequestIdAddsNeither() {
+    AwsServiceException bare = AwsServiceException.builder().message("aws says no").build();
+    MaterialProvidersException e = SampleException.builder().message("m").service(Service.KMS).cause(bare).build();
+    assertEquals("m (AWS KMS)", e.getMessage());
+  }
+
+  @Test
+  void withoutAMessageTheDetailsStandAloneOrTheMessageIsNull() {
+    assertNull(SampleException.builder().build().getMessage());
+    assertEquals("(Amazon DynamoDB)", SampleException.builder().service(Service.DYNAMODB).build().getMessage());
+  }
+
+  @Test
+  void everyResourceTypeMustNameItself() throws Exception {
+    assertTrue(Modifier.isAbstract(Resource.class.getDeclaredMethod("toString").getModifiers()));
   }
 
   @Test
@@ -216,7 +268,7 @@ class MaterialProvidersExceptionTest {
     try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
       back = (MaterialProvidersException) in.readObject();
     }
-    assertEquals("m", back.getMessage());
+    assertEquals("m (Amazon DynamoDB, keyring my-keyring)", back.getMessage());
     assertEquals(Optional.of(Service.DYNAMODB), back.service());
     assertEquals(Optional.of(RetryKind.TRANSIENT), back.retryKind());
     assertEquals(ResourceType.KEYRING, back.resource().get().type());

@@ -9,5 +9,5 @@ public enum ResourceType {
   BRANCH_KEY,
   CACHE,
   KEYRING,
-  CMM,
+  CRYPTOGRAPHIC_MATERIALS_MANAGER,
 }
