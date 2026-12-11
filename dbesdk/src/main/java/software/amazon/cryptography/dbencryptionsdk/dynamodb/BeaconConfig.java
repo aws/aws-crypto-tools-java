@@ -22,7 +22,7 @@ import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 public final class BeaconConfig {
 
   // ConfigToInfo.dfy 336 accepts a maximum below 255 only; the Dafny-era Java builder rejects 0.
-  private static final int MAX_PARTITIONS_LIMIT = 255;
+  private static final int LARGEST_MAXIMUM_NUMBER_OF_PARTITIONS = 254;
 
   private final List<StandardBeacon> standardBeacons;
   private final List<CompoundBeacon> compoundBeacons;
@@ -289,9 +289,9 @@ public final class BeaconConfig {
     }
 
     /**
-     * @throws InvalidConfigurationException if the maximum number of partitions is outside 1 to
-     *     254; the default number of partitions is less than 1 or not less than the maximum (which
-     *     is 1 when unset); there is no standard beacon; the key store or key
+     * @throws InvalidConfigurationException if there is no standard beacon; the maximum number of
+     *     partitions is outside 1 to 254; the default number of partitions is less than 1 or not
+     *     less than the maximum (which is 1 when unset); the key store or key
      *     source is unset; another list was set empty; a beacon or part passed to a style, an
      *     encrypted part or a constructor differs from the one listed here under its name; a field
      *     passed to {@link StandardBeacon.Builder#virtualField} is not listed in
@@ -299,10 +299,10 @@ public final class BeaconConfig {
      *     that is itself shared
      */
     public BeaconConfig build() {
-      checkPartitionCounts();
       Required.nonEmpty(standardBeacons, "standardBeacons");
       Required.value(keyStore, "keyStore");
       Required.value(keySource, "keySource");
+      checkPartitionCounts();
       BeaconConfig config = new BeaconConfig(this);
       BeaconReferences.check(config);
       return config;
@@ -311,7 +311,7 @@ public final class BeaconConfig {
     // ConvertVersionWithSource checks these first (ConfigToInfo.dfy 335-360).
     private void checkPartitionCounts() {
       int maximum = maximumNumberOfPartitions == null ? 1 : maximumNumberOfPartitions;
-      if (maximum < 1 || maximum >= MAX_PARTITIONS_LIMIT) {
+      if (maximum < 1 || maximum > LARGEST_MAXIMUM_NUMBER_OF_PARTITIONS) {
         throw invalid(
           "Invalid maximumNumberOfPartitions specified, " + maximum +
           ", must be 0 < maximumNumberOfPartitions < 255."

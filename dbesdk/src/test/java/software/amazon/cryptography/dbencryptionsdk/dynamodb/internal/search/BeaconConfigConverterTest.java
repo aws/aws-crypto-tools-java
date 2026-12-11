@@ -424,40 +424,44 @@ class BeaconConfigConverterTest {
       "Constrained numberOfPartitions for secret is 1 but it must be less than the maximumNumberOfPartitions 1",
       rejection(config(one).build())
     );
+    StandardBeacon three = StandardBeacon.builder().name("secret").bitLength(16).numberOfPartitions(3).build();
+    assertTrue(rejection(config(three).maximumNumberOfPartitions(2).build()).startsWith("Constrained numberOfPartitions"));
   }
 
-  // Written as partition 4, a beacon with N partitions hashes as partition 4 % N (Beacon.dfy 151-160):
-  // its own count, else the default, else the maximum.
+  // Written as partition 5, a beacon with N partitions hashes as partition 5 % N (Beacon.dfy 151-160):
+  // its own count, else the default, else the maximum. 5 % 2, 5 % 3 and 5 % 7 differ from each other
+  // and from 0, the partition that appends nothing.
   @Test
   void eachBeaconHashesWithItsOwnCountElseTheDefaultElseTheMaximum() {
     StandardBeacon ownCount = StandardBeacon.builder().name("city").bitLength(16).numberOfPartitions(2).build();
     Map<String, AttributeValue> item = Map.of("secret", AttributeValue.fromS("alpha"), "city", AttributeValue.fromS("beta"));
 
     Map<String, AttributeValue> withDefault = encryptedBeacons(
-      config(beacon("secret"), ownCount).maximumNumberOfPartitions(5).defaultNumberOfPartitions(3).build(),
+      config(beacon("secret"), ownCount).maximumNumberOfPartitions(7).defaultNumberOfPartitions(3).build(),
       item
     );
     Map<String, AttributeValue> withoutDefault = encryptedBeacons(
-      config(beacon("secret"), ownCount).maximumNumberOfPartitions(5).build(),
+      config(beacon("secret"), ownCount).maximumNumberOfPartitions(7).build(),
       item
     );
 
     assertEquals(hash("secret", 3, item), withDefault.get("aws_dbe_b_secret"));
-    assertEquals(hash("secret", 5, item), withoutDefault.get("aws_dbe_b_secret"));
+    assertEquals(hash("secret", 7, item), withoutDefault.get("aws_dbe_b_secret"));
     assertEquals(hash("city", 2, item), withDefault.get("aws_dbe_b_city"));
-    assertNotEquals(hash("secret", 5, item), hash("secret", 3, item));
+    assertNotEquals(hash("city", 1, item), hash("city", 2, item));
+    assertNotEquals(hash("secret", 7, item), hash("secret", 3, item));
   }
 
   private static Map<String, AttributeValue> encryptedBeacons(BeaconConfig config, Map<String, AttributeValue> item) {
     BeaconConfigConverter.SearchBeacons search = BeaconConfigConverter.convert(table(config)).orElseThrow();
     Map<String, byte[]> keys = ((MaybeKeyMap.Keys) search.keyProvider().getKeyMap(new MaybeKeyId.DontUse())).keys();
-    return search.beaconVersion().generateEncryptedBeacons(item, keys, 4);
+    return search.beaconVersion().generateEncryptedBeacons(item, keys, 5);
   }
 
   private static AttributeValue hash(String name, int numberOfPartitions, Map<String, AttributeValue> item) {
     return StandardBeaconHasher
       .create(name, 16, name, false, numberOfPartitions)
-      .getHash(item, BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, name), 4)
+      .getHash(item, BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, name), 5)
       .orElseThrow();
   }
 }

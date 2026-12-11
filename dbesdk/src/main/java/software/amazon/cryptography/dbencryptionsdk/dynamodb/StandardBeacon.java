@@ -16,8 +16,8 @@ public final class StandardBeacon {
 
   private static final int MIN_BIT_LENGTH = 1;
   private static final int MAX_BIT_LENGTH = 63;
-  private static final int MIN_PARTITIONS = 1;
-  private static final int MAX_PARTITIONS = 255;
+  private static final int MIN_NUMBER_OF_PARTITIONS = 1;
+  private static final int MAX_NUMBER_OF_PARTITIONS = 255;
 
   private final String name;
   private final int bitLength;
@@ -99,11 +99,12 @@ public final class StandardBeacon {
   }
 
   /**
-   * Equal when the names, bit lengths, numbers of partitions, styles and {@linkplain #location() locations} are equal. The
-   * location is compared as resolved, so a beacon whose location defaults to its name equals one
-   * whose location is set to its name. A field passed to {@link Builder#virtualField} is not
-   * compared: the field listed under its name is the one used, and when exactly one is listed
-   * {@link BeaconConfig.Builder#build()} requires the passed field to equal it.
+   * Equal when the names, bit lengths, numbers of partitions, styles and {@linkplain #location()
+   * locations} are equal. The location is compared as resolved, so a beacon whose location defaults
+   * to its name equals one whose location is set to its name. A field passed to {@link
+   * Builder#virtualField} is not compared: the field listed under its name is the one used, and
+   * when exactly one is listed {@link BeaconConfig.Builder#build()} requires the passed field to
+   * equal it.
    */
   @Override
   public boolean equals(Object o) {
@@ -202,8 +203,9 @@ public final class StandardBeacon {
     }
 
     /**
-     * How many partitions to split the beacon across, 1 to 255, and less than {@link
-     * BeaconConfig.Builder#maximumNumberOfPartitions}; defaults to {@link
+     * How many partitions to split the beacon across: at least 1 and less than {@link
+     * BeaconConfig.Builder#maximumNumberOfPartitions}, which the table configuration checks when an
+     * interceptor or transforms client is built from it. Defaults to {@link
      * BeaconConfig.Builder#defaultNumberOfPartitions}. Don't change it once an item with this
      * beacon has been written: the beacon value depends on it.
      */
@@ -226,7 +228,7 @@ public final class StandardBeacon {
           .message("Beacon " + name + " has bitLength " + bitLength + "; it must be between 1 and 63.")
           .build();
       }
-      if (numberOfPartitions != null && (numberOfPartitions < MIN_PARTITIONS || numberOfPartitions > MAX_PARTITIONS)) {
+      if (numberOfPartitions != null && (numberOfPartitions < MIN_NUMBER_OF_PARTITIONS || numberOfPartitions > MAX_NUMBER_OF_PARTITIONS)) {
         throw InvalidConfigurationException
           .builder()
           .message(

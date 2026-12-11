@@ -72,6 +72,10 @@ class PartitionConfigurationTest {
   void theDefaultNumberOfPartitionsMustBeBelowTheMaximum() {
     String message = "Invalid defaultNumberOfPartitions specified, 3, must be 0 < defaultNumberOfPartitions < maximumNumberOfPartitions.";
     assertEquals(message, rejection(beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(3)));
+    assertThrowsExactly(
+      InvalidConfigurationException.class,
+      () -> beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(4).build()
+    );
     // With no maximum, the maximum is 1, so no default fits.
     assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().defaultNumberOfPartitions(1).build());
     assertThrowsExactly(
