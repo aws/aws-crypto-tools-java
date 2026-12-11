@@ -38,8 +38,9 @@ val bouncyCastleVersion: String by project
 // examples branch is merged into this one, so there is no errorhandling/ folder here. Each run
 // compiles PR #16's errorhandling/ examples in a scratch copy outside the repository instead.
 // Excluded files, each for a recorded reason:
-//   GetEncryptedDataKeyDescriptionExample.java: its assertions compare an Optional accessor with a
-//     String, so they fail when run with -ea; it comes back once origin/main's copy is fixed.
+//   GetEncryptedDataKeyDescriptionExample.java: it compiles, but two assertions compare an Optional
+//     accessor with a String and can never hold; it is compiled again once origin/main's copy is fixed,
+//     so this build does not vouch for an example that is wrong.
 // examplesNotYet: examples that call public API not implemented yet. Remove each entry when its
 // API lands; the list must be empty before this work is reviewed.
 //   Basic: beacon partitions (StandardBeacon.numberOfPartitions,

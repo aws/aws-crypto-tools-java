@@ -9,9 +9,11 @@ import aws.cryptography.dbesdk.testserver.server.model.AttributeValue;
 import aws.cryptography.dbesdk.testserver.server.model.DBESDKClientError;
 import aws.cryptography.dbesdk.testserver.server.model.EncryptedDataKeyDescription;
 import aws.cryptography.dbesdk.testserver.server.model.EncryptedDataKeyDescriptionSource;
+import aws.cryptography.dbesdk.testserver.server.model.GenericServerError;
 import aws.cryptography.dbesdk.testserver.server.model.GetEncryptedDataKeyDescriptionInput;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -78,6 +80,8 @@ class GetEncryptedDataKeyDescriptionHandlerTest {
     assertEquals(1, descriptions.size());
     assertEquals("aws-kms", descriptions.get(0).getKeyProviderId());
     assertEquals("key-arn", descriptions.get(0).getKeyProviderInfo());
+    // Dafny sets the branch key ID for every "aws-kms" key provider ID, not only the hierarchy's.
+    assertEquals("key-arn", descriptions.get(0).getBranchKeyId());
     assertNull(descriptions.get(0).getBranchKeyVersion());
   }
 
@@ -91,6 +95,24 @@ class GetEncryptedDataKeyDescriptionHandlerTest {
 
     DBESDKClientError error = assertThrowsExactly(DBESDKClientError.class, () -> describe(source));
     assertEquals("Header not found in the DynamoDB item.", error.getMessage());
+  }
+
+  @Test
+  void aHeaderThatDoesNotParseIsAClientError() {
+    byte[] truncated = Arrays.copyOf(header(new EncryptedDataKey(utf8("aws-kms"), utf8("key-arn"), new byte[] { 1 })), 10);
+    EncryptedDataKeyDescriptionSource source = EncryptedDataKeyDescriptionSource
+      .builder()
+      .header(ByteBuffer.wrap(truncated))
+      .build();
+
+    assertThrowsExactly(DBESDKClientError.class, () -> describe(source));
+  }
+
+  @Test
+  void anUnknownInputMemberIsAServerError() {
+    EncryptedDataKeyDescriptionSource source = new EncryptedDataKeyDescriptionSource.$Unknown("other");
+
+    assertThrowsExactly(GenericServerError.class, () -> describe(source));
   }
 
   private List<EncryptedDataKeyDescription> describe(EncryptedDataKeyDescriptionSource source) {

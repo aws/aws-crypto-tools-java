@@ -2,7 +2,6 @@ package aws.cryptography.dbesdk.testserver.server.handler;
 
 import aws.cryptography.dbesdk.testserver.server.error.DbesdkClientException;
 import aws.cryptography.dbesdk.testserver.server.error.OperationWrapper;
-import aws.cryptography.dbesdk.testserver.server.model.EncryptedDataKeyDescription;
 import aws.cryptography.dbesdk.testserver.server.model.EncryptedDataKeyDescriptionSource;
 import aws.cryptography.dbesdk.testserver.server.model.GetEncryptedDataKeyDescriptionInput;
 import aws.cryptography.dbesdk.testserver.server.model.GetEncryptedDataKeyDescriptionOutput;
@@ -10,6 +9,7 @@ import aws.cryptography.dbesdk.testserver.server.service.GetEncryptedDataKeyDesc
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.smithy.java.server.RequestContext;
 
@@ -41,14 +41,13 @@ public final class GetEncryptedDataKeyDescriptionHandler
     return wrapper.invoke(
       "GetEncryptedDataKeyDescription",
       () -> {
-        List<software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription> described =
+        List<EncryptedDataKeyDescription> described =
           describe(input.getInput());
-        List<EncryptedDataKeyDescription> descriptions = new ArrayList<>(
-          described.size()
-        );
-        for (software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription description : described) {
+        List<aws.cryptography.dbesdk.testserver.server.model.EncryptedDataKeyDescription> descriptions =
+          new ArrayList<>(described.size());
+        for (EncryptedDataKeyDescription description : described) {
           descriptions.add(
-            EncryptedDataKeyDescription
+            aws.cryptography.dbesdk.testserver.server.model.EncryptedDataKeyDescription
               .builder()
               .keyProviderId(description.keyProviderId())
               .keyProviderInfo(description.keyProviderInfo().orElse(null))
@@ -65,26 +64,25 @@ public final class GetEncryptedDataKeyDescriptionHandler
     );
   }
 
-  private List<software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription> describe(
+  private List<EncryptedDataKeyDescription> describe(
     EncryptedDataKeyDescriptionSource source
   ) throws DbesdkClientException {
     try {
-      if (source instanceof EncryptedDataKeyDescriptionSource.HeaderMember header) {
-        return software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription.fromHeader(
+      return switch (source) {
+        case EncryptedDataKeyDescriptionSource.HeaderMember header -> EncryptedDataKeyDescription.fromHeader(
           bytes(header.header())
         );
-      }
-      if (source instanceof EncryptedDataKeyDescriptionSource.ItemMember item) {
-        return software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription.fromItem(
+        case EncryptedDataKeyDescriptionSource.ItemMember item -> EncryptedDataKeyDescription.fromItem(
           itemCodec.toDdb(item.item())
         );
-      }
+        // An unknown member is a malformed request, so the caller gets a GenericServerError.
+        default -> throw new IllegalArgumentException(
+          "GetEncryptedDataKeyDescription input has neither a header nor an item."
+        );
+      };
     } catch (DynamoDbEncryptionException failure) {
       throw new DbesdkClientException(failure);
     }
-    throw new IllegalArgumentException(
-      "GetEncryptedDataKeyDescription input has neither a header nor an item."
-    );
   }
 
   private static byte[] bytes(ByteBuffer buffer) {
