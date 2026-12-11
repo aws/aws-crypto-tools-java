@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3 and 2026-12-10-4)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4 and 2026-12-11-1)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -19,7 +19,7 @@ Update it at the end of every run (done items out, new decisions in).
 - Push only with `skills/dbesdk-native-java-branching/scripts/push-branch.sh <worktree>` (never main,
   never force), after the temporary exception's five conditions (condition 1: every example on the branch
   compiles except `BasicSearchableEncryptionExample.java` (beacon component B) and
-  `GetEncryptedDataKeyDescriptionExample.java` (D-012)). Then watch
+  `GetEncryptedDataKeyDescriptionExample.java` (D-012)). Watch the run: it passed on 2026-12-11 at 488ab1ff (48689599421). Then watch
   `.github/workflows/dbesdk-native-conformance.yml` with `gh run list/watch/view` (read-only): it passed on
   2026-12-10 (run 48447630113, at b218a4c; see run 2026-12-10-1 for the later push). `gh api`,
   `gh pr merge/comment/review` stay denied.
@@ -40,32 +40,32 @@ Update it at the end of every run (done items out, new decisions in).
 
 ## Build next, in this order (one component per session when each is large; stop between components)
 Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (run 2026-12-09-2);
-ErrorFollowups (D-062..D-065) and CustomComponentErrors (run 2026-12-10-1); OneErrorFormat (run 2026-12-10-2,
-pushed by the operator at e99a0c22); ComponentResources (D-067, D-069, D-091; run 2026-12-10-4, pushed f8f742e1).
-Done in run 2026-12-10-4 (see its report for the pushed commit): QueryAndConfigChecks (D-083, D-084, D-061, D-060
-checked), MplKeyStoreSdkErrors (D-068), EncryptedDataKeyDescription (D-094; library and exception only).
-1. EncryptedDataKeyDescription in the test server: implement `GetEncryptedDataKeyDescription` in
-   `test-server/dbesdk/.../handler/DbesdkTestServerHandlers.java` (now `notImplemented`, line ~310) with
-   `EncryptedDataKeyDescription.fromItem`/`fromHeader`, and move `edk-description` to `supportedFeatures`.
-   Read the builder-security skill first (it is a handler of a listening server). Then lift D-012's exclusion of
-   `GetEncryptedDataKeyDescriptionExample.java` in `dbesdk/build.gradle.kts` only after its two assertions use the
-   `Optional` form (the operator's edit on main, decision 7 in run 2026-12-10-4's report).
-2. Mechanical sweep: no decision IDs in shipped code or Javadoc (D-050). One left at run 2026-12-10-4:
-   `MplFailures.java` ~217 ("decision D-042"). Beacon follow-ups D-055..D-058 and the silent-skip report (D-053):
-   not started; `StandardBeacon.virtualField()` (D-058) is still package-private (`StandardBeacon.java` 74).
-3. Beacon component B (`StandardBeacon.numberOfPartitions`, `BeaconConfig.maximumNumberOfPartitions`,
-   `defaultNumberOfPartitions`, `PartitionSelector`, `DynamoDbTableEncryptionConfig.partitionQueries(QueryRequest)`
-   per D-027) and the multi-tenant key source (`BeaconKeySource.multipleBeaconKeys(String)`, O-028): a design
-   proposal first for every new public type. Then take `BasicSearchableEncryptionExample.java` off the
-   exclusion list and scratch-compile PR #16 again.
-4. NamingSweep (D-059), last, mechanical commits only.
-After 1 and again after 3: scratch-compile PR #16 `errorhandling/` (procedure in run 2026-12-10-1's report; run
-2026-12-10-4 got 15 of 24, per-file reasons in its report).
+ErrorFollowups and CustomComponentErrors (run 2026-12-10-1); OneErrorFormat (run 2026-12-10-2); ComponentResources,
+QueryAndConfigChecks, MplKeyStoreSdkErrors, EncryptedDataKeyDescription (run 2026-12-10-4);
+EncryptedDataKeyDescriptionServer (edk-description declared), DecisionIdSweep (D-050), BeaconFollowups (D-055..D-058)
+and the D-053 silent-skip report `planning/silent-skip-report.md` (run 2026-12-11-1, pushed 4f32ffda).
+1. Beacon component B, per `planning/beacon-partitions-proposal.md` (read it first; it has Dafny's behavior with line
+   numbers at 2c5c6d2e and the public shapes): B-1 configuration (`StandardBeacon.numberOfPartitions`,
+   `BeaconConfig.maximumNumberOfPartitions`, `defaultNumberOfPartitions`, `partitionSelector`, the `PartitionSelector`
+   type, conversion checks replacing `BeaconConfigConverter.PARTITION_COUNT`); B-2 write path (the selector per put in
+   PutItem, BatchWriteItem, TransactWriteItems; `transforms/SearchInfo.java` passes partition 0 today at 52, 121, 136);
+   B-3 query path (`:aws_dbe_partition`, the OR fan-out of `FilterExpr.dfy` 1872-1930, Scan rejection,
+   `GetNumberOfQueries`, `DynamoDbTableEncryptionConfig.partitionQueries` per D-027); B-4 the test server's
+   `GetNumberOfQueries` handler (`beacon-partitions` stays undeclared with `searchable-encryption`, O-032). Then the
+   multi-tenant key source (`BeaconKeySource.multipleBeaconKeys(String)`, O-028). `BasicSearchableEncryptionExample.java`
+   comes off the exclusion list only if decision 2 of run 2026-12-11-1 is answered (its `transformClient.partitionQueries`
+   call conflicts with D-027). Scratch-compile PR #16 after B lands.
+2. NamingSweep (D-059), last, mechanical commits only.
+Scratch-compile procedure: run 2026-12-10-1's report; run 2026-12-11-1 got 15 of 24 at PR #16 head 5929f1b8 (same files
+as run 2026-12-10-4).
 
 ## Decisions still with the operator (list, don't build on them)
+- Run 2026-12-11-1's report lists 11, first among them origin/main's MPL base exception (#34, eb51b79e), which is not
+  merged into this branch because it conflicts in 7 files and with D-077. None blocks item 1 except decision 2 (the
+  example's `partitionQueries` call), which only blocks lifting the example's exclusion.
 - Run 2026-12-10-4's report lists 10 (resource names for lambdas, the materials manager cause chain, resource
   `toString`, the PutItem order, the D-084 message, the non-binary header kind, the description example on main,
-  and three for the spec and MPL owners). None blocks the queue above.
+  and three for the spec and MPL owners). Still open.
 - Still the operator's as edits: the PR #16 edits (D-051, D-082, D-094's lines), the footer spec (D-085), and
   whether to raise the missing share-chain spec text with the DB-ESDK owners (D-061).
 
