@@ -12,6 +12,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -295,10 +296,11 @@ public final class BeaconConfigConverter {
 
   // GetPartitionCount
   private static int partitionCount(StandardBeacon beacon, int maximumPartitions, int defaultPartitions) {
-    if (beacon.numberOfPartitions().isEmpty()) {
+    OptionalInt configured = beacon.numberOfPartitions();
+    if (configured.isEmpty()) {
       return defaultPartitions;
     }
-    int partitions = beacon.numberOfPartitions().getAsInt();
+    int partitions = configured.getAsInt();
     if (partitions >= maximumPartitions) {
       throw invalid(
         "Constrained numberOfPartitions for " + beacon.name() + " is " + partitions +

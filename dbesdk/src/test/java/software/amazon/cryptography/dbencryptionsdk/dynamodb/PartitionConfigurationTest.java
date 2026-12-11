@@ -13,7 +13,10 @@ import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
-/** The beacon partition settings that the builders check on their own (ConfigToInfo.dfy 335-360). */
+/**
+ * The beacon partition settings that the builders check on their own: the counts' 1 to 255 range
+ * (the Smithy model's PartitionCount) and ConvertVersionWithSource's maximum and default checks.
+ */
 class PartitionConfigurationTest {
 
   private static StandardBeacon.Builder beacon() {
@@ -120,5 +123,6 @@ class PartitionConfigurationTest {
 
     assertEquals(unset, one);
     assertEquals(unset.hashCode(), one.hashCode());
+    assertEquals(unset.toString(), one.toString());
   }
 }

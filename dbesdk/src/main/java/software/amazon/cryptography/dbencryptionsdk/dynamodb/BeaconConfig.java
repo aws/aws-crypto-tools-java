@@ -115,7 +115,10 @@ public final class BeaconConfig {
     return defaultNumberOfPartitions == null ? maximumNumberOfPartitions() : defaultNumberOfPartitions;
   }
 
-  /** The selector set on the builder; empty when each item goes to a random partition. */
+  /**
+   * The selector set on the builder; empty when the default is used, which puts each item in a
+   * random partition. No selector is called when the maximum number of partitions is 1.
+   */
   public Optional<PartitionSelector> partitionSelector() {
     return Optional.ofNullable(partitionSelector);
   }
@@ -164,7 +167,10 @@ public final class BeaconConfig {
     return hashCode;
   }
 
-  /** Names the key store and partition selector by their classes and leaves out what was never set. */
+  /**
+   * Names the key store and partition selector by their classes, prints the partition counts as
+   * resolved, as {@link #equals} compares them, and leaves out the lists that were never set.
+   */
   @Override
   public String toString() {
     return ModelToString
@@ -176,8 +182,8 @@ public final class BeaconConfig {
       .add("signedParts", signedParts.isEmpty() ? null : signedParts)
       .addComponent("keyStore", keyStore)
       .add("keySource", keySource)
-      .add("maximumNumberOfPartitions", maximumNumberOfPartitions)
-      .add("defaultNumberOfPartitions", defaultNumberOfPartitions)
+      .add("maximumNumberOfPartitions", maximumNumberOfPartitions())
+      .add("defaultNumberOfPartitions", defaultNumberOfPartitions())
       .addComponent("partitionSelector", partitionSelector)
       .build();
   }
