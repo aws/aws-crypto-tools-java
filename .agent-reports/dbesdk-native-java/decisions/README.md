@@ -110,7 +110,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-054 | `AttributeValue` with no member: `BeaconException` until OneErrorFormat settles the kind | approved (2026-12-04); kind set by D-087 |
 | D-055 | `virtualField(...)` combined with `location(...)` is rejected in `build()` | approved (2026-12-04) |
 | D-056 | A beacon whose `virtualField(f)` is not listed in `virtualFields` is rejected in `BeaconConfig.build()` | approved (2026-12-04) |
-| D-057 | The beacon object check skips more cases so Dafny's error is reported | approved (2026-12-04) |
+| D-057 | The beacon object check skips more cases so Dafny's error is reported | approved (2026-12-04); widened by D-097 |
 | D-058 | `StandardBeacon.virtualField()` accessor | approved (2026-12-04) |
 | D-059 | No abbreviated names in identifiers | approved (2026-12-04) |
 | D-060 | `StandardBeacon` equality leaves out the kept virtual field | approved (2026-12-10) |
@@ -130,7 +130,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-074 | Shared retry rule stays in `mpl/.../internal/AwsErrors` (run 2026-12-08-1 d3) | approved (2026-12-10) |
 | D-075 | Missing credentials are a `ValidationException` (run 2026-12-08-1 d4) | approved (2026-12-10) |
 | D-076 | The six credentials error codes (run 2026-12-08-1 d5) | approved (2026-12-10) |
-| D-077 | `Optional` accessors only in the DB-ESDK (run 2026-12-08-1 d6) | approved (2026-12-10) |
+| D-077 | `Optional` accessors only in the DB-ESDK (run 2026-12-08-1 d6) | approved (2026-12-10); superseded for the MPL by D-095 |
 | D-078 | `RetryKind` constants `THROTTLING`, `TRANSIENT`, `SERVER` (run 2026-12-04-2 d1) | approved (2026-12-10) |
 | D-079 | `Resource` abstract class, package-private constructor (run 2026-12-04-2 d3) | approved (2026-12-10) |
 | D-080 | StructuredEncryption keeps the MPL's `Service` and `Resource` (run 2026-12-04-2 d7) | approved (2026-12-10) |
@@ -148,5 +148,11 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-092 | Item position: new exception of its kind, position in the message only (run 2026-12-10-2 d7) | approved (2026-12-10) |
 | D-093 | `internal.ExceptionBuilders` stays public in `internal` (run 2026-12-10-2 d8) | approved (2026-12-10) |
 | D-094 | `EncryptedDataKeyDescription` with `Optional<String>` accessors; `encryptedDataKeys()` (run 2026-12-10-2 d9) | approved (2026-12-10) |
+| D-095 | Merge origin/main's MPL base exception (#34); main supersedes D-077 for the MPL (run 2026-12-11-1 d1) | approved (2026-12-11) |
+| D-096 | The operator edits main's `BasicSearchableEncryptionExample` to call `config.partitionQueries` (run 2026-12-11-1 d2) | approved (2026-12-11) |
+| D-097 | Constructor skip widened to every shared encrypted part (run 2026-12-11-1 d3) | approved (2026-12-11) |
+| D-098 | "behavior spec §N" citations in shipped code become Dafny file and function, in NamingSweep (run 2026-12-11-1 d7) | approved (2026-12-11) |
+| D-099 | Narrow `ExpressionTokenizer.makeAttr`'s catch, if no Dafny behavior changes (run 2026-12-11-1 d8) | approved (2026-12-11) |
+| D-100 | Keep Dafny's rejection of maximum 255; raise the message with the DB-ESDK owners (run 2026-12-11-1 d10) | approved (2026-12-11) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.

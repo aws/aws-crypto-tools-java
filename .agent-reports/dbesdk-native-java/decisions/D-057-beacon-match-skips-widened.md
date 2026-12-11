@@ -1,5 +1,5 @@
 # D-057-beacon-match-skips-widened: The beacon object check skips more cases so Dafny's error is reported
-- Status: approved
+- Status: approved; constructor skip widened by D-097 (2026-12-11)
 - Decided: by the operator, 2026-12-04, answering run 2026-12-04-1's decisions 4 and 5 (widen the constructor-part skip; skip the field check for a duplicate beacon name): "sure", "sure"
 - Recorded: 2026-12-09, by the Kiro default agent (the answers were given 2026-12-04)
 
