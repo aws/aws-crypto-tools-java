@@ -9,7 +9,6 @@ import aws.cryptography.dbesdk.testserver.server.registry.ClientRegistry;
 import aws.cryptography.dbesdk.testserver.server.registry.StructuredClientRegistry;
 import aws.cryptography.dbesdk.testserver.server.registry.TransformsClientRegistry;
 import aws.cryptography.dbesdk.testserver.server.service.DBESDKTestServer;
-import aws.cryptography.dbesdk.testserver.server.service.GetEncryptedDataKeyDescriptionOperation;
 import aws.cryptography.dbesdk.testserver.server.service.GetNumberOfQueriesOperation;
 
 /**
@@ -23,10 +22,9 @@ import aws.cryptography.dbesdk.testserver.server.service.GetNumberOfQueriesOpera
  * {@code EncryptItem}/{@code DecryptItem} calls, and the registry is the
  * single piece of shared mutable state exercised under concurrency.
  *
- * <p>{@code GetNumberOfQueries} and {@code GetEncryptedDataKeyDescription} have
- * no native implementation yet, so each is wired to a stub that throws
- * {@link UnsupportedOperationException}; the server still starts and every other
- * operation works.
+ * <p>{@code GetNumberOfQueries} has no native implementation yet, so it is wired
+ * to a stub that throws {@link UnsupportedOperationException}; the server still
+ * starts and every other operation works.
  */
 public final class DbesdkTestServerHandlers {
 
@@ -68,6 +66,7 @@ public final class DbesdkTestServerHandlers {
   private final EncryptPathStructureHandler encryptPathStructure;
   private final DecryptPathStructureHandler decryptPathStructure;
   private final ResolveAuthActionsHandler resolveAuthActions;
+  private final GetEncryptedDataKeyDescriptionHandler getEncryptedDataKeyDescription;
 
   public DbesdkTestServerHandlers() {
     this(new ClientRegistry());
@@ -88,6 +87,8 @@ public final class DbesdkTestServerHandlers {
     );
     DdbItemCodec itemCodec = new DdbItemCodec();
     WriteRequestCodec writeRequestCodec = new WriteRequestCodec(itemCodec);
+    this.getEncryptedDataKeyDescription =
+      new GetEncryptedDataKeyDescriptionHandler(wrapper, itemCodec);
 
     this.createClient =
       new CreateClientHandler(registry, validator, factory, wrapper);
@@ -307,8 +308,7 @@ public final class DbesdkTestServerHandlers {
         executeTransactionOutputTransform
       )
       .addGetEncryptedDataKeyDescriptionOperation(
-        (GetEncryptedDataKeyDescriptionOperation) (input, context) ->
-          notImplemented("GetEncryptedDataKeyDescription")
+        getEncryptedDataKeyDescription
       )
       .addGetItemInputTransformOperation(getItemInputTransform)
       .addGetItemOutputTransformOperation(getItemOutputTransform)
