@@ -184,6 +184,12 @@ class ErrorMetadataTest {
     assertNull(several.getCause());
     assertEquals(Arrays.asList(first, second), Arrays.asList(several.getSuppressed()));
     assertEquals(Arrays.asList(first, second), several.failures());
+    // A sole failure next to another cause is suppressed, so the chain still reaches it.
+    IllegalStateException other = new IllegalStateException("other");
+    NoMatchingDataKeyException withCause =
+      NoMatchingDataKeyException.builder().message("none").cause(other).failures(Collections.singletonList(second)).build();
+    assertSame(other, withCause.getCause());
+    assertEquals(Collections.singletonList(second), Arrays.asList(withCause.getSuppressed()));
   }
 
   @Test

@@ -26,8 +26,9 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
   private NoMatchingDataKeyException(Builder builder) {
     super(builder.withSoleFailureAsCause());
     this.failures = builder.failures;
-    if (failures.size() > 1) {
-      for (Throwable failure : failures) {
+    // Every failure that is not the cause is suppressed, so the stack trace and findCause reach each one.
+    for (Throwable failure : failures) {
+      if (failure != getCause()) {
         addSuppressed(failure);
       }
     }
@@ -88,8 +89,8 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
     }
 
     /**
-     * Each attempt's failure, in order. A single one becomes the cause unless {@link #cause} sets another; several
-     * are added as suppressed exceptions. Throws {@link NullPointerException} if the list or an element is null.
+     * Each attempt's failure, in order. A single one becomes the cause unless {@link #cause} sets another; every
+     * failure that is not the cause is added as a suppressed exception. Throws {@link NullPointerException} if the list or an element is null.
      */
     public Builder failures(List<? extends Throwable> failures) {
       List<Throwable> copy = new ArrayList<Throwable>(failures);
