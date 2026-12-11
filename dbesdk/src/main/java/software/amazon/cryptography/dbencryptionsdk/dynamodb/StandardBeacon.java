@@ -156,8 +156,8 @@ public final class StandardBeacon {
 
     /**
      * The document path of the value to hash, such as {@code Location.City} or {@code Tags[0]};
-     * defaults to the name, or to the field's name after {@link #virtualField}. Don't combine the
-     * two.
+     * defaults to the name, or to the field's name after {@link #virtualField}. {@link #build()}
+     * rejects a beacon given both a location and a virtual field.
      */
     public Builder location(String location) {
       this.location = location;
@@ -168,7 +168,7 @@ public final class StandardBeacon {
      * Hash {@code virtualField}'s value: the beacon takes the field's name, which is also its
      * location. List the same field in {@link BeaconConfig.Builder#virtualFields} too; {@link
      * BeaconConfig.Builder#build()} rejects a field that is not listed there or differs from the
-     * one listed. Don't combine it with {@link #location}.
+     * one listed. {@link #build()} rejects a beacon given both a virtual field and a location.
      */
     public Builder virtualField(VirtualField virtualField) {
       Objects.requireNonNull(virtualField, "virtualField");

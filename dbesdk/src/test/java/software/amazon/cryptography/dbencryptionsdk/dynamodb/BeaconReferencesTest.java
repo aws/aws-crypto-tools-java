@@ -483,9 +483,9 @@ class BeaconReferencesTest {
     }
   }
 
-  // Conversion rejects a compound beacon with an encrypted part, its own or a shared one its
-  // constructors name, whose beacon is not listed exactly once, before it reads the constructors
-  // (ConfigToInfo.dfy GetAllEncryptedParts), so none of its constructor parts is matched.
+  // Conversion fails before it reads a compound beacon's constructors when a shared encrypted part,
+  // or one of the beacon's own, has a beacon not listed exactly once, so none of its constructor
+  // parts is matched.
   @Test
   void constructorPartsOfABeaconWithAnEncryptedPartNotListedOnceAreLeftToConversion() {
     StandardBeacon unlisted = beacon("other_secret").build();
@@ -516,6 +516,17 @@ class BeaconReferencesTest {
           .compoundBeacons(constructing(CompoundBeaconConstructorPart.required(otherPrefix)))
           .build(),
       "own part over a beacon listed twice"
+    );
+
+    StandardBeacon twice = beacon("twice").build();
+    EncryptedPart sharedOverListedTwice = EncryptedPart.builder().beacon(twice).prefix("T-").build();
+    assertDoesNotThrow(
+      () ->
+        config(LISTED, twice, beacon("twice").bitLength(8).build())
+          .encryptedParts(sharedOverListedTwice)
+          .compoundBeacons(constructing(CompoundBeaconConstructorPart.required(otherSigned)))
+          .build(),
+      "shared part over a beacon listed twice"
     );
 
     // A constructor's signed part is skipped too: conversion never reaches it.

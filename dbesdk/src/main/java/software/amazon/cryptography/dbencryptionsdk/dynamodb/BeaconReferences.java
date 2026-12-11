@@ -106,7 +106,8 @@ final class BeaconReferences {
   }
 
   // A field listed twice is left to conversion ("Duplicate VirtualField name"), like a part. An
-  // unlisted one is rejected here, because conversion would hash the attribute of that name instead.
+  // unlisted one is rejected here: conversion would hash an encrypted attribute of that name instead,
+  // or report that no encrypted field has the name, which doesn't say the field is missing.
   private static void checkVirtualField(StandardBeacon beacon, BeaconConfig config, Supplier<String> referrer) {
     Optional<VirtualField> field = beacon.virtualField();
     if (field.isEmpty()) {
@@ -154,12 +155,12 @@ final class BeaconReferences {
     }
   }
 
-  // Conversion rejects a configuration with a shared encrypted part, or a compound beacon with an
-  // encrypted part of its own, whose beacon is unlisted ("... refers to standard beacon N which is
-  // not configured.") or listed twice ("Duplicate StandardBeacon name"), before it reads that
-  // beacon's constructors (ConfigToInfo.dfy ConvertConfig converts the shared parts first, then
-  // GetAllEncryptedParts runs before AddConstructors). Matching a constructor part would point at a
-  // fix that conversion then rejects.
+  // Conversion fails before it reads the compound beacon's constructors when a shared encrypted part,
+  // or one of the compound beacon's own, has a beacon that is listed twice (AddStandardBeacons,
+  // "Duplicate StandardBeacon name") or not at all (GetEncryptedParts, "... refers to standard beacon
+  // N which is not configured."; ConvertConfig converts the shared parts before any compound beacon,
+  // and CreateCompoundBeacon its own parts before AddConstructors). Matching a constructor part would
+  // point at a fix that conversion then rejects.
   private static boolean hasEncryptedPartWithoutOneListedBeacon(CompoundBeacon compound, BeaconConfig config) {
     for (EncryptedPart part : config.encryptedParts()) {
       if (!isListedOnce(part.beacon().name(), config)) {
