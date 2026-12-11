@@ -3,5 +3,5 @@
 .duvet/requirements/
 .duvet/snapshot.txt
 
-# Resolved spec dependency (../scripts/resolve-spec.sh)
+# Specification checked out by scripts/duvet.sh
 /spec/

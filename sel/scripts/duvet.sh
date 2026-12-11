@@ -2,8 +2,8 @@
 # Builds the Duvet specification-compliance report for the native Java Structured Encryption Library
 # and prints per-specification coverage counts.
 #
-# Requires duvet (`cargo install duvet`), python3, jq, and network access: it first
-# checks out the specification named in scripts/spec-source.json at the repository root.
+# Requires duvet (`cargo install duvet`), python3, and network access: it first
+# checks out the specification into sel/spec/.
 # Output: sel/.duvet/reports/report.html and report.json.
 #
 # duvet fails when an annotation names a missing section or quotes text the
@@ -12,7 +12,20 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-../scripts/resolve-spec.sh specs/sel spec
+# The specification is the specs/sel folder of aws-crypto-tools-commons at
+# spec_ref. It is not a git submodule: spec/ is regenerated on every run, so
+# change the specification in aws-crypto-tools-commons.
+spec_url=https://github.com/aws/aws-crypto-tools-commons.git
+spec_ref=main
+if [ ! -e spec/.git ]; then
+  git init -q spec
+  git -C spec remote add origin "$spec_url"
+fi
+git -C spec remote set-url origin "$spec_url"
+git -C spec fetch -q --depth 1 --filter=blob:none origin "$spec_ref"
+find spec -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+git -C spec archive FETCH_HEAD specs/sel | tar -x -C spec --strip-components=2
+
 rm -rf .duvet/reports .duvet/requirements
 duvet report
 
