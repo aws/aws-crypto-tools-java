@@ -14,7 +14,7 @@ import software.amazon.cryptography.materialproviders.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.exceptions.Service;
 
 /**
- * StructuredEncryption is a database-agnostic library (decision D-001) that the DB-ESDK
+ * StructuredEncryption is a database-agnostic library that the DB-ESDK
  * for DynamoDB builds on, so nothing here may reach back into DynamoDB code.
  */
 @AnalyzeClasses(
@@ -31,7 +31,7 @@ class ArchitectureTest {
       "software.amazon.cryptography.dbencryptionsdk.dynamodb..",
       "software.amazon.awssdk.services.dynamodb.."
     )
-    .because("StructuredEncryption knows nothing about DynamoDB (D-001)");
+    .because("StructuredEncryption knows nothing about DynamoDB");
 
   // One package holds every MPL call, so the CMM boundary is reviewable in one place; the base
   // exception is the one other class that names an MPL class (the rule below).

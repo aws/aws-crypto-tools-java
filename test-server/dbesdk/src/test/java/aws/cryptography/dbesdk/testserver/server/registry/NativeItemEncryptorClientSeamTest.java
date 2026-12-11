@@ -24,7 +24,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * SIGN_AND_INCLUDE attribute) with StructuredEncryption's contribution, and the same
  * context reproduced on decrypt. Interop with the
  * Dafny item encryptor is checked across the wire by {@code make orchestrate}; this
- * server links no Dafny-compiled code, tests included (decision D-008).
+ * server links no Dafny-compiled code, tests included.
  */
 class NativeItemEncryptorClientSeamTest {
 

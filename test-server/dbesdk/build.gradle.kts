@@ -67,7 +67,7 @@ dependencies {
     // --- Native (non-Dafny) DB-ESDK implementation ---
     // Substituted from the included builds in settings.gradle.kts, with
     // StructuredEncryption and the native MPL it brings in. No Dafny-compiled
-    // library is on this server's classpath (decision D-008); an operation the
+    // library is on this server's classpath; an operation the
     // native code can't serve fails as not implemented.
     implementation("software.amazon.cryptography.dbesdk:dbesdk-native-java:0.1.0-SNAPSHOT")
 

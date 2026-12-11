@@ -1,5 +1,5 @@
 // Native (non-Dafny) Java implementation of the DB-ESDK for DynamoDB. It builds on the
-// separate StructuredEncryption library (../structured-encryption, decision D-007).
+// separate StructuredEncryption library (../structured-encryption).
 // Package boundaries mirror the Dafny source modules:
 //   software.amazon.cryptography.dbencryptionsdk.dynamodb                  — DynamoToStruct + beacons
 //   software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms       — DynamoDbEncryptionTransforms
@@ -31,10 +31,10 @@ val archunitVersion: String by project
 val lombokVersion: String by project
 val bouncyCastleVersion: String by project
 
-// The usage examples in examples/ (decision D-010: they define the public API). This source set
+// The usage examples in examples/, which define the public API. This source set
 // compiles them against the library, and `test` depends on it, so an API change that breaks one
 // fails the local checks. They are compiled only; running them needs AWS resources.
-// The examples come from origin/main, plus PR #16's ManipulationUtils.java (decision D-026); no
+// The examples come from origin/main, plus PR #16's ManipulationUtils.java; no
 // examples branch is merged into this one, so there is no errorhandling/ folder here. Each run
 // compiles PR #16's errorhandling/ examples in a scratch copy outside the repository instead.
 // Excluded files, each for a recorded reason:
@@ -71,8 +71,8 @@ dependencies {
     // reads to build a table's encryption configuration from an annotated bean.
     api("software.amazon.awssdk:dynamodb-enhanced")
 
-    // The native Material Providers Library (../mpl, included in settings.gradle.kts;
-    // decision D-009). api: callers build the MPL keyrings and key stores they use with
+    // The native Material Providers Library (../mpl, included in settings.gradle.kts).
+    // api: callers build the MPL keyrings and key stores they use with
     // this library. The CMM calls live in StructuredEncryption; this library's MPL calls
     // (key-store getBeaconKey, the default CMM around a keyring, the branch key ID
     // response) are confined to dynamodb.internal.mpl (MplConfinementTest).

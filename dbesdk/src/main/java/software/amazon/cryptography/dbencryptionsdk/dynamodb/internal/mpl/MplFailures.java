@@ -214,7 +214,7 @@ public final class MplFailures {
    * The order in which a kind decides for several failed attempts that are not retryable and do not
    * share one kind: the first kind in this list that any attempt has. A kind not listed comes after
    * every listed one, in the order tried. It is the native Rust MPL's {@code AGGREGATE_PRIORITY}
-   * (aws-crypto-tools-rust {@code mpl/src/error.rs:370-380} at ffed590e; decision D-042), with
+   * (aws-crypto-tools-rust {@code mpl/src/error.rs:370-380} at ffed590e), with
    * {@code SECURITY_PROVIDER}, which the Rust MPL doesn't have, after {@code VERIFICATION_FAILED}.
    * It can change in a minor release.
    */

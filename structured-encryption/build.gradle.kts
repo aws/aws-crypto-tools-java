@@ -1,7 +1,7 @@
 // Native (non-Dafny) Java implementation of the DB-ESDK StructuredEncryption library:
 // database-agnostic encryption and signing of a structure of named fields, with the
 // header and footer format of the AWS Database Encryption SDK. It calls the CMM itself
-// (decision D-001) and knows nothing about DynamoDB; the DB-ESDK for DynamoDB depends on it.
+// and knows nothing about DynamoDB; the DB-ESDK for DynamoDB depends on it.
 // Behavioral reference: DynamoDbEncryption/dafny/StructuredEncryption in
 // aws-database-encryption-sdk-dynamodb `main`. Build with a JDK 21+; no toolchain is pinned.
 
@@ -23,7 +23,7 @@ val materialProvidersVersion: String by project
 val archunitVersion: String by project
 
 // Test-only oracle: the published Dafny DB-ESDK and the Dafny-compiled MPL it runs on,
-// for CrossDecryptParityTest (decision D-008). They declare the native MPL's class names,
+// for CrossDecryptParityTest. They declare the native MPL's class names,
 // so they are on no classpath: the test loads them in an isolated class loader. The
 // configuration opts out of the composite's substitution, so its MPL stays the
 // published 1.x artifact instead of ../mpl.

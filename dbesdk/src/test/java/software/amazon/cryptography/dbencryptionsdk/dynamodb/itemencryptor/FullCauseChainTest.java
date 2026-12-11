@@ -116,7 +116,7 @@ class FullCauseChainTest {
     return thrown;
   }
 
-  // D-044's example: KMS denies the Decrypt call of a single KMS keyring. The MPL keyring reports its
+  // KMS denies the Decrypt call of a single KMS keyring. The MPL keyring reports its
   // one attempt in a NoMatchingDataKeyException whose cause is that attempt.
   @Test
   void aKmsDenialOnDecryptIsAtTheBottomOfTheChain() {
