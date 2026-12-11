@@ -1,5 +1,8 @@
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
@@ -272,7 +275,9 @@ public final class Header {
     byte[] previousKey = new byte[0];
     for (int i = 0; i < count; i++) {
       byte[] key = reader.readBytes(reader.readUint16());
+      requireUtf8(key);
       byte[] value = reader.readBytes(reader.readUint16());
+      requireUtf8(value);
       if (Arrays.compareUnsigned(previousKey, key) >= 0) {
         throw MalformedHeaderOrFooterException
           .builder()
@@ -283,6 +288,20 @@ public final class Header {
       previousKey = key;
     }
     return context;
+  }
+
+  // Header.dfy GetOneKVPair and GetOneDataKey: context keys and values and key provider IDs are
+  // UTF-8, each checked as soon as it is read.
+  private static void requireUtf8(byte[] bytes) {
+    try {
+      StandardCharsets.UTF_8
+        .newDecoder()
+        .onMalformedInput(CodingErrorAction.REPORT)
+        .onUnmappableCharacter(CodingErrorAction.REPORT)
+        .decode(ByteBuffer.wrap(bytes));
+    } catch (CharacterCodingException e) {
+      throw MalformedHeaderOrFooterException.builder().message("Invalid UTF8 found in header.").build();
+    }
   }
 
   private static List<EncryptedDataKey> readDataKeys(ByteReader reader) {
@@ -296,6 +315,7 @@ public final class Header {
     List<EncryptedDataKey> dataKeys = new ArrayList<>(count);
     for (int i = 0; i < count; i++) {
       byte[] providerId = reader.readBytes(reader.readUint16());
+      requireUtf8(providerId);
       byte[] providerInfo = reader.readBytes(reader.readUint16());
       byte[] ciphertext = reader.readBytes(reader.readUint16());
       dataKeys.add(new EncryptedDataKey(providerId, providerInfo, ciphertext));

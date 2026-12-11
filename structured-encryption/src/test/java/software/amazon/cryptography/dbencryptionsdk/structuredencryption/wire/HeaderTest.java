@@ -2,6 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire;
 
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -252,6 +253,44 @@ class HeaderTest {
       () -> Header.readContext(new ByteReader(outOfOrder))
     );
     assertEquals("Context keys out of order.", thrown.getMessage());
+  }
+
+  // Header.dfy GetOneKVPair: a context key or value that is not UTF-8 fails the parse.
+  @Test
+  void readContextRejectsAKeyOrValueThatIsNotUtf8() {
+    byte[] badKey = { 0, 1, 0, 2, (byte) 0xC3, 0x28, 0, 1, 0x61 };
+    byte[] badValue = { 0, 1, 0, 1, 0x61, 0, 2, (byte) 0xC3, 0x28 };
+
+    for (byte[] context : new byte[][] { badKey, badValue }) {
+      assertEquals(
+        "Invalid UTF8 found in header.",
+        assertThrowsExactly(MalformedHeaderOrFooterException.class, () -> Header.readContext(new ByteReader(context))).getMessage()
+      );
+    }
+  }
+
+  // Header.dfy GetOneDataKey: a key provider ID that is not UTF-8 fails the parse; the provider
+  // info is not checked.
+  @Test
+  void deserializeRejectsAKeyProviderIdThatIsNotUtf8() {
+    byte[] invalid = { (byte) 0xC3, 0x28 };
+    PartialHeader badId = new PartialHeader(
+      1, (byte) 0, MESSAGE_ID, new byte[] { 0x65 }, Map.of(), List.of(new EncryptedDataKey(invalid, new byte[] { 1 }, new byte[] { 2 }))
+    );
+    PartialHeader badInfo = new PartialHeader(
+      1, (byte) 0, MESSAGE_ID, new byte[] { 0x65 }, Map.of(), List.of(new EncryptedDataKey(new byte[] { 0x61 }, invalid, new byte[] { 2 }))
+    );
+
+    assertEquals(
+      "Invalid UTF8 found in header.",
+      assertThrowsExactly(MalformedHeaderOrFooterException.class, () -> Header.deserialize(withCommitment(badId))).getMessage()
+    );
+    assertArrayEquals(invalid, Header.deserialize(withCommitment(badInfo)).dataKeys().get(0).keyProviderInfo());
+  }
+
+  private static byte[] withCommitment(PartialHeader header) {
+    byte[] partial = Header.serialize(header);
+    return Arrays.copyOf(partial, partial.length + 32);
   }
 
   /** test/Header.dfy TestDuplicateContext: a repeated key surfaces as out of order. */
