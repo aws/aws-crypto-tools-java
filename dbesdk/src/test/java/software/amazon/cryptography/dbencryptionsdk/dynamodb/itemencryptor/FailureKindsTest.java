@@ -133,6 +133,39 @@ class FailureKindsTest {
     assertEquals(Optional.empty(), thrown.encryptedDataKeys().get(0).keyProviderInfo());
   }
 
+  // A header whose data keys can't be described still gives the decrypt failure, with no
+  // descriptions: a hierarchical keyring's data key too short to hold a branch key version.
+  @Test
+  void anUndescribableHeaderKeepsTheNoMatchingDataKeyFailure() {
+    Map<String, AttributeValue> item = new java.util.HashMap<>(encrypted());
+    byte[] header = item.get("aws_dbe_head").b().asByteArray();
+    software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader parsed =
+      software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.Header.deserialize(header);
+    software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader withShortHierarchyKey =
+      new software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader(
+        parsed.version(),
+        parsed.flavor(),
+        parsed.messageId(),
+        parsed.legend(),
+        parsed.encryptionContext(),
+        List.of(
+          new software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptedDataKey(
+            "aws-kms-hierarchy".getBytes(java.nio.charset.StandardCharsets.UTF_8),
+            "branch".getBytes(java.nio.charset.StandardCharsets.UTF_8),
+            new byte[10]
+          )
+        )
+      );
+    byte[] partial = software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.Header.serialize(withShortHierarchyKey);
+    item.put("aws_dbe_head", AttributeValue.fromB(SdkBytes.fromByteArray(Arrays.copyOf(partial, partial.length + 32))));
+
+    NoMatchingDataKeyException thrown = assertKind(
+      NoMatchingDataKeyException.class,
+      () -> encryptor(rawAes("reader", (byte) 2)).decryptItem(item)
+    );
+    assertEquals(List.of(), thrown.encryptedDataKeys());
+  }
+
   // NoMatchingDataKeyExample: a multi keyring whose generator is for another key and whose child
   // has the right name but the wrong bytes. The failed decryption wins.
   @Test

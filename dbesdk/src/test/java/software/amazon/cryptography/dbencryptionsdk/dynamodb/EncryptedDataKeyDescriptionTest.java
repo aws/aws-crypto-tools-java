@@ -197,8 +197,8 @@ class EncryptedDataKeyDescriptionTest {
     );
   }
 
-  // Dafny decodes both as UTF-8 and fails the call on invalid bytes; only an "aws-kms" ID's provider
-  // info is decoded.
+  // Dafny fails the call on bytes that are not UTF-8 where it decodes them: the provider ID always,
+  // the provider info only for an "aws-kms" ID.
   @Test
   void invalidUtf8IsRejectedWhereItIsDecoded() {
     byte[] invalid = { (byte) 0xC3, (byte) 0x28 };
@@ -206,8 +206,9 @@ class EncryptedDataKeyDescriptionTest {
     EncryptedDataKey badKmsInfo = new EncryptedDataKey(utf8("aws-kms"), invalid, new byte[] { 1 });
     EncryptedDataKey badRawInfo = new EncryptedDataKey(utf8("raw-aes"), invalid, new byte[] { 1 });
 
+    // Header.dfy GetOneDataKey rejects a provider ID that is not UTF-8 while parsing.
     assertEquals(
-      "An encrypted data key's key provider ID is not valid UTF-8.",
+      "Invalid UTF8 found in header.",
       assertThrowsExactly(MalformedHeaderOrFooterException.class, () -> EncryptedDataKeyDescription.fromHeader(header(1, badId))).getMessage()
     );
     assertEquals(
@@ -238,5 +239,30 @@ class EncryptedDataKeyDescriptionTest {
     assertNotEquals(EncryptedDataKeyDescription.fromHeader(header(1, AWS_KMS_RSA)).get(0), kms);
     assertNotEquals(EncryptedDataKeyDescription.fromHeader(header(1, dataKey("aws-kms", "other", new byte[] { 1 }))).get(0), kms);
     assertEquals("EncryptedDataKeyDescription(keyProviderId=aws-kms, keyProviderInfo=keyproviderInfo)", kms.toString());
+    byte[] otherVersion = AWS_KMS_HIERARCHY.ciphertext().clone();
+    otherVersion[48 + 28] ^= 1;
+    EncryptedDataKeyDescription hierarchy = EncryptedDataKeyDescription.fromHeader(header(1, AWS_KMS_HIERARCHY)).get(0);
+    EncryptedDataKeyDescription otherHierarchy = EncryptedDataKeyDescription
+      .fromHeader(header(1, dataKey("aws-kms-hierarchy", "keyproviderInfo", otherVersion)))
+      .get(0);
+    assertNotEquals(otherHierarchy, hierarchy);
+    assertEquals(
+      "EncryptedDataKeyDescription(keyProviderId=aws-kms-hierarchy, keyProviderInfo=keyproviderInfo, branchKeyVersion=" +
+      BRANCH_KEY_VERSION + ")",
+      hierarchy.toString()
+    );
+  }
+
+  // Dafny tests "aws-kms" as a prefix: an ID that only contains it, or starts with less, is not an
+  // AWS KMS keyring's.
+  @Test
+  void onlyAnIdStartingWithAwsKmsIsAnAwsKmsKeyring() {
+    for (String id : List.of("my-aws-kms", "aws-km")) {
+      EncryptedDataKeyDescription description = EncryptedDataKeyDescription
+        .fromHeader(header(1, dataKey(id, "info", new byte[] { 1 })))
+        .get(0);
+      assertFalse(description.hasAwsKmsKeyProviderId(), id);
+      assertEquals(Optional.empty(), description.keyProviderInfo(), id);
+    }
   }
 }

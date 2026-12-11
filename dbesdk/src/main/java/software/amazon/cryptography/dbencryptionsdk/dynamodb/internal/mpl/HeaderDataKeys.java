@@ -50,19 +50,20 @@ public final class HeaderDataKeys {
       : DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384;
     List<Described> described = new ArrayList<>(parsed.dataKeys().size());
     for (EncryptedDataKey dataKey : parsed.dataKeys()) {
-      described.add(describe(dataKey, suite));
+      described.add(describeDataKey(dataKey, suite));
     }
     return described;
   }
 
   // Only the AWS KMS keyrings, whose provider IDs start with "aws-kms", write a provider info that
   // is text; only the hierarchical keyring's ciphertext carries a branch key version.
-  private static Described describe(EncryptedDataKey dataKey, AlgorithmSuite suite) {
-    String keyProviderId = utf8(dataKey.keyProviderId(), "key provider ID");
+  private static Described describeDataKey(EncryptedDataKey dataKey, AlgorithmSuite suite) {
+    // Header.deserialize has already rejected a provider ID that is not UTF-8.
+    String keyProviderId = new String(dataKey.keyProviderId(), StandardCharsets.UTF_8);
     if (!keyProviderId.startsWith(AWS_KMS)) {
       return new Described(keyProviderId, null, null);
     }
-    String keyProviderInfo = utf8(dataKey.keyProviderInfo(), "key provider info");
+    String keyProviderInfo = utf8(dataKey.keyProviderInfo());
     String branchKeyVersion = keyProviderId.equals(AWS_KMS_HIERARCHY) ? branchKeyVersion(dataKey, suite) : null;
     return new Described(keyProviderId, keyProviderInfo, branchKeyVersion);
   }
@@ -81,7 +82,7 @@ public final class HeaderDataKeys {
     return new UUID(version.getLong(), version.getLong()).toString();
   }
 
-  private static String utf8(byte[] bytes, String field) {
+  private static String utf8(byte[] bytes) {
     try {
       return StandardCharsets.UTF_8
         .newDecoder()
@@ -92,7 +93,7 @@ public final class HeaderDataKeys {
     } catch (CharacterCodingException e) {
       throw MalformedHeaderOrFooterException
         .builder()
-        .message("An encrypted data key's " + field + " is not valid UTF-8.")
+        .message("An encrypted data key's key provider info is not valid UTF-8.")
         .build();
     }
   }
