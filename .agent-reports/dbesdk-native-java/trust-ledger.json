@@ -5366,6 +5366,69 @@
       "component": "BeaconFollowups",
       "status": "TRUSTED",
       "probe": "Q11 skipped the passed beacon's field check: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "aBeaconsNumberOfPartitionsMustBeOneTo255",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P1: dropped the 1..255 range check; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "beaconsWithDifferentPartitionCountsDiffer",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P2: dropped numberOfPartitions from equals; P10: toBuilder dropped it; test failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "theMaximumNumberOfPartitionsMustBeOneTo254",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P3: accepted 255 (>= -> >); test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "theDefaultNumberOfPartitionsMustBeBelowTheMaximum",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P4: accepted default == maximum; test failed; P16 (>= -> ==) fails after adding default 4 over maximum 3"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "thePartitionSelectorIsKeptAndComparedByIdentity",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P5: dropped the selector from equals; P11: toBuilder dropped it; test failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "beaconConfigsWithDifferentPartitionCountsDiffer",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P6: dropped the default from equals; P12: toBuilder dropped the maximum; test failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "aBeaconsNumberOfPartitionsMustBeBelowTheMaximum",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P7: accepted a count equal to the maximum; test failed; P15 (>= -> ==) fails after adding count 3 over maximum 2; P18 (>= maximum - 1) fails on the example configuration (1 under 2)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
+      "test": "eachBeaconHashesWithItsOwnCountElseTheDefaultElseTheMaximum",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P8: default ignored (maximum used); P9: own count ignored; test failed each time; review 1 showed own count 1/max-1 survived at partition 4; moved to partition 5, max 7: P13 (own count -> 1), P14 (-> maximum - 1) now fail"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "anUnsetMaximumEqualsAMaximumOfOne",
+      "component": "B1-PartitionConfiguration",
+      "status": "TRUSTED",
+      "probe": "P17: compared the configured Integer instead of the resolved count; test failed"
     }
   ]
 }

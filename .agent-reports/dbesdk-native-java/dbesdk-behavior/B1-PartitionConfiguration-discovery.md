@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-11, run 2026-12-11-2), ConfigToInfo.dfy, Util.dfy, Beacon.dfy.
+- [x] 2. Smithy model: PartitionCount 1..255, PartitionNumber 0..254; StandardBeacon.numberOfPartitions; BeaconVersion maximumNumberOfPartitions, defaultNumberOfPartitions, partitionSelector. Dafny-era Java builders range-check all three counts (1..255).
+- [x] 3. .dfy read: ConvertVersionWithSource 320-415, DefaultPartitionSelector 276-315, GetPartitionCount 612-627, AddStandardBeacons 629-715, constrained_partition 151-160, PartitionCountNone 110-113.
+- [x] 4. Contracts: maximum and default are checked before virtual fields; a beacon's count after its duplicate-name and name checks.
+- [x] 5. Tests: PartitionConfigurationTest (6), BeaconConfigConverterTest (2 new); each failed to compile before the API existed and was probed (P1-P12, trust ledger).
+- [x] 6. Spec prose: search-config.md#beacon-version-initialization, beacons.md#standard-beacon-initialization and #beacon-constraint (Dafny annotations); the prose allows a maximum of 255, Dafny rejects it (listed for the DB-ESDK owners, run 2026-12-11-1 decision 10).
+- [x] 7. Non-obvious: spec section 4.
+- [x] 8. Non-goals: spec section 5.
+- [x] 9. Spec written: B1-PartitionConfiguration.md.
+- [x] 10. Source pointers: header of the spec.
+- [x] 11. Decisions: shapes from O-017 (a) and (e) and the examples (D-010); accessor types (OptionalInt) per the proposal; no open decision.
