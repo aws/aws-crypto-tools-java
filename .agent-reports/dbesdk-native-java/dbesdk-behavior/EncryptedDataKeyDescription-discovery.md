@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main 2c5c6d2e, DynamoDbEncryption/dafny/DynamoDbEncryption and StructuredEncryption.
+- [x] 2. Smithy model: DynamoDbEncryption.smithy GetEncryptedDataKeyDescription input union (item | header), output list of EncryptedDataKeyDescription (keyProviderId required; keyProviderInfo, branchKeyId, branchKeyVersion optional).
+- [x] 3. .dfy read: the operation (50-115) and Header.PartialDeserialize (297-345).
+- [x] 4. Contracts: PartialDeserialize ensures clauses on version, flavor, legend, context (spec section 1).
+- [x] 5. Tests: DynamoDbGetEncryptedDataKeyDescriptionTest (11 tests); ported values in EncryptedDataKeyDescriptionTest.
+- [x] 6. Spec prose: ddb-get-encrypted-data-key-description.md line 25 says branchKeyId is "only for hierarchy keyring"; Dafny sets it to the provider info for every ID starting with aws-kms. Dafny wins; disagreement recorded here and in the run report.
+- [x] 7. Non-obvious: prefix test on "aws-kms"; branchKeyId equals keyProviderInfo for every aws-kms* ID; header order kept.
+- [x] 8. Non-goals: section 5.
+- [x] 9. Spec written: EncryptedDataKeyDescription.md.
+- [x] 10. Source pointers: header of the spec.
+- [x] 11. Decisions: D-094 (shape), D-012 (gating, to be lifted by declaring edk-description); kind split for a non-binary header follows PR #16, listed for the operator.

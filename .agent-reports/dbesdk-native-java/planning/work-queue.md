@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2 and 2026-12-10-3)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3 and 2026-12-10-4)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -26,7 +26,7 @@ Update it at the end of every run (done items out, new decisions in).
 - `./gradlew -p dbesdk test` runs `checkAwsSdkVersion` first: bump `awsSdkVersion` in `dbesdk`, `mpl` and
   `test-server/dbesdk` `gradle.properties` together (all 2.31.48).
 - Scratch compile of PR #16: the run 2026-12-10-1 report ("Scratch compile") has the init script and the
-  per-file `javac` loop; the scratch folder was deleted. 12 of 24 compile (unchanged since run 2026-12-09-1).
+  per-file `javac` loop; the scratch folder was deleted. 15 of 24 compile (run 2026-12-10-4).
 - Local checks (JDK 21 at `/usr/lib/jvm/java-21-amazon-corretto`): `./gradlew -p dbesdk test`,
   `./gradlew -p structured-encryption test`, `./gradlew -p mpl test` (about 27 minutes; run it only when
   `mpl/` changed), and in `test-server/dbesdk`:
@@ -40,49 +40,37 @@ Update it at the end of every run (done items out, new decisions in).
 
 ## Build next, in this order (one component per session when each is large; stop between components)
 Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (run 2026-12-09-2);
-ErrorFollowups (D-062..D-065) and CustomComponentErrors (run 2026-12-10-1).
-Done, NOT pushed: OneErrorFormat (run 2026-12-10-2, local commits 4b61da34..3010a112), and the
-`.agent-reports/` commits of runs 2026-12-10-2 and 2026-12-10-3. Run 2026-12-10-3 tried the push again on
-2026-12-10 after the operator re-authorized GitHub access: `gh` works (HTTPS token) but `push-branch.sh`
-still fails with the SAML SSO message, because origin is the SSH remote and the SSH key is what needs SSO
-authorization (HF-17). **First step of the next run:** push with push-branch.sh (re-verify the five
-conditions at the pushed commit) and watch `dbesdk-native-conformance.yml`; if it fails with SAML again,
-stop and report. Don't build on unpushed work.
-All decisions below are approved (recorded 2026-12-10 as D-060, D-061, D-067..D-094). Full task text for
-older items is in `work-queue/brief-error-handling-doc2.md`, `work-queue/notes-error-handling-run.md` and
-`work-queue/brief-beacon-followups2.md`.
-1. The approved answers that need code, each through the definition of done:
-   - `CustomComponentResource` (D-067): design proposal under `planning/` first (shape from `KeyringResource`,
-     Javadoc, equality, why one type), then build; say in the report that PR #16's
-     `CustomBranchKeyIdSupplierErrorsExample` sentence "resource() names the component" holds.
-   - Native MPL hierarchical keyring converts a caller key store's AWS SDK exception (D-068,
-     `AwsErrors.from(sdk, null, BranchKeyResource.of(id))`); list the non-AWS case for the MPL owners. Needs
-     `./gradlew -p mpl test` (about 27 minutes).
-   - Resource rule (D-069, amends D-034): the exception's own resource wins; update the tests that pin the old rule.
-   - Transact `Put` check order: reserved names, then the condition expression (D-083), with a test.
-   - No-beacon Query/Scan refusal of an `ENCRYPT_AND_SIGN` attribute (D-084); write the commons conformance
-     test text under "Actions for the operator".
-   - D-061's share-chain message in `BeaconConfig.Builder.build()`; D-060 equality (check whether it already holds).
-   - `InvalidMaterialsException` Javadoc says "a component" (D-091).
-2. `EncryptedDataKeyDescription` and `NoMatchingDataKeyException.encryptedDataKeys()` with `Optional<String>`
-   accessors (D-094). Put PR #16's two replacement lines (`keyProviderInfo() == null`,
-   `branchKeyVersion() != null` to the `Optional` form) under "Actions for the operator".
-   After items 1-2: scratch-compile PR #16 `errorhandling/` (fetch its head first) and report per file.
-3. Mechanical sweep: no decision IDs in shipped code or Javadoc (D-050). Beacon follow-ups D-055..D-058 and
-   the silent-skip report (D-053).
-4. Beacon component B (`StandardBeacon.numberOfPartitions`, `BeaconConfig.maximumNumberOfPartitions`,
+ErrorFollowups (D-062..D-065) and CustomComponentErrors (run 2026-12-10-1); OneErrorFormat (run 2026-12-10-2,
+pushed by the operator at e99a0c22); ComponentResources (D-067, D-069, D-091; run 2026-12-10-4, pushed f8f742e1).
+Done in run 2026-12-10-4 (see its report for the pushed commit): QueryAndConfigChecks (D-083, D-084, D-061, D-060
+checked), MplKeyStoreSdkErrors (D-068), EncryptedDataKeyDescription (D-094; library and exception only).
+1. EncryptedDataKeyDescription in the test server: implement `GetEncryptedDataKeyDescription` in
+   `test-server/dbesdk/.../handler/DbesdkTestServerHandlers.java` (now `notImplemented`, line ~310) with
+   `EncryptedDataKeyDescription.fromItem`/`fromHeader`, and move `edk-description` to `supportedFeatures`.
+   Read the builder-security skill first (it is a handler of a listening server). Then lift D-012's exclusion of
+   `GetEncryptedDataKeyDescriptionExample.java` in `dbesdk/build.gradle.kts` only after its two assertions use the
+   `Optional` form (the operator's edit on main, decision 7 in run 2026-12-10-4's report).
+2. Mechanical sweep: no decision IDs in shipped code or Javadoc (D-050). One left at run 2026-12-10-4:
+   `MplFailures.java` ~217 ("decision D-042"). Beacon follow-ups D-055..D-058 and the silent-skip report (D-053):
+   not started; `StandardBeacon.virtualField()` (D-058) is still package-private (`StandardBeacon.java` 74).
+3. Beacon component B (`StandardBeacon.numberOfPartitions`, `BeaconConfig.maximumNumberOfPartitions`,
    `defaultNumberOfPartitions`, `PartitionSelector`, `DynamoDbTableEncryptionConfig.partitionQueries(QueryRequest)`
    per D-027) and the multi-tenant key source (`BeaconKeySource.multipleBeaconKeys(String)`, O-028): a design
    proposal first for every new public type. Then take `BasicSearchableEncryptionExample.java` off the
    exclusion list and scratch-compile PR #16 again.
-5. NamingSweep (D-059), last, mechanical commits only.
+4. NamingSweep (D-059), last, mechanical commits only.
+After 1 and again after 3: scratch-compile PR #16 `errorhandling/` (procedure in run 2026-12-10-1's report; run
+2026-12-10-4 got 15 of 24, per-file reasons in its report).
 
 ## Decisions still with the operator (list, don't build on them)
-- None open from the earlier lists (all recorded approved 2026-12-10). Still the operator's, not the agent's:
-  the PR #16 edits (D-051, D-082, D-094's two lines), the footer spec (D-085), and whether to raise the missing
-  share-chain spec text with the DB-ESDK owners (D-061).
+- Run 2026-12-10-4's report lists 10 (resource names for lambdas, the materials manager cause chain, resource
+  `toString`, the PutItem order, the D-084 message, the non-binary header kind, the description example on main,
+  and three for the spec and MPL owners). None blocks the queue above.
+- Still the operator's as edits: the PR #16 edits (D-051, D-082, D-094's lines), the footer spec (D-085), and
+  whether to raise the missing share-chain spec text with the DB-ESDK owners (D-061).
 
 ## Only the operator can do
+- Commons: add the two D-084 tests in `planning/commons-no-beacon-encrypted-field-tests.md`.
 - Commons: register the native server in `dbesdk/test-server/config/server-config.json` on `main` (so
   `make orchestrate` can gate pushes); apply the `ci_summary.py` fix (lines 31-32) so java-native appears in
   the run summary; re-describe the smithy-java bug `java-deep-nesting-request-validation-overflow` in

@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: MPL origin/main dab800a2a, AwsCryptographicMaterialProviders/dafny/AwsCryptographicMaterialProviders (fetched 2026-12-10).
+- [x] 2. Smithy model: KeyStoreReference (key-store.smithy:10) is not @extendable; hierarchical keyring input keyStore (keyrings.smithy:336).
+- [x] 3. .dfy: no path for a customer key store exists, so no .dfy behavior to port (spec section 1).
+- [x] 4. Contracts: none.
+- [x] 5. Tests: AwsKmsHierarchicalKeyringTest two new tests, probed.
+- [x] 6. Spec prose: aws-kms-hierarchical-keyring.md says nothing about key store exceptions.
+- [x] 7. Non-obvious: the MPL's own key store never leaks SdkException, so one catch covers only callers' key stores.
+- [x] 8. Non-goals: spec section 3.
+- [x] 9. Spec written: MplKeyStoreSdkErrors.md.
+- [x] 10. Source pointers: section 4.
+- [x] 11. Decisions: built under D-068; the non-AWS case is listed for the MPL owners.

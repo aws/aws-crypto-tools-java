@@ -255,6 +255,18 @@
       "status": "in-progress",
       "updated": "2026-11-27T21:47:22Z"
     },
+    "EncryptedDataKeyDescription": {
+      "attempts": {},
+      "base": "b8500f87cacc8d2864fbd6d87b0bb2bdb271c3fb",
+      "features": [
+        "raw-aes"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-11T00:25:20Z"
+    },
     "ErrorFollowups": {
       "attempts": {},
       "base": "efc326e7e821bc4c7cc37fcaf781fb803bd63464",
@@ -387,6 +399,18 @@
       "status": "in-progress",
       "updated": "2026-11-28T06:04:40Z"
     },
+    "MplKeyStoreSdkErrors": {
+      "attempts": {},
+      "base": "d1f1735ab342404d7a8a4efa6dda77de9276422d",
+      "features": [
+        "aws-kms"
+      ],
+      "paths": [
+        "mpl/src/test/java/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-11T00:00:38Z"
+    },
     "MultiAttemptKind": {
       "attempts": {},
       "base": "3f532b5db959aba3610e0c8a864015e86ee2e8b4",
@@ -480,6 +504,18 @@
       ],
       "status": "done",
       "updated": "2026-11-30T22:48:11Z"
+    },
+    "QueryAndConfigChecks": {
+      "attempts": {},
+      "base": "f8f742e1194253f13a460441728ea98f19fddd18",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-10T23:08:53Z"
     },
     "RetryableRename": {
       "attempts": {},

@@ -2590,13 +2590,6 @@
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
-      "test": "aBeaconSharedToItselfIsRejected",
-      "component": "BeaconConfiguration",
-      "status": "TRUSTED",
-      "probe": "skipped share checks; failed"
-    },
-    {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
       "test": "anEncryptedPartWhoseBeaconIsNotListedIsRejected",
       "component": "BeaconConfiguration",
       "status": "TRUSTED",
@@ -3177,13 +3170,6 @@
       "probe": "run 2026-12-03-1: probe 6 (shared signed lookup removed): failed; re-probed after the lookup refactor (shared signed lookup, shared encrypted lookup, both kind-mismatch branches, the signed check): each failed; re-probed after the single-pass lookup (each lookup list emptied, both kind branches skipped, identity compare): each caught"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
-      "test": "aNameWithNoListedObjectAndASelfShareAreLeftToConversion",
-      "component": "BeaconObjectMatch",
-      "status": "TRUSTED",
-      "probe": "run 2026-12-03-1: probes 8 (self-share skip removed), 9 (throw when no listed object): each failed"
-    },
-    {
       "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
       "test": "namedPartsBecomeTheConfiguredObjects",
       "component": "BeaconObjectMatch",
@@ -3199,10 +3185,10 @@
     },
     {
       "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
-      "test": "aBeaconSharedToItselfGetsAStandIn",
+      "test": "aBeaconSharedToItselfIsRejectedWithoutRecursing",
       "component": "BeaconObjectMatch",
       "status": "TRUSTED",
-      "probe": "run 2026-12-03-1: probe 16 (no in-progress check, recursion on self-share): failed"
+      "probe": "run 2026-12-03-1: probe 16 (no in-progress check, recursion on self-share): failed; renamed in run 2026-12-10-4, now pins the build() self-share message"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
@@ -3223,7 +3209,7 @@
       "test": "aShareCycleIsRejected",
       "component": "BeaconObjectMatch",
       "status": "TRUSTED",
-      "probe": "run 2026-12-03-1: the in-progress check removed (unbounded recursion on the cycle): failed; now also pins the object-match message prefix"
+      "probe": "run 2026-12-03-1: the in-progress check removed (unbounded recursion on the cycle): failed; pinned the object-match message prefix until run 2026-12-10-4, now the share message"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
@@ -3392,13 +3378,6 @@
       "component": "BeaconMatchMessages",
       "status": "TRUSTED",
       "probe": "run 2026-12-04-1: style beacon check removed: failed"
-    },
-    {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
-      "test": "aShareChainPassesBuildAndIsRejectedByConversion",
-      "component": "BeaconMatchMessages",
-      "status": "TRUSTED",
-      "probe": "run 2026-12-04-1: converter chain message changed: failed. build() runs outside assertThrows, so a build-time rejection would also fail it"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconConfigConverterTest.java",
@@ -5093,6 +5072,209 @@
       "component": "ComponentResources",
       "status": "TRUSTED",
       "probe": "removed the zeroing on put failure; test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aWriteReportsAReservedNameBeforeItsConditionExpression",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "failed before the change; Q1 (PutItem order restored) and Q2 (transact Put order restored): failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aQueryOrScanWithNoBeaconsRefusesAnEncryptedAttribute",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "failed before the change; Q3 (key condition not checked), Q4 (names map ignored), Q7 (scan not checked): failed each time; Q13 (last encrypted attribute named): failed; after review 3, cases reordered so source order differs from alphabetical: Q14 (names sorted) and Q15 (filter before key): failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aQueryOrScanWithNoBeaconsPassesWhatItCannotNameAsEncrypted",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q5 (SIGN_ONLY counted as encrypted) and Q6 (a path reduced to its root name): failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aShareWithASharedBeaconIsRejectedWithWhatToChange",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q8 (share check removed): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aBeaconSharedWithItselfIsRejectedWithWhatToChange",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q8 (share check removed): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aShareCycleIsRejectedByBuild",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "assertion changed to the share message; Q8 (share check removed): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aNameWithNoListedObjectIsLeftToConversion",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "renamed from aNameWithNoListedObjectAndASelfShareAreLeftToConversion, self-share case removed; throw when no beacon is listed under the name: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aShareChainIsRejected",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q8 (share check removed): failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aBeaconSharedToItselfIsRejectedWithoutRecursing",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q8 (share check removed): failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aShareCycleIsRejected",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q8 (share check removed): failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/BeaconConfigFactoryTest.java",
+      "test": "aSharedStyleTakesTheListedBeacon",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "chain removed from the input; target always a stand-in: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aNoBeaconQueryOrScanChecksLengthFirstAndResolvesNamesInAScan",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q10 (refusal before the length check) and Q11 (Scan ignores the names map): failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "batchWriteRejectsAReservedAttributeName",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q9 (batch reserved-name check removed): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "aShareWithANameListedTwiceIsLeftToConversion",
+      "component": "QueryAndConfigChecks",
+      "status": "TRUSTED",
+      "probe": "Q12 (share check takes the first beacon of the name): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keyrings/AwsKmsHierarchicalKeyringTest.java",
+      "test": "anAwsSdkExceptionFromACallersKeyStoreGetsTheAwsKindAndNamesTheBranchKey",
+      "component": "MplKeyStoreSdkErrors",
+      "status": "TRUSTED",
+      "probe": "failed before the change (raw AwsServiceException on encrypt)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keyrings/AwsKmsHierarchicalKeyringTest.java",
+      "test": "aCallersKeyStoreOwnExceptionPassesUnchanged",
+      "component": "MplKeyStoreSdkErrors",
+      "status": "TRUSTED",
+      "probe": "every RuntimeException from the key store converted to ValidationException: failed (on the encrypt assertion; the decrypt half added after review 1 was not probed separately)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "aHierarchyKeyDescribesItsBranchKeyAndVersion",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E1 (version offset +1): failed. Expected values from Dafny DynamoDbGetEncryptedDataKeyDescriptionTest"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "otherKeysDescribeTheirProviderInTheHeadersOrder",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E2 (branchKeyId only for hierarchy), E3 (exact aws-kms match), E5 (order reversed): failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "anItemWithoutABinaryHeaderIsRejected",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E4 (non-binary header as MissingEncryptionAttributes): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "aHeaderThatDoesNotParseIsMalformed",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "header failure not converted to the DB-ESDK kind: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "aHierarchyCiphertextTooShortForItsVersionIsRejected",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E6 (length check <= instead of <): failed; E1: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "invalidUtf8IsRejectedWhereItIsDecoded",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E7 (raw keyring info decoded), E11 (lenient UTF-8): failed each time; provider ID case now pins the parse-time message"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "aFailureNamedByPositionKeepsTheEncryptedDataKeys",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E9 (located drops the descriptions): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "descriptionsAreEqualExactlyWhenTheirValuesAre",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E8 (equals ignores provider info): failed; E13 (equals ignores the version): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aKeyringForAnotherKeyIsNoMatchingDataKey",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E10 (descriptions not set on item decrypt): failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "readContextRejectsAKeyOrValueThatIsNotUtf8",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "U1 (key check removed), U2 (value check removed): failed each time"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+      "test": "deserializeRejectsAKeyProviderIdThatIsNotUtf8",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "U3 (provider ID check removed), U4 (provider info checked too): failed each time"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/EncryptedDataKeyDescriptionTest.java",
+      "test": "onlyAnIdStartingWithAwsKmsIsAnAwsKmsKeyring",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E14 (contains \"aws-km\" instead of the prefix): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "anUndescribableHeaderKeepsTheNoMatchingDataKeyFailure",
+      "component": "EncryptedDataKeyDescription",
+      "status": "TRUSTED",
+      "probe": "E12 (describing failure thrown instead of the decrypt failure): failed"
     }
   ]
 }
