@@ -635,9 +635,11 @@
     }
   },
   "run": {
-    "active": true,
+    "active": false,
     "assignment": "Assigned run: work through the rest of the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (operator assignment of 2026-12-10, run after the operator pushed e99a0c22): first watch the workflow run for e99a0c22 and fix any failure from those commits; then (1) the approved answers that need code (CustomComponentResource, the MPL hierarchical keyring conversion, the resource rule, the transact Put swap, the no-beacon encrypted-attribute refusal, D-061's message); (2) EncryptedDataKeyDescription and encryptedDataKeys(); (3) D-050 sweep, D-055..D-058, D-053; (4) beacon component B and the multi-tenant key source, design proposals first; (5) NamingSweep (D-059). Scratch-compile PR #16 errorhandling/ after 1-2 and after 4. Push each finished component with push-branch.sh under the temporary exception, watch dbesdk-native-conformance.yml. Stop cleanly between components when the session gets long.",
+    "ended": "2026-12-11T00:50:56Z",
     "report": ".agent-reports/dbesdk-native-java/runs/2026-12-10-4.md",
+    "seconds": 11791,
     "started": "2026-12-10T21:34:25Z",
     "stop_blocks": 0
   },
@@ -847,6 +849,15 @@
       "report": ".agent-reports/dbesdk-native-java/runs/2026-12-10-3.md",
       "seconds": 177,
       "started": "2026-12-10T21:10:33Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: work through the rest of the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (operator assignment of 2026-12-10, run after the operator pushed e99a0c22): first watch the workflow run for e99a0c22 and fix any failure from those commits; then (1) the approved answers that need code (CustomComponentResource, the MPL hierarchical keyring conversion, the resource rule, the transact Put swap, the no-beacon encrypted-attribute refusal, D-061's message); (2) EncryptedDataKeyDescription and encryptedDataKeys(); (3) D-050 sweep, D-055..D-058, D-053; (4) beacon component B and the multi-tenant key source, design proposals first; (5) NamingSweep (D-059). Scratch-compile PR #16 errorhandling/ after 1-2 and after 4. Push each finished component with push-branch.sh under the temporary exception, watch dbesdk-native-conformance.yml. Stop cleanly between components when the session gets long.",
+      "ended": "2026-12-11T00:50:56Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-10-4.md",
+      "seconds": 11791,
+      "started": "2026-12-10T21:34:25Z",
       "stop_blocks": 0
     }
   ]
