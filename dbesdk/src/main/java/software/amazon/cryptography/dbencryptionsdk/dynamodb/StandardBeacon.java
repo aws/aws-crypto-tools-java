@@ -18,7 +18,7 @@ public final class StandardBeacon {
 
   private final String name;
   private final int bitLength;
-  // As set on the builder; null when the location defaults to the name.
+  // As set on the builder; null when the location defaults to the virtual field's name or the name.
   private final String location;
   private final BeaconStyle style;
   // The field passed to Builder.virtualField; null otherwise. BeaconConfig checks it against the
@@ -61,9 +61,15 @@ public final class StandardBeacon {
     return bitLength;
   }
 
-  /** The document path of the value the beacon hashes; the name when none was set. */
+  /**
+   * The document path of the value the beacon hashes: the location set, else the virtual field's
+   * name, else the beacon's name.
+   */
   public String location() {
-    return location != null ? location : name;
+    if (location != null) {
+      return location;
+    }
+    return virtualField != null ? virtualField.name() : name;
   }
 
   /** The beacon's style; empty for a plain beacon. */
@@ -71,8 +77,9 @@ public final class StandardBeacon {
     return Optional.ofNullable(style);
   }
 
-  VirtualField virtualField() {
-    return virtualField;
+  /** The virtual field the beacon was built over with {@link Builder#virtualField}; empty otherwise. */
+  public Optional<VirtualField> virtualField() {
+    return Optional.ofNullable(virtualField);
   }
 
   /**
@@ -148,23 +155,22 @@ public final class StandardBeacon {
 
     /**
      * The document path of the value to hash, such as {@code Location.City} or {@code Tags[0]};
-     * defaults to the name. Replaces a field set with {@link #virtualField}.
+     * defaults to the name. Don't combine it with {@link #virtualField}.
      */
     public Builder location(String location) {
       this.location = location;
-      this.virtualField = null;
       return this;
     }
 
     /**
      * Hash {@code virtualField}'s value: the beacon takes the field's name, which is also its
      * location. List the same field in {@link BeaconConfig.Builder#virtualFields} too; {@link
-     * BeaconConfig.Builder#build()} rejects a field that differs from the one listed there.
+     * BeaconConfig.Builder#build()} rejects a field that is not listed there or differs from the
+     * one listed. Don't combine it with {@link #location}.
      */
     public Builder virtualField(VirtualField virtualField) {
       Objects.requireNonNull(virtualField, "virtualField");
       this.name = virtualField.name();
-      this.location = virtualField.name();
       this.virtualField = virtualField;
       return this;
     }
@@ -176,7 +182,7 @@ public final class StandardBeacon {
 
     /**
      * @throws InvalidConfigurationException if the name or bit length is unset, the bit length is
-     *     outside 1 to 63, or the location is empty
+     *     outside 1 to 63, the location is empty, or both a virtual field and a location are set
      */
     public StandardBeacon build() {
       Required.value(name, "name");
@@ -189,6 +195,14 @@ public final class StandardBeacon {
       }
       if (location != null) {
         Required.nonEmpty(location, "location");
+        if (virtualField != null) {
+          throw InvalidConfigurationException
+            .builder()
+            .message(
+              "Beacon " + name + " is given both a virtual field and a location. Use virtualField(...) or location(...), not both."
+            )
+            .build();
+        }
       }
       return new StandardBeacon(this);
     }

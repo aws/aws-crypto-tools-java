@@ -20,8 +20,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidC
 // Some mistakes are left to the checks that run when the configuration is converted, because their
 // messages say what is wrong: a name with no listed object, a part or virtual field name that
 // conversion rejects for being listed twice, the beacon of a style or of a listed encrypted part
-// under a name listed twice, and a constructor part naming one of the beacon's own encrypted parts
-// whose beacon is unlisted.
+// under a name listed twice, and every constructor part of a compound beacon with an encrypted part
+// whose beacon is not listed exactly once.
 final class BeaconReferences {
 
   private static final String STANDARD_BEACONS = "standardBeacons";
@@ -53,6 +53,9 @@ final class BeaconReferences {
           config,
           () -> "compound beacon " + compound.name() + "'s encrypted part with prefix " + part.prefix()
         );
+      }
+      if (hasEncryptedPartWithoutOneListedBeacon(compound, config)) {
+        continue;
       }
       for (CompoundBeaconConstructor constructor : compound.constructors()) {
         for (CompoundBeaconConstructorPart part : constructor.parts()) {
@@ -102,13 +105,25 @@ final class BeaconReferences {
     return listed.size() == 1 ? listed.get(0) : null;
   }
 
-  // A field listed twice is left to conversion ("Duplicate VirtualField name"), like a part.
+  // A field listed twice is left to conversion ("Duplicate VirtualField name"), like a part. An
+  // unlisted one is rejected here, because conversion would hash the attribute of that name instead.
   private static void checkVirtualField(StandardBeacon beacon, BeaconConfig config, Supplier<String> referrer) {
-    VirtualField passed = beacon.virtualField();
-    if (passed == null) {
+    if (beacon.virtualField().isEmpty()) {
       return;
     }
+    VirtualField passed = beacon.virtualField().get();
     List<VirtualField> listed = named(config.virtualFields(), VirtualField::name, passed.name());
+    if (listed.isEmpty()) {
+      String subject = referrer.get();
+      throw InvalidConfigurationException
+        .builder()
+        .message(
+          Character.toUpperCase(subject.charAt(0)) + subject.substring(1) + " is built over virtual field " +
+          passed.name() + ", but " + VIRTUAL_FIELDS + " lists no field named " + passed.name() + ". List the field in " +
+          VIRTUAL_FIELDS + "."
+        )
+        .build();
+    }
     if (listed.size() == 1 && !listed.get(0).equals(passed)) {
       // The names are equal, so only the parts can differ.
       throw mismatch(referrer, passed, listed.get(0), VIRTUAL_FIELDS, "parts");
@@ -121,7 +136,7 @@ final class BeaconReferences {
     BeaconConfig config
   ) {
     Listed listed = listedPart(compound, config, part.name());
-    if (listed == null || isOwnPartWithUnlistedBeacon(listed, compound, config)) {
+    if (listed == null) {
       return;
     }
     Object passed = part.signedPart().isPresent() ? part.signedPart().get() : part.encryptedPart().orElseThrow();
@@ -139,14 +154,31 @@ final class BeaconReferences {
     }
   }
 
-  // Conversion rejects the beacon's own encrypted part whose beacon isn't listed ("... refers to
-  // standard beacon N which is not configured.") before it builds the constructors.
-  private static boolean isOwnPartWithUnlistedBeacon(Listed listed, CompoundBeacon compound, BeaconConfig config) {
-    return (
-      listed.part() instanceof EncryptedPart encrypted &&
-      compound.encrypted().contains(encrypted) &&
-      named(config.standardBeacons(), StandardBeacon::name, encrypted.beacon().name()).isEmpty()
-    );
+  // Conversion rejects a compound beacon one of whose encrypted parts, its own or a shared one a
+  // constructor names, has a beacon that is unlisted ("... refers to standard beacon N which is not
+  // configured.") or listed twice ("Duplicate StandardBeacon name"), before it reads the
+  // constructors (ConfigToInfo.dfy GetAllEncryptedParts, then AddConstructors). Matching a
+  // constructor part would point at a fix that conversion then rejects.
+  private static boolean hasEncryptedPartWithoutOneListedBeacon(CompoundBeacon compound, BeaconConfig config) {
+    for (EncryptedPart part : compound.encrypted()) {
+      if (!isListedOnce(part.beacon().name(), config)) {
+        return true;
+      }
+    }
+    for (CompoundBeaconConstructor constructor : compound.constructors()) {
+      for (CompoundBeaconConstructorPart part : constructor.parts()) {
+        for (EncryptedPart shared : named(config.encryptedParts(), p -> p.beacon().name(), part.name())) {
+          if (!isListedOnce(shared.beacon().name(), config)) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  private static boolean isListedOnce(String beaconName, BeaconConfig config) {
+    return named(config.standardBeacons(), StandardBeacon::name, beaconName).size() == 1;
   }
 
   // The part a constructor names, found in the order the configuration is converted in: the

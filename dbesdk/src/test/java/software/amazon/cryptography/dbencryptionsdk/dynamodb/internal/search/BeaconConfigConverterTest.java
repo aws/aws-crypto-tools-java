@@ -333,14 +333,13 @@ class BeaconConfigConverterTest {
     );
   }
 
-  // BeaconConfig leaves both to conversion, so its message says what is wrong.
+  // BeaconConfig leaves a field listed twice to conversion, so its message says what is wrong.
   @Test
-  void aBeaconOverAFieldNotListedOrListedTwiceIsRejected() {
+  void aBeaconOverAFieldListedTwiceIsRejected() {
     VirtualField field = VirtualField.builder().name("v").parts(VirtualPart.builder().location("signed").build()).build();
     VirtualField again = VirtualField.builder().name("v").parts(VirtualPart.builder().location("building").build()).build();
     StandardBeacon overField = StandardBeacon.builder().virtualField(field).bitLength(16).build();
 
-    assertEquals("StandardBeacon v not defined on an encrypted field.", rejection(config(beacon("secret"), overField).build()));
     assertEquals(
       "Duplicate VirtualField name : v",
       rejection(config(beacon("secret"), overField).virtualFields(field, again).build())

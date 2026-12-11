@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
@@ -44,6 +45,29 @@ class BeaconConfigBuildersTest {
 
     assertEquals("v", beacon.name());
     assertEquals("v", beacon.location());
+    assertEquals(Optional.of(field), beacon.virtualField());
+    // Renaming the beacon keeps hashing the field.
+    assertEquals("v", beacon.toBuilder().name("renamed").build().location());
+    assertEquals(Optional.empty(), StandardBeacon.builder().name("b").bitLength(5).build().virtualField());
+  }
+
+  // Either setter says where the value comes from, so a beacon given both is a mistake whichever way round.
+  @Test
+  void aBeaconGivenBothAVirtualFieldAndALocationIsRejected() {
+    VirtualField field = VirtualField.builder().name("v").parts(VirtualPart.builder().location("a").build()).build();
+    String message =
+      "Beacon v is given both a virtual field and a location. Use virtualField(...) or location(...), not both.";
+
+    InvalidConfigurationException fieldFirst = assertThrowsExactly(
+      InvalidConfigurationException.class,
+      () -> StandardBeacon.builder().virtualField(field).location("v").bitLength(5).build()
+    );
+    assertEquals(message, fieldFirst.getMessage());
+    InvalidConfigurationException locationFirst = assertThrowsExactly(
+      InvalidConfigurationException.class,
+      () -> StandardBeacon.builder().location("a").virtualField(field).bitLength(5).build()
+    );
+    assertEquals(message, locationFirst.getMessage());
   }
 
   @Test

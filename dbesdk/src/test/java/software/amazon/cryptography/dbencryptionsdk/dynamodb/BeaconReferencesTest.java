@@ -483,10 +483,11 @@ class BeaconReferencesTest {
     }
   }
 
-  // Only the beacon's own encrypted part with an unlisted beacon is left to conversion; a
-  // shared part with an unlisted beacon, or an own part over a beacon listed twice, is still matched.
+  // Conversion rejects a compound beacon with an encrypted part, its own or a shared one its
+  // constructors name, whose beacon is not listed exactly once, before it reads the constructors
+  // (ConfigToInfo.dfy GetAllEncryptedParts), so none of its constructor parts is matched.
   @Test
-  void otherConstructorPartsOverABeaconNotListedOnceAreStillMatched() {
+  void constructorPartsOfABeaconWithAnEncryptedPartNotListedOnceAreLeftToConversion() {
     StandardBeacon unlisted = beacon("other_secret").build();
     EncryptedPart shared = EncryptedPart.builder().beacon(unlisted).prefix("O-").build();
     EncryptedPart passed = EncryptedPart.builder().beacon(unlisted).prefix("R-").build();
@@ -496,30 +497,44 @@ class BeaconReferencesTest {
       .separator('.')
       .constructors(CompoundBeaconConstructor.of(CompoundBeaconConstructorPart.required(passed)))
       .build();
-    String sharedMessage = assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> config(LISTED).encryptedParts(shared).compoundBeacons(naming).build()
-    )
-      .getMessage();
-    assertEquals(
-      "A constructor of compound beacon c is given " + passed + ", but encryptedParts lists " + shared +
-      "; they differ in prefix. Pass the object listed in encryptedParts.",
-      sharedMessage
-    );
+    assertDoesNotThrow(() -> config(LISTED).encryptedParts(shared).compoundBeacons(naming).build(), "shared part");
 
     EncryptedPart otherPrefix = EncryptedPart.builder().beacon(LISTED).prefix("R-").build();
-    String twiceMessage = assertThrowsExactly(
-      InvalidConfigurationException.class,
+    assertDoesNotThrow(
       () ->
         config(LISTED, beacon("secret").bitLength(8).build())
           .compoundBeacons(constructing(CompoundBeaconConstructorPart.required(otherPrefix)))
-          .build()
+          .build(),
+      "own part over a beacon listed twice"
+    );
+
+    // A constructor's signed part is skipped too: conversion never reaches it.
+    SignedPart otherSigned = SignedPart.builder().name("signed").prefix("X-").location("a.b").build();
+    CompoundBeacon withUnlistedOwnPart = CompoundBeacon
+      .builder()
+      .name("c")
+      .separator('.')
+      .signed(SIGNED)
+      .encrypted(EncryptedPart.builder().beacon(unlisted).prefix("E-").build())
+      .constructors(CompoundBeaconConstructor.of(CompoundBeaconConstructorPart.required(otherSigned)))
+      .build();
+    assertDoesNotThrow(() -> config(LISTED).compoundBeacons(withUnlistedOwnPart).build(), "signed part");
+  }
+
+  // A compound beacon whose encrypted parts each have a beacon listed once still has its
+  // constructors matched.
+  @Test
+  void constructorPartsAreMatchedWhenEveryEncryptedPartsBeaconIsListedOnce() {
+    SignedPart otherSigned = SignedPart.builder().name("signed").prefix("X-").location("a.b").build();
+    String message = assertThrowsExactly(
+      InvalidConfigurationException.class,
+      () -> config(LISTED).compoundBeacons(constructing(CompoundBeaconConstructorPart.required(otherSigned))).build()
     )
       .getMessage();
     assertEquals(
-      "A constructor of compound beacon c is given " + otherPrefix + ", but compound beacon c's encrypted parts lists " +
-      ENCRYPTED + "; they differ in prefix. Pass the object listed in compound beacon c's encrypted parts.",
-      twiceMessage
+      "A constructor of compound beacon c is given " + otherSigned + ", but compound beacon c's signed parts lists " +
+      SIGNED + "; they differ in prefix. Pass the object listed in compound beacon c's signed parts.",
+      message
     );
   }
 
@@ -687,13 +702,6 @@ class BeaconReferencesTest {
     );
   }
 
-  // The last setter wins: the beacon refers to whatever its location names, as one built with a
-  // name and a location does, here the listed field.
-  @Test
-  void settingTheLocationDropsTheField() {
-    StandardBeacon beacon = StandardBeacon.builder().virtualField(OTHER_FIELD).location("secret").bitLength(16).build();
-    assertDoesNotThrow(() -> config(beacon).virtualFields(LISTED_FIELD).build());
-  }
 
   @Test
   void aBeaconsFieldIsCheckedBeforeItsStyle() {
@@ -714,16 +722,36 @@ class BeaconReferencesTest {
     );
   }
 
-  // Conversion reports these; BeaconConfigConverterTest pins its messages.
+  // Stricter than Dafny, which reads the attribute of that name when no field has it: a beacon built
+  // over a field means to hash the field.
   @Test
-  void aFieldNotListedOrListedTwiceIsLeftToConversion() {
+  void aBeaconOverAFieldThatIsNotListedIsRejectedByBuild() {
     StandardBeacon beacon = StandardBeacon.builder().virtualField(OTHER_FIELD).bitLength(16).build();
-    assertDoesNotThrow(() -> config(beacon).build(), "not listed");
-    assertDoesNotThrow(() -> config(beacon).virtualFields(field("other", "b")).build(), "another name listed");
-    assertDoesNotThrow(
-      () -> config(beacon).virtualFields(LISTED_FIELD, field("secret", "c")).build(),
-      "listed twice"
+    String expected =
+      "Standard beacon secret is built over virtual field secret, but virtualFields lists no field named secret. " +
+      "List the field in virtualFields.";
+
+    assertEquals(
+      expected,
+      assertThrowsExactly(InvalidConfigurationException.class, () -> config(beacon).build()).getMessage(),
+      "none listed"
     );
+    assertEquals(
+      expected,
+      assertThrowsExactly(
+        InvalidConfigurationException.class,
+        () -> config(beacon).virtualFields(field("other", "b")).build()
+      )
+        .getMessage(),
+      "another name listed"
+    );
+  }
+
+  // Conversion reports this ("Duplicate VirtualField name"); BeaconConfigConverterTest pins it.
+  @Test
+  void aFieldListedTwiceIsLeftToConversion() {
+    StandardBeacon beacon = StandardBeacon.builder().virtualField(OTHER_FIELD).bitLength(16).build();
+    assertDoesNotThrow(() -> config(beacon).virtualFields(LISTED_FIELD, field("secret", "c")).build());
   }
 
   // These are left to the checks at conversion, whose messages BeaconConfigConverterTest pins
