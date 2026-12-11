@@ -15,9 +15,8 @@ import org.bouncycastle.crypto.engines.RSABlindedEngine;
 import org.bouncycastle.crypto.params.RSAKeyParameters;
 import org.bouncycastle.crypto.util.PrivateKeyFactory;
 import org.bouncycastle.crypto.util.PublicKeyFactory;
-import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
-import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
 
 /**
@@ -63,8 +62,8 @@ public final class Rsa {
 
   /**
    * @throws ValidationException if the key or ciphertext is empty, or the key does not parse
-   * @throws VerificationFailedException if the ciphertext does not decrypt under the key and padding
-   * @throws SecurityProviderException if the RSA implementation fails for another reason
+   * @throws CryptographicException if the ciphertext does not decrypt under the key and padding
+   * @throws CryptographicException if the RSA implementation fails for another reason
    */
   public static byte[] decrypt(PaddingScheme padding, byte[] privateKeyPem, byte[] ciphertext) {
     if (privateKeyPem.length == 0 || ciphertext.length == 0) {
@@ -77,9 +76,9 @@ public final class Rsa {
       return cipher.processBlock(ciphertext, 0, ciphertext.length);
     } catch (InvalidCipherTextException | DataLengthException e) {
       // The ciphertext is not one the key and padding produce: a failed check.
-      throw new VerificationFailedException(e.getMessage(), e);
+      throw new CryptographicException(e.getMessage(), e);
     } catch (RuntimeException e) {
-      throw new SecurityProviderException(e.getMessage(), e);
+      throw new CryptographicException(e.getMessage(), e);
     }
   }
 

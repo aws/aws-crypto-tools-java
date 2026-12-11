@@ -114,7 +114,7 @@ public final class Boundary {
       for (RuntimeException element : ((CollectionOfErrors) e).list()) {
         list.add(crossing(element));
       }
-      return CollectionOfErrors.builder().message(e.getMessage()).list(list).build();
+      return CollectionOfErrors.builder().message(Errors.message(e)).list(list).build();
     }
     if (e.getClass().getName().startsWith(OpaqueError.class.getPackage().getName() + ".")) {
       return e;

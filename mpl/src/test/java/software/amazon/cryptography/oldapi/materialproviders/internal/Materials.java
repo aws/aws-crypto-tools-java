@@ -47,7 +47,7 @@ public final class Materials {
       }
       return Convert.materials(builder.build());
     } catch (ValidationException e) {
-      throw AwsCryptographicMaterialProvidersException.builder().message(e.getMessage()).build();
+      throw AwsCryptographicMaterialProvidersException.builder().message(Errors.message(e)).build();
     }
   }
 
@@ -63,7 +63,7 @@ public final class Materials {
           .build()
       );
     } catch (ValidationException e) {
-      throw AwsCryptographicMaterialProvidersException.builder().message(e.getMessage()).build();
+      throw AwsCryptographicMaterialProvidersException.builder().message(Errors.message(e)).build();
     }
   }
 

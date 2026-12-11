@@ -202,7 +202,11 @@ class DynamoDbItemEncryptorTest {
     }) {
       // Converted where the DB-ESDK calls the materials manager, so the MPL's exception is the cause.
       assertSame(mplFailure, failure.getCause());
-      assertEquals("KMS failed", failure.getMessage());
+      // The MPL's message with its details, copied.
+      assertEquals(
+        "KMS failed (AWS KMS, KMS key arn:aws:kms:us-west-2:111122223333:key/k, KMSInternalException, Request ID: request-1)",
+        failure.getMessage()
+      );
       assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), failure.service());
       assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource.of(key.keyId())), failure.resource());
       assertEquals(Optional.of("KMSInternalException"), failure.errorCode());

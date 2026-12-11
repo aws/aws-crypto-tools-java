@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import org.bouncycastle.crypto.DataLengthException;
 import org.bouncycastle.crypto.InvalidCipherTextException;
 import org.junit.jupiter.api.Test;
-import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
 
 // A ciphertext the key and padding don't produce is a failed check, whether its padding is wrong or it is longer
@@ -21,13 +21,13 @@ class RsaDecryptFailureTest {
   void aCiphertextTheKeyDidNotProduceFailsVerification() {
     byte[] wrongPadding = new byte[256];
     wrongPadding[1] = 1;
-    VerificationFailedException padding = assertThrowsExactly(
-      VerificationFailedException.class,
+    CryptographicException padding = assertThrowsExactly(
+      CryptographicException.class,
       () -> Rsa.decrypt(PaddingScheme.OAEP_SHA256_MGF1, KEYS[1], wrongPadding)
     );
     assertInstanceOf(InvalidCipherTextException.class, padding.getCause());
-    VerificationFailedException tooLong = assertThrowsExactly(
-      VerificationFailedException.class,
+    CryptographicException tooLong = assertThrowsExactly(
+      CryptographicException.class,
       () -> Rsa.decrypt(PaddingScheme.OAEP_SHA256_MGF1, KEYS[1], new byte[300])
     );
     assertInstanceOf(DataLengthException.class, tooLong.getCause());

@@ -231,25 +231,24 @@ public final class CmmMaterialResolver {
       case THROTTLING -> ThrottlingException.builder();
       case ACCESS_DENIED -> AccessDeniedException.builder();
       case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
-      case NO_RESPONSE -> NoResponseException.builder();
-      // An encrypted data key for another key reaches this caller directly only from a custom
-      // manager; the MPL's own keyrings report it as one of a NO_MATCHING_DATA_KEY's attempts.
-      case NO_MATCHING_DATA_KEY, INCORRECT_DATA_KEY -> NoMatchingDataKeyException.builder();
+      case DISPATCH -> NoResponseException.builder();
+      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
       case VALIDATION -> ValidationException.builder();
       case INVALID_MATERIALS -> InvalidMaterialsException.builder();
       case ENCRYPTION_CONTEXT_MISMATCH -> EncryptionContextMismatchException.builder();
-      case VERIFICATION_FAILED -> VerificationFailedException.builder();
-      case SECURITY_PROVIDER -> SecurityProviderException.builder();
-      // INTERNAL, and any kind added to the MPL later.
+      // The MPL reports a failed check of its data (a wrong key, a changed ciphertext) and a provider
+      // that can't run an algorithm with one kind; the first is what its keyrings report in practice.
+      case CRYPTOGRAPHIC -> VerificationFailedException.builder();
+      // INTERNAL, CUSTOM_COMPONENT (which the MPL doesn't raise), and any kind added to the MPL later.
       default -> InternalException.builder();
     };
     return builder
       .message(failure.getMessage())
       .cause(failure)
-      .service(failure.service())
-      .resource(failure.resource())
-      .awsErrorCode(failure.awsErrorCode())
-      .requestId(failure.requestId())
+      .service(failure.service().orElse(null))
+      .resource(failure.resource().orElse(null))
+      .awsErrorCode(failure.errorCode().orElse(null))
+      .requestId(failure.requestId().orElse(null))
       .build();
   }
 

@@ -18,14 +18,14 @@ import java.security.spec.ECPrivateKeySpec;
 import java.security.spec.ECPublicKeySpec;
 import java.util.Arrays;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
-import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
  * The encodings the message format and the materials use for ECDSA keys, and their JCA keys:
  * the private key as {@link BigInteger#toByteArray()} of the scalar (big-endian two's complement),
  * the public key as a SEC 1 compressed point.
- * Keys are built by the installed JCA providers; a missing EC provider is a {@link SecurityProviderException}.
+ * Keys are built by the installed JCA providers; a missing EC provider is a {@link CryptographicException}.
  */
 public final class EcKeys {
 
@@ -38,12 +38,12 @@ public final class EcKeys {
 
   private EcKeys() {}
 
-  /** @throws SecurityProviderException if no installed provider has the curve */
+  /** @throws CryptographicException if no installed provider has the curve */
   public static ECParameterSpec parameters(AlgorithmSuite.Signature signature) {
     try {
       return parameters(signature.curveName());
     } catch (GeneralSecurityException e) {
-      throw new SecurityProviderException(e.getMessage(), e);
+      throw new CryptographicException(e.getMessage(), e);
     }
   }
 

@@ -173,7 +173,7 @@ class KmsAsymmetricKeyringsNativeApiTest {
     assertTrue(denied.getCause() instanceof SdkException);
     aws.kms().clearFailures();
     aws.kms().editResponses("GetPublicKey", r -> r.put("KeyUsage", "ENCRYPT_DECRYPT"));
-    assertMessage(ServiceException.class, "Invalid response from KMS GetPublicKey", () -> ecdh(discovery, null));
+    assertMessage(ServiceException.class, "Invalid response from KMS GetPublicKey (AWS KMS, KMS key " + recipient + ")", () -> ecdh(discovery, null));
     aws.kms().clearFailures();
 
     AwsKmsEcdhKeyring keyring = ecdh(KmsEcdhKeyAgreementScheme.kmsPrivateKeyToStaticPublicKey().senderKmsIdentifier(sender).recipientPublicKey(publicKey(recipient)).build(), null);
@@ -182,7 +182,7 @@ class KmsAsymmetricKeyringsNativeApiTest {
       r.remove("KeyAgreementAlgorithm");
       return r;
     });
-    assertMessage(ServiceException.class, "Invalid response from KMS DeriveSharedSecret", () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(start()).build()));
+    assertMessage(ServiceException.class, "Invalid response from KMS DeriveSharedSecret (AWS KMS, KMS key " + sender + ")", () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(start()).build()));
     aws.kms().clearFailures();
     aws.kms().editResponses("DeriveSharedSecret", r -> r.put("SharedSecret", Base64.getEncoder().encodeToString(new byte[31])));
     assertMessage(ServiceException.class, "Kdf in Counter Mode input is invalid.", () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(start()).build()));

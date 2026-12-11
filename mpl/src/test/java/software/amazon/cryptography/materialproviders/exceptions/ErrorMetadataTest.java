@@ -3,6 +3,7 @@
 package software.amazon.cryptography.materialproviders.exceptions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,6 +13,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
@@ -68,12 +70,12 @@ class ErrorMetadataTest {
     AwsKmsKeyring keyring = AwsKmsKeyring.builder().kmsKeyId(kmsKey).kmsClient(aws.kmsClient("native", REGION)).build();
     aws.kms().fail("GenerateDataKey", null, ServiceError.accessDenied("denied"));
     AccessDeniedException denied = assertThrows(AccessDeniedException.class, () -> keyring.onEncrypt(encryptRequest()));
-    assertEquals(Service.KMS, denied.service());
-    assertEquals(KmsKeyResource.of(kmsKey), denied.resource());
-    assertEquals(REGION, ((KmsKeyResource) denied.resource()).region());
-    assertEquals("AccessDeniedException", denied.awsErrorCode());
-    assertEquals(((AwsServiceException) denied.getCause()).requestId(), denied.requestId());
-    assertTrue(denied.requestId().matches("0{8}-0{4}-0{4}-0{4}-[0-9]{12}"), denied.requestId());
+    assertEquals(Optional.of(Service.KMS), denied.service());
+    assertEquals(Optional.of(KmsKeyResource.of(kmsKey)), denied.resource());
+    assertEquals(REGION, ((KmsKeyResource) denied.resource().get()).region());
+    assertEquals(Optional.of("AccessDeniedException"), denied.errorCode());
+    assertEquals(Optional.of(((AwsServiceException) denied.getCause()).requestId()), denied.requestId());
+    assertTrue(denied.requestId().get().matches("0{8}-0{4}-0{4}-0{4}-[0-9]{12}"), denied.requestId().get());
   }
 
   // An answer that fails the keyring's checks has no AWS error code, which tells it apart from an AWS error.
@@ -83,10 +85,10 @@ class ErrorMetadataTest {
     // A 3-byte plaintext data key, where the suite needs 32.
     aws.kms().editResponses("GenerateDataKey", response -> response.put("Plaintext", "AAAA"));
     ServiceException invalid = assertThrows(ServiceException.class, () -> keyring.onEncrypt(encryptRequest()));
-    assertEquals(Service.KMS, invalid.service());
-    assertEquals(KmsKeyResource.of(kmsKey), invalid.resource());
-    assertNull(invalid.awsErrorCode());
-    assertNull(invalid.requestId());
+    assertEquals(Optional.of(Service.KMS), invalid.service());
+    assertEquals(Optional.of(KmsKeyResource.of(kmsKey)), invalid.resource());
+    assertFalse(invalid.errorCode().isPresent());
+    assertFalse(invalid.requestId().isPresent());
   }
 
   @Test
@@ -94,9 +96,9 @@ class ErrorMetadataTest {
     store.createKeyStore();
     aws.dynamoDb().fail("GetItem", ServiceError.accessDenied("denied"));
     AccessDeniedException denied = assertThrows(AccessDeniedException.class, () -> store.getActiveBranchKey(b -> b.branchKeyId("any")));
-    assertEquals(Service.DYNAMODB, denied.service());
-    assertEquals(KeyStoreTableResource.of(TABLE), denied.resource());
-    assertEquals("AccessDeniedException", denied.awsErrorCode());
+    assertEquals(Optional.of(Service.DYNAMODB), denied.service());
+    assertEquals(Optional.of(KeyStoreTableResource.of(TABLE)), denied.resource());
+    assertEquals(Optional.of("AccessDeniedException"), denied.errorCode());
   }
 
   @Test
@@ -105,9 +107,9 @@ class ErrorMetadataTest {
     String branchKey = store.createKey().branchKeyId();
     aws.kms().fail("Decrypt", null, ServiceError.of("InvalidCiphertextException", "bad"));
     ServiceException rejected = assertThrows(ServiceException.class, () -> store.getActiveBranchKey(b -> b.branchKeyId(branchKey)));
-    assertEquals(Service.KMS, rejected.service());
-    assertEquals(KmsKeyResource.of(kmsKey), rejected.resource());
-    assertEquals("InvalidCiphertextException", rejected.awsErrorCode());
+    assertEquals(Optional.of(Service.KMS), rejected.service());
+    assertEquals(Optional.of(KmsKeyResource.of(kmsKey)), rejected.resource());
+    assertEquals(Optional.of("InvalidCiphertextException"), rejected.errorCode());
   }
 
   // DynamoDB answered with no item, so the branch key is what is missing, and there is no AWS error code.
@@ -116,9 +118,9 @@ class ErrorMetadataTest {
     store.createKeyStore();
     AwsKmsHierarchicalKeyring keyring = AwsKmsHierarchicalKeyring.builder().keyStore(store).branchKeyId("missing").ttl(Duration.ofSeconds(600)).build();
     ResourceNotFoundException missing = assertThrows(ResourceNotFoundException.class, () -> keyring.onEncrypt(encryptRequest()));
-    assertEquals(BranchKeyResource.of("missing"), missing.resource());
-    assertEquals(Service.DYNAMODB, missing.service());
-    assertNull(missing.awsErrorCode());
+    assertEquals(Optional.of(BranchKeyResource.of("missing")), missing.resource());
+    assertEquals(Optional.of(Service.DYNAMODB), missing.service());
+    assertFalse(missing.errorCode().isPresent());
   }
 
   @Test
@@ -133,13 +135,13 @@ class ErrorMetadataTest {
       .build();
     MultiKeyring multi = MultiKeyring.builder().generator(generator).childKeyrings(Collections.singletonList(failing)).build();
     InvalidMaterialsException wrapped = assertThrows(InvalidMaterialsException.class, () -> multi.onEncrypt(encryptRequest()));
-    assertEquals(KeyringResource.of(FailingKeyring.class.getName()), wrapped.resource());
-    assertNull(wrapped.service());
+    assertEquals(Optional.of(KeyringResource.of(FailingKeyring.class.getName())), wrapped.resource());
+    assertFalse(wrapped.service().isPresent());
   }
 
   // A child KMS keyring's failure is the cause of the multi keyring's exception, as the AWS SDK sets a cause, and the
-  // child's own cause is the AWS SDK exception, so the chain reaches it. The error code is read from the direct cause
-  // only, so the multi keyring's exception has none.
+  // child's own cause is the AWS SDK exception, so the chain reaches it. The error code is read from the first AWS SDK
+  // exception in the chain, so the multi keyring's exception has the child's.
   @Test
   void aWrappedMplExceptionIsTheCause() {
     AwsKmsKeyring child = AwsKmsKeyring.builder().kmsKeyId(kmsKey).kmsClient(aws.kmsClient("native", REGION)).build();
@@ -156,8 +158,8 @@ class ErrorMetadataTest {
     assertEquals(0, wrapped.getSuppressed().length);
     AccessDeniedException childFailure = (AccessDeniedException) wrapped.getCause();
     assertTrue(childFailure.getCause() instanceof KmsException, String.valueOf(childFailure.getCause()));
-    assertEquals("AccessDeniedException", childFailure.awsErrorCode());
-    assertNull(wrapped.awsErrorCode());
+    assertEquals(Optional.of("AccessDeniedException"), childFailure.errorCode());
+    assertEquals(Optional.of("AccessDeniedException"), wrapped.errorCode());
   }
 
   @Test
@@ -172,7 +174,7 @@ class ErrorMetadataTest {
   // are suppressed exceptions, because none alone caused the failure.
   @Test
   void theOnlyAttemptIsTheCauseAndSeveralAreSuppressed() {
-    IncorrectDataKeyException first = new IncorrectDataKeyException("for another key");
+    NoMatchingDataKeyException first = new NoMatchingDataKeyException("for another key");
     AccessDeniedException second = new AccessDeniedException("denied", new IllegalStateException("below"));
     NoMatchingDataKeyException one = new NoMatchingDataKeyException("none", Collections.singletonList(second));
     assertSame(second, one.getCause());
@@ -201,10 +203,10 @@ class ErrorMetadataTest {
         )
     );
     AccessDeniedException denied = (AccessDeniedException) none.failures().get(0);
-    assertEquals(Service.KMS, denied.service());
-    assertEquals(KmsKeyResource.of(kmsKey), denied.resource());
+    assertEquals(Optional.of(Service.KMS), denied.service());
+    assertEquals(Optional.of(KmsKeyResource.of(kmsKey)), denied.resource());
     // The aggregate has no single service or resource of its own.
-    assertNull(none.resource());
+    assertFalse(none.resource().isPresent());
   }
 
   @Test
@@ -212,32 +214,33 @@ class ErrorMetadataTest {
     store.createKeyStore();
     aws.kms().fail("GenerateDataKeyWithoutPlaintext", null, ServiceError.throttling("slow"));
     ThrottlingException throttled = assertThrows(ThrottlingException.class, store::createKey);
-    assertEquals(Service.KMS, throttled.service());
-    assertEquals(KmsKeyResource.of(kmsKey), throttled.resource());
+    assertEquals(Optional.of(Service.KMS), throttled.service());
+    assertEquals(Optional.of(KmsKeyResource.of(kmsKey)), throttled.resource());
     aws.kms().clearFailures();
     aws.dynamoDb().fail("TransactWriteItems", ServiceError.accessDenied("denied"));
     AccessDeniedException denied = assertThrows(AccessDeniedException.class, store::createKey);
-    assertEquals(Service.DYNAMODB, denied.service());
-    assertEquals(KeyStoreTableResource.of(TABLE), denied.resource());
+    assertEquals(Optional.of(Service.DYNAMODB), denied.service());
+    assertEquals(Optional.of(KeyStoreTableResource.of(TABLE)), denied.resource());
   }
 
-  // Only a direct AWS SDK cause supplies the code; the two-argument constructors set nothing.
+  // The first AWS SDK service exception in the cause chain supplies the code, however deep; the two-argument
+  // constructors set no service or resource.
   @Test
-  void metadataComesOnlyFromWhatTheConstructorIsGiven() {
+  void metadataComesFromTheConstructorAndTheCauseChain() {
     AwsServiceException aws = KmsException
       .builder()
       .requestId("r")
       .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").build())
       .build();
     ServiceException direct = new ServiceException("m", aws);
-    assertEquals("AccessDeniedException", direct.awsErrorCode());
-    assertEquals("r", direct.requestId());
-    assertNull(direct.service());
-    assertNull(direct.resource());
+    assertEquals(Optional.of("AccessDeniedException"), direct.errorCode());
+    assertEquals(Optional.of("r"), direct.requestId());
+    assertFalse(direct.service().isPresent());
+    assertFalse(direct.resource().isPresent());
     ServiceException nested = new ServiceException("m", new IllegalStateException(aws));
-    assertNull(nested.awsErrorCode());
-    assertNull(nested.requestId());
-    assertNull(new ServiceException("m", KmsException.builder().build()).awsErrorCode());
+    assertEquals(Optional.of("AccessDeniedException"), nested.errorCode());
+    assertEquals(Optional.of("r"), nested.requestId());
+    assertFalse(new ServiceException("m", KmsException.builder().build()).errorCode().isPresent());
   }
 
   @Test

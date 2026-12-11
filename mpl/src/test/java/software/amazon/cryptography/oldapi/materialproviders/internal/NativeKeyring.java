@@ -71,7 +71,7 @@ public final class NativeKeyring implements IKeyring {
 
   // ErrorMessages.IncorrectDataKeys, or a failure while building it.
   private static boolean isIncorrectDataKeysFailure(RuntimeException e) {
-    if (e instanceof NoMatchingDataKeyException && e.getMessage().startsWith(KeyringNames.INCORRECT_DATA_KEYS)) {
+    if (e instanceof NoMatchingDataKeyException && Errors.message(e).startsWith(KeyringNames.INCORRECT_DATA_KEYS)) {
       return true;
     }
     for (StackTraceElement frame : e.getStackTrace()) {

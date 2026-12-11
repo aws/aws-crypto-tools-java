@@ -90,18 +90,18 @@ Status: draft for planning, 2026-11-23 (key store moved to `materialproviders.ke
 | `CollectionOfErrors` | `NoMatchingDataKeyException` (`failures()` lists each attempt) |
 | `InvalidEncryptionMaterials`, `InvalidDecryptionMaterials`, `*Transition` | `InvalidMaterialsException` |
 | `InFlightTTLExceeded` | `ThrottlingException` (retryable) |
-| `AwsCryptographicPrimitivesError` and its opaque JCA errors | `VerificationFailedException` for a check that failed (a rejected tag or commitment, an RSA unwrap); `SecurityProviderException` when the providers can't run the operation |
-| `AwsCryptographicMaterialProvidersException` for an encrypted data key that a raw keyring doesn't match (`IncorrectRawDataKeys`) | `IncorrectDataKeyException`, one per key in the keyring's `NoMatchingDataKeyException` |
+| `AwsCryptographicPrimitivesError` and its opaque JCA errors | `CryptographicException`, for a check that failed (a rejected tag or commitment, an RSA unwrap) and for providers that can't run the operation; the JCA or Bouncy Castle exception, if any, is the cause |
+| `AwsCryptographicMaterialProvidersException` for an encrypted data key that a raw keyring doesn't match (`IncorrectRawDataKeys`) | A `NoMatchingDataKeyException` with no failures, one per key in the keyring's `NoMatchingDataKeyException` |
 | `EntryDoesNotExist` | empty `GetCacheEntryResponse.entry()` |
 | `KeyStoreException` | The subclass for the failure's kind |
 | `OpaqueError` | Removed: exceptions thrown by customer code pass through unchanged |
-| `KmsException` / `DynamoDbException` rethrown as-is | `AccessDeniedException`, `ThrottlingException`, `ResourceNotFoundException`, `ServiceException` or `NoResponseException`, with the SDK exception as cause (`findCause(KmsException.class)`) |
+| `KmsException` / `DynamoDbException` rethrown as-is | `AccessDeniedException`, `ThrottlingException`, `ResourceNotFoundException`, `ServiceException` or `DispatchException`, with the SDK exception as cause (`findCause(KmsException.class)`) |
 
-`retryable()` follows an AWS client's default retry strategy in the AWS SDK for Java v2 when an AWS SDK exception is among the causes: throttling, a 500, 502, 503 or 504 answer, a retryable error code, or a call that got no answer is retryable; a call whose whole time ran out (`ApiCallTimeoutException`) is not. An RSA unwrap whose ciphertext the key doesn't produce is a `VerificationFailedException`; any other failure of the RSA implementation is a `SecurityProviderException`.
+`retryKind()` and `retryable()` follow an AWS client's default retry strategy in the AWS SDK for Java v2 when an AWS SDK exception is among the causes: throttling, a 500, 502, 503 or 504 answer, a retryable error code, or a call that got no answer is retryable; a call whose whole time ran out (`ApiCallTimeoutException`) is not. Without one, `ThrottlingException` and `DispatchException` are retryable and the other classes are not. The retry kind is fixed when the exception is built.
 
-An exception's cause is the exception it was made from, as in the AWS SDK for Java v2: an AWS SDK, JCE or caller's exception, or another MPL exception, such as a child keyring's failure under a multi keyring's `InvalidMaterialsException`. Each keeps its own cause, so a stack trace goes down to where the failure started. A `NoMatchingDataKeyException` lists every attempt in `failures()`; a single attempt is also its cause, and several attempts are suppressed exceptions. `awsErrorCode()` and `requestId()` are read from the direct cause only, so an MPL exception caused by another MPL exception has none of its own.
+An exception's cause is the exception it was made from, as in the AWS SDK for Java v2: an AWS SDK, JCE or caller's exception, or another MPL exception, such as a child keyring's failure under a multi keyring's `InvalidMaterialsException`. Each keeps its own cause, so a stack trace goes down to where the failure started. A `NoMatchingDataKeyException` lists every attempt in `failures()`; a single attempt is also its cause, and several attempts are suppressed exceptions. `errorCode()` and `requestId()` are read from the first AWS SDK service exception in the cause chain, so an MPL exception caused by another MPL exception reports the inner one's. `getMessage()` appends the service, resource, error code and request ID to the message.
 
-The 14 kinds are VALIDATION, INVALID_MATERIALS, ENCRYPTION_CONTEXT_MISMATCH, NO_MATCHING_DATA_KEY, INCORRECT_DATA_KEY, VERIFICATION_FAILED, SECURITY_PROVIDER, ACCESS_DENIED, RESOURCE_NOT_FOUND, THROTTLING, CONFLICT, SERVICE, NO_RESPONSE and INTERNAL.
+The 13 kinds are VALIDATION, INVALID_MATERIALS, ENCRYPTION_CONTEXT_MISMATCH, NO_MATCHING_DATA_KEY, CRYPTOGRAPHIC, ACCESS_DENIED, RESOURCE_NOT_FOUND, THROTTLING, CONFLICT, SERVICE, DISPATCH, CUSTOM_COMPONENT and INTERNAL. No MPL exception has the kind CUSTOM_COMPONENT yet: an exception thrown by customer code passes through unchanged.
 
 ### Before and after
 

@@ -177,8 +177,8 @@ class CustomComponentFailuresTest {
   @Test
   void anMplVerificationFailureFromAKeyringIsAVerificationFailure() {
     Map<String, AttributeValue> stored = encrypted();
-    software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException revoked =
-      new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("revoked");
+    software.amazon.cryptography.materialproviders.exceptions.CryptographicException revoked =
+      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("revoked");
 
     VerificationFailedException thrown = assertThrowsExactly(
       VerificationFailedException.class,

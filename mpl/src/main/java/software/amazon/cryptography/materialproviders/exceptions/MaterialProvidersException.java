@@ -3,21 +3,29 @@
 package software.amazon.cryptography.materialproviders.exceptions;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.IdentityHashMap;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.StringJoiner;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
-import software.amazon.awssdk.core.exception.SdkException;
-import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
- * Root of every exception the library throws on purpose. Unchecked; one subclass per {@link ErrorKind}.
+ * Root of every failure the library reports. It extends {@link RuntimeException}, not the AWS SDK's
+ * {@code SdkException}, so {@code catch (SdkException e)} does not catch it.
  *
- * <p>The cause is the exception this one was made from, as the AWS SDK for Java v2 sets it: an AWS SDK, JCE or
- * caller's exception, or another {@code MaterialProvidersException}, such as a child keyring's failure. Each keeps its
- * own cause, so a printed stack trace goes down to the exception where the failure started.
+ * <p>Each {@link ErrorKind} has exactly one final subclass. The constructor is package-private, so no other
+ * subclasses exist: catching a class and comparing {@link #kind()} always agree.
+ *
+ * <p>Accessors that return an {@link Optional} return an empty one when they do not apply.
+ *
+ * <p>{@link #getMessage()} appends the service, resource, AWS error code, and request ID, when present, to the message
+ * the exception was built with, so logs and stack traces show them, for example
+ * {@code KMS Decrypt was denied (AWS KMS, KMS key arn:aws:kms:..., AccessDeniedException, Request ID: 6f1c2e9a)}.
  */
 public abstract class MaterialProvidersException extends RuntimeException {
 
@@ -25,89 +33,105 @@ public abstract class MaterialProvidersException extends RuntimeException {
 
   private final Service service;
   private final Resource resource;
-  private final String awsErrorCode;
-  private final String requestId;
+  private final RetryKind retryKind;
 
-  // Not protected: the subclasses are exactly the ErrorKind constants, so callers can switch over kind().
-  MaterialProvidersException(String message, Throwable cause) {
-    this(message, cause, null, null);
+  // Package-private: only this package's exception classes, one per ErrorKind, extend this class.
+  MaterialProvidersException(AbstractBuilder<?, ?> b) {
+    super(b.message, b.cause);
+    this.service = b.service;
+    this.resource = b.resource;
+    this.retryKind = b.retryKind;
   }
 
-  MaterialProvidersException(String message, Throwable cause, Service service, Resource resource) {
-    super(message, cause);
-    this.service = service;
-    this.resource = resource;
-    AwsServiceException aws = cause instanceof AwsServiceException ? (AwsServiceException) cause : null;
-    this.awsErrorCode = aws == null || aws.awsErrorDetails() == null ? null : aws.awsErrorDetails().errorCode();
-    this.requestId = aws == null ? null : aws.requestId();
+  /**
+   * The message the exception was built with, followed by whichever of its service, resource, AWS error code, and
+   * request ID are present, in that order.
+   */
+  @Override
+  public String getMessage() {
+    String message = super.getMessage();
+    StringJoiner details = new StringJoiner(", ", "(", ")");
+    details.setEmptyValue("");
+    if (service != null) {
+      details.add(service.toString());
+    }
+    if (resource != null) {
+      details.add(resource.toString());
+    }
+    errorCode().ifPresent(details::add);
+    requestId().ifPresent(id -> details.add("Request ID: " + id));
+    if (details.length() == 0) {
+      return message;
+    }
+    return message == null ? details.toString() : message + " " + details;
   }
 
+  /** What the caller should do about the failure. */
   public abstract ErrorKind kind();
 
+  /** The AWS service that failed. */
+  public Optional<Service> service() {
+    return Optional.ofNullable(service);
+  }
+
   /**
-   * The AWS service that failed or answered with the failure. Null when the failure did not come from an AWS call,
-   * and when the exception was built without one, which the two-argument constructors do.
+   * What failed: a KMS key, DynamoDB table, branch key, materials cache, keyring, or cryptographic materials
+   * manager.
    */
-  public Service service() {
-    return service;
+  public Optional<Resource> resource() {
+    return Optional.ofNullable(resource);
   }
 
   /**
-   * What the failure is about, such as the KMS key or the key store table; null when the place that threw
-   * does not know one. Test it with {@code instanceof}; see {@link Resource} for the types.
+   * AWS's error code, such as {@code AccessDeniedException}, read from the first AWS SDK service exception that
+   * {@link #findCause} finds. The code is stable and safe to match on, unlike the message.
    */
-  public Resource resource() {
-    return resource;
+  public Optional<String> errorCode() {
+    return findCause(AwsServiceException.class)
+      .map(AwsServiceException::awsErrorDetails)
+      .map(AwsErrorDetails::errorCode);
   }
 
   /**
-   * The error code AWS returned, such as {@code AccessDeniedException}, when the cause is the AWS SDK exception
-   * for that answer; null otherwise, including when the service answered but the answer was invalid, and when the
-   * cause is another MPL exception, such as a multi keyring's child failure.
+   * The AWS request ID, for AWS Support, read from the first AWS SDK service exception that {@link #findCause}
+   * finds.
    */
-  public String awsErrorCode() {
-    return awsErrorCode;
-  }
-
-  /** The AWS request ID of the failed call, when the cause is the AWS SDK exception for it; null otherwise. */
-  public String requestId() {
-    return requestId;
+  public Optional<String> requestId() {
+    return findCause(AwsServiceException.class).map(AwsServiceException::requestId);
   }
 
   /**
-   * Whether repeating the same call might succeed. With an AWS SDK exception among the causes, as the AWS SDK for
-   * Java v2's default retry strategy decides for it: throttling, a 5xx answer, or a call that got no answer, but not
-   * a call whose whole time ran out. Without one, true for {@link ErrorKind#THROTTLING} and
-   * {@link ErrorKind#NO_RESPONSE}. False whenever the thread was interrupted (an {@link InterruptedException} cause):
-   * a retry would fail at once and lose the cancellation.
+   * How to back off before retrying, or empty when retrying cannot help. Empty whenever an
+   * {@link InterruptedException} is among the causes: a retry would fail at once and lose the cancellation.
+   */
+  public Optional<RetryKind> retryKind() {
+    if (findCause(InterruptedException.class).isPresent()) {
+      return Optional.empty();
+    }
+    return Optional.ofNullable(retryKind);
+  }
+
+  /**
+   * Whether retrying later, at a higher level and with backoff, can help. For an AWS failure, the AWS SDK client
+   * has already retried before the failure reaches the caller.
    */
   public boolean retryable() {
-    if (findCause(InterruptedException.class).isPresent()) {
-      return false;
-    }
-    if (kind() == ErrorKind.THROTTLING) {
-      return true;
-    }
-    Optional<SdkException> sdk = findCause(SdkException.class);
-    if (sdk.isPresent()) {
-      return AwsErrors.isRetryable(sdk.get());
-    }
-    return kind() == ErrorKind.NO_RESPONSE;
+    return retryKind().isPresent();
   }
 
-  /** The first exception of {@code type} among this exception's causes and suppressed exceptions, searched depth first. */
+  /**
+   * The first exception of {@code type} among this exception's causes and suppressed exceptions. The search is depth
+   * first: an exception's own cause chain is searched before the exceptions suppressed alongside it.
+   */
   public <T extends Throwable> Optional<T> findCause(Class<T> type) {
-    return find(getCause(), type, Collections.newSetFromMap(new IdentityHashMap<>()));
-  }
-
-  private <T extends Throwable> Optional<T> find(Throwable start, Class<T> type, Set<Throwable> seen) {
+    Objects.requireNonNull(type, "type");
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    seen.add(this);
     Deque<Throwable> pending = new ArrayDeque<>();
-    for (Throwable suppressed : getSuppressed()) {
-      pending.add(suppressed);
+    if (getCause() != null) {
+      pending.add(getCause());
     }
-    if (start != null) {
-      pending.addFirst(start);
-    }
+    pending.addAll(Arrays.asList(getSuppressed()));
     while (!pending.isEmpty()) {
       Throwable current = pending.removeFirst();
       if (!seen.add(current)) {
@@ -125,5 +149,55 @@ public abstract class MaterialProvidersException extends RuntimeException {
       }
     }
     return Optional.empty();
+  }
+
+  /**
+   * Settings every exception accepts. Every setting is optional. Customers use the builders to throw library
+   * exceptions from their own components and to create them in tests.
+   */
+  public abstract static class AbstractBuilder<B extends AbstractBuilder<B, E>, E extends MaterialProvidersException> {
+
+    String message;
+    Throwable cause;
+    Service service;
+    Resource resource;
+    RetryKind retryKind;
+
+    // Package-private: only this package's exception classes have builders.
+    AbstractBuilder(RetryKind defaultRetryKind) {
+      this.retryKind = defaultRetryKind;
+    }
+
+    /** What went wrong, for people and logs. Not a contract. */
+    public B message(String message) {
+      this.message = message;
+      return self();
+    }
+
+    /** The exception behind this one, such as the AWS SDK exception. */
+    public B cause(Throwable cause) {
+      this.cause = cause;
+      return self();
+    }
+
+    public B service(Service service) {
+      this.service = service;
+      return self();
+    }
+
+    public B resource(Resource resource) {
+      this.resource = resource;
+      return self();
+    }
+
+    /** Overrides the class's default retry kind; null means not retryable. */
+    public B retryKind(RetryKind retryKind) {
+      this.retryKind = retryKind;
+      return self();
+    }
+
+    abstract B self();
+
+    public abstract E build();
   }
 }

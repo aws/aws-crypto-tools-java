@@ -59,7 +59,9 @@ dependencies {
     api(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
     api("software.amazon.awssdk:kms")
     api("software.amazon.awssdk:dynamodb")
-    // MaterialProvidersException.retryable() reads the retryable flag of an AWS SDK cause.
+    // The base exception reads the AWS error code and request ID from an AWS SDK exception in its cause chain.
+    implementation("software.amazon.awssdk:aws-core")
+    // AwsErrors classifies AWS SDK exceptions with the SDK's own retry rules.
     implementation("software.amazon.awssdk:sdk-core")
     // RSA, ECDH, and PEM/DER parsing through the same BouncyCastle calls as the Dafny-based MPL.
     implementation("org.bouncycastle:bcprov-jdk18on:1.83")

@@ -31,7 +31,7 @@ import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException;
 import software.amazon.cryptography.materialproviders.exceptions.ConflictException;
-import software.amazon.cryptography.materialproviders.exceptions.NoResponseException;
+import software.amazon.cryptography.materialproviders.exceptions.DispatchException;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException;
@@ -252,10 +252,14 @@ class DynamoDbKeyStoreTest {
 
     ConflictException conflict = assertThrows(ConflictException.class, () -> store.createKey(b -> b.branchKeyId("taken").encryptionContext(EncryptionContext.of("k", "v"))));
     assertInstanceOf(TransactionCanceledException.class, conflict.getCause());
-    assertEquals(conflict.getCause().getMessage(), conflict.getMessage());
+    TransactionCanceledException canceled = (TransactionCanceledException) conflict.getCause();
+    assertEquals(
+      canceled.getMessage() + " (Amazon DynamoDB, DynamoDB table " + TABLE + ", TransactionCanceledException, Request ID: " + canceled.requestId() + ")",
+      conflict.getMessage()
+    );
 
     ResourceNotFoundException missing = assertThrows(ResourceNotFoundException.class, () -> store.getActiveBranchKey(b -> b.branchKeyId("missing")));
-    assertEquals("No item found for corresponding branch key identifier.", missing.getMessage());
+    assertEquals("No item found for corresponding branch key identifier. (Amazon DynamoDB, branch key missing)", missing.getMessage());
     assertNull(missing.getCause());
     assertThrows(ResourceNotFoundException.class, () -> store.versionKey(b -> b.branchKeyId("missing")));
 
@@ -272,7 +276,7 @@ class DynamoDbKeyStoreTest {
 
     putItem(item("corrupt", "branch:ACTIVE", "1"));
     assertEquals(
-      "Item found is not a valid active branch key.",
+      "Item found is not a valid active branch key. (Amazon DynamoDB, branch key corrupt)",
       assertThrows(InvalidMaterialsException.class, () -> store.getActiveBranchKey(b -> b.branchKeyId("corrupt"))).getMessage()
     );
     Map<String, AttributeValue> alias = item("alias", "beacon:ACTIVE", null);
@@ -321,7 +325,7 @@ class DynamoDbKeyStoreTest {
         .build()
     ) {
       MaterialProvidersException dispatch = assertThrows(
-        NoResponseException.class,
+        DispatchException.class,
         () -> builder(KmsConfiguration.kmsKeyArn(kmsKey)).kmsClient(unreachable).build().getActiveBranchKey(b -> b.branchKeyId("taken")).branchKeyMaterials()
       );
       assertInstanceOf(SdkClientException.class, dispatch.getCause());

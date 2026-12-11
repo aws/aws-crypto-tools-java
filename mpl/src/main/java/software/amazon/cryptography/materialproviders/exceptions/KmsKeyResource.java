@@ -47,6 +47,11 @@ public final class KmsKeyResource extends Resource {
   }
 
   @Override
+  public ResourceType type() {
+    return ResourceType.KMS_KEY;
+  }
+
+  @Override
   public boolean equals(Object o) {
     return o instanceof KmsKeyResource && keyId.equals(((KmsKeyResource) o).keyId);
   }
@@ -58,6 +63,6 @@ public final class KmsKeyResource extends Resource {
 
   @Override
   public String toString() {
-    return "KmsKeyResource(" + keyId + ")";
+    return "KMS key " + keyId;
   }
 }

@@ -491,7 +491,7 @@ public class MaterialProviders {
     try {
       return CacheAdapter.engine(input.cache(), clock);
     } catch (ValidationException e) {
-      throw AwsCryptographicMaterialProvidersException.builder().message(e.getMessage()).build();
+      throw AwsCryptographicMaterialProvidersException.builder().message(Errors.message(e)).build();
     }
   }
 

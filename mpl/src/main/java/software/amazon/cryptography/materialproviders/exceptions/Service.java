@@ -2,13 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.exceptions;
 
-/**
- * The AWS service that a failed call went to; see {@link MaterialProvidersException#service()}.
- * More services may be added; a {@code switch} needs a {@code default} branch.
- */
+/** The AWS service a failure came from. A later release may add services. */
 public enum Service {
-  /** AWS Key Management Service, called by the AWS KMS keyrings and the key store. */
-  KMS,
-  /** Amazon DynamoDB, called by the key store. */
-  DYNAMODB,
+  KMS("AWS KMS"),
+  DYNAMODB("Amazon DynamoDB");
+
+  private final String displayName;
+
+  Service(String displayName) {
+    this.displayName = displayName;
+  }
+
+  /** The service's name as AWS writes it, such as {@code Amazon DynamoDB}, for messages and logs. */
+  @Override
+  public String toString() {
+    return displayName;
+  }
 }

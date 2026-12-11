@@ -8,10 +8,9 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
-import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.ServiceException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
-import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 import software.amazon.cryptography.materialproviders.internal.primitives.AesGcm;
 import software.amazon.cryptography.materialproviders.internal.primitives.Bytes;
 import software.amazon.cryptography.materialproviders.internal.primitives.DigestAlgorithm;
@@ -209,7 +208,7 @@ public final class EcdhEdkWrapping {
         //# from the key derivation step is equal to the deserialized commitment key
         //# found in the encrypted data key.
         if (!MessageDigest.isEqual(Arrays.copyOf(derived, COMMITMENT_KEY_LENGTH), commitmentKey)) {
-          throw new VerificationFailedException("Commitment keys do not match");
+          throw new CryptographicException("Commitment keys do not match");
         }
         // The message of the primitives library's AESDecrypt input check, which the Dafny-based MPL reached here.
         if (tag.length != TAG_LENGTH) {
@@ -295,7 +294,7 @@ public final class EcdhEdkWrapping {
         .put(encrypted[1])
         .array();
     } catch (GeneralSecurityException e) {
-      throw new SecurityProviderException(e.getMessage(), e);
+      throw new CryptographicException(e.getMessage(), e);
     } finally {
       Bytes.zero(derived);
       Bytes.zero(key);

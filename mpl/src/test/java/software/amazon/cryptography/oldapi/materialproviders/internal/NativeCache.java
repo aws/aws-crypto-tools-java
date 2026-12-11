@@ -90,7 +90,7 @@ public final class NativeCache implements ICryptographicMaterialsCache {
       if (e.getCause() instanceof InterruptedException) {
         throw OpaqueError.builder().obj(e.getCause()).build();
       }
-      throw InFlightTTLExceeded.builder().message(e.getMessage()).build();
+      throw InFlightTTLExceeded.builder().message(Errors.message(e)).build();
     }
   }
 

@@ -24,6 +24,7 @@ import software.amazon.cryptography.oldapi.keystore.model.KeyStoreConfig;
 import software.amazon.cryptography.oldapi.keystore.model.KeyStoreException;
 import software.amazon.cryptography.oldapi.keystore.model.MRDiscovery;
 import software.amazon.cryptography.oldapi.materialproviders.internal.Boundary;
+import software.amazon.cryptography.oldapi.materialproviders.internal.Errors;
 
 /** Test adapter: old key store models to and from the native key store, and native exceptions as the old API threw them. */
 public final class KeyStoreConvert {
@@ -48,16 +49,16 @@ public final class KeyStoreConvert {
   /** A native key store failure as the Dafny-based key store threw it; see {@link #call}. */
   public static RuntimeException toOld(MaterialProvidersException e) {
     // The Dafny-based store reported a client it could not create as an internal error of that service.
-    if (e.getMessage().startsWith("Could not create the key store's KMS client")) {
+    if (Errors.message(e).startsWith("Could not create the key store's KMS client")) {
       return KmsInternalException.builder().message(e.getCause().getMessage()).build();
     }
-    if (e.getMessage().startsWith("Could not create the key store's DynamoDB client")) {
+    if (Errors.message(e).startsWith("Could not create the key store's DynamoDB client")) {
       return InternalServerErrorException.builder().message(e.getCause().getMessage()).build();
     }
     if (e.getCause() instanceof SdkException) {
       return (SdkException) e.getCause();
     }
-    return KeyStoreException.builder().message(e.getMessage()).build();
+    return KeyStoreException.builder().message(Errors.message(e)).build();
   }
 
   /** A builder holding the config, in the order the Dafny-based store converted and then checked it. */

@@ -13,6 +13,7 @@ import software.amazon.cryptography.materialproviders.internal.primitives.Rsa;
 import software.amazon.cryptography.materialproviders.internal.primitives.RsaKeyGeneration;
 import software.amazon.cryptography.materialproviders.keyrings.EcdhCurveSpec;
 import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
+import software.amazon.cryptography.oldapi.materialproviders.internal.Errors;
 import software.amazon.cryptography.oldapi.primitives.model.CompressPublicKeyInput;
 import software.amazon.cryptography.oldapi.primitives.model.CompressPublicKeyOutput;
 import software.amazon.cryptography.oldapi.primitives.model.DecompressPublicKeyInput;
@@ -274,7 +275,7 @@ public class AtomicPrimitives {
     try {
       pems = RsaKeyGeneration.generateKeyPair(input.lengthBits());
     } catch (MaterialProvidersException e) {
-      throw new RuntimeException(e.getMessage());
+      throw new RuntimeException(Errors.message(e));
     }
     return GenerateRSAKeyPairOutput
       .builder()
@@ -333,7 +334,7 @@ public class AtomicPrimitives {
     try {
       return ByteBuffer.wrap(Ecdsa.sign(signature(input.signatureAlgorithm()), signingKey, Buffers.toArray(input.message())));
     } catch (ValidationException e) {
-      if (EcKeys.EMPTY_SIGNING_KEY.equals(e.getMessage())) {
+      if (EcKeys.EMPTY_SIGNING_KEY.equals(Errors.message(e))) {
         // The Dafny-based MPL passed the empty key to BigInteger, which throws this.
         throw new NumberFormatException("Zero length BigInteger");
       }
@@ -354,7 +355,7 @@ public class AtomicPrimitives {
         Buffers.toArray(input.signature())
       );
     } catch (ValidationException e) {
-      if (EcKeys.EMPTY_VERIFICATION_KEY.equals(e.getMessage())) {
+      if (EcKeys.EMPTY_VERIFICATION_KEY.equals(Errors.message(e))) {
         // The Dafny-based MPL copied bytes [1, 0) of the empty key, which throws this.
         throw new IllegalArgumentException("1 > 0");
       }
@@ -469,19 +470,19 @@ public class AtomicPrimitives {
   // AwsCryptographicPrimitivesError. The core reports the former with the exception's own message and the exception as cause.
   public static RuntimeException rsaOrEcdsaError(MaterialProvidersException e) {
     Throwable cause = e.getCause();
-    if (cause != null && Objects.equals(e.getMessage(), cause.getMessage())) {
+    if (cause != null && Objects.equals(Errors.message(e), cause.getMessage())) {
       return OpaqueError.builder().obj(cause).build();
     }
-    return error(e.getMessage());
+    return error(Errors.message(e));
   }
 
   // ECDH returned every failure as AwsCryptographicPrimitivesError with the underlying message, except unsupported SM2.
   // A null message makes the error's builder throw IllegalArgumentException, which the Dafny-based MPL threw too.
   public static RuntimeException ecdhError(MaterialProvidersException e) {
-    if (Ecdh.SM2_UNSUPPORTED.equals(e.getMessage())) {
-      return OpaqueError.builder().obj(new RuntimeException(e.getMessage())).build();
+    if (Ecdh.SM2_UNSUPPORTED.equals(Errors.message(e))) {
+      return OpaqueError.builder().obj(new RuntimeException(Errors.message(e))).build();
     }
-    return error(e.getMessage());
+    return error(Errors.message(e));
   }
 
   private static DigestAlgorithm alg(software.amazon.cryptography.oldapi.primitives.model.DigestAlgorithm algorithm) {

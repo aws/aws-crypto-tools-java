@@ -3,42 +3,37 @@
 package software.amazon.cryptography.materialproviders.exceptions;
 
 /**
- * What a caller can do about a failure. Each kind has one exception class.
- * More kinds may be added; a {@code switch} needs a {@code default} branch.
+ * What a caller should do about a failure. Each kind has exactly one exception class.
+ * A later release may add kinds, so a {@code switch} over a kind needs a {@code default} branch.
  */
 public enum ErrorKind {
-  /** An argument or configuration is invalid; fix the input. */
+  /** An argument or configuration value is invalid; fix the input. */
   VALIDATION,
-  /** Materials break their invariants, or a keyring or manager returned an invalid transition. */
+  /**
+   * A keyring, cryptographic materials manager, or key store produced inconsistent materials; fix the component or
+   * record.
+   */
   INVALID_MATERIALS,
-  /** The encryption context supplied on decrypt disagrees with the one in the message. */
+  /** The encryption context supplied on decrypt does not match the message. */
   ENCRYPTION_CONTEXT_MISMATCH,
-  /** No keyring could decrypt any encrypted data key. */
+  /** None of the message's data keys belongs to this keyring. */
   NO_MATCHING_DATA_KEY,
-  /** An encrypted data key is for another key than the keyring's, so the keyring did not try it. */
-  INCORRECT_DATA_KEY,
-  /**
-   * A cryptographic check failed: an authentication tag or a commitment did not verify, or an
-   * encrypted data key did not decrypt under the keyring's key.
-   */
-  VERIFICATION_FAILED,
-  /**
-   * The installed security providers could not run a cryptographic operation, for example a missing
-   * algorithm or curve, or a key generation or wrap that failed.
-   */
-  SECURITY_PROVIDER,
-  /** AWS denied access to a KMS key or DynamoDB table. */
+  /** The data failed a cryptographic check or is malformed: it was changed or corrupted, or the key is wrong. */
+  CRYPTOGRAPHIC,
+  /** AWS refused the caller's credentials or permissions. */
   ACCESS_DENIED,
   /** A KMS key, table, or branch key does not exist. */
   RESOURCE_NOT_FOUND,
-  /** A service or a storm-tracking cache asked the caller to slow down. Retryable. */
+  /** AWS or the materials cache asked the caller to slow down. */
   THROTTLING,
-  /** A concurrent or duplicate change, for example creating a branch key id that exists. */
+  /** A write conflicted with the current state of the resource. */
   CONFLICT,
-  /** An AWS service failed or returned an unexpected response. */
+  /** AWS failed, or returned a response the library could not use. */
   SERVICE,
-  /** A request could not be sent or its response not received (a network or timeout failure). Retryable. */
-  NO_RESPONSE,
-  /** A library bug: an invariant that should be unreachable failed. */
+  /** The request was not sent, or no response arrived. */
+  DISPATCH,
+  /** A component the customer implemented threw an exception that is neither a library nor an AWS SDK exception. */
+  CUSTOM_COMPONENT,
+  /** A bug in the library: an internal invariant failed. */
   INTERNAL,
 }

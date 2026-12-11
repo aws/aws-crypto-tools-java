@@ -13,13 +13,11 @@ import java.util.List;
 import javax.crypto.AEADBadTagException;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.EncryptionContextMismatchException;
 import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
-import software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException;
-import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
-import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 import software.amazon.cryptography.materialproviders.internal.primitives.AesGcm;
 import software.amazon.cryptography.materialproviders.internal.primitives.EcKeys;
 import software.amazon.cryptography.materialproviders.internal.primitives.RsaKeyGeneration;
@@ -48,7 +46,7 @@ class NativeApiTest {
           .ciphertext(ciphertext)
           .build())).build())
     );
-    assertInstanceOf(VerificationFailedException.class, e.failures().get(0));
+    assertInstanceOf(CryptographicException.class, e.failures().get(0));
   }
 
   @Test
@@ -149,9 +147,9 @@ class NativeApiTest {
       .get(0);
     OnDecryptRequest request = OnDecryptRequest.builder().materials(decryption()).encryptedDataKeys(Collections.singletonList(edk)).build();
     NoMatchingDataKeyException anotherKey = assertThrows(NoMatchingDataKeyException.class, () -> aes("reader", (byte) 1).onDecrypt(request));
-    assertInstanceOf(IncorrectDataKeyException.class, anotherKey.failures().get(0));
+    assertInstanceOf(NoMatchingDataKeyException.class, anotherKey.failures().get(0));
     NoMatchingDataKeyException wrongKey = assertThrows(NoMatchingDataKeyException.class, () -> aes("writer", (byte) 2).onDecrypt(request));
-    VerificationFailedException failedCheck = assertInstanceOf(VerificationFailedException.class, wrongKey.failures().get(0));
+    CryptographicException failedCheck = assertInstanceOf(CryptographicException.class, wrongKey.failures().get(0));
     assertInstanceOf(AEADBadTagException.class, failedCheck.getCause());
 
     RawRsaKeyring rsaWriter = rsa(RSA[0].clone(), RSA[1].clone());
@@ -165,17 +163,17 @@ class NativeApiTest {
       NoMatchingDataKeyException.class,
       () -> otherNamespace.onDecrypt(OnDecryptRequest.builder().materials(decryption()).encryptedDataKeys(Collections.singletonList(rsaEdk)).build())
     );
-    assertInstanceOf(IncorrectDataKeyException.class, rsaAnotherKey.failures().get(0));
+    assertInstanceOf(NoMatchingDataKeyException.class, rsaAnotherKey.failures().get(0));
   }
 
   // A rejected tag means a wrong key or changed data; any other JCA failure means AES-GCM couldn't run.
   @Test
   void anAesGcmDecryptFailureIsAFailedCheckOnlyForARejectedTag() {
-    assertEquals(ErrorKind.VERIFICATION_FAILED, AesGcm.decryptFailure(new AEADBadTagException("Tag mismatch")).kind());
-    assertEquals(ErrorKind.SECURITY_PROVIDER, AesGcm.decryptFailure(new java.security.NoSuchAlgorithmException("no GCM")).kind());
-    assertInstanceOf(SecurityProviderException.class, AesGcm.decryptFailure(new java.security.InvalidKeyException("bad key")));
+    assertEquals(ErrorKind.CRYPTOGRAPHIC, AesGcm.decryptFailure(new AEADBadTagException("Tag mismatch")).kind());
+    assertEquals(ErrorKind.CRYPTOGRAPHIC, AesGcm.decryptFailure(new java.security.NoSuchAlgorithmException("no GCM")).kind());
+    assertInstanceOf(CryptographicException.class, AesGcm.decryptFailure(new java.security.InvalidKeyException("bad key")));
     // AEADBadTagException extends BadPaddingException; only the tag subclass is a failed check.
-    assertInstanceOf(SecurityProviderException.class, AesGcm.decryptFailure(new javax.crypto.BadPaddingException("padding")));
+    assertInstanceOf(CryptographicException.class, AesGcm.decryptFailure(new javax.crypto.BadPaddingException("padding")));
   }
 
   private static RawAesKeyring aes(String namespace, byte fill) {

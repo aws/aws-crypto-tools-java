@@ -19,12 +19,12 @@ import org.bouncycastle.asn1.ASN1Integer;
 import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.DERSequence;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
-import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
  * ECDSA over SHA-256 (P-256) or SHA-384 (P-384) with the installed JCA providers ("NONEwithECDSA" on the digest).
- * Without a provider for EC keys or that signature, operations throw {@link SecurityProviderException}.
+ * Without a provider for EC keys or that signature, operations throw {@link CryptographicException}.
  * Keys use the {@link EcKeys} encodings; signatures are DER, always 71 bytes for P-256 and 103 for P-384.
  *
  * <p>A failure inside the provider is reported with the provider's message and its exception as the cause;
@@ -44,7 +44,7 @@ public final class Ecdsa {
       generator.initialize(new ECGenParameterSpec(algorithm.curveName()), Randoms.secureRandom());
       pair = generator.generateKeyPair();
     } catch (GeneralSecurityException e) {
-      throw new SecurityProviderException(e.getMessage(), e);
+      throw new CryptographicException(e.getMessage(), e);
     }
     return new byte[][] {
       EcKeys.compressPublicKey(algorithm, (ECPublicKey) pair.getPublic()),
@@ -54,7 +54,7 @@ public final class Ecdsa {
 
   /**
    * @throws ValidationException if {@code signingKey} is empty or the provider rejects the key
-   * @throws SecurityProviderException if signing fails
+   * @throws CryptographicException if signing fails
    */
   public static byte[] sign(AlgorithmSuite.Signature algorithm, byte[] signingKey, byte[] message) {
     Signature signer = rawSignature();
@@ -71,7 +71,7 @@ public final class Ecdsa {
     try {
       return fixedLengthSignature(signer, digest, key, signatureLength(algorithm));
     } catch (SignatureException e) {
-      throw new SecurityProviderException(e.getMessage(), e);
+      throw new CryptographicException(e.getMessage(), e);
     }
   }
 
@@ -136,7 +136,7 @@ public final class Ecdsa {
     try {
       return Signature.getInstance(RAW_SIGNATURE);
     } catch (NoSuchAlgorithmException e) {
-      throw new SecurityProviderException("Requested Signature Algorithm is not supported. Requested " + RAW_SIGNATURE + ".", e);
+      throw new CryptographicException("Requested Signature Algorithm is not supported. Requested " + RAW_SIGNATURE + ".", e);
     }
   }
 

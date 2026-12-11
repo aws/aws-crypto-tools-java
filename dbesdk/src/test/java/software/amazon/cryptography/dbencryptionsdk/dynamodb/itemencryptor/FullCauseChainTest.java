@@ -94,7 +94,8 @@ class FullCauseChainTest {
   }
 
   // On encrypt: DB-ESDK X -> StructuredEncryption X -> MPL X -> the AWS SDK exception and its own
-  // causes, each the cause of the one before, with no suppressed exceptions on the way.
+  // causes, each the cause of the one before, with no suppressed exceptions on the way. The MPL
+  // calls a call with no answer DispatchException.
   private static <T extends DynamoDbEncryptionException> T assertEncryptChain(Class<T> kind, SdkException answer) {
     DynamoDbItemEncryptor encryptor = encryptor(kmsKeyring(answer, null));
     T thrown = assertThrowsExactly(kind, () -> encryptor.encryptItem(ITEM), answer.toString());
@@ -104,7 +105,7 @@ class FullCauseChainTest {
     assertInstanceOf(StructuredEncryptionException.class, chain.get(1));
     assertEquals(name, chain.get(1).getClass().getSimpleName());
     assertInstanceOf(MaterialProvidersException.class, chain.get(2));
-    assertEquals(name, chain.get(2).getClass().getSimpleName());
+    assertEquals(kind == NoResponseException.class ? "DispatchException" : name, chain.get(2).getClass().getSimpleName());
     for (Throwable level : chain.subList(0, 3)) {
       assertEquals(0, level.getSuppressed().length, level.toString());
     }
@@ -224,7 +225,7 @@ class FullCauseChainTest {
     assertEquals(4, chain.size(), chain.toString());
     assertInstanceOf(StructuredEncryptionException.class, chain.get(1));
     assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class, chain.get(2));
-    assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException.class, chain.get(3));
+    assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class, chain.get(3));
     assertFindsEachLevel(thrown, chain);
   }
 
@@ -248,7 +249,7 @@ class FullCauseChainTest {
     );
     List<Throwable> chain = chain(thrown);
     assertInstanceOf(AEADBadTagException.class, chain.get(chain.size() - 1), chain.toString());
-    assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException.class, chain.get(chain.size() - 2));
+    assertInstanceOf(software.amazon.cryptography.materialproviders.exceptions.CryptographicException.class, chain.get(chain.size() - 2));
     assertFindsEachLevel(thrown, chain);
   }
 
@@ -324,9 +325,12 @@ class FullCauseChainTest {
     return written.toString();
   }
 
+  // findCause returns the first level of a class, so a class that appears twice is found at its first level.
   private static void assertFindsEachLevel(DynamoDbEncryptionException thrown, List<Throwable> chain) {
-    for (Throwable level : chain.subList(1, chain.size())) {
-      assertSame(level, thrown.findCause(level.getClass()).orElseThrow(), level.toString());
+    List<Throwable> levels = chain.subList(1, chain.size());
+    for (Throwable level : levels) {
+      Throwable first = levels.stream().filter(other -> other.getClass() == level.getClass()).findFirst().orElseThrow();
+      assertSame(first, thrown.findCause(level.getClass()).orElseThrow(), level.toString());
     }
   }
 

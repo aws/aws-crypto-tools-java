@@ -111,7 +111,7 @@ class MultiAttemptKindTest {
       new software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException(
         "no branch key", null, Service.DYNAMODB, software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource.of("bk")
       ),
-      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
+      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key"),
       new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException(
         "denied", aws("AccessDeniedException", 400, "request-3"), Service.KMS, KEY
       )
@@ -155,18 +155,18 @@ class MultiAttemptKindTest {
     );
     decryptFailing(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException.class,
-      new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("tag"),
+      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("tag"),
       new software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException("bad")
     );
     decryptFailing(
       VerificationFailedException.class,
-      new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no GCM"),
-      new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("tag")
+      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM"),
+      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("tag")
     );
     decryptFailing(
-      software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException.class,
-      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
-      new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no GCM")
+      VerificationFailedException.class,
+      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key"),
+      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM")
     );
   }
 
@@ -209,7 +209,7 @@ class MultiAttemptKindTest {
     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException wrapped = decryptFailing(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException.class,
       new IllegalStateException("my keyring", software.amazon.awssdk.core.exception.RetryableException.create("reset")),
-      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key")
+      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key")
     );
     assertEquals(List.of(ErrorKind.CUSTOM_COMPONENT, ErrorKind.NO_MATCHING_DATA_KEY), kinds(wrapped));
     assertFalse(wrapped.retryable());
@@ -264,8 +264,8 @@ class MultiAttemptKindTest {
     return new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("cancelled", new InterruptedException());
   }
 
-  private static software.amazon.cryptography.materialproviders.exceptions.NoResponseException outOfTime() {
-    return new software.amazon.cryptography.materialproviders.exceptions.NoResponseException(
+  private static software.amazon.cryptography.materialproviders.exceptions.DispatchException outOfTime() {
+    return new software.amazon.cryptography.materialproviders.exceptions.DispatchException(
       "out of time", ApiCallTimeoutException.create(1000), Service.KMS, KEY
     );
   }
@@ -289,7 +289,7 @@ class MultiAttemptKindTest {
     assertEquals(Optional.empty(), unavailable.requestId());
     NoResponseException timedOut = decryptFailing(
       NoResponseException.class,
-      new software.amazon.cryptography.materialproviders.exceptions.NoResponseException(
+      new software.amazon.cryptography.materialproviders.exceptions.DispatchException(
         "out of time", ApiCallTimeoutException.create(1000), Service.KMS, KEY
       )
     );
@@ -302,7 +302,7 @@ class MultiAttemptKindTest {
     AwsServiceException denied = aws("AccessDeniedException", 400, "raw");
     AccessDeniedException thrown = decryptFailing(
       AccessDeniedException.class,
-      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
+      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key"),
       denied
     );
     assertSame(denied, thrown.failures().get(1).getCause());
@@ -330,15 +330,19 @@ class MultiAttemptKindTest {
       );
     AccessDeniedException thrown = decryptFailing(
       AccessDeniedException.class,
-      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("first"),
-      attempts(new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("second"), denied),
-      new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("third")
+      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("first"),
+      attempts(new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("second"), denied),
+      new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("third")
     );
     List<String> messages = new ArrayList<>();
     for (DynamoDbEncryptionException attempt : thrown.failures()) {
       messages.add(attempt.getMessage());
     }
-    assertEquals(List.of("first", "second", "denied", "third"), messages);
+    // An MPL exception's message carries its service, resource, error code and request ID.
+    assertEquals(
+      List.of("first", "second", "denied (AWS KMS, KMS key " + KEY.keyId() + ", AccessDeniedException, Request ID: inner)", "third"),
+      messages
+    );
     DynamoDbEncryptionException attempt = thrown.failures().get(2);
     assertEquals(Optional.of("inner"), attempt.requestId());
     assertEquals(Optional.of(software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service.KMS), attempt.service());

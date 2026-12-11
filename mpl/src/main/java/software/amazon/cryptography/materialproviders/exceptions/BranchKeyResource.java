@@ -26,6 +26,11 @@ public final class BranchKeyResource extends Resource {
   }
 
   @Override
+  public ResourceType type() {
+    return ResourceType.BRANCH_KEY;
+  }
+
+  @Override
   public boolean equals(Object o) {
     return o instanceof BranchKeyResource && id.equals(((BranchKeyResource) o).id);
   }
@@ -37,6 +42,6 @@ public final class BranchKeyResource extends Resource {
 
   @Override
   public String toString() {
-    return "BranchKeyResource(" + id + ")";
+    return "branch key " + id;
   }
 }

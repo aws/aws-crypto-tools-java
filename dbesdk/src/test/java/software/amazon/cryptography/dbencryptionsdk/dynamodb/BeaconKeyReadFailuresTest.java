@@ -24,7 +24,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidM
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoResponseException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ResourceNotFoundException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
@@ -57,12 +56,11 @@ class BeaconKeyReadFailuresTest {
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException("m"), ResourceNotFoundException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.ServiceException("m"), ServiceException.class),
       write(() -> new ConflictException("m"), ServiceException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.NoResponseException("m"), NoResponseException.class),
+      write(() -> new software.amazon.cryptography.materialproviders.exceptions.DispatchException("m"), NoResponseException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.ValidationException("m"), ValidationException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException("m"), InvalidMaterialsException.class),
       write(() -> new EncryptionContextMismatchException("m"), VerificationFailedException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("m"), VerificationFailedException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("m"), SecurityProviderException.class),
+      write(() -> new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("m"), VerificationFailedException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("m", List.of()), NoMatchingDataKeyException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.InternalException("m"), InternalException.class)
     );

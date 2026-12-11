@@ -5,8 +5,6 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl;
 import java.util.ArrayList;
 import java.util.List;
 import software.amazon.awssdk.core.exception.SdkException;
-import software.amazon.awssdk.core.exception.SdkServiceException;
-import software.amazon.awssdk.core.retry.RetryUtils;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
@@ -124,8 +122,8 @@ public final class MplFailures {
     return sameKind(failure)
       .message(failure.getMessage())
       .cause(failure)
-      .service(service(failure.service()))
-      .resource(resource(failure.resource()))
+      .service(service(failure.service().orElse(null)))
+      .resource(resource(failure.resource().orElse(null)))
       .retryKind(retryKind(failure))
       .build();
   }
@@ -143,43 +141,18 @@ public final class MplFailures {
     return failure.getCause() instanceof MaterialProvidersException mpl ? mpl : null;
   }
 
-  // The MPL says only whether a failure is retryable, so the kind is read from what made it
-  // retryable: a THROTTLING or NO_RESPONSE kind, then the first AWS SDK exception among the causes
-  // and attempts, then each attempt of a failed decrypt-materials call.
+  // The MPL fixes each failure's retry kind, including a failed decrypt-materials call's from its
+  // keyring attempts; the DB-ESDK's constants mean the same.
   private static RetryKind retryKind(MaterialProvidersException failure) {
-    if (!failure.retryable()) {
-      return null;
-    }
-    if (failure.kind() == software.amazon.cryptography.materialproviders.exceptions.ErrorKind.THROTTLING) {
-      return RetryKind.THROTTLING;
-    }
-    if (failure.kind() == software.amazon.cryptography.materialproviders.exceptions.ErrorKind.NO_RESPONSE) {
-      return RetryKind.TRANSIENT;
-    }
-    SdkException firstSdkFailure = failure.findCause(SdkException.class).orElse(null);
-    if (firstSdkFailure != null && AwsErrors.isRetryable(firstSdkFailure)) {
-      return retryKind(firstSdkFailure);
-    }
-    if (failure instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException attempts) {
-      for (Throwable attempt : attempts.failures()) {
-        if (attempt instanceof MaterialProvidersException mpl && mpl.retryable()) {
-          return retryKind(mpl);
-        }
-        if (attempt instanceof SdkException sdk && AwsErrors.isRetryable(sdk)) {
-          return retryKind(sdk);
-        }
-      }
-    }
-    // Not reached while the checks above mirror the MPL's retryable(); it keeps retryKind()
-    // non-null for every retryable failure if the MPL adds a reason.
-    return RetryKind.TRANSIENT;
+    return failure.retryKind().map(MplFailures::retryKind).orElse(null);
   }
 
-  private static RetryKind retryKind(SdkException retryable) {
-    if (RetryUtils.isThrottlingException(retryable)) {
-      return RetryKind.THROTTLING;
-    }
-    return retryable instanceof SdkServiceException ? RetryKind.SERVER : RetryKind.TRANSIENT;
+  private static RetryKind retryKind(software.amazon.cryptography.materialproviders.exceptions.RetryKind mpl) {
+    return switch (mpl) {
+      case THROTTLING -> RetryKind.THROTTLING;
+      case TRANSIENT -> RetryKind.TRANSIENT;
+      case SERVER -> RetryKind.SERVER;
+    };
   }
 
   private static Service service(software.amazon.cryptography.materialproviders.exceptions.Service mpl) {
@@ -315,11 +288,11 @@ public final class MplFailures {
     MaterialProvidersException mpl = failure instanceof MaterialProvidersException own
       ? own
       : AwsErrors.from((SdkException) failure, null, null);
-    Resource own = resource(mpl.resource());
+    Resource own = resource(mpl.resource().orElse(null));
     return sameKind(mpl)
       .message(failure.getMessage())
       .cause(failure)
-      .service(service(mpl.service()))
+      .service(service(mpl.service().orElse(null)))
       .resource(own != null ? own : component)
       .retryKind(retryKind(mpl))
       .build();
@@ -328,18 +301,20 @@ public final class MplFailures {
   // The DB-ESDK kind of an MPL failure, for one MPL call or for each keyring attempt.
   private static DynamoDbEncryptionException.Builder sameKind(MaterialProvidersException attempt) {
     return switch (attempt.kind()) {
-      case VERIFICATION_FAILED -> VerificationFailedException.builder();
-      case SECURITY_PROVIDER -> SecurityProviderException.builder();
-      case NO_MATCHING_DATA_KEY, INCORRECT_DATA_KEY -> NoMatchingDataKeyException.builder();
+      // The MPL reports a failed check of its data (a wrong key, a changed ciphertext) and a
+      // provider that can't run an algorithm with one kind; the first is what its keyrings report
+      // in practice.
+      case CRYPTOGRAPHIC -> VerificationFailedException.builder();
+      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
       case ACCESS_DENIED -> AccessDeniedException.builder();
       case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
       case THROTTLING -> ThrottlingException.builder();
-      case NO_RESPONSE -> NoResponseException.builder();
+      case DISPATCH -> NoResponseException.builder();
       case SERVICE, CONFLICT -> ServiceException.builder();
       case VALIDATION -> ValidationException.builder();
       case INVALID_MATERIALS -> InvalidMaterialsException.builder();
       case ENCRYPTION_CONTEXT_MISMATCH -> VerificationFailedException.builder();
-      // INTERNAL, and any kind added to the MPL later.
+      // INTERNAL, CUSTOM_COMPONENT (which the MPL doesn't raise), and any kind added to the MPL later.
       default -> InternalException.builder();
     };
   }

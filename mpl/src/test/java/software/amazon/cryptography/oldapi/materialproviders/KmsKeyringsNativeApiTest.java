@@ -93,7 +93,11 @@ class KmsKeyringsNativeApiTest {
       KmsException cause = e.findCause(KmsException.class).get();
       assertSame(cause, e.getCause());
       assertEquals(kind.getKey().type(), cause.awsErrorDetails().errorCode());
-      assertEquals(cause.getMessage(), e.getMessage());
+      // The SDK's message, then the service, the key, the error code and the request ID.
+      assertEquals(
+        cause.getMessage() + " (AWS KMS, KMS key " + key + ", " + kind.getKey().type() + ", Request ID: " + cause.requestId() + ")",
+        e.getMessage()
+      );
       assertEquals(kind.getValue() == ErrorKind.THROTTLING, e.retryable(), kind.getKey().type());
       aws.kms().clearFailures();
     }
@@ -112,7 +116,7 @@ class KmsKeyringsNativeApiTest {
     try {
       AwsKmsKeyring keyring = AwsKmsKeyring.builder().kmsKeyId(key).kmsClient(unreachable).build();
       MaterialProvidersException e = assertThrows(MaterialProvidersException.class, () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(start).build()));
-      assertEquals(ErrorKind.NO_RESPONSE, e.kind());
+      assertEquals(ErrorKind.DISPATCH, e.kind());
       assertTrue(e.getCause() instanceof SdkClientException, String.valueOf(e.getCause()));
       assertTrue(e.retryable());
     } finally {
@@ -126,7 +130,7 @@ class KmsKeyringsNativeApiTest {
     AwsKmsKeyring keyring = AwsKmsKeyring.builder().kmsKeyId(key).kmsClient(kms).build();
     MaterialProvidersException e = assertThrows(MaterialProvidersException.class, () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(start).build()));
     assertEquals(ErrorKind.SERVICE, e.kind());
-    assertEquals("Invalid response from KMS GenerateDataKey:: Invalid Key Id", e.getMessage());
+    assertEquals("Invalid response from KMS GenerateDataKey:: Invalid Key Id (AWS KMS, KMS key " + key + ")", e.getMessage());
   }
 
   @Test

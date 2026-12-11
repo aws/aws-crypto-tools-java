@@ -50,6 +50,7 @@ import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsResp
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.exceptions.ConflictException;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.EncryptionContextMismatchException;
 import software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
@@ -211,7 +212,7 @@ class CmmMaterialResolverRoundTripTest {
       ),
       ResourceNotFoundException.class
     );
-    kinds.put(new software.amazon.cryptography.materialproviders.exceptions.NoResponseException("no answer", awsAnswer, Service.KMS, key), NoResponseException.class);
+    kinds.put(new software.amazon.cryptography.materialproviders.exceptions.DispatchException("no answer", awsAnswer, Service.KMS, key), NoResponseException.class);
     kinds.put(
       new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException(
         "no key", List.of()
@@ -259,20 +260,20 @@ class CmmMaterialResolverRoundTripTest {
         assertSame(failure, thrown.getCause(), label);
         assertEquals(0, thrown.getSuppressed().length, label);
         assertEquals(failure.getMessage(), thrown.getMessage(), label);
-        assertEquals(failure.service(), thrown.service(), label);
-        assertSame(failure.resource(), thrown.resource(), label);
-        assertEquals(failure.awsErrorCode(), thrown.awsErrorCode(), label);
-        assertEquals(failure.requestId(), thrown.requestId(), label);
+        assertEquals(failure.service().orElse(null), thrown.service(), label);
+        assertSame(failure.resource().orElse(null), thrown.resource(), label);
+        assertEquals(failure.errorCode().orElse(null), thrown.awsErrorCode(), label);
+        assertEquals(failure.requestId().orElse(null), thrown.requestId(), label);
         assertEquals(failure.retryable(), thrown.retryable(), label);
       });
     });
   }
 
-  // An encryption context mismatch has its own kind, and each MPL kind maps to the
-  // StructuredEncryption kind of the same name whatever its cause. On both legs, with the MPL
-  // exception as the cause and its message.
+  // An encryption context mismatch has its own kind; the MPL's one cryptographic kind, whatever
+  // its cause, is a failed verification; a data key for another key is a no-match. On both legs,
+  // with the MPL exception as the cause and its message.
   @Test
-  void eachMplKindBecomesTheStructuredEncryptionKindOfTheSameName() {
+  void eachMplKindBecomesItsStructuredEncryptionKind() {
     Map<MaterialProvidersException, Class<? extends StructuredEncryptionException>> kinds =
       new LinkedHashMap<>();
     kinds.put(
@@ -280,20 +281,16 @@ class CmmMaterialResolverRoundTripTest {
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.EncryptionContextMismatchException.class
     );
     kinds.put(
-      new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("Tag mismatch"),
+      new CryptographicException("Tag mismatch", new AEADBadTagException("Tag mismatch")),
       VerificationFailedException.class
     );
     kinds.put(
-      new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("provider", new AEADBadTagException("Tag mismatch")),
-      SecurityProviderException.class
+      new CryptographicException("no EC", new NoSuchAlgorithmException("no EC")),
+      VerificationFailedException.class
     );
     kinds.put(
-      new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key"),
+      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key"),
       software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class
-    );
-    kinds.put(
-      new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no EC", new NoSuchAlgorithmException("no EC")),
-      SecurityProviderException.class
     );
     Map<String, Terminal> record = encryptedRecord();
     List<AuthItem> authItems = authItems(record, authSchema(record.keySet()));

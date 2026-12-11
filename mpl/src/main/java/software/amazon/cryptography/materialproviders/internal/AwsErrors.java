@@ -3,8 +3,12 @@
 package software.amazon.cryptography.materialproviders.internal;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Deque;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Set;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
@@ -18,10 +22,11 @@ import software.amazon.awssdk.services.dynamodb.model.CancellationReason;
 import software.amazon.awssdk.services.dynamodb.model.TransactionCanceledException;
 import software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException;
 import software.amazon.cryptography.materialproviders.exceptions.ConflictException;
-import software.amazon.cryptography.materialproviders.exceptions.NoResponseException;
+import software.amazon.cryptography.materialproviders.exceptions.DispatchException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException;
+import software.amazon.cryptography.materialproviders.exceptions.RetryKind;
 import software.amazon.cryptography.materialproviders.exceptions.Service;
 import software.amazon.cryptography.materialproviders.exceptions.ServiceException;
 import software.amazon.cryptography.materialproviders.exceptions.ThrottlingException;
@@ -116,31 +121,83 @@ public final class AwsErrors {
     return false;
   }
 
+  /**
+   * How to back off before retrying {@code e}, or null when {@link #isRetryable} says retrying cannot help:
+   * {@link RetryKind#THROTTLING} for a throttling answer, {@link RetryKind#SERVER} for any other answer, and
+   * {@link RetryKind#TRANSIENT} for a call that got no answer.
+   */
+  public static RetryKind retryKind(SdkException e) {
+    if (!isRetryable(e)) {
+      return null;
+    }
+    if (RetryUtils.isThrottlingException(e)) {
+      return RetryKind.THROTTLING;
+    }
+    return e instanceof SdkServiceException ? RetryKind.SERVER : RetryKind.TRANSIENT;
+  }
+
+  /**
+   * The retry kind of an exception that wraps {@code cause}: {@link #retryKind(SdkException)} of the first AWS SDK
+   * exception in {@code cause}, its causes and its suppressed exceptions, searched depth first as
+   * {@link MaterialProvidersException#findCause} searches, or {@code fallback} when there is none.
+   */
+  public static RetryKind retryKindOf(Throwable cause, RetryKind fallback) {
+    Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+    Deque<Throwable> pending = new ArrayDeque<>();
+    if (cause != null) {
+      pending.add(cause);
+    }
+    while (!pending.isEmpty()) {
+      Throwable current = pending.removeFirst();
+      if (!seen.add(current)) {
+        continue;
+      }
+      if (current instanceof SdkException) {
+        return retryKind((SdkException) current);
+      }
+      Throwable[] suppressed = current.getSuppressed();
+      for (int i = suppressed.length - 1; i >= 0; i--) {
+        pending.addFirst(suppressed[i]);
+      }
+      if (current.getCause() != null) {
+        pending.addFirst(current.getCause());
+      }
+    }
+    return fallback;
+  }
+
   /** The exception for a failed call to {@code service} about {@code resource}. */
   public static MaterialProvidersException from(SdkException e, Service service, Resource resource) {
     String message = e.getMessage();
+    RetryKind retryKind = retryKind(e);
     if (!(e instanceof AwsServiceException)) {
       // Only a transport failure is worth retrying; a client-side failure such as missing credentials is configuration.
-      return isTransportFailure(e) ? new NoResponseException(message, e, service, resource) : new ValidationException(message, e, service, resource);
+      MaterialProvidersException.AbstractBuilder<?, ?> builder = isTransportFailure(e) ? DispatchException.builder() : ValidationException.builder();
+      return builder.message(message).cause(e).service(service).resource(resource).retryKind(retryKind).build();
     }
     AwsServiceException answer = (AwsServiceException) e;
     String code = answer.awsErrorDetails() == null ? null : answer.awsErrorDetails().errorCode();
+    MaterialProvidersException.AbstractBuilder<?, ?> builder;
     if (THROTTLING_CODES.contains(code) || answer.isThrottlingException()) {
-      return new ThrottlingException(message, e, service, resource);
+      builder = ThrottlingException.builder();
+    } else if (ACCESS_DENIED_CODES.contains(code)) {
+      builder = AccessDeniedException.builder();
+    } else if (NOT_FOUND_CODES.contains(code)) {
+      builder = ResourceNotFoundException.builder();
+    } else if (CONFLICT_CODES.contains(code) || hasCancellationReason(e, CONFLICT_REASONS)) {
+      builder = ConflictException.builder();
+    } else if (hasCancellationReason(e, THROTTLING_REASONS)) {
+      builder = ThrottlingException.builder();
+    } else {
+      builder = ServiceException.builder();
     }
-    if (ACCESS_DENIED_CODES.contains(code)) {
-      return new AccessDeniedException(message, e, service, resource);
+    builder.message(message).cause(e).service(service).resource(resource);
+    // A throttling exception keeps its class's retry kind even when the SDK would not retry the answer,
+    // such as a TransactionCanceledException for an item out of capacity.
+    if (!(builder instanceof ThrottlingException.Builder)) {
+      builder.retryKind(retryKind);
     }
-    if (NOT_FOUND_CODES.contains(code)) {
-      return new ResourceNotFoundException(message, e, service, resource);
-    }
-    if (CONFLICT_CODES.contains(code) || hasCancellationReason(e, CONFLICT_REASONS)) {
-      return new ConflictException(message, e, service, resource);
-    }
-    if (hasCancellationReason(e, THROTTLING_REASONS)) {
-      return new ThrottlingException(message, e, service, resource);
-    }
-    return new ServiceException(message, e, service, resource);
+    return builder.build();
   }
 
   private static boolean hasCancellationReason(SdkException e, Set<String> reasons) {

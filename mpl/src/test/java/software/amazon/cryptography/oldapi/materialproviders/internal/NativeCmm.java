@@ -36,7 +36,7 @@ public final class NativeCmm implements ICryptographicMaterialsManager {
         .build();
     } catch (ValidationException e) {
       if (fromCommitmentCheck(e)) {
-        throw InvalidAlgorithmSuiteInfoOnEncrypt.builder().message(e.getMessage()).build();
+        throw InvalidAlgorithmSuiteInfoOnEncrypt.builder().message(Errors.message(e)).build();
       }
       throw Errors.toOld(e);
     } catch (RuntimeException e) {
@@ -53,7 +53,7 @@ public final class NativeCmm implements ICryptographicMaterialsManager {
         .build();
     } catch (ValidationException e) {
       if (fromCommitmentCheck(e)) {
-        throw InvalidAlgorithmSuiteInfoOnDecrypt.builder().message(e.getMessage()).build();
+        throw InvalidAlgorithmSuiteInfoOnDecrypt.builder().message(Errors.message(e)).build();
       }
       throw Errors.toOld(e);
     } catch (RuntimeException e) {

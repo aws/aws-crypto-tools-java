@@ -26,6 +26,11 @@ public final class KeyStoreTableResource extends Resource {
   }
 
   @Override
+  public ResourceType type() {
+    return ResourceType.DYNAMODB_TABLE;
+  }
+
+  @Override
   public boolean equals(Object o) {
     return o instanceof KeyStoreTableResource && name.equals(((KeyStoreTableResource) o).name);
   }
@@ -37,6 +42,6 @@ public final class KeyStoreTableResource extends Resource {
 
   @Override
   public String toString() {
-    return "KeyStoreTableResource(" + name + ")";
+    return "DynamoDB table " + name;
   }
 }

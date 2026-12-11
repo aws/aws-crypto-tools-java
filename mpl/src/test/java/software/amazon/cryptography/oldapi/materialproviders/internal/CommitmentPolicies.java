@@ -18,7 +18,7 @@ public final class CommitmentPolicies {
     try {
       CommitmentChecks.requireEncrypt(Convert.policy(policy), Convert.suite(algorithm));
     } catch (ValidationException e) {
-      throw InvalidAlgorithmSuiteInfoOnEncrypt.builder().message(e.getMessage()).build();
+      throw InvalidAlgorithmSuiteInfoOnEncrypt.builder().message(Errors.message(e)).build();
     }
   }
 
@@ -26,7 +26,7 @@ public final class CommitmentPolicies {
     try {
       CommitmentChecks.requireDecrypt(Convert.policy(policy), Convert.suite(algorithm));
     } catch (ValidationException e) {
-      throw InvalidAlgorithmSuiteInfoOnDecrypt.builder().message(e.getMessage()).build();
+      throw InvalidAlgorithmSuiteInfoOnDecrypt.builder().message(Errors.message(e)).build();
     }
   }
 }

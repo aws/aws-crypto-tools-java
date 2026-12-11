@@ -4,14 +4,12 @@ package software.amazon.cryptography.materialproviders.internal.primitives;
 
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
-import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
-import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
-import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
 
 /**
  * AES-GCM through the default JCE provider ("AES/GCM/NoPadding").
@@ -35,8 +33,8 @@ public final class AesGcm {
   }
 
   /**
-   * The exception for {@code failure}, thrown by {@link #decrypt}: a rejected tag is a failed check
-   * (wrong key, or changed ciphertext or AAD); anything else means the provider could not run AES-GCM.
+   * The exception for {@code failure}, thrown by {@link #decrypt}: a rejected tag (wrong key, or changed ciphertext or
+   * AAD) and a provider that could not run AES-GCM are both cryptographic failures, told apart by the cause.
    */
   public static MaterialProvidersException decryptFailure(GeneralSecurityException failure) {
     return decryptFailure(failure, null);
@@ -44,9 +42,7 @@ public final class AesGcm {
 
   /** As {@link #decryptFailure(GeneralSecurityException)}, about {@code resource}, which may be null. */
   public static MaterialProvidersException decryptFailure(GeneralSecurityException failure, Resource resource) {
-    return failure instanceof AEADBadTagException
-      ? new VerificationFailedException(failure.getMessage(), failure, null, resource)
-      : new SecurityProviderException(failure.getMessage(), failure, null, resource);
+    return new CryptographicException(failure.getMessage(), failure, null, resource);
   }
 
   public static byte[] decrypt(int tagLength, byte[] key, byte[] iv, byte[] ciphertext, byte[] tag, byte[] aad)

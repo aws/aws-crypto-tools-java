@@ -5,15 +5,22 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import java.io.Serializable;
 
 /**
- * The thing a failure is about, such as a KMS key or a key store table; see {@link MaterialProvidersException#resource()}.
- * Test the subclass with {@code instanceof}: {@link KmsKeyResource}, {@link BranchKeyResource},
- * {@link KeyStoreTableResource} or {@link KeyringResource}; there are no others.
+ * What a failure is about, returned by {@link MaterialProvidersException#resource()}. The subclasses are this
+ * package's own; their details are read through accessors, so a later release can add details and types.
  */
-// An abstract class with a package-private constructor, because this library targets Java 8, which
-// has no sealed types; no other package can add a subclass.
 public abstract class Resource implements Serializable {
 
   private static final long serialVersionUID = 1L;
 
+  // Package-private: only this package defines resource types.
   Resource() {}
+
+  public abstract ResourceType type();
+
+  /**
+   * Names the resource for messages and logs, for example {@code KMS key arn:aws:kms:...}: identifiers only, never
+   * data values.
+   */
+  @Override
+  public abstract String toString();
 }

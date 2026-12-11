@@ -34,9 +34,9 @@ import software.amazon.cryptography.materialproviders.cache.PutCacheEntryRequest
 import software.amazon.cryptography.materialproviders.cache.SingleThreadedCache;
 import software.amazon.cryptography.materialproviders.cache.StormTrackingCache;
 import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
-import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 import software.amazon.cryptography.materialproviders.internal.CanonicalEncryptionContext;
@@ -421,7 +421,7 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
         .put(encrypted[1])
         .array();
     } catch (GeneralSecurityException e) {
-      throw new SecurityProviderException(e.getMessage(), e);
+      throw new CryptographicException(e.getMessage(), e);
     } finally {
       Bytes.zero(derived);
     }

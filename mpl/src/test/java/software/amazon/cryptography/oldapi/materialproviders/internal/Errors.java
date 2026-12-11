@@ -5,9 +5,10 @@ package software.amazon.cryptography.oldapi.materialproviders.internal;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.StringJoiner;
+import java.util.regex.Pattern;
 import software.amazon.awssdk.core.exception.SdkException;
-import software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException;
-import software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException;
+import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.materialproviders.internal.EcdhEdkWrapping;
@@ -27,6 +28,9 @@ import software.amazon.cryptography.oldapi.primitives.model.OpaqueError;
 /** Test adapter: native exceptions as the old API threw them. */
 public final class Errors {
 
+  // KeyringNames.incorrectRawDataKeys.
+  private static final Pattern RAW_KEY_MISMATCH = Pattern.compile("EncryptedDataKey \\d+ did not match \\w+\\. Expected: keyProviderId: .*\\.\n", Pattern.DOTALL);
+
   private static final String KEY_STORE_INTERNALS = KeyStoreOperations.class.getPackage().getName() + ".";
 
   private Errors() {}
@@ -38,15 +42,16 @@ public final class Errors {
       return (SdkException) e.getCause();
     }
     // ErrorMessages.IncorrectDataKeys was a plain error, not a collection.
-    if (e instanceof NoMatchingDataKeyException && e.getMessage().startsWith(KeyringNames.INCORRECT_DATA_KEYS)) {
-      return AwsCryptographicMaterialProvidersException.builder().message(e.getMessage()).build();
+    // So was a raw keyring's "EncryptedDataKey i did not match" attempt, which tried nothing.
+    if (e instanceof NoMatchingDataKeyException && (message(e).startsWith(KeyringNames.INCORRECT_DATA_KEYS) || isRawKeyMismatch((NoMatchingDataKeyException) e))) {
+      return AwsCryptographicMaterialProvidersException.builder().message(message(e)).build();
     }
     if (e instanceof NoMatchingDataKeyException) {
       List<RuntimeException> list = new ArrayList<>();
       for (Throwable failure : ((NoMatchingDataKeyException) e).failures()) {
         list.add(toOld((RuntimeException) failure));
       }
-      return CollectionOfErrors.builder().message(e.getMessage()).list(list).build();
+      return CollectionOfErrors.builder().message(message(e)).list(list).build();
     }
     // A failure inside an asymmetric primitive surfaced as the primitives library's error, as AtomicPrimitives reports it.
     // Classified by the primitives class that threw it; any other class there fails the test instead of guessing.
@@ -65,13 +70,13 @@ public final class Errors {
       }
       // ECDH unwrapping checks the tag length where the Dafny-based MPL left it to AESDecrypt's input check.
       // Likewise the KDF's input check, which only a shared secret of the wrong length from KMS fails.
-      boolean primitivesCheck = e.getMessage().equals("Request does not match algorithm.") || e.getMessage().equals(EcdhEdkWrapping.KDF_INPUT_INVALID);
+      boolean primitivesCheck = message(e).equals("Request does not match algorithm.") || message(e).equals(EcdhEdkWrapping.KDF_INPUT_INVALID);
       if (origin.equals(EcdhEdkWrapping.class.getName()) && primitivesCheck) {
-        return AwsCryptographicPrimitivesError.builder().message(e.getMessage()).build();
+        return AwsCryptographicPrimitivesError.builder().message(message(e)).build();
       }
       // The hierarchical keyring checks the branch key length where the Dafny-based MPL left it to KdfCounterMode's input check.
-      if (origin.equals(AwsKmsHierarchicalKeyring.class.getName()) && e.getMessage().equals("Kdf in Counter Mode input is invalid.")) {
-        return AwsCryptographicPrimitivesError.builder().message(e.getMessage()).build();
+      if (origin.equals(AwsKmsHierarchicalKeyring.class.getName()) && message(e).equals("Kdf in Counter Mode input is invalid.")) {
+        return AwsCryptographicPrimitivesError.builder().message(message(e)).build();
       }
       // A key store failure inside a keyring surfaced as the key store's own error.
       if (origin.startsWith(KEY_STORE_INTERNALS)) {
@@ -83,13 +88,42 @@ public final class Errors {
       return OpaqueError.builder().obj(e.getCause()).build();
     }
     if (e instanceof MaterialProvidersException) {
-      return AwsCryptographicMaterialProvidersException.builder().message(e.getMessage()).build();
+      return AwsCryptographicMaterialProvidersException.builder().message(message(e)).build();
     }
     return e;
   }
 
-  // The two kinds the native MPL splits the Dafny-based MPL's one primitives failure into.
+  private static boolean isRawKeyMismatch(NoMatchingDataKeyException e) {
+    return e.failures().isEmpty() && RAW_KEY_MISMATCH.matcher(message(e)).matches();
+  }
+
   private static boolean isCryptographic(Throwable e) {
-    return e instanceof VerificationFailedException || e instanceof SecurityProviderException;
+    return e instanceof CryptographicException;
+  }
+
+  /**
+   * The message {@code e} was built with. A library exception's {@code getMessage()} appends its service, resource,
+   * AWS error code and request ID, which the old API's messages don't have, so this removes them again.
+   */
+  public static String message(Throwable e) {
+    String message = e.getMessage();
+    if (!(e instanceof MaterialProvidersException)) {
+      return message;
+    }
+    MaterialProvidersException failure = (MaterialProvidersException) e;
+    StringJoiner details = new StringJoiner(", ", "(", ")");
+    details.setEmptyValue("");
+    failure.service().ifPresent(service -> details.add(service.toString()));
+    failure.resource().ifPresent(resource -> details.add(resource.toString()));
+    failure.errorCode().ifPresent(details::add);
+    failure.requestId().ifPresent(id -> details.add("Request ID: " + id));
+    String suffix = details.toString();
+    if (suffix.isEmpty()) {
+      return message;
+    }
+    if (message.equals(suffix)) {
+      return null;
+    }
+    return message.substring(0, message.length() - suffix.length() - 1);
   }
 }

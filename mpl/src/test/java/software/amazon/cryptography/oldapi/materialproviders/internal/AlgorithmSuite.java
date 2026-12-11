@@ -209,7 +209,7 @@ public enum AlgorithmSuite {
     try {
       core = software.amazon.cryptography.materialproviders.AllSuites.fromBinaryId(binaryId);
     } catch (software.amazon.cryptography.materialproviders.exceptions.ValidationException e) {
-      throw AwsCryptographicMaterialProvidersException.builder().message(e.getMessage()).build();
+      throw AwsCryptographicMaterialProvidersException.builder().message(Errors.message(e)).build();
     }
     for (AlgorithmSuite suite : values()) {
       if (Arrays.equals(suite.binaryId, core.binaryId())) {

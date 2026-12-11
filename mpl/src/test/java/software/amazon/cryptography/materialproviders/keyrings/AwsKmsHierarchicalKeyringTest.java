@@ -55,6 +55,7 @@ import software.amazon.cryptography.materialproviders.cache.SingleThreadedCache;
 import software.amazon.cryptography.materialproviders.cache.StormTrackingCache;
 import software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
+import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
@@ -371,7 +372,12 @@ class AwsKmsHierarchicalKeyringTest {
         .build());
     NoMatchingDataKeyException failed = assertThrows(NoMatchingDataKeyException.class, () -> keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(tampered).build()));
     assertEquals(2, failed.failures().size());
-    assertEquals("Received EDK Ciphertext of incorrect length.", failed.failures().get(1).getMessage());
+    MaterialProvidersException tooShort = (MaterialProvidersException) failed.failures().get(1);
+    // The message names the branch key the attempt was for.
+    assertEquals(
+      "Received EDK Ciphertext of incorrect length. (branch key " + ((BranchKeyResource) tooShort.resource().get()).id() + ")",
+      tooShort.getMessage()
+    );
     assertTrue(keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(encrypted.encryptedDataKeys()).build()).materials().plaintextDataKey().get().contentEquals(encrypted.plaintextDataKey().get()));
   }
 
@@ -424,13 +430,13 @@ class AwsKmsHierarchicalKeyringTest {
     );
 
     assertSame(notFound, onEncrypt.getCause());
-    assertEquals(BranchKeyResource.of(branchKey), onEncrypt.resource());
-    assertNull(onEncrypt.service());
+    assertEquals(Optional.of(BranchKeyResource.of(branchKey)), onEncrypt.resource());
+    assertFalse(onEncrypt.service().isPresent());
     assertEquals(1, onDecrypt.failures().size());
     ResourceNotFoundException attempt = assertInstanceOf(ResourceNotFoundException.class, onDecrypt.failures().get(0));
     assertSame(notFound, attempt.getCause());
-    assertEquals(BranchKeyResource.of(branchKey), attempt.resource());
-    assertNull(attempt.service());
+    assertEquals(Optional.of(BranchKeyResource.of(branchKey)), attempt.resource());
+    assertFalse(attempt.service().isPresent());
   }
 
   // Only the caller knows what its own exception means, so anything that is not an AWS SDK exception passes.

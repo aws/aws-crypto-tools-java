@@ -29,6 +29,11 @@ public final class KeyringResource extends Resource {
   }
 
   @Override
+  public ResourceType type() {
+    return ResourceType.KEYRING;
+  }
+
+  @Override
   public boolean equals(Object o) {
     return o instanceof KeyringResource && name.equals(((KeyringResource) o).name);
   }
@@ -40,6 +45,6 @@ public final class KeyringResource extends Resource {
 
   @Override
   public String toString() {
-    return "KeyringResource(" + name + ")";
+    return "keyring " + name;
   }
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.internal;
 
+import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,7 +24,9 @@ import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.KeyStoreTableResource;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
+import software.amazon.cryptography.materialproviders.exceptions.RetryKind;
 import software.amazon.cryptography.materialproviders.exceptions.Service;
+import software.amazon.cryptography.materialproviders.exceptions.ServiceException;
 
 // The error code of every failed AWS call picks the kind; the SDK exception stays the cause.
 class AwsErrorsTest {
@@ -33,10 +36,10 @@ class AwsErrorsTest {
   // Every kind carries the service and resource it was given, and the error code of an SDK service exception.
   private static MaterialProvidersException from(SdkException e) {
     MaterialProvidersException mapped = AwsErrors.from(e, Service.DYNAMODB, RESOURCE);
-    assertEquals(Service.DYNAMODB, mapped.service(), e.getMessage());
-    assertSame(RESOURCE, mapped.resource(), e.getMessage());
+    assertEquals(Optional.of(Service.DYNAMODB), mapped.service(), e.getMessage());
+    assertSame(RESOURCE, mapped.resource().get(), e.getMessage());
     AwsErrorDetails details = e instanceof AwsServiceException ? ((AwsServiceException) e).awsErrorDetails() : null;
-    assertEquals(details == null ? null : details.errorCode(), mapped.awsErrorCode(), e.getMessage());
+    assertEquals(Optional.ofNullable(details == null ? null : details.errorCode()), mapped.errorCode(), e.getMessage());
     return mapped;
   }
 
@@ -69,7 +72,7 @@ class AwsErrorsTest {
         MaterialProvidersException mapped = from(e);
         assertEquals(entry.getValue(), mapped.kind(), entry.getKey());
         assertSame(e, mapped.getCause());
-        assertEquals(e.getMessage(), mapped.getMessage());
+        assertEquals(e.getMessage() + " (Amazon DynamoDB, DynamoDB table table, " + entry.getKey() + ")", mapped.getMessage());
       }
     }
   }
@@ -92,6 +95,29 @@ class AwsErrorsTest {
     assertEquals(ErrorKind.CONFLICT, from(cancelled("ThrottlingError", "ConditionalCheckFailed")).kind());
   }
 
+  // The retry kind says how to back off: a throttling answer slows down, another retryable answer backs off further,
+  // and a call with no answer is retried soon. A transaction that ran out of capacity is throttling although DynamoDB
+  // answers it with HTTP 400, which the SDK would not retry.
+  @Test
+  void eachRetryableFailureHasItsRetryKind() {
+    assertEquals(Optional.of(RetryKind.THROTTLING), from(kms("ThrottlingException", 400)).retryKind());
+    assertEquals(Optional.of(RetryKind.SERVER), from(kms("KMSInternalException", 503)).retryKind());
+    assertEquals(Optional.of(RetryKind.SERVER), from(ddb("AccessDeniedException", 500)).retryKind());
+    assertEquals(
+      Optional.of(RetryKind.TRANSIENT),
+      from(SdkClientException.create("Unable to execute HTTP request", new java.net.SocketTimeoutException("read timed out"))).retryKind()
+    );
+    assertEquals(Optional.of(RetryKind.THROTTLING), from(cancelled("None", "ThrottlingError")).retryKind());
+    assertEquals(Optional.empty(), from(cancelled("None", "ConditionalCheckFailed")).retryKind());
+    assertEquals(Optional.empty(), from(kms("AccessDeniedException", 400)).retryKind());
+    // An exception built with an AWS SDK exception among its causes takes the retry kind from it, however deep.
+    assertEquals(
+      Optional.of(RetryKind.THROTTLING),
+      new ServiceException("m", new IllegalStateException(kms("ThrottlingException", 400))).retryKind()
+    );
+    assertEquals(Optional.empty(), new ServiceException("m", kms("AccessDeniedException", 400)).retryKind());
+  }
+
   // Network and timeout failures are dispatch failures. As in the AWS SDK's default retry strategy, a network
   // failure or an attempt that timed out is retryable; a call whose whole time ran out is not.
   @Test
@@ -102,7 +128,7 @@ class AwsErrorsTest {
       software.amazon.awssdk.core.exception.ApiCallAttemptTimeoutException.create(1000)
     )) {
       MaterialProvidersException mapped = from(e);
-      assertEquals(ErrorKind.NO_RESPONSE, mapped.kind(), e.getMessage());
+      assertEquals(ErrorKind.DISPATCH, mapped.kind(), e.getMessage());
       assertEquals(!(e instanceof software.amazon.awssdk.core.exception.ApiCallTimeoutException), mapped.retryable(), e.getMessage());
       assertSame(e, mapped.getCause());
     }
@@ -138,7 +164,7 @@ class AwsErrorsTest {
       SdkClientException.create("x", software.amazon.awssdk.core.exception.ApiCallAttemptTimeoutException.create(1000))
     )) {
       MaterialProvidersException mapped = from(e);
-      assertEquals(ErrorKind.NO_RESPONSE, mapped.kind(), e.getCause().toString());
+      assertEquals(ErrorKind.DISPATCH, mapped.kind(), e.getCause().toString());
       assertTrue(mapped.retryable(), e.getCause().toString());
     }
   }

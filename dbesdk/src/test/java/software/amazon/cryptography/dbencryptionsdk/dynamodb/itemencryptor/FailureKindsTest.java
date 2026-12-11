@@ -30,7 +30,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Malforme
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoResponseException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
@@ -281,7 +280,7 @@ class FailureKindsTest {
       () -> encryptor(
         failingDecrypt(attempts(
           new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("denied", aws("AccessDeniedException"), Service.KMS, KEY),
-          new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException("Tag mismatch"),
+          new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("Tag mismatch"),
           attempts(throttled)
         ))
       ).decryptItem(item)
@@ -321,10 +320,11 @@ class FailureKindsTest {
       VerificationFailedException.class,
       () -> encryptor(failingDecrypt(new EncryptionContextMismatchException("differs"))).decryptItem(item)
     );
+    // The MPL's one cryptographic kind covers a provider that can't run an algorithm too.
     assertKind(
-      SecurityProviderException.class,
+      VerificationFailedException.class,
       () -> encryptor(failingEncrypt(
-        new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no EC", new java.security.NoSuchAlgorithmException("no EC"))
+        new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no EC", new java.security.NoSuchAlgorithmException("no EC"))
       )).encryptItem(ITEM)
     );
   }
@@ -374,7 +374,7 @@ class FailureKindsTest {
     NoResponseException noAnswer = assertKind(
       NoResponseException.class,
       () -> encryptor(failingDecrypt(attempts(
-        new software.amazon.cryptography.materialproviders.exceptions.NoResponseException(
+        new software.amazon.cryptography.materialproviders.exceptions.DispatchException(
           "no answer", timedOut, Service.DYNAMODB, table
         )
       ))).decryptItem(item)
@@ -408,35 +408,35 @@ class FailureKindsTest {
     );
   }
 
-  // The raw keyrings report an encrypted data key for another key as an IncorrectDataKeyException,
-  // a NO_MATCHING_DATA_KEY attempt, which the priority order puts ahead of a kind it doesn't list,
-  // such as a malformed encrypted data key (VALIDATION). A provider that can't run AES-GCM keeps its
-  // own kind, after an AWS failure.
+  // The raw keyrings report an encrypted data key for another key as a NoMatchingDataKeyException
+  // with no failures, a NO_MATCHING_DATA_KEY attempt, which the priority order puts ahead of a kind
+  // it doesn't list, such as a malformed encrypted data key (VALIDATION). A provider that can't run
+  // AES-GCM is the MPL's cryptographic kind, a failed verification, after an AWS failure.
   @Test
-  void anIncorrectDataKeyIsForAnotherKeyAndAProviderFailureKeepsItsKind() {
+  void aDataKeyForAnotherKeyIsNoMatchAndAProviderFailureIsAFailedCheck() {
     Map<String, AttributeValue> item = encrypted();
     assertKind(
       NoMatchingDataKeyException.class,
-      () -> encryptor(failingDecrypt(attempts(new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key")))).decryptItem(item)
+      () -> encryptor(failingDecrypt(attempts(new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key")))).decryptItem(item)
     );
     assertKind(
       NoMatchingDataKeyException.class,
       () -> encryptor(failingDecrypt(attempts(
         new software.amazon.cryptography.materialproviders.exceptions.ValidationException("Insufficient data to decrypt."),
-        new software.amazon.cryptography.materialproviders.exceptions.IncorrectDataKeyException("for another key")
+        new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key")
       ))).decryptItem(item)
     );
     assertKind(
-      SecurityProviderException.class,
+      VerificationFailedException.class,
       () -> encryptor(failingDecrypt(attempts(
-        new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
+        new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
       ))).decryptItem(item)
     );
     assertKind(
       ServiceException.class,
       () -> encryptor(failingDecrypt(attempts(
         awsFailure("KMSInternalException"),
-        new software.amazon.cryptography.materialproviders.exceptions.SecurityProviderException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
+        new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("no GCM", new java.security.NoSuchAlgorithmException("no GCM"))
       ))).decryptItem(item)
     );
   }
@@ -500,7 +500,7 @@ class FailureKindsTest {
     );
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.TRANSIENT,
-      retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.NoResponseException("no answer", SdkClientException.create("reset", new java.io.IOException("reset")), Service.DYNAMODB, table))
+      retryKindOf(new software.amazon.cryptography.materialproviders.exceptions.DispatchException("no answer", SdkClientException.create("reset", new java.io.IOException("reset")), Service.DYNAMODB, table))
     );
     assertEquals(
       software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.RetryKind.SERVER,
@@ -553,7 +553,7 @@ class FailureKindsTest {
     // An interrupted call is never retryable, because a retry would lose the cancellation.
     NoResponseException interrupted = assertKind(
       NoResponseException.class,
-      () -> encryptor(failingEncrypt(new software.amazon.cryptography.materialproviders.exceptions.NoResponseException(
+      () -> encryptor(failingEncrypt(new software.amazon.cryptography.materialproviders.exceptions.DispatchException(
         "interrupted", new InterruptedException(), Service.KMS, KEY
       ))).encryptItem(ITEM)
     );
