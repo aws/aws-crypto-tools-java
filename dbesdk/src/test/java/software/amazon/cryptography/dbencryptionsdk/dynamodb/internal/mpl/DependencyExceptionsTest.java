@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
@@ -58,8 +59,7 @@ class DependencyExceptionsTest {
       Map.entry(ErrorKind.CONFLICT, ServiceException.class),
       Map.entry(ErrorKind.SERVICE, ServiceException.class),
       Map.entry(ErrorKind.DISPATCH, NoResponseException.class),
-      // A caller's component can throw it; the MPL raises it nowhere itself.
-      Map.entry(ErrorKind.CUSTOM_COMPONENT, InternalException.class),
+      Map.entry(ErrorKind.CUSTOM_COMPONENT, CustomComponentException.class),
       Map.entry(ErrorKind.INTERNAL, InternalException.class)
   );
 

@@ -40,6 +40,10 @@ class NoMatchingDataKeyRetryTest {
     assertTrue(noMatch(unwrapped).retryable());
     assertTrue(noMatch(denied, unwrapped).retryable());
     assertTrue(noMatch(unwrapped, denied).retryable());
+    // Or inside its own exception.
+    assertTrue(noMatch(new IllegalStateException("caller's keyring", unwrapped)).retryable());
+    // Built directly, the retry kind comes from an AWS SDK cause as for the other classes.
+    assertTrue(NoMatchingDataKeyException.builder().message("none").cause(unwrapped).build().retryable());
     software.amazon.awssdk.core.exception.SdkException notRetryable = software.amazon.awssdk.core.exception.SdkException.builder().message("no").build();
     assertTrue(noMatch(notRetryable, unwrapped).retryable());
     assertFalse(noMatch(notRetryable).retryable());

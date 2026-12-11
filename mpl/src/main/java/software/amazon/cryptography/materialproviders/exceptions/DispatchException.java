@@ -49,7 +49,7 @@ public final class DispatchException extends MaterialProvidersException {
     /**
      * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception among
      * {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry rules, or the class's
-     * default ({@link RetryKind.TRANSIENT}) when there is none.
+     * default ({@link RetryKind#TRANSIENT}) when there is none.
      */
     @Override
     public Builder cause(Throwable cause) {

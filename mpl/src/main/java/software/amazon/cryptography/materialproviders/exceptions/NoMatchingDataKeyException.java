@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
@@ -66,15 +65,10 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
       return own;
     }
     for (Throwable failure : failures) {
-      // A caller's keyring can let an AWS SDK exception through unwrapped.
-      Optional<RetryKind> attempt;
-      if (failure instanceof MaterialProvidersException) {
-        attempt = ((MaterialProvidersException) failure).retryKind();
-      } else if (failure instanceof SdkException) {
-        attempt = Optional.ofNullable(AwsErrors.retryKind((SdkException) failure));
-      } else {
-        attempt = Optional.empty();
-      }
+      // A caller's keyring can let an AWS SDK exception through, unwrapped or inside its own exception.
+      Optional<RetryKind> attempt = failure instanceof MaterialProvidersException
+        ? ((MaterialProvidersException) failure).retryKind()
+        : Optional.ofNullable(AwsErrors.retryKindOf(failure, null));
       if (attempt.isPresent()) {
         return attempt;
       }
@@ -92,13 +86,35 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
 
     private List<Throwable> failures = Collections.emptyList();
 
+    private boolean retryKindSet;
+
     private Builder() {
       super(null);
     }
 
     /**
+     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception among
+     * {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry rules.
+     */
+    @Override
+    public Builder cause(Throwable cause) {
+      super.cause(cause);
+      if (!retryKindSet) {
+        this.retryKind = AwsErrors.retryKindOf(cause, null);
+      }
+      return this;
+    }
+
+    @Override
+    public Builder retryKind(RetryKind retryKind) {
+      retryKindSet = true;
+      return super.retryKind(retryKind);
+    }
+
+    /**
      * Each attempt's failure, in order. A single one becomes the cause unless {@link #cause} sets another; every
-     * failure that is not the cause is added as a suppressed exception. Throws {@link NullPointerException} if the list or an element is null.
+     * failure that is not the cause is added as a suppressed exception. Throws {@link NullPointerException} if the list
+     * or an element is null.
      */
     public Builder failures(List<? extends Throwable> failures) {
       List<Throwable> copy = new ArrayList<Throwable>(failures);

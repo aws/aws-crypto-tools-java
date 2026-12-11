@@ -318,7 +318,9 @@ public final class MplFailures {
       case VALIDATION -> ValidationException.builder();
       case INVALID_MATERIALS -> InvalidMaterialsException.builder();
       case ENCRYPTION_CONTEXT_MISMATCH -> VerificationFailedException.builder();
-      // INTERNAL, CUSTOM_COMPONENT (which the MPL doesn't raise), and any kind added to the MPL later.
+      // A caller's component threw the MPL's exception for its own failure.
+      case CUSTOM_COMPONENT -> CustomComponentException.builder();
+      // INTERNAL, and any kind added to the MPL later.
       default -> InternalException.builder();
     };
   }
