@@ -389,8 +389,11 @@ public final class ComplexExampleClientSetup {
       )
       // Define compound beacons
       // Compound beacon construction is defined in more detail in CompoundBeaconSearchableEncryptionExample.
-      // Note that the separator must not appear in any prefix, or in any value written into the
-      // compound beacon. Writing an item fails if one of those values contains it.
+      // Every compound beacon below uses '~' as its separator, so '~' must not appear in any
+      // prefix, or in any attribute value that goes into a compound beacon. That includes the
+      // signed parts' plain values, such as the MeetingStart and TicketModTime timestamps, and
+      // the nested values under Location. Writing an item fails if one of those values contains
+      // '~'. The item values in PutRequests contain none.
       //
       // Add constructors to each compound beacon's constructor list in desired construction order.
       // In a compound beacon with multiple constructors, the order the constructors are added to
