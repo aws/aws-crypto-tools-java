@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 /**
@@ -15,6 +16,8 @@ public final class StandardBeacon {
 
   private static final int MIN_BIT_LENGTH = 1;
   private static final int MAX_BIT_LENGTH = 63;
+  private static final int MIN_PARTITIONS = 1;
+  private static final int MAX_PARTITIONS = 255;
 
   private final String name;
   private final int bitLength;
@@ -24,6 +27,8 @@ public final class StandardBeacon {
   // The field passed to Builder.virtualField; null otherwise. BeaconConfig checks it against the
   // listed field of that name, which is the one used.
   private final VirtualField virtualField;
+  // Null when unset: the beacon then takes the configuration's default number of partitions.
+  private final Integer numberOfPartitions;
 
   private StandardBeacon(Builder builder) {
     this.name = builder.name;
@@ -31,6 +36,7 @@ public final class StandardBeacon {
     this.location = builder.location;
     this.style = builder.style;
     this.virtualField = builder.virtualField;
+    this.numberOfPartitions = builder.numberOfPartitions;
   }
 
   public static Builder builder() {
@@ -49,6 +55,7 @@ public final class StandardBeacon {
     builder.location = location;
     builder.style = style;
     builder.virtualField = virtualField;
+    builder.numberOfPartitions = numberOfPartitions;
     return builder;
   }
 
@@ -84,7 +91,15 @@ public final class StandardBeacon {
   }
 
   /**
-   * Equal when the names, bit lengths, styles and {@linkplain #location() locations} are equal. The
+   * How many partitions the beacon is split across; empty when it takes {@link
+   * BeaconConfig#defaultNumberOfPartitions()}.
+   */
+  public OptionalInt numberOfPartitions() {
+    return numberOfPartitions == null ? OptionalInt.empty() : OptionalInt.of(numberOfPartitions);
+  }
+
+  /**
+   * Equal when the names, bit lengths, numbers of partitions, styles and {@linkplain #location() locations} are equal. The
    * location is compared as resolved, so a beacon whose location defaults to its name equals one
    * whose location is set to its name. A field passed to {@link Builder#virtualField} is not
    * compared: the field listed under its name is the one used, and when exactly one is listed
@@ -102,7 +117,8 @@ public final class StandardBeacon {
       name.equals(other.name) &&
       bitLength == other.bitLength &&
       location().equals(other.location()) &&
-      Objects.equals(style, other.style)
+      Objects.equals(style, other.style) &&
+      Objects.equals(numberOfPartitions, other.numberOfPartitions)
     );
   }
 
@@ -113,6 +129,7 @@ public final class StandardBeacon {
     hashCode = 31 * hashCode + bitLength;
     hashCode = 31 * hashCode + location().hashCode();
     hashCode = 31 * hashCode + Objects.hashCode(style);
+    hashCode = 31 * hashCode + Objects.hashCode(numberOfPartitions);
     return hashCode;
   }
 
@@ -125,6 +142,7 @@ public final class StandardBeacon {
       .add("bitLength", bitLength)
       .add("location", location())
       .add("style", style)
+      .add("numberOfPartitions", numberOfPartitions)
       .build();
   }
 
@@ -136,6 +154,7 @@ public final class StandardBeacon {
     private String location;
     private BeaconStyle style;
     private VirtualField virtualField;
+    private Integer numberOfPartitions;
 
     private Builder() {}
 
@@ -183,8 +202,20 @@ public final class StandardBeacon {
     }
 
     /**
+     * How many partitions to split the beacon across, 1 to 255, and less than {@link
+     * BeaconConfig.Builder#maximumNumberOfPartitions}; defaults to {@link
+     * BeaconConfig.Builder#defaultNumberOfPartitions}. Don't change it once an item with this
+     * beacon has been written: the beacon value depends on it.
+     */
+    public Builder numberOfPartitions(int numberOfPartitions) {
+      this.numberOfPartitions = numberOfPartitions;
+      return this;
+    }
+
+    /**
      * @throws InvalidConfigurationException if the name or bit length is unset, the bit length is
-     *     outside 1 to 63, the location is empty, or both a virtual field and a location are set
+     *     outside 1 to 63, the number of partitions is outside 1 to 255, the location is empty, or
+     *     both a virtual field and a location are set
      */
     public StandardBeacon build() {
       Required.value(name, "name");
@@ -193,6 +224,14 @@ public final class StandardBeacon {
         throw InvalidConfigurationException
           .builder()
           .message("Beacon " + name + " has bitLength " + bitLength + "; it must be between 1 and 63.")
+          .build();
+      }
+      if (numberOfPartitions != null && (numberOfPartitions < MIN_PARTITIONS || numberOfPartitions > MAX_PARTITIONS)) {
+        throw InvalidConfigurationException
+          .builder()
+          .message(
+            "Beacon " + name + " has numberOfPartitions " + numberOfPartitions + "; it must be between 1 and 255."
+          )
           .build();
       }
       if (location != null && virtualField != null) {

@@ -45,8 +45,6 @@ public final class BeaconConfigConverter {
 
   private static final String RESERVED_PREFIX = "aws_dbe_";
   private static final String GLOBAL_PARTS = "Global Parts List";
-  // A table with no partitions configured puts every beacon in one partition.
-  private static final int PARTITION_COUNT = 1;
   // MakeKeySource: a single beacon key needs only one cache entry.
   private static final int SINGLE_KEY_CACHE_ENTRIES = 1;
   private static final int MAX_ATTRIBUTE_NAME_LENGTH = 65535;
@@ -186,7 +184,7 @@ public final class BeaconConfigConverter {
   private BeaconVersion beaconVersion(BeaconConfig config) {
     Map<String, VirtualFieldEvaluator> virtualFields = virtualFields(config.virtualFields());
     Map<String, Beacon> beacons = new LinkedHashMap<>();
-    Map<String, StandardBeaconHasher> standard = standardBeacons(config.standardBeacons(), virtualFields, beacons);
+    Map<String, StandardBeaconHasher> standard = standardBeacons(config, virtualFields, beacons);
     PartList sharedSigned = signedParts(config.signedParts(), GLOBAL_PARTS);
     PartList sharedEncrypted = encryptedParts(config.encryptedParts(), standard, GLOBAL_PARTS);
     for (CompoundBeacon beacon : config.compoundBeacons()) {
@@ -246,25 +244,29 @@ public final class BeaconConfigConverter {
 
   // AddStandardBeacons
   private Map<String, StandardBeaconHasher> standardBeacons(
-    List<StandardBeacon> configured,
+    BeaconConfig config,
     Map<String, VirtualFieldEvaluator> virtualFields,
     Map<String, Beacon> beacons
   ) {
+    // BeaconConfig.build() checked these: the maximum is 1 when unset, the default the maximum.
+    int maximumPartitions = config.maximumNumberOfPartitions().orElse(1);
+    int defaultPartitions = config.defaultNumberOfPartitions().orElse(maximumPartitions);
     Map<String, Set<TermLoc>> virtualLocations = virtualFieldLocations(virtualFields);
     Map<String, StandardBeaconHasher> standard = new LinkedHashMap<>();
-    for (StandardBeacon beacon : configured) {
+    for (StandardBeacon beacon : config.standardBeacons()) {
       String name = beacon.name();
       if (beacons.containsKey(name)) {
         throw invalid("Duplicate StandardBeacon name : " + name);
       }
       checkBeaconName(name, "StandardBeacon", false);
+      int partitions = partitionCount(beacon, maximumPartitions, defaultPartitions);
       Optional<BeaconStyle> style = beacon.style();
       StandardBeaconHasher hasher = StandardBeaconHasher.create(
         name,
         beacon.bitLength(),
         beacon.location(),
         style.map(BeaconStyle::isAsSet).orElse(false),
-        PARTITION_COUNT,
+        partitions,
         style.flatMap(BeaconStyle::sharedWith).map(StandardBeacon::name).orElse(null),
         style.map(BeaconStyle::isPartOnly).orElse(false)
       );
@@ -290,6 +292,21 @@ public final class BeaconConfigConverter {
       beacons.put(name, new Beacon.Standard(hasher));
     }
     return standard;
+  }
+
+  // GetPartitionCount
+  private static int partitionCount(StandardBeacon beacon, int maximumPartitions, int defaultPartitions) {
+    if (beacon.numberOfPartitions().isEmpty()) {
+      return defaultPartitions;
+    }
+    int partitions = beacon.numberOfPartitions().getAsInt();
+    if (partitions >= maximumPartitions) {
+      throw invalid(
+        "Constrained numberOfPartitions for " + beacon.name() + " is " + partitions +
+        " but it must be less than the maximumNumberOfPartitions " + maximumPartitions
+      );
+    }
+    return partitions;
   }
 
   // GetSignedParts

@@ -1,0 +1,109 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+package software.amazon.cryptography.dbencryptionsdk.dynamodb;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.Duration;
+import java.util.OptionalInt;
+import org.junit.jupiter.api.Test;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+
+/** The beacon partition settings that the builders check on their own (ConfigToInfo.dfy 335-360). */
+class PartitionConfigurationTest {
+
+  private static StandardBeacon.Builder beacon() {
+    return StandardBeacon.builder().name("b").bitLength(8);
+  }
+
+  private static BeaconConfig.Builder beaconConfig() {
+    return BeaconConfig
+      .builder()
+      .standardBeacons(beacon().build())
+      .keyStore(TestKeyStore.returning(new byte[32]))
+      .keySource(BeaconKeySource.singleBeaconKey("k").cacheTtl(Duration.ofSeconds(1)).build());
+  }
+
+  private static String rejection(BeaconConfig.Builder config) {
+    return assertThrowsExactly(InvalidConfigurationException.class, config::build).getMessage();
+  }
+
+  @Test
+  void aBeaconsNumberOfPartitionsMustBeOneTo255() {
+    assertEquals(
+      "Beacon b has numberOfPartitions 0; it must be between 1 and 255.",
+      assertThrowsExactly(InvalidConfigurationException.class, () -> beacon().numberOfPartitions(0).build()).getMessage()
+    );
+    assertThrowsExactly(InvalidConfigurationException.class, () -> beacon().numberOfPartitions(256).build());
+    assertEquals(OptionalInt.of(255), beacon().numberOfPartitions(255).build().numberOfPartitions());
+    assertEquals(OptionalInt.of(1), beacon().numberOfPartitions(1).build().numberOfPartitions());
+    assertEquals(OptionalInt.empty(), beacon().build().numberOfPartitions());
+  }
+
+  @Test
+  void beaconsWithDifferentPartitionCountsDiffer() {
+    StandardBeacon two = beacon().numberOfPartitions(2).build();
+
+    assertNotEquals(beacon().build(), two);
+    assertNotEquals(beacon().numberOfPartitions(3).build(), two);
+    assertEquals(beacon().numberOfPartitions(2).build(), two);
+    assertEquals(beacon().numberOfPartitions(2).build().hashCode(), two.hashCode());
+    assertEquals(two, two.toBuilder().build());
+    assertTrue(two.toString().contains("numberOfPartitions=2"), two.toString());
+  }
+
+  // Dafny's check is 0 <= max < 255 (ConfigToInfo.dfy 336), and the Dafny-era Java builder rejects
+  // values below 1, so 1 to 254 are the values that work.
+  @Test
+  void theMaximumNumberOfPartitionsMustBeOneTo254() {
+    String message = "Invalid maximumNumberOfPartitions specified, 255, must be 0 < maximumNumberOfPartitions < 255.";
+    assertEquals(message, rejection(beaconConfig().maximumNumberOfPartitions(255)));
+    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().maximumNumberOfPartitions(0).build());
+    assertEquals(OptionalInt.of(254), beaconConfig().maximumNumberOfPartitions(254).build().maximumNumberOfPartitions());
+    assertEquals(OptionalInt.of(1), beaconConfig().maximumNumberOfPartitions(1).build().maximumNumberOfPartitions());
+    assertEquals(OptionalInt.empty(), beaconConfig().build().maximumNumberOfPartitions());
+  }
+
+  @Test
+  void theDefaultNumberOfPartitionsMustBeBelowTheMaximum() {
+    String message = "Invalid defaultNumberOfPartitions specified, 3, must be 0 < defaultNumberOfPartitions < maximumNumberOfPartitions.";
+    assertEquals(message, rejection(beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(3)));
+    // With no maximum, the maximum is 1, so no default fits.
+    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().defaultNumberOfPartitions(1).build());
+    assertThrowsExactly(
+      InvalidConfigurationException.class,
+      () -> beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(0).build()
+    );
+    BeaconConfig config = beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(2).build();
+    assertEquals(OptionalInt.of(2), config.defaultNumberOfPartitions());
+    assertEquals(OptionalInt.empty(), beaconConfig().maximumNumberOfPartitions(3).build().defaultNumberOfPartitions());
+  }
+
+  @Test
+  void thePartitionSelectorIsKeptAndComparedByIdentity() {
+    PartitionSelector first = (item, numberOfPartitions, logicalTableName) -> 0;
+    PartitionSelector second = (item, numberOfPartitions, logicalTableName) -> 0;
+    BeaconConfig config = beaconConfig().maximumNumberOfPartitions(2).partitionSelector(first).build();
+
+    assertSame(first, config.partitionSelector().orElseThrow());
+    assertEquals(config, config.toBuilder().build());
+    assertNotEquals(config, config.toBuilder().partitionSelector(second).build());
+    assertTrue(beaconConfig().build().partitionSelector().isEmpty());
+  }
+
+  @Test
+  void beaconConfigsWithDifferentPartitionCountsDiffer() {
+    BeaconConfig config = beaconConfig().maximumNumberOfPartitions(4).defaultNumberOfPartitions(2).build();
+
+    assertEquals(config, config.toBuilder().build());
+    assertEquals(config.hashCode(), config.toBuilder().build().hashCode());
+    assertNotEquals(config, config.toBuilder().maximumNumberOfPartitions(5).build());
+    assertNotEquals(config, config.toBuilder().defaultNumberOfPartitions(3).build());
+    assertTrue(config.toString().contains("maximumNumberOfPartitions=4"), config.toString());
+    assertTrue(config.toString().contains("defaultNumberOfPartitions=2"), config.toString());
+  }
+}

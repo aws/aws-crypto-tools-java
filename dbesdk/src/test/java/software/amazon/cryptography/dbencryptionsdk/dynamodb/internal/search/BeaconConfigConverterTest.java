@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -406,5 +407,57 @@ class BeaconConfigConverterTest {
     // Keyless, a part contributes prefix + plaintext: the signed part's "S-x", not the encrypted
     // part's "E-y".
     assertEquals(Optional.of("S-x"), c.beacon().getValue(item, Map.of(), null, 0));
+  }
+
+  // GetPartitionCount (ConfigToInfo.dfy 612-627): a beacon's own count must be below the maximum,
+  // which is 1 when unset, so no count fits without a maximum.
+  @Test
+  void aBeaconsNumberOfPartitionsMustBeBelowTheMaximum() {
+    StandardBeacon two = StandardBeacon.builder().name("secret").bitLength(16).numberOfPartitions(2).build();
+    StandardBeacon one = StandardBeacon.builder().name("secret").bitLength(16).numberOfPartitions(1).build();
+
+    assertEquals(
+      "Constrained numberOfPartitions for secret is 2 but it must be less than the maximumNumberOfPartitions 2",
+      rejection(config(two).maximumNumberOfPartitions(2).build())
+    );
+    assertEquals(
+      "Constrained numberOfPartitions for secret is 1 but it must be less than the maximumNumberOfPartitions 1",
+      rejection(config(one).build())
+    );
+  }
+
+  // Written as partition 4, a beacon with N partitions hashes as partition 4 % N (Beacon.dfy 151-160):
+  // its own count, else the default, else the maximum.
+  @Test
+  void eachBeaconHashesWithItsOwnCountElseTheDefaultElseTheMaximum() {
+    StandardBeacon ownCount = StandardBeacon.builder().name("city").bitLength(16).numberOfPartitions(2).build();
+    Map<String, AttributeValue> item = Map.of("secret", AttributeValue.fromS("alpha"), "city", AttributeValue.fromS("beta"));
+
+    Map<String, AttributeValue> withDefault = encryptedBeacons(
+      config(beacon("secret"), ownCount).maximumNumberOfPartitions(5).defaultNumberOfPartitions(3).build(),
+      item
+    );
+    Map<String, AttributeValue> withoutDefault = encryptedBeacons(
+      config(beacon("secret"), ownCount).maximumNumberOfPartitions(5).build(),
+      item
+    );
+
+    assertEquals(hash("secret", 3, item), withDefault.get("aws_dbe_b_secret"));
+    assertEquals(hash("secret", 5, item), withoutDefault.get("aws_dbe_b_secret"));
+    assertEquals(hash("city", 2, item), withDefault.get("aws_dbe_b_city"));
+    assertNotEquals(hash("secret", 5, item), hash("secret", 3, item));
+  }
+
+  private static Map<String, AttributeValue> encryptedBeacons(BeaconConfig config, Map<String, AttributeValue> item) {
+    BeaconConfigConverter.SearchBeacons search = BeaconConfigConverter.convert(table(config)).orElseThrow();
+    Map<String, byte[]> keys = ((MaybeKeyMap.Keys) search.keyProvider().getKeyMap(new MaybeKeyId.DontUse())).keys();
+    return search.beaconVersion().generateEncryptedBeacons(item, keys, 4);
+  }
+
+  private static AttributeValue hash(String name, int numberOfPartitions, Map<String, AttributeValue> item) {
+    return StandardBeaconHasher
+      .create(name, 16, name, false, numberOfPartitions)
+      .getHash(item, BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, name), 4)
+      .orElseThrow();
   }
 }
