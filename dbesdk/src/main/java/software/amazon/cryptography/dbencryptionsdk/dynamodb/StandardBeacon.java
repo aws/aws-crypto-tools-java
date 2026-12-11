@@ -39,7 +39,8 @@ public final class StandardBeacon {
 
   /**
    * A builder holding this beacon's values. A location that defaulted to the name stays a
-   * default, so renaming the copy moves its location too.
+   * default, so renaming the copy moves its location too; a beacon built over a virtual field keeps
+   * hashing the field.
    */
   public Builder toBuilder() {
     Builder builder = new Builder();
@@ -155,7 +156,8 @@ public final class StandardBeacon {
 
     /**
      * The document path of the value to hash, such as {@code Location.City} or {@code Tags[0]};
-     * defaults to the name. Don't combine it with {@link #virtualField}.
+     * defaults to the name, or to the field's name after {@link #virtualField}. Don't combine the
+     * two.
      */
     public Builder location(String location) {
       this.location = location;
@@ -193,16 +195,16 @@ public final class StandardBeacon {
           .message("Beacon " + name + " has bitLength " + bitLength + "; it must be between 1 and 63.")
           .build();
       }
+      if (location != null && virtualField != null) {
+        throw InvalidConfigurationException
+          .builder()
+          .message(
+            "Beacon " + name + " is given both a virtual field and a location. Use virtualField(...) or location(...), not both."
+          )
+          .build();
+      }
       if (location != null) {
         Required.nonEmpty(location, "location");
-        if (virtualField != null) {
-          throw InvalidConfigurationException
-            .builder()
-            .message(
-              "Beacon " + name + " is given both a virtual field and a location. Use virtualField(...) or location(...), not both."
-            )
-            .build();
-        }
       }
       return new StandardBeacon(this);
     }

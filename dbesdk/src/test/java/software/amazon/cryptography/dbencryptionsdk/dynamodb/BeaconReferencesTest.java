@@ -498,6 +498,16 @@ class BeaconReferencesTest {
       .constructors(CompoundBeaconConstructor.of(CompoundBeaconConstructorPart.required(passed)))
       .build();
     assertDoesNotThrow(() -> config(LISTED).encryptedParts(shared).compoundBeacons(naming).build(), "shared part");
+    // Conversion rejects such a shared part first, whether or not a constructor names it.
+    SignedPart otherSigned = SignedPart.builder().name("signed").prefix("X-").location("a.b").build();
+    assertDoesNotThrow(
+      () ->
+        config(LISTED)
+          .encryptedParts(shared)
+          .compoundBeacons(constructing(CompoundBeaconConstructorPart.required(otherSigned)))
+          .build(),
+      "unnamed shared part"
+    );
 
     EncryptedPart otherPrefix = EncryptedPart.builder().beacon(LISTED).prefix("R-").build();
     assertDoesNotThrow(
@@ -509,7 +519,6 @@ class BeaconReferencesTest {
     );
 
     // A constructor's signed part is skipped too: conversion never reaches it.
-    SignedPart otherSigned = SignedPart.builder().name("signed").prefix("X-").location("a.b").build();
     CompoundBeacon withUnlistedOwnPart = CompoundBeacon
       .builder()
       .name("c")
@@ -702,7 +711,6 @@ class BeaconReferencesTest {
     );
   }
 
-
   @Test
   void aBeaconsFieldIsCheckedBeforeItsStyle() {
     StandardBeacon otherLength = beacon("secret").bitLength(8).build();
@@ -744,6 +752,20 @@ class BeaconReferencesTest {
       )
         .getMessage(),
       "another name listed"
+    );
+  }
+
+  // A beacon passed in a style matches the name-built listed beacon, because equality leaves the
+  // field out; its own field is then checked.
+  @Test
+  void aBeaconPassedOverAFieldThatIsNotListedIsRejectedByBuild() {
+    StandardBeacon overField = StandardBeacon.builder().virtualField(OTHER_FIELD).bitLength(16).build();
+    String message = assertThrowsExactly(InvalidConfigurationException.class, () -> config(LISTED, sharing(overField)).build())
+      .getMessage();
+    assertEquals(
+      "Standard beacon secret, passed to standard beacon shared's style, is built over virtual field secret, but " +
+      "virtualFields lists no field named secret. List the field in virtualFields.",
+      message
     );
   }
 
