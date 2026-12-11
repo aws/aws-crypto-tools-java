@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.BatchWriteItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.DeleteRequest;
 import software.amazon.awssdk.services.dynamodb.model.Put;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.PutRequest;
@@ -136,7 +137,6 @@ class PartitionWritePathTest {
       transforms(beacons(twoPartitions).maximumNumberOfPartitions(4).partitionSelector((item, count, name) -> 3))
     );
 
-    assertEquals(expectedBeacon(2, 3), beacon);
     assertEquals(expectedBeacon(2, 1), beacon);
   }
 
@@ -149,6 +149,27 @@ class PartitionWritePathTest {
     AttributeValue beacon = putBeacon(transforms(secretBeacon().partitionSelector(failing)));
 
     assertEquals(expectedBeacon(1, 0), beacon);
+  }
+
+  @Test
+  void aDeleteChoosesNoPartition() {
+    DynamoDbEncryptionTransforms transforms = transforms(
+      secretBeacon()
+        .maximumNumberOfPartitions(2)
+        .partitionSelector((item, count, name) -> {
+          throw new IllegalStateException("called");
+        })
+    );
+    WriteRequest delete = WriteRequest
+      .builder()
+      .deleteRequest(DeleteRequest.builder().key(Map.of("pk", AttributeValue.fromS("key"))).build())
+      .build();
+
+    BatchWriteItemRequest written = transforms.batchWriteItemInputTransform(
+      BatchWriteItemRequest.builder().requestItems(Map.of(TABLE, List.of(delete))).build()
+    );
+
+    assertEquals(List.of(delete), written.requestItems().get(TABLE));
   }
 
   @Test

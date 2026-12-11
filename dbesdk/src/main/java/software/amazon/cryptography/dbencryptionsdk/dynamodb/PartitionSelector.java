@@ -10,13 +10,17 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * BeaconConfig.Builder#partitionSelector}; without one, each item goes to a random partition.
  *
  * <p>It is called for each item that PutItem, BatchWriteItem or a TransactWriteItems Put writes,
- * and for each ResolveAttributes call, when {@link BeaconConfig#maximumNumberOfPartitions()} is more
- * than 1. A partition outside 0 to {@code numberOfPartitions - 1} fails the call with a {@link
- * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException}. An exception
- * the selector throws fails it too, with that exception as the cause: a {@link
+ * and by {@code resolveVirtualFields} and {@code resolveCompoundBeacons} on {@link
+ * software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms},
+ * when {@link BeaconConfig#maximumNumberOfPartitions()} is more than 1. A partition outside 0 to
+ * {@code numberOfPartitions - 1} fails the call with a {@link
+ * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException}, and a
+ * write is not sent. An exception the selector throws fails the call as for the other components
+ * you implement: a DB-ESDK exception reaches the caller unchanged; an MPL or AWS SDK exception
+ * becomes the DB-ESDK exception of the same kind, with it as the cause; any other exception
+ * becomes the cause of a {@link
  * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException} whose
- * resource is the table, unless the exception is already a DB-ESDK or AWS SDK exception, which keeps
- * its kind. The call is not sent.
+ * resource is the table.
  */
 @FunctionalInterface
 public interface PartitionSelector {
