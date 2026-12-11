@@ -58,6 +58,14 @@ public final class MplFailures {
     ) {
       return decryptMaterialsFailure(failure, attempts);
     }
+    // A caller's component under an MPL keyring or materials manager, which pass its exceptions
+    // through, threw the MPL's exception for its own failure; StructuredEncryption has no kind for it.
+    if (
+      mplBelow(failure) instanceof MaterialProvidersException mpl &&
+      mpl.kind() == software.amazon.cryptography.materialproviders.exceptions.ErrorKind.CUSTOM_COMPONENT
+    ) {
+      return fromComponent(mpl, null);
+    }
     DynamoDbEncryptionException.Builder builder = switch (failure) {
       case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException e -> NoMatchingDataKeyException.builder();
       case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException e -> ServiceException.builder();

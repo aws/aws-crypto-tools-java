@@ -55,6 +55,7 @@ import software.amazon.cryptography.materialproviders.OnDecryptResponse;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
 import software.amazon.cryptography.materialproviders.OnEncryptResponse;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
+import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
@@ -188,6 +189,24 @@ class CustomComponentFailuresTest {
     assertSame(revoked, thrown.getCause());
     assertFalse(thrown.retryable());
     assertEquals(Optional.of(FAILING_KEYRING), thrown.resource());
+  }
+
+  // The MPL's multi keyring passes its generator's exception through unchanged, so the caller's
+  // keyring isn't wrapped; its MPL CustomComponentException still reaches the caller as that kind.
+  @Test
+  void anMplCustomComponentExceptionUnderAnMplKeyringKeepsItsKind() {
+    software.amazon.cryptography.materialproviders.exceptions.CustomComponentException own =
+      new software.amazon.cryptography.materialproviders.exceptions.CustomComponentException("revoked");
+    Keyring multi = MultiKeyring.builder().generator(new FailingKeyring(own, null)).build();
+
+    CustomComponentException thrown = assertThrowsExactly(
+      CustomComponentException.class,
+      () -> encryptor(multi).encryptItem(ITEM)
+    );
+
+    assertSame(own, thrown.getCause());
+    assertEquals("revoked", thrown.getMessage());
+    assertFalse(thrown.retryable());
   }
 
   // The exception's own resource is more specific than the keyring, which stays in the cause chain.

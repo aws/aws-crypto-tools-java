@@ -241,7 +241,8 @@ public final class CmmMaterialResolver {
       case CRYPTOGRAPHIC -> MplCryptographicFailures.isFailedCheck((CryptographicException) failure)
         ? VerificationFailedException.builder()
         : SecurityProviderException.builder();
-      // INTERNAL, CUSTOM_COMPONENT (which the MPL doesn't raise), and any kind added to the MPL later.
+      // INTERNAL, CUSTOM_COMPONENT (StructuredEncryption has no kind for a caller's component; the
+      // MPL exception stays the cause), and any kind added to the MPL later.
       default -> InternalException.builder();
     };
     return builder

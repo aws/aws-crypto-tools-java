@@ -101,7 +101,7 @@ Status: draft for planning, 2026-11-23 (key store moved to `materialproviders.ke
 
 An exception's cause is the exception it was made from, as in the AWS SDK for Java v2: an AWS SDK, JCE or caller's exception, or another MPL exception, such as a child keyring's failure under a multi keyring's `InvalidMaterialsException`. Each keeps its own cause, so a stack trace goes down to where the failure started. A `NoMatchingDataKeyException` lists every attempt in `failures()`; a single attempt is also its cause, and several attempts are suppressed exceptions. `errorCode()` and `requestId()` are read from the first AWS SDK service exception in the cause chain, so an MPL exception caused by another MPL exception reports the inner one's. `getMessage()` appends the service, resource, error code and request ID to the message.
 
-The 13 kinds are VALIDATION, INVALID_MATERIALS, ENCRYPTION_CONTEXT_MISMATCH, NO_MATCHING_DATA_KEY, CRYPTOGRAPHIC, ACCESS_DENIED, RESOURCE_NOT_FOUND, THROTTLING, CONFLICT, SERVICE, DISPATCH, CUSTOM_COMPONENT and INTERNAL. No MPL exception has the kind CUSTOM_COMPONENT yet: an exception thrown by customer code passes through unchanged.
+The 13 kinds are VALIDATION, INVALID_MATERIALS, ENCRYPTION_CONTEXT_MISMATCH, NO_MATCHING_DATA_KEY, CRYPTOGRAPHIC, ACCESS_DENIED, RESOURCE_NOT_FOUND, THROTTLING, CONFLICT, SERVICE, DISPATCH, CUSTOM_COMPONENT and INTERNAL. The library never creates a `CustomComponentException` itself: a customer's component throws it to report its own failure, and an exception thrown by customer code otherwise passes through unchanged.
 
 ### Before and after
 
