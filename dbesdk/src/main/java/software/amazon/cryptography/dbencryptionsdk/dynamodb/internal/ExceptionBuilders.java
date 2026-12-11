@@ -55,13 +55,17 @@ public final class ExceptionBuilders {
    * where the failure happened, followed by {@code failure}'s message. {@code failure} is the
    * cause, and its service, resource, retry kind and failed attempts are kept. A {@link
    * CustomComponentException}'s cause stays the caller's own exception, which is what a caller
-   * who catches one reads from {@code getCause()}.
+   * who catches one reads from {@code getCause()}. A {@link NoMatchingDataKeyException} keeps its
+   * encrypted data keys.
    */
   public static DynamoDbEncryptionException located(
     DynamoDbEncryptionException failure,
     String context
   ) {
-    return forKind(failure.kind())
+    DynamoDbEncryptionException.Builder builder = failure instanceof NoMatchingDataKeyException noMatch
+      ? NoMatchingDataKeyException.builder().encryptedDataKeys(noMatch.encryptedDataKeys())
+      : forKind(failure.kind());
+    return builder
       .message(context + failure.getMessage())
       .cause(failure instanceof CustomComponentException ? failure.getCause() : failure)
       .service(failure.service().orElse(null))

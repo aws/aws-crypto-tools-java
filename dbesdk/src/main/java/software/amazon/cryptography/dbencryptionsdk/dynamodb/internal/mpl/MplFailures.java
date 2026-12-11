@@ -7,6 +7,7 @@ import java.util.List;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.exception.SdkServiceException;
 import software.amazon.awssdk.core.retry.RetryUtils;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
@@ -82,6 +83,37 @@ public final class MplFailures {
       .resource(resource(failure.resource()))
       .retryKind(retryKind(failure))
       .build();
+  }
+
+  /**
+   * As {@link #fromStructuredEncryption}, for the decrypt of one item whose header is {@code
+   * header}: a {@link NoMatchingDataKeyException} also describes the item's encrypted data keys, so
+   * the caller can tell which keys the item needs. When the header doesn't describe them, the
+   * failure is returned without them; describing never replaces the decrypt failure.
+   */
+  public static DynamoDbEncryptionException fromItemDecrypt(StructuredEncryptionException failure, byte[] header) {
+    DynamoDbEncryptionException converted = fromStructuredEncryption(failure);
+    if (!(converted instanceof NoMatchingDataKeyException noMatch)) {
+      return converted;
+    }
+    List<EncryptedDataKeyDescription> encryptedDataKeys;
+    try {
+      encryptedDataKeys = EncryptedDataKeyDescription.fromHeader(header);
+    } catch (DynamoDbEncryptionException undescribable) {
+      return converted;
+    }
+    NoMatchingDataKeyException described = NoMatchingDataKeyException
+      .builder()
+      .message(noMatch.getMessage())
+      .cause(noMatch.getCause())
+      .service(noMatch.service().orElse(null))
+      .resource(noMatch.resource().orElse(null))
+      .retryKind(noMatch.retryKind().orElse(null))
+      .failures(noMatch.failures())
+      .encryptedDataKeys(encryptedDataKeys)
+      .build();
+    described.setStackTrace(noMatch.getStackTrace());
+    return described;
   }
 
   /**

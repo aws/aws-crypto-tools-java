@@ -169,7 +169,7 @@ public final class ItemEncryptorCore {
         materials
       );
     } catch (StructuredEncryptionException e) {
-      throw MplFailures.fromStructuredEncryption(e);
+      throw MplFailures.fromItemDecrypt(e, headerBytes);
     }
     requireValidAttributeNames(decrypted.structure());
 

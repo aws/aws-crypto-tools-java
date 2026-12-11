@@ -127,6 +127,10 @@ class FailureKindsTest {
       () -> encryptor(rawAes("reader", (byte) 2)).decryptItem(item)
     );
     assertFalse(thrown.retryable());
+    // NoMatchingDataKeyExample: the item's one data key is the writer's raw keyring's.
+    assertEquals(1, thrown.encryptedDataKeys().size());
+    assertEquals("writer", thrown.encryptedDataKeys().get(0).keyProviderId());
+    assertEquals(Optional.empty(), thrown.encryptedDataKeys().get(0).keyProviderInfo());
   }
 
   // NoMatchingDataKeyExample: a multi keyring whose generator is for another key and whose child

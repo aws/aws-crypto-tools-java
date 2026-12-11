@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
 import java.util.List;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription;
 
 /**
  * The keyring found no encrypted data key on the item that it can decrypt, usually because the item
@@ -13,8 +14,20 @@ public final class NoMatchingDataKeyException extends DynamoDbEncryptionExceptio
 
   private static final long serialVersionUID = 1L;
 
-  private NoMatchingDataKeyException(DynamoDbEncryptionException.BuilderImpl builder) {
+  private final List<EncryptedDataKeyDescription> encryptedDataKeys;
+
+  private NoMatchingDataKeyException(BuilderImpl builder) {
     super(builder);
+    this.encryptedDataKeys = builder.encryptedDataKeys;
+  }
+
+  /**
+   * The encrypted data keys of the item that could not be decrypted, as its header describes them,
+   * so you can tell which keys the item was encrypted for. Empty when the failure is not about one
+   * item, or when the item's header does not describe its keys.
+   */
+  public List<EncryptedDataKeyDescription> encryptedDataKeys() {
+    return encryptedDataKeys;
   }
 
   @Override
@@ -47,6 +60,9 @@ public final class NoMatchingDataKeyException extends DynamoDbEncryptionExceptio
     @Override
     Builder failures(List<? extends DynamoDbEncryptionException> failures);
 
+    /** Sets {@link NoMatchingDataKeyException#encryptedDataKeys()}; empty when not set. */
+    Builder encryptedDataKeys(List<EncryptedDataKeyDescription> encryptedDataKeys);
+
     @Override
     NoMatchingDataKeyException build();
   }
@@ -54,6 +70,8 @@ public final class NoMatchingDataKeyException extends DynamoDbEncryptionExceptio
   private static final class BuilderImpl
     extends DynamoDbEncryptionException.BuilderImpl
     implements Builder {
+
+    private List<EncryptedDataKeyDescription> encryptedDataKeys = List.of();
 
     @Override
     public Builder message(String message) {
@@ -88,6 +106,12 @@ public final class NoMatchingDataKeyException extends DynamoDbEncryptionExceptio
     @Override
     public Builder failures(List<? extends DynamoDbEncryptionException> failures) {
       setFailures(failures);
+      return this;
+    }
+
+    @Override
+    public Builder encryptedDataKeys(List<EncryptedDataKeyDescription> encryptedDataKeys) {
+      this.encryptedDataKeys = List.copyOf(encryptedDataKeys);
       return this;
     }
 
