@@ -675,9 +675,11 @@
     }
   },
   "run": {
-    "active": true,
+    "active": false,
     "assignment": "Assigned run: work through the rest of the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (item 1 first: the test server's GetEncryptedDataKeyDescription handler, then the decision-ID sweep and the beacon follow-ups, then component B and the multi-tenant key source, then the naming sweep), after watching the conformance workflow for the newest push; stop cleanly between components when the session gets long, with progress on disk and planning/work-queue.md updated. Full text: operator assignment of 2026-12-11.",
+    "ended": "2026-12-11T02:34:05Z",
     "report": ".agent-reports/dbesdk-native-java/runs/2026-12-11-1.md",
+    "seconds": 5409,
     "started": "2026-12-11T01:03:56Z",
     "stop_blocks": 0
   },
@@ -896,6 +898,15 @@
       "report": ".agent-reports/dbesdk-native-java/runs/2026-12-10-4.md",
       "seconds": 11791,
       "started": "2026-12-10T21:34:25Z",
+      "stop_blocks": 0
+    },
+    {
+      "active": false,
+      "assignment": "Assigned run: work through the rest of the dbesdk-native-java work queue on dbesdk-native-java-unverified, one component at a time (item 1 first: the test server's GetEncryptedDataKeyDescription handler, then the decision-ID sweep and the beacon follow-ups, then component B and the multi-tenant key source, then the naming sweep), after watching the conformance workflow for the newest push; stop cleanly between components when the session gets long, with progress on disk and planning/work-queue.md updated. Full text: operator assignment of 2026-12-11.",
+      "ended": "2026-12-11T02:34:05Z",
+      "report": ".agent-reports/dbesdk-native-java/runs/2026-12-11-1.md",
+      "seconds": 5409,
+      "started": "2026-12-11T01:03:56Z",
       "stop_blocks": 0
     }
   ]
