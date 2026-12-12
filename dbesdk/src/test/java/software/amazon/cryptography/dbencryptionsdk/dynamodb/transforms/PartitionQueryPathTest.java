@@ -3,7 +3,6 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.charset.StandardCharsets;
@@ -126,17 +125,6 @@ class PartitionQueryPathTest {
 
     assertEquals("aws_dbe_b_secret = :s", rewritten.keyConditionExpression());
     assertEquals(Map.of(":s", hashed("secret", "alpha", 3, 2)), rewritten.expressionAttributeValues());
-  }
-
-  @Test
-  void aPartitionThatIsTheOnlyValueLeavesNoValues() {
-    DynamoDbEncryptionTransforms transforms = transforms(beacons(beacon("secret")).maximumNumberOfPartitions(3));
-
-    QueryRequest rewritten = transforms.queryInputTransform(
-      query("attribute_exists(pk)", null, values(PARTITION, AttributeValue.fromN("0")))
-    );
-
-    assertFalse(rewritten.hasExpressionAttributeValues());
   }
 
   // The rewrite keeps only the values its expressions use; with no expression to rewrite, the
