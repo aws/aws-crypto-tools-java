@@ -158,11 +158,32 @@ class PartitionQueryPathTest {
   void anEncryptedFieldQueriedWithoutAPartitionIsRejected() {
     DynamoDbEncryptionTransforms transforms = transforms(beacons(beacon("secret")).maximumNumberOfPartitions(3));
 
-    assertEquals(
-      "When numberOfPartitions is greater than one, Values must contain :aws_dbe_partition",
-      rejected(transforms, query("pk = :p", "secret = :s", values(":p", AttributeValue.fromS("k"), ":s", AttributeValue.fromS("a"))))
-        .getMessage()
+    String expected = "When numberOfPartitions is greater than one, Values must contain :aws_dbe_partition";
+    Map<String, AttributeValue> values = values(":p", AttributeValue.fromS("k"), ":s", AttributeValue.fromS("a"));
+
+    assertEquals(expected, rejected(transforms, query("pk = :p", "secret = :s", values)).getMessage(), "in the filter");
+    assertEquals(expected, rejected(transforms, query("secret = :s", "pk = :p", values)).getMessage(), "in the key condition");
+    QueryRequest named = query("pk = :p", "#n = :s", values).toBuilder().expressionAttributeNames(Map.of("#n", "secret")).build();
+    assertEquals(expected, rejected(transforms, named).getMessage(), "written as #n");
+  }
+
+  // A compound beacon is not an encrypted attribute, so a query of one needs no partition.
+  @Test
+  void aCompoundBeaconQueryNeedsNoPartition() {
+    StandardBeacon secret = beacon("secret");
+    CompoundBeacon compound = CompoundBeacon
+      .builder()
+      .name("compound")
+      .separator('.')
+      .encrypted(EncryptedPart.builder().beacon(secret).prefix("S-").build())
+      .build();
+    DynamoDbEncryptionTransforms transforms = transforms(beacons(secret).compoundBeacons(compound).maximumNumberOfPartitions(3));
+
+    QueryRequest rewritten = transforms.queryInputTransform(
+      query("compound = :c", null, values(":c", AttributeValue.fromS("S-a")))
     );
+
+    assertEquals("aws_dbe_b_compound = :c", rewritten.keyConditionExpression());
   }
 
   // Only plaintext attributes are searched, so no partition is needed; partition 0 is used.
@@ -183,11 +204,17 @@ class PartitionQueryPathTest {
     Map<AttributeValue, String> reasons = new LinkedHashMap<>();
     reasons.put(AttributeValue.fromS("1"), "Value of :aws_dbe_partition is not numeric (i.e. 'N')");
     reasons.put(AttributeValue.fromN("1.0"), "The character '.' is not a valid decimal digit.");
+    reasons.put(AttributeValue.fromN(""), "An empty string is not a valid number.");
+    reasons.put(AttributeValue.fromN("-"), "An empty string is not a valid number.");
     reasons.put(AttributeValue.fromN("-1"), "Value of :aws_dbe_partition out of range.");
     reasons.put(AttributeValue.fromN("2147483648"), "Value of :aws_dbe_partition out of range.");
     reasons.put(
       AttributeValue.fromN("3"),
       ":aws_dbe_partition specified in FilterExpression was 3 must be less than the number of partitions: 3"
+    );
+    reasons.put(
+      AttributeValue.fromN("2147483647"),
+      ":aws_dbe_partition specified in FilterExpression was 2147483647 must be less than the number of partitions: 3"
     );
 
     reasons.forEach((partition, reason) ->
@@ -200,19 +227,23 @@ class PartitionQueryPathTest {
     );
   }
 
-  // The key condition's beacon has 2 partitions, so 2 queries cover the table's 4; partition 3
-  // is then not a query of its own.
+  // The key condition's beacon has 2 partitions, so 2 queries cover the table's 4; partitions 2
+  // and 3 are then not queries of their own.
   @Test
   void aPartitionPastTheNumberOfQueriesIsRejected() {
     DynamoDbEncryptionTransforms transforms = transforms(
       beacons(beacon("secret", 2), beacon("other")).maximumNumberOfPartitions(4)
     );
 
-    assertEquals(
-      "Partition number was 3 but should have been less than number of queries : 2",
-      rejected(transforms, query("secret = :s", null, values(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("3"))))
-        .getMessage()
-    );
+    for (int partition : new int[] { 2, 3 }) {
+      assertEquals(
+        "Partition number was " + partition + " but should have been less than number of queries : 2",
+        rejected(
+          transforms,
+          query("secret = :s", null, values(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN(String.valueOf(partition))))
+        ).getMessage()
+      );
+    }
   }
 
   // Two queries cover a table of 4 partitions, so the query for partition 1 also reads partition

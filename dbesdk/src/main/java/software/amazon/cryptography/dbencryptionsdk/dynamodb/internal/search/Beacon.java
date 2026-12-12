@@ -68,6 +68,7 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
    * How many queries cover every partition of this beacon for a query value (SearchInfo.dfy
    * {@code Beacon.getNumQueries}), at most {@code maximum}.
    *
+   * @param maximum the table's maximum number of partitions
    * @param value the compared value as a string; "" for a value of another type
    */
   int numberOfQueries(int maximum, String value);
