@@ -5954,6 +5954,13 @@
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
       "probe": "R6 dropped the missing-value check (NullPointerException): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "test": "aLongRunOfSpacesBeforeATokenIsSkipped",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "R8 restored one call per space: failed (StackOverflowError)"
     }
   ]
 }
