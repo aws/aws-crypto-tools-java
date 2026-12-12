@@ -1,0 +1,12 @@
+# MergeMain discovery checklist (run 2026-12-11-3)
+- [x] 1. Dafny source tree: MPL origin/main dab800a2 (fetched 2026-12-11); DB-ESDK origin/main 2c5c6d2e. This repo's origin/main eb51b79e (#34).
+- [x] 2. Smithy model: Dafny's MPL errors (`AwsCryptographicMaterialProvidersException`, `CollectionOfErrors`, opaque) carry no kind, service or retry information, so there is no Dafny behavior for these details.
+- [x] 3. .dfy: none to port; the observable DB-ESDK behavior to keep is pinned by the branch's own tests (spec section 0).
+- [x] 4. Contracts: main's `ErrorKind` (one class per kind), `MaterialProvidersException` (builder constructor, `Optional` accessors, retry kind fixed at build, `getMessage()` suffix), `Resource.toString` (identifiers only).
+- [x] 5. Tests: MPL exceptions/keyring tests and the old-API adapter adapted; DB-ESDK `DependencyExceptionsTest.anMplFailureKeepsItsMessageAndDetails` added; probes in the trust ledger.
+- [x] 6. Spec prose: none for exception types (MPL and DB-ESDK specs define no error classes).
+- [x] 7. Non-obvious: main's `errorCode()`/`requestId()` read the whole chain (D-049 superseded for the MPL); the MPL's one cryptographic kind loses the verification/provider split; main's whole build file would drop the branch's MPL build.
+- [x] 8. Non-goals: the MPL does not wrap a caller component's exceptions in its new `CustomComponentException`; no builder-only rewrite of the MPL's ~300 constructor calls.
+- [x] 9. Spec written: MergeMain.md.
+- [x] 10. Source pointers: MergeMain.md section 8.
+- [x] 11. Decisions: built under D-095. Listed for the operator in run 2026-12-11-3's report: the MPL subclasses' constructors kept next to the builders; a raw keyring's per-key mismatch as a `NoMatchingDataKeyException` with no failures (the MPL work branch uses `ValidationException`); the cause-based split of `CRYPTOGRAPHIC`; `CUSTOM_COMPONENT` mapped to `InternalException` and the MPL not wrapping callers' exceptions; branch key IDs in copied messages (D-036).

@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1 and 2026-12-11-2)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2 and 2026-12-11-3)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -38,6 +38,15 @@ Update it at the end of every run (done items out, new decisions in).
   only); no Dafny-compiled code in the native APIs or the test runner; native MPL only; delete files by
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
+## BLOCKED: read first
+`blocked.md` has an open entry (MergeMain, run 2026-12-11-3): no run starts until the operator answers its decision
+(a StructuredEncryption counterpart for the MPL kind `CUSTOM_COMPONENT`, O-019) and closes the entry. MergeMain's code is
+committed locally on this worktree's branch and NOT pushed (502f280 merge of origin/main eb51b79e, 871aacc, bbd25ef,
+ce0ed5d, 6ff2f2d). After the answer: build the counterpart (if (a)), re-run the full MPL suite (last full run green at
+bbd25ef), AutoSDE in parts and the independent reviewer (MergeMain-5), `set-status MergeMain done`, push, watch the
+conformance run. The review base used for MergeMain is the branch at 41bf972 plus main's nine exception files verbatim
+(run 2026-12-11-3 "Done"); HF-19 explains why and how. Then scratch-compile PR #16 (14 of 24 after MergeMain).
+
 ## Build next, in this order (one component per session when each is large; stop between components)
 Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (run 2026-12-09-2);
 ErrorFollowups and CustomComponentErrors (run 2026-12-10-1); OneErrorFormat (run 2026-12-10-2); ComponentResources,
@@ -45,6 +54,7 @@ QueryAndConfigChecks, MplKeyStoreSdkErrors, EncryptedDataKeyDescription (run 202
 EncryptedDataKeyDescriptionServer (edk-description declared), DecisionIdSweep (D-050), BeaconFollowups (D-055..D-058)
 and the D-053 silent-skip report `planning/silent-skip-report.md` (run 2026-12-11-1, pushed 4f32ffda);
 B1-PartitionConfiguration and B2-PartitionWritePath (run 2026-12-11-2, pushed 43951d79; specs in `dbesdk-behavior/`).
+0. MergeMain (D-095), blocked as above.
 1. Beacon component B, per `planning/beacon-partitions-proposal.md` (read it first; it has Dafny's behavior with line
    numbers at 2c5c6d2e and the public shapes; its `OptionalInt` for the two `BeaconConfig` counts is superseded by
    O-035: they are resolved `int`s, see run 2026-12-11-2). B-1 and B-2 are done. Next: B-3 query path
@@ -57,22 +67,24 @@ B1-PartitionConfiguration and B2-PartitionWritePath (run 2026-12-11-2, pushed 43
    it then; `SearchInfo.beaconizeQuery` and `filterResults` still pass partition 0); B-4 the test server's
    `GetNumberOfQueries` handler (`beacon-partitions` stays undeclared with `searchable-encryption`, O-032). Then the
    multi-tenant key source (`BeaconKeySource.multipleBeaconKeys(String)`, O-028). `BasicSearchableEncryptionExample.java`
-   comes off the exclusion list only if decision 2 of run 2026-12-11-1 is answered (its `transformClient.partitionQueries`
-   call conflicts with D-027). Scratch-compile PR #16 after B lands.
-2. NamingSweep (D-059), last, mechanical commits only.
-After B-3 and after the key source, scratch-compile PR #16 (not yet done for this batch). Then the
-   `ExpressionTokenizer.makeAttr` catch narrowing (run 2026-12-11-1 decision 8; only if it changes no Dafny behavior,
-   else list it).
+   stays excluded until the operator edits main's example to `config.partitionQueries(queryRequest)` (D-096); once
+   `partitionQueries` exists, list the exact replacement lines under "Actions for the operator". Scratch-compile PR #16 after B lands.
+2. D-097: widen the constructor skip to every shared encrypted part (message-only; commit 97a104a9's idea) with the
+   matching test (run 2026-12-11-1 decision 11). D-099: narrow `ExpressionTokenizer.makeAttr`'s catch to `TermLoc.make`'s
+   parse failure only if it changes no Dafny behavior, else list it.
+3. NamingSweep (D-059), last, mechanical commits only, with D-098: replace the "behavior spec §N" citations in shipped
+   code (45 lines in 33 files, `git grep -ni "behavior spec"`) with the Dafny file and function each came from.
+After B-3, scratch-compile PR #16.
 Scratch-compile procedure: run 2026-12-10-1's report; run 2026-12-11-1 got 15 of 24 at PR #16 head 5929f1b8 (same files
 as run 2026-12-10-4).
 
 ## Decisions still with the operator (list, don't build on them)
+- Run 2026-12-11-3's report lists 9 from MergeMain; decision 1 (the `CUSTOM_COMPONENT` counterpart) unblocks it.
+  D-095 to D-100 record run 2026-12-11-1's decisions 1, 2, 3, 7, 8 and 10 (answered "Sure").
 - Run 2026-12-11-2's report lists 5 new (the beacon count's `OptionalInt`, `int` setters that can't unset, the
   selector's threading contract, `CallerComponents.partitionNumber`'s package, the selector's positional signature).
   None blocks B-3.
-- Run 2026-12-11-1's report lists 11, first among them origin/main's MPL base exception (#34, eb51b79e), which is not
-  merged into this branch because it conflicts in 7 files and with D-077. None blocks item 1 except decision 2 (the
-  example's `partitionQueries` call), which only blocks lifting the example's exclusion.
+- Run 2026-12-11-1's decisions 4, 5, 6, 9 (and 11, which follows D-097) are still open.
 - Run 2026-12-10-4's report lists 10 (resource names for lambdas, the materials manager cause chain, resource
   `toString`, the PutItem order, the D-084 message, the non-binary header kind, the description example on main,
   and three for the spec and MPL owners). Still open.
@@ -87,4 +99,7 @@ as run 2026-12-10-4).
   `bug-list.json`; add commons conformance tests for `ResolveAttributes`.
 - DB-ESDK spec: `footer.md` 96 -> 103; optionally Dafny's share-chain and duplicate-shared-part rules.
 - PR #16: the edits D-051 and the key store names need; post the description update.
-- The MPL owners: the error-metadata proposal (Chorus G3fLvrPe62fc).
+- The MPL owners: the error-metadata proposal (Chorus G3fLvrPe62fc); a retry-kind hook in `AbstractBuilder`, a
+  raw-message accessor and a failed-check accessor on `CryptographicException` (run 2026-12-11-3 decisions 2, 4, 9).
+- PR #16: `CustomKeyringErrorsExample.java` line 214 needs `CryptographicException` (run 2026-12-11-3).
+- DB-ESDK owners (D-100): `ConfigToInfo.dfy` 336 message says "<= 255" while 255 is rejected.

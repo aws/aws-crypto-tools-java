@@ -440,6 +440,18 @@
       "status": "done",
       "updated": "2026-11-30T19:17:53Z"
     },
+    "MergeMain": {
+      "attempts": {
+        "independent-review:CUSTOM_COMPONENT maps to InternalException (D-034)": 3
+      },
+      "base": "41bf97236b54d568abf44d08657887d56d41d5fc",
+      "features": [
+        "structured-encryption",
+        "ddb-transforms"
+      ],
+      "status": "blocked",
+      "updated": "2026-12-11T23:59:55Z"
+    },
     "ModelValueMethods": {
       "attempts": {},
       "base": "c3d86e80b57ed7fe24b8a76558adc09ac6b77ef3",

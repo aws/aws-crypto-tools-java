@@ -5499,6 +5499,314 @@
       "component": "B2-PartitionWritePath",
       "status": "TRUSTED",
       "probe": "Q14 BatchWriteItem delete called the selector: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/MaterialProvidersExceptionTest.java",
+      "test": "(main #34, whole class)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "B1 getMessage without the request ID: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ServiceTest.java",
+      "test": "(main #34, whole class)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "B2 DYNAMODB printed \"DynamoDB\": failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "theOnlyAttemptIsTheCauseAndSeveralAreSuppressed",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "M1 sole failure not set as cause: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "aWrappedMplExceptionIsTheCause, metadataComesFromTheConstructorAndTheCauseChain",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "expectations follow main errorCode() over the chain; failed against the branch base (direct cause only) before adaptation"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/NoMatchingDataKeyRetryTest.java",
+      "test": "retryableWhenAnyFailureIsRetryable",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "M2 DispatchException default none: failed; M3 cause-chain SDK ignored: failed; M9 attempts ignored: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "eachRetryableFailureHasItsRetryKind",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "new; M4 SERVER->TRANSIENT, M8 throttling class retry kind overwritten, M10 throttling branch removed, M11 constructor derivation removed: each failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "errorCodes, from() helper",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "message with main suffix; Optional accessors; M5-style resource text change would fail the suffix assertion (resource toString pinned)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/primitives/RsaDecryptFailureTest.java",
+      "test": "(renamed kinds only)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "mechanical rename VerificationFailed/SecurityProvider -> CryptographicException; kind assertion fails if Rsa threw another class (compile-checked rename, assertions unchanged)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/NativeApiTest.java",
+      "test": "(renamed kinds only)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "mechanical rename; assertions unchanged"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keyrings/AwsKmsHierarchicalKeyringTest.java",
+      "test": "decryptFailureKinds",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "message now pinned with the branch key suffix; failed before the expectation change (full suite run)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keystore/DynamoDbKeyStoreTest.java",
+      "test": "failureKinds",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "messages pinned with main suffix; failed three times before the expectation changes (full suite run)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/KmsKeyringsNativeApiTest.java",
+      "test": "kmsFailuresHaveAKindAndTheSdkCause, unexpectedResponsesAreServiceFailures",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "M5 KmsKeyResource printed in the old form: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/KmsAsymmetricKeyringsNativeApiTest.java",
+      "test": "ecdhKeyringErrorKinds",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "message pinned with key suffix; failed before the expectation change"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/Errors.java",
+      "test": "(test adapter; differential tests)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "M6 message() not stripping the suffix: AwsKmsKeyringTest failed; M7 raw-key mismatch rule removed: RawAesKeyringTest failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/keystore/internal/KeyStoreConvert.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6 (differential key store tests)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/MaterialProviders.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/AlgorithmSuite.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/Boundary.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/CommitmentPolicies.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/Materials.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/NativeCache.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/NativeCmm.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/internal/NativeKeyring.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/primitives/AtomicPrimitives.java",
+      "test": "(test adapter)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "uses Errors.message; covered by M6"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "eachMplKindBecomesItsStructuredEncryptionKind and the details test",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "P1 CRYPTOGRAPHIC->SecurityProvider: failed; P2 DISPATCH->Service: failed; P3 errorCode not copied: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/DependencyExceptionsTest.java",
+      "test": "anMplFailureKeepsItsMessageAndDetails",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "new; P8 service dropped, P10 message replaced, P11 retry kind dropped: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/DependencyExceptionsTest.java",
+      "test": "everyMplKind..., everyMplExceptionClass...",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "P5 DISPATCH->Service in sameKind: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aDataKeyForAnotherKeyIsNoMatchAndAProviderFailureIsAFailedCheck and the encrypt kinds",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "P4 CRYPTOGRAPHIC->SecurityProvider: failed; P6 SERVER->TRANSIENT: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "failuresListsNestedAttemptsInOrderWithTheirOwnDetails and the priority cases",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "P7 THROTTLING->SERVER: CustomComponentFailuresTest and FailureKindsTest failed; message suffix pinned"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "(renamed kinds only)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "P7 and P9 (own resource dropped): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FullCauseChainTest.java",
+      "test": "aCallKmsNeverAnsweredIsAtTheBottomWithItsOwnCause, aDataKeyForAnotherKeyEndsAtTheMplAttempt",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "failed before the DispatchException name and the first-level findCause rule; P9 own resource dropped: suite failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+      "test": "serviceFailuresKeepTheirDetails",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "P9 own resource dropped: failed; message suffix pinned"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyReadFailuresTest.java",
+      "test": "(MPL kinds table)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "P5 DISPATCH->Service: failed"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "eachMplKindBecomesItsStructuredEncryptionKind (cause cases)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "S1 no-cause rule removed, S2 AEADBadTag rule removed, S3 Bouncy Castle rule removed, S4 superclass walk removed: each failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/FailureKindsTest.java",
+      "test": "aDataKeyForAnotherKeyIsNoMatchAndAProviderFailureKeepsItsKind",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "S5 provider arm mapped to VerificationFailed in MplFailures: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/MultiAttemptKindTest.java",
+      "test": "VERIFICATION_FAILED before SECURITY_PROVIDER cases (restored with NoSuchAlgorithm causes)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "S5: suite failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconKeyReadFailuresTest.java",
+      "test": "provider-failure row (NoSuchAlgorithm cause)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "S5: suite failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "eachRetryableFailureHasItsRetryKind (builder and throttling rows)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "B3 builder cause() without derivation, B4 explicit retryKind not remembered, B6 throttling default none: each failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/ErrorMetadataTest.java",
+      "test": "theOnlyAttemptIsTheCauseAndSeveralAreSuppressed (explicit cause, reused builder)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "M12 sole failure not suppressed next to another cause: failed; B5 building mutates the builder: failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/NativeApiTest.java",
+      "test": "anAesGcmDecryptFailureIsCryptographicWithTheJcaExceptionAsTheCause",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "asserts the cause identity; a decryptFailure that dropped or replaced the cause would fail assertSame (S1-S4 depend on it)"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keyrings/AwsKmsHierarchicalKeyringTest.java",
+      "test": "decryptFailureKinds",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "now uses the configured branchKey, not the resource under test"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/NoMatchingDataKeyRetryTest.java",
+      "test": "retryableWhenAnyFailureIsRetryable (wrapped SDK attempt, builder cause)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "C1 wrapped SDK attempt ignored: failed; C2 builder cause() without derivation: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/DependencyExceptionsTest.java",
+      "test": "everyMplExceptionClassConvertsToTheClassOfItsKind (CUSTOM_COMPONENT)",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "C3 CUSTOM_COMPONENT arm removed (falls to InternalException): failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "anMplCustomComponentExceptionUnderAnMplKeyringKeepsItsKind",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "C4 fromStructuredEncryption ignoring the MPL CUSTOM_COMPONENT below: failed (InternalException)"
     }
   ]
 }

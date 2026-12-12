@@ -254,3 +254,19 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   settings), or state in `dbesdk-native-java-overview` "Local checks" that a test-server handler change that adds no
   listener, bind or auth change needs no builder-security review in an unattended run.
 - Status: open
+
+## HF-19: autosde-review.sh can't review a merge component or a diff over about 128 KB
+- Date / component: 2026-12-11, MergeMain (run 2026-12-11-3)
+- What happened: the MergeMain diff (main's files plus the adaptation, 210 KB) was over the 180 KB limit. A narrower
+  base can't be passed, because the script diffs `base...HEAD` and only an ancestor works. At 176 KB the submission
+  failed with `/usr/bin/jq: Argument list too long` and the service answered "/packages Field required", so the real
+  limit is the 128 KB per-argument limit, not 180 KB. I built throwaway commits (base plus main's files, and the
+  branch tree on top) in a temporary worktree and reviewed three parts.
+- Cost: wasted time, about 20 minutes, and a review in three parts instead of one.
+- Root cause: missing script support (argument size, no way to exclude merged-in files, no path filter).
+- Proposed fix: `skills/dbesdk-native-java-pre-review/scripts/autosde-review.sh`: build the payload with
+  `jq -n --rawfile diff <tmpfile>` (or `--slurpfile`) instead of `--arg diff "$diff"`, and accept optional pathspecs after
+  the session id (`autosde-review.sh <repo> <base> <out> [session] [-- <pathspec>...]`) so a component can be reviewed in
+  parts or exclude files taken verbatim from main. In SKILL.md section 1, add: "For a merge of origin/main, pass the
+  merge's first parent as the base and exclude the files taken from main verbatim with pathspecs."
+- Status: open

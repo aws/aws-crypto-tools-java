@@ -75,7 +75,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-019 | Encryption context mismatch stays `VerificationFailedException` | approved (2026-12-03) |
 | D-020 | Decrypt: an AWS-answered error keeps its own kind (amends O-018) | superseded by D-031 (2026-12-08) |
 | D-021 | DB-ESDK's own `Service`, `RetryKind` and resource types; no MPL error type in a DB-ESDK signature | approved (2026-12-03); names amended by D-029 |
-| D-022 | Native MPL kinds: split `CryptographicException`, `NoResponseException`, `IncorrectDataKeyException`, sealed `Resource`, `keyId()` | approved (2026-12-03); nullable accessors replaced by D-029 |
+| D-022 | Native MPL kinds: split `CryptographicException`, `NoResponseException`, `IncorrectDataKeyException`, sealed `Resource`, `keyId()` | approved (2026-12-03); nullable accessors replaced by D-029; MPL kinds superseded by D-095 |
 | D-023 | `DynamoDbEncryptionException.failures()` | approved (2026-12-03) |
 | D-024 | `EncryptedDataKeyDescription`, `encryptedDataKeys()`, `retryKind()`, `isCredentialsFailure()` in the error-handling run | approved (2026-12-03); name amended by D-029 |
 | D-025 | Null arguments stay `NullPointerException` | approved (2026-12-03) |
