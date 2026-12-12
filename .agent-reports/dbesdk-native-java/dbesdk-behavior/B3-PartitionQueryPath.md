@@ -41,7 +41,9 @@ Order: (1) `ExtractPartition`, (2) number of queries, (3) partition < number of 
   :aws_dbe_partition". Partition 0. A compound beacon is not an encrypted attribute, so querying one needs no partition.
 - Partition >= number of queries: "Partition number was P but should have been less than number of queries : Q".
 - Beaconize (`DoBeaconize`) with the values left after extraction:
-  - When the number of queries equals the maximum, or `maximum - partition <= queries`, or there is no filter or no
+  - (Section 2's "Could not find new name", when all 676 new names hold other values, is reachable from a request, so
+  native reports it as `UnsupportedRequestException`.)
+- When the number of queries equals the maximum, or `maximum - partition <= queries`, or there is no filter or no
     value: one rewrite for `partition`.
   - Otherwise the filter is rewritten for partitions `partition, partition + Q, partition + 2Q, ...` below the maximum.
     The key condition, names and first values come from the first rewrite. Each later rewrite's values are merged in
@@ -55,7 +57,8 @@ Order: (1) `ExtractPartition`, (2) number of queries, (3) partition < number of 
 ## 3. Scan (`ScanInputForBeacons`, table with beacons)
 - `:aws_dbe_partition` in the values fails, "A value for :aws_dbe_partition must not be specified for Scan operations.",
   whatever the maximum.
-- Otherwise one rewrite for partition 0 with one query (no fan-out).
+- Otherwise `DoBeaconize(..., partition 0, 1 query)`: with a maximum above 1, a filter and values, the filter is
+  rewritten for every partition 0 to maximum - 1 and the rewrites are joined with `OR` (section 2's fan-out).
 
 ## 4. Results (`FilterResults`)
 Re-filtering decrypted items uses partition 0 and the request's original values, `:aws_dbe_partition` included; it is

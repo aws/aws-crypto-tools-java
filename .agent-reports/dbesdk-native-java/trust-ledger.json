@@ -5894,13 +5894,6 @@
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
-      "test": "aCompoundBeaconsQueriesComeFromItsEncryptedParts",
-      "component": "B3-PartitionQueryPath",
-      "status": "TRUSTED",
-      "probe": "P6: failed; P9 compound parts not counted: failed"
-    },
-    {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
       "test": "aScanNamingAPartitionIsRejectedWhateverTheMaximum",
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
@@ -5918,7 +5911,7 @@
       "test": "aRenamedValueIsReplacedOnlyWhereItIsAWholeName",
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
-      "probe": "R1 String.replace instead of the whole-name replacement: failed"
+      "probe": "R1 String.replace instead of the whole-name replacement: failed; R1b no replacement: failed"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
@@ -5946,7 +5939,7 @@
       "test": "aCompoundBeaconNeedsTheLeastCommonMultipleOfItsPartsQueries",
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
-      "probe": "R5 last part's count instead of the lcm: failed; R7 unmatched value counted as the maximum: failed"
+      "probe": "R5 last part's count instead of the lcm: failed; R7 unmatched value counted as the maximum: failed; S3 unordered parts counted as the maximum: failed; P9 parts not counted: failed"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
@@ -5961,6 +5954,20 @@
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
       "probe": "R8 restored one call per space: failed (StackOverflowError)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aScanFilterIsRewrittenForEveryPartition",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "S1 Scan rewritten for partition 0 only: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aPartitionThatWasTheOnlyValueLeavesNoValues",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "S2 an empty map instead of no values: failed"
     }
   ]
 }
