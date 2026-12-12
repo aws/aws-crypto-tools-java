@@ -107,14 +107,20 @@ final class ExpressionTokenizer {
 
   // The next token and the characters it consumes (Dafny FindIndexToken). A zero length
   // means "stop" (end of input or an unrecognized character).
+  // Leading spaces count toward the token that follows them. They are skipped in a loop, not one
+  // call per space, so a long run of spaces can't overflow the stack.
   private static Lexed findIndexToken(String s, int pos) {
     int n = s.length();
+    int spaces = 0;
+    while (pos + spaces < n && s.charAt(pos + spaces) == ' ') {
+      spaces++;
+    }
+    if (spaces > 0) {
+      Lexed next = pos + spaces < n ? findIndexToken(s, pos + spaces) : stop();
+      return next.len == 0 ? next : new Lexed(next.len + spaces, next.token);
+    }
     char ch = s.charAt(pos);
     int remaining = n - pos;
-    if (ch == ' ') {
-      Lexed next = pos + 1 < n ? findIndexToken(s, pos + 1) : stop();
-      return next.len == 0 ? next : new Lexed(next.len + 1, next.token);
-    }
     if (ch == '(') {
       return new Lexed(1, Token.Symbol.OPEN);
     }

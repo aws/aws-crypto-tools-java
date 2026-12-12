@@ -29,6 +29,14 @@ class ExpressionTokenizerTest {
   }
 
   @Test
+  void aLongRunOfSpacesBeforeATokenIsSkipped() {
+    assertEquals(
+      List.of("a", "=", ":v"),
+      ExpressionTokenizer.parse(" ".repeat(100_000) + "a = :v").stream().map(Token::text).toList()
+    );
+  }
+
+  @Test
   void lexesTwoCharComparators() {
     assertEquals(
       List.of("x", "<=", "y", ">=", "z", "<>", "w"),
