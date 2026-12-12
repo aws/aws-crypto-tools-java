@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-12, run 2026-12-12-1): DDBSupport.dfy, FilterExpr.dfy, SearchInfo.dfy, CompoundBeacon.dfy, Util.dfy, NormalizeNumber.dfy, QueryTransform.dfy, GetNumberOfQueries.dfy, DynamoDbMiddlewareSupport.dfy; StandardLibrary String.dfy at the submodule pin f4beb380.
+- [x] 2. Smithy model: `GetNumberOfQueries(input: QueryInput) -> numberOfQueries: PartitionCount` on DynamoDbEncryptionTransforms; `PartitionNumber` 0..254.
+- [x] 3. .dfy read: the functions and line ranges in the spec header.
+- [x] 4. Contracts: extraction, count, partition < count, then beaconize; Scan rejects the value; results re-filtered with partition 0.
+- [x] 5. Tests: PartitionQueryPathTest (10) and PartitionCountsTest (1), each probed (Q1-Q14, trust ledger).
+- [x] 6. Spec prose: ddb-support.md and search-config.md; the proposal said `:aws_dbe_partition` may be `S` or `N`, Dafny's `GetNumber` accepts only `N` (Dafny wins).
+- [x] 7. Non-obvious: `GetValues` matches beacons by the attribute token as written (`#name` never matches); `AddContext` drops names only the later rewrite has; a compound beacon query needs no partition; Dafny's own example adds `:aws_dbe_partition` with one partition, which `ExtractPartition` rejects.
+- [x] 8. Non-goals: spec section 7.
+- [x] 9. Spec written: B3-PartitionQueryPath.md.
+- [x] 10. Source pointers: header of the spec.
+- [x] 11. Decisions: kinds follow the query path's existing `UnsupportedRequestException`; `partitionQueries`'s package reach and the existing-`:aws_dbe_partition` rejection go to the operator (run 2026-12-12-1).

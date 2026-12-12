@@ -5835,6 +5835,83 @@
       "component": "MergeMain",
       "status": "TRUSTED",
       "probe": "D6 isFailedCheck matching BadPaddingException instead of AEADBadTagException: failed on the new plain BadPaddingException case (review MergeMain-5)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "theNamedPartitionIsTheOneTheBeaconValueIsHashedForAndIsRemoved",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P14 beaconized for partition 0 instead of the named one: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "thePartitionIsRemovedEvenWhenNoExpressionIsRewritten",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P1 kept :aws_dbe_partition in the values: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aPartitionWithOnePartitionConfiguredIsRejected",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P2 dropped the maximum-1 rejection: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "anEncryptedFieldQueriedWithoutAPartitionIsRejected",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P3 encrypted-field check always false: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aQueryOfPlaintextAttributesNeedsNoPartition",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P13 encrypted-field check always true: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "eachMalformedPartitionValueIsRejectedWithItsReason",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P4 accepted an S value: failed; P5 dropped the negative check: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aPartitionPastTheNumberOfQueriesIsRejected",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P6 dropped the partition < queries check: failed; P12 standard count = maximum: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aQueryCoveringSeveralPartitionsJoinsTheFilterForEachWithOr",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P7 no fan-out: failed; P8 other new-name letters: failed; P12: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aCompoundBeaconsQueriesComeFromItsEncryptedParts",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P6: failed; P9 compound parts not counted: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aScanNamingAPartitionIsRejectedWhateverTheMaximum",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P10 dropped the Scan rejection: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/PartitionCountsTest.java",
+      "test": "countsCombineToTheirLeastCommonMultipleAtMostTheMaximum",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "P11 dropped the cap at the maximum: failed"
     }
   ]
 }
