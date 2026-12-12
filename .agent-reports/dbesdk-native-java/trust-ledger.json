@@ -5828,6 +5828,13 @@
       "component": "MergeMain",
       "status": "TRUSTED",
       "probe": "before the CUSTOM_COMPONENT arm: failed (InternalException); D5 removed the CUSTOM_COMPONENT map entry: failed on the every-MPL-kind assertion"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "eachMplKindBecomesItsStructuredEncryptionKind",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "D6 isFailedCheck matching BadPaddingException instead of AEADBadTagException: failed on the new plain BadPaddingException case (review MergeMain-5)"
     }
   ]
 }

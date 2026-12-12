@@ -64,6 +64,19 @@
       "status": "in-progress",
       "updated": "2026-11-27T21:47:22Z"
     },
+    "B3-PartitionQueryPath": {
+      "attempts": {},
+      "base": "40e49df04d67a1d98b786462a551291133866504",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/transforms/PartitionQueryPathTest.java",
+        "dbesdk/src/test/java/**/internal/search/PartitionCountsTest.java"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-12T00:19:36Z"
+    },
     "B3-VirtualFields-CompoundBeacons": {
       "attempts": {},
       "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",
@@ -449,8 +462,8 @@
         "structured-encryption",
         "ddb-transforms"
       ],
-      "status": "blocked",
-      "updated": "2026-12-11T23:59:55Z"
+      "status": "done",
+      "updated": "2026-12-12T00:43:20Z"
     },
     "ModelValueMethods": {
       "attempts": {},
