@@ -48,7 +48,7 @@ Order: (1) `ExtractPartition`, (2) number of queries, (3) partition < number of 
     (`AddContext`): if every one of its values already exists with the same value, its filter is kept as is; otherwise
     each value whose name exists with a different value gets a new name (the name plus two letters `AA`..`ZZ`, the first
     not used or already holding that value) and its whole-word occurrences in that filter are renamed (whole word: the
-    characters around the match are not letters, digits or `_`), in sorted name order. A filter already in the list is
+    characters around the match are not letters, digits or `_`). Dafny walks the names in `SortedSets.ComputeSetToSequence` order, a `HashSet`'s order in the Java runtime, so unspecified; native walks them sorted. The order shows only when a generated name collides with another value's name. A filter already in the list is
     not added again. One filter is used as is; several become `(f0) OR (f1) OR ...`.
 - The rewritten request's key condition, filter, names and values replace the request's.
 

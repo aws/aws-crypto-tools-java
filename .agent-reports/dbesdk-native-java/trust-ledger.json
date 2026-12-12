@@ -5912,6 +5912,48 @@
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
       "probe": "P11 dropped the cap at the maximum: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aRenamedValueIsReplacedOnlyWhereItIsAWholeName",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "R1 String.replace instead of the whole-name replacement: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aNewValueNameSkipsANameThatHoldsAnotherValue",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "R2 new name always the first candidate: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aFilterThatIsTheSameForEachPartitionIsNotRepeated",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "R3 no de-duplication: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aKeyConditionAttributeWrittenAsANameCountsAsOneQuery",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "R4 #name resolved to its beacon: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aCompoundBeaconNeedsTheLeastCommonMultipleOfItsPartsQueries",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "R5 last part's count instead of the lcm: failed; R7 unmatched value counted as the maximum: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aKeyConditionValueMissingFromTheValuesIsRejected",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "R6 dropped the missing-value check (NullPointerException): failed"
     }
   ]
 }
