@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.crypto.AEADBadTagException;
+import javax.crypto.BadPaddingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.StructuredEncryptionClient;
@@ -313,6 +314,8 @@ class CmmMaterialResolverRoundTripTest {
     // OutputLengthException extends DataLengthException.
     kinds.put(new CryptographicException("rsa", bouncyCastle("OutputLengthException")), VerificationFailedException.class);
     kinds.put(new CryptographicException("rsa", new IllegalStateException("RSA engine")), SecurityProviderException.class);
+    // AEADBadTagException extends BadPaddingException; only the tag failure is a failed check.
+    kinds.put(new CryptographicException("padding", new BadPaddingException("padding")), SecurityProviderException.class);
     kinds.put(
       new CryptographicException("no EC", new NoSuchAlgorithmException("no EC")),
       SecurityProviderException.class
