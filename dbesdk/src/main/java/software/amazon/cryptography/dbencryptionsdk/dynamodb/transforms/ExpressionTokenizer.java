@@ -2,6 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.util.ArrayList;
 import java.util.List;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.TermLoc;
 
 /**
@@ -210,7 +211,7 @@ final class ExpressionTokenizer {
   private static Token makeAttr(String s) {
     try {
       return new Token.Attr(s, TermLoc.make(s));
-    } catch (RuntimeException parseFailure) {
+    } catch (InvalidConfigurationException notAPath) {
       return new Token.Attr(s, TermLoc.ofKey(s));
     }
   }

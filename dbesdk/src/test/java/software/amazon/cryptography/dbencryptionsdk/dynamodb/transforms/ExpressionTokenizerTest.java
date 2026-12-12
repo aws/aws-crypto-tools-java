@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.TermLoc;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
 
 class ExpressionTokenizerTest {
@@ -26,6 +27,15 @@ class ExpressionTokenizerTest {
     assertInstanceOf(Token.Value.class, tokens.get(2));
     assertEquals(Token.Symbol.AND, tokens.get(3));
     assertEquals(Token.Symbol.LT, tokens.get(5));
+  }
+
+  // An attribute that is not a parseable path (a non-numeric list index) is located as one map key
+  // (FilterExpr.dfy MakeAttr), not rejected.
+  @Test
+  void anAttributeThatIsNotAPathIsOneMapKey() {
+    Token attribute = ExpressionTokenizer.parse("a[x] = :v").get(0);
+
+    assertEquals(new Token.Attr("a[x]", TermLoc.ofKey("a[x]")), attribute);
   }
 
   @Test
