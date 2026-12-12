@@ -94,10 +94,9 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
       return beacon.isPartOnly();
     }
 
-    // An unconstrained beacon (0 partitions) hashes every partition the same way.
     @Override
     public int numberOfQueries(int maximum, String value) {
-      return Math.min(Math.max(beacon.numberOfPartitions(), 1), maximum);
+      return PartitionCounts.queriesFor(beacon.numberOfPartitions(), maximum);
     }
 
     @Override

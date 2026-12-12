@@ -263,6 +263,118 @@ class PartitionQueryPathTest {
     );
   }
 
+  private static DynamoDbEncryptionTransforms twoQueriesOverFourPartitions() {
+    return transforms(beacons(beacon("secret", 2), beacon("other")).maximumNumberOfPartitions(4));
+  }
+
+  private static QueryRequest fannedOut(String filter, Map<String, AttributeValue> filterValues) {
+    Map<String, AttributeValue> all = values(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("1"));
+    all.putAll(filterValues);
+    return query("secret = :s", filter, all);
+  }
+
+  // A renamed value is replaced only as a whole name: :o is not part of :oo.
+  @Test
+  void aRenamedValueIsReplacedOnlyWhereItIsAWholeName() {
+    QueryRequest rewritten = twoQueriesOverFourPartitions()
+      .queryInputTransform(
+        fannedOut("other = :o OR other = :oo", values(":o", AttributeValue.fromS("b"), ":oo", AttributeValue.fromS("c")))
+      );
+
+    assertEquals(
+      "(aws_dbe_b_other = :o OR aws_dbe_b_other = :oo) OR (aws_dbe_b_other = :oAA OR aws_dbe_b_other = :ooAA)",
+      rewritten.filterExpression()
+    );
+    assertEquals(hashed("other", "c", 4, 3), rewritten.expressionAttributeValues().get(":ooAA"));
+  }
+
+  // :oAA already holds another value, so the second rewrite's :o becomes :oAB.
+  @Test
+  void aNewValueNameSkipsANameThatHoldsAnotherValue() {
+    QueryRequest rewritten = twoQueriesOverFourPartitions()
+      .queryInputTransform(
+        fannedOut("other = :o AND pk = :oAA", values(":o", AttributeValue.fromS("b"), ":oAA", AttributeValue.fromS("k")))
+      );
+
+    assertEquals(
+      "(aws_dbe_b_other = :o AND pk = :oAA) OR (aws_dbe_b_other = :oAB AND pk = :oAA)",
+      rewritten.filterExpression()
+    );
+    assertEquals(hashed("other", "b", 4, 3), rewritten.expressionAttributeValues().get(":oAB"));
+  }
+
+  // A filter that every covered partition rewrites the same way appears once.
+  @Test
+  void aFilterThatIsTheSameForEachPartitionIsNotRepeated() {
+    QueryRequest rewritten = twoQueriesOverFourPartitions()
+      .queryInputTransform(fannedOut("pk = :p", values(":p", AttributeValue.fromS("k"))));
+
+    assertEquals("pk = :p", rewritten.filterExpression());
+  }
+
+  // GetNumQueries matches a beacon by the attribute as written, so #s, which names the 2-partition
+  // beacon, counts as one query and only partition 0 is accepted (Dafny's behavior).
+  @Test
+  void aKeyConditionAttributeWrittenAsANameCountsAsOneQuery() {
+    QueryRequest query = QueryRequest
+      .builder()
+      .tableName(TABLE)
+      .keyConditionExpression("#s = :s")
+      .expressionAttributeNames(Map.of("#s", "secret"))
+      .expressionAttributeValues(values(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("1")))
+      .build();
+
+    assertEquals(
+      "Partition number was 1 but should have been less than number of queries : 1",
+      rejected(twoQueriesOverFourPartitions(), query).getMessage()
+    );
+  }
+
+  // Encrypted parts over beacons of 2 and 3 partitions need lcm(2, 3) = 6 queries of 8; a value
+  // that matches no part counts as one.
+  @Test
+  void aCompoundBeaconNeedsTheLeastCommonMultipleOfItsPartsQueries() {
+    StandardBeacon secret = beacon("secret", 2);
+    StandardBeacon other = beacon("other", 3);
+    CompoundBeacon compound = CompoundBeacon
+      .builder()
+      .name("compound")
+      .separator('.')
+      .encrypted(
+        EncryptedPart.builder().beacon(secret).prefix("S-").build(),
+        EncryptedPart.builder().beacon(other).prefix("T-").build()
+      )
+      .build();
+    DynamoDbEncryptionTransforms transforms = transforms(
+      beacons(secret, other).compoundBeacons(compound).maximumNumberOfPartitions(8)
+    );
+    Map<String, Integer> queries = new LinkedHashMap<>();
+    queries.put("S-a.T-b", 6);
+    queries.put("X-a", 1);
+
+    queries.forEach((value, expected) ->
+      assertEquals(
+        "Partition number was 7 but should have been less than number of queries : " + expected,
+        rejected(
+          transforms,
+          query("compound = :c", null, values(":c", AttributeValue.fromS(value), PARTITION, AttributeValue.fromN("7")))
+        ).getMessage(),
+        value
+      )
+    );
+  }
+
+  @Test
+  void aKeyConditionValueMissingFromTheValuesIsRejected() {
+    assertEquals(
+      ":t not found in ExpressionAttributeValueMap",
+      rejected(
+        twoQueriesOverFourPartitions(),
+        query("secret = :t", null, values(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("1")))
+      ).getMessage()
+    );
+  }
+
   @Test
   void aScanNamingAPartitionIsRejectedWhateverTheMaximum() {
     for (int maximum : new int[] { 1, 3 }) {

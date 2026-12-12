@@ -40,9 +40,9 @@ public final class BeaconVersion {
   private final Map<String, Beacon> beaconsByName;
   private final Map<String, VirtualFieldEvaluator> virtualFields;
   private final List<String> standardBeaconNames;
-  // The ENCRYPT_AND_SIGN fields that are not themselves beacons. Querying one of these is
-  // an error (it is encrypted and so cannot be matched without a beacon), which the query
-  // rewrite reports via HasBeacon/GetBeacon2.
+  // Every ENCRYPT_AND_SIGN field, including those a beacon of the same name covers. The query
+  // rewrite rejects one that no beacon covers (GetBeacon2), and a query naming any of them needs
+  // a partition when the table has several (UsesEncryptedField).
   private final Set<String> encryptedFields;
   // Dafny resolves attributes in name order (SortedSets over CharLess; the DB-ESDK builds with
   // unicode-char:false, so a char is a UTF-16 code unit, as in String.compareTo), and the first
@@ -104,9 +104,9 @@ public final class BeaconVersion {
   }
 
   /**
-   * Build a beacon version with its beacons, virtual fields, and the encrypted
-   * (ENCRYPT_AND_SIGN) field names that are not themselves beacons — the latter so the
-   * query rewrite can reject a query that references an encrypted field with no beacon.
+   * Build a beacon version with its beacons, virtual fields, and every encrypted
+   * (ENCRYPT_AND_SIGN) field name, so the query rewrite can reject a query that references an
+   * encrypted field with no beacon, and require a partition for one that does.
    *
    * @throws InvalidConfigurationException if two beacons share a name (ConfigToInfo: "Duplicate ...
    *     name")
@@ -149,7 +149,7 @@ public final class BeaconVersion {
     return beaconsByName.get(field);
   }
 
-  /** The ENCRYPT_AND_SIGN field names that are not themselves beacons. */
+  /** Every ENCRYPT_AND_SIGN field name, including those a beacon of the same name covers. */
   public Set<String> encryptedFields() {
     return encryptedFields;
   }

@@ -13,6 +13,15 @@ public final class PartitionCounts {
   private PartitionCounts() {}
 
   /**
+   * How many queries cover one beacon with {@code numberOfPartitions} partitions: that count, at
+   * most {@code maximum}. A beacon built with 0 partitions hashes each partition as it is, so it
+   * needs {@code maximum}; a configured beacon always has 1 or more.
+   */
+  public static int queriesFor(int numberOfPartitions, int maximum) {
+    return numberOfPartitions == 0 ? maximum : Math.min(numberOfPartitions, maximum);
+  }
+
+  /**
    * {@code soFar} combined with one more beacon's {@code count}: unchanged when {@code count} is 1
    * or equal to {@code soFar}, otherwise their least common multiple, capped at {@code maximum}.
    */

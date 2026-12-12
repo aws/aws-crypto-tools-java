@@ -20,8 +20,10 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.Expressi
  * The partition handling of a Query or Scan on a table whose beacons are spread over several
  * partitions (DDBSupport.dfy {@code ExtractPartition}, {@code TestPartitionForScan}; FilterExpr.dfy
  * {@code GetNumQueries}, {@code DoBeaconize}). A beacon value written to partition {@code p} of a
- * beacon with {@code n} partitions is hashed with {@code p % n}, so a customer sends one query per
- * partition, naming it in the value {@code :aws_dbe_partition}.
+ * beacon with {@code n} partitions is hashed with {@code p % n}. A customer sends one query for each
+ * number below the number of queries the key condition's beacons need, naming it in the value
+ * {@code :aws_dbe_partition}; the query for {@code p} also reads partitions {@code p + queries},
+ * {@code p + 2 * queries}, ... of the beacons in the filter.
  */
 final class QueryPartitions {
 
@@ -195,7 +197,7 @@ final class QueryPartitions {
       AttributeValue value = later.get(name);
       if (soFar.containsKey(name) && !value.equals(soFar.get(name))) {
         if (name.isEmpty()) {
-          throw unsupported("Unexpected zero length key in ExpressionAttributeValueMap");
+          throw InternalException.builder().message("Unexpected zero length key in ExpressionAttributeValueMap").build();
         }
         String newName = newName(name, values, value);
         values.put(newName, value);

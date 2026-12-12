@@ -351,7 +351,7 @@ public final class CompoundBeaconAssembler {
     int queries = 1;
     for (BeaconPart part : partsUsed) {
       if (part instanceof BeaconPart.Encrypted encrypted) {
-        int partitions = Math.max(encrypted.beacon().numberOfPartitions(), 1);
+        int partitions = PartitionCounts.queriesFor(encrypted.beacon().numberOfPartitions(), maximum);
         queries = PartitionCounts.combine(queries, partitions, maximum);
       }
     }
