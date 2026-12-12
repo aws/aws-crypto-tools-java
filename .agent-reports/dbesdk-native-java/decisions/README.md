@@ -154,5 +154,6 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-098 | "behavior spec §N" citations in shipped code become Dafny file and function, in NamingSweep (run 2026-12-11-1 d7) | approved (2026-12-11) |
 | D-099 | Narrow `ExpressionTokenizer.makeAttr`'s catch, if no Dafny behavior changes (run 2026-12-11-1 d8) | approved (2026-12-11) |
 | D-100 | Keep Dafny's rejection of maximum 255; raise the message with the DB-ESDK owners (run 2026-12-11-1 d10) | approved (2026-12-11) |
+| D-101 | StructuredEncryption `CustomComponentException`, the counterpart of MPL `CUSTOM_COMPONENT` (run 2026-12-11-3 d1, option a) | approved (2026-12-12) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
