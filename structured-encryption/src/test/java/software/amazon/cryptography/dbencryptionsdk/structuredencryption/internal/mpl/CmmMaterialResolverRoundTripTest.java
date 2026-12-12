@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.StructuredEncryptionClient;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.AccessDeniedException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException;
@@ -52,6 +54,7 @@ import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMa
 import software.amazon.cryptography.materialproviders.exceptions.ConflictException;
 import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.EncryptionContextMismatchException;
+import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Service;
@@ -237,6 +240,17 @@ class CmmMaterialResolverRoundTripTest {
       ),
       InternalException.class
     );
+    kinds.put(
+      new software.amazon.cryptography.materialproviders.exceptions.CustomComponentException(
+        "caller's keyring failed", new IllegalStateException("caller's keyring failed"), Service.KMS, key
+      ),
+      CustomComponentException.class
+    );
+    // eachMplKindBecomesItsStructuredEncryptionKind covers the two kinds whose class depends on more
+    // than the kind; every other MPL kind needs an entry here, so a kind the MPL adds fails this test.
+    Set<ErrorKind> covered = EnumSet.of(ErrorKind.CRYPTOGRAPHIC, ErrorKind.ENCRYPTION_CONTEXT_MISMATCH);
+    kinds.keySet().forEach(failure -> covered.add(failure.kind()));
+    assertEquals(EnumSet.allOf(ErrorKind.class), covered, "an MPL kind with no chosen StructuredEncryption class");
     Map<String, Terminal> record = encryptedRecord();
     List<AuthItem> authItems = authItems(record, authSchema(record.keySet()));
     byte[] headerBytes = record.get("aws_dbe_head").value();

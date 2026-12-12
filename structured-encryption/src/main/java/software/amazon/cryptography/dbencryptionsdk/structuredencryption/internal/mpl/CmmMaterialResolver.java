@@ -12,6 +12,7 @@ import java.util.function.Supplier;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.StructuredEncryptionClient;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.V2EncryptionContext;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.AccessDeniedException;
+import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.EncryptionContextMismatchException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.InvalidMaterialsException;
@@ -241,8 +242,8 @@ public final class CmmMaterialResolver {
       case CRYPTOGRAPHIC -> MplCryptographicFailures.isFailedCheck((CryptographicException) failure)
         ? VerificationFailedException.builder()
         : SecurityProviderException.builder();
-      // INTERNAL, CUSTOM_COMPONENT (StructuredEncryption has no kind for a caller's component; the
-      // MPL exception stays the cause), and any kind added to the MPL later.
+      case CUSTOM_COMPONENT -> CustomComponentException.builder();
+      // INTERNAL, and any kind added to the MPL later.
       default -> InternalException.builder();
     };
     return builder

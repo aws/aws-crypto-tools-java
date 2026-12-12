@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,6 +51,7 @@ import software.amazon.cryptography.materialproviders.cache.GetCacheEntryRequest
 import software.amazon.cryptography.materialproviders.cache.GetCacheEntryResponse;
 import software.amazon.cryptography.materialproviders.cache.PutCacheEntryRequest;
 import software.amazon.cryptography.materialproviders.cache.PutCacheEntryResponse;
+import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.OnDecryptRequest;
 import software.amazon.cryptography.materialproviders.OnDecryptResponse;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
@@ -191,22 +193,33 @@ class CustomComponentFailuresTest {
     assertEquals(Optional.of(FAILING_KEYRING), thrown.resource());
   }
 
-  // The MPL's multi keyring passes its generator's exception through unchanged, so the caller's
-  // keyring isn't wrapped; its MPL CustomComponentException still reaches the caller as that kind.
+  // The MPL's multi keyring and default materials manager pass the caller's keyring's exceptions
+  // through unchanged, so that keyring isn't wrapped and can't be named; its MPL
+  // CustomComponentException still reaches the caller as that kind, with it as the cause, on both
+  // legs. On encrypt it passes through StructuredEncryption's own CustomComponentException; on
+  // decrypt the multi keyring reports it as a failed attempt.
   @Test
-  void anMplCustomComponentExceptionUnderAnMplKeyringKeepsItsKind() {
+  void anMplCustomComponentExceptionUnderAnMplComponentKeepsItsKind() {
     software.amazon.cryptography.materialproviders.exceptions.CustomComponentException own =
-      new software.amazon.cryptography.materialproviders.exceptions.CustomComponentException("revoked");
-    Keyring multi = MultiKeyring.builder().generator(new FailingKeyring(own, null)).build();
+      new software.amazon.cryptography.materialproviders.exceptions.CustomComponentException("tenant key disabled");
+    FailingKeyring failing = new FailingKeyring(own, own);
+    Map<String, DynamoDbItemEncryptor> encryptors = new LinkedHashMap<>();
+    encryptors.put("multi keyring", encryptor(MultiKeyring.builder().generator(failing).build()));
+    encryptors.put("default materials manager", encryptor(DefaultCryptographicMaterialsManager.create(failing)));
+    Map<String, AttributeValue> stored = encrypted();
 
-    CustomComponentException thrown = assertThrowsExactly(
-      CustomComponentException.class,
-      () -> encryptor(multi).encryptItem(ITEM)
-    );
-
-    assertSame(own, thrown.getCause());
-    assertEquals("revoked", thrown.getMessage());
-    assertFalse(thrown.retryable());
+    encryptors.forEach((under, encryptor) -> {
+      Map<String, CustomComponentException> legs = new LinkedHashMap<>();
+      legs.put("encrypt", assertThrowsExactly(CustomComponentException.class, () -> encryptor.encryptItem(ITEM), under));
+      legs.put("decrypt", assertThrowsExactly(CustomComponentException.class, () -> encryptor.decryptItem(stored), under));
+      legs.forEach((leg, thrown) -> {
+        String label = leg + " under the " + under;
+        assertSame(own, thrown.getCause(), label);
+        assertFalse(thrown.retryable(), label);
+        assertEquals(Optional.empty(), thrown.resource(), label);
+      });
+      assertEquals("tenant key disabled", legs.get("encrypt").getMessage(), under);
+    });
   }
 
   // The exception's own resource is more specific than the keyring, which stays in the cause chain.

@@ -59,12 +59,13 @@ public final class MplFailures {
       return decryptMaterialsFailure(failure, attempts);
     }
     // A caller's component under an MPL keyring or materials manager, which pass its exceptions
-    // through, threw the MPL's exception for its own failure; StructuredEncryption has no kind for it.
+    // through, threw the MPL's exception for its own failure. That exception, not
+    // StructuredEncryption's, is the cause, so the caller reads their own exception from getCause().
     if (
-      mplBelow(failure) instanceof MaterialProvidersException mpl &&
-      mpl.kind() == software.amazon.cryptography.materialproviders.exceptions.ErrorKind.CUSTOM_COMPONENT
+      failure instanceof software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.CustomComponentException &&
+      failure.getCause() != null
     ) {
-      return fromComponent(mpl, null);
+      return fromComponent(failure.getCause(), null);
     }
     DynamoDbEncryptionException.Builder builder = switch (failure) {
       case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException e -> NoMatchingDataKeyException.builder();
@@ -78,6 +79,8 @@ public final class MplFailures {
       case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.MalformedHeaderOrFooterException e -> MalformedHeaderOrFooterException.builder();
       case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.SecurityProviderException e -> SecurityProviderException.builder();
       case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException e -> VerificationFailedException.builder();
+      // Without a cause, StructuredEncryption's exception is all there is to keep.
+      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.CustomComponentException e -> CustomComponentException.builder();
       // The DB-ESDK has no mismatch kind; a reproduced context that disagrees with the stored one
       // is a verification failure.
       case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.EncryptionContextMismatchException e -> VerificationFailedException.builder();

@@ -65,6 +65,7 @@ class DependencyExceptionsTest {
 
   private static final Map<String, Class<? extends DynamoDbEncryptionException>> STRUCTURED_ENCRYPTION_CLASSES = Map.ofEntries(
     Map.entry("AccessDeniedException", AccessDeniedException.class),
+    Map.entry("CustomComponentException", CustomComponentException.class),
     Map.entry("EncryptionContextMismatchException", VerificationFailedException.class),
     Map.entry("InternalException", InternalException.class),
     Map.entry("InvalidMaterialsException", InvalidMaterialsException.class),
