@@ -62,6 +62,8 @@ component's push is in that run's "Pushed").
 2. NamingSweep (D-059), last, mechanical commits only, with D-098: replace the "behavior spec §N" citations in shipped
    code (`git grep -ni "behavior spec"`) with the Dafny file and function each came from. Also the MPL Javadoc "a {@link
    InternalException}"-style article nits (review MergeMain-5) in `mpl/.../exceptions/` (running the MPL suite after).
+   And review D097-D099-Followups-1's two comment nits: `BeaconReferences` 158-163 (nested parentheticals, a Dafny line
+   number) and `ExpressionTokenizer` 208-209 (`#name` is a parseable path, so it is the wrong example).
 Scratch-compile procedure: run 2026-12-10-1's report; run 2026-12-12-1 got 14 of 24 at PR #16 head 5929f1b8.
 
 ## Decisions still with the operator (list, don't build on them)
