@@ -5806,7 +5806,28 @@
       "test": "anMplCustomComponentExceptionUnderAnMplKeyringKeepsItsKind",
       "component": "MergeMain",
       "status": "TRUSTED",
-      "probe": "C4 fromStructuredEncryption ignoring the MPL CUSTOM_COMPONENT below: failed (InternalException)"
+      "probe": "C4 fromStructuredEncryption ignoring the MPL CUSTOM_COMPONENT below: failed (InternalException); renamed and widened on 2026-12-12 to anMplCustomComponentExceptionUnderAnMplComponentKeepsItsKind"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/CustomComponentFailuresTest.java",
+      "test": "anMplCustomComponentExceptionUnderAnMplComponentKeepsItsKind",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "D1 removed MplFailures' StructuredEncryption CustomComponentException branch: failed; D2 cause set to StructuredEncryption's exception: failed (assertSame); D3 removed CmmMaterialResolver's CUSTOM_COMPONENT arm: failed (InternalException)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/DependencyExceptionsTest.java",
+      "test": "everyStructuredEncryptionExceptionClassConvertsToItsChosenClass",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "D4 removed the cause-less CustomComponentException switch arm: failed (InternalException); before the arm existed it failed with a NullPointerException"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "materialsManagerFailuresBecomeTheSameKind",
+      "component": "MergeMain",
+      "status": "TRUSTED",
+      "probe": "before the CUSTOM_COMPONENT arm: failed (InternalException); D5 removed the CUSTOM_COMPONENT map entry: failed on the every-MPL-kind assertion"
     }
   ]
 }

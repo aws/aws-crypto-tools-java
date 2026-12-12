@@ -80,9 +80,12 @@ main's test `SampleResource` prints `keyring my-keyring`). Identifiers only (D-0
 - `DISPATCH` maps to `NoResponseException` in both.
 - `CUSTOM_COMPONENT` maps to the DB-ESDK's `CustomComponentException`: a caller's component that throws the MPL's
   `CustomComponentException` is reported as the same kind, as D-034 says for a library class. StructuredEncryption
-  has no such kind and reports it as `InternalException` (its `default`) with the MPL exception as the cause; the
-  DB-ESDK reads the MPL kind below it, because an MPL keyring or materials manager passes a nested caller
-  component's exception through (`MultiKeyring` generator, `DefaultCryptographicMaterialsManager`'s keyring).
+  reports it as its own `CustomComponentException` (D-101, O-019), with the MPL exception as the cause; the DB-ESDK
+  turns that into its `CustomComponentException` whose cause is the MPL exception the caller threw (D-018), not
+  StructuredEncryption's. This path exists because an MPL keyring or materials manager passes a nested caller
+  component's exception through (`MultiKeyring` generator, `DefaultCryptographicMaterialsManager`'s keyring). A
+  StructuredEncryption `CustomComponentException` with no cause (only a direct call builds one) keeps
+  StructuredEncryption's exception as the cause.
 - Retry: StructuredEncryption's `retryable()` and the DB-ESDK's retry kind read the MPL's `retryKind()`, mapped
   constant for constant (`THROTTLING`, `TRANSIENT`, `SERVER`, D-078).
 - `KIND_PRIORITY` keeps its order; `SECURITY_PROVIDER` stays in the list for DB-ESDK attempts that are DB-ESDK
