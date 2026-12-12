@@ -247,8 +247,8 @@
         "dbesdk/src/test/java/**/dynamodb/BeaconReferencesTest.java",
         "dbesdk/src/test/java/**/transforms/ExpressionTokenizerTest.java"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-12T01:48:09Z"
+      "status": "done",
+      "updated": "2026-12-12T01:57:00Z"
     },
     "DbEsdkErrorTypes": {
       "attempts": {},
