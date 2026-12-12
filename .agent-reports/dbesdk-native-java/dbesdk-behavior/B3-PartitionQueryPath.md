@@ -41,7 +41,7 @@ Order: (1) `ExtractPartition`, (2) number of queries, (3) partition < number of 
   :aws_dbe_partition". Partition 0. A compound beacon is not an encrypted attribute, so querying one needs no partition.
 - Partition >= number of queries: "Partition number was P but should have been less than number of queries : Q".
 - Beaconize (`DoBeaconize`) with the values left after extraction:
-  - (Section 2's "Could not find new name", when all 676 new names hold other values, is reachable from a request, so
+  - ("Could not find new name", when all 676 new names hold other values, is reachable from a request, so
   native reports it as `UnsupportedRequestException`.)
 - When the number of queries equals the maximum, or `maximum - partition <= queries`, or there is no filter or no
     value: one rewrite for `partition`.

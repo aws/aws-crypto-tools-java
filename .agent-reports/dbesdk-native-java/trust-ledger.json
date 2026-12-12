@@ -5862,7 +5862,7 @@
       "test": "anEncryptedFieldQueriedWithoutAPartitionIsRejected",
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
-      "probe": "P3 encrypted-field check always false: failed"
+      "probe": "P3 encrypted-field check always false: failed; B2 #name not resolved: failed; B3 key condition not checked: failed"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
@@ -5876,14 +5876,14 @@
       "test": "eachMalformedPartitionValueIsRejectedWithItsReason",
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
-      "probe": "P4 accepted an S value: failed; P5 dropped the negative check: failed"
+      "probe": "P4 accepted an S value: failed; P5 dropped the negative check: failed; B5 empty digits not rejected: failed"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
       "test": "aPartitionPastTheNumberOfQueriesIsRejected",
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
-      "probe": "P6 dropped the partition < queries check: failed; P12 standard count = maximum: failed"
+      "probe": "P6 dropped the partition < queries check: failed; P12 standard count = maximum: failed; B1 partition == queries accepted: failed"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
@@ -5968,6 +5968,13 @@
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
       "probe": "S2 an empty map instead of no values: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartitionQueryPathTest.java",
+      "test": "aCompoundBeaconQueryNeedsNoPartition",
+      "component": "B3-PartitionQueryPath",
+      "status": "TRUSTED",
+      "probe": "B4 a beacon name counted as an encrypted field: failed"
     }
   ]
 }

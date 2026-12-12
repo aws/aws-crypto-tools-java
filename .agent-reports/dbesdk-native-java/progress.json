@@ -66,7 +66,7 @@
     },
     "B3-PartitionQueryPath": {
       "attempts": {
-        "independent-review:Scan rewritten for partition 0 only, no fan-out (SearchInfo.beaconizeScan)": 1
+        "independent-review:no test of partition == number of queries (PartitionQueryPathTest)": 1
       },
       "base": "40e49df04d67a1d98b786462a551291133866504",
       "features": [
@@ -77,7 +77,7 @@
         "dbesdk/src/test/java/**/internal/search/PartitionCountsTest.java"
       ],
       "status": "in-progress",
-      "updated": "2026-12-12T01:11:46Z"
+      "updated": "2026-12-12T01:27:44Z"
     },
     "B3-VirtualFields-CompoundBeacons": {
       "attempts": {},
