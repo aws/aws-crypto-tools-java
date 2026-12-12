@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e, ConfigToInfo.dfy ConvertConfig, FilterExpr.dfy MakeAttr.
+- [x] 2. Smithy model: no shape changes.
+- [x] 3. .dfy read: ConfigToInfo.dfy 362-376; FilterExpr.dfy 794-801.
+- [x] 4. Contracts: message-only (D-097); same token for every input (D-099).
+- [x] 5. Tests: BeaconReferencesTest unnamed-shared-part case (failed before the widening); ExpressionTokenizerTest.anAttributeThatIsNotAPathIsOneMapKey (probed).
+- [x] 6. Spec prose: none touches these.
+- [x] 7. Non-obvious: the D-099 argument in section 2.
+- [x] 8. Non-goals: section 3.
+- [x] 9. Spec written: D097-D099-Followups.md.
+- [x] 10. Source pointers: header.
+- [x] 11. Decisions: D-097 and D-099 (approved); no new one.

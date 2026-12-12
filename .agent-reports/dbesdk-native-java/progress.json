@@ -237,6 +237,19 @@
       "status": "done",
       "updated": "2026-12-10T01:50:57Z"
     },
+    "D097-D099-Followups": {
+      "attempts": {},
+      "base": "69348945aa88766c7cec891d165108e0f26448d7",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/dynamodb/BeaconReferencesTest.java",
+        "dbesdk/src/test/java/**/transforms/ExpressionTokenizerTest.java"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-12T01:48:09Z"
+    },
     "DbEsdkErrorTypes": {
       "attempts": {},
       "base": "fc3b85f4bcc6c83726105ee46028accf7443590b",

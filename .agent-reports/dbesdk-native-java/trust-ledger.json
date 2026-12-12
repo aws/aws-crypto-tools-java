@@ -5975,6 +5975,20 @@
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
       "probe": "B4 a beacon name counted as an encrypted field: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/BeaconReferencesTest.java",
+      "test": "constructorPartsOfABeaconWithAnEncryptedPartNotListedOnceAreLeftToConversion",
+      "component": "D097-D099-Followups",
+      "status": "TRUSTED",
+      "probe": "failed against the narrowed skip (c8c478a4's rule, the code before this change)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "test": "anAttributeThatIsNotAPathIsOneMapKey",
+      "component": "D097-D099-Followups",
+      "status": "TRUSTED",
+      "probe": "T1 catching a kind TermLoc.make doesn't throw: failed"
     }
   ]
 }
