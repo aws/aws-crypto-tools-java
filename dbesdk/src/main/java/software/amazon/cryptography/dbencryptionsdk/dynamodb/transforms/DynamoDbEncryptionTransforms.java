@@ -719,7 +719,7 @@ public final class DynamoDbEncryptionTransforms {
         ? sdkInput.expressionAttributeNames()
         : null
     );
-    ExprContext rewritten = search.get().beaconizeQuery(context);
+    ExprContext rewritten = search.get().beaconizeScan(context);
     return sdkInput
       .toBuilder()
       .filterExpression(rewritten.filterExpr())

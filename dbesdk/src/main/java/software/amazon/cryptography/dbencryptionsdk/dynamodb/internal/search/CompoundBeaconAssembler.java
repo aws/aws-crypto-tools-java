@@ -329,6 +329,46 @@ public final class CompoundBeaconAssembler {
     );
   }
 
+  /**
+   * How many queries cover every partition of the encrypted parts {@code value} names
+   * (CompoundBeacon.dfy {@code getNumQueries}): the least common multiple of their beacons'
+   * partition counts, at most {@code maximum}. A value that doesn't parse into this beacon's parts
+   * in a constructor's order needs one query; the rewrite reports what is wrong with it.
+   */
+  public int numberOfQueries(int maximum, String value) {
+    List<String> pieces = VirtualTransforms.splitOn(value, split);
+    List<BeaconPart> partsUsed = new ArrayList<>(pieces.size());
+    for (String piece : pieces) {
+      BeaconPart part = firstPartWithPrefixOf(piece);
+      if (part == null) {
+        return 1;
+      }
+      partsUsed.add(part);
+    }
+    if (!fitsAConstructor(partsUsed)) {
+      return 1;
+    }
+    int queries = 1;
+    for (BeaconPart part : partsUsed) {
+      if (part instanceof BeaconPart.Encrypted encrypted) {
+        int partitions = Math.max(encrypted.beacon().numberOfPartitions(), 1);
+        queries = PartitionCounts.combine(queries, partitions, maximum);
+      }
+    }
+    return queries;
+  }
+
+  // CompoundBeacon.dfy partFromPrefix: the first part, in configured order, whose prefix begins
+  // the piece; null when none does.
+  private BeaconPart firstPartWithPrefixOf(String piece) {
+    for (BeaconPart part : parts) {
+      if (piece.startsWith(part.prefix())) {
+        return part;
+      }
+    }
+    return null;
+  }
+
   /** The single part whose prefix begins {@code value}; fails if none (or several) match. */
   public BeaconPart findPart(String value) {
     BeaconPart found = null;
@@ -416,10 +456,8 @@ public final class CompoundBeaconAssembler {
   // The parsed sequence of parts must match some constructor's order; optional parts may
   // be skipped, but once a part is matched the remainder must follow directly.
   private void validatePartOrder(List<BeaconPart> inParts) {
-    for (List<ConstructorPart> constructor : constructors) {
-      if (canConstruct(constructor, 0, inParts, 0, false)) {
-        return;
-      }
+    if (fitsAConstructor(inParts)) {
+      return;
     }
     throw UnsupportedRequestException
       .builder()
@@ -429,6 +467,15 @@ public final class CompoundBeaconAssembler {
         " cannot be constructed from any available constructor."
       )
       .build();
+  }
+
+  private boolean fitsAConstructor(List<BeaconPart> inParts) {
+    for (List<ConstructorPart> constructor : constructors) {
+      if (canConstruct(constructor, 0, inParts, 0, false)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static boolean canConstruct(

@@ -6,6 +6,7 @@ import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconKeyProvider;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyId;
@@ -19,8 +20,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.May
  *
  * <p>The per-beacon HMAC keys come from a {@link BeaconKeyProvider}: configured directly
  * (literal) or retrieved from a key store and cached. Each write's partition comes from {@link
- * #writePartition}, and its signed and encrypted beacons are computed for that partition. Queries
- * still use partition 0.
+ * #writePartition}, and its signed and encrypted beacons are computed for that partition. A Query
+ * names its partition in {@code :aws_dbe_partition}.
  *
  * <p>Standard and compound beacons (including virtual-field sources) are supported: the
  * fully-signed compound beacons are written by {@link #addSignedBeacons} before encryption,
@@ -54,13 +55,53 @@ final class SearchInfo {
   }
 
   /**
-   * Rewrite a Query/Scan's key and filter expressions into beacon form (DDBSupport
-   * {@code QueryInputForBeacons}/{@code ScanInputForBeacons}, base single-partition case):
-   * resolve the beacon keys from the key source and delegate the token rewrite to
-   * {@link QueryBeaconizer}. The multi-tenant key id is taken as absent here; extracting it
+   * A Query's key and filter expressions rewritten into beacon form (DDBSupport.dfy
+   * {@code QueryInputForBeacons}) for the partition it names in {@code :aws_dbe_partition}, which
+   * is removed from the values. The multi-tenant key id is taken as absent here; extracting it
    * from the query is a later feature.
+   *
+   * @throws UnsupportedRequestException
+   *     if the partition is missing, malformed or out of range, or the expressions can't be rewritten
    */
   ExprContext beaconizeQuery(ExprContext context) {
+    int maximum = writePartitions.numberOfPartitions();
+    QueryPartitions.Extracted extracted = QueryPartitions.extractPartition(
+      maximum,
+      context.keyExpr(),
+      context.filterExpr(),
+      context.names(),
+      context.values(),
+      beaconVersion
+    );
+    int queries = QueryPartitions.numberOfQueries(beaconVersion, maximum, context.keyExpr(), context.values());
+    if (queries <= extracted.partition()) {
+      throw UnsupportedRequestException
+        .builder()
+        .message(
+          "Partition number was " + extracted.partition() +
+          " but should have been less than number of queries : " + queries
+        )
+        .build();
+    }
+    ExprContext withoutPartition = new ExprContext(
+      context.keyExpr(),
+      context.filterExpr(),
+      extracted.values(),
+      context.names()
+    );
+    MaybeKeyMap keys = keySource.getKeyMap(new MaybeKeyId.DontUse());
+    return QueryPartitions.beaconize(beaconVersion, withoutPartition, keys, extracted.partition(), queries, maximum);
+  }
+
+  /**
+   * A Scan's filter expression rewritten into beacon form for partition 0 (DDBSupport.dfy
+   * {@code ScanInputForBeacons}).
+   *
+   * @throws UnsupportedRequestException
+   *     if the values hold {@code :aws_dbe_partition}, or the expression can't be rewritten
+   */
+  ExprContext beaconizeScan(ExprContext context) {
+    QueryPartitions.rejectPartitionForScan(context.values());
     MaybeKeyMap keys = keySource.getKeyMap(new MaybeKeyId.DontUse());
     return QueryBeaconizer.beaconize(beaconVersion, context, keys, 0);
   }

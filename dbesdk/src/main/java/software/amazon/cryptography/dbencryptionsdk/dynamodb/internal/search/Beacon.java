@@ -64,6 +64,14 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
     int partition
   );
 
+  /**
+   * How many queries cover every partition of this beacon for a query value (SearchInfo.dfy
+   * {@code Beacon.getNumQueries}), at most {@code maximum}.
+   *
+   * @param value the compared value as a string; "" for a value of another type
+   */
+  int numberOfQueries(int maximum, String value);
+
   /** A standard beacon; always encrypted, written as {@code aws_dbe_b_<name>}. */
   record Standard(StandardBeaconHasher beacon) implements Beacon {
     @Override
@@ -84,6 +92,12 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
     @Override
     public boolean isPartOnly() {
       return beacon.isPartOnly();
+    }
+
+    // An unconstrained beacon (0 partitions) hashes every partition the same way.
+    @Override
+    public int numberOfQueries(int maximum, String value) {
+      return Math.min(Math.max(beacon.numberOfPartitions(), 1), maximum);
     }
 
     @Override
@@ -164,6 +178,11 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
     @Override
     public boolean isPartOnly() {
       return false;
+    }
+
+    @Override
+    public int numberOfQueries(int maximum, String value) {
+      return beacon.numberOfQueries(maximum, value);
     }
 
     @Override

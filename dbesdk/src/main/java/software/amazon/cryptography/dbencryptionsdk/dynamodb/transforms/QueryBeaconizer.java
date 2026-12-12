@@ -314,12 +314,12 @@ final class QueryBeaconizer {
       );
     }
     // ATTR IN value, value, ...
-    Optional<Integer> inPos = getInPos(expr, pos);
-    if (inPos.isPresent() && hasBeacon(b, expr.get(inPos.get() - 1), names)) {
+    int inPos = inPosition(expr, pos);
+    if (inPos >= 0 && hasBeacon(b, expr.get(inPos - 1), names)) {
       return getBeacon(
         b,
-        expr.get(inPos.get() - 1),
-        expr.get(inPos.get()),
+        expr.get(inPos - 1),
+        expr.get(inPos),
         expr.get(pos),
         names,
         values
@@ -554,22 +554,22 @@ final class QueryBeaconizer {
   }
 
   // If expr is "ATTR IN ( value, value, ... )" and expr[pos] is one of the values, return
-  // the index of IN; else empty (GetInPos).
-  private static Optional<Integer> getInPos(List<Token> expr, int pos) {
+  // the index of IN; else -1 (GetInPos).
+  static int inPosition(List<Token> expr, int pos) {
     while (pos >= 3) {
       if (
         is(expr, pos - 1, Token.Symbol.OPEN) &&
         is(expr, pos - 2, Token.Symbol.IN)
       ) {
-        return Optional.of(pos - 2);
+        return pos - 2;
       }
       if (is(expr, pos - 1, Token.Symbol.COMMA) && isValue(expr.get(pos - 2))) {
         pos -= 2;
         continue;
       }
-      return Optional.empty();
+      return -1;
     }
-    return Optional.empty();
+    return -1;
   }
 
   // False if the beacon attr is the operand of attribute_exists/attribute_not_exists —

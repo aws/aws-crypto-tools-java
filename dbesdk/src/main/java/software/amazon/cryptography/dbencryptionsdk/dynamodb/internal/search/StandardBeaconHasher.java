@@ -207,6 +207,11 @@ public final class StandardBeaconHasher {
     return partOnly;
   }
 
+  /** The number of partitions this beacon's values are spread over; 0 when unconstrained. */
+  public int numberOfPartitions() {
+    return numberOfPartitions;
+  }
+
   /**
    * The beacon value for an item (Beacon spec §5–§6): locate this beacon's source value,
    * serialize and hash it, or beaconize its elements for an {@code asSet} beacon. Empty

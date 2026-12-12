@@ -34,6 +34,11 @@ final class WritePartitions {
     this.table = EncryptedTableResource.of(tableName);
   }
 
+  /** The table's maximum number of partitions. */
+  int numberOfPartitions() {
+    return numberOfPartitions;
+  }
+
   /**
    * The partition to write {@code item} to: 0 with one partition, without calling a selector;
    * otherwise the selector's choice.
