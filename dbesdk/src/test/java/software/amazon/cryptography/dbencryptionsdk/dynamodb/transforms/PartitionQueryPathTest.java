@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.charset.StandardCharsets;
@@ -239,30 +240,6 @@ class PartitionQueryPathTest {
     );
   }
 
-  // A compound beacon's queries come from its encrypted parts' beacons: here one with 2
-  // partitions, so partition 2 of 4 is past the 2 queries.
-  @Test
-  void aCompoundBeaconsQueriesComeFromItsEncryptedParts() {
-    StandardBeacon secret = beacon("secret", 2);
-    CompoundBeacon compound = CompoundBeacon
-      .builder()
-      .name("compound")
-      .separator('.')
-      .encrypted(EncryptedPart.builder().beacon(secret).prefix("S-").build())
-      .build();
-    DynamoDbEncryptionTransforms transforms = transforms(
-      beacons(secret, beacon("other")).compoundBeacons(compound).maximumNumberOfPartitions(4)
-    );
-
-    assertEquals(
-      "Partition number was 2 but should have been less than number of queries : 2",
-      rejected(
-        transforms,
-        query("compound = :c", null, values(":c", AttributeValue.fromS("S-a"), PARTITION, AttributeValue.fromN("2")))
-      ).getMessage()
-    );
-  }
-
   private static DynamoDbEncryptionTransforms twoQueriesOverFourPartitions() {
     return transforms(beacons(beacon("secret", 2), beacon("other")).maximumNumberOfPartitions(4));
   }
@@ -330,8 +307,9 @@ class PartitionQueryPathTest {
     );
   }
 
-  // Encrypted parts over beacons of 2 and 3 partitions need lcm(2, 3) = 6 queries of 8; a value
-  // that matches no part counts as one.
+  // Encrypted parts over beacons of 2 and 3 partitions need lcm(2, 3) = 6 queries of 8, and one
+  // part alone its own 2; a value that matches no part, has its parts in no constructor's order, or
+  // is not a string counts as one.
   @Test
   void aCompoundBeaconNeedsTheLeastCommonMultipleOfItsPartsQueries() {
     StandardBeacon secret = beacon("secret", 2);
@@ -348,18 +326,21 @@ class PartitionQueryPathTest {
     DynamoDbEncryptionTransforms transforms = transforms(
       beacons(secret, other).compoundBeacons(compound).maximumNumberOfPartitions(8)
     );
-    Map<String, Integer> queries = new LinkedHashMap<>();
-    queries.put("S-a.T-b", 6);
-    queries.put("X-a", 1);
+    Map<AttributeValue, Integer> queries = new LinkedHashMap<>();
+    queries.put(AttributeValue.fromS("S-a.T-b"), 6);
+    queries.put(AttributeValue.fromS("S-a"), 2);
+    queries.put(AttributeValue.fromS("X-a"), 1);
+    queries.put(AttributeValue.fromS("T-b.S-a"), 1);
+    queries.put(AttributeValue.fromN("5"), 1);
 
     queries.forEach((value, expected) ->
       assertEquals(
         "Partition number was 7 but should have been less than number of queries : " + expected,
         rejected(
           transforms,
-          query("compound = :c", null, values(":c", AttributeValue.fromS(value), PARTITION, AttributeValue.fromN("7")))
+          query("compound = :c", null, values(":c", value, PARTITION, AttributeValue.fromN("7")))
         ).getMessage(),
-        value
+        value.toString()
       )
     );
   }
@@ -373,6 +354,40 @@ class PartitionQueryPathTest {
         query("secret = :t", null, values(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("1")))
       ).getMessage()
     );
+  }
+
+  // A Scan is one query, so its filter is rewritten for every partition and joined with OR.
+  @Test
+  void aScanFilterIsRewrittenForEveryPartition() {
+    DynamoDbEncryptionTransforms transforms = transforms(beacons(beacon("secret"), beacon("other")).maximumNumberOfPartitions(3));
+    ScanRequest scan = ScanRequest
+      .builder()
+      .tableName(TABLE)
+      .filterExpression("other = :o")
+      .expressionAttributeValues(values(":o", AttributeValue.fromS("b")))
+      .build();
+
+    ScanRequest rewritten = transforms.scanInputTransform(scan);
+
+    assertEquals(
+      "(aws_dbe_b_other = :o) OR (aws_dbe_b_other = :oAA) OR (aws_dbe_b_other = :oAB)",
+      rewritten.filterExpression()
+    );
+    assertEquals(
+      values(":o", hashed("other", "b", 3, 0), ":oAA", hashed("other", "b", 3, 1), ":oAB", hashed("other", "b", 3, 2)),
+      rewritten.expressionAttributeValues()
+    );
+  }
+
+  // With no expression to rewrite, a partition that was the only value leaves no values, not an
+  // empty map, which DynamoDB rejects.
+  @Test
+  void aPartitionThatWasTheOnlyValueLeavesNoValues() {
+    DynamoDbEncryptionTransforms transforms = transforms(beacons(beacon("secret")).maximumNumberOfPartitions(3));
+
+    QueryRequest rewritten = transforms.queryInputTransform(query(null, null, values(PARTITION, AttributeValue.fromN("0"))));
+
+    assertFalse(rewritten.hasExpressionAttributeValues());
   }
 
   @Test

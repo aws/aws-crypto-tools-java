@@ -94,8 +94,9 @@ final class SearchInfo {
   }
 
   /**
-   * A Scan's filter expression rewritten into beacon form for partition 0 (DDBSupport.dfy
-   * {@code ScanInputForBeacons}).
+   * A Scan's filter expression rewritten into beacon form (DDBSupport.dfy {@code
+   * ScanInputForBeacons}): one query, so the filter is rewritten for every partition and the
+   * rewrites are joined with {@code OR}.
    *
    * @throws UnsupportedRequestException
    *     if the values hold {@code :aws_dbe_partition}, or the expression can't be rewritten
@@ -103,7 +104,7 @@ final class SearchInfo {
   ExprContext beaconizeScan(ExprContext context) {
     QueryPartitions.rejectPartitionForScan(context.values());
     MaybeKeyMap keys = keySource.getKeyMap(new MaybeKeyId.DontUse());
-    return QueryBeaconizer.beaconize(beaconVersion, context, keys, 0);
+    return QueryPartitions.beaconize(beaconVersion, context, keys, 0, 1, writePartitions.numberOfPartitions());
   }
 
   /**

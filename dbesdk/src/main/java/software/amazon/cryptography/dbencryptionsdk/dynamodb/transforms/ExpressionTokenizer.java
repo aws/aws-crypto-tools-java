@@ -233,7 +233,7 @@ final class ExpressionTokenizer {
     return (ch >= 'A' && ch <= 'Z') ? (char) (ch - 'A' + 'a') : ch;
   }
 
-  private static boolean valueChar(char ch) {
+  static boolean valueChar(char ch) {
     return (
       (ch >= 'a' && ch <= 'z') ||
       (ch >= 'A' && ch <= 'Z') ||

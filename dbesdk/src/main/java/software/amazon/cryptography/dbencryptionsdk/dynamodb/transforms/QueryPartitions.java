@@ -31,9 +31,6 @@ final class QueryPartitions {
 
   // StandardLibrary INT32_MAX_LIMIT: a partition number is below 2^31.
   private static final BigInteger PARTITION_LIMIT = BigInteger.ONE.shiftLeft(31);
-  // String.dfy AlphaNumericUnder: a value name only matches where it isn't next to one of these.
-  private static final String NAME_CHARACTERS =
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
 
   private QueryPartitions() {}
 
@@ -94,7 +91,7 @@ final class QueryPartitions {
   /**
    * How many queries cover every partition of the beacons the key condition compares values
    * against, at most {@code maximum}; 1 without a key condition or values. An attribute is matched
-   * to a beacon by its name as written, so one written as {@code #name} counts as one partition.
+   * to a beacon by its name as written, so one written as {@code #name} counts as one query.
    *
    * @throws UnsupportedRequestException if the key condition uses a value the values don't hold
    */
@@ -219,42 +216,33 @@ final class QueryPartitions {
         }
       }
     }
-    throw InternalException.builder().message("Could not find new name").build();
+    throw unsupported("Could not find new name");
   }
 
-  // String.dfy SearchAndReplaceAllWhole: every occurrence of name that has no name character just
-  // before or just after it, left to right, continuing after each replacement.
+  // String.dfy SearchAndReplaceAllWhole: every occurrence of name with no letter, digit or _ just
+  // before or just after it, left to right, each checked against the text as already replaced.
   private static String replaceWholeName(String source, String name, String replacement) {
-    StringBuilder out = null;
-    int copied = 0;
+    if (source.indexOf(name) < 0) {
+      return source;
+    }
+    StringBuilder text = new StringBuilder(source);
     int from = 0;
-    while (from < source.length()) {
-      int at = source.indexOf(name, from);
+    while (from < text.length()) {
+      int at = text.indexOf(name, from);
       if (at < 0) {
         break;
       }
       int end = at + name.length();
-      boolean badStart = at > 0 && isNameCharacter(source.charAt(at - 1));
-      boolean badEnd = end < source.length() && isNameCharacter(source.charAt(end));
+      boolean badStart = at > 0 && ExpressionTokenizer.valueChar(text.charAt(at - 1));
+      boolean badEnd = end < text.length() && ExpressionTokenizer.valueChar(text.charAt(end));
       if (badStart || badEnd) {
         from = at + 1;
         continue;
       }
-      if (out == null) {
-        out = new StringBuilder(source.length() + replacement.length());
-      }
-      out.append(source, copied, at).append(replacement);
-      copied = end;
-      from = end;
+      text.replace(at, end, replacement);
+      from = at + replacement.length();
     }
-    if (out == null) {
-      return source;
-    }
-    return out.append(source, copied, source.length()).toString();
-  }
-
-  private static boolean isNameCharacter(char c) {
-    return NAME_CHARACTERS.indexOf(c) >= 0;
+    return text.toString();
   }
 
   // DDBSupport.dfy GetNumber, with NormalizeNumber.dfy StrToInt's rules for the digits.
