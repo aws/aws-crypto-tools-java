@@ -65,9 +65,7 @@
       "updated": "2026-11-27T21:47:22Z"
     },
     "B3-PartitionQueryPath": {
-      "attempts": {
-        "independent-review:no test of partition == number of queries (PartitionQueryPathTest)": 1
-      },
+      "attempts": {},
       "base": "40e49df04d67a1d98b786462a551291133866504",
       "features": [
         "ddb-transforms"
