@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -62,8 +63,12 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceE
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionBuilders;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.DataKeyBranchKeyIds;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconConfigConverter;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DecryptItemResponse;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.EncryptItemResponse;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 
@@ -214,7 +219,7 @@ public final class DynamoDbEncryptionTransforms {
     }
     Map<String, AttributeValue> plaintext = removeBeacons(
       table,
-      table.itemCryptor().decryptItem(sdkOutput.attributes())
+      table.itemCryptor().decryptItem(sdkOutput.attributes()).item()
     );
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
@@ -235,7 +240,7 @@ public final class DynamoDbEncryptionTransforms {
     }
     Map<String, AttributeValue> plaintext = removeBeacons(
       table,
-      table.itemCryptor().decryptItem(sdkOutput.item())
+      table.itemCryptor().decryptItem(sdkOutput.item()).item()
     );
     return sdkOutput.toBuilder().item(plaintext).build();
   }
@@ -274,7 +279,7 @@ public final class DynamoDbEncryptionTransforms {
     }
     Map<String, AttributeValue> plaintext = removeBeacons(
       table,
-      table.itemCryptor().decryptItem(sdkOutput.attributes())
+      table.itemCryptor().decryptItem(sdkOutput.attributes()).item()
     );
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
@@ -310,7 +315,7 @@ public final class DynamoDbEncryptionTransforms {
             decrypted.add(
               removeBeacons(
                 table,
-                decryptAt(table, items.get(i), i, "BatchGetItem", tableName)
+                decryptAt(table, items.get(i), i, "BatchGetItem", tableName).item()
               )
             );
           }
@@ -358,7 +363,7 @@ public final class DynamoDbEncryptionTransforms {
       } else {
         Map<String, AttributeValue> plaintext = removeBeacons(
           table,
-          decryptAt(table, response.item(), i, "TransactGetItems", null)
+          decryptAt(table, response.item(), i, "TransactGetItems", null).item()
         );
         result.add(ItemResponse.builder().item(plaintext).build());
       }
@@ -434,7 +439,7 @@ public final class DynamoDbEncryptionTransforms {
     }
     Map<String, AttributeValue> plaintext = removeBeacons(
       table,
-      table.itemCryptor().decryptItem(sdkOutput.attributes())
+      table.itemCryptor().decryptItem(sdkOutput.attributes()).item()
     );
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
@@ -973,14 +978,14 @@ public final class DynamoDbEncryptionTransforms {
     Map<String, AttributeValue> item
   ) {
     if (table.search().isEmpty()) {
-      return table.itemCryptor().encryptItem(item);
+      return table.itemCryptor().encryptItem(item).item();
     }
     SearchInfo search = table.search().get();
     int partition = search.writePartition(item);
-    Map<String, AttributeValue> encrypted = table
+    ItemCryptor.Result encrypted = table
       .itemCryptor()
       .encryptItem(search.addSignedBeacons(item, partition));
-    return merge(encrypted, search.encryptedBeacons(item, partition));
+    return merge(encrypted.item(), search.encryptedBeacons(item, partition, encrypted.parsedHeader()));
   }
 
   private List<Map<String, AttributeValue>> decryptItems(
@@ -990,7 +995,7 @@ public final class DynamoDbEncryptionTransforms {
   ) {
     List<Map<String, AttributeValue>> decrypted = new ArrayList<>(items.size());
     for (int i = 0; i < items.size(); i++) {
-      decrypted.add(removeBeacons(table, decryptAt(table, items.get(i), i, operation, null)));
+      decrypted.add(removeBeacons(table, decryptAt(table, items.get(i), i, operation, null).item()));
     }
     return decrypted;
   }
@@ -998,7 +1003,7 @@ public final class DynamoDbEncryptionTransforms {
   // A read of several items names a failing item by its index in the response, never by its key
   // values, which can be secret; the exception keeps the item's kind and details. The message is
   // built only when an item fails.
-  private static Map<String, AttributeValue> decryptAt(
+  private static ItemCryptor.Result decryptAt(
     TableConfig table,
     Map<String, AttributeValue> item,
     int index,
@@ -1019,7 +1024,9 @@ public final class DynamoDbEncryptionTransforms {
 
   // The search-path Query/Scan output (DDBSupport QueryOutputForBeacons): decrypt each item
   // keeping its beacons, re-filter the decrypted superset against the original expressions,
-  // then strip beacons from the survivors. The caller updates the response Count.
+  // then strip beacons from the survivors. The caller updates the response Count. On a
+  // multi-tenant table, an item of another tenant than the one the request names is left out
+  // (QueryTransform.dfy and ScanTransform.dfy Output).
   private List<Map<String, AttributeValue>> filterAndStrip(
     TableConfig table,
     SearchInfo search,
@@ -1027,11 +1034,15 @@ public final class DynamoDbEncryptionTransforms {
     ExprContext originalContext,
     String operation
   ) {
+    Optional<byte[]> tenant = search.resultBeaconKeyId(originalContext).map(id -> id.getBytes(StandardCharsets.UTF_8));
     List<Map<String, AttributeValue>> decrypted = new ArrayList<>(
       encrypted.size()
     );
     for (int i = 0; i < encrypted.size(); i++) {
-      decrypted.add(decryptAt(table, encrypted.get(i), i, operation, null));
+      ItemCryptor.Result result = decryptAt(table, encrypted.get(i), i, operation, null);
+      if (tenant.isEmpty() || result.parsedHeader().isEmpty() || isTenants(result.parsedHeader().get(), tenant.get(), i, operation)) {
+        decrypted.add(result.item());
+      }
     }
     requireExpressionLengths(originalContext.keyExpr(), originalContext.filterExpr());
     List<Map<String, AttributeValue>> filtered = search.filterResults(
@@ -1045,6 +1056,19 @@ public final class DynamoDbEncryptionTransforms {
       trimmed.add(removeBeacons(table, item));
     }
     return trimmed;
+  }
+
+  // Whether a decrypted item's one data key is wrapped with the tenant's branch key: its key
+  // provider info is the branch key ID.
+  private static boolean isTenants(ParsedHeader header, byte[] tenant, int index, String operation) {
+    Optional<byte[]> keyProviderInfo = DataKeyBranchKeyIds.onlyKeyProviderInfo(header);
+    if (keyProviderInfo.isEmpty()) {
+      throw InvalidItemException
+        .builder()
+        .message(operation + " result item at index " + index + " has more than one Encrypted Data Key")
+        .build();
+    }
+    return Arrays.equals(keyProviderInfo.get(), tenant);
   }
 
   // Dafny DDBSupport.ValidateExpressionLength: Query and Scan refuse a key condition or filter
@@ -1269,13 +1293,15 @@ public final class DynamoDbEncryptionTransforms {
         .plaintextOverride(config.plaintextOverride())
         .itemCryptor(new ItemCryptor() {
           @Override
-          public Map<String, AttributeValue> encryptItem(Map<String, AttributeValue> item) {
-            return itemEncryptor.encryptItem(item).encryptedItem();
+          public Result encryptItem(Map<String, AttributeValue> item) {
+            EncryptItemResponse encrypted = itemEncryptor.encryptItem(item);
+            return new Result(encrypted.encryptedItem(), encrypted.parsedHeader());
           }
 
           @Override
-          public Map<String, AttributeValue> decryptItem(Map<String, AttributeValue> item) {
-            return itemEncryptor.decryptItem(item).plaintextItem();
+          public Result decryptItem(Map<String, AttributeValue> item) {
+            DecryptItemResponse decrypted = itemEncryptor.decryptItem(item);
+            return new Result(decrypted.plaintextItem(), decrypted.parsedHeader());
           }
         });
       schema.sortKeyName().ifPresent(table::sortKeyName);
@@ -1284,6 +1310,7 @@ public final class DynamoDbEncryptionTransforms {
           new SearchInfo(
             beacons.beaconVersion(),
             beacons.keyProvider(),
+            beacons.beaconKeyField(),
             writePartitions(config)
           )
         )

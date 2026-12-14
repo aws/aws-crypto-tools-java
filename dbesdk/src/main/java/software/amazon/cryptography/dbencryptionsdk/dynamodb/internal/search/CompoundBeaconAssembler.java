@@ -295,12 +295,15 @@ public final class CompoundBeaconAssembler {
    * non-equality query whose last piece is a bare prefix (e.g. begins_with), the last
    * piece is kept raw so the DB can still range/prefix match it.
    *
-   * @throws UnsupportedRequestException if the value is not a string, a piece matches no part, or the
-   *     pieces do not match any constructor's part order
+   * @param keys the beacon keys, or {@link MaybeKeyMap.ShouldHaveKeys} for a multi-tenant query
+   *     that names no tenant
+   * @throws UnsupportedRequestException if the value is not a string, a piece matches no part, the
+   *     pieces do not match any constructor's part order, or an encrypted piece needs a key the
+   *     query has none for
    */
   public AttributeValue getBeaconValue(
     AttributeValue value,
-    Map<String, byte[]> hmacKeys,
+    MaybeKeyMap keys,
     boolean forEquality,
     int partition
   ) {
@@ -318,7 +321,7 @@ public final class CompoundBeaconAssembler {
     validatePartOrder(partsUsed);
     List<String> beaconPieces = new ArrayList<>(pieces.size());
     for (String piece : pieces) {
-      beaconPieces.add(calcPiece(piece, hmacKeys, partition));
+      beaconPieces.add(calcPiece(piece, keys, partition));
     }
     String lastPiece = pieces.get(pieces.size() - 1);
     if (!forEquality && lastPiece.equals(findPart(lastPiece).prefix())) {
@@ -439,13 +442,22 @@ public final class CompoundBeaconAssembler {
       : Optional.of(match.substring(prefix.length()));
   }
 
-  // The part value for a query piece: strip the matched prefix, then prefix + (hash|plaintext).
+  // The part value for a query piece: strip the matched prefix, then prefix + (hash|plaintext). A
+  // multi-tenant query that names no tenant has no keys, which only an encrypted part needs
+  // (CompoundBeacon.dfy PartValueCalc).
   private String calcPiece(
     String piece,
-    Map<String, byte[]> hmacKeys,
+    MaybeKeyMap keys,
     int partition
   ) {
     BeaconPart part = findPart(piece);
+    Map<String, byte[]> hmacKeys = keys instanceof MaybeKeyMap.Keys resolved ? resolved.keys() : null;
+    if (hmacKeys == null && part instanceof BeaconPart.Encrypted) {
+      throw UnsupportedRequestException
+        .builder()
+        .message("Need KeyId for beacon " + part.name() + " but no KeyId found in query.")
+        .build();
+    }
     return part.partValue(
       piece.substring(part.prefix().length()),
       hmacKeys,

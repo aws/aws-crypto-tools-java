@@ -294,7 +294,7 @@ final class QueryPartitions {
   }
 
   // FilterExpr.dfy AttrForValue: the attribute a value at expr[pos] is compared against, or null.
-  private static Token.Attr attributeForValue(List<Token> expr, int pos) {
+  static Token.Attr attributeForValue(List<Token> expr, int pos) {
     if (pos + 2 < expr.size() && isComparison(expr.get(pos + 1)) && expr.get(pos + 2) instanceof Token.Attr a) {
       return a;
     }

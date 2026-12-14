@@ -1,7 +1,9 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.util.Map;
+import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
 
 /**
  * The per-table item encrypt/decrypt capability the transforms middleware
@@ -12,13 +14,16 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * own. A failure is raised as an unchecked exception; the transforms middleware lets it propagate.
  */
 interface ItemCryptor {
+  /**
+   * An encrypted or decrypted item and its header. The header is empty when the item passed
+   * through as plaintext under the table's plaintext policy; a multi-tenant table reads its data
+   * keys.
+   */
+  record Result(Map<String, AttributeValue> item, Optional<ParsedHeader> parsedHeader) {}
+
   /** Encrypt a plaintext DynamoDB item into its encrypted form. */
-  Map<String, AttributeValue> encryptItem(
-    Map<String, AttributeValue> plaintextItem
-  );
+  Result encryptItem(Map<String, AttributeValue> plaintextItem);
 
   /** Decrypt an encrypted DynamoDB item back to plaintext. */
-  Map<String, AttributeValue> decryptItem(
-    Map<String, AttributeValue> encryptedItem
-  );
+  Result decryptItem(Map<String, AttributeValue> encryptedItem);
 }

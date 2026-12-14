@@ -68,21 +68,21 @@ class DynamoDbEncryptionTransformsTest {
   private static class MarkerCryptor implements ItemCryptor {
 
     @Override
-    public Map<String, AttributeValue> encryptItem(
+    public Result encryptItem(
       Map<String, AttributeValue> item
     ) {
       Map<String, AttributeValue> out = new LinkedHashMap<>(item);
       out.put(MARKER, AttributeValue.fromS("1"));
-      return out;
+      return new Result(out, Optional.empty());
     }
 
     @Override
-    public Map<String, AttributeValue> decryptItem(
+    public Result decryptItem(
       Map<String, AttributeValue> item
     ) {
       Map<String, AttributeValue> out = new LinkedHashMap<>(item);
       out.remove(MARKER);
-      return out;
+      return new Result(out, Optional.empty());
     }
   }
 
@@ -403,7 +403,7 @@ class DynamoDbEncryptionTransformsTest {
       .attributeActionsOnEncrypt(Map.of())
       .itemCryptor(new MarkerCryptor() {
         @Override
-        public Map<String, AttributeValue> decryptItem(Map<String, AttributeValue> item) {
+        public Result decryptItem(Map<String, AttributeValue> item) {
           if (item.containsKey("bad")) {
             throw failure;
           }
@@ -496,6 +496,7 @@ class DynamoDbEncryptionTransformsTest {
     SearchInfo search = new SearchInfo(
       BeaconVersion.of(List.of(beacon)),
       new LiteralBeaconKeyProvider(Map.of("std4", new byte[64])),
+      Optional.empty(),
       new WritePartitions(1, null, "t", "t")
     );
     DynamoDbEncryptionTransforms transforms = rejecting(TAMPERED_ATTEMPTS, search);
@@ -799,6 +800,7 @@ class DynamoDbEncryptionTransformsTest {
     SearchInfo search = new SearchInfo(
       BeaconVersion.of(List.of(beacon)),
       new LiteralBeaconKeyProvider(keys),
+      Optional.empty(),
       new WritePartitions(1, null, "t", "t")
     );
     TableConfig table = TableConfig

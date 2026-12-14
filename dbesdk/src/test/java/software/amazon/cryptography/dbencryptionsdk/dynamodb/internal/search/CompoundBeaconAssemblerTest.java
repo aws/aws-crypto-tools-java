@@ -158,7 +158,7 @@ class CompoundBeaconAssemblerTest {
       .orElseThrow();
     AttributeValue queried = cb.getBeaconValue(
       AttributeValue.fromS("S_foo.E_bar"),
-      keys,
+      new MaybeKeyMap.Keys(keys),
       true,
       0
     );
@@ -180,7 +180,7 @@ class CompoundBeaconAssemblerTest {
 
     AttributeValue queried = cb.getBeaconValue(
       AttributeValue.fromS("S_foo.E_"),
-      keys,
+      new MaybeKeyMap.Keys(keys),
       false,
       0
     );

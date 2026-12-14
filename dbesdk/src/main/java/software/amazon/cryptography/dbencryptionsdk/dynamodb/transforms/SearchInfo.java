@@ -3,14 +3,18 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.DataKeyBranchKeyIds;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconConfigConverter.BeaconKeyField;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconKeyProvider;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyId;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyMap;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
 
 /**
  * A table's searchable-encryption write path: adds the beacon version tag before
@@ -26,8 +30,11 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.May
  * <p>Standard and compound beacons (including virtual-field sources) are supported: the
  * fully-signed compound beacons are written by {@link #addSignedBeacons} before encryption,
  * and the standard beacons plus the compound beacons with an encrypted part are written by
- * {@link #encryptedBeacons} after. Multi-tenant writes, whose key id comes from the item,
- * are a separate slice.
+ * {@link #encryptedBeacons} after.
+ *
+ * <p>On a multi-tenant table ({@code beaconKeyField} present) each tenant has its own beacon key: a
+ * write uses the one for the branch key that wraps the item's data key ({@link DataKeyBranchKeyIds}),
+ * and a Query or Scan the one for the tenant it names in that field ({@link BeaconKeyIds}).
  */
 final class SearchInfo {
 
@@ -36,11 +43,18 @@ final class SearchInfo {
 
   private final BeaconVersion beaconVersion;
   private final BeaconKeyProvider keySource;
+  private final Optional<BeaconKeyField> beaconKeyField;
   private final WritePartitions writePartitions;
 
-  SearchInfo(BeaconVersion beaconVersion, BeaconKeyProvider keySource, WritePartitions writePartitions) {
+  SearchInfo(
+    BeaconVersion beaconVersion,
+    BeaconKeyProvider keySource,
+    Optional<BeaconKeyField> beaconKeyField,
+    WritePartitions writePartitions
+  ) {
     this.beaconVersion = beaconVersion;
     this.keySource = keySource;
+    this.beaconKeyField = beaconKeyField;
     this.writePartitions = writePartitions;
   }
 
@@ -57,13 +71,13 @@ final class SearchInfo {
   /**
    * A Query's key and filter expressions rewritten into beacon form (DDBSupport.dfy
    * {@code QueryInputForBeacons}) for the partition it names in {@code :aws_dbe_partition}, which
-   * is removed from the values. The multi-tenant key id is taken as absent here; extracting it
-   * from the query is a later feature.
+   * is removed from the values. A multi-tenant query's tenant is found first.
    *
-   * @throws UnsupportedRequestException
-   *     if the partition is missing, malformed or out of range, or the expressions can't be rewritten
+   * @throws UnsupportedRequestException if the query names more than one tenant, the partition is
+   *     missing, malformed or out of range, or the expressions can't be rewritten
    */
   ExprContext beaconizeQuery(ExprContext context) {
+    MaybeKeyId keyId = keyIdFor(context);
     int maximum = writePartitions.numberOfPartitions();
     QueryPartitions.Extracted extracted = QueryPartitions.extractPartition(
       maximum,
@@ -89,7 +103,10 @@ final class SearchInfo {
       extracted.values(),
       context.names()
     );
-    MaybeKeyMap keys = keySource.getKeyMap(new MaybeKeyId.DontUse());
+    if (withoutPartition.keyExpr() == null && withoutPartition.filterExpr() == null) {
+      return withoutPartition;
+    }
+    MaybeKeyMap keys = keySource.getKeyMap(keyId);
     return QueryPartitions.beaconize(beaconVersion, withoutPartition, keys, extracted.partition(), queries, maximum);
   }
 
@@ -98,13 +115,42 @@ final class SearchInfo {
    * ScanInputForBeacons}): one query, so the filter is rewritten for every partition and the
    * rewrites are joined with {@code OR}.
    *
-   * @throws UnsupportedRequestException
-   *     if the values hold {@code :aws_dbe_partition}, or the expression can't be rewritten
+   * @throws UnsupportedRequestException if the scan names more than one tenant, the values hold
+   *     {@code :aws_dbe_partition}, or the expression can't be rewritten
    */
   ExprContext beaconizeScan(ExprContext context) {
+    MaybeKeyId keyId = keyIdFor(context);
     QueryPartitions.rejectPartitionForScan(context.values());
-    MaybeKeyMap keys = keySource.getKeyMap(new MaybeKeyId.DontUse());
+    if (context.filterExpr() == null) {
+      return context;
+    }
+    MaybeKeyMap keys = keySource.getKeyMap(keyId);
     return QueryPartitions.beaconize(beaconVersion, context, keys, 0, 1, writePartitions.numberOfPartitions());
+  }
+
+  /**
+   * The tenant whose items a multi-tenant Query or Scan returns, read from its original request;
+   * empty on a single-key table or when the request names no tenant.
+   *
+   * @throws UnsupportedRequestException if the request names more than one tenant
+   */
+  Optional<String> resultBeaconKeyId(ExprContext context) {
+    return keyIdFor(context) instanceof MaybeKeyId.Explicit explicit ? Optional.of(explicit.id()) : Optional.empty();
+  }
+
+  // FilterExpr.dfy GetBeaconKeyId: no key ID on a single-key table.
+  private MaybeKeyId keyIdFor(ExprContext context) {
+    if (beaconKeyField.isEmpty()) {
+      return new MaybeKeyId.DontUse();
+    }
+    return BeaconKeyIds.forQuery(
+      beaconVersion,
+      beaconKeyField.get().name(),
+      context.keyExpr(),
+      context.filterExpr(),
+      context.values(),
+      context.names()
+    );
   }
 
   /**
@@ -132,7 +178,8 @@ final class SearchInfo {
   /**
    * The signed attributes carried into encryption: the fully-signed compound beacons
    * (each as attribute {@code <name>}, from plaintext part values) plus the version tag
-   * (a single space). All are authenticated with the rest of the signed item.
+   * (a single space). All are authenticated with the rest of the signed item. A multi-tenant
+   * table's beacon key field is left out when the schema doesn't sign it.
    *
    * @throws InvalidItemException if a signed beacon's name already exists
    *     in the item with a different value (DDBSupport AddSignedBeacons consistency check)
@@ -159,6 +206,7 @@ final class SearchInfo {
       }
     }
     Map<String, AttributeValue> out = new LinkedHashMap<>(item);
+    beaconKeyField.filter(field -> !field.written()).ifPresent(field -> out.remove(field.name()));
     out.putAll(signed);
     out.put(VERSION_TAG, AttributeValue.fromS(" "));
     return out;
@@ -182,20 +230,25 @@ final class SearchInfo {
     static final ResolvedAttributes NONE = new ResolvedAttributes(Map.of(), Map.of());
   }
 
-  /** The {@code aws_dbe_b_*} beacon attributes for the item, appended after encryption. */
+  /**
+   * The {@code aws_dbe_b_*} beacon attributes for the item, appended after encryption; {@code
+   * header} is the encryption result's.
+   *
+   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException
+   *     on a multi-tenant table, if the item's data keys are not one hierarchical keyring's
+   */
   Map<String, AttributeValue> encryptedBeacons(
     Map<String, AttributeValue> item,
-    int partition
+    int partition,
+    Optional<ParsedHeader> header
   ) {
-    MaybeKeyMap keys = keySource.getKeyMap(new MaybeKeyId.DontUse());
-    if (keys instanceof MaybeKeyMap.Keys resolved) {
+    MaybeKeyId keyId = beaconKeyField.isPresent()
+      ? new MaybeKeyId.Explicit(DataKeyBranchKeyIds.ofWrite(header))
+      : new MaybeKeyId.DontUse();
+    if (keySource.getKeyMap(keyId) instanceof MaybeKeyMap.Keys resolved) {
       return beaconVersion.generateEncryptedBeacons(item, resolved.keys(), partition);
     }
-    // A literal or single-tenant source always yields keys for a no-key-id write; a
-    // multi-tenant source needs the item's key id, which is a later write slice.
-    throw InternalException
-      .builder()
-      .message("Multi-tenant beacon writes are not yet supported on the native write path.")
-      .build();
+    // A key source gives keys for every write: a fixed key, or the item's explicit key ID.
+    throw InternalException.builder().message("No beacon keys for a write.").build();
   }
 }

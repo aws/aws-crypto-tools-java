@@ -11,16 +11,21 @@ import software.amazon.cryptography.materialproviders.cache.CryptographicMateria
 /**
  * Which beacon key computes a table's beacons, and how long it is cached. Every branch key in a key
  * store has a beacon key with the same ID.
+ *
+ * <p>A table uses one beacon key for every item ({@link #singleBeaconKey}), or one per tenant
+ * ({@link #multipleBeaconKeys}).
  */
 public final class BeaconKeySource {
 
   private final String beaconKeyId;
+  private final String beaconKeyFieldName;
   private final Duration cacheTtl;
   private final CryptographicMaterialsCache cache;
   private final String partitionId;
 
   private BeaconKeySource(Builder builder) {
     this.beaconKeyId = builder.beaconKeyId;
+    this.beaconKeyFieldName = builder.beaconKeyFieldName;
     this.cacheTtl = builder.cacheTtl;
     this.cache = builder.cache;
     this.partitionId = builder.partitionId;
@@ -28,21 +33,43 @@ public final class BeaconKeySource {
 
   /** One beacon key, {@code beaconKeyId}, for every item. */
   public static Builder singleBeaconKey(String beaconKeyId) {
-    return new Builder(Required.value(beaconKeyId, "beaconKeyId"));
+    return new Builder(Required.value(beaconKeyId, "beaconKeyId"), null);
+  }
+
+  /**
+   * One beacon key per tenant, for a table whose items each belong to one tenant. The table's
+   * keyring must be a hierarchical keyring, so each item has one data key; an item's beacons use the
+   * beacon key with the ID of the branch key that wraps it. A Query or Scan names its tenant by
+   * comparing {@code beaconKeyFieldName} with the tenant's beacon key ID, directly or through a
+   * compound beacon's signed part; a search that needs a beacon key and names no tenant, or names
+   * two, is rejected, and results from other tenants' branch keys are left out.
+   *
+   * <p>{@code beaconKeyFieldName} is an attribute name. When the schema signs it, it is written
+   * with the item; otherwise it is removed from the item before writing. It must not be {@code
+   * ENCRYPT_AND_SIGN}, and no beacon or virtual field may have its name. Unless a cache is set, the
+   * table keeps up to 1000 tenants' beacon keys.
+   */
+  public static Builder multipleBeaconKeys(String beaconKeyFieldName) {
+    return new Builder(null, Required.value(beaconKeyFieldName, "beaconKeyFieldName"));
   }
 
   /** A builder holding this key source's values. */
   public Builder toBuilder() {
-    Builder builder = new Builder(beaconKeyId);
+    Builder builder = new Builder(beaconKeyId, beaconKeyFieldName);
     builder.cacheTtl = cacheTtl;
     builder.cache = cache;
     builder.partitionId = partitionId;
     return builder;
   }
 
-  /** The beacon key's ID. */
-  public String beaconKeyId() {
-    return beaconKeyId;
+  /** The beacon key's ID; empty for {@link #multipleBeaconKeys}. */
+  public Optional<String> beaconKeyId() {
+    return Optional.ofNullable(beaconKeyId);
+  }
+
+  /** The attribute that names a tenant's beacon key; empty for {@link #singleBeaconKey}. */
+  public Optional<String> beaconKeyFieldName() {
+    return Optional.ofNullable(beaconKeyFieldName);
   }
 
   /** How long a beacon key is used from the cache before it is read from the key store again. */
@@ -50,7 +77,7 @@ public final class BeaconKeySource {
     return cacheTtl;
   }
 
-  /** The cache set on the builder; empty when the table uses its own one-entry cache. */
+  /** The cache set on the builder; empty when the table uses its own cache. */
   public Optional<CryptographicMaterialsCache> cache() {
     return Optional.ofNullable(cache);
   }
@@ -61,7 +88,8 @@ public final class BeaconKeySource {
   }
 
   /**
-   * Equal when the beacon key IDs, cache TTLs and partition IDs are equal and the cache is the same
+   * Equal when the beacon key IDs, beacon key field names, cache TTLs and partition IDs are equal
+   * and the cache is the same
    * object, or both are unset: a cache has no value equality of its own, so it compares by
    * identity.
    */
@@ -74,7 +102,8 @@ public final class BeaconKeySource {
       return false;
     }
     return (
-      beaconKeyId.equals(other.beaconKeyId) &&
+      Objects.equals(beaconKeyId, other.beaconKeyId) &&
+      Objects.equals(beaconKeyFieldName, other.beaconKeyFieldName) &&
       cacheTtl.equals(other.cacheTtl) &&
       cache == other.cache &&
       Objects.equals(partitionId, other.partitionId)
@@ -84,7 +113,8 @@ public final class BeaconKeySource {
   @Override
   public int hashCode() {
     int hashCode = 1;
-    hashCode = 31 * hashCode + beaconKeyId.hashCode();
+    hashCode = 31 * hashCode + Objects.hashCode(beaconKeyId);
+    hashCode = 31 * hashCode + Objects.hashCode(beaconKeyFieldName);
     hashCode = 31 * hashCode + cacheTtl.hashCode();
     hashCode = 31 * hashCode + System.identityHashCode(cache);
     hashCode = 31 * hashCode + Objects.hashCode(partitionId);
@@ -97,6 +127,7 @@ public final class BeaconKeySource {
     return ModelToString
       .of("BeaconKeySource")
       .add("beaconKeyId", beaconKeyId)
+      .add("beaconKeyFieldName", beaconKeyFieldName)
       .add("cacheTtl", cacheTtl)
       .addComponent("cache", cache)
       .add("partitionId", partitionId)
@@ -107,12 +138,14 @@ public final class BeaconKeySource {
   public static final class Builder {
 
     private final String beaconKeyId;
+    private final String beaconKeyFieldName;
     private Duration cacheTtl;
     private CryptographicMaterialsCache cache;
     private String partitionId;
 
-    private Builder(String beaconKeyId) {
+    private Builder(String beaconKeyId, String beaconKeyFieldName) {
       this.beaconKeyId = beaconKeyId;
+      this.beaconKeyFieldName = beaconKeyFieldName;
     }
 
     /**
@@ -126,7 +159,8 @@ public final class BeaconKeySource {
 
     /**
      * The cache to keep beacon keys in, such as one shared with other tables or with a
-     * hierarchical keyring. When unset, the table gets its own cache of one entry.
+     * hierarchical keyring. When unset, the table gets its own cache: one entry for a single
+     * beacon key, 1000 for multiple beacon keys.
      */
     public Builder cache(CryptographicMaterialsCache cache) {
       this.cache = cache;

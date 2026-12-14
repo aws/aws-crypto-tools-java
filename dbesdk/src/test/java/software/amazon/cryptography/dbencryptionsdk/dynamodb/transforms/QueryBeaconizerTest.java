@@ -243,7 +243,7 @@ class QueryBeaconizerTest {
     assertEquals("aws_dbe_b_comp = :c", out.keyExpr());
     AttributeValue expected = comp.getBeaconValue(
       AttributeValue.fromS("S_foo.E_bar"),
-      ((MaybeKeyMap.Keys) keys).keys(),
+      keys,
       true,
       0
     );

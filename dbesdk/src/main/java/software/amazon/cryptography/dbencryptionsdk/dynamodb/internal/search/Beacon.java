@@ -208,20 +208,7 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
       if (keys instanceof MaybeKeyMap.DontUseKeys) {
         return value;
       }
-      if (keys instanceof MaybeKeyMap.ShouldHaveKeys) {
-        throw InternalException
-          .builder()
-          .message(
-            "Multi-tenant compound beacon queries are not yet supported on the native read path."
-          )
-          .build();
-      }
-      return beacon.getBeaconValue(
-        value,
-        ((MaybeKeyMap.Keys) keys).keys(),
-        forEquality,
-        partition
-      );
+      return beacon.getBeaconValue(value, keys, forEquality, partition);
     }
   }
 }

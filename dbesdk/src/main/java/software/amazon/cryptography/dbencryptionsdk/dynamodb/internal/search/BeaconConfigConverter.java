@@ -41,13 +41,28 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoA
  */
 public final class BeaconConfigConverter {
 
-  /** The beacons for one table and where their keys come from. */
-  public record SearchBeacons(BeaconVersion beaconVersion, BeaconKeyProvider keyProvider) {}
+  /**
+   * The beacons for one table and where their keys come from; {@code beaconKeyField} is present
+   * when each tenant has its own beacon key.
+   */
+  public record SearchBeacons(
+    BeaconVersion beaconVersion,
+    BeaconKeyProvider keyProvider,
+    Optional<BeaconKeyField> beaconKeyField
+  ) {}
+
+  /**
+   * The attribute a multi-tenant Query or Scan names its tenant's beacon key ID in, and whether a
+   * write keeps it in the item (ConfigToInfo.dfy {@code ShouldDeleteKeyField}): it does when the
+   * schema signs it.
+   */
+  public record BeaconKeyField(String name, boolean written) {}
 
   private static final String RESERVED_PREFIX = "aws_dbe_";
   private static final String GLOBAL_PARTS = "Global Parts List";
-  // MakeKeySource: a single beacon key needs only one cache entry.
+  // MakeKeySource: the cache a table gets when none is configured.
   private static final int SINGLE_KEY_CACHE_ENTRIES = 1;
+  private static final int MULTIPLE_KEYS_CACHE_ENTRIES = 1000;
   private static final int MAX_ATTRIBUTE_NAME_LENGTH = 65535;
 
   private final Map<String, CryptoAction> actions;
@@ -77,7 +92,8 @@ public final class BeaconConfigConverter {
     BeaconConfig config = table.beaconConfig().get();
     BeaconConfigConverter converter = new BeaconConfigConverter(table.schema());
     BeaconKeyProvider keys = keyProvider(config);
-    return Optional.of(new SearchBeacons(converter.beaconVersion(config), keys));
+    Optional<BeaconKeyField> beaconKeyField = config.keySource().beaconKeyFieldName().map(converter::beaconKeyField);
+    return Optional.of(new SearchBeacons(converter.beaconVersion(config, beaconKeyField), keys, beaconKeyField));
   }
 
   /**
@@ -143,7 +159,7 @@ public final class BeaconConfigConverter {
     MplBeaconKeyMaterials materials = MplBeaconKeyMaterials.create(
       config.keyStore(),
       source.cache().orElse(null),
-      SINGLE_KEY_CACHE_ENTRIES
+      source.beaconKeyId().isPresent() ? SINGLE_KEY_CACHE_ENTRIES : MULTIPLE_KEYS_CACHE_ENTRIES
     );
     byte[] partitionId = source
       .partitionId()
@@ -156,8 +172,12 @@ public final class BeaconConfigConverter {
     for (StandardBeacon beacon : config.standardBeacons()) {
       standardBeaconNames.add(beacon.name());
     }
+    KeyStoreBeaconKeyProvider.KeyLocation location = source
+      .beaconKeyId()
+      .<KeyStoreBeaconKeyProvider.KeyLocation>map(KeyStoreBeaconKeyProvider.KeyLocation.Single::new)
+      .orElseGet(KeyStoreBeaconKeyProvider.KeyLocation.Multi::new);
     return new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Single(source.beaconKeyId()),
+      location,
       standardBeaconNames,
       new KeyStoreBeaconKeyProvider.Context(
         materials,
@@ -167,6 +187,16 @@ public final class BeaconConfigConverter {
         Clock.systemUTC()
       )
     );
+  }
+
+  // ConfigToInfo.dfy ShouldDeleteKeyField: a field the schema doesn't sign is removed from written
+  // items; an encrypted one can't name a key, because a query compares it as plaintext.
+  private BeaconKeyField beaconKeyField(String name) {
+    CryptoAction action = actions.get(name);
+    if (action == CryptoAction.ENCRYPT_AND_SIGN) {
+      throw invalid("Beacon key field name " + name + " is configured as ENCRYPT_AND_SIGN which is not allowed.");
+    }
+    return new BeaconKeyField(name, action == CryptoAction.SIGN_ONLY || action == CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT);
   }
 
   // With no partition ID configured, cache entries are namespaced by a random one, so this table
@@ -182,7 +212,7 @@ public final class BeaconConfigConverter {
 
   // --- beacons (ConvertVersionWithSource) ------------------------------
 
-  private BeaconVersion beaconVersion(BeaconConfig config) {
+  private BeaconVersion beaconVersion(BeaconConfig config, Optional<BeaconKeyField> beaconKeyField) {
     Map<String, VirtualFieldEvaluator> virtualFields = virtualFields(config.virtualFields());
     Map<String, Beacon> beacons = new LinkedHashMap<>();
     Map<String, StandardBeaconHasher> standard = standardBeacons(config, virtualFields, beacons);
@@ -200,6 +230,17 @@ public final class BeaconConfigConverter {
       beacons.put(beacon.name(), new Beacon.Compound(compound));
     }
     checkBeacons(beacons);
+    if (beaconKeyField.isPresent()) {
+      String name = beaconKeyField.get().name();
+      if (beacons.containsKey(name)) {
+        throw invalid("A beacon key field name of " + name + " was configured, but there's also a beacon of that name.");
+      }
+      if (virtualFields.containsKey(name)) {
+        throw invalid(
+          "A beacon key field name of " + name + " was configured, but there's also a virtual field of that name."
+        );
+      }
+    }
     Set<String> encryptedFields = new HashSet<>();
     actions.forEach((name, action) -> {
       if (action == CryptoAction.ENCRYPT_AND_SIGN) {
