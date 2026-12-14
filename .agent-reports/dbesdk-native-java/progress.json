@@ -95,6 +95,19 @@
       "status": "in-progress",
       "updated": "2026-11-27T21:47:22Z"
     },
+    "B4-NumberOfQueriesServer": {
+      "attempts": {},
+      "base": "ecc232c308282627b35ecdb97601c55753d6d1d5",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "test-server/dbesdk/src/test/java/**/handler/GetNumberOfQueriesHandlerTest.java",
+        "test-server/dbesdk/src/test/java/**/config/BeaconConfigFactoryTest.java"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-14T19:55:14Z"
+    },
     "Beacon": {
       "attempts": {},
       "base": "fe32a357e34f94923a2c6ab0c3d9e7be880dd0ff",

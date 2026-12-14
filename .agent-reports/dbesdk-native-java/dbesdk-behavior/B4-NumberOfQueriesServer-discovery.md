@@ -1,0 +1,11 @@
+- [x] 1. Sources: commons origin/main 2edb0c4e model and GetNumberOfQueriesTests; library spec PartitionQueries.md.
+- [x] 2. Model: GetNumberOfQueriesRequest/Response, smithy 2208-2240.
+- [x] 3. .dfy read: GetNumberOfQueries.dfy (in PartitionQueries).
+- [x] 4. Contracts: count 1..maximum; 1 for an unconfigured table.
+- [x] 5. Tests: commons GetNumberOfQueriesTests (11 rows, gated on beacon-partitions).
+- [x] 6. Spec prose: see PartitionQueries.md section 6.
+- [x] 7. Non-obvious: the request mapping must match QueryInputTransform's (shared helper).
+- [x] 8. Non-goals: section 3.
+- [x] 9. Spec written: B4-NumberOfQueriesServer.md.
+- [x] 10. Source pointers: header.
+- [x] 11. Decisions: O-032 (approved); no new one.
