@@ -155,5 +155,33 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-099 | Narrow `ExpressionTokenizer.makeAttr`'s catch, if no Dafny behavior changes (run 2026-12-11-1 d8) | approved (2026-12-11) |
 | D-100 | Keep Dafny's rejection of maximum 255; raise the message with the DB-ESDK owners (run 2026-12-11-1 d10) | approved (2026-12-11) |
 | D-101 | StructuredEncryption `CustomComponentException`, the counterpart of MPL `CUSTOM_COMPONENT` (run 2026-12-11-3 d1, option a) | approved (2026-12-12) |
+| D-102 | `ExpressionTokenizer` and the query count move to a public class in an internal package; `partitionQueries` built on it; `DynamoDbEncryptionTransforms.numberOfQueries(QueryRequest)` added (run 2026-12-12-1 d1) | approved (2026-12-14) |
+| D-103 | `partitionQueries` rejects a query that already holds `:aws_dbe_partition` with `ValidationException` (run 2026-12-12-1 d2) | approved (2026-12-14) |
+| D-104 | Partition query failures stay `UnsupportedRequestException` (run 2026-12-12-1 d3) | approved (2026-12-14) |
+| D-105 | Keep Dafny's `#name`-in-a-key-condition query count; raise it with the DB-ESDK owners (run 2026-12-12-1 d4) | approved (2026-12-14) |
+| D-106 | An unconstrained (0-partition) standard beacon counts as the maximum number of queries (run 2026-12-12-1 d5) | approved (2026-12-14) |
+| D-107 | The DB-ESDK `CustomComponentException`'s cause is the customer's own exception; StructuredEncryption's level is dropped (run 2026-12-12-1 d6) | approved (2026-12-14) |
+| D-108 | MPL `AwsErrors.from` copies the SDK's undecorated message (run 2026-12-12-1 d7) | approved (2026-12-14) |
+| D-109 | StructuredEncryption exposes `Optional<String> errorCode()` instead of nullable `awsErrorCode()` (run 2026-12-12-1 d8) | approved (2026-12-14) |
+| D-110 | MPL `CustomComponentException` Javadoc vs `ErrorKind.CUSTOM_COMPONENT` is left to the MPL owners (run 2026-12-12-1 d9) | approved (2026-12-14) |
+| D-111 | Branch key IDs stay in copied messages (main's `branch key <id>` suffix) (run 2026-12-12-1 d10) | approved (2026-12-14) |
+| D-112 | Ask the MPL owners for an accessor choosing failed check vs provider failure; keep the cause-class rule until then (run 2026-12-12-1 d11) | approved (2026-12-14) |
+| D-113 | The `CRYPTOGRAPHIC` split by cause stays (run 2026-12-12-1 d12) | approved (2026-12-14) |
+| D-114 | MPL subclasses keep public constructors next to builders (run 2026-12-12-1 d13) | approved (2026-12-14) |
+| D-115 | A retry-kind hook in `AbstractBuilder` is for the MPL owners; the copies stay until then (run 2026-12-12-1 d14) | approved (2026-12-14) |
+| D-116 | A raw keyring's per-key mismatch stays a nested `NoMatchingDataKeyException` (run 2026-12-12-1 d15) | approved (2026-12-14) |
+| D-117 | An explicit null retry kind on `NoMatchingDataKeyException.Builder` is final (run 2026-12-12-1 d16) | approved (2026-12-14) |
+| D-118 | A no-match failure's retry kind is the first attempt's with a kind (run 2026-12-12-1 d17) | approved (2026-12-14) |
+| D-119 | Ask for a raw-message accessor on main; the old-API adapter stays until then (run 2026-12-12-1 d18) | approved (2026-12-14) |
+| D-120 | `StandardBeacon.numberOfPartitions()` stays `OptionalInt` (run 2026-12-12-1 d19) | approved (2026-12-14) |
+| D-121 | The three optional partition count setters take `Integer`, null meaning unset (run 2026-12-12-1 d20) | approved (2026-12-14) |
+| D-122 | `PartitionSelector` and `ItemBranchKeyIdSupplier` are documented as called from several threads (run 2026-12-12-1 d21) | approved (2026-12-14) |
+| D-123 | `CallerComponents.partitionNumber` stays in `internal.mpl` (run 2026-12-12-1 d22) | approved (2026-12-14) |
+| D-124 | The partition selector keeps O-017's three positional parameters (run 2026-12-12-1 d23) | approved (2026-12-14) |
+| D-125 | Other configurations Dafny rejects before a compound beacon still get `build()`'s object messages (run 2026-12-12-1 d24) | approved (2026-12-14) |
+| D-126 | A copy of a field-built beacon can't be repointed (run 2026-12-12-1 d25) | approved (2026-12-14) |
+| D-127 | A beacon listed twice and built over an unlisted field gets the unlisted-field message (run 2026-12-12-1 d26) | approved (2026-12-14) |
+| D-128 | MPL tests citing "open decision X1" are left for the MPL owners (run 2026-12-12-1 d27) | approved (2026-12-14) |
+| D-129 | The name of a lambda or anonymous component in `CustomComponentResource` stays as built, documented (run 2026-12-12-1 d28) | approved (2026-12-14) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
