@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
+import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.awssdk.services.dynamodb.model.ScanRequest;
 import software.amazon.awssdk.services.dynamodb.model.ScanResponse;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
@@ -28,6 +29,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidI
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconKeyDerivation;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.StandardBeaconHasher;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.Keyring;
@@ -234,6 +236,9 @@ class MultiTenantKeySourceTest {
     assertEquals(Optional.of(TENANT), source.beaconKeyFieldName());
     assertEquals(Optional.empty(), source.beaconKeyId());
     assertEquals(source, source.toBuilder().build());
+    assertEquals(source.hashCode(), source.toBuilder().build().hashCode());
+    assertNotEquals(multipleBeaconKeys("other").hashCode(), source.hashCode());
+    assertEquals("BeaconKeySource(beaconKeyFieldName=tenant, cacheTtl=PT1M)", source.toString());
     assertNotEquals(multipleBeaconKeys("other"), source);
     assertNotEquals(
       BeaconKeySource.singleBeaconKey(TENANT).cacheTtl(Duration.ofSeconds(60)).build(),
@@ -339,6 +344,42 @@ class MultiTenantKeySourceTest {
     assertEquals(AttributeValue.fromS("tenant1"), put(transforms, withHint).get(HINT));
   }
 
+  @Test
+  void aBeaconKeyFieldInTheEncryptionContextIsWritten() {
+    TenantKeyStore keyStore = new TenantKeyStore();
+    DynamoDbEncryptionTransforms transforms = transforms(
+      schema().signAndIncludePrimaryKeysInEncryptionContext(true).signAndIncludeInEncryptionContext(HINT),
+      hierarchicalKeyring(keyStore),
+      tenantBeacons(keyStore).keySource(multipleBeaconKeys(HINT))
+    );
+
+    assertEquals(AttributeValue.fromS("tenant1"), put(transforms, hinted("tenant1")).get(HINT));
+  }
+
+  @Test
+  void anUnsignedBeaconKeyFieldIsNotWritten() {
+    TenantKeyStore keyStore = new TenantKeyStore();
+    DynamoDbEncryptionTransforms transforms = transforms(
+      schema().doNothing(HINT),
+      hierarchicalKeyring(keyStore),
+      tenantBeacons(keyStore).keySource(multipleBeaconKeys(HINT))
+    );
+
+    assertFalse(put(transforms, hinted("tenant1")).containsKey(HINT));
+  }
+
+  // The item says hint = tenant1, but its branch key is tenant2's, and the beacon follows the
+  // branch key: a write never reads the beacon key field's value.
+  @Test
+  void aWriteIgnoresTheBeaconKeyFieldsValue() {
+    TenantKeyStore keyStore = new TenantKeyStore();
+
+    AttributeValue beacon = put(hintTable(keyStore, hierarchicalKeyring(keyStore)), hinted("tenant2")).get("aws_dbe_b_secret");
+
+    assertEquals(alphaBeacon("tenant2"), beacon);
+    assertNotEquals(alphaBeacon("tenant1"), beacon);
+  }
+
   // The failure the PR #16 example MultiTenantBeaconErrorsExample shows: a Raw AES keyring's data
   // key names no branch key.
   @Test
@@ -357,7 +398,8 @@ class MultiTenantKeySourceTest {
   @Test
   void aWriteWithTwoDataKeysIsRejected() {
     TenantKeyStore keyStore = new TenantKeyStore();
-    Keyring twoKeys = MultiKeyring.builder().generator(hierarchicalKeyring(keyStore)).childKeyrings(rawAesKeyring()).build();
+    // The first data key is not a hierarchical keyring's either: the count is checked first.
+    Keyring twoKeys = MultiKeyring.builder().generator(rawAesKeyring()).childKeyrings(hierarchicalKeyring(keyStore)).build();
     DynamoDbEncryptionTransforms transforms = transforms(schema(), twoKeys, tenantBeacons(keyStore));
 
     InvalidConfigurationException e = assertThrowsExactly(
@@ -441,6 +483,64 @@ class MultiTenantKeySourceTest {
       () -> tenantTable(new TenantKeyStore()).queryInputTransform(query)
     );
     assertEquals("Multiple values found for tenant in query.", e.getMessage());
+  }
+
+  @Test
+  void aTenantNamedTwiceIsOneTenant() {
+    QueryRequest query = QueryRequest
+      .builder()
+      .tableName(TABLE)
+      .keyConditionExpression(TENANT + " = :t")
+      .filterExpression(TENANT + " = :t AND " + SECRET + " = :s")
+      .expressionAttributeValues(Map.of(":t", AttributeValue.fromS("tenant1"), ":s", AttributeValue.fromS("alpha")))
+      .build();
+
+    QueryRequest rewritten = tenantTable(new TenantKeyStore()).queryInputTransform(query);
+
+    assertEquals(alphaBeacon("tenant1"), rewritten.expressionAttributeValues().get(":s"));
+  }
+
+  // The tenant is looked for before anything else, so a value the request lacks is reported by
+  // that search.
+  @Test
+  void aValueTheRequestLacksIsRejected() {
+    ScanRequest scan = ScanRequest
+      .builder()
+      .tableName(TABLE)
+      .filterExpression(SECRET + " = :s AND " + TENANT + " = :x")
+      .expressionAttributeValues(Map.of(":s", AttributeValue.fromS("alpha")))
+      .build();
+
+    UnsupportedRequestException e = assertThrowsExactly(
+      UnsupportedRequestException.class,
+      () -> tenantTable(new TenantKeyStore()).scanInputTransform(scan)
+    );
+    assertEquals(":x not found in ExpressionAttributeValueMap", e.getMessage());
+  }
+
+  // FilterExpr.dfy KeyIdFromPart looks the compound beacon up by its token as written, so one
+  // named through the names map gives no tenant (the same rule as the number of queries).
+  @Test
+  void aCompoundBeaconNamedThroughTheNamesMapGivesNoTenant() {
+    TenantKeyStore keyStore = new TenantKeyStore();
+    DynamoDbEncryptionTransforms transforms = transforms(
+      schema(),
+      hierarchicalKeyring(keyStore),
+      tenantBeacons(keyStore).compoundBeacons(tenantSecretCompound(true))
+    );
+    ScanRequest scan = ScanRequest
+      .builder()
+      .tableName(TABLE)
+      .filterExpression("#c = :c")
+      .expressionAttributeNames(Map.of("#c", "compound"))
+      .expressionAttributeValues(Map.of(":c", AttributeValue.fromS("T-tenant1.S-alpha")))
+      .build();
+
+    UnsupportedRequestException e = assertThrowsExactly(
+      UnsupportedRequestException.class,
+      () -> transforms.scanInputTransform(scan)
+    );
+    assertEquals("Need KeyId for beacon secret but no KeyId found in query.", e.getMessage());
   }
 
   // A search that computes no beacon needs no tenant, and reads no beacon key.
@@ -552,6 +652,34 @@ class MultiTenantKeySourceTest {
 
     assertEquals(List.of(hinted("tenant1")), response.items());
     assertEquals(1, response.count());
+  }
+
+  // An item with no header was read as plaintext under the plaintext policy; it has no tenant to
+  // check, so it is kept.
+  @Test
+  void aPlaintextResultItemIsKept() {
+    TenantKeyStore keyStore = new TenantKeyStore();
+    DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
+      .builder()
+      .tableConfigs(
+        DynamoDbTableEncryptionConfig
+          .builder()
+          .tableName(TABLE)
+          .schema(schema().build())
+          .keyring(hierarchicalKeyring(keyStore))
+          .beaconConfig(tenantBeacons(keyStore).build())
+          .plaintextOverride(PlaintextOverride.FORBID_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ)
+          .build()
+      )
+      .build();
+    Map<String, AttributeValue> encrypted = put(transforms, item("tenant1", "alpha"));
+
+    QueryResponse response = transforms.queryOutputTransform(
+      queryForAlpha(TENANT + " = :t", Map.of()),
+      QueryResponse.builder().items(encrypted, item("tenant1", "alpha")).build()
+    );
+
+    assertEquals(List.of(item("tenant1", "alpha"), item("tenant1", "alpha")), response.items());
   }
 
   // An item written with two data keys (here by a multi keyring) can't be attributed to one tenant.

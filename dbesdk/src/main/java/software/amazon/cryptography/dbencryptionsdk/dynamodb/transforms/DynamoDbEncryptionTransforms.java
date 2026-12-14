@@ -1040,7 +1040,7 @@ public final class DynamoDbEncryptionTransforms {
     );
     for (int i = 0; i < encrypted.size(); i++) {
       ItemCryptor.Result result = decryptAt(table, encrypted.get(i), i, operation, null);
-      if (tenant.isEmpty() || result.parsedHeader().isEmpty() || isTenants(result.parsedHeader().get(), tenant.get(), i, operation)) {
+      if (tenant.isEmpty() || result.parsedHeader().isEmpty() || belongsToTenant(result.parsedHeader().get(), tenant.get(), i, operation)) {
         decrypted.add(result.item());
       }
     }
@@ -1060,7 +1060,7 @@ public final class DynamoDbEncryptionTransforms {
 
   // Whether a decrypted item's one data key is wrapped with the tenant's branch key: its key
   // provider info is the branch key ID.
-  private static boolean isTenants(ParsedHeader header, byte[] tenant, int index, String operation) {
+  private static boolean belongsToTenant(ParsedHeader header, byte[] tenant, int index, String operation) {
     Optional<byte[]> keyProviderInfo = DataKeyBranchKeyIds.onlyKeyProviderInfo(header);
     if (keyProviderInfo.isEmpty()) {
       throw InvalidItemException

@@ -41,8 +41,9 @@ public final class BeaconKeySource {
    * keyring must be a hierarchical keyring, so each item has one data key; an item's beacons use the
    * beacon key with the ID of the branch key that wraps it. A Query or Scan names its tenant by
    * comparing {@code beaconKeyFieldName} with the tenant's beacon key ID, directly or through a
-   * compound beacon's signed part; a search that needs a beacon key and names no tenant, or names
-   * two, is rejected, and results from other tenants' branch keys are left out.
+   * compound beacon's signed part. A search that names two tenants is rejected; a search that
+   * names none is rejected if it needs a beacon key. Results from other tenants' branch keys are
+   * left out.
    *
    * <p>{@code beaconKeyFieldName} is an attribute name. When the schema signs it, it is written
    * with the item; otherwise it is removed from the item before writing. It must not be {@code
@@ -89,9 +90,8 @@ public final class BeaconKeySource {
 
   /**
    * Equal when the beacon key IDs, beacon key field names, cache TTLs and partition IDs are equal
-   * and the cache is the same
-   * object, or both are unset: a cache has no value equality of its own, so it compares by
-   * identity.
+   * and the cache is the same object, or both are unset: a cache has no value equality of its own,
+   * so it compares by identity.
    */
   @Override
   public boolean equals(Object o) {

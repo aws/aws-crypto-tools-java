@@ -31,6 +31,7 @@ public final class DataKeyBranchKeyIds {
    * @throws InvalidConfigurationException if the item has more than one data key, or its data key
    *     is not a hierarchical keyring's
    * @throws InvalidMaterialsException if the branch key ID is not UTF-8
+   * @throws InternalException if there is no header; a plaintext write computes no beacons
    */
   public static String ofWrite(Optional<ParsedHeader> header) {
     if (header.isEmpty()) {
