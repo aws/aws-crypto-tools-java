@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3 and 2026-12-12-1)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1 and 2026-12-14-1)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -39,8 +39,8 @@ Update it at the end of every run (done items out, new decisions in).
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
 ## Read first
-`blocked.md` has no open entry (MergeMain's was closed by D-101, run 2026-12-12-1). Run 2026-12-12-1's report has one
-combined decision list (37 items); decision 1 blocks B-4 and `partitionQueries`.
+`blocked.md` has no open entry. Run 2026-12-12-1's report has one combined decision list (37 items); decision 1 blocks
+B-4 and `partitionQueries`. Run 2026-12-14-1's report adds M1-M6 (the multi-tenant key source, built as recommended).
 
 ## Build next, in this order (one component per session when each is large; stop between components)
 Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (run 2026-12-09-2);
@@ -50,13 +50,16 @@ EncryptedDataKeyDescriptionServer (edk-description declared), DecisionIdSweep (D
 and the D-053 silent-skip report `planning/silent-skip-report.md` (run 2026-12-11-1, pushed 4f32ffda);
 B1-PartitionConfiguration and B2-PartitionWritePath (run 2026-12-11-2, pushed 43951d79; specs in `dbesdk-behavior/`).
 MergeMain, B3-PartitionQueryPath (B-3) and D097-D099-Followups (run 2026-12-12-1, pushed up to 69348945; the last
-component's push is in that run's "Pushed").
+component's push is in that run's "Pushed"). MultiTenantKeySource (`BeaconKeySource.multipleBeaconKeys`, run 2026-12-14-1,
+pushed dee74c66; spec `dbesdk-behavior/MultiTenantKeySource.md`, proposal `decisions/MultiTenantKeySource-open.md`).
 1. Beacon component B, per `planning/beacon-partitions-proposal.md`: B-1, B-2, B-3 done (spec `dbesdk-behavior/
    B3-PartitionQueryPath.md`). Next, after run 2026-12-12-1's decision 1 is answered: `DynamoDbTableEncryptionConfig.
    partitionQueries` (D-027; spec section 6 says what it must do; decision 2 for a query already holding
    `:aws_dbe_partition`), then B-4 the test server's `GetNumberOfQueries` handler (`beacon-partitions` stays undeclared
-   with `searchable-encryption`, O-032). Then the multi-tenant key source (`BeaconKeySource.multipleBeaconKeys(String)`,
-   O-028; includes Dafny's `GetBeaconKeyId`, which runs before `ExtractPartition`). `BasicSearchableEncryptionExample.java`
+   with `searchable-encryption`, O-032). The multi-tenant key source is done (run 2026-12-14-1); its test-server wiring
+   waits on the commons model's `multi` member (that run's "Actions"). Small test gaps the reviewer listed (no-values
+   request, no-tenant output request, non-UTF-8 branch key ID) can go with the next change to `BeaconKeyIds`.
+   `BasicSearchableEncryptionExample.java`
    stays excluded until the operator edits main's example (D-096); once `partitionQueries` exists, list the exact
    replacement lines under "Actions for the operator". Scratch-compile PR #16 after B lands.
 2. NamingSweep (D-059), last, mechanical commits only, with D-098: replace the "behavior spec §N" citations in shipped
@@ -64,15 +67,21 @@ component's push is in that run's "Pushed").
    InternalException}"-style article nits (review MergeMain-5) in `mpl/.../exceptions/` (running the MPL suite after).
    And review D097-D099-Followups-1's two comment nits: `BeaconReferences` 158-163 (nested parentheticals, a Dafny line
    number) and `ExpressionTokenizer` 208-209 (`#name` is a parseable path, so it is the wrong example).
-Scratch-compile procedure: run 2026-12-10-1's report; run 2026-12-12-1 got 14 of 24 at PR #16 head 5929f1b8.
+Scratch-compile procedure: run 2026-12-10-1's report; runs 2026-12-12-1 and 2026-12-14-1 got 14 of 24 at PR #16 head
+5929f1b8 (`MultiTenantBeaconErrorsExample` now blocked only by the key store names, D-082).
 
 ## Decisions still with the operator (list, don't build on them)
 - Run 2026-12-12-1's report has the one combined list (37 items, options and recommendations), which replaces the lists
   in earlier reports. Decision 1 (how `partitionQueries` reaches the expression parser) blocks queue item 1.
+- Run 2026-12-14-1's report: M1-M6 (the `BeaconKeySource` getter shape, the kinds of the multi-tenant write and read
+  failures, the two-tenant message, lone surrogates in key IDs, compound beacons named through the names map). Built as
+  recommended; reversible until answered.
 - Still the operator's as edits: the PR #16 edits (D-051, D-082, D-094's lines), the footer spec (D-085), and
   whether to raise the missing share-chain spec text with the DB-ESDK owners (D-061).
 
 ## Only the operator can do
+- Commons: add `multi: MultiKeyStore` to the test-server model's `BeaconKeySource` (exact text in run 2026-12-14-1's
+  "Actions"), so the native server can serve the multi-tenant key source.
 - Commons: add the two D-084 tests in `planning/commons-no-beacon-encrypted-field-tests.md`.
 - Commons: register the native server in `dbesdk/test-server/config/server-config.json` on `main` (so
   `make orchestrate` can gate pushes); apply the `ci_summary.py` fix (lines 31-32) so java-native appears in
