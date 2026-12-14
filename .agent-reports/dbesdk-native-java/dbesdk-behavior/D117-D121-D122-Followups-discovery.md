@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e DynamoDbEncryption.smithy (PartitionCount members); ConfigToInfo.dfy GetPartitionCount (unchanged).
+- [x] 2. Smithy model: the three members are optional; absent = unset.
+- [x] 3. .dfy read: no Dafny code changes behavior here; retry kinds and threading are native-only.
+- [x] 4. Contracts: none new.
+- [x] 5. Tests: NoMatchingDataKeyRetryTest, PartitionConfigurationTest additions.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: the mark is read from the caller's builder, not the single-failure copy (probe R2 showed copying it was dead).
+- [x] 8. Non-goals: accessors unchanged (D-120).
+- [x] 9. Spec written.
+- [x] 10. Source pointers: header.
+- [x] 11. Decisions: D-117, D-121, D-122 approved; none new.

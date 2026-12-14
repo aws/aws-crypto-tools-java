@@ -6388,6 +6388,34 @@
       "component": "B4-NumberOfQueriesServer",
       "status": "TRUSTED",
       "probe": "S4, S5, S6 each dropped one of the three partition settings; failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/exceptions/NoMatchingDataKeyRetryTest.java",
+      "test": "anExplicitNullRetryKindIsFinal",
+      "component": "D117-D121-D122-Followups",
+      "status": "TRUSTED",
+      "probe": "R1 attempts' kinds read past an explicit null; failed (R2, not copying the mark into the single-failure copy, survived: that line was dead and is removed)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "aNullBeaconPartitionCountUnsetsIt",
+      "component": "D117-D121-D122-Followups",
+      "status": "TRUSTED",
+      "probe": "Z1 null ignored by the setter; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "aNullMaximumUnsetsIt",
+      "component": "D117-D121-D122-Followups",
+      "status": "TRUSTED",
+      "probe": "Z2 null ignored; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionConfigurationTest.java",
+      "test": "aNullDefaultUnsetsIt",
+      "component": "D117-D121-D122-Followups",
+      "status": "TRUSTED",
+      "probe": "Z3 null ignored; failed"
     }
   ]
 }

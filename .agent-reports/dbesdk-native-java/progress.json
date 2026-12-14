@@ -263,6 +263,19 @@
       "status": "done",
       "updated": "2026-12-12T01:57:00Z"
     },
+    "D117-D121-D122-Followups": {
+      "attempts": {},
+      "base": "9694a4519f73143b303b1fd494f05f5b4fc35478",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "mpl/src/test/java/**/exceptions/NoMatchingDataKeyRetryTest.java",
+        "dbesdk/src/test/java/**/dynamodb/PartitionConfigurationTest.java"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-14T20:06:51Z"
+    },
     "DbEsdkErrorTypes": {
       "attempts": {},
       "base": "fc3b85f4bcc6c83726105ee46028accf7443590b",
