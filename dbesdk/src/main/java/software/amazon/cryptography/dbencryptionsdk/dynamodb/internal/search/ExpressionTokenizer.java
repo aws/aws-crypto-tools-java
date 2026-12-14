@@ -7,8 +7,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidC
 /**
  * The parsed-token model and tokenizer for DynamoDB condition / key-condition expressions,
  * a faithful port of {@code DynamoDBFilterExpr}'s {@code Token} datatype and
- * {@code ParseExpr}/{@code FindIndexToken}. Used by the transforms to find the attributes a
- * condition expression reads and to rewrite queries into beacon form.
+ * {@code ParseExpr}/{@code FindIndexToken}.
  *
  * <p>Keyword matching deliberately does not require a word boundary (Dafny {@code PrefixLower}
  * does not), so a token beginning with a keyword's letters is lexed as that keyword

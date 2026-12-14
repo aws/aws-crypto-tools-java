@@ -36,7 +36,7 @@ class PartitionQueriesTest {
     DynamoDbTableEncryptionConfig.Builder config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(TABLE)
-      .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("secret").signOnly("plain").build())
+      .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("secret").encryptAndSign("other").signOnly("plain").build())
       .keyring(
         RawAesKeyring
           .builder()
@@ -147,6 +147,35 @@ class PartitionQueriesTest {
 
     assertEquals(1, queries.size());
     assertSame(query, queries.get(0));
+  }
+
+  @Test
+  void withOnePartitionTheKeyConditionIsStillChecked() {
+    DynamoDbTableEncryptionConfig config = config(
+      beacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+    );
+    QueryRequest query = query("secret = :s", Map.of(":other", AttributeValue.fromS("alpha")));
+
+    assertThrowsExactly(UnsupportedRequestException.class, () -> config.partitionQueries(query));
+  }
+
+  // Two beacons with 2 and 3 partitions: partition p of the query reads p % 2 of one and p % 3 of
+  // the other, so 6 queries cover every pair.
+  @Test
+  void twoPartitionedBeaconsNeedTheLeastCommonMultipleOfTheirCounts() {
+    DynamoDbTableEncryptionConfig config = config(
+      beacons(
+        secretBeacon(2),
+        StandardBeacon.builder().name("other").bitLength(16).numberOfPartitions(3).build()
+      )
+        .maximumNumberOfPartitions(8)
+    );
+    QueryRequest query = query(
+      "secret = :s AND other = :o",
+      Map.of(":s", AttributeValue.fromS("a"), ":o", AttributeValue.fromS("b"))
+    );
+
+    assertEquals(6, config.partitionQueries(query).size());
   }
 
   @Test

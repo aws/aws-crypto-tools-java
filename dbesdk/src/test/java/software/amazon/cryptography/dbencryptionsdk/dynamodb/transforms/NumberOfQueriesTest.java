@@ -149,13 +149,27 @@ class NumberOfQueriesTest {
     assertEquals("KeyConditionExpression exceeds maximum length of 4096 characters.", thrown.getMessage());
   }
 
+  // DDBSupport.dfy checks the length before GetNumQueries returns 1 for a query with no values.
   @Test
-  void aKeyConditionOfExactlyTheMaximumLengthIsCounted() {
+  void anOverLongKeyConditionWithNoValuesIsRejected() {
     DynamoDbEncryptionTransforms transforms = transforms(
       beacons(StandardBeacon.builder().name("std2").bitLength(24).build())
     );
+
+    assertThrowsExactly(
+      UnsupportedRequestException.class,
+      () -> transforms.numberOfQueries(query(TABLE, "a".repeat(4097), null))
+    );
+  }
+
+  @Test
+  void aKeyConditionOfExactlyTheMaximumLengthIsCounted() {
+    DynamoDbEncryptionTransforms transforms = transforms(
+      beacons(StandardBeacon.builder().name("std2").bitLength(24).numberOfPartitions(5).build())
+        .maximumNumberOfPartitions(10)
+    );
     String keyCondition = "std2 = :std2" + " ".repeat(4096 - "std2 = :std2".length());
 
-    assertEquals(1, transforms.numberOfQueries(query(TABLE, keyCondition, STD2_VALUE)));
+    assertEquals(5, transforms.numberOfQueries(query(TABLE, keyCondition, STD2_VALUE)));
   }
 }

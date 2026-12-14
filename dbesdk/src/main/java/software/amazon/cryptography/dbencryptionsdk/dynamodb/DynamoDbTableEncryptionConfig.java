@@ -124,8 +124,9 @@ public final class DynamoDbTableEncryptionConfig {
    * number of queries} - 1, each {@code query} with that number in {@code :aws_dbe_partition}.
    * Send each one and combine the results. Makes no DynamoDB call and doesn't call the key store.
    *
-   * <p>With no beacon configuration, or a maximum of one partition, the list holds {@code query}
-   * itself. Otherwise every query names a partition, even when one query is enough.
+   * <p>With no beacon configuration the list holds {@code query} itself. With a maximum of one
+   * partition it does too, after the key condition is checked as {@code numberOfQueries} checks
+   * it. Otherwise every query names a partition, even when one query is enough.
    *
    * @param query a query on this configuration's table, without {@code :aws_dbe_partition}
    * @return an unmodifiable list, in partition order

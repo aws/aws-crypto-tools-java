@@ -659,10 +659,11 @@ public final class DynamoDbEncryptionTransforms {
 
   /**
    * How many queries {@code query} needs to read every partition of the beacons its key condition
-   * compares values against (Dafny {@code GetNumberOfQueries}). Send it once for each partition
-   * number from 0 to this count - 1, naming the number in {@code :aws_dbe_partition}, or let
-   * {@link DynamoDbTableEncryptionConfig#partitionQueries} build those queries. Makes no DynamoDB
-   * call.
+   * compares values against (Dafny {@code GetNumberOfQueries}). On a table whose maximum number
+   * of partitions is above 1, send the query once for each partition number from 0 to this count
+   * - 1, naming the number in {@code :aws_dbe_partition}; with a maximum of 1, send it once and
+   * don't name a partition. {@link DynamoDbTableEncryptionConfig#partitionQueries} builds those
+   * queries. Makes no DynamoDB call.
    *
    * @param query a query on any table
    * @return 1 to the table's maximum number of partitions; 1 when the table is not configured or
