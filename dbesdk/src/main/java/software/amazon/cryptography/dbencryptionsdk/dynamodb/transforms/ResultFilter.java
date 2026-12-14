@@ -6,8 +6,9 @@ import java.util.List;
 import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyMap;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
 
 /**
  * The searchable-encryption output filter (DynamoDBFilterExpr {@code FilterResults} /

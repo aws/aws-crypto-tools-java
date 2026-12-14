@@ -1,27 +1,26 @@
-package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
+package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.ArrayList;
 import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.TermLoc;
 
 /**
  * The parsed-token model and tokenizer for DynamoDB condition / key-condition expressions,
  * a faithful port of {@code DynamoDBFilterExpr}'s {@code Token} datatype and
- * {@code ParseExpr}/{@code FindIndexToken}. Shared by condition-attribute extraction
- * (Layer A, {@link ConditionExpressionParser}) and the beacon query rewrite (B2).
+ * {@code ParseExpr}/{@code FindIndexToken}. Used by the transforms to find the attributes a
+ * condition expression reads and to rewrite queries into beacon form.
  *
  * <p>Keyword matching deliberately does not require a word boundary (Dafny {@code PrefixLower}
  * does not), so a token beginning with a keyword's letters is lexed as that keyword
  * (e.g. {@code info} lexes as {@code IN} then {@code fo}). This quirk is replicated exactly
  * for behavioral parity.
  */
-final class ExpressionTokenizer {
+public final class ExpressionTokenizer {
 
   private ExpressionTokenizer() {}
 
   /** One parsed token (Dafny {@code Token}). */
-  sealed interface Token permits Token.Attr, Token.Value, Token.Symbol {
+  public sealed interface Token permits Token.Attr, Token.Value, Token.Symbol {
     /** The token's source text (Dafny {@code TokenToString}). */
     String text();
 
@@ -78,7 +77,7 @@ final class ExpressionTokenizer {
   }
 
   /** Tokenize an expression (Dafny {@code ParseExpr}); an unrecognized character ends parsing. */
-  static List<Token> parse(String expr) {
+  public static List<Token> parse(String expr) {
     List<Token> tokens = new ArrayList<>();
     int pos = 0;
     while (pos < expr.length()) {
@@ -93,7 +92,7 @@ final class ExpressionTokenizer {
   }
 
   /** Rebuild an expression from tokens, joined with single spaces (Dafny {@code ParsedExprToString}). */
-  static String toExpression(List<Token> tokens) {
+  public static String toExpression(List<Token> tokens) {
     StringBuilder out = new StringBuilder();
     for (int i = 0; i < tokens.size(); i++) {
       if (i > 0) {
@@ -234,7 +233,7 @@ final class ExpressionTokenizer {
     return (ch >= 'A' && ch <= 'Z') ? (char) (ch - 'A' + 'a') : ch;
   }
 
-  static boolean valueChar(char ch) {
+  public static boolean valueChar(char ch) {
     return (
       (ch >= 'a' && ch <= 'z') ||
       (ch >= 'A' && ch <= 'Z') ||

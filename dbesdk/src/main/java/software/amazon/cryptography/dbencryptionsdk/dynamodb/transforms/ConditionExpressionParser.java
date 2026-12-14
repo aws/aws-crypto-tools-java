@@ -3,7 +3,8 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
 
 /**
  * Extracts the attribute names referenced in a DynamoDB condition / key-condition

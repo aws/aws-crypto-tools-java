@@ -65,6 +65,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Validati
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionBuilders;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.DataKeyBranchKeyIds;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconConfigConverter;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DecryptItemResponse;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.EncryptItemResponse;

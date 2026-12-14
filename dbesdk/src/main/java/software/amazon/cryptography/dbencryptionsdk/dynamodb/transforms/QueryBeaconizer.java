@@ -10,9 +10,10 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Unsuppor
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Beacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.CompoundBeaconAssembler;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyMap;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.TermLoc;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
 
 /**
  * Rewrites a Query/Scan's condition expressions into beacon form (DynamoDBFilterExpr

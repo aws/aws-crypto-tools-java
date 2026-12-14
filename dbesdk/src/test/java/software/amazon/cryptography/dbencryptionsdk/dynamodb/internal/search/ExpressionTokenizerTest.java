@@ -1,12 +1,11 @@
-package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
+package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.TermLoc;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 
 class ExpressionTokenizerTest {
 

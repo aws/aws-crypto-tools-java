@@ -8,7 +8,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.FloatCompare;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.NumberNormalizer;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.ExpressionTokenizer.Token;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 
 /**
  * Evaluates a parsed condition expression against a single item (DynamoDBFilterExpr's
