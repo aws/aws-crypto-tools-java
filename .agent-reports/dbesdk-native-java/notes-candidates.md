@@ -65,3 +65,8 @@ Source: `mpl/.../internal/primitives/AesGcm.java` `decryptFailure`; `dbesdk-beha
 ## 2026-12-14 | A multi-tenant DB-ESDK write never reads the tenant field: the beacon key is the branch key that wrapped the data key
 `GetKeyIdFromHeader` requires exactly one `aws-kms-hierarchy` data key and uses its provider info (the branch key ID); a Query/Scan takes the tenant from the beacon key field it compares and silently drops other tenants' result items.
 Source: `DynamoDbMiddlewareSupport.dfy` 140-178, `FilterExpr.dfy` `GetBeaconKeyId`; `dbesdk-behavior/MultiTenantKeySource.md` §3-5.
+
+## 2026-12-14 | AWS SDK v2 request builders copy the collections you pass them
+`QueryRequest.Builder.expressionAttributeValues(map)` stores `ExpressionAttributeValueMapCopier.copy(map)`, an
+unmodifiable copy, so one mutable map can be reused across several `build()` calls. Source: dynamodb 2.31.48
+`QueryRequest.java` 2911-2912; used in `DynamoDbTableEncryptionConfig.partitionQueries` (run 2026-12-14-2).

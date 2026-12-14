@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1 and 2026-12-14-1)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1 and 2026-12-14-2)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -39,8 +39,8 @@ Update it at the end of every run (done items out, new decisions in).
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
 ## Read first
-`blocked.md` has no open entry. Run 2026-12-12-1's report has one combined decision list (37 items); decision 1 blocks
-B-4 and `partitionQueries`. Run 2026-12-14-1's report adds M1-M6 (the multi-tenant key source, built as recommended).
+`blocked.md` has no open entry. Run 2026-12-12-1's decisions 1-28 are answered (D-102 to D-129; decision N is
+D-(101+N)). Run 2026-12-14-2's report has the current combined list: P1-P6, run 2026-12-12-1 items 29-37, M1-M6.
 
 ## Build next, in this order (one component per session when each is large; stop between components)
 Done and pushed: RetryableRename, WrappedMessages and Q9, DependencyTracking (run 2026-12-09-2);
@@ -52,32 +52,39 @@ B1-PartitionConfiguration and B2-PartitionWritePath (run 2026-12-11-2, pushed 43
 MergeMain, B3-PartitionQueryPath (B-3) and D097-D099-Followups (run 2026-12-12-1, pushed up to 69348945; the last
 component's push is in that run's "Pushed"). MultiTenantKeySource (`BeaconKeySource.multipleBeaconKeys`, run 2026-12-14-1,
 pushed dee74c66; spec `dbesdk-behavior/MultiTenantKeySource.md`, proposal `decisions/MultiTenantKeySource-open.md`).
-1. Beacon component B, per `planning/beacon-partitions-proposal.md`: B-1, B-2, B-3 done (spec `dbesdk-behavior/
-   B3-PartitionQueryPath.md`). Next, after run 2026-12-12-1's decision 1 is answered: `DynamoDbTableEncryptionConfig.
-   partitionQueries` (D-027; spec section 6 says what it must do; decision 2 for a query already holding
-   `:aws_dbe_partition`), then B-4 the test server's `GetNumberOfQueries` handler (`beacon-partitions` stays undeclared
-   with `searchable-encryption`, O-032). The multi-tenant key source is done (run 2026-12-14-1); its test-server wiring
-   waits on the commons model's `multi` member (that run's "Actions"). Small test gaps the reviewer listed (no-values
-   request, no-tenant output request, non-UTF-8 branch key ID) can go with the next change to `BeaconKeyIds`.
-   `BasicSearchableEncryptionExample.java`
-   stays excluded until the operator edits main's example (D-096); once `partitionQueries` exists, list the exact
-   replacement lines under "Actions for the operator". Scratch-compile PR #16 after B lands.
-2. NamingSweep (D-059), last, mechanical commits only, with D-098: replace the "behavior spec §N" citations in shipped
+Run 2026-12-14-2: merged origin/main a96aab1 (examples #31); PartitionQueries (`DynamoDbTableEncryptionConfig.
+partitionQueries`, `DynamoDbEncryptionTransforms.numberOfQueries`, `internal.search.QueryCount`), B4-NumberOfQueriesServer
+(the test server's `GetNumberOfQueries` and partition settings; `beacon-partitions` still undeclared, O-032) and
+D117-D121-D122-Followups; pushed up to ec1ec442.
+1. D-108 (run 2026-12-12-1 decision 7), its own component: in `mpl/.../internal/AwsErrors.from`, an
+   `AwsServiceException`'s message is `awsErrorDetails().errorMessage()` (fall back to `getMessage()` when the details or
+   their message are null; spec it first), so main's suffix doesn't repeat the service and request ID. Tests that pin the
+   doubled text: `mpl/.../oldapi/materialproviders/KmsKeyringsNativeApiTest.java` 98 and
+   `mpl/.../keystore/DynamoDbKeyStoreTest.java` 257 (both build the expected text from `cause.getMessage()`). MPL suite
+   after. Then list it for the MPL owners.
+2. D-109 (decision 8), its own component: StructuredEncryption's nullable `awsErrorCode()` becomes `Optional<String>
+   errorCode()`, as the MPL and the DB-ESDK have it.
+3. NamingSweep (D-059), last, mechanical commits only, with D-098: replace the "behavior spec §N" citations in shipped
    code (`git grep -ni "behavior spec"`) with the Dafny file and function each came from. Also the MPL Javadoc "a {@link
-   InternalException}"-style article nits (review MergeMain-5) in `mpl/.../exceptions/` (running the MPL suite after).
-   And review D097-D099-Followups-1's two comment nits: `BeaconReferences` 158-163 (nested parentheticals, a Dafny line
-   number) and `ExpressionTokenizer` 208-209 (`#name` is a parseable path, so it is the wrong example).
-Scratch-compile procedure: run 2026-12-10-1's report; runs 2026-12-12-1 and 2026-12-14-1 got 14 of 24 at PR #16 head
-5929f1b8 (`MultiTenantBeaconErrorsExample` now blocked only by the key store names, D-082).
+   InternalException}"-style article nits (review MergeMain-5) in `mpl/.../exceptions/` (running the MPL suite after);
+   review D097-D099-Followups-1's two comment nits (`BeaconReferences` 158-163, `ExpressionTokenizer`'s `#name` example,
+   now in `internal.search`); the missing license headers in `internal/search/ExpressionTokenizer.java` and its test.
+   List every public rename and check no operator example needs a change. Then scratch-compile PR #16.
+4. When the operator has edited main's `BasicSearchableEncryptionExample.java` (D-096; exact diff in run 2026-12-14-2's
+   "Actions") and it is merged here: drop its `examplesNotYet` entry in `dbesdk/build.gradle.kts`.
+5. Small, when next touching the files: `BeaconKeyIds` test gaps (no-values request, no-tenant output request, non-UTF-8
+   branch key ID); P5 if approved (the test server's `QueryOutputTransform` original request).
+Scratch-compile procedure: run 2026-12-10-1's report; runs 2026-12-12-1, 2026-12-14-1 and 2026-12-14-2 got 14 of 24 at
+PR #16 head 5929f1b8 (`MultiTenantBeaconErrorsExample` blocked only by the key store names, D-082).
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-12-1's report has the one combined list (37 items, options and recommendations), which replaces the lists
-  in earlier reports. Decision 1 (how `partitionQueries` reaches the expression parser) blocks queue item 1.
-- Run 2026-12-14-1's report: M1-M6 (the `BeaconKeySource` getter shape, the kinds of the multi-tenant write and read
-  failures, the two-tenant message, lone surrogates in key IDs, compound beacons named through the names map). Built as
-  recommended; reversible until answered.
-- Still the operator's as edits: the PR #16 edits (D-051, D-082, D-094's lines), the footer spec (D-085), and
-  whether to raise the missing share-chain spec text with the DB-ESDK owners (D-061).
+- Run 2026-12-14-2's report has the one combined list: P1-P6 (new: per-call beacon conversion in `partitionQueries`,
+  the length check's home, an internal-API marker, empty wire maps, the server's `QueryOutputTransform` original request,
+  a null table name), run 2026-12-12-1 items 29-37 (the operator's "as recommended" covered 28), and M1-M6 from run
+  2026-12-14-1 (built as recommended; reversible until answered).
+- Still the operator's as edits: the PR #16 edits (D-051, D-082, D-094's lines), the footer spec (D-085), D-096's example
+  edit on main, and whether to raise the missing share-chain spec text with the DB-ESDK owners (D-061).
+- Declaring `beacon-partitions` with `searchable-encryption` (O-032): rows they gate are in run 2026-12-14-2 (12 and 81).
 
 ## Only the operator can do
 - Commons: add `multi: MultiKeyStore` to the test-server model's `BeaconKeySource` (exact text in run 2026-12-14-1's
@@ -89,8 +96,9 @@ Scratch-compile procedure: run 2026-12-10-1's report; runs 2026-12-12-1 and 2026
   `bug-list.json`; add commons conformance tests for `ResolveAttributes`.
 - DB-ESDK spec: `footer.md` 96 -> 103; optionally Dafny's share-chain and duplicate-shared-part rules.
 - PR #16: the edits D-051 and the key store names need; post the description update.
-- The MPL owners: the error-metadata proposal (Chorus G3fLvrPe62fc); a retry-kind hook in `AbstractBuilder`, a
-  raw-message accessor and a failed-check accessor on `CryptographicException` (run 2026-12-11-3 decisions 2, 4, 9).
+- The MPL owners: the error-metadata proposal (Chorus G3fLvrPe62fc); a retry-kind hook in `AbstractBuilder` (D-115), a
+  raw-message accessor (D-119) and a failed-check accessor on `CryptographicException` (D-112); told of D-117 (built,
+  80f47b0) and, once built, D-108.
 - PR #16: `CustomKeyringErrorsExample.java` line 214 needs `CryptographicException` (run 2026-12-11-3).
-- DB-ESDK owners (D-100): `ConfigToInfo.dfy` 336 message says "<= 255" while 255 is rejected; and run 2026-12-12-1
-  decision 4 (`GetValues` matches `#name` by token text, so a `#name` key condition misses partitions).
+- DB-ESDK owners (D-100): `ConfigToInfo.dfy` 336 message says "<= 255" while 255 is rejected; and D-105 with M6
+  (`GetValues` and `KeyIdFromPart` match `#name` by token text, so a `#name` key condition misses partitions).
