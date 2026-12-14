@@ -544,8 +544,8 @@
         "dbesdk/src/test/java/**/BeaconKeySource*",
         "test-server/dbesdk/src/test/java/**/BeaconConfigFactoryTest.java"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-14T18:41:00Z"
+      "status": "done",
+      "updated": "2026-12-14T18:54:07Z"
     },
     "NativeMplKinds": {
       "attempts": {},
