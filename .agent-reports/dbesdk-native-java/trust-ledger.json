@@ -5989,6 +5989,146 @@
       "component": "D097-D099-Followups",
       "status": "TRUSTED",
       "probe": "T1 catching a kind TermLoc.make doesn't throw: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aMultipleBeaconKeysSourceNamesItsFieldAndHasNoBeaconKeyId",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M1: in BeaconKeySource.java replaced `Objects.equals(beaconKeyFieldName, other.beaconKeyFieldName) &&` with ``; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "anEncryptedBeaconKeyFieldIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M2: in internal/search/BeaconConfigConverter.java replaced `if (action == CryptoAction.ENCRYPT_AND_SIGN) {` with `if (false) {`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aBeaconNamedLikeTheBeaconKeyFieldIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M3: in internal/search/BeaconConfigConverter.java replaced `if (beacons.containsKey(name)) {` with `if (false) {`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aVirtualFieldNamedLikeTheBeaconKeyFieldIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M4: in internal/search/BeaconConfigConverter.java replaced `if (virtualFields.containsKey(name)) {` with `if (false) {`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aWriteUsesTheBeaconKeyOfTheBranchKeyItsDataKeyIsWrappedWith",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M5: in transforms/SearchInfo.java replaced `new MaybeKeyId.Explicit(DataKeyBranchKeyIds.ofWrite(header))` with `new MaybeKeyId.Explicit(\"tenant1\")`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aBeaconKeyFieldOutsideTheSchemaIsNotWritten",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M6: in transforms/SearchInfo.java replaced `beaconKeyField.filter(field -> !field.written()).ifPresent(field -> out.remove(field.name(` with ``; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aSignedBeaconKeyFieldIsWritten",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M7: in internal/search/BeaconConfigConverter.java replaced `return new BeaconKeyField(name, action == CryptoAction.SIGN_ONLY` with `return new BeaconKeyField(name, false && action == CryptoAct`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aWriteWhoseDataKeyIsNotAHierarchicalKeyringsIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M8: in internal/mpl/DataKeyBranchKeyIds.java replaced `if (!HIERARCHICAL_KEYRING_PROVIDER_ID.equals(dataKey.keyProviderId())) {` with `if (false) {`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aWriteWithTwoDataKeysIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M9: in internal/mpl/DataKeyBranchKeyIds.java replaced `if (dataKeys.size() != 1) {` with `if (dataKeys.isEmpty()) {`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "theDefaultCacheKeepsSeveralTenantsKeys",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M10: in internal/search/BeaconConfigConverter.java replaced `MULTIPLE_KEYS_CACHE_ENTRIES = 1000;` with `MULTIPLE_KEYS_CACHE_ENTRIES = 1;`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aQueryUsesTheBeaconKeyOfTheTenantItNames",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M11: in transforms/BeaconKeyIds.java replaced `if (beaconKeyField.equals(name)) {\n      return Optional.of(value);` with `if (beaconKeyField.equals(name)) {\n      return Optional.of(`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "theTenantMayBeNamedThroughTheNamesMap",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M12: in transforms/BeaconKeyIds.java replaced `String name = names != null ? names.getOrDefault(attribute, attribute) : attribute;` with `String name = attribute;`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aScanWithABeaconThatNamesNoTenantIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M13: in transforms/BeaconKeyIds.java replaced `if (found.isEmpty()) {\n      return new MaybeKeyId.ShouldHave();` with `if (found.isEmpty()) {\n      return new MaybeKeyId.DontUse()`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aQueryNamingTwoTenantsIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M14: in transforms/BeaconKeyIds.java replaced `if (found.size() > 1) {` with `if (found.size() > 2) {`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aScanThatNeedsNoBeaconNeedsNoTenant",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M15: in internal/search/KeyStoreBeaconKeyProvider.java replaced `case MaybeKeyId.ShouldHave s -> new MaybeKeyMap.ShouldHaveKeys();` with `case MaybeKeyId.ShouldHave s -> new MaybeKeyMap.Keys(keysFor`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "theTenantMayComeFromACompoundBeaconsSignedPart",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M16: in transforms/BeaconKeyIds.java replaced `return compound.beacon().keyIdFromValue(beaconKeyField, value);` with `return Optional.empty();`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aCompoundBeaconOfSignedPartsNeedsNoTenant",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M17: in internal/search/CompoundBeaconAssembler.java replaced `if (hmacKeys == null && part instanceof BeaconPart.Encrypted) {` with `if (hmacKeys == null) {`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aCompoundBeaconWithAnEncryptedPartNeedsATenant",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M18: in internal/search/CompoundBeaconAssembler.java replaced `if (hmacKeys == null && part instanceof BeaconPart.Encrypted) {` with `if (false) {`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aResultItemOfAnotherTenantIsDropped",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M19: in transforms/DynamoDbEncryptionTransforms.java replaced `return Arrays.equals(keyProviderInfo.get(), tenant);` with `return true;`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aResultItemWithTwoDataKeysIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M20: in internal/mpl/DataKeyBranchKeyIds.java replaced `return dataKeys.size() == 1 ? Optional.of` with `return !dataKeys.isEmpty() ? Optional.of`; the test failed (run 2026-12-14-1)"
     }
   ]
 }

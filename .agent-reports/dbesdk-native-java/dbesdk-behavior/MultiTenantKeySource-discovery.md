@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e (fetched 2026-12-14, run 2026-12-14-1): DynamoDbEncryption/src ConfigToInfo.dfy, SearchInfo.dfy, CompoundBeacon.dfy, FilterExpr.dfy, DDBSupport.dfy; DynamoDbEncryptionTransforms/src DynamoDbMiddlewareSupport.dfy, PutItemTransform.dfy, BatchWriteItemTransform.dfy, TransactWriteItemsTransform.dfy, QueryTransform.dfy, ScanTransform.dfy.
+- [x] 2. Smithy model: `MultiKeyStore` (keyFieldName, cacheTTL, cache, partitionId) and the `BeaconKeySource` union, DynamoDbEncryption.smithy 785-806.
+- [x] 3. .dfy read: the functions and line ranges in the spec header (the multi-tenant paths of each; the single-key paths were read for B-1..B-3 and SearchableEncryptionSeam).
+- [x] 4. Contracts: `MakeKeySource` ensures an ENCRYPT_AND_SIGN key field fails; `GetKeyIdFromHeader` ensures exactly one EDK, provider `aws-kms-hierarchy`, provider info decoded; `GetBeaconKeyId` ensures single -> DontUse, 0 ids -> ShouldHave, 1 -> KeyId, more -> failure.
+- [x] 5. Tests: Dafny `TestMulti` (key field in the key condition, `#keyfield` through the names map, a beacon with no key id fails with "Need KeyId because of beacon std2 but no KeyId found in query"); native tests in `MultiTenantKeySourceTest` (see the trust ledger), each probed.
+- [x] 6. Spec prose: search-config.md 195-330; three disagreements in spec section 7 (direct key field comparison, SIGN_AND_INCLUDE keeps the field, the Smithy "may be a Virtual Field").
+- [x] 7. Non-obvious: spec section 6 (the key field value is never read on a write; the read filter drops other tenants' items silently; compound lookup by token text; only `S` values).
+- [x] 8. Non-goals: spec section 8 (no test-server model member; lone surrogates).
+- [x] 9. Spec written: MultiTenantKeySource.md.
+- [x] 10. Source pointers: header of the spec.
+- [x] 11. Decisions: decisions/MultiTenantKeySource-open.md (M1-M5); the assignment asked for the proposal and then the build, so the recommended options are built and listed in the run report.
