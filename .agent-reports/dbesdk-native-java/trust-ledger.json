@@ -6360,6 +6360,13 @@
       "component": "PartitionQueries",
       "status": "TRUSTED",
       "probe": "PQ14 combine took the larger count instead of the LCM; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "withOnePartitionAQueryThatAlreadyNamesAPartitionIsRejected",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ15 one-partition return moved before the partition check; failed"
     }
   ]
 }
