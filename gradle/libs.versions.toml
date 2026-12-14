@@ -5,6 +5,7 @@
 jacoco = "0.8.16"
 junit = "5.11.3"
 junit-platform = "1.11.3"
+aws-sdk = "2.31.48"
 error-prone = "2.52.0"
 google-java-format = "1.28.0"
 pitest = "1.30.2"
@@ -12,6 +13,7 @@ pitest-junit5 = "1.2.3"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "aws-sdk" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform" }
 jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
 error-prone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "error-prone" }

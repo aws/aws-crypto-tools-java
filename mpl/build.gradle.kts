@@ -10,3 +10,9 @@ plugins {
 
 group = "software.amazon.cryptography"
 version = "2.0.0-SNAPSHOT"
+
+dependencies {
+    implementation(platform(libs.aws.sdk.bom))
+    // The base exception reads the AWS error code and request ID from an AWS SDK exception in its cause chain.
+    implementation("software.amazon.awssdk:aws-core")
+}
