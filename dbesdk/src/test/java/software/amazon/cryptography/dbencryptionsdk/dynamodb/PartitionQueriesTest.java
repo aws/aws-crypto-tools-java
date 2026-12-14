@@ -99,8 +99,8 @@ class PartitionQueriesTest {
     }
   }
 
-  // Each planned query is one the query path accepts for its partition, so the two cannot
-  // disagree about the number of partitions.
+  // Each planned query is one the query path accepts for its partition, so planning never asks
+  // for a partition the query path counts as past the last query.
   @Test
   void everyPlannedQueryIsAcceptedByTheQueryPath() {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(3)).maximumNumberOfPartitions(4));
@@ -213,6 +213,20 @@ class PartitionQueriesTest {
       "The query already holds " + PARTITION + "; partitionQueries adds it to each query it returns.",
       thrown.getMessage()
     );
+  }
+
+  // The named partition is rejected before the one-partition shortcut returns the query.
+  @Test
+  void withOnePartitionAQueryThatAlreadyNamesAPartitionIsRejected() {
+    DynamoDbTableEncryptionConfig config = config(
+      beacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+    );
+    QueryRequest query = query(
+      "secret = :s",
+      Map.of(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("0"))
+    );
+
+    assertThrowsExactly(ValidationException.class, () -> config.partitionQueries(query));
   }
 
   @Test

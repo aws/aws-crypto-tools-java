@@ -83,7 +83,7 @@ public final class QueryCount {
    * The attribute the value at {@code expr[pos]} is compared against, or null (FilterExpr.dfy
    * {@code AttrForValue}): {@code value <cmp> A}, {@code A <cmp> value}, {@code contains(A, value)},
    * {@code begins_with(A, value)}, {@code A BETWEEN value}, {@code A BETWEEN x AND value} and
-   * {@code A IN (..., value}.
+   * {@code A IN (..., value, ...)}.
    */
   public static Token.Attr attributeForValue(List<Token> expr, int pos) {
     if (pos + 2 < expr.size() && isComparison(expr.get(pos + 1)) && expr.get(pos + 2) instanceof Token.Attr a) {
