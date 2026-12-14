@@ -9,7 +9,6 @@ import aws.cryptography.dbesdk.testserver.server.registry.ClientRegistry;
 import aws.cryptography.dbesdk.testserver.server.registry.StructuredClientRegistry;
 import aws.cryptography.dbesdk.testserver.server.registry.TransformsClientRegistry;
 import aws.cryptography.dbesdk.testserver.server.service.DBESDKTestServer;
-import aws.cryptography.dbesdk.testserver.server.service.GetNumberOfQueriesOperation;
 
 /**
  * Wires the generated {@link DBESDKTestServer} service to the hand-written
@@ -21,10 +20,6 @@ import aws.cryptography.dbesdk.testserver.server.service.GetNumberOfQueriesOpera
  * minted by {@code CreateClient} resolves on subsequent
  * {@code EncryptItem}/{@code DecryptItem} calls, and the registry is the
  * single piece of shared mutable state exercised under concurrency.
- *
- * <p>{@code GetNumberOfQueries} has no native implementation yet, so it is wired
- * to a stub that throws {@link UnsupportedOperationException}; the server still
- * starts and every other operation works.
  */
 public final class DbesdkTestServerHandlers {
 
@@ -48,6 +43,7 @@ public final class DbesdkTestServerHandlers {
   private final BatchGetItemOutputTransformHandler batchGetItemOutputTransform;
   private final ScanInputTransformHandler scanInputTransform;
   private final QueryInputTransformHandler queryInputTransform;
+  private final GetNumberOfQueriesHandler getNumberOfQueries;
   private final UpdateItemInputTransformHandler updateItemInputTransform;
   private final UpdateItemOutputTransformHandler updateItemOutputTransform;
   private final DeleteItemInputTransformHandler deleteItemInputTransform;
@@ -189,6 +185,8 @@ public final class DbesdkTestServerHandlers {
       new ScanInputTransformHandler(transformsGuard, wrapper, itemCodec);
     this.queryInputTransform =
       new QueryInputTransformHandler(transformsGuard, wrapper, itemCodec);
+    this.getNumberOfQueries =
+      new GetNumberOfQueriesHandler(transformsGuard, wrapper, itemCodec);
     this.updateItemInputTransform =
       new UpdateItemInputTransformHandler(transformsGuard, wrapper, itemCodec);
     this.updateItemOutputTransform =
@@ -256,16 +254,6 @@ public final class DbesdkTestServerHandlers {
   }
 
   /**
-   * Throws for an operation with no handler yet. The message names the
-   * operation so a caller sees exactly which one is unimplemented.
-   */
-  private static <T> T notImplemented(String operation) {
-    throw new UnsupportedOperationException(
-      operation + " has no native-Java handler yet."
-    );
-  }
-
-  /**
    * Build the generated service wired to these handlers. The generated
    * {@link DBESDKTestServer#builder()} is a typestate builder: every
    * operation must be added in exactly the order below (alphabetical by
@@ -312,10 +300,7 @@ public final class DbesdkTestServerHandlers {
       )
       .addGetItemInputTransformOperation(getItemInputTransform)
       .addGetItemOutputTransformOperation(getItemOutputTransform)
-      .addGetNumberOfQueriesOperation(
-        (GetNumberOfQueriesOperation) (input, context) ->
-          notImplemented("GetNumberOfQueries")
-      )
+      .addGetNumberOfQueriesOperation(getNumberOfQueries)
       .addPutItemInputTransformOperation(putItemInputTransform)
       .addPutItemOutputTransformOperation(putItemOutputTransform)
       .addQueryInputTransformOperation(queryInputTransform)

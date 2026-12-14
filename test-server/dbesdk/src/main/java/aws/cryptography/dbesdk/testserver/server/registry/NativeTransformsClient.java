@@ -269,6 +269,16 @@ public final class NativeTransformsClient implements TransformsClient {
   }
 
   @Override
+  public int numberOfQueries(QueryRequest sdkInput)
+    throws DbesdkClientException {
+    try {
+      return transforms.numberOfQueries(sdkInput);
+    } catch (RuntimeException failure) {
+      throw new DbesdkClientException(failure);
+    }
+  }
+
+  @Override
   public UpdateItemRequest updateItemInputTransform(UpdateItemRequest sdkInput)
     throws DbesdkClientException {
     try {

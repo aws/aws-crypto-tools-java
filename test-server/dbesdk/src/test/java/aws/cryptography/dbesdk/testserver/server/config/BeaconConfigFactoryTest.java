@@ -182,10 +182,20 @@ class BeaconConfigFactoryTest {
   }
 
   @Test
-  void partitionSettingsAreNotServedYet() {
-    SearchConfig search = search(version().maximumNumberOfPartitions(2).build());
+  void partitionSettingsReachTheConfiguration() {
+    SearchConfig search = search(
+      version()
+        .standardBeacons(List.of(StandardBeacon.builder().name("secret").length(16).numberOfPartitions(3).build()))
+        .maximumNumberOfPartitions(5)
+        .defaultNumberOfPartitions(2)
+        .build()
+    );
 
-    assertThrowsExactly(UnsupportedOperationException.class, () -> BeaconConfigFactory.create(search));
+    BeaconConfig config = BeaconConfigFactory.create(search);
+
+    assertEquals(5, config.maximumNumberOfPartitions());
+    assertEquals(2, config.defaultNumberOfPartitions());
+    assertEquals(3, config.standardBeacons().get(0).numberOfPartitions().getAsInt());
   }
 
   @Test

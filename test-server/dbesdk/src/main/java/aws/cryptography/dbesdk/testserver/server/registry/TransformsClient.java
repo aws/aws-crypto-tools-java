@@ -279,6 +279,14 @@ public interface TransformsClient {
     throws DbesdkClientException;
 
   /**
+   * How many queries a DynamoDB Query needs to read every partition of the
+   * beacons its key condition compares values against.
+   *
+   * @throws DbesdkClientException if the DBE library fails.
+   */
+  int numberOfQueries(QueryRequest sdkInput) throws DbesdkClientException;
+
+  /**
    * Validate a DynamoDB UpdateItem input. Throws when the UpdateExpression
    * references a signed attribute; otherwise returns the input unchanged.
    *

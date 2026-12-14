@@ -44,31 +44,9 @@ public final class QueryInputTransformHandler
         TransformsClient client = guard.resolve(input.getClientId());
         QueryInput wire = input.getSdkInput();
 
-        QueryRequest.Builder sdk = QueryRequest
-          .builder()
-          .tableName(wire.getTableName());
-        if (wire.getKeyConditionExpression() != null) {
-          sdk.keyConditionExpression(wire.getKeyConditionExpression());
-        }
-        if (wire.getFilterExpression() != null) {
-          sdk.filterExpression(wire.getFilterExpression());
-        }
-        if (
-          wire.getExpressionAttributeNames() != null &&
-          !wire.getExpressionAttributeNames().isEmpty()
-        ) {
-          sdk.expressionAttributeNames(wire.getExpressionAttributeNames());
-        }
-        if (
-          wire.getExpressionAttributeValues() != null &&
-          !wire.getExpressionAttributeValues().isEmpty()
-        ) {
-          sdk.expressionAttributeValues(
-            itemCodec.toDdb(wire.getExpressionAttributeValues())
-          );
-        }
-
-        QueryRequest transformed = client.queryInputTransform(sdk.build());
+        QueryRequest transformed = client.queryInputTransform(
+          QueryRequests.toSdk(wire, itemCodec)
+        );
 
         QueryInput.Builder out = QueryInput
           .builder()

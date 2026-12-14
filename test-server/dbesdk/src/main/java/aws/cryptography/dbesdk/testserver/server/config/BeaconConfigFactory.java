@@ -61,9 +61,6 @@ final class BeaconConfigFactory {
     if (version.getVersion() != 1) {
       throw new IllegalArgumentException("Version number in BeaconVersion must be '1'.");
     }
-    if (version.getMaximumNumberOfPartitions() != null || version.getDefaultNumberOfPartitions() != null) {
-      throw new UnsupportedOperationException("The native test server does not serve beacon partitions yet.");
-    }
 
     Map<String, aws.cryptography.dbesdk.testserver.server.model.StandardBeacon> modeledByName = new HashMap<>();
     for (aws.cryptography.dbesdk.testserver.server.model.StandardBeacon modeled : version.getStandardBeacons()) {
@@ -116,6 +113,12 @@ final class BeaconConfigFactory {
     if (version.hasEncryptedParts()) {
       config.encryptedParts(sharedEncrypted);
     }
+    if (version.getMaximumNumberOfPartitions() != null) {
+      config.maximumNumberOfPartitions(version.getMaximumNumberOfPartitions());
+    }
+    if (version.getDefaultNumberOfPartitions() != null) {
+      config.defaultNumberOfPartitions(version.getDefaultNumberOfPartitions());
+    }
     return config.build();
   }
 
@@ -135,11 +138,11 @@ final class BeaconConfigFactory {
       return done;
     }
     aws.cryptography.dbesdk.testserver.server.model.StandardBeacon modeled = modeledByName.get(name);
-    if (modeled.getNumberOfPartitions() != null) {
-      throw new UnsupportedOperationException("The native test server does not serve beacon partitions yet.");
-    }
     building.add(name);
     StandardBeacon.Builder beacon = StandardBeacon.builder().name(name).bitLength(modeled.getLength());
+    if (modeled.getNumberOfPartitions() != null) {
+      beacon.numberOfPartitions(modeled.getNumberOfPartitions());
+    }
     if (modeled.getLoc() != null) {
       beacon.location(modeled.getLoc());
     }
