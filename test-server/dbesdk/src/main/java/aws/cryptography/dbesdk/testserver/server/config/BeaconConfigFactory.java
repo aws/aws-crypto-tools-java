@@ -41,9 +41,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * Builds the native public {@link BeaconConfig} from the test server's modeled {@link SearchConfig},
  * so the library's own configuration checks run on it, as Dafny's do.
  *
- * <p>Scope: one beacon version over the single key store. Partition settings and the multi key
- * store are features the native library doesn't serve yet, so a configuration using them is
- * rejected.
+ * <p>Scope: one beacon version over the single key store. The model has no multi key store
+ * member yet, so the server can't serve one.
  */
 final class BeaconConfigFactory {
 
