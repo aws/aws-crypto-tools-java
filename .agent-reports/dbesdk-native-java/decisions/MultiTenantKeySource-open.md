@@ -41,12 +41,16 @@ full; 6 one class, no near-duplicate type; 7 only the field name and TTL are req
 - (b) A sealed `BeaconKeySource` with `SingleBeaconKey` and `MultipleBeaconKeys` subclasses, each with a plain `String`
   getter; callers use `instanceof`. Two more public types.
 - (c) Keep `String beaconKeyId()` and return null for a multi source. Against D-029.
+- (d) (a) plus a `type()` accessor returning a small enum (`SINGLE_BEACON_KEY`, `MULTIPLE_BEACON_KEYS`), as SDK v2's
+  union model `AttributeValue` has `type()` (review MultiTenantKeySource-1, dynamodb-2.60.2 sources, line 934). One
+  more public enum for two kinds.
 - Recommendation: (a).
 
 ## Error kinds (Dafny raises one `DynamoDbEncryptionException` for all of these)
 ### Decision M2: a write whose encryption result can't give a beacon key ID
-Cases: no parsed header (plaintext write under the plaintext policy), more than one data key, a key provider other than
-`aws-kms-hierarchy` (PR #16's Raw AES case, which catches `ValidationException`).
+Cases: more than one data key, a key provider other than `aws-kms-hierarchy` (PR #16's Raw AES case, which catches
+`ValidationException`). A missing parsed header can't happen (a plaintext write computes no beacons) and is
+`InternalException` (D-090).
 - (a) `InvalidConfigurationException` (the table's keyring or plaintext policy is the mistake; a `ValidationException`,
   as the example catches). Built.
 - (b) `UnsupportedRequestException`.

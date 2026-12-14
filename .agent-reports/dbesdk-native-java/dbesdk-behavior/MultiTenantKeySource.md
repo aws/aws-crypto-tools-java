@@ -47,8 +47,9 @@ Order per item: partition, `AddSignedBeacons`, encrypt, `GetKeyIdFromHeader`, `G
   item, then, when `deleteKey`, drops the key field from the item it passes to encryption. The encrypted beacons are
   computed from the original item, key field included.
 - `GetKeyIdFromHeader` (multi only), on the encrypt result's parsed header:
-  - no header (the item was written as plaintext under the plaintext policy): "In multi-tenant mode, the parsed header
-    is required.";
+  - no header: "In multi-tenant mode, the parsed header is required." Unreachable: a plaintext write
+    (`IsPlainWrite`, `PutItemTransform.dfy` 45-46) returns before the beacons, so native reports it as
+    `InternalException` (D-090);
   - not exactly one encrypted data key: "Encrypt header has more than one Encrypted Data Key";
   - its key provider ID is not `aws-kms-hierarchy`: "In multi-tenant mode, keyProviderId must be aws-kms-hierarchy";
   - its key provider info is not valid UTF-8: Dafny's UTF-8 decode message;

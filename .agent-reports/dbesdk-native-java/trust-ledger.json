@@ -6129,6 +6129,76 @@
       "component": "MultiTenantKeySource",
       "status": "TRUSTED",
       "probe": "M20: in internal/mpl/DataKeyBranchKeyIds.java replaced `return dataKeys.size() == 1 ? Optional.of` with `return !dataKeys.isEmpty() ? Optional.of`; the test failed (run 2026-12-14-1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aMultipleBeaconKeysSourceNamesItsFieldAndHasNoBeaconKeyId",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M21: in BeaconKeySource.java replaced `hashCode = 31 * hashCode + Objects.hashCode(beaconKeyFieldName);` with ``; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aMultipleBeaconKeysSourceNamesItsFieldAndHasNoBeaconKeyId",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M22: in BeaconKeySource.java replaced `.add(\"beaconKeyFieldName\", beaconKeyFieldName)` with ``; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aBeaconKeyFieldInTheEncryptionContextIsWritten",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M23: in internal/search/BeaconConfigConverter.java replaced `|| action == CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT);` with `);`; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "anUnsignedBeaconKeyFieldIsNotWritten",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M24: in internal/search/BeaconConfigConverter.java replaced `return new BeaconKeyField(name, action == CryptoAction.SIGN_ONLY` with `return new BeaconKeyField(name, action != null && action != `; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aWriteIgnoresTheBeaconKeyFieldsValue",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M25: in transforms/SearchInfo.java replaced `new MaybeKeyId.Explicit(DataKeyBranchKeyIds.ofWrite(header))` with `new MaybeKeyId.Explicit(item.get(beaconKeyField.get().name()`; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aWriteWithTwoDataKeysIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M26: in internal/mpl/DataKeyBranchKeyIds.java replaced `if (dataKeys.size() != 1) {\n      throw InvalidConfigurationException.builder().message(\"E` with `EncryptedDataKey dataKey = dataKeys.get(0);\n    if (!HIERARC`; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aTenantNamedTwiceIsOneTenant",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M27: in transforms/BeaconKeyIds.java replaced `if (keyId.isPresent() && !found.contains(keyId.get())) {` with `if (keyId.isPresent()) {`; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aValueTheRequestLacksIsRejected",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M28: in transforms/BeaconKeyIds.java replaced `if (compared == null) {` with `if (compared == null && false) {`; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aCompoundBeaconNamedThroughTheNamesMapGivesNoTenant",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M29: in transforms/BeaconKeyIds.java replaced `if (beacons.isBeacon(attribute) && beacons.getBeacon(attribute) instanceof Beacon.Compound` with `if (beacons.isBeacon(name) && beacons.getBeacon(name) instan`; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aPlaintextResultItemIsKept",
+      "component": "MultiTenantKeySource",
+      "status": "TRUSTED",
+      "probe": "M30: in transforms/DynamoDbEncryptionTransforms.java replaced `if (tenant.isEmpty() || result.parsedHeader().isEmpty() || belongsToTenant(` with `if (tenant.isEmpty() || result.parsedHeader().isPresent() &&`; the test failed (run 2026-12-14-1, after review -1)"
     }
   ]
 }
