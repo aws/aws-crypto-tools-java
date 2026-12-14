@@ -534,9 +534,7 @@
       "updated": "2026-12-09T00:30:06Z"
     },
     "MultiTenantKeySource": {
-      "attempts": {
-        "independent-review:MultiTenantKeySourceTest write key ID source not pinned": 1
-      },
+      "attempts": {},
       "base": "f3d02b87ae2a51adb5398d154c6bb3cb3715291e",
       "features": [
         "ddb-transforms"
