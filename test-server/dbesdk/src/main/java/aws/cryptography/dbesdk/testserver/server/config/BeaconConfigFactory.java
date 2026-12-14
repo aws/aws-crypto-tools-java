@@ -112,12 +112,8 @@ final class BeaconConfigFactory {
     if (version.hasEncryptedParts()) {
       config.encryptedParts(sharedEncrypted);
     }
-    if (version.getMaximumNumberOfPartitions() != null) {
-      config.maximumNumberOfPartitions(version.getMaximumNumberOfPartitions());
-    }
-    if (version.getDefaultNumberOfPartitions() != null) {
-      config.defaultNumberOfPartitions(version.getDefaultNumberOfPartitions());
-    }
+    config.maximumNumberOfPartitions(version.getMaximumNumberOfPartitions());
+    config.defaultNumberOfPartitions(version.getDefaultNumberOfPartitions());
     return config.build();
   }
 
@@ -139,9 +135,7 @@ final class BeaconConfigFactory {
     aws.cryptography.dbesdk.testserver.server.model.StandardBeacon modeled = modeledByName.get(name);
     building.add(name);
     StandardBeacon.Builder beacon = StandardBeacon.builder().name(name).bitLength(modeled.getLength());
-    if (modeled.getNumberOfPartitions() != null) {
-      beacon.numberOfPartitions(modeled.getNumberOfPartitions());
-    }
+    beacon.numberOfPartitions(modeled.getNumberOfPartitions());
     if (modeled.getLoc() != null) {
       beacon.location(modeled.getLoc());
     }

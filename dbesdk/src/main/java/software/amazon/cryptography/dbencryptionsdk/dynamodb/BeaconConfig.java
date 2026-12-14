@@ -267,9 +267,10 @@ public final class BeaconConfig {
     /**
      * How many partitions each item's beacons can be written to, 1 to 254; defaults to 1. More
      * partitions spread the items that share a beacon value across more beacon values, and a query
-     * on a beacon split across several partitions has to be sent once for each of them.
+     * on a beacon split across several partitions has to be sent once for each of them. Null
+     * unsets it.
      */
-    public Builder maximumNumberOfPartitions(int maximumNumberOfPartitions) {
+    public Builder maximumNumberOfPartitions(Integer maximumNumberOfPartitions) {
       this.maximumNumberOfPartitions = maximumNumberOfPartitions;
       return this;
     }
@@ -277,9 +278,9 @@ public final class BeaconConfig {
     /**
      * How many partitions a beacon that doesn't set {@link StandardBeacon.Builder#numberOfPartitions}
      * is split across: at least 1 and less than {@link #maximumNumberOfPartitions}. Defaults to the
-     * maximum.
+     * maximum; null unsets it.
      */
-    public Builder defaultNumberOfPartitions(int defaultNumberOfPartitions) {
+    public Builder defaultNumberOfPartitions(Integer defaultNumberOfPartitions) {
       this.defaultNumberOfPartitions = defaultNumberOfPartitions;
       return this;
     }

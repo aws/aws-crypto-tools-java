@@ -125,4 +125,35 @@ class PartitionConfigurationTest {
     assertEquals(unset.hashCode(), one.hashCode());
     assertEquals(unset.toString(), one.toString());
   }
+
+  // A copy can go back to the default, which the Smithy model expresses as an absent member.
+  @Test
+  void aNullBeaconPartitionCountUnsetsIt() {
+    StandardBeacon three = beacon().numberOfPartitions(3).build();
+
+    StandardBeacon unset = three.toBuilder().numberOfPartitions(null).build();
+
+    assertEquals(OptionalInt.empty(), unset.numberOfPartitions());
+    assertEquals(beacon().build(), unset);
+  }
+
+  @Test
+  void aNullMaximumUnsetsIt() {
+    BeaconConfig five = beaconConfig().maximumNumberOfPartitions(5).build();
+
+    BeaconConfig unset = five.toBuilder().maximumNumberOfPartitions(null).build();
+
+    assertEquals(1, unset.maximumNumberOfPartitions());
+    assertEquals(five.toBuilder().maximumNumberOfPartitions(1).build(), unset);
+  }
+
+  // With the default unset again it follows the maximum.
+  @Test
+  void aNullDefaultUnsetsIt() {
+    BeaconConfig withDefault = beaconConfig().maximumNumberOfPartitions(5).defaultNumberOfPartitions(2).build();
+
+    BeaconConfig unset = withDefault.toBuilder().defaultNumberOfPartitions(null).build();
+
+    assertEquals(5, unset.defaultNumberOfPartitions());
+  }
 }

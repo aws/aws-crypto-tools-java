@@ -13,7 +13,8 @@ import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdRes
  * branchKeyIdSupplier}; implement only {@link #getBranchKeyId(BranchKeyIdRequest)}.
  *
  * <p>The keyring calls it for every item it encrypts or decrypts, possibly from several threads
- * at once.
+ * at once, so an implementation must be thread-safe. It is called on the thread that calls the
+ * library; through the interceptor, that is the thread that makes the DynamoDB call.
  */
 @FunctionalInterface
 public interface ItemBranchKeyIdSupplier extends BranchKeyIdSupplier {

@@ -207,10 +207,10 @@ public final class StandardBeacon {
      * How many partitions to split the beacon across: at least 1 and less than {@link
      * BeaconConfig.Builder#maximumNumberOfPartitions}, which the table configuration checks when an
      * interceptor or transforms client is built from it. Defaults to {@link
-     * BeaconConfig.Builder#defaultNumberOfPartitions}. Don't change it once an item with this
-     * beacon has been written: the beacon value depends on it.
+     * BeaconConfig.Builder#defaultNumberOfPartitions}; null unsets it. Don't change it once an
+     * item with this beacon has been written: the beacon value depends on it.
      */
-    public Builder numberOfPartitions(int numberOfPartitions) {
+    public Builder numberOfPartitions(Integer numberOfPartitions) {
       this.numberOfPartitions = numberOfPartitions;
       return this;
     }
