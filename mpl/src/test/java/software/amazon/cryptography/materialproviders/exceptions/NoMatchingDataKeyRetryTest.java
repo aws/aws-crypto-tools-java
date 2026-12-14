@@ -49,6 +49,25 @@ class NoMatchingDataKeyRetryTest {
     assertFalse(noMatch(notRetryable).retryable());
   }
 
+  // A null retry kind set on the builder is the caller's decision, so the attempts' kinds don't override it.
+  @Test
+  void anExplicitNullRetryKindIsFinal() {
+    ThrottlingException throttled = new ThrottlingException("slow");
+
+    assertFalse(NoMatchingDataKeyException.builder().message("none").failures(Collections.singletonList(throttled)).retryKind(null).build().retryable());
+    assertFalse(
+      NoMatchingDataKeyException
+        .builder()
+        .message("none")
+        .retryKind(null)
+        .failures(Arrays.asList(new AccessDeniedException("no"), throttled))
+        .build()
+        .retryable()
+    );
+    RetryableException unwrapped = RetryableException.builder().message("retry me").build();
+    assertFalse(NoMatchingDataKeyException.builder().message("none").retryKind(null).cause(unwrapped).build().retryable());
+  }
+
   @Test
   void notRetryableWhenNoFailureIs() {
     assertFalse(noMatch().retryable());

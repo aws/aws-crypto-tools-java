@@ -22,11 +22,15 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
 
   private final List<Throwable> failures;
 
+  // Set when the builder's retryKind was called, so the attempts' kinds don't override it.
+  private final boolean retryKindSet;
+
   private NoMatchingDataKeyException(Builder builder) {
     super(
       builder.failures.size() == 1 && builder.cause == null ? builder.copyWithCause(builder.failures.get(0)) : builder
     );
     this.failures = builder.failures;
+    this.retryKindSet = builder.retryKindSet;
     // Every failure that is not the cause is suppressed, so the stack trace and findCause reach each one.
     for (Throwable failure : failures) {
       if (failure != getCause()) {
@@ -55,13 +59,14 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
 
   /**
    * Its own retry kind, else that of the first of {@link #failures()} that has one, for example a KMS call that was
-   * throttled: a retry might reach the key that failed and decrypt with it. A null retry kind set on the builder
-   * therefore doesn't make it non-retryable when an attempt is retryable. Empty whenever the thread was interrupted.
+   * throttled: a retry might reach the key that failed and decrypt with it. A retry kind set on the builder is final,
+   * so {@code retryKind(null)} makes it non-retryable even when an attempt is retryable. Empty whenever the thread was
+   * interrupted.
    */
   @Override
   public Optional<RetryKind> retryKind() {
     Optional<RetryKind> own = super.retryKind();
-    if (own.isPresent() || findCause(InterruptedException.class).isPresent()) {
+    if (own.isPresent() || retryKindSet || findCause(InterruptedException.class).isPresent()) {
       return own;
     }
     for (Throwable failure : failures) {
@@ -105,6 +110,7 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
       return this;
     }
 
+    /** Final, whatever the attempts' kinds are: null makes the exception non-retryable. */
     @Override
     public Builder retryKind(RetryKind retryKind) {
       retryKindSet = true;
