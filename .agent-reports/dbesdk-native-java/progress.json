@@ -105,8 +105,8 @@
         "test-server/dbesdk/src/test/java/**/handler/GetNumberOfQueriesHandlerTest.java",
         "test-server/dbesdk/src/test/java/**/config/BeaconConfigFactoryTest.java"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-14T19:55:14Z"
+      "status": "done",
+      "updated": "2026-12-14T20:04:55Z"
     },
     "Beacon": {
       "attempts": {},
