@@ -14,6 +14,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Bea
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyId;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyMap;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.QueryCount;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
 
 /**
@@ -69,6 +70,17 @@ final class SearchInfo {
   }
 
   /**
+   * How many queries a key condition needs to read every partition of its beacons (DDBSupport.dfy
+   * {@code GetNumberOfQueries}).
+   *
+   * @throws UnsupportedRequestException if the key condition is over 4096 characters or uses a
+   *     value that {@code values} doesn't hold
+   */
+  int numberOfQueries(String keyCondition, Map<String, AttributeValue> values) {
+    return QueryCount.numberOfQueries(beaconVersion, writePartitions.numberOfPartitions(), keyCondition, values);
+  }
+
+  /**
    * A Query's key and filter expressions rewritten into beacon form (DDBSupport.dfy
    * {@code QueryInputForBeacons}) for the partition it names in {@code :aws_dbe_partition}, which
    * is removed from the values. A multi-tenant query's tenant is found first.
@@ -87,7 +99,7 @@ final class SearchInfo {
       context.values(),
       beaconVersion
     );
-    int queries = QueryPartitions.numberOfQueries(beaconVersion, maximum, context.keyExpr(), context.values());
+    int queries = numberOfQueries(context.keyExpr(), context.values());
     if (queries <= extracted.partition()) {
       throw UnsupportedRequestException
         .builder()

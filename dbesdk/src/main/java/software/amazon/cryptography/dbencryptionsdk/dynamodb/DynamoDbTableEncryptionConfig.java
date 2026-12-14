@@ -2,9 +2,21 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconConfigConverter;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.QueryCount;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
@@ -19,6 +31,8 @@ import software.amazon.cryptography.materialproviders.Keyring;
  * Builder#build()}.
  */
 public final class DynamoDbTableEncryptionConfig {
+
+  private static final String PARTITION_VALUE = ":aws_dbe_partition";
 
   private final String tableName;
   // As set on the builder; null when it defaults to the table name.
@@ -101,6 +115,57 @@ public final class DynamoDbTableEncryptionConfig {
   /** The table's beacons; empty when the table has no searchable encryption. */
   public Optional<BeaconConfig> beaconConfig() {
     return Optional.ofNullable(beaconConfig);
+  }
+
+  /**
+   * The queries that together read every partition of the beacons {@code query}'s key condition
+   * compares values against: one for each partition number from 0 to the {@linkplain
+   * software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms#numberOfQueries
+   * number of queries} - 1, each {@code query} with that number in {@code :aws_dbe_partition}.
+   * Send each one and combine the results. Makes no DynamoDB call and doesn't call the key store.
+   *
+   * <p>With no beacon configuration, or a maximum of one partition, the list holds {@code query}
+   * itself. Otherwise every query names a partition, even when one query is enough.
+   *
+   * @param query a query on this configuration's table, without {@code :aws_dbe_partition}
+   * @return an unmodifiable list, in partition order
+   * @throws NullPointerException if {@code query} is null
+   * @throws ValidationException if the query names another table, or already holds {@code
+   *     :aws_dbe_partition}
+   * @throws UnsupportedRequestException if the key condition is over 4096 characters or uses a
+   *     value the query's values don't hold
+   * @throws InvalidConfigurationException if the beacon configuration doesn't fit the schema, as
+   *     an interceptor built from this configuration would report
+   */
+  public List<QueryRequest> partitionQueries(QueryRequest query) {
+    Objects.requireNonNull(query, "query");
+    if (!tableName.equals(query.tableName())) {
+      throw ValidationException.builder().message("No table configuration for table " + query.tableName()).build();
+    }
+    if (beaconConfig == null) {
+      return List.of(query);
+    }
+    Map<String, AttributeValue> values = query.hasExpressionAttributeValues() ? query.expressionAttributeValues() : null;
+    if (values != null && values.containsKey(PARTITION_VALUE)) {
+      throw ValidationException
+        .builder()
+        .message("The query already holds " + PARTITION_VALUE + "; partitionQueries adds it to each query it returns.")
+        .build();
+    }
+    BeaconVersion beacons = BeaconConfigConverter.beaconVersion(this).orElseThrow();
+    int maximum = beaconConfig.maximumNumberOfPartitions();
+    int queries = QueryCount.numberOfQueries(beacons, maximum, query.keyConditionExpression(), values);
+    if (maximum <= 1) {
+      return List.of(query);
+    }
+    // The request builder copies the map it is given, so one map serves every partition.
+    Map<String, AttributeValue> withPartition = values == null ? new LinkedHashMap<>() : new LinkedHashMap<>(values);
+    List<QueryRequest> partitioned = new ArrayList<>(queries);
+    for (int partition = 0; partition < queries; partition++) {
+      withPartition.put(PARTITION_VALUE, AttributeValue.fromN(Integer.toString(partition)));
+      partitioned.add(query.toBuilder().expressionAttributeValues(withPartition).build());
+    }
+    return Collections.unmodifiableList(partitioned);
   }
 
   /**

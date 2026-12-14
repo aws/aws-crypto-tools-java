@@ -41,10 +41,11 @@ val bouncyCastleVersion: String by project
 //   GetEncryptedDataKeyDescriptionExample.java: it compiles, but two assertions compare an Optional
 //     accessor with a String and can never hold; it is compiled again once origin/main's copy is fixed,
 //     so this build does not vouch for an example that is wrong.
-// examplesNotYet: examples that call public API not implemented yet. Remove each entry when its
-// API lands; the list must be empty before this work is reviewed.
-//   Basic: beacon partitions (StandardBeacon.numberOfPartitions,
-//     BeaconConfig.maximumNumberOfPartitions, DynamoDbEncryptionTransforms.partitionQueries).
+// examplesNotYet: examples that call public API the library doesn't have. Remove each entry when
+// the example or the API changes; the list must be empty before this work is reviewed.
+//   Basic: calls DynamoDbEncryptionTransforms.partitionQueries; the library has
+//     DynamoDbTableEncryptionConfig.partitionQueries instead, and origin/main's copy is to be
+//     changed to call it.
 val examplesNotYet = listOf(
     "**/examples/searchableencryption/BasicSearchableEncryptionExample.java",
 )

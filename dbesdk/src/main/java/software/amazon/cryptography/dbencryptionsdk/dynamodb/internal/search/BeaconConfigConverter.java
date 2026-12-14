@@ -97,6 +97,23 @@ public final class BeaconConfigConverter {
   }
 
   /**
+   * The table's beacons, checked as {@link #convert} checks them, without their key source: the
+   * key store is not called and no cache is made. Empty when the table has no beacon
+   * configuration.
+   *
+   * @throws InvalidConfigurationException if the beacon configuration doesn't fit the schema
+   */
+  public static Optional<BeaconVersion> beaconVersion(DynamoDbTableEncryptionConfig table) {
+    if (table.beaconConfig().isEmpty()) {
+      return Optional.empty();
+    }
+    BeaconConfig config = table.beaconConfig().get();
+    BeaconConfigConverter converter = new BeaconConfigConverter(table.schema());
+    Optional<BeaconKeyField> beaconKeyField = config.keySource().beaconKeyFieldName().map(converter::beaconKeyField);
+    return Optional.of(converter.beaconVersion(config, beaconKeyField));
+  }
+
+  /**
    * The schema the table's item encryptor uses: the configured schema with each signed beacon
    * added as {@code SIGN_ONLY}. Call it after {@link #convert} accepted the table: that rejects a
    * signed beacon named like a configured or unsigned attribute, which Index.dfy checks again here.

@@ -15,14 +15,13 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Bea
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyMap;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.PartitionCounts;
 
 /**
  * The partition handling of a Query or Scan on a table whose beacons are spread over several
  * partitions (DDBSupport.dfy {@code ExtractPartition}, {@code TestPartitionForScan}; FilterExpr.dfy
- * {@code GetNumQueries}, {@code DoBeaconize}). A beacon value written to partition {@code p} of a
- * beacon with {@code n} partitions is hashed with {@code p % n}. A customer sends one query for each
- * number below the number of queries the key condition's beacons need, naming it in the value
+ * {@code DoBeaconize}). A beacon value written to partition {@code p} of a beacon with {@code n}
+ * partitions is hashed with {@code p % n}. A customer sends one query for each number below the
+ * number of queries the key condition's beacons need ({@link QueryCount}), naming it in the value
  * {@code :aws_dbe_partition}; the query for {@code p} also reads partitions {@code p + queries},
  * {@code p + 2 * queries}, ... of the beacons in the filter.
  */
@@ -87,42 +86,6 @@ final class QueryPartitions {
     if (values != null && values.containsKey(PARTITION_VALUE)) {
       throw unsupported("A value for " + PARTITION_VALUE + " must not be specified for Scan operations.");
     }
-  }
-
-  /**
-   * How many queries cover every partition of the beacons the key condition compares values
-   * against, at most {@code maximum}; 1 without a key condition or values. An attribute is matched
-   * to a beacon by its name as written, so one written as {@code #name} counts as one query.
-   *
-   * @throws UnsupportedRequestException if the key condition uses a value the values don't hold
-   */
-  static int numberOfQueries(
-    BeaconVersion beacons,
-    int maximum,
-    String keyExpr,
-    Map<String, AttributeValue> values
-  ) {
-    if (keyExpr == null || values == null) {
-      return 1;
-    }
-    List<Token> expr = ExpressionTokenizer.parse(keyExpr);
-    int queries = 1;
-    for (int pos = 0; pos < expr.size(); pos++) {
-      if (!(expr.get(pos) instanceof Token.Value value)) {
-        continue;
-      }
-      AttributeValue compared = values.get(value.s());
-      if (compared == null) {
-        throw unsupported(value.s() + " not found in ExpressionAttributeValueMap");
-      }
-      Token.Attr attribute = attributeForValue(expr, pos);
-      if (attribute != null && beacons.isBeacon(attribute.s())) {
-        String text = compared.type() == AttributeValue.Type.S ? compared.s() : "";
-        int count = beacons.getBeacon(attribute.s()).numberOfQueries(maximum, text);
-        queries = PartitionCounts.combine(queries, count, maximum);
-      }
-    }
-    return queries;
   }
 
   /**
@@ -292,52 +255,6 @@ final class QueryPartitions {
       }
     }
     return false;
-  }
-
-  // FilterExpr.dfy AttrForValue: the attribute a value at expr[pos] is compared against, or null.
-  static Token.Attr attributeForValue(List<Token> expr, int pos) {
-    if (pos + 2 < expr.size() && isComparison(expr.get(pos + 1)) && expr.get(pos + 2) instanceof Token.Attr a) {
-      return a;
-    }
-    if (pos >= 2 && isComparison(expr.get(pos - 1)) && expr.get(pos - 2) instanceof Token.Attr a) {
-      return a;
-    }
-    if (
-      pos >= 4 &&
-      (expr.get(pos - 4) == Token.Symbol.CONTAINS || expr.get(pos - 4) == Token.Symbol.BEGINS_WITH) &&
-      expr.get(pos - 3) == Token.Symbol.OPEN &&
-      expr.get(pos - 2) instanceof Token.Attr a &&
-      expr.get(pos - 1) == Token.Symbol.COMMA
-    ) {
-      return a;
-    }
-    if (pos >= 2 && expr.get(pos - 1) == Token.Symbol.BETWEEN && expr.get(pos - 2) instanceof Token.Attr a) {
-      return a;
-    }
-    if (
-      pos >= 4 &&
-      expr.get(pos - 1) == Token.Symbol.AND &&
-      expr.get(pos - 3) == Token.Symbol.BETWEEN &&
-      expr.get(pos - 4) instanceof Token.Attr a
-    ) {
-      return a;
-    }
-    int in = QueryBeaconizer.inPosition(expr, pos);
-    if (in >= 1 && expr.get(in - 1) instanceof Token.Attr a) {
-      return a;
-    }
-    return null;
-  }
-
-  private static boolean isComparison(Token token) {
-    return (
-      token == Token.Symbol.EQ ||
-      token == Token.Symbol.NE ||
-      token == Token.Symbol.LT ||
-      token == Token.Symbol.GT ||
-      token == Token.Symbol.LE ||
-      token == Token.Symbol.GE
-    );
   }
 
   private static String orEmpty(String filter) {

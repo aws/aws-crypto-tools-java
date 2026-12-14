@@ -66,6 +66,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionB
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.DataKeyBranchKeyIds;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconConfigConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.QueryCount;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DecryptItemResponse;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.EncryptItemResponse;
@@ -90,7 +91,6 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoA
 public final class DynamoDbEncryptionTransforms {
 
   private static final String BEACON_PREFIX = "aws_dbe_";
-  private static final int MAX_EXPRESSION_LENGTH = 4096;
 
   private final Map<String, TableConfig> tableConfigs;
   private final Map<String, DynamoDbItemEncryptor> itemEncryptors;
@@ -657,6 +657,35 @@ public final class DynamoDbEncryptionTransforms {
       .build();
   }
 
+  /**
+   * How many queries {@code query} needs to read every partition of the beacons its key condition
+   * compares values against (Dafny {@code GetNumberOfQueries}). Send it once for each partition
+   * number from 0 to this count - 1, naming the number in {@code :aws_dbe_partition}, or let
+   * {@link DynamoDbTableEncryptionConfig#partitionQueries} build those queries. Makes no DynamoDB
+   * call.
+   *
+   * @param query a query on any table
+   * @return 1 to the table's maximum number of partitions; 1 when the table is not configured or
+   *     has no beacons
+   * @throws NullPointerException if {@code query} is null
+   * @throws UnsupportedRequestException if the key condition is over 4096 characters or uses a
+   *     value the query's values don't hold
+   */
+  public int numberOfQueries(QueryRequest query) {
+    Objects.requireNonNull(query, "query");
+    TableConfig table = tableConfigs.get(query.tableName());
+    if (table == null || table.search().isEmpty()) {
+      return 1;
+    }
+    return table
+      .search()
+      .get()
+      .numberOfQueries(
+        query.keyConditionExpression(),
+        query.hasExpressionAttributeValues() ? query.expressionAttributeValues() : null
+      );
+  }
+
   public QueryResponse queryOutputTransform(
     QueryRequest originalInput,
     QueryResponse sdkOutput
@@ -1077,17 +1106,8 @@ public final class DynamoDbEncryptionTransforms {
   // before the expression parser sees it, and check again on the output, after decrypting,
   // against the original request.
   private static void requireExpressionLengths(String keyCondition, String filter) {
-    requireExpressionLength(keyCondition, "KeyConditionExpression");
-    requireExpressionLength(filter, "FilterExpression");
-  }
-
-  private static void requireExpressionLength(String expression, String name) {
-    if (expression != null && expression.length() > MAX_EXPRESSION_LENGTH) {
-      throw UnsupportedRequestException
-        .builder()
-        .message(name + " exceeds maximum length of " + MAX_EXPRESSION_LENGTH + " characters.")
-        .build();
-    }
+    QueryCount.requireExpressionLength(keyCondition, "KeyConditionExpression");
+    QueryCount.requireExpressionLength(filter, "FilterExpression");
   }
 
   private static void rejectLegacyReadParameters(

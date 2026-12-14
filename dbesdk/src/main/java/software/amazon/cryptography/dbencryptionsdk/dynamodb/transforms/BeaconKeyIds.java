@@ -13,6 +13,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Bea
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyId;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.QueryCount;
 
 /**
  * The tenant a Query or Scan on a multi-tenant table names in its beacon key field (FilterExpr.dfy
@@ -84,7 +85,7 @@ final class BeaconKeyIds {
       if (compared.type() != AttributeValue.Type.S) {
         continue;
       }
-      Token.Attr attribute = QueryPartitions.attributeForValue(tokens, pos);
+      Token.Attr attribute = QueryCount.attributeForValue(tokens, pos);
       if (attribute == null) {
         continue;
       }
