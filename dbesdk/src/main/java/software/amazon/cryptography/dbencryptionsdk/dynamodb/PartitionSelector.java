@@ -23,8 +23,8 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * resource is the table.
  *
  * <p>It may be called from several threads at once, so an implementation must be thread-safe. It
- * is called on the thread that calls the library; through the interceptor, that is the thread
- * that makes the DynamoDB call.
+ * is called on the thread that calls the library; through the interceptor, which accepts only the
+ * synchronous client, that is the thread that makes the DynamoDB call.
  */
 @FunctionalInterface
 public interface PartitionSelector {

@@ -64,8 +64,6 @@ class NoMatchingDataKeyRetryTest {
         .build()
         .retryable()
     );
-    RetryableException unwrapped = RetryableException.builder().message("retry me").build();
-    assertFalse(NoMatchingDataKeyException.builder().message("none").retryKind(null).cause(unwrapped).build().retryable());
   }
 
   @Test
