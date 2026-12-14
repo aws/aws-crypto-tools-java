@@ -273,8 +273,8 @@
         "mpl/src/test/java/**/exceptions/NoMatchingDataKeyRetryTest.java",
         "dbesdk/src/test/java/**/dynamodb/PartitionConfigurationTest.java"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-14T20:06:51Z"
+      "status": "done",
+      "updated": "2026-12-14T20:47:14Z"
     },
     "DbEsdkErrorTypes": {
       "attempts": {},
