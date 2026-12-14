@@ -590,6 +590,22 @@
       "status": "done",
       "updated": "2026-12-10T19:14:46Z"
     },
+    "PartitionQueries": {
+      "attempts": {},
+      "base": "91fb64bd255929c1d5f2f0496e337fc13ba88373",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/internal/search/ExpressionTokenizerTest.java",
+        "dbesdk/src/test/java/**/internal/search/QueryCountTest.java",
+        "dbesdk/src/test/java/**/dynamodb/PartitionQueriesTest.java",
+        "dbesdk/src/test/java/**/transforms/NumberOfQueriesTest.java",
+        "dbesdk/src/test/java/**/transforms/ExpressionEvaluatorTest.java"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-14T19:08:14Z"
+    },
     "PublicItemEncryptor": {
       "attempts": {
         "independent-review:blocking": 2

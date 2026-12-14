@@ -1091,35 +1091,35 @@
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/ExpressionTokenizerTest.java",
       "test": "lexesSpecialFunctionsAndPunctuation",
       "component": "B2-QueryBeaconization",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/ExpressionTokenizerTest.java",
       "test": "classifiesAttrsValuesAndOperators",
       "component": "B2-QueryBeaconization",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/ExpressionTokenizerTest.java",
       "test": "keywordMatchingHasNoWordBoundary",
       "component": "B2-QueryBeaconization",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/ExpressionTokenizerTest.java",
       "test": "lexesTwoCharComparators",
       "component": "B2-QueryBeaconization",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/ExpressionTokenizerTest.java",
       "test": "toExpressionRejoinsOnSingleSpaces",
       "component": "B2-QueryBeaconization",
       "status": "UNREVIEWED",
@@ -5949,7 +5949,7 @@
       "probe": "R6 dropped the missing-value check (NullPointerException): failed"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/ExpressionTokenizerTest.java",
       "test": "aLongRunOfSpacesBeforeATokenIsSkipped",
       "component": "B3-PartitionQueryPath",
       "status": "TRUSTED",
@@ -5984,7 +5984,7 @@
       "probe": "failed against the narrowed skip (c8c478a4's rule, the code before this change)"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionTokenizerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/ExpressionTokenizerTest.java",
       "test": "anAttributeThatIsNotAPathIsOneMapKey",
       "component": "D097-D099-Followups",
       "status": "TRUSTED",
@@ -6199,6 +6199,167 @@
       "component": "MultiTenantKeySource",
       "status": "TRUSTED",
       "probe": "M30: in transforms/DynamoDbEncryptionTransforms.java replaced `if (tenant.isEmpty() || result.parsedHeader().isEmpty() || belongsToTenant(` with `if (tenant.isEmpty() || result.parsedHeader().isPresent() &&`; the test failed (run 2026-12-14-1, after review -1)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "aQueryOnABeaconWithThreePartitionsBecomesThreeQueriesEachNamingItsPartition",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ1 one copy only; PQ2 partition+1; PQ9 copy built without toBuilder (index lost); each failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "everyPlannedQueryIsAcceptedByTheQueryPath",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ2 partition+1; PQ12 one copy too many (partition 3 >= 3 queries); both failed it"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "aQueryOnNoPartitionedBeaconIsOneQueryForPartitionZero",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ2 partition+1; PQ9 index lost; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "aQueryWithNoValuesGetsValuesHoldingOnlyThePartition",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ2 partition+1; PQ12 extra copy; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "withOnePartitionTheQueryIsReturnedUnchanged",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ5 dropped the maximum-1 early return; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "aTableWithNoBeaconsReturnsTheQueryUnchanged",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ6 dropped the no-beacon early return; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "aQueryForAnotherTableIsRejected",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ4 dropped the table check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "aQueryThatAlreadyNamesAPartitionIsRejected",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ3 dropped the existing-partition check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "aKeyConditionValueMissingFromTheValuesIsRejected",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ10 missing value skipped instead of rejected; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "aConfigurationTheBeaconConversionRejectsFailsTheSameWay",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ11 partition check > instead of >=; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "planningDoesNotUseTheKeyStore",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ7 full convert (builds key source, reads key store info); failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "theReturnedListCannotBeChanged",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ8 returned the modifiable list; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "aBeaconOnATableWithOnePartitionNeedsOneQuery",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N7 count started at 0; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "aBeaconWithNoPartitionsSetTakesTheDefault",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N6 unconstrained beacon took the maximum; N1 always 1; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "aBeaconWithFivePartitionsNeedsFiveQueries",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N1 always 1; N7 count from 0; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "aNamedPartitionIsIgnored",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N5 validated :aws_dbe_partition as the query path does; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "anUnconfiguredTableNeedsOneQueryWithoutAnyCheck",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N2 length check before the table lookup; N1; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "aTableWithNoBeaconsNeedsOneQueryWithoutAnyCheck",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N2 length check before the table lookup; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "anOverLongKeyConditionIsRejected",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N4 dropped the length check; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "aKeyConditionOfExactlyTheMaximumLengthIsCounted",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N3 >= instead of >; failed (re-probed after its beacon became 5 partitions: still the only check that fails is this one)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/NumberOfQueriesTest.java",
+      "test": "anOverLongKeyConditionWithNoValuesIsRejected",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "N8 length check moved after the no-values return; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "withOnePartitionTheKeyConditionIsStillChecked",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ13 maximum-1 return before the count; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/PartitionQueriesTest.java",
+      "test": "twoPartitionedBeaconsNeedTheLeastCommonMultipleOfTheirCounts",
+      "component": "PartitionQueries",
+      "status": "TRUSTED",
+      "probe": "PQ14 combine took the larger count instead of the LCM; failed"
     }
   ]
 }

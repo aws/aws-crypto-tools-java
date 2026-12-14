@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main 2c5c6d2e; DynamoDbEncryptionTransforms GetNumberOfQueries.dfy, DynamoDbMiddlewareSupport.dfy; DynamoDbEncryption DDBSupport.dfy, FilterExpr.dfy.
+- [x] 2. Smithy model: DynamoDbEncryptionTransforms.smithy 80-99 (GetNumberOfQueriesInput/Output, PartitionCount).
+- [x] 3. .dfy read: GetNumberOfQueries.dfy 1-31; DynamoDbMiddlewareSupport.dfy 28-33; DDBSupport.dfy 59-69; FilterExpr.dfy GetNumQueries 1704-1730 (count itself in B3-PartitionQueryPath.md, re-confirmed).
+- [x] 4. Contracts: GetNumQueries ensures result <= numPartitions; Get requires ValidConfig only.
+- [x] 5. Tests: BeaconPartition.dfy 320-345 (1), 640-665 (default 3 of max 10 gives 3); both ported to NumberOfQueriesTest.
+- [x] 6. Spec prose: ddb-get-number-of-queries.md: counts only standard beacons, Dafny also compound ones (section 6; Dafny wins).
+- [x] 7. Non-obvious: section 4 (Q=1 copy still carries partition 0; #name quirk; filter length unchecked).
+- [x] 8. Non-goals: section 5.
+- [x] 9. Spec written: PartitionQueries.md.
+- [x] 10. Source pointers: header.
+- [x] 11. Decisions: D-027, D-102, D-103, D-104, D-105 approved; no new one.
