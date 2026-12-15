@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.itemencryptor;
 
 import java.util.Map;
@@ -9,26 +11,26 @@ import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKeyring;
 
 /**
- * This example sets up a DynamoDB Item Encryptor and uses the EncryptItem and DecryptItem APIs to
- * directly encrypt and decrypt an existing DynamoDB item. You should use the DynamoDB Item Encryptor
- * if you already have a DynamoDB Item to encrypt or decrypt, and do not need to make a Put or Get
- * call to DynamoDB. For example, if you are using DynamoDB Streams, you may already be working with
- * an encrypted item obtained from DynamoDB, and want to directly decrypt the item.
+ * This example sets up a DynamoDB Item Encryptor and uses its encryptItem and decryptItem methods
+ * to directly encrypt and decrypt an existing DynamoDB item. You should use the DynamoDB Item
+ * Encryptor if you already have a DynamoDB item to encrypt or decrypt, and do not need to make a
+ * Put or Get call to DynamoDB. For example, if you are using DynamoDB Streams, you may already be
+ * working with an encrypted item obtained from DynamoDB, and want to directly decrypt the item.
  *
  * <p>This example does not call DynamoDB, so it needs no table access. The table name provided in CLI
  * arguments is used only as the logical table name in the item encryptor's configuration; decrypting
  * an item requires a configuration with the same logical table name. The example item uses this
- * primary key:
+ * partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
 public class ItemEncryptDecryptExample {
 
   public static void encryptAndDecrypt(String kmsKeyId, String tableName) {
-    // 1. Create a Keyring. This Keyring will be responsible for protecting the data keys that
-    // protect your data. For this example, we will create a AWS KMS Keyring with the AWS KMS Key we
-    // want to use. We will use the AWS KMS MRK Multi Keyring, as it will correctly handle both
-    // single region and Multi-Region KMS Keys.
+    // 1. Create a keyring. This keyring will be responsible for protecting the data keys that
+    // protect your data. This example creates an AWS KMS keyring with the AWS KMS key that you want
+    // to use. It uses the AWS KMS MRK (multi-Region key) Multi Keyring, as it will correctly handle
+    // both single-Region and multi-Region KMS keys.
     Keyring kmsKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(kmsKeyId)
@@ -44,9 +46,11 @@ public class ItemEncryptDecryptExample {
     //    do different jobs, and you can use either one, both, or neither:
     //
     //    - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text
-    //      is treated as doNothing, without being listed anywhere. It lets you add new unsigned
-    //      attributes later just by naming them with the prefix, with no configuration change. Pick
-    //      the prefix before you write any items, and do not change it afterwards.
+    //      is treated as doNothing, without being listed anywhere. The prefix is compared as plain
+    //      text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+    //      you add new unsigned attributes later just by naming them with the prefix, with no
+    //      configuration change. Pick the prefix before you write any items, and do not change it
+    //      afterwards.
     //
     //    - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
     //      names do not start with the prefix. Never remove a name from this list while items that
@@ -78,7 +82,7 @@ public class ItemEncryptDecryptExample {
       .keyring(kmsKeyring)
       // Specifying an algorithm suite is not required,
       // but is done here to demonstrate how to do so.
-      // We suggest using the
+      // It is recommended to use the
       // `ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384` suite,
       // which includes AES-GCM with key derivation, signing, and key commitment.
       // This is also the default algorithm suite if one is not specified.
