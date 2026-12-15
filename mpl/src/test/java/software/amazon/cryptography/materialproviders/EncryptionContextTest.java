@@ -63,7 +63,9 @@ class EncryptionContextTest {
     assertThrows(UnsupportedOperationException.class, () -> context.put("x", "y"));
     assertThrows(UnsupportedOperationException.class, () -> context.remove("k"));
     assertThrows(UnsupportedOperationException.class, () -> context.keySet().clear());
-    assertThrows(UnsupportedOperationException.class, () -> context.entrySet().iterator().next().setValue("x"));
+    assertThrows(
+        UnsupportedOperationException.class,
+        () -> context.entrySet().iterator().next().setValue("x"));
     assertEquals("v", context.get("k"));
   }
 
@@ -77,9 +79,12 @@ class EncryptionContextTest {
 
   @Test
   void iteratesInUtf8ByteOrderNotStringOrder() {
-    // As strings, U+FFFF sorts after U+1F600 (a surrogate pair starting D83D); as UTF-8, EF BF BF sorts before F0.
+    // As strings, U+FFFF sorts after U+1F600 (a surrogate pair starting D83D); as UTF-8, EF BF BF
+    // sorts before F0.
     EncryptionContext context = Contexts.of("\ud83d\ude00", "1", "\uffff", "2", "b", "3", "a", "4");
-    assertEquals(Arrays.asList("a", "b", "\uffff", "\ud83d\ude00"), Arrays.asList(context.keySet().toArray()));
+    assertEquals(
+        Arrays.asList("a", "b", "\uffff", "\ud83d\ude00"),
+        Arrays.asList(context.keySet().toArray()));
   }
 
   @Test
@@ -87,8 +92,10 @@ class EncryptionContextTest {
     EncryptionContext context = Contexts.of("k", "v");
     assertNull(context.get("\ud800"));
     assertFalse(context.containsKey("\ud800"));
-    assertNull(context.get(42));
-    assertFalse(context.containsKey(42));
+    // Typed as Object, as a caller holding a Map<?, ?> would pass it.
+    Object notAString = 42;
+    assertNull(context.get(notAString));
+    assertFalse(context.containsKey(notAString));
     assertNull(context.get(null));
     assertFalse(context.containsKey(null));
     assertTrue(context.containsKey("k"));
@@ -98,13 +105,11 @@ class EncryptionContextTest {
   void rejectsKeysAndValuesThatAreNotWellFormedUtf16() {
     String message = "Encryption context keys and values must be well-formed UTF-16";
     assertEquals(
-      message,
-      assertThrows(ValidationException.class, () -> Contexts.of("\ud800", "v")).getMessage()
-    );
+        message,
+        assertThrows(ValidationException.class, () -> Contexts.of("\ud800", "v")).getMessage());
     assertEquals(
-      message,
-      assertThrows(ValidationException.class, () -> Contexts.of("k", "a\ud83d")).getMessage()
-    );
+        message,
+        assertThrows(ValidationException.class, () -> Contexts.of("k", "a\ud83d")).getMessage());
     assertThrows(ValidationException.class, () -> EncryptionContext.empty().with("\ud800", "v"));
     assertThrows(ValidationException.class, () -> EncryptionContext.empty().with("k", "\udc00"));
   }

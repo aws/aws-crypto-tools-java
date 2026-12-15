@@ -37,9 +37,8 @@ class CanonicalBytesTest {
   void knownAnswer() {
     // Two pairs in UTF-8 byte order: "a" -> "", then U+00E9 (C3 A9) -> "b".
     assertArrayEquals(
-      new byte[] { 0, 2, 0, 1, 'a', 0, 0, 0, 2, (byte) 0xC3, (byte) 0xA9, 0, 1, 'b' },
-      Contexts.of("\u00e9", "b", "a", "").serialize()
-    );
+        new byte[] {0, 2, 0, 1, 'a', 0, 0, 0, 2, (byte) 0xC3, (byte) 0xA9, 0, 1, 'b'},
+        Contexts.of("\u00e9", "b", "a", "").serialize());
     EncryptionContext context = Contexts.of("k", "v");
     assertNotSame(context.serialize(), context.serialize());
   }
@@ -53,13 +52,13 @@ class CanonicalBytesTest {
     assertEquals(2 + 2 + 65535 + 2 + 1, Contexts.of(max, "v").serialize().length);
     String message = "An encryption context key or value is longer than 65535 bytes";
     assertEquals(
-      message,
-      assertThrows(ValidationException.class, () -> Contexts.of("k", max + "x").serialize()).getMessage()
-    );
+        message,
+        assertThrows(ValidationException.class, () -> Contexts.of("k", max + "x").serialize())
+            .getMessage());
     assertEquals(
-      message,
-      assertThrows(ValidationException.class, () -> Contexts.of(max + "x", "v").serialize()).getMessage()
-    );
+        message,
+        assertThrows(ValidationException.class, () -> Contexts.of(max + "x", "v").serialize())
+            .getMessage());
   }
 
   @Test
@@ -73,8 +72,8 @@ class CanonicalBytesTest {
     assertEquals((byte) 0xFF, bytes[1]);
     pairs.put("65535", "");
     assertEquals(
-      "Encryption context has more than 65535 pairs",
-      assertThrows(ValidationException.class, () -> EncryptionContext.fromMap(pairs).serialize()).getMessage()
-    );
+        "Encryption context has more than 65535 pairs",
+        assertThrows(ValidationException.class, () -> EncryptionContext.fromMap(pairs).serialize())
+            .getMessage());
   }
 }

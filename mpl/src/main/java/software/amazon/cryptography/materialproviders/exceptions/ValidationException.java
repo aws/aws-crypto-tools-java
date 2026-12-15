@@ -3,8 +3,8 @@
 package software.amazon.cryptography.materialproviders.exceptions;
 
 /**
- * An argument or configuration value is invalid, including the AWS client's, such as a missing Region. Fix the input;
- * retrying cannot help.
+ * An argument or configuration value is invalid, including the AWS client's, such as a missing
+ * Region. Fix the input; retrying cannot help.
  *
  * <p>See {@link ErrorKind#VALIDATION}.
  */

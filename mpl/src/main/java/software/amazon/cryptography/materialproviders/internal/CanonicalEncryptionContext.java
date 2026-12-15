@@ -50,7 +50,8 @@ public final class CanonicalEncryptionContext {
       byte[] key = Utf8.encode(entry.getKey());
       byte[] value = Utf8.encode(entry.getValue());
       if (key.length > UINT16_MAX || value.length > UINT16_MAX) {
-        throw new ValidationException("An encryption context key or value is longer than 65535 bytes");
+        throw new ValidationException(
+            "An encryption context key or value is longer than 65535 bytes");
       }
       writeUint16(out, key.length);
       out.write(key, 0, key.length);
@@ -93,8 +94,8 @@ public final class CanonicalEncryptionContext {
   }
 
   /**
-   * Reads the serialized form in order from the front, failing on truncation. Each read takes the next bytes; its
-   * {@code nameForErrors} argument only names the field in the error message.
+   * Reads the serialized form in order from the front, failing on truncation. Each read takes the
+   * next bytes; its {@code nameForErrors} argument only names the field in the error message.
    */
   private static final class Reader {
 
@@ -115,7 +116,8 @@ public final class CanonicalEncryptionContext {
       take(length, nameForErrors);
       String text = Utf8.decode(Arrays.copyOfRange(bytes, offset - length, offset));
       if (text == null) {
-        throw new ValidationException("Serialized encryption context has a " + nameForErrors + " that is not UTF-8");
+        throw new ValidationException(
+            "Serialized encryption context has a " + nameForErrors + " that is not UTF-8");
       }
       return text;
     }
@@ -126,7 +128,8 @@ public final class CanonicalEncryptionContext {
 
     private void take(int length, String nameForErrors) {
       if (bytes.length - offset < length) {
-        throw new ValidationException("Serialized encryption context is truncated: " + nameForErrors);
+        throw new ValidationException(
+            "Serialized encryption context is truncated: " + nameForErrors);
       }
       offset += length;
     }

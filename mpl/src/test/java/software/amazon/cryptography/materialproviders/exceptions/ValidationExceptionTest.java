@@ -28,7 +28,8 @@ class ValidationExceptionTest {
     ValidationException withCause = new ValidationException("m", cause);
     assertEquals("m", withCause.getMessage());
     assertSame(cause, withCause.getCause());
-    ValidationException built = ValidationException.builder().message("b").cause(cause).service(Service.KMS).build();
+    ValidationException built =
+        ValidationException.builder().message("b").cause(cause).service(Service.KMS).build();
     assertEquals("b (AWS KMS)", built.getMessage());
     assertSame(cause, built.getCause());
     assertEquals(Optional.of(Service.KMS), built.service());
