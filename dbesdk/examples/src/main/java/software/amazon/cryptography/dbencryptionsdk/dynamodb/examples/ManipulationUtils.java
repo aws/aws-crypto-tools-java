@@ -1,14 +1,18 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Service;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.model.InvalidCiphertextException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.model.StructuredEncryptionException;
 
 /**
  * Helpers that the enhanced client examples use to show what each attribute action protects. Each
@@ -30,7 +34,8 @@ public final class ManipulationUtils {
     }
   }
 
-  // Assert a manipulated encrypted attribute fails the authentication (signature) check.
+  // Assert a manipulated signed attribute (encrypted and signed, or signed only) fails the
+  // authentication (signature) check.
   public static void assertManipulationProof(
     DynamoDbItemEncryptor itemEncryptor,
     Map<String, AttributeValue> manipulated,
@@ -38,7 +43,7 @@ public final class ManipulationUtils {
   ) {
     try {
       itemEncryptor.decryptItem(manipulated);
-    } catch (StructuredEncryptionException exception) {
+    } catch (VerificationFailedException exception) {
       return;
     }
     throw new ManipulationException(
@@ -50,8 +55,10 @@ public final class ManipulationUtils {
   }
 
   // Assert a manipulated key attribute fails specifically because it is bound into the encryption
-  // context. Every keyring attempt fails, surfacing as the DB-ESDK InvalidCiphertextException.
-  // Anything else is the wrong failure.
+  // context. The key attribute values are part of the encryption context that AWS KMS checks when
+  // it decrypts the data key, so AWS KMS rejects the request with InvalidCiphertextException. The
+  // DB-ESDK reports an AWS KMS error as a ServiceException that keeps AWS KMS's error code, so the
+  // check matches on errorCode(). Any other failure is the wrong failure.
   public static void assertProtectedByEncryptionContext(
     DynamoDbItemEncryptor itemEncryptor,
     Map<String, AttributeValue> manipulated,
@@ -59,8 +66,21 @@ public final class ManipulationUtils {
   ) {
     try {
       itemEncryptor.decryptItem(manipulated);
-    } catch (InvalidCiphertextException exception) {
-      return;
+    } catch (ServiceException exception) {
+      if (
+        exception.service().equals(Optional.of(Service.KMS)) &&
+        exception.errorCode().equals(Optional.of("InvalidCiphertextException"))
+      ) {
+        return;
+      }
+      throw new ManipulationException(
+        String.format(
+          "Attribute Named %s was supposedly manipulated but failed for a reason other than" +
+          " the Encryption Context Check!",
+          attributeName
+        ),
+        exception
+      );
     }
     throw new ManipulationException(
       String.format(
@@ -71,7 +91,7 @@ public final class ManipulationUtils {
     );
   }
 
-  // Assert a manipulated DO_NOTHING attribute still decrypts: it is neither signed nor encrypted,
+  // Assert a manipulated doNothing attribute still decrypts: it is neither signed nor encrypted,
   // so changing it must not fail the authentication check.
   public static void assertNotManipulationProof(
     DynamoDbItemEncryptor itemEncryptor,
@@ -80,7 +100,7 @@ public final class ManipulationUtils {
   ) {
     try {
       itemEncryptor.decryptItem(manipulated);
-    } catch (StructuredEncryptionException exception) {
+    } catch (VerificationFailedException exception) {
       throw new ManipulationException(
         String.format(
           "Attribute Named %s was supposedly manipulated and is NOT SIGNED " +
