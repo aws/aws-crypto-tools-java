@@ -69,9 +69,8 @@ public class KeyringOrCmmErrorsExample {
         .cmm(materialsManager)
         .build();
     } catch (InvalidConfigurationException exception) {
-      System.err.println(
-        "Set either a keyring or a CMM, not both: " + exception.getMessage()
-      );
+      // Set either a keyring or a CMM, not both.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -90,7 +89,8 @@ public class KeyringOrCmmErrorsExample {
         .schema(schema)
         .build();
     } catch (InvalidConfigurationException exception) {
-      System.err.println("Set a keyring or a CMM: " + exception.getMessage());
+      // Set a keyring or a CMM.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
