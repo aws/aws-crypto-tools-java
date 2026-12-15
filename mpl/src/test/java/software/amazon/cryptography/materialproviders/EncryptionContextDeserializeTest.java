@@ -38,17 +38,11 @@ class EncryptionContextDeserializeTest {
     assertEquals("a", context.keySet().iterator().next());
   }
 
-  //= spec/framework/structures.md#key-value-pair-count
-  //= type=test
-  //# The value of this field MUST be greater than 0.
   @Test
   void rejectsAZeroPairCount() {
     assertMessage("Serialized encryption context has a pair count of zero", new byte[] {0, 0});
   }
 
-  //= spec/framework/structures.md#key-value-pair-entries
-  //= type=test
-  //# This sequence MUST NOT contain duplicate entries.
   @Test
   void rejectsARepeatedKey() {
     assertMessage(

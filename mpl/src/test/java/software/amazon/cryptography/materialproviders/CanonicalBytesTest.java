@@ -15,24 +15,11 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 
 class CanonicalBytesTest {
 
-  //= spec/framework/structures.md#serialization
-  //= type=test
-  //# If the encryption context is empty, its serialization MUST be
-  //# an empty byte sequence.
   @Test
   void anEmptyContextSerializesToNoBytes() {
     assertArrayEquals(new byte[0], EncryptionContext.empty().serialize());
   }
 
-  //= spec/framework/structures.md#serialization
-  //= type=test
-  //# If the encryption context is not empty, its serialization MUST
-  //# take the following form:
-  //
-  //= spec/framework/structures.md#key-value-pair-entries
-  //= type=test
-  //# These entries MUST be sorted, by key,
-  //# in ascending order according to the UTF-8 encoded binary value.
   @Test
   void knownAnswer() {
     // Two pairs in UTF-8 byte order: "a" -> "", then U+00E9 (C3 A9) -> "b".
