@@ -117,10 +117,8 @@ public class MissingPartitionOrSortKeyExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (InvalidItemException exception) {
-      System.err.println(
-        "Include the partition key and sort key in every item: " +
-        exception.getMessage()
-      );
+      // Include the partition key and sort key in every item.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException("An item without its sort key was written");
@@ -137,10 +135,8 @@ public class MissingPartitionOrSortKeyExample {
     try {
       itemEncryptor.decryptItem(partialItem);
     } catch (InvalidItemException exception) {
-      System.err.println(
-        "Pass the whole stored item, with its partition key and sort key: " +
-        exception.getMessage()
-      );
+      // Pass the whole stored item, with its partition key and sort key.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
