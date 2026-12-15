@@ -180,8 +180,9 @@ public final class AwsErrors {
     AwsServiceException answer = (AwsServiceException) e;
     AwsErrorDetails details = answer.awsErrorDetails();
     String code = details == null ? null : details.errorCode();
-    // getMessage() would add the SDK's "(Service: ..., Request ID: ...)"; rawMessage() is what the SDK puts before it.
-    String message = details != null && details.errorMessage() != null ? details.errorMessage() : answer.rawMessage();
+    // The service's own text, without the "(Service: ..., Request ID: ...)" that getMessage() adds. When the service
+    // sent no text, the SDK's raw message, which then says which error code came back.
+    String message = details != null && !isBlank(details.errorMessage()) ? details.errorMessage() : answer.rawMessage();
     MaterialProvidersException.AbstractBuilder<?, ?> builder;
     if (THROTTLING_CODES.contains(code) || answer.isThrottlingException()) {
       builder = ThrottlingException.builder();
@@ -215,6 +216,10 @@ public final class AwsErrors {
       }
     }
     return false;
+  }
+
+  private static boolean isBlank(String text) {
+    return text == null || text.trim().isEmpty();
   }
 
   private static Set<String> codes(String... codes) {

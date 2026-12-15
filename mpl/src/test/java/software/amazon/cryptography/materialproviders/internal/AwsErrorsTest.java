@@ -22,6 +22,7 @@ import software.amazon.awssdk.services.dynamodb.model.TransactionCanceledExcepti
 import software.amazon.awssdk.services.kms.model.KmsException;
 import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.KeyStoreTableResource;
+import software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
 import software.amazon.cryptography.materialproviders.exceptions.RetryKind;
@@ -33,6 +34,7 @@ import software.amazon.cryptography.materialproviders.exceptions.ThrottlingExcep
 class AwsErrorsTest {
 
   private static final Resource RESOURCE = KeyStoreTableResource.of("table");
+  private static final Resource KEY = KmsKeyResource.of("key-1");
 
   // Every kind carries the service and resource it was given, and the error code of an SDK service exception.
   private static MaterialProvidersException from(SdkException e) {
@@ -89,8 +91,8 @@ class AwsErrorsTest {
       .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").errorMessage("Access denied").serviceName("Kms").build())
       .build();
     assertEquals(
-      "Access denied (AWS KMS, DynamoDB table table, AccessDeniedException, Request ID: req-1)",
-      AwsErrors.from(e, Service.KMS, RESOURCE).getMessage()
+      "Access denied (AWS KMS, KMS key key-1, AccessDeniedException, Request ID: req-1)",
+      AwsErrors.from(e, Service.KMS, KEY).getMessage()
     );
   }
 
@@ -103,8 +105,29 @@ class AwsErrorsTest {
       .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").serviceName("Kms").build())
       .build();
     assertEquals(
-      "raw text (AWS KMS, DynamoDB table table, AccessDeniedException, Request ID: req-1)",
-      AwsErrors.from(e, Service.KMS, RESOURCE).getMessage()
+      "raw text (AWS KMS, KMS key key-1, AccessDeniedException, Request ID: req-1)",
+      AwsErrors.from(e, Service.KMS, KEY).getMessage()
+    );
+  }
+
+  @Test
+  void aBlankServiceTextIsReplacedByTheSdksRawMessage() {
+    AwsServiceException e = KmsException.builder()
+      .message("Service returned error code AccessDeniedException")
+      .statusCode(400)
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").errorMessage(" ").serviceName("Kms").build())
+      .build();
+    assertEquals(
+      "Service returned error code AccessDeniedException (AWS KMS, KMS key key-1, AccessDeniedException)",
+      AwsErrors.from(e, Service.KMS, KEY).getMessage()
+    );
+  }
+
+  @Test
+  void withoutErrorDetailsTheMessageIsTheSdksRawMessage() {
+    assertEquals(
+      "no details (AWS KMS, KMS key key-1)",
+      AwsErrors.from(KmsException.builder().message("no details").build(), Service.KMS, KEY).getMessage()
     );
   }
 
@@ -116,8 +139,8 @@ class AwsErrorsTest {
       .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").serviceName("Kms").build())
       .build();
     assertEquals(
-      "(AWS KMS, DynamoDB table table, AccessDeniedException, Request ID: req-1)",
-      AwsErrors.from(e, Service.KMS, RESOURCE).getMessage()
+      "(AWS KMS, KMS key key-1, AccessDeniedException, Request ID: req-1)",
+      AwsErrors.from(e, Service.KMS, KEY).getMessage()
     );
   }
 
@@ -227,6 +250,11 @@ class AwsErrorsTest {
     SdkException e = SdkClientException.create("Unable to load credentials from any of the providers in the chain");
     MaterialProvidersException mapped = from(e);
     assertEquals(ErrorKind.VALIDATION, mapped.kind());
+    // A client-side failure carries no service diagnostics, so its whole message is kept.
+    assertEquals(
+      "Unable to load credentials from any of the providers in the chain (Amazon DynamoDB, DynamoDB table table)",
+      mapped.getMessage()
+    );
     assertFalse(mapped.retryable());
     assertSame(e, mapped.getCause());
   }

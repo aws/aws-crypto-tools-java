@@ -95,7 +95,7 @@ class KmsKeyringsNativeApiTest {
       assertEquals(kind.getKey().type(), cause.awsErrorDetails().errorCode());
       // KMS's message without the SDK's diagnostics, then the service, the key, the error code and the request ID.
       assertEquals(
-        cause.awsErrorDetails().errorMessage() + " (AWS KMS, KMS key " + key + ", " + kind.getKey().type() + ", Request ID: " + cause.requestId() + ")",
+        kind.getKey().getMessage() + " (AWS KMS, KMS key " + key + ", " + kind.getKey().type() + ", Request ID: " + cause.requestId() + ")",
         e.getMessage()
       );
       assertEquals(kind.getValue() == ErrorKind.THROTTLING, e.retryable(), kind.getKey().type());
