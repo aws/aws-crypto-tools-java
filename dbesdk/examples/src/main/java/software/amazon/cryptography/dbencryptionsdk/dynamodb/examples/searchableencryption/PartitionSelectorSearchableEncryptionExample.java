@@ -3,7 +3,8 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
 
 import java.time.Duration;
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,6 +54,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * This table must have a Global Secondary Index (GSI) named "LastName-index":
  *   - Partition key is named "aws_dbe_b_last_name" with type (S)
  *   - Sort key is named "tenant_id" with type (S)
+ *   - Projection type ALL. The client decrypts every item a query returns, which needs all of the
+ *     item's signed attributes and its aws_dbe_head and aws_dbe_foot attributes.
  *
  * <p>The example requires the following ordered input command line parameters:
  *   1. Name of the DynamoDB table that this example writes items to and queries
@@ -86,14 +89,20 @@ public class PartitionSelectorSearchableEncryptionExample {
       .build();
 
     // 2. Define the partition selector: a random partition for a common last name, and
-    //    partition 0 for any other.
+    //    partition 0 for any other. An item may have no last name, or one that is not a string;
+    //    this selector treats it like a rare name. Which partition such an item gets is your
+    //    application's choice.
     PartitionSelector commonNamesSpreadSelector = (
       item,
       numberOfPartitions,
       logicalTableName
     ) -> {
-      String lastName = item.get("last_name").s();
-      if (COMMON_LAST_NAMES.contains(lastName)) {
+      AttributeValue lastName = item.get("last_name");
+      if (
+        lastName != null &&
+        lastName.s() != null &&
+        COMMON_LAST_NAMES.contains(lastName.s())
+      ) {
         return ThreadLocalRandom.current().nextInt(numberOfPartitions);
       }
       return 0;
@@ -171,10 +180,17 @@ public class PartitionSelectorSearchableEncryptionExample {
       ) {
         // 8. Write three users named Smith and one named Svaboda, all for the same tenant. The
         //    selector puts each Smith in a random partition and Svaboda in partition 0.
+        //    The searches below are checked by user_id, which every item has because it is the
+        //    sort key, so userIdsByLastName records the user_ids written for each last name.
         String tenantId = ExampleUtils.uniquePartitionKey(
           "PartitionSelectorExample"
         );
+        Map<String, Set<String>> userIdsByLastName = new HashMap<>();
         for (String lastName : List.of("Smith", "Smith", "Smith", "Svaboda")) {
+          String userId = UUID.randomUUID().toString();
+          userIdsByLastName
+            .computeIfAbsent(lastName, name -> new HashSet<>())
+            .add(userId);
           PutItemRequest putRequest = PutItemRequest
             .builder()
             .tableName(tableName)
@@ -183,7 +199,7 @@ public class PartitionSelectorSearchableEncryptionExample {
                 "tenant_id",
                 AttributeValue.fromS(tenantId),
                 "user_id",
-                AttributeValue.fromS(UUID.randomUUID().toString()),
+                AttributeValue.fromS(userId),
                 "last_name",
                 AttributeValue.fromS(lastName)
               )
@@ -197,12 +213,13 @@ public class PartitionSelectorSearchableEncryptionExample {
         List<QueryRequest> smithQueries = config.partitionQueries(
           lastNameQuery(tableName, tenantId, "Smith")
         );
-        List<Map<String, AttributeValue>> smithItems = queryPartitions(
+        Set<String> smithUserIds = userIdsByLastName.get("Smith");
+        Set<String> smithMatches = queryUserIds(
           dynamoDbClient,
           smithQueries,
-          3
+          smithUserIds
         );
-        assert smithItems.size() == 3;
+        assert smithMatches.equals(smithUserIds);
 
         // 10. Search for Svaboda. The selector always puts a rare name in partition 0, so only
         //     the query for partition 0, the first one that partitionQueries returns, can find
@@ -210,12 +227,13 @@ public class PartitionSelectorSearchableEncryptionExample {
         List<QueryRequest> svabodaQueries = config.partitionQueries(
           lastNameQuery(tableName, tenantId, "Svaboda")
         );
-        List<Map<String, AttributeValue>> svabodaItems = queryPartitions(
+        Set<String> svabodaUserIds = userIdsByLastName.get("Svaboda");
+        Set<String> svabodaMatches = queryUserIds(
           dynamoDbClient,
           List.of(svabodaQueries.get(0)),
-          1
+          svabodaUserIds
         );
-        assert svabodaItems.size() == 1;
+        assert svabodaMatches.equals(svabodaUserIds);
       }
     }
   }
@@ -241,26 +259,29 @@ public class PartitionSelectorSearchableEncryptionExample {
       .build();
   }
 
-  // Sends each query, reads every page of each with queryPaginator, and merges the results. GSIs
-  // do not update instantly, so if fewer items than expected come back, it waits briefly and
-  // sends the queries again.
-  private static List<Map<String, AttributeValue>> queryPartitions(
+  // Sends each query, reads every page of each with queryPaginator, and returns the user_ids of
+  // all the items found. GSIs do not update instantly, so until those are exactly the expected
+  // users, it waits and sends the queries again. The library has already removed the items whose
+  // beacon matched but whose last name does not, so every returned item is a real match. The
+  // attempt count and interval suit a quiet test table; choose your own from how long your GSIs
+  // take to update.
+  private static Set<String> queryUserIds(
     DynamoDbClient dynamoDbClient,
     List<QueryRequest> partitionQueries,
-    int expectedItemCount
+    Set<String> expectedUserIds
   ) {
     int maxQueryAttempts = 10;
-    Duration pollInterval = Duration.ofMillis(20);
-    List<Map<String, AttributeValue>> allItems = new ArrayList<>();
+    Duration pollInterval = Duration.ofMillis(200);
+    Set<String> userIds = new HashSet<>();
     for (int attempt = 0; attempt < maxQueryAttempts; attempt++) {
-      allItems.clear();
+      userIds.clear();
       for (QueryRequest partitionQuery : partitionQueries) {
         dynamoDbClient
           .queryPaginator(partitionQuery)
           .items()
-          .forEach(allItems::add);
+          .forEach(item -> userIds.add(item.get("user_id").s()));
       }
-      if (allItems.size() >= expectedItemCount) {
+      if (userIds.equals(expectedUserIds)) {
         break;
       }
       try {
@@ -270,7 +291,7 @@ public class PartitionSelectorSearchableEncryptionExample {
         break;
       }
     }
-    return allItems;
+    return userIds;
   }
 
   public static void main(String[] args) {

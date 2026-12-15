@@ -3,13 +3,13 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
 
 import java.time.Duration;
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
@@ -60,6 +60,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * This table must have a Global Secondary Index (GSI) named "LastNameLongPrefix-index":
  *   - Partition key is named "tenant_id" with type (S)
  *   - Sort key is named "aws_dbe_b_LastNameLongPrefix" with type (S)
+ *   - Projection type ALL. The client decrypts every item a query returns, which needs all of the
+ *     item's signed attributes and its aws_dbe_head and aws_dbe_foot attributes.
  *
  * <p>The example requires the following ordered input command line parameters:
  *   1. Name of the DynamoDB table that this example writes items to and queries
@@ -275,6 +277,8 @@ public class LongPrefixSearchableEncryptionExample {
         // 9. Write one user item per last name, all for the same tenant. Each prefix attribute
         //    holds the first characters of the last name in lower case. A name shorter than a
         //    prefix length uses the whole name for that prefix.
+        //    The searches below are checked by user_id, which every item has because it is the
+        //    sort key, so userIdsByLastName records the user_id written for each last name.
         String tenantId = ExampleUtils.uniquePartitionKey(
           "LongPrefixSearchExample"
         );
@@ -284,40 +288,30 @@ public class LongPrefixSearchableEncryptionExample {
           "Christopher",
           "Chris"
         );
+        Map<String, String> userIdsByLastName = new HashMap<>();
         for (String lastName : lastNames) {
+          String userId = UUID.randomUUID().toString();
+          userIdsByLastName.put(lastName, userId);
           String lowerCaseName = lastName.toLowerCase(Locale.ROOT);
-          int nameLength = lowerCaseName.length();
           Map<String, AttributeValue> item = Map.of(
             "tenant_id",
             AttributeValue.fromS(tenantId),
             "user_id",
-            AttributeValue.fromS(UUID.randomUUID().toString()),
+            AttributeValue.fromS(userId),
             "last_name",
             AttributeValue.fromS(lastName),
             "last_name_prefix1",
-            AttributeValue.fromS(
-              lowerCaseName.substring(0, Math.min(1, nameLength))
-            ),
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 1)),
             "last_name_prefix2",
-            AttributeValue.fromS(
-              lowerCaseName.substring(0, Math.min(2, nameLength))
-            ),
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 2)),
             "last_name_prefix3",
-            AttributeValue.fromS(
-              lowerCaseName.substring(0, Math.min(3, nameLength))
-            ),
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 3)),
             "last_name_prefix4",
-            AttributeValue.fromS(
-              lowerCaseName.substring(0, Math.min(4, nameLength))
-            ),
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 4)),
             "last_name_prefix10",
-            AttributeValue.fromS(
-              lowerCaseName.substring(0, Math.min(10, nameLength))
-            ),
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 10)),
             "last_name_prefix12",
-            AttributeValue.fromS(
-              lowerCaseName.substring(0, Math.min(12, nameLength))
-            )
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 12))
           );
           PutItemRequest putRequest = PutItemRequest
             .builder()
@@ -329,40 +323,51 @@ public class LongPrefixSearchableEncryptionExample {
 
         // 10. Search for last names that start with "ch", using the first two parts. All four
         //     names match.
-        Set<String> twoCharacterMatches = queryByLastNamePrefix(
+        Set<String> twoCharacterUserIds = Set.copyOf(userIdsByLastName.values());
+        Set<String> twoCharacterMatches = queryUserIdsByLastNamePrefix(
           dynamoDbClient,
           config,
           tableName,
           tenantId,
           "N1-c~N2-ch",
-          4
+          twoCharacterUserIds
         );
-        assert twoCharacterMatches.equals(Set.copyOf(lastNames));
+        assert twoCharacterMatches.equals(twoCharacterUserIds);
 
         // 11. Search for last names that start with "christophers", using all six parts. Only
         //     Christopherson and Christophers match: Christopher is one character too short.
-        Set<String> twelveCharacterMatches = queryByLastNamePrefix(
+        Set<String> twelveCharacterUserIds = Set.of(
+          userIdsByLastName.get("Christopherson"),
+          userIdsByLastName.get("Christophers")
+        );
+        Set<String> twelveCharacterMatches = queryUserIdsByLastNamePrefix(
           dynamoDbClient,
           config,
           tableName,
           tenantId,
           "N1-c~N2-ch~N3-chr~N4-chri~N10-christophe~N12-christophers",
-          2
+          twelveCharacterUserIds
         );
-        assert twelveCharacterMatches.equals(
-          Set.of("Christopherson", "Christophers")
-        );
+        assert twelveCharacterMatches.equals(twelveCharacterUserIds);
       }
     }
   }
 
-  private static Set<String> queryByLastNamePrefix(
+  // Returns the first count characters of name, counting Unicode code points instead of Java
+  // chars, so a character outside the Basic Multilingual Plane, which Java stores as two chars, is
+  // never split. A name shorter than count is returned whole.
+  private static String firstCharacters(String name, int count) {
+    int nameLength = name.codePointCount(0, name.length());
+    return name.substring(0, name.offsetByCodePoints(0, Math.min(count, nameLength)));
+  }
+
+  private static Set<String> queryUserIdsByLastNamePrefix(
     DynamoDbClient dynamoDbClient,
     DynamoDbTableEncryptionConfig config,
     String tableName,
     String tenantId,
     String prefixValue,
-    int expectedMatchCount
+    Set<String> expectedUserIds
   ) {
     Map<String, String> expressionAttributeNames = Map.of(
       "#prefix",
@@ -387,22 +392,25 @@ public class LongPrefixSearchableEncryptionExample {
 
     // The 1- and 2-character parts have 4 partitions, so the table configuration's
     // partitionQueries returns 4 requests. Send each, read all of its pages, and merge the
-    // results. GSIs do not update instantly, so if fewer items than expected come back, wait
-    // briefly and send them all again.
+    // results. GSIs do not update instantly, so if the merged results are not exactly the
+    // expected users yet, wait and send them all again. The library has already removed the items
+    // whose beacon matched but whose prefix does not, so every returned item is a real match. The
+    // attempt count and interval suit a quiet test table; choose your own from how long your GSIs
+    // take to update.
     List<QueryRequest> partitionQueries = config.partitionQueries(queryRequest);
     assert partitionQueries.size() == 4;
     int maxQueryAttempts = 10;
-    Duration pollInterval = Duration.ofMillis(20);
-    List<Map<String, AttributeValue>> items = new ArrayList<>();
+    Duration pollInterval = Duration.ofMillis(200);
+    Set<String> userIds = new HashSet<>();
     for (int attempt = 0; attempt < maxQueryAttempts; attempt++) {
-      items.clear();
+      userIds.clear();
       for (QueryRequest partitionQuery : partitionQueries) {
         dynamoDbClient
           .queryPaginator(partitionQuery)
           .items()
-          .forEach(items::add);
+          .forEach(item -> userIds.add(item.get("user_id").s()));
       }
-      if (items.size() >= expectedMatchCount) {
+      if (userIds.equals(expectedUserIds)) {
         break;
       }
       try {
@@ -412,10 +420,7 @@ public class LongPrefixSearchableEncryptionExample {
         break;
       }
     }
-    return items
-      .stream()
-      .map(item -> item.get("last_name").s())
-      .collect(Collectors.toSet());
+    return userIds;
   }
 
   public static void main(String[] args) {

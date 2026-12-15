@@ -4,9 +4,12 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchabl
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
@@ -79,6 +82,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * This table must have a Global Secondary Index (GSI) named "FirstName-index":
  *   - Partition key is named "aws_dbe_b_first_name" with type (S)
  *   - Sort key is named "tenant_id" with type (S)
+ *   - Projection type ALL. The client decrypts every item a query returns, which needs all of the
+ *     item's signed attributes and its aws_dbe_head and aws_dbe_foot attributes.
  *
  * <p>The example requires the following ordered input command line parameters:
  *   1. Name of the DynamoDB table that this example writes items to and queries
@@ -185,7 +190,9 @@ public class PartitionedBeaconSearchableEncryptionExample {
       ) {
         // 7. Write three users named Chris and one named Alex, all for the same tenant. Each
         //    display name copies the first name. Each item goes to a random partition, so the
-        //    three Chris items are likely to have different first_name beacons.
+        //    three Chris items are likely to have different first_name beacons. The searches
+        //    below are checked by user_id, which every item has because it is the sort key, so
+        //    userIds records the user_id of each item in the order written.
         String tenantId = ExampleUtils.uniquePartitionKey(
           "PartitionedBeaconExample"
         );
@@ -234,12 +241,13 @@ public class PartitionedBeaconSearchableEncryptionExample {
           firstNameQuery
         );
         assert partitionQueries.size() == 4;
-        List<Map<String, AttributeValue>> chrisItems = queryAllPartitions(
+        Set<String> chrisUserIds = Set.copyOf(userIds.subList(0, 3));
+        Set<String> chrisMatches = queryUserIdsInAllPartitions(
           dynamoDbClient,
           partitionQueries,
-          3
+          chrisUserIds
         );
-        assert chrisItems.size() == 3;
+        assert chrisMatches.equals(chrisUserIds);
 
         // 9. Read one item by its partition key and sort key. This does not use a beacon, so it
         //    is one request, as without partitions.
@@ -278,36 +286,40 @@ public class PartitionedBeaconSearchableEncryptionExample {
           )
           .consistentRead(true)
           .build();
-        List<Map<String, AttributeValue>> scannedItems = new ArrayList<>();
-        dynamoDbClient
+        Set<String> scannedUserIds = dynamoDbClient
           .scanPaginator(displayNameScan)
           .items()
-          .forEach(scannedItems::add);
-        assert scannedItems.size() == 3;
+          .stream()
+          .map(item -> item.get("user_id").s())
+          .collect(Collectors.toSet());
+        assert scannedUserIds.equals(chrisUserIds);
       }
     }
   }
 
-  // Sends every per-partition query, reads every page of each with queryPaginator, and merges the
-  // results. GSIs do not update instantly, so if fewer items than expected come back, it waits
-  // briefly and sends all the queries again.
-  private static List<Map<String, AttributeValue>> queryAllPartitions(
+  // Sends every per-partition query, reads every page of each with queryPaginator, and returns
+  // the user_ids of all the items found. GSIs do not update instantly, so until those are exactly
+  // the expected users, it waits and sends all the queries again. The library has already removed
+  // the items whose beacon matched but whose first name does not, so every returned item is a real
+  // match. The attempt count and interval suit a quiet test table; choose your own from how long
+  // your GSIs take to update.
+  private static Set<String> queryUserIdsInAllPartitions(
     DynamoDbClient dynamoDbClient,
     List<QueryRequest> partitionQueries,
-    int expectedItemCount
+    Set<String> expectedUserIds
   ) {
     int maxQueryAttempts = 10;
-    Duration pollInterval = Duration.ofMillis(20);
-    List<Map<String, AttributeValue>> allItems = new ArrayList<>();
+    Duration pollInterval = Duration.ofMillis(200);
+    Set<String> userIds = new HashSet<>();
     for (int attempt = 0; attempt < maxQueryAttempts; attempt++) {
-      allItems.clear();
+      userIds.clear();
       for (QueryRequest partitionQuery : partitionQueries) {
         dynamoDbClient
           .queryPaginator(partitionQuery)
           .items()
-          .forEach(allItems::add);
+          .forEach(item -> userIds.add(item.get("user_id").s()));
       }
-      if (allItems.size() >= expectedItemCount) {
+      if (userIds.equals(expectedUserIds)) {
         break;
       }
       try {
@@ -317,7 +329,7 @@ public class PartitionedBeaconSearchableEncryptionExample {
         break;
       }
     }
-    return allItems;
+    return userIds;
   }
 
   public static void main(String[] args) {

@@ -3,13 +3,17 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
+import software.amazon.awssdk.services.dynamodb.model.ScanRequest;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconKeySource;
@@ -51,6 +55,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * This table must have a Global Secondary Index (GSI) named "Email-index":
  *   - Partition key is named "aws_dbe_b_email" with type (S)
  *   - Sort key is named "tenant_id" with type (S)
+ *   - Projection type ALL. The client decrypts every item a query returns, which needs all of the
+ *     item's signed attributes and its aws_dbe_head and aws_dbe_foot attributes.
  *
  * <p>The example requires the following ordered input command line parameters:
  *   1. Name of the DynamoDB table that this example writes items to and queries
@@ -148,7 +154,9 @@ public class FalsePositiveSearchableEncryptionExample {
           )
           .build()
       ) {
-        // 7. Write one user item per email, all for the same tenant.
+        // 7. Write one user item per email, all for the same tenant. The searches below are
+        //    checked by user_id, which every item has because it is the sort key, so
+        //    userIdsByEmail records the user_id written for each email.
         String tenantId = ExampleUtils.uniquePartitionKey(
           "FalsePositiveExample"
         );
@@ -157,7 +165,10 @@ public class FalsePositiveSearchableEncryptionExample {
           "jane@example.com",
           "alice@example.com"
         );
+        Map<String, String> userIdsByEmail = new HashMap<>();
         for (String email : emails) {
+          String userId = UUID.randomUUID().toString();
+          userIdsByEmail.put(email, userId);
           PutItemRequest putRequest = PutItemRequest
             .builder()
             .tableName(tableName)
@@ -166,7 +177,7 @@ public class FalsePositiveSearchableEncryptionExample {
                 "tenant_id",
                 AttributeValue.fromS(tenantId),
                 "user_id",
-                AttributeValue.fromS(UUID.randomUUID().toString()),
+                AttributeValue.fromS(userId),
                 "email",
                 AttributeValue.fromS(email)
               )
@@ -175,29 +186,59 @@ public class FalsePositiveSearchableEncryptionExample {
           dynamoDbClient.putItem(putRequest);
         }
 
-        // 8. Search for each email. DynamoDB returns every item of this tenant whose email beacon
-        //    matches, so for at least one of the searches it also returns an item with another
-        //    email. The library removes that item after decrypting it, so each search returns
-        //    exactly the one item with that email.
+        // 8. Show that some emails share a beacon value. A DynamoDB client without the
+        //    interceptor returns the items as they are stored, including the aws_dbe_b_email
+        //    attribute that holds each item's email beacon. Group this tenant's items by that
+        //    value: at least one group holds two or more items, so a search for one of those
+        //    emails makes DynamoDB return an item with another email, a false positive.
+        try (DynamoDbClient plainDynamoDbClient = DynamoDbClient.create()) {
+          ScanRequest tenantScan = ScanRequest
+            .builder()
+            .tableName(tableName)
+            .filterExpression("tenant_id = :tenant")
+            .expressionAttributeValues(
+              Map.of(":tenant", AttributeValue.fromS(tenantId))
+            )
+            .consistentRead(true)
+            .build();
+          Map<String, Long> itemCountsByEmailBeacon = plainDynamoDbClient
+            .scanPaginator(tenantScan)
+            .items()
+            .stream()
+            .collect(
+              Collectors.groupingBy(
+                item -> item.get("aws_dbe_b_email").s(),
+                Collectors.counting()
+              )
+            );
+          assert itemCountsByEmailBeacon.values().stream().anyMatch(count -> count >= 2);
+        }
+
+        // 9. Search for each email with the encrypting client. DynamoDB returns every item of
+        //    this tenant whose email beacon matches, including the false positives from step 8.
+        //    The library removes those after decrypting them, so each search returns exactly the
+        //    one user with that email.
         for (String email : emails) {
-          List<Map<String, AttributeValue>> matches = queryByEmail(
+          Set<String> expectedUserIds = Set.of(userIdsByEmail.get(email));
+          Set<String> matches = queryUserIdsByEmail(
             dynamoDbClient,
             tableName,
             tenantId,
-            email
+            email,
+            expectedUserIds
           );
-          assert matches.size() == 1;
-          assert matches.get(0).get("email").s().equals(email);
+          assert matches.equals(expectedUserIds);
         }
       }
     }
   }
 
-  private static List<Map<String, AttributeValue>> queryByEmail(
+  private static Set<String> queryUserIdsByEmail(
     DynamoDbClient dynamoDbClient,
     String tableName,
     String tenantId,
-    String email
+    String email,
+    Set<String> expectedUserIds
   ) {
     QueryRequest queryRequest = QueryRequest
       .builder()
@@ -214,14 +255,21 @@ public class FalsePositiveSearchableEncryptionExample {
       )
       .build();
 
-    // GSIs do not update instantly, so if the item does not come back yet, retry after a short
-    // sleep.
+    // GSIs do not update instantly, so retry until the query returns exactly the expected users.
+    // The library has already removed the items whose beacon matched but whose email does not, so
+    // every returned item is a real match. The attempt count and interval suit a quiet test
+    // table; choose your own from how long your GSIs take to update.
     int maxQueryAttempts = 10;
-    Duration pollInterval = Duration.ofMillis(20);
-    List<Map<String, AttributeValue>> items = List.of();
+    Duration pollInterval = Duration.ofMillis(200);
+    Set<String> userIds = Set.of();
     for (int attempt = 0; attempt < maxQueryAttempts; attempt++) {
-      items = dynamoDbClient.query(queryRequest).items();
-      if (!items.isEmpty()) {
+      userIds = dynamoDbClient
+        .query(queryRequest)
+        .items()
+        .stream()
+        .map(item -> item.get("user_id").s())
+        .collect(Collectors.toSet());
+      if (userIds.equals(expectedUserIds)) {
         break;
       }
       try {
@@ -231,7 +279,7 @@ public class FalsePositiveSearchableEncryptionExample {
         break;
       }
     }
-    return items;
+    return userIds;
   }
 
   public static void main(String[] args) {

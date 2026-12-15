@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -59,6 +60,8 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * This table must have a Global Secondary Index (GSI) named "LastNamePrefix-index":
  *   - Partition key is named "tenant_id" with type (S)
  *   - Sort key is named "aws_dbe_b_LastNamePrefix" with type (S)
+ *   - Projection type ALL. The client decrypts every item a query returns, which needs all of the
+ *     item's signed attributes and its aws_dbe_head and aws_dbe_foot attributes.
  *
  * <p>The example requires the following ordered input command line parameters:
  *   1. Name of the DynamoDB table that this example writes items to and queries
@@ -239,25 +242,29 @@ public class PrefixSearchableEncryptionExample {
         //    hold the first 1, 2, 3 and 4 characters of the last name, in lower case so that a
         //    search does not depend on capitalization. A name shorter than a prefix length uses
         //    the whole name for that prefix, so "Li" stores "l", "li", "li" and "li".
+        //    The searches below are checked by user_id, which every item has because it is the
+        //    sort key, so userIdsByLastName records the user_id written for each last name.
         String tenantId = ExampleUtils.uniquePartitionKey("PrefixSearchExample");
+        Map<String, String> userIdsByLastName = new HashMap<>();
         for (String lastName : List.of("Chris", "Christopher", "Charles", "Li")) {
+          String userId = UUID.randomUUID().toString();
+          userIdsByLastName.put(lastName, userId);
           String lowerCaseName = lastName.toLowerCase(Locale.ROOT);
-          int nameLength = lowerCaseName.length();
           Map<String, AttributeValue> item = Map.of(
             "tenant_id",
             AttributeValue.fromS(tenantId),
             "user_id",
-            AttributeValue.fromS(UUID.randomUUID().toString()),
+            AttributeValue.fromS(userId),
             "last_name",
             AttributeValue.fromS(lastName),
             "last_name_prefix1",
-            AttributeValue.fromS(lowerCaseName.substring(0, Math.min(1, nameLength))),
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 1)),
             "last_name_prefix2",
-            AttributeValue.fromS(lowerCaseName.substring(0, Math.min(2, nameLength))),
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 2)),
             "last_name_prefix3",
-            AttributeValue.fromS(lowerCaseName.substring(0, Math.min(3, nameLength))),
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 3)),
             "last_name_prefix4",
-            AttributeValue.fromS(lowerCaseName.substring(0, Math.min(4, nameLength)))
+            AttributeValue.fromS(firstCharacters(lowerCaseName, 4))
           );
           PutItemRequest putRequest = PutItemRequest
             .builder()
@@ -271,36 +278,53 @@ public class PrefixSearchableEncryptionExample {
         //     prefixes for the first two parts, with their part prefixes and the '~' separator,
         //     and the library replaces each plaintext prefix with its beacon before the query is
         //     sent. Chris, Christopher and Charles match; Li does not.
-        Set<String> twoCharacterMatches = queryByLastNamePrefix(
+        Set<String> twoCharacterUserIds = Set.of(
+          userIdsByLastName.get("Chris"),
+          userIdsByLastName.get("Christopher"),
+          userIdsByLastName.get("Charles")
+        );
+        Set<String> twoCharacterMatches = queryUserIdsByLastNamePrefix(
           dynamoDbClient,
           tableName,
           tenantId,
           "N1-c~N2-ch",
-          3
+          twoCharacterUserIds
         );
-        assert twoCharacterMatches.equals(Set.of("Chris", "Christopher", "Charles"));
+        assert twoCharacterMatches.equals(twoCharacterUserIds);
 
         // 11. Search for last names that start with "chr", using the first three parts. Charles
         //     no longer matches. If Charles's third beacon happens to equal the one for "chr",
         //     DynamoDB returns it, and the library removes it after decrypting it.
-        Set<String> threeCharacterMatches = queryByLastNamePrefix(
+        Set<String> threeCharacterUserIds = Set.of(
+          userIdsByLastName.get("Chris"),
+          userIdsByLastName.get("Christopher")
+        );
+        Set<String> threeCharacterMatches = queryUserIdsByLastNamePrefix(
           dynamoDbClient,
           tableName,
           tenantId,
           "N1-c~N2-ch~N3-chr",
-          2
+          threeCharacterUserIds
         );
-        assert threeCharacterMatches.equals(Set.of("Chris", "Christopher"));
+        assert threeCharacterMatches.equals(threeCharacterUserIds);
       }
     }
   }
 
-  private static Set<String> queryByLastNamePrefix(
+  // Returns the first count characters of name, counting Unicode code points instead of Java
+  // chars, so a character outside the Basic Multilingual Plane, which Java stores as two chars, is
+  // never split. A name shorter than count is returned whole.
+  private static String firstCharacters(String name, int count) {
+    int nameLength = name.codePointCount(0, name.length());
+    return name.substring(0, name.offsetByCodePoints(0, Math.min(count, nameLength)));
+  }
+
+  private static Set<String> queryUserIdsByLastNamePrefix(
     DynamoDbClient dynamoDbClient,
     String tableName,
     String tenantId,
     String prefixValue,
-    int expectedMatchCount
+    Set<String> expectedUserIds
   ) {
     Map<String, String> expressionAttributeNames = Map.of(
       "#prefix",
@@ -323,14 +347,21 @@ public class PrefixSearchableEncryptionExample {
       .expressionAttributeValues(expressionAttributeValues)
       .build();
 
-    // GSIs do not update instantly, so if fewer items than expected come back, retry after a
-    // short sleep.
+    // GSIs do not update instantly, so retry until the query returns exactly the expected users.
+    // The library has already removed the items whose beacon matched but whose prefix does not,
+    // so every returned item is a real match. The attempt count and interval suit a quiet test
+    // table; choose your own from how long your GSIs take to update.
     int maxQueryAttempts = 10;
-    Duration pollInterval = Duration.ofMillis(20);
-    List<Map<String, AttributeValue>> items = List.of();
+    Duration pollInterval = Duration.ofMillis(200);
+    Set<String> userIds = Set.of();
     for (int attempt = 0; attempt < maxQueryAttempts; attempt++) {
-      items = dynamoDbClient.query(queryRequest).items();
-      if (items.size() >= expectedMatchCount) {
+      userIds = dynamoDbClient
+        .query(queryRequest)
+        .items()
+        .stream()
+        .map(item -> item.get("user_id").s())
+        .collect(Collectors.toSet());
+      if (userIds.equals(expectedUserIds)) {
         break;
       }
       try {
@@ -340,10 +371,7 @@ public class PrefixSearchableEncryptionExample {
         break;
       }
     }
-    return items
-      .stream()
-      .map(item -> item.get("last_name").s())
-      .collect(Collectors.toSet());
+    return userIds;
   }
 
   public static void main(String[] args) {
