@@ -73,9 +73,52 @@ class AwsErrorsTest {
         MaterialProvidersException mapped = from(e);
         assertEquals(entry.getValue(), mapped.kind(), entry.getKey());
         assertSame(e, mapped.getCause());
-        assertEquals(e.getMessage() + " (Amazon DynamoDB, DynamoDB table table, " + entry.getKey() + ")", mapped.getMessage());
+        assertEquals(entry.getKey() + " message (Amazon DynamoDB, DynamoDB table table, " + entry.getKey() + ")", mapped.getMessage());
       }
     }
+  }
+
+  // The SDK's getMessage() adds "(Service: ..., Status Code: ..., Request ID: ...)"; the library's suffix already names
+  // the service and request ID, so the message starts from the service's own text, which wins over the raw message.
+  @Test
+  void theMessageIsTheServicesTextWithoutTheSdksDiagnostics() {
+    AwsServiceException e = KmsException.builder()
+      .message("raw text")
+      .statusCode(400)
+      .requestId("req-1")
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").errorMessage("Access denied").serviceName("Kms").build())
+      .build();
+    assertEquals(
+      "Access denied (AWS KMS, DynamoDB table table, AccessDeniedException, Request ID: req-1)",
+      AwsErrors.from(e, Service.KMS, RESOURCE).getMessage()
+    );
+  }
+
+  @Test
+  void withoutTheServicesTextTheMessageIsTheSdksRawMessage() {
+    AwsServiceException e = KmsException.builder()
+      .message("raw text")
+      .statusCode(400)
+      .requestId("req-1")
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").serviceName("Kms").build())
+      .build();
+    assertEquals(
+      "raw text (AWS KMS, DynamoDB table table, AccessDeniedException, Request ID: req-1)",
+      AwsErrors.from(e, Service.KMS, RESOURCE).getMessage()
+    );
+  }
+
+  @Test
+  void withoutAnyTextTheMessageIsTheSuffixAlone() {
+    AwsServiceException e = KmsException.builder()
+      .statusCode(400)
+      .requestId("req-1")
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").serviceName("Kms").build())
+      .build();
+    assertEquals(
+      "(AWS KMS, DynamoDB table table, AccessDeniedException, Request ID: req-1)",
+      AwsErrors.from(e, Service.KMS, RESOURCE).getMessage()
+    );
   }
 
   @Test

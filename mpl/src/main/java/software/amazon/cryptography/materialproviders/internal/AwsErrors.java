@@ -36,8 +36,10 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
  * Classifies a failed KMS or DynamoDB call by the service's error code, with the SDK exception as the cause.
  * The throttling codes follow the AWS SDK's throttling classifier; the other lists group service error codes by meaning.
  *
- * <p>The SDK message is kept: the Dafny-based MPL surfaced the SDK exception itself,
- * and rebuilt a modeled KMS error from its message.
+ * <p>The service's own message is kept: the Dafny-based MPL surfaced the SDK exception itself,
+ * and rebuilt a modeled KMS error from its message. The SDK's diagnostics after that message are not copied,
+ * because the library exception's suffix already names the service and the request ID; the SDK exception, the
+ * cause, still has them.
  */
 public final class AwsErrors {
 
@@ -168,16 +170,18 @@ public final class AwsErrors {
 
   /** The exception for a failed call to {@code service} about {@code resource}. */
   public static MaterialProvidersException from(SdkException e, Service service, Resource resource) {
-    String message = e.getMessage();
     RetryKind retryKind = retryKind(e);
     if (!(e instanceof AwsServiceException)) {
       // Only a transport failure is worth retrying; a client-side failure such as missing credentials is configuration.
       MaterialProvidersException.AbstractBuilder<?, ?> builder =
         isTransportFailure(e) ? DispatchException.builder() : ValidationException.builder();
-      return builder.message(message).cause(e).service(service).resource(resource).retryKind(retryKind).build();
+      return builder.message(e.getMessage()).cause(e).service(service).resource(resource).retryKind(retryKind).build();
     }
     AwsServiceException answer = (AwsServiceException) e;
-    String code = answer.awsErrorDetails() == null ? null : answer.awsErrorDetails().errorCode();
+    AwsErrorDetails details = answer.awsErrorDetails();
+    String code = details == null ? null : details.errorCode();
+    // getMessage() would add the SDK's "(Service: ..., Request ID: ...)"; rawMessage() is what the SDK puts before it.
+    String message = details != null && details.errorMessage() != null ? details.errorMessage() : answer.rawMessage();
     MaterialProvidersException.AbstractBuilder<?, ?> builder;
     if (THROTTLING_CODES.contains(code) || answer.isThrottlingException()) {
       builder = ThrottlingException.builder();

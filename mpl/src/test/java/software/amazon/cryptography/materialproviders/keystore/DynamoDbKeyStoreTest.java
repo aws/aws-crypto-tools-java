@@ -254,7 +254,7 @@ class DynamoDbKeyStoreTest {
     assertInstanceOf(TransactionCanceledException.class, conflict.getCause());
     TransactionCanceledException canceled = (TransactionCanceledException) conflict.getCause();
     assertEquals(
-      canceled.getMessage() + " (Amazon DynamoDB, DynamoDB table " + TABLE + ", TransactionCanceledException, Request ID: " + canceled.requestId() + ")",
+      canceled.awsErrorDetails().errorMessage() + " (Amazon DynamoDB, DynamoDB table " + TABLE + ", TransactionCanceledException, Request ID: " + canceled.requestId() + ")",
       conflict.getMessage()
     );
 
