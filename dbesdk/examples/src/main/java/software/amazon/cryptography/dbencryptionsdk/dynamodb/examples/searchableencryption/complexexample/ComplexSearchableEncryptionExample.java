@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption.complexexample;
 
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
@@ -6,7 +8,7 @@ import software.amazon.awssdk.services.kms.KmsClient;
 /**
  * This class is used in an example to demonstrate complex queries you can perform using beacons.
  * The example data used is for demonstrative purposes only, and might not meet the distribution
- * and correlation uniqueness recommendations for beacons. See our documentation for whether
+ * and correlation uniqueness recommendations for beacons. See the DB-ESDK documentation for whether
  * beacons are right for your particular data set:
  * https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/searchable-encryption.html#are-beacons-right-for-me
  */
@@ -20,7 +22,7 @@ public class ComplexSearchableEncryptionExample {
   ) {
     // The keystore's DynamoDB and AWS KMS clients are opened first, so try-with-resources closes them
     // last, after the encrypting client that uses the keystore. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials.
+    // DynamoDbClient.create() use your environment's default Region and credentials.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
       KmsClient keyStoreKmsClient = KmsClient.create();

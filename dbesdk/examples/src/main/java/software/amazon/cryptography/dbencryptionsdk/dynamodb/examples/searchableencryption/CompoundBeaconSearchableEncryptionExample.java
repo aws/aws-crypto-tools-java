@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption;
 
 import java.time.Duration;
@@ -37,9 +39,11 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  * stores unit inspection information. This is an extension of the "BasicSearchableEncryptionExample"
  * in this directory. This example uses the same situation (storing unit inspection information) and
  * the same table schema. However, this example uses a different Global Secondary Index (GSI) that is
- * based on a compound beacon configuration composed of the `last4` and `unit` attributes.
+ * based on a compound beacon configuration composed of the `inspector_id_last4` and `unit`
+ * attributes.
  *
- * <p>Running this example requires access to a DynamoDB table with the following key configuration:
+ * <p>Running this example requires access to a DynamoDB table with the following partition key
+ * and sort key:
  *   - Partition key is named "work_id" with type (S)
  *   - Sort key is named "inspection_date" with type (S)
  * This table must have a Global Secondary Index (GSI) configured named "last4UnitCompound-index":
@@ -52,12 +56,12 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
  *  - "unit" stores a 12-digit serial number for the unit being inspected
  *
  * <p>The example requires the following ordered input command line parameters:
- *   1. DynamoDB table name for table to put/query data from
- *   2. Branch key ID for a branch key that was previously created in your key store. See the
+ *   1. Name of the DynamoDB table that this example writes items to and queries
+ *   2. Branch key ID for a branch key that was previously created in your keystore. See the
  *      CreateKeyStoreKeyExample.
  *   3. Branch key wrapping KMS key ARN for the KMS key used to create the branch key with ID
- *      provided in arg 2
- *   4. Branch key DynamoDB table ARN for the DynamoDB table representing the branch key store
+ *      given in parameter 2
+ *   4. Name of the DynamoDB table that holds the keystore
  */
 public class CompoundBeaconSearchableEncryptionExample {
 
@@ -72,12 +76,12 @@ public class CompoundBeaconSearchableEncryptionExample {
   ) {
     // 1. Create Beacons.
     //    These are the same beacons as in the "BasicSearchableEncryptionExample" in this directory.
-    //    See that file to see details on beacon construction and parameters.
-    //    While we will not directly query against these beacons,
+    //    See that file for details on beacon construction and parameters.
+    //    While this example does not directly query against these beacons,
     //      you must create standard beacons on encrypted fields
-    //      that we wish to use in compound beacons.
-    //    We give them both the partOnly style to enforce the fact that
-    //      we will not directly query against these beacons.
+    //      that you wish to use in compound beacons.
+    //    This example gives them both the partOnly style, so that they can be used only as
+    //      parts of a compound beacon and cannot be queried directly.
     StandardBeacon last4Beacon = StandardBeacon
       .builder()
       .name("inspector_id_last4")
@@ -94,16 +98,15 @@ public class CompoundBeaconSearchableEncryptionExample {
     // 2. Define encrypted parts.
     //    Encrypted parts define the beacons that can be used to construct a compound beacon,
     //        and how the compound beacon prefixes those beacon values.
-    // A encrypted part must receive:
+    // An encrypted part must receive:
     //  - beacon: The standard beacon whose value this part holds
     //  - prefix: Any string. This is plaintext that prefixes the beaconized value in the compound beacon.
     //            Prefixes must be unique across the configuration, and must not be a prefix of
-    //            another prefix; i.e. for all configured prefixes, the first N characters of a
-    //            prefix must not equal another prefix.
-    // In practice, it is suggested to have a short value distinguishable from other parts served on
-    // the prefix.
+    //            another prefix; that is, no configured prefix may start with another configured
+    //            prefix.
+    // In practice, choose a short prefix that tells this part apart from the other parts.
 
-    // For this example, we will choose "L-" as the prefix for "Last 4 digits of inspector ID".
+    // This example chooses "L-" as the prefix for "Last 4 digits of inspector ID".
     // With this prefix and the standard beacon's bit length definition (10), the beaconized
     //     version of the inspector ID's last 4 digits will appear as
     //     `L-000` to `L-3ff` inside a compound beacon.
@@ -112,7 +115,7 @@ public class CompoundBeaconSearchableEncryptionExample {
       .beacon(last4Beacon)
       .prefix("L-")
       .build();
-    // For this example, we will choose "U-" as the prefix for "unit".
+    // This example chooses "U-" as the prefix for "unit".
     // With this prefix and the standard beacon's bit length definition (30), a unit beacon will appear
     //     as `U-00000000` to `U-3fffffff` inside a compound beacon.
     EncryptedPart unitEncryptedPart = EncryptedPart
@@ -133,22 +136,21 @@ public class CompoundBeaconSearchableEncryptionExample {
     );
 
     // 3. Define compound beacon.
-    //    A compound beacon allows one to serve multiple beacons or attributes from a single index.
+    //    A compound beacon lets a single index serve multiple beacons or attributes.
     //    A compound beacon must receive:
     //     - name: The name of the beacon. Compound beacon values will be written to `aws_dbe_b_[name]`.
     //     - separator: The character written between the parts of a compound beacon value
     //    A compound beacon may also receive:
     //     - constructors: An ordered list of possible ways to build the beacon value. When an item is
     //                     written, the first constructor whose required parts are all on the item is
-    //                     used. If you give none, the library uses one constructor made of all signed
-    //                     parts, then all encrypted parts, in the order they are listed, all required.
-    //                     That default would also write `L-XXX.U-YYYYYYYY` here; the constructor
-    //                     above shows how to write one explicitly.
-    //    The encrypted parts themselves are listed on the beacon configuration in step 5.
-    //     - signed: A list of signed parts, i.e. plaintext attributes. This would be provided if we
-    //                     wanted to use plaintext values as part of constructing our compound
-    //                     beacon. We do not provide this here; see the Complex example for an
-    //                     example.
+    //                     used. If you give none, the library uses one constructor made of the
+    //                     beacon's own signed parts, then its own encrypted parts, all required.
+    //                     This beacon has no parts of its own (its encrypted parts are listed on
+    //                     the beacon configuration in step 5), so it must have a constructor.
+    //     - signed: A list of signed parts, that is, parts built from plaintext attributes. Provide
+    //                     this if you want to use plaintext values as part of constructing the
+    //                     compound beacon. This example does not provide it; see
+    //                     ComplexSearchableEncryptionExample for an example.
     CompoundBeacon last4UnitCompoundBeacon = CompoundBeacon
       .builder()
       .name("last4UnitCompound")
@@ -156,11 +158,12 @@ public class CompoundBeaconSearchableEncryptionExample {
       .separator('.')
       .build();
 
-    // 4. Configure the Keystore
-    //    These are the same constructions as in the Basic example, which describes these in more detail.
+    // 4. Configure the keystore
+    //    These are the same constructions as in BasicSearchableEncryptionExample, which describes
+    //    them in more detail.
     // The DynamoDB and AWS KMS clients the keystore uses. Both are optional: without them, the
-    // keystore creates its own in the region of the KMS key ARN. KmsClient.create() and
-    // DynamoDbClient.create() use your environment's default region and credentials instead.
+    // keystore creates its own in the Region of the KMS key ARN. KmsClient.create() and
+    // DynamoDbClient.create() use your environment's default Region and credentials instead.
     // The try block closes them when it ends, so everything that uses the keystore stays inside it.
     try (
       DynamoDbClient keyStoreDynamoDbClient = DynamoDbClient.create();
@@ -178,8 +181,9 @@ public class CompoundBeaconSearchableEncryptionExample {
         .build();
 
       // 5. Create BeaconConfig.
-      //    This is similar to the Basic example, except we have also provided a compound beacon.
-      //    We must also continue to provide all of the standard beacons that compose a compound beacon.
+      //    This is similar to BasicSearchableEncryptionExample, except that this example also
+      //    provides a compound beacon. You must also continue to provide all of the standard
+      //    beacons that compose a compound beacon.
       BeaconConfig beaconConfig = BeaconConfig
         .builder()
         .encryptedParts(last4EncryptedPart, unitEncryptedPart)
@@ -195,7 +199,7 @@ public class CompoundBeaconSearchableEncryptionExample {
         .build();
 
       // 6. Create a Hierarchical Keyring
-      //    This is the same configuration as in the Basic example.
+      //    This is the same configuration as in BasicSearchableEncryptionExample.
       Keyring kmsKeyring = AwsKmsHierarchicalKeyring
         .builder()
         .branchKeyId(branchKeyId)
@@ -218,10 +222,10 @@ public class CompoundBeaconSearchableEncryptionExample {
         .encryptAndSign("inspector_id_last4", "unit")
         .build();
 
-      // We do not need to define a crypto action on last4UnitCompound.
-      // We only need to define crypto actions on attributes that we pass to PutItem.
+      // You do not need to define an action on last4UnitCompound.
+      // You only need to define actions on attributes that you pass to PutItem.
 
-      // 8. Create the DynamoDB Encryption configuration for the table we will be writing to.
+      // 8. Create the DynamoDB Encryption configuration for the table that this example writes to.
       //    The beacon configuration is added to the table configuration.
       DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
         .builder()
@@ -256,9 +260,9 @@ public class CompoundBeaconSearchableEncryptionExample {
       assert transformClient
         .resolveCompoundBeacons(tableName, item)
         .equals(expectedCompoundBeacons);
-      // Note : the compound beacon actually stored in the table is not "L-5678.U-011899988199"
-      // but rather something like "L-abc.U-123", as both parts are encrypted parts
-      // and therefore the text is replaced by the associated beacon
+      // The compound beacon value actually stored in the table is not "L-5678.U-011899988199"
+      // but something like "L-2c4.U-1a3f09b7": both parts are encrypted parts, so each part's
+      // plaintext is replaced by that part's beacon value.
 
       // 10. Create the DynamoDB Encryption Interceptor
       DynamoDbEncryptionInterceptor encryptionInterceptor =
@@ -275,7 +279,7 @@ public class CompoundBeaconSearchableEncryptionExample {
       ) {
         putAndQueryItemWithClient(dynamoDbClient, tableName, item);
 
-        // If instead you were working in a multi-threaded context, you can share this one client
+        // In a multi-threaded application, you can share this one client
         // across threads. Here CONCURRENT_TASK_COUNT tasks each write and query the item at the
         // same time, on their own threads.
         Callable<Object> putAndQueryTask = Executors.callable(() ->
@@ -323,7 +327,7 @@ public class CompoundBeaconSearchableEncryptionExample {
 
     dynamoDbClient.putItem(putRequest);
 
-    // 13. Query for the item we just put.
+    // 13. Query for the item this example just put.
     Map<String, String> expressionAttributeNames = Map.of(
       "#compound",
       "last4UnitCompound"
@@ -335,10 +339,13 @@ public class CompoundBeaconSearchableEncryptionExample {
       //  - The configured separator, written between the parts, is "."
       //  - The constructor lists `inspector_id_last4` before `unit`, so the last 4 digits come
       //    first
-      // NOTE: We did not need to create a compound beacon for this query. This query could have also been
-      //       done by querying on the partition and sort key, as was done in the Basic example.
-      //       This is intended to be a simple example to demonstrate how one might set up a compound beacon.
-      //       For examples where compound beacons are required, see the Complex example.
+      // NOTE: This query did not need a compound beacon. It could also have been done by
+      //       querying a GSI whose partition key and sort key are the `inspector_id_last4` and
+      //       `unit` beacons, as BasicSearchableEncryptionExample does.
+      //       This is intended to be a simple example to demonstrate how you might set up a
+      //       compound beacon.
+      //       For examples where compound beacons are required, see
+      //       ComplexSearchableEncryptionExample.
       //       The most basic extension to this example that would require a compound beacon would add a third
       //       part to the compound beacon, then query against three parts.
       ":value",
@@ -356,7 +363,7 @@ public class CompoundBeaconSearchableEncryptionExample {
 
     // GSIs do not update instantly
     // so if the results come back empty
-    // we retry after a short sleep
+    // this example retries after a short sleep
     int maxQueryAttempts = 10;
     Duration pollInterval = Duration.ofMillis(20);
     List<Map<String, AttributeValue>> attributeValues = List.of();
@@ -373,7 +380,7 @@ public class CompoundBeaconSearchableEncryptionExample {
       }
     }
 
-    // Validate only 1 item was returned: the item we just put. This also fails if every
+    // Validate only 1 item was returned: the item this example just put. This also fails if every
     // attempt came back empty.
     assert attributeValues.size() == 1;
     Map<String, AttributeValue> returnedItem = attributeValues.get(0);

@@ -34,7 +34,8 @@ public final class ManipulationUtils {
     }
   }
 
-  // Assert a manipulated encrypted attribute fails the authentication (signature) check.
+  // Assert a manipulated signed attribute (encrypted and signed, or signed only) fails the
+  // authentication (signature) check.
   public static void assertManipulationProof(
     DynamoDbItemEncryptor itemEncryptor,
     Map<String, AttributeValue> manipulated,
@@ -90,7 +91,7 @@ public final class ManipulationUtils {
     );
   }
 
-  // Assert a manipulated DO_NOTHING attribute still decrypts: it is neither signed nor encrypted,
+  // Assert a manipulated doNothing attribute still decrypts: it is neither signed nor encrypted,
   // so changing it must not fail the authentication check.
   public static void assertNotManipulationProof(
     DynamoDbItemEncryptor itemEncryptor,
