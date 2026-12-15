@@ -93,6 +93,17 @@ class ApiSurfaceTest {
   }
 
   @Test
+  void namesEachOverloadsParametersInFull() {
+    ApiSurface.Way grantTokens =
+        api("fake-keyring").ways.stream().filter(w -> w.id.equals("grantTokens")).findFirst().get();
+    assertEquals(
+        Arrays.asList(
+            Collections.singletonList("java.util.Collection<java.lang.String>"),
+            Collections.singletonList("java.lang.String[]")),
+        grantTokens.parameters);
+  }
+
+  @Test
   void writesAnEmptySurfaceForALibraryWithNoApis() {
     assertEquals(
         "{\n  \"schema\": 1,\n  \"language\": \"java\",\n  \"library\": \"esdk\",\n  \"apis\": []\n}\n",

@@ -25,7 +25,8 @@ import java.util.stream.Collectors;
  *
  * <p>Overloads of one name are one way. The way's overloads list holds one label per overload
  * that takes parameters: the parameters' simple type names, such as {@code String} or {@code
- * byte[]}.
+ * byte[]}. Its parameters list holds the same overloads' full type names, such as {@code
+ * java.util.Collection<java.lang.String>}, for code that names them.
  */
 public final class ApiSurface {
 
@@ -84,13 +85,21 @@ public final class ApiSurface {
     final String kind;
     final String signature;
     final List<String> overloads;
+    final List<List<String>> parameters;
 
-    Way(String id, String option, String kind, String signature, List<String> overloads) {
+    Way(
+        String id,
+        String option,
+        String kind,
+        String signature,
+        List<String> overloads,
+        List<List<String>> parameters) {
       this.id = id;
       this.option = option;
       this.kind = kind;
       this.signature = signature;
       this.overloads = overloads;
+      this.parameters = parameters;
     }
   }
 
@@ -201,13 +210,19 @@ public final class ApiSurface {
     List<Executable> sorted = new ArrayList<>(overloads);
     sorted.sort(Comparator.comparing(ApiSurface::parameterLabel));
     String signature = sorted.stream().map(ApiSurface::signature).collect(Collectors.joining("\n"));
+    List<Executable> withParameters =
+        sorted.stream().filter(e -> e.getParameterCount() > 0).collect(Collectors.toList());
     List<String> labels =
-        sorted.stream()
-            .filter(e -> e.getParameterCount() > 0)
+        withParameters.stream()
             .map(ApiSurface::parameterLabel)
             .distinct()
             .collect(Collectors.toList());
-    return new Way(id, option, kind, signature, labels);
+    List<List<String>> parameters =
+        withParameters.stream()
+            .map(ApiSurface::parameterTypes)
+            .distinct()
+            .collect(Collectors.toList());
+    return new Way(id, option, kind, signature, labels, parameters);
   }
 
   /** The nested public class named Builder, or null. */
@@ -277,6 +292,13 @@ public final class ApiSurface {
       names.add(name);
     }
     return String.join(", ", names);
+  }
+
+  // For example [java.util.Collection<java.lang.String>], with a nested class as Outer.Builder.
+  private static List<String> parameterTypes(Executable e) {
+    return Arrays.stream(e.getGenericParameterTypes())
+        .map(t -> t.getTypeName().replace('$', '.'))
+        .collect(Collectors.toList());
   }
 
   // For example "public Builder grantTokens(Collection<String>)".
