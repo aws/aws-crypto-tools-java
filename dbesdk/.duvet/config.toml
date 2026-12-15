@@ -1,0 +1,61 @@
+'$schema' = "https://awslabs.github.io/duvet/config/v0.4.0.json"
+
+[[source]]
+pattern = "./src/main/java/**/*.java"
+
+[[source]]
+pattern = "./src/test/java/**/*.java"
+
+[[specification]]
+source = "spec/ddb-attribute-serialization.md"
+
+[[specification]]
+source = "spec/ddb-encryption-branch-key-id-supplier.md"
+
+[[specification]]
+source = "spec/ddb-get-encrypted-data-key-description.md"
+
+[[specification]]
+source = "spec/ddb-get-number-of-queries.md"
+
+[[specification]]
+source = "spec/ddb-item-conversion.md"
+
+[[specification]]
+source = "spec/ddb-item-encryptor.md"
+
+[[specification]]
+source = "spec/ddb-sdk-integration.md"
+
+[[specification]]
+source = "spec/ddb-support.md"
+
+[[specification]]
+source = "spec/ddb-table-encryption-config.md"
+
+[[specification]]
+source = "spec/decrypt-item.md"
+
+[[specification]]
+source = "spec/encrypt-item.md"
+
+[[specification]]
+source = "spec/string-ordering.md"
+
+[[specification]]
+source = "spec/searchable-encryption/beacons.md"
+
+[[specification]]
+source = "spec/searchable-encryption/search-config.md"
+
+[[specification]]
+source = "spec/searchable-encryption/virtual.md"
+
+[report.html]
+enabled = true
+
+[report.json]
+enabled = true
+
+[report.snapshot]
+enabled = false
