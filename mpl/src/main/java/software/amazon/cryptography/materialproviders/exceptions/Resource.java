@@ -5,8 +5,9 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import java.io.Serializable;
 
 /**
- * What a failure is about, returned by {@link MaterialProvidersException#resource()}. The subclasses are this
- * package's own; their details are read through accessors, so a later release can add details and types.
+ * What a failure is about, returned by {@link MaterialProvidersException#resource()}. The
+ * subclasses are this package's own; their details are read through accessors, so a later release
+ * can add details and types.
  */
 public abstract class Resource implements Serializable {
 
@@ -18,8 +19,8 @@ public abstract class Resource implements Serializable {
   public abstract ResourceType type();
 
   /**
-   * Names the resource for messages and logs, for example {@code KMS key arn:aws:kms:...}: identifiers only, never
-   * data values.
+   * Names the resource for messages and logs, for example {@code KMS key arn:aws:kms:...}:
+   * identifiers only, never data values.
    */
   @Override
   public abstract String toString();
