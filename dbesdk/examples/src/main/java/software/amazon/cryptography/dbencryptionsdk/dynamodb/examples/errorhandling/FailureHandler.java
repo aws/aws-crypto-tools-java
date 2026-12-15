@@ -222,18 +222,23 @@ public final class FailureHandler {
 
   private static void handleAccessDenied(AccessDeniedException exception) {
     if (exception.isCredentials()) {
-      System.err.println("The AWS credentials are expired or invalid");
+      System.err.println("AWS credentials: " + exception.getMessage());
       return;
     }
     Resource resource = exception.resource().orElse(null);
     if (resource instanceof KmsKeyResource kmsKey) {
       System.err.println(
-        "Grant this application access to the KMS key " + kmsKey.keyId()
+        "Grant access to KMS key " +
+        kmsKey.keyId() +
+        ": " +
+        exception.getMessage()
       );
     } else if (resource instanceof KeyStoreTableResource keyStoreTable) {
       System.err.println(
-        "Grant this application access to the key store table " +
-        keyStoreTable.name()
+        "Grant access to key store table " +
+        keyStoreTable.name() +
+        ": " +
+        exception.getMessage()
       );
     } else {
       String service = exception.service().map(Service::name).orElse("AWS");
@@ -249,35 +254,29 @@ public final class FailureHandler {
       // With an AWS error code, an AWS call made while reading the branch key failed, for example
       // one made by a key store that you implemented.
       // Without one, the key store has no such branch key.
-      Optional<String> errorCode = exception.errorCode();
-      if (errorCode.isPresent()) {
-        String service = exception.service().map(Service::name).orElse("AWS");
+      if (exception.errorCode().isPresent()) {
         System.err.println(
-          service +
-          " returned " +
-          errorCode.get() +
-          " while reading the branch key " +
+          "Check the key store for branch key " +
           branchKey.id() +
           ": " +
           exception.getMessage()
         );
       } else {
         System.err.println(
-          "Create the branch key " + branchKey.id() + " in the key store"
+          "Create branch key " + branchKey.id() + ": " + exception.getMessage()
         );
       }
     } else if (resource instanceof KmsKeyResource kmsKey) {
-      // keyId() is the key ARN, alias or key ID that the keyring names. region() is null for an
-      // alias or a bare key ID.
+      // keyId() is the key ARN, alias or key ID that the keyring names.
       System.err.println(
-        "The KMS key " +
-        kmsKey.keyId() +
-        " does not exist" +
-        (kmsKey.region() == null ? "" : " in Region " + kmsKey.region())
+        "Create KMS key " + kmsKey.keyId() + ": " + exception.getMessage()
       );
     } else if (resource instanceof KeyStoreTableResource keyStoreTable) {
       System.err.println(
-        "The key store table " + keyStoreTable.name() + " does not exist"
+        "Create key store table " +
+        keyStoreTable.name() +
+        ": " +
+        exception.getMessage()
       );
     } else {
       System.err.println("Not found: " + exception.getMessage());
@@ -287,15 +286,15 @@ public final class FailureHandler {
   private static void handleNoMatchingDataKey(
     NoMatchingDataKeyException exception
   ) {
-    // For AWS KMS and hierarchical keyrings, keyProviderInfo() names the KMS key or branch key.
-    // For raw keyrings it is null.
+    System.err.println(exception.getMessage());
+    // Read the item with a keyring for one of these keys. For AWS KMS and hierarchical keyrings,
+    // keyProviderInfo() names the KMS key or branch key. For raw keyrings it is null.
     for (EncryptedDataKeyDescription encryptedDataKey : exception.encryptedDataKeys()) {
       String keyProviderInfo = encryptedDataKey.keyProviderInfo();
       System.err.println(
-        "The item was encrypted for key provider " +
+        "  Key provider " +
         encryptedDataKey.keyProviderId() +
-        (keyProviderInfo == null ? "" : " " + keyProviderInfo) +
-        "; read it with a keyring for that key"
+        (keyProviderInfo == null ? "" : " " + keyProviderInfo)
       );
     }
   }
