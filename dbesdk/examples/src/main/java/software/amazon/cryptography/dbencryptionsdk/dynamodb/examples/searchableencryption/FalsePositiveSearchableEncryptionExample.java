@@ -186,12 +186,15 @@ public class FalsePositiveSearchableEncryptionExample {
           dynamoDbClient.putItem(putRequest);
         }
 
-        // 8. Show that some emails share a beacon value. A DynamoDB client without the
-        //    interceptor returns the items as they are stored, including the aws_dbe_b_email
-        //    attribute that holds each item's email beacon. Group this tenant's items by that
-        //    value: at least one group holds two or more items, so a search for one of those
-        //    emails makes DynamoDB return an item with another email, a false positive.
-        try (DynamoDbClient plainDynamoDbClient = DynamoDbClient.create()) {
+        // 8. Show that a search for one of these emails also finds another email's item.
+        //    DynamoDB finds an item by its stored beacon, the aws_dbe_b_email attribute, not by
+        //    the email itself. The encrypting client removes these extra items before it returns,
+        //    so its results never show them. A DynamoDB client without the encryption interceptor
+        //    returns items exactly as they are stored, beacon included. This scan reads this
+        //    tenant's items that way and counts how many items share each beacon value. Two items
+        //    sharing a value means a search for either email makes DynamoDB return both: the real
+        //    match and a false positive.
+        try (DynamoDbClient clientWithoutInterceptor = DynamoDbClient.create()) {
           ScanRequest tenantScan = ScanRequest
             .builder()
             .tableName(tableName)
@@ -201,7 +204,7 @@ public class FalsePositiveSearchableEncryptionExample {
             )
             .consistentRead(true)
             .build();
-          Map<String, Long> itemCountsByEmailBeacon = plainDynamoDbClient
+          Map<String, Long> itemCountsByEmailBeacon = clientWithoutInterceptor
             .scanPaginator(tenantScan)
             .items()
             .stream()
