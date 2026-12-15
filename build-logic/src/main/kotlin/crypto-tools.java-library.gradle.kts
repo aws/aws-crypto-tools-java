@@ -1,3 +1,6 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // The checks every Java library in this repository gets: Java 8 support, JUnit 5,
 // format and lint, line and branch coverage, per-test coverage, mutation testing and an API report.
 // A library applies this plugin and sets only its own group, version and dependencies.
