@@ -180,8 +180,8 @@ public final class AwsErrors {
     AwsServiceException answer = (AwsServiceException) e;
     AwsErrorDetails details = answer.awsErrorDetails();
     String code = details == null ? null : details.errorCode();
-    // Use the service's own text. Otherwise use the SDK's raw message; for a JSON error with no message, the SDK
-    // sets it to the error code or the HTTP status.
+    // Use the service's own text. When the service sent none, or only whitespace, use the SDK's raw message; for a
+    // JSON error that is "Service returned error code <code>" or "Service returned HTTP status code <status>".
     String message = details != null && !isBlank(details.errorMessage()) ? details.errorMessage() : answer.rawMessage();
     MaterialProvidersException.AbstractBuilder<?, ?> builder;
     if (THROTTLING_CODES.contains(code) || answer.isThrottlingException()) {

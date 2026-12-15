@@ -29,8 +29,10 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * caused by MPL exceptions, caused by the AWS SDK's {@code KmsException}.
  *
  * <p>An exception made from another library's exception has that exception's message. The message
- * of an exception from your own component, or from AWS, is copied as it is, so whatever it says
- * reaches this exception or the entry of {@link #failures()} made from it. This exception's
+ * of an exception from your own component, and the text an AWS service returned, are copied as they
+ * are, so whatever they say reaches this exception or the entry of {@link #failures()} made from it.
+ * The AWS SDK's own additions, such as the status code and the attempt count, stay in the message
+ * of the SDK exception, the last cause. This exception's
  * accessors, and the messages the DB-ESDK writes itself, carry no key material, plaintext or item
  * values.
  *
