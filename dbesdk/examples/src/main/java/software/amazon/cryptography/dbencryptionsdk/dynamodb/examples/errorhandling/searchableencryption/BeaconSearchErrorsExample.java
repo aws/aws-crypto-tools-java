@@ -136,10 +136,8 @@ public class BeaconSearchErrorsExample {
     try {
       dynamoDbClient.scan(request);
     } catch (ValidationException exception) {
-      System.err.println(
-        "Add a beacon for each encrypted attribute you want to search: " +
-        exception.getMessage()
-      );
+      // Add a beacon for each encrypted attribute you want to search.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -162,9 +160,8 @@ public class BeaconSearchErrorsExample {
     try {
       dynamoDbClient.scan(request);
     } catch (ValidationException exception) {
-      System.err.println(
-        "Search a standard beacon only for equality: " + exception.getMessage()
-      );
+      // Search a standard beacon only for equality.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -186,9 +183,8 @@ public class BeaconSearchErrorsExample {
     try {
       dynamoDbClient.scan(request);
     } catch (ValidationException exception) {
-      System.err.println(
-        "Supply every value that the expression uses: " + exception.getMessage()
-      );
+      // Supply every value that the expression uses.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

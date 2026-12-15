@@ -210,10 +210,8 @@ public class CompoundBeaconErrorsExample {
     try {
       dynamoDbClient.scan(request);
     } catch (ValidationException exception) {
-      System.err.println(
-        "Start each part of a compound beacon value with its prefix: " +
-        exception.getMessage()
-      );
+      // Start each part of a compound beacon value with its prefix.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -246,10 +244,8 @@ public class CompoundBeaconErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (InvalidItemException exception) {
-      System.err.println(
-        "Keep the separator character out of compound beacon part values: " +
-        exception.getMessage()
-      );
+      // Keep the separator character out of compound beacon part values.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -284,10 +280,8 @@ public class CompoundBeaconErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (InvalidItemException exception) {
-      System.err.println(
-        "Leave beacon attributes out of the items you write; the DB-ESDK computes them: " +
-        exception.getMessage()
-      );
+      // Leave beacon attributes out of the items you write; the DB-ESDK computes them.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
