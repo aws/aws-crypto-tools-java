@@ -102,7 +102,7 @@ public class ConditionalWriteFailureExample {
       dynamoDbClient.putItem(writeIfAbsent);
     } catch (ConditionalCheckFailedException exception) {
       System.err.println(
-        "The item already exists: " + exception.awsErrorDetails().errorCode()
+        exception.awsErrorDetails().errorCode() + ": " + exception.getMessage()
       );
       return;
     }

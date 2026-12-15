@@ -160,9 +160,7 @@ public class KeyNotFoundExample {
         exception.resource().orElse(null) instanceof BranchKeyResource branchKey
       ) {
         System.err.println(
-          "The key store has no branch key " +
-          branchKey.id() +
-          ". Create it, or correct the branch key ID in the keyring."
+          "Branch key " + branchKey.id() + ": " + exception.getMessage()
         );
         return;
       }
@@ -182,9 +180,7 @@ public class KeyNotFoundExample {
     } catch (ResourceNotFoundException exception) {
       if (exception.resource().orElse(null) instanceof KmsKeyResource kmsKey) {
         System.err.println(
-          "The KMS key " +
-          kmsKey.keyId() +
-          " does not exist. Create it, or correct the KMS key ARN in the keyring."
+          "KMS key " + kmsKey.keyId() + ": " + exception.getMessage()
         );
         return;
       }
