@@ -13,7 +13,9 @@ public enum Service {
     this.displayName = displayName;
   }
 
-  /** The service's name as AWS writes it, such as {@code Amazon DynamoDB}, for messages and logs. */
+  /**
+   * The service's name as AWS writes it, such as {@code Amazon DynamoDB}, for messages and logs.
+   */
   @Override
   public String toString() {
     return displayName;
