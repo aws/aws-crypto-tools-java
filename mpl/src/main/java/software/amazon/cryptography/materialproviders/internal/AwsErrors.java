@@ -36,10 +36,10 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
  * Classifies a failed KMS or DynamoDB call by the service's error code, with the SDK exception as the cause.
  * The throttling codes follow the AWS SDK's throttling classifier; the other lists group service error codes by meaning.
  *
- * <p>The service's own message is kept: the Dafny-based MPL surfaced the SDK exception itself,
- * and rebuilt a modeled KMS error from its message. The SDK's diagnostics after that message are not copied,
- * because the library exception's suffix already names the service and the request ID; the SDK exception, the
- * cause, still has them.
+ * <p>The message starts from the service's own text. The Dafny-based MPL copied the SDK's whole
+ * {@code getMessage()}, which adds "(Service: ..., Status Code: ..., Request ID: ...)"; here the library exception's
+ * suffix names the service and the request ID instead, so they don't appear twice. The SDK exception stays the cause,
+ * with its full message.
  */
 public final class AwsErrors {
 
@@ -180,8 +180,8 @@ public final class AwsErrors {
     AwsServiceException answer = (AwsServiceException) e;
     AwsErrorDetails details = answer.awsErrorDetails();
     String code = details == null ? null : details.errorCode();
-    // The service's own text, without the "(Service: ..., Request ID: ...)" that getMessage() adds. When the service
-    // sent no text, the SDK's raw message, which then says which error code came back.
+    // Use the service's own text. Otherwise use the SDK's raw message; for a JSON error with no message, the SDK
+    // sets it to the error code or the HTTP status.
     String message = details != null && !isBlank(details.errorMessage()) ? details.errorMessage() : answer.rawMessage();
     MaterialProvidersException.AbstractBuilder<?, ?> builder;
     if (THROTTLING_CODES.contains(code) || answer.isThrottlingException()) {
@@ -218,8 +218,17 @@ public final class AwsErrors {
     return false;
   }
 
+  // Blank as the SDK's StringUtils.isBlank defines it, which the SDK uses to choose between the two messages.
   private static boolean isBlank(String text) {
-    return text == null || text.trim().isEmpty();
+    if (text == null) {
+      return true;
+    }
+    for (int i = 0; i < text.length(); i++) {
+      if (!Character.isWhitespace(text.charAt(i))) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static Set<String> codes(String... codes) {

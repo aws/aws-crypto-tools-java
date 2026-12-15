@@ -115,7 +115,7 @@ class AwsErrorsTest {
     AwsServiceException e = KmsException.builder()
       .message("Service returned error code AccessDeniedException")
       .statusCode(400)
-      .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").errorMessage(" ").serviceName("Kms").build())
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("AccessDeniedException").errorMessage(" \u3000").serviceName("Kms").build())
       .build();
     assertEquals(
       "Service returned error code AccessDeniedException (AWS KMS, KMS key key-1, AccessDeniedException)",
@@ -127,7 +127,7 @@ class AwsErrorsTest {
   void withoutErrorDetailsTheMessageIsTheSdksRawMessage() {
     assertEquals(
       "no details (AWS KMS, KMS key key-1)",
-      AwsErrors.from(KmsException.builder().message("no details").build(), Service.KMS, KEY).getMessage()
+      AwsErrors.from(KmsException.builder().message("no details").numAttempts(2).build(), Service.KMS, KEY).getMessage()
     );
   }
 
