@@ -6,3 +6,5 @@
 rootProject.name = "aws-crypto-tools-java"
 
 includeBuild("mpl")
+includeBuild("sel")
+includeBuild("dbesdk")

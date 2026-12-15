@@ -1,0 +1,40 @@
+'$schema' = "https://awslabs.github.io/duvet/config/v0.4.0.json"
+
+[[source]]
+pattern = "./src/main/java/**/*.java"
+
+[[source]]
+pattern = "./src/test/java/**/*.java"
+
+[[specification]]
+source = "spec/decrypt-path-structure.md"
+
+[[specification]]
+source = "spec/decrypt-structure.md"
+
+[[specification]]
+source = "spec/encrypt-path-structure.md"
+
+[[specification]]
+source = "spec/encrypt-structure.md"
+
+[[specification]]
+source = "spec/footer.md"
+
+[[specification]]
+source = "spec/header.md"
+
+[[specification]]
+source = "spec/resolve-auth-actions.md"
+
+[[specification]]
+source = "spec/structures.md"
+
+[report.html]
+enabled = true
+
+[report.json]
+enabled = true
+
+[report.snapshot]
+enabled = false
