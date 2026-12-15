@@ -108,10 +108,8 @@ public class ReservedNameErrorsExample {
         .keyring(keyring)
         .build();
     } catch (InvalidConfigurationException exception) {
-      System.err.println(
-        "Rename the attribute; names starting with aws_dbe_ are reserved: " +
-        exception.getMessage()
-      );
+      // Rename the attribute; names starting with aws_dbe_ are reserved.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -148,10 +146,8 @@ public class ReservedNameErrorsExample {
         )
       );
     } catch (InvalidConfigurationException exception) {
-      System.err.println(
-        "Choose a logical table name that does not start with aws-crypto-: " +
-        exception.getMessage()
-      );
+      // Choose a logical table name that does not start with aws-crypto-.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -186,10 +182,8 @@ public class ReservedNameErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (InvalidItemException exception) {
-      System.err.println(
-        "Rename the attribute; names starting with aws_dbe_ are reserved: " +
-        exception.getMessage()
-      );
+      // Rename the attribute; names starting with aws_dbe_ are reserved.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

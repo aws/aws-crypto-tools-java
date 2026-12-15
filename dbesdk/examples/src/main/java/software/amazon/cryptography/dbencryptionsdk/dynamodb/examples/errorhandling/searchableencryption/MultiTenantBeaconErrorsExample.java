@@ -179,10 +179,8 @@ public class MultiTenantBeaconErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (ValidationException exception) {
-      System.err.println(
-        "Use one hierarchical keyring for a multi-tenant table: " +
-        exception.getMessage()
-      );
+      // Use one hierarchical keyring for a multi-tenant table.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

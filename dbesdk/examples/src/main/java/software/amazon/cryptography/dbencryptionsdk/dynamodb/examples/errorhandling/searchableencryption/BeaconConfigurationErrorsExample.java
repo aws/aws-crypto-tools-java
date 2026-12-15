@@ -124,9 +124,8 @@ public class BeaconConfigurationErrorsExample {
     try {
       DynamoDbEncryptionInterceptor.builder().tableConfigs(tableConfig).build();
     } catch (InvalidConfigurationException exception) {
-      System.err.println(
-        "Put beacons only on encrypted attributes: " + exception.getMessage()
-      );
+      // Put beacons only on encrypted attributes.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -173,10 +172,8 @@ public class BeaconConfigurationErrorsExample {
     try {
       DynamoDbEncryptionInterceptor.builder().tableConfigs(tableConfig).build();
     } catch (InvalidConfigurationException exception) {
-      System.err.println(
-        "Cache the beacon key for at least one second: " +
-        exception.getMessage()
-      );
+      // Cache the beacon key for at least one second.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

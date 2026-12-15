@@ -115,10 +115,8 @@ public class ExpressionErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (UnsupportedRequestException exception) {
-      System.err.println(
-        "Do not use an encrypted attribute in a condition expression: " +
-        exception.getMessage()
-      );
+      // Do not use an encrypted attribute in a condition expression.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -149,10 +147,8 @@ public class ExpressionErrorsExample {
     try {
       dynamoDbClient.updateItem(request);
     } catch (UnsupportedRequestException exception) {
-      System.err.println(
-        "Write the whole item with PutItem to change a signed attribute: " +
-        exception.getMessage()
-      );
+      // Write the whole item with PutItem to change a signed attribute.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

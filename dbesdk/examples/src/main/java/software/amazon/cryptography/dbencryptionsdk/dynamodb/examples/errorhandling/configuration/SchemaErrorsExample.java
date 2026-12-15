@@ -58,9 +58,8 @@ public class SchemaErrorsExample {
         .encryptAndSign(ENCRYPTED_ATTRIBUTE)
         .build();
     } catch (InvalidConfigurationException exception) {
-      System.err.println(
-        "Set the partition key name: " + exception.getMessage()
-      );
+      // Set the partition key name.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -88,10 +87,8 @@ public class SchemaErrorsExample {
         .keyring(rawAesKeyring)
         .build();
     } catch (InvalidConfigurationException exception) {
-      System.err.println(
-        "Do not list the partition key or sort key as encrypted: " +
-        exception.getMessage()
-      );
+      // Do not list the partition key or sort key as encrypted.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

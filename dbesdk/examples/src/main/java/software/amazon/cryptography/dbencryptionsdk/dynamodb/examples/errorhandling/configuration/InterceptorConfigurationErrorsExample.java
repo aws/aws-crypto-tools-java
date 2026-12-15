@@ -92,10 +92,8 @@ public class InterceptorConfigurationErrorsExample {
         .tableConfigs(tableConfig, copyTableConfig)
         .build();
     } catch (InvalidConfigurationException exception) {
-      System.err.println(
-        "Give each configured table its own logical table name: " +
-        exception.getMessage()
-      );
+      // Give each configured table its own logical table name.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -110,9 +108,8 @@ public class InterceptorConfigurationErrorsExample {
     try {
       encryptionInterceptor.itemEncryptor("UnconfiguredTable");
     } catch (ValidationException exception) {
-      System.err.println(
-        "Ask only for a table that you configured: " + exception.getMessage()
-      );
+      // Ask only for a table that you configured.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -141,10 +138,7 @@ public class InterceptorConfigurationErrorsExample {
     } catch (InvalidConfigurationException exception) {
       // The client was built with the wrong interceptor, so no request on it can succeed. Fix it
       // by registering the encryption interceptor only on a DynamoDbClient.
-      System.err.println(
-        "Register the encryption interceptor only on a DynamoDbClient: " +
-        exception.getMessage()
-      );
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

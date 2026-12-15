@@ -217,11 +217,7 @@ public class CustomKeyStoreErrorsExample {
         exception.resource().orElse(null) instanceof BranchKeyResource branchKey
       ) {
         System.err.println(
-          "The key store failed with " +
-          exception.errorCode().orElse("an AWS error") +
-          " while reading the branch key " +
-          branchKey.id() +
-          ". Check the key store's own tables and permissions."
+          "Branch key " + branchKey.id() + ": " + exception.getMessage()
         );
         return;
       }

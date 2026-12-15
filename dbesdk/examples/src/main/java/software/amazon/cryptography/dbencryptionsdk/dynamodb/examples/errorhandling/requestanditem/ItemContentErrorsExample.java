@@ -152,10 +152,8 @@ public class ItemContentErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (InvalidItemException exception) {
-      System.err.println(
-        "Nest maps and lists no more than 32 levels deep: " +
-        exception.getMessage()
-      );
+      // Nest maps and lists no more than 32 levels deep.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -188,10 +186,8 @@ public class ItemContentErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (InvalidItemException exception) {
-      System.err.println(
-        "Write number attributes as valid decimal numbers: " +
-        exception.getMessage()
-      );
+      // Write number attributes as valid decimal numbers.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

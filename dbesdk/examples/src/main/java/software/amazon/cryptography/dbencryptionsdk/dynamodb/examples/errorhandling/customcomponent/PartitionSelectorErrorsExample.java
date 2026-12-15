@@ -237,10 +237,7 @@ public class PartitionSelectorErrorsExample {
           EncryptedTableResource table
       ) {
         System.err.println(
-          "The partition selector for table " +
-          table.name() +
-          " could not place the item: " +
-          noInspector.get().getMessage()
+          "Table " + table.name() + ": " + exception.getMessage()
         );
         return;
       }
@@ -258,10 +255,8 @@ public class PartitionSelectorErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (ValidationException exception) {
-      System.err.println(
-        "Return a partition from 0 to numberOfPartitions - 1: " +
-        exception.getMessage()
-      );
+      // Return a partition from 0 to numberOfPartitions - 1.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

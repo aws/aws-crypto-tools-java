@@ -102,10 +102,8 @@ public class UnsupportedRequestErrorsExample {
     try {
       dynamoDbClient.executeStatement(request);
     } catch (UnsupportedRequestException exception) {
-      System.err.println(
-        "Use GetItem, Query or Scan on an encrypted table, not PartiQL: " +
-        exception.getMessage()
-      );
+      // Use GetItem, Query or Scan on an encrypted table, not PartiQL.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -142,10 +140,8 @@ public class UnsupportedRequestErrorsExample {
     try {
       dynamoDbClient.putItem(request);
     } catch (UnsupportedRequestException exception) {
-      System.err.println(
-        "Replace Expected with a condition expression: " +
-        exception.getMessage()
-      );
+      // Replace Expected with a condition expression.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -165,10 +161,8 @@ public class UnsupportedRequestErrorsExample {
     try {
       dynamoDbClient.transactWriteItems(request);
     } catch (UnsupportedRequestException exception) {
-      System.err.println(
-        "Set Put, Update, Delete or ConditionCheck on every transaction entry: " +
-        exception.getMessage()
-      );
+      // Set Put, Update, Delete or ConditionCheck on every transaction entry.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

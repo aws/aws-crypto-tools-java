@@ -130,14 +130,14 @@ public class NoMatchingDataKeyExample {
     try {
       reader.decryptItem(encryptedItem);
     } catch (NoMatchingDataKeyException exception) {
+      System.err.println(exception.getMessage());
+      // Read the item with a keyring for one of these keys.
       for (EncryptedDataKeyDescription encryptedDataKey : exception.encryptedDataKeys()) {
         // For a raw keyring, the key provider ID is the keyring's key namespace and
         // keyProviderInfo() is null. For an AWS KMS keyring, keyProviderInfo() is the KMS key
         // ARN; for a hierarchical keyring, it is the branch key ID.
         System.err.println(
-          "The item was encrypted for key provider " +
-          encryptedDataKey.keyProviderId() +
-          "; read it with a keyring for that key"
+          "  Key provider " + encryptedDataKey.keyProviderId()
         );
       }
       return;
@@ -162,10 +162,8 @@ public class NoMatchingDataKeyExample {
       reader.decryptItem(encryptedItem);
     } catch (DynamoDbEncryptionException exception) {
       if (exception.retryable()) {
-        System.err.println(
-          "At least one keyring might succeed if you retry later: " +
-          exception.getMessage()
-        );
+        // At least one keyring might succeed if you retry later.
+        System.err.println(exception.getMessage());
         return;
       }
       System.err.println(
