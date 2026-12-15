@@ -130,10 +130,8 @@ public class TamperedItemExample {
     try {
       itemEncryptor.decryptItem(changedItem);
     } catch (VerificationFailedException exception) {
-      System.err.println(
-        "A signed attribute was changed; do not trust this item: " +
-        exception.getMessage()
-      );
+      // A signed attribute was changed; do not trust this item.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -159,10 +157,8 @@ public class TamperedItemExample {
     try {
       itemEncryptor.decryptItem(changedItem);
     } catch (VerificationFailedException exception) {
-      System.err.println(
-        "An encrypted attribute was changed; do not trust this item: " +
-        exception.getMessage()
-      );
+      // An encrypted attribute was changed; do not trust this item.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -183,10 +179,8 @@ public class TamperedItemExample {
     try {
       itemEncryptor.decryptItem(changedItem);
     } catch (VerificationFailedException exception) {
-      System.err.println(
-        "The item's key was changed, or the item was copied to another key; do not trust it: " +
-        exception.getMessage()
-      );
+      // The item's key was changed, or the item was copied to another key; do not trust it.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -201,10 +195,8 @@ public class TamperedItemExample {
     try {
       itemEncryptor.decryptItem(truncatedHeaderItem);
     } catch (MalformedHeaderOrFooterException exception) {
-      System.err.println(
-        "The item's aws_dbe_head attribute cannot be read; the item is corrupt or was changed: " +
-        exception.getMessage()
-      );
+      // The item's aws_dbe_head attribute cannot be read; the item is corrupt or was changed.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
@@ -219,10 +211,8 @@ public class TamperedItemExample {
     try {
       EncryptedDataKeyDescription.fromItem(truncatedHeaderItem);
     } catch (MalformedHeaderOrFooterException exception) {
-      System.err.println(
-        "The item's aws_dbe_head attribute cannot be read: " +
-        exception.getMessage()
-      );
+      // The item's aws_dbe_head attribute cannot be read.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

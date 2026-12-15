@@ -107,10 +107,8 @@ public class SchemaChangedSinceWriteExample {
     try {
       changedSchemaEncryptor.decryptItem(encryptedItem);
     } catch (VerificationFailedException exception) {
-      System.err.println(
-        "The schema no longer signs an attribute this item was signed with: " +
-        exception.getMessage()
-      );
+      // The schema no longer signs an attribute this item was signed with.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(

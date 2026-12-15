@@ -119,10 +119,8 @@ public class MissingEncryptionAttributesExample {
     try {
       EncryptedDataKeyDescription.fromItem(plaintextItem);
     } catch (MissingEncryptionAttributesException exception) {
-      System.err.println(
-        "The DB-ESDK did not write this item, so it has no data keys to describe: " +
-        exception.getMessage()
-      );
+      // The DB-ESDK did not write this item, so it has no data keys to describe.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
