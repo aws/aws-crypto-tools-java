@@ -1,0 +1,197 @@
+# Smithy conformance config for aws-crypto-tools-java: the model sources, the
+# modules to check, and every deviation from the model with its reason. Run
+# from anywhere in the repo:
+#   python3 scripts/smithy-conformance/conform.py
+
+[smithy]
+version = "1.74.1"
+sha256 = "6b50c0b9f2443400bb7115b9badb54b3609816ec5fb4f625954eadd2f6b2f52a"
+
+[[model]]
+repo = "https://github.com/aws/aws-cryptographic-material-providers-library"
+ref = "d34518bddb71e09790a734da08120093149252a3"
+paths = [
+  "model/traits.smithy",
+  "ComAmazonawsKms/Model/kms/model.json",
+  "ComAmazonawsDynamodb/Model/dynamodb/model.json",
+  "AwsCryptographyPrimitives/Model",
+  "AwsCryptographicMaterialProviders/dafny/AwsCryptographicMaterialProviders/Model",
+  "AwsCryptographicMaterialProviders/dafny/AwsCryptographyKeyStore/Model",
+]
+
+[[module]]
+path = "mpl"
+services = [
+  "aws.cryptography.materialProviders#AwsCryptographicMaterialProviders",
+  "aws.cryptography.keyStore#KeyStore",
+]
+
+[checks]
+docs = true
+
+# ---------------------------------------------------------------------------
+# Every entry needs a reason. status:
+#   accepted  - approved in review (default)
+#   proposed  - drafted, not yet reviewed; still fails the run
+#   deferred  - known, fix later; tracked, does not fail the run
+# ---------------------------------------------------------------------------
+
+# ---- Renames: where the Java name differs from the model name ----
+
+[[rename]]
+shape = "aws.cryptography.materialProviders#AwsCryptographicMaterialProvidersException"
+java = "MaterialProvidersException"
+reason = "Every MPL exception extends MaterialProvidersException; the model's name repeats the package."
+
+# ---- Deviations ----
+
+[[deviation]]
+id = "client_missing:materialProviders#AwsCryptographicMaterialProviders"
+reason = "The Java MPL has no client: each keyring, CMM and cache has its own builder."
+what_differs = "The model makes every keyring, CMM and cache through one MaterialProviders client."
+example_strict = '''
+MaterialProviders mpl = MaterialProviders.builder()
+    .MaterialProvidersConfig(MaterialProvidersConfig.builder().build())
+    .build();
+Keyring keyring = mpl.createRawAesKeyring(CreateRawAesKeyringInput.builder()...build());'''
+example_ours = '''
+Keyring keyring = RawAesKeyring.builder()...build();'''
+
+[[deviation]]
+id = "config_missing:materialProviders#AwsCryptographicMaterialProviders"
+reason = "The Java MPL has no client, so it has no client config."
+what_differs = "The model's MaterialProvidersConfig configures the MaterialProviders client, and it has no members."
+
+# ---- Not ported yet ----
+
+[[out_of_scope]]
+shape = "aws.cryptography.keyStore#KeyStore"
+reason = "The key store is not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsDiscoveryKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsMultiKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsDiscoveryMultiKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsMrkKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsMrkDiscoveryKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsMrkMultiKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsMrkDiscoveryMultiKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsRsaKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsEcdhKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateAwsKmsHierarchicalKeyring"
+reason = "AWS KMS keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateRawAesKeyring"
+reason = "Raw keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateRawRsaKeyring"
+reason = "Raw keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateRawEcdhKeyring"
+reason = "Raw keyrings are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateMultiKeyring"
+reason = "The multi-keyring is not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateDefaultCryptographicMaterialsManager"
+reason = "CMMs are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateRequiredEncryptionContextCMM"
+reason = "CMMs are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateCryptographicMaterialsCache"
+reason = "Materials caches are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CreateDefaultClientSupplier"
+reason = "Client suppliers are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#InitializeEncryptionMaterials"
+reason = "Encryption and decryption materials are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#InitializeDecryptionMaterials"
+reason = "Encryption and decryption materials are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#EncryptionMaterialsHasPlaintextDataKey"
+reason = "Encryption and decryption materials are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#DecryptionMaterialsWithPlaintextDataKey"
+reason = "Encryption and decryption materials are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#ValidEncryptionMaterialsTransition"
+reason = "Encryption and decryption materials are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#ValidDecryptionMaterialsTransition"
+reason = "Encryption and decryption materials are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#ValidateCommitmentPolicyOnEncrypt"
+reason = "Encryption and decryption materials are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#ValidateCommitmentPolicyOnDecrypt"
+reason = "Encryption and decryption materials are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#GetAlgorithmSuiteInfo"
+reason = "Algorithm suites are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#ValidAlgorithmSuiteInfo"
+reason = "Algorithm suites are not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#Keyring"
+reason = "The keyring interface is not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#CryptographicMaterialsManager"
+reason = "The CMM interface is not ported yet."
+
+[[out_of_scope]]
+shape = "aws.cryptography.materialProviders#ClientSupplier"
+reason = "Client suppliers are not ported yet."
