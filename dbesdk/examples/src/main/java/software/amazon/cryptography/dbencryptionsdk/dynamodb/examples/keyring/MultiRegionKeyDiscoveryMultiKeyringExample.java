@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.keyring;
 
 import java.util.List;
@@ -17,10 +19,10 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMrkMultiKey
 import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
 
 /**
- * This example sets up a MRK discovery multi-keyring to decrypt data using the DynamoDB encryption
- * client. A discovery keyring is not provided with any wrapping keys; instead, it recognizes the KMS
- * key that was used to encrypt a data key, and asks KMS to decrypt with that KMS key. Discovery
- * keyrings cannot be used to encrypt data.
+ * This example sets up an MRK (multi-Region key) discovery multi-keyring to decrypt data using the
+ * DynamoDB Encryption Interceptor. A discovery keyring is not provided with any wrapping keys;
+ * instead, it recognizes the KMS key that was used to encrypt a data key, and asks KMS to decrypt
+ * with that KMS key. Discovery keyrings cannot be used to encrypt data.
  *
  * <p>For more information on discovery keyrings, see
  * https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-kms-keyring.html#kms-keyring-discovery
@@ -29,8 +31,8 @@ import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
  * configured DynamoDB table. Then, it gets the item from the table and decrypts it using the
  * discovery keyring.
  *
- * <p>Running this example requires access to the DynamoDB Table whose name is provided in CLI arguments. This
- * table must be configured with the following primary key configuration:
+ * <p>Running this example requires access to the DynamoDB table whose name is provided in CLI
+ * arguments. This table must be configured with the following partition key and sort key:
  *   - Partition key is named "partition_key" with type (S)
  *   - Sort key is named "sort_key" with type (N)
  */
@@ -42,14 +44,14 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
     List<String> accountIds,
     List<String> regions
   ) {
-    // 1. Create a single MRK multi-keyring using the key arn.
+    // 1. Create a single MRK multi-keyring using the key ARN.
     //    Although this example demonstrates use of the MRK discovery multi-keyring,
-    //    a discovery keyring cannot be used to encrypt. So we will need to construct
-    //    a non-discovery keyring for this example to encrypt. For more information on MRK
+    //    a discovery keyring cannot be used to encrypt. So this example constructs a
+    //    non-discovery keyring to encrypt with. For more information on MRK
     //    multi-keyrings, see the MultiRegionKeyMultiKeyringExample in this directory.
-    //    Though this is an "MRK multi-keyring", we do not need to provide multiple keys,
-    //    and can use single-region KMS keys. We will provide a single key here; this
-    //    can be either an MRK or a single-region key.
+    //    Though this is an "MRK multi-keyring", you do not need to provide multiple keys,
+    //    and can use single-Region KMS keys. This example provides a single key here; this
+    //    can be either an MRK or a single-Region key.
     Keyring encryptKeyring = AwsKmsMrkMultiKeyring
       .builder()
       .generator(keyArn)
@@ -65,9 +67,11 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
     //    do different jobs, and you can use either one, both, or neither:
     //
     //    - doNothingPrefix(":") is a naming rule. Every attribute whose name starts with this text
-    //      is treated as doNothing, without being listed anywhere. It lets you add new unsigned
-    //      attributes later just by naming them with the prefix, with no configuration change. Pick
-    //      the prefix before you write any items, and do not change it afterwards.
+    //      is treated as doNothing, without being listed anywhere. The prefix is compared as plain
+    //      text: it is not a pattern, and characters such as "*" have no special meaning. It lets
+    //      you add new unsigned attributes later just by naming them with the prefix, with no
+    //      configuration change. Pick the prefix before you write any items, and do not change it
+    //      afterwards.
     //
     //    - doNothing("name", ...) lists specific attributes by name, for unsigned attributes whose
     //      names do not start with the prefix. Never remove a name from this list while items that
@@ -87,7 +91,7 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
       .doNothingPrefix(":")
       .build();
 
-    // 4. Create the DynamoDB Encryption configuration for the table we will be writing to.
+    // 4. Create the DynamoDB Encryption configuration for the table that this example writes to.
     DynamoDbTableEncryptionConfig config = DynamoDbTableEncryptionConfig
       .builder()
       .tableName(tableName)
@@ -108,7 +112,7 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
         )
         .build()
     ) {
-      // 7. Put an item into our table using the above client.
+      // 7. Put an item into the table using the above client.
       //    Before the item gets sent to DynamoDB, it will be encrypted
       //    client-side using the MRK multi-keyring.
       Map<String, AttributeValue> item = Map.of(
@@ -132,23 +136,25 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
       // 8. Construct a discovery filter.
       //    A discovery filter limits the set of encrypted data keys
       //    the keyring can use to decrypt data.
-      //    We will only let the keyring use keys in the selected AWS accounts
+      //    This example only lets the keyring use keys in the selected AWS accounts
       //    and in the `aws` partition.
-      //    This is the suggested config for most users; for more detailed config, see
+      //    This is the suggested configuration for most users; for more detailed
+      //    configuration, see
       //      https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/use-kms-keyring.html#kms-keyring-discovery
       DiscoveryFilter discoveryFilter = DiscoveryFilter.of(accountIds, "aws");
 
       // 9. Construct a discovery keyring.
-      //    Note that we choose to use the MRK discovery multi-keyring, even though
-      //    our original keyring used a single KMS key.
+      //    This example uses the MRK discovery multi-keyring, even though
+      //    the original keyring used a single KMS key.
       Keyring decryptKeyring = AwsKmsMrkDiscoveryMultiKeyring
         .builder()
         .discoveryFilter(discoveryFilter)
         .regions(regions)
         .build();
 
-      // 10. Create new DynamoDB config and client using the decrypt discovery keyring.
-      //     This is the same as the above config, except we pass in the decrypt keyring.
+      // 10. Create a new DynamoDB Encryption configuration and client using the decrypt discovery
+      //     keyring. This is the same as the above configuration, except this example passes in
+      //     the decrypt keyring.
       DynamoDbTableEncryptionConfig configForDecrypt =
         DynamoDbTableEncryptionConfig
           .builder()
@@ -172,9 +178,9 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
           )
           .build()
       ) {
-        // 11. Get the item back from our table using the client.
-        //     The client will retrieve encrypted items from the DynamoDB table, then
-        //     detect the KMS key that was used to encrypt their data keys.
+        // 11. Get the item back from the table using the client.
+        //     The client will retrieve the encrypted item from the DynamoDB table, then
+        //     detect the KMS key that was used to encrypt its data key.
         //     The client will make a request to KMS to decrypt with the encrypting KMS key.
         //     If the client has permission to decrypt with the KMS key,
         //     the client will decrypt the item client-side using the keyring
@@ -218,8 +224,8 @@ public class MultiRegionKeyDiscoveryMultiKeyringExample {
     String tableName = args[0];
     String multiRegionKeyArn = args[1];
 
-    // We will assume only 1 AWS account and 1 region will be passed into args.
-    // To add more of either, change this number, then pass them into args.
+    // This example assumes that only one AWS account and one Region are passed into args.
+    // To add more of either, change these numbers, then pass them into args.
     int numberOfAwsAccounts = 1;
     int numberOfRegions = 1;
 

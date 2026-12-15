@@ -22,8 +22,13 @@ repositories {
 }
 
 val junitVersion: String by project
+val awsSdkVersion: String by project
 
 dependencies {
+    implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
+    // The base exception reads the AWS error code and request ID from an AWS SDK exception in its cause chain.
+    implementation("software.amazon.awssdk:aws-core")
+
     testImplementation(platform("org.junit:junit-bom:$junitVersion"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

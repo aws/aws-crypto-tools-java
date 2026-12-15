@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.searchableencryption.complexexample;
 
 import java.time.Duration;
@@ -12,8 +14,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.ExampleUti
 /**
  * This file is used in an example to demonstrate complex queries you can perform using beacons. The
  * example data used is for demonstrative purposes only, and might not meet the distribution and
- * correlation uniqueness recommendations for beacons. See our documentation for whether beacons are
- * right for your particular data set:
+ * correlation uniqueness recommendations for beacons. See the DB-ESDK documentation for whether
+ * beacons are right for your particular data set:
  * https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/searchable-encryption.html#are-beacons-right-for-me
  *
  * <p>This class implements the complex example's query access patterns. The queries in this file are more
@@ -172,11 +174,11 @@ public final class QueryRequests {
     DynamoDbClient dynamoDbClient
   ) {
     // Query 3: Get meetings by date and building/floor/room
-    // Key condition: PK=employeeID SK between(date1, date2)
+    // Key condition: PK=building SK between(date1, date2)
     // Filter condition: building, floor and room each equal the given value
-    // A filter expression cannot use the primary key attributes, so instead of filtering on
-    // "SK contains building.floor.room", this query filters on the individual beacon attributes
-    // building, floor and room.
+    // A filter expression cannot use the partition key or sort key of the index being queried
+    // (here PK and SK), so instead of filtering on "SK contains building.floor.room", this query
+    // filters on the individual beacon attributes building, floor and room.
     Map<String, String> query3AttributeNames = Map.of(
       "#pk",
       "PK",
@@ -284,7 +286,7 @@ public final class QueryRequests {
     DynamoDbClient dynamoDbClient
   ) {
     // Query 5: Get meetings by email
-    // Key condition: PK1=email SK1 > 30 days ago
+    // Key condition: PK1=email SK1 more than 30 days ago (between the "MS-" prefix and that date)
     Map<String, String> query5AttributeNames = Map.of(
       "#pk1",
       "PK1",
@@ -335,7 +337,7 @@ public final class QueryRequests {
     DynamoDbClient dynamoDbClient
   ) {
     // Query 6: Get tickets by email
-    // Key condition: PK1=email SK1 > 30 days ago
+    // Key condition: PK1=email SK1 more than 30 days ago (SK1 < that date)
     Map<String, String> query6AttributeNames = Map.of(
       "#pk1",
       "PK1",
@@ -346,7 +348,7 @@ public final class QueryRequests {
       ":creatoremail",
       AttributeValue.fromS("CE-zorro@gmail.com"),
       ":thirtydaysago",
-      AttributeValue.fromS("MS-2023-03-20"),
+      AttributeValue.fromS("M-2023-03-20"),
       ":runSuffix",
       AttributeValue.fromS(ExampleUtils.runSuffix())
     );
@@ -378,7 +380,7 @@ public final class QueryRequests {
     DynamoDbClient dynamoDbClient
   ) {
     // Query 7: Get reservations by email
-    // Key condition: PK1=organizeremail SK1 > 30 days ago
+    // Key condition: PK1=organizeremail SK1 more than 30 days ago (SK1 < that date)
     Map<String, String> query7AttributeNames = Map.of(
       "#pk1",
       "PK1",
@@ -427,7 +429,8 @@ public final class QueryRequests {
     DynamoDbClient dynamoDbClient
   ) {
     // Query 8: Get time cards by email
-    // Key condition: PK1=employeeemail SK1 > 30 days ago
+    // Key condition: PK1=employeeemail SK1 more than 30 days ago (between the "TC-" prefix and
+    // that date)
     Map<String, String> query8AttributeNames = Map.of(
       "#pk1",
       "PK1",
@@ -472,8 +475,8 @@ public final class QueryRequests {
     String tableName,
     DynamoDbClient dynamoDbClient
   ) {
-    // Query 9: Get employee info by employee ID
-    // Key condition: PK1=employeeID SK starts with "E-"
+    // Query 9: Get employee information by employee ID
+    // Key condition: PK=employeeID SK starts with "E-"
     Map<String, String> query9AttributeNames = Map.of("#pk", "PK", "#sk", "SK");
     Map<String, AttributeValue> query9AttributeValues = Map.of(
       ":employee",
@@ -509,9 +512,8 @@ public final class QueryRequests {
     String tableName,
     DynamoDbClient dynamoDbClient
   ) {
-    // Query 10: Get employee info by email
-    // Key condition: PK1=email
-    // Filter condition: SK starts with "E-"
+    // Query 10: Get employee information by email
+    // Key condition: PK1=email SK1 starts with "E-"
     Map<String, String> query10AttributeNames = Map.of(
       "#pk1",
       "PK1",
@@ -588,7 +590,7 @@ public final class QueryRequests {
     String tableName,
     DynamoDbClient dynamoDbClient
   ) {
-    // Query 12: Get Ticket History by employee email
+    // Query 12: Get ticket history by employee email
     // Key condition: PK1=CreatorEmail
     // Filter condition: PK=TicketNumber
     Map<String, String> query12AttributeNames = Map.of(
@@ -632,8 +634,8 @@ public final class QueryRequests {
     DynamoDbClient dynamoDbClient
   ) {
     // Query 13: Get ticket history by assignee email
-    // Key condition: PK=AssigneeEmail
-    // Filter condition: PK=ticketNumber
+    // Key condition: PK2=AssigneeEmail
+    // Filter condition: PK=TicketNumber
     Map<String, String> query13AttributeNames = Map.of(
       "#pk2",
       "PK2",
@@ -702,7 +704,7 @@ public final class QueryRequests {
 
     // GSIs do not update instantly
     // so if the results come back empty
-    // we retry after a short sleep
+    // this example retries after a short sleep
     int maxQueryAttempts = 10;
     Duration pollInterval = Duration.ofMillis(20);
     List<Map<String, AttributeValue>> query14Items = List.of();
@@ -721,7 +723,7 @@ public final class QueryRequests {
 
     // Assert 1 item was returned: `employee1`. This also fails if every attempt came back empty.
     assert query14Items.size() == 1;
-    // Known value test: assert some properties on one of the items
+    // Known value test: Assert some properties on one of the items
     Map<String, AttributeValue> employee1 = itemWithPartitionKey(
       query14Items,
       ExampleUtils.uniquePartitionKey("employee1")
@@ -809,10 +811,10 @@ public final class QueryRequests {
   ) {
     // Query 17: Get tickets updated within the last 24 hours
     // Key condition: PK3 = Severity, SK3 > 24 hours ago
-    // (For the sake of this example, we will assume
+    // (For the sake of this example, assume
     //  the date is 2022-10-08T09:30:00, such that "24 hours ago"
-    //  is 2022-10-07T09:30:00, and that our sample ticket record
-    //  with TicketModTime=2022-10-07T14:32:25 will be returned.)
+    //  is 2022-10-07T09:30:00, and that the sample ticket records
+    //  with a later TicketModTime (ticket1, ticket2 and ticket4) will be returned.)
     Map<String, String> query17AttributeNames = Map.of(
       "#pk3",
       "PK3",
@@ -856,7 +858,7 @@ public final class QueryRequests {
   ) {
     // Query 18: Get projects by status, start and target date
     // Key condition: PK1 = Status, SK1 > StartDate
-    // Filter condition: TargetDelivery < TargetDate
+    // Filter condition: ProjectTarget < target date
     Map<String, String> query18AttributeNames = Map.of(
       "#pk1",
       "PK1",
@@ -943,7 +945,7 @@ public final class QueryRequests {
     String tableName,
     DynamoDbClient dynamoDbClient
   ) {
-    // Query 20: Get Project History by date range (against timecard record)
+    // Query 20: Get project history by date range (against timecard record)
     // Key condition: PK = ProjectName, SK between(date1, date2)
     Map<String, String> query20AttributeNames = Map.of(
       "#pk",
@@ -990,7 +992,7 @@ public final class QueryRequests {
     String tableName,
     DynamoDbClient dynamoDbClient
   ) {
-    // Query 21: Get Project History by role
+    // Query 21: Get project history by role
     // Key condition: PK = ProjectName
     // Filter condition: role=rolename
     Map<String, String> query21AttributeNames = Map.of(

@@ -1,0 +1,19 @@
+name: license-headers
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  # Every source file must start with the header in .github/not-grep.toml.
+  license-headers:
+    name: License headers
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: mattsb42-meta/not-grep@1.0.1
