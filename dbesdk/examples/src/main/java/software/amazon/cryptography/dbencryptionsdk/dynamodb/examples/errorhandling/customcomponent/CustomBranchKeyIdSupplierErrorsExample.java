@@ -268,10 +268,8 @@ public class CustomBranchKeyIdSupplierErrorsExample {
           .errorCode()
           .equals(Optional.of("ConditionalCheckFailedException"))
       ) {
-        System.err.println(
-          "Another application already claimed this tenant. Do not retry; resolve the claim " +
-          "first."
-        );
+        // Another application already claimed this tenant. Do not retry; resolve the claim first.
+        System.err.println(exception.getMessage());
         return;
       }
       throw exception;

@@ -258,11 +258,12 @@ public class CustomKeyringErrorsExample {
           .map(RetryKind::name)
           .orElse("unknown");
         System.err.println(
-          "The keyring " +
+          "Keyring " +
           throttledKeyring.name() +
-          " throttled the write (" +
+          " (" +
           retryKind +
-          "). Retry later with backoff."
+          "): " +
+          exception.getMessage()
         );
         return;
       }
@@ -284,10 +285,8 @@ public class CustomKeyringErrorsExample {
     try {
       itemEncryptor.decryptItem(encryptedItem);
     } catch (VerificationFailedException exception) {
-      System.err.println(
-        "The keyring rejected the item's data key; do not trust this item: " +
-        exception.getMessage()
-      );
+      // The keyring rejected the item's data key; do not trust this item.
+      System.err.println(exception.getMessage());
       return;
     }
     throw new IllegalStateException(
