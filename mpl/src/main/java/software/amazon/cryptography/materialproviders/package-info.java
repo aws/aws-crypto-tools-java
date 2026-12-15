@@ -18,6 +18,9 @@
  *       software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException};
  *       message text is not a contract. The library reports misuse the standard Java way: a null
  *       argument throws {@link NullPointerException}.
+ *   <li>Types with several fields build themselves with a static {@code builder()}. Builders are
+ *       not thread-safe, and {@code build()} reports a missing member with {@link
+ *       software.amazon.cryptography.materialproviders.exceptions.ValidationException}.
  * </ul>
  */
 package software.amazon.cryptography.materialproviders;
