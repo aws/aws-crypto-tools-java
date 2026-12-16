@@ -264,9 +264,22 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   branch tree on top) in a temporary worktree and reviewed three parts.
 - Cost: wasted time, about 20 minutes, and a review in three parts instead of one.
 - Root cause: missing script support (argument size, no way to exclude merged-in files, no path filter).
+- Second occurrence: 2026-12-15, NamingSweep (run 2026-12-15-1). The range was 435 KB (a 208 KB dbesdk rename commit and a 155 KB license-header commit among others); I built five throwaway slice commits in a temporary worktree again, about 15 minutes.
 - Proposed fix: `skills/dbesdk-native-java-pre-review/scripts/autosde-review.sh`: build the payload with
   `jq -n --rawfile diff <tmpfile>` (or `--slurpfile`) instead of `--arg diff "$diff"`, and accept optional pathspecs after
   the session id (`autosde-review.sh <repo> <base> <out> [session] [-- <pathspec>...]`) so a component can be reviewed in
   parts or exclude files taken verbatim from main. In SKILL.md section 1, add: "For a merge of origin/main, pass the
   merge's first parent as the base and exclude the files taken from main verbatim with pathspecs."
+- Status: open
+
+## HF-20: The done-check's trust-ledger check counts test files changed only by a license header or a rename
+- Date / component: 2026-12-15, NamingSweep (run 2026-12-15-1)
+- What happened: `set-status NamingSweep done` required a TRUSTED or SUSPECT entry for 56 changed test files; 33 of them
+  changed only by the two license-header lines. I restarted the component with `--paths` listing the 23 files with other
+  changes, and probed the four of those that had no entry.
+- Cost: wasted time (about 15 minutes) and a long `--paths` list that hides the reason
+- Root cause: missing script support
+- Proposed fix: `skills/dbesdk-native-java-unattended-loop/scripts/loop_state.py`, the trust-ledger check: ignore a test
+  file whose diff against the base, with `git diff -M`, only adds or removes the license header lines from
+  `.github/not-grep.toml`, and follow renames so a moved test file keeps its entries.
 - Status: open

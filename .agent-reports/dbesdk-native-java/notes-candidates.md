@@ -70,3 +70,10 @@ Source: `DynamoDbMiddlewareSupport.dfy` 140-178, `FilterExpr.dfy` `GetBeaconKeyI
 `QueryRequest.Builder.expressionAttributeValues(map)` stores `ExpressionAttributeValueMapCopier.copy(map)`, an
 unmodifiable copy, so one mutable map can be reused across several `build()` calls. Source: dynamodb 2.31.48
 `QueryRequest.java` 2911-2912; used in `DynamoDbTableEncryptionConfig.partitionQueries` (run 2026-12-14-2).
+
+## 2026-12-15 | AwsServiceException.getMessage() is decorated; rawMessage() and awsErrorDetails().errorMessage() are not
+`getMessage()` appends "(Service: ..., Status Code: ..., Request ID: ...)" and "(SDK Attempt Count: n)" to `rawMessage()`
+(or to `errorMessage()` when the raw message is null). The JSON unmarshaller sets the raw message to the service's text, or
+to "Service returned error code <code>" when it is blank. Source: aws-core 2.31.48 `AwsServiceException.java` 63-84,
+sdk-core `SdkException.rawMessage()`; used in `mpl/.../internal/AwsErrors.from` (D-108, run 2026-12-15-1).
+
