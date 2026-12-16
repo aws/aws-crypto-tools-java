@@ -111,7 +111,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: aws/aws-crypto-tools-commons
-          ref: lucmcdon/test-server-infra
+          ref: main
           path: commons
       - name: Check every branch on a changed line was taken
         if: github.event_name == 'pull_request'
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: aws/aws-crypto-tools-commons
-          ref: lucmcdon/test-server-infra
+          ref: main
           path: commons
       - name: Run the tests, one coverage file per test
         env:
@@ -198,7 +198,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: aws/aws-crypto-tools-commons
-          ref: lucmcdon/test-server-infra
+          ref: main
           path: commons
       - name: Choose the classes that the pull request changes
         if: github.event_name == 'pull_request'
@@ -267,14 +267,13 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    uses: aws/aws-crypto-tools-commons/.github/workflows/duvet-test-reach-reusable.yml@lucmcdon/test-server-infra
+    uses: aws/aws-crypto-tools-commons/.github/workflows/duvet-test-reach-reusable.yml@main
     with:
       library: mpl
       language: java
       source: mpl/src/main/java
       local-java-tests: mpl/src/test/java
       artifacts: per-test-coverage-mpl
-      commons-ref: lucmcdon/test-server-infra
       runner: ubuntu-latest
 
   test-server:
