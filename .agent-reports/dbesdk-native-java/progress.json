@@ -274,8 +274,8 @@
         "mpl/src/test/java/**/oldapi/materialproviders/KmsKeyringsNativeApiTest.java",
         "mpl/src/test/java/**/keystore/DynamoDbKeyStoreTest.java"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-15T23:09:54Z"
+      "status": "done",
+      "updated": "2026-12-16T00:15:45Z"
     },
     "D109-StructuredEncryptionErrorCode": {
       "attempts": {},
@@ -286,8 +286,8 @@
       "paths": [
         "structured-encryption/src/test/java/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-16T00:03:07Z"
+      "status": "done",
+      "updated": "2026-12-16T00:15:54Z"
     },
     "D117-D121-D122-Followups": {
       "attempts": {},
