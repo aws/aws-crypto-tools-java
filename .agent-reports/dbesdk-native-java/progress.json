@@ -207,6 +207,18 @@
       "status": "done",
       "updated": "2026-12-04T01:59:13Z"
     },
+    "ClientIdGuardTest": {
+      "attempts": {},
+      "base": "3e52f096da2a578400ea208d564bbce6e4b67053",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "test-server/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-16T21:24:49Z"
+    },
     "ComponentResources": {
       "attempts": {},
       "base": "e99a0c220aa7894aac1e760c993ecf2ecb8530bc",

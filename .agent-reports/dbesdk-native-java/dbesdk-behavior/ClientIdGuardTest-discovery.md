@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: not applicable (test-server test); DB-ESDK origin/main b2ae6f06 read for this run.
+- [x] 2. Smithy models: commons test-server model's `GenericServerError`; unchanged.
+- [x] 3. .dfy files: none involved.
+- [x] 4. Contracts: the test-server contract in §1.
+- [x] 5. Tests: `ClientIdGuardPropertyTest`; probe (guard returns null) in the trust ledger.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: the wrapper maps every failure to `GenericServerError` (§1).
+- [x] 8. Non-goals: §2.
+- [x] 9. Spec written: ClientIdGuardTest.md.
+- [x] 10. Source pointers: `test-server/dbesdk/.../handler/ClientIdGuard.java`, `.../error/OperationWrapper.java`, `.../error/ErrorClassifier.java`.
+- [x] 11. Decisions: D-134 approved; none new.

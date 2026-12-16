@@ -1744,9 +1744,9 @@
     {
       "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ClientIdGuardPropertyTest.java",
       "test": "missingOrUnknownClientIdIsRejectedWithoutSideEffects",
-      "component": "test-server",
-      "status": "UNREVIEWED",
-      "probe": null
+      "component": "ClientIdGuardTest",
+      "status": "TRUSTED",
+      "probe": "guard returned null instead of throwing GenericServerError; failed (before D-134 it passed)"
     },
     {
       "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/CreateClientFailurePropertyTest.java",
@@ -6546,9 +6546,9 @@
     {
       "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ClientIdGuardPropertyTest.java",
       "test": "missingOrUnknownClientIdIsRejectedWithoutSideEffects",
-      "component": "NamingSweep",
-      "status": "SUSPECT",
-      "probe": "NamingSweep G1: ClientIdGuard.resolve returning null instead of throwing GenericServerError still passed (the null client fails later with another exception); the test does not pin the error kind"
+      "component": "ClientIdGuardTest",
+      "status": "TRUSTED",
+      "probe": "guard returned null instead of throwing GenericServerError; failed (before D-134 it passed)"
     },
     {
       "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ErrorMappingPropertyTest.java",
