@@ -7,8 +7,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.excepti
 
 /**
  * RFC 5869 HKDF (extract-then-expand). The DB-ESDK derives the Field Root Key
- * and the Commit Key with this KDF (StructuredEncryption behavior spec §4.3,
- * §4.5). The hash is chosen by the caller via a JCA Mac algorithm name (e.g.
+ * and the Commit Key with this KDF (Crypt.dfy {@code Crypt} and
+ * {@code GetCommitKey}). The hash is chosen by the caller via a JCA Mac algorithm name (e.g.
  * {@code HmacSHA384}, {@code HmacSHA512}), matching the algorithm suite.
  *
  * <p>An absent salt means a string of HashLen zero bytes, per RFC 5869 §2.2 —

@@ -2,7 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.intern
 
 /**
  * The algorithm-suite facts the structured-encryption pipeline needs, resolved
- * from the MPL suite by the caller (StructuredEncryption behavior spec §2, §4).
+ * from the MPL suite by the caller (Header.dfy {@code GetAlgorithmSuite}).
  * Keeping this a plain descriptor keeps the crypto pipeline free of any MPL
  * dependency: the seam that owns the CMM populates these from the real suite.
  *

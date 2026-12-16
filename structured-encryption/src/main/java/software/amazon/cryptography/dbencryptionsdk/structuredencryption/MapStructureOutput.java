@@ -9,7 +9,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
  * decrypted), the {@code cryptoSchema} recovered by splitting the result, and the
  * {@link ParsedHeader}. The schema maps each authenticated field to its Crypto
  * Action — every field except DO_NOTHING ones — so a decrypt caller learns the
- * action each field was actually processed under (behavior spec §1).
+ * action each field was actually processed under (StructuredEncryption.smithy
+ * {@code DecryptStructureOutput}).
  */
 public record MapStructureOutput(
   Map<String, Terminal> structure,

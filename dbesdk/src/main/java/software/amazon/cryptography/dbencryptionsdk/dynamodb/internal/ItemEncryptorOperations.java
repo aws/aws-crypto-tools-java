@@ -17,7 +17,9 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
 /**
  * The pure (MPL-free) operations of the DynamoDbItemEncryptor: encryption-context
  * construction, crypto/authenticate schema construction, and plaintext detection
- * (DynamoDbItemEncryptor behavior spec sections 3 to 5). These are the pieces the
+ * (AwsCryptographyDbEncryptionSdkDynamoDbItemEncryptorOperations.dfy: {@code
+ * MakeEncryptionContextForEncrypt}, {@code ConfigToCryptoSchema}, {@code IsPlaintextItem}
+ * and their helpers). These are the pieces the
  * CMM-facing EncryptItem/DecryptItem seam composes with material resolution and the
  * StructuredEncryption core.
  *

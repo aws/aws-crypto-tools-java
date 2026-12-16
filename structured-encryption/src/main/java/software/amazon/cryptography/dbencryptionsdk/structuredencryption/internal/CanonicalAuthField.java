@@ -2,7 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.intern
 
 /**
  * A field in canonical form on the decrypt path, before the header legend has
- * resolved its crypto action (StructuredEncryption behavior spec §4.2, §4.7).
+ * resolved its crypto action (Util.dfy {@code CanonAuthItem}; Canonize.dfy).
  * Sorted by {@code canonicalPath}, then walked against the legend to produce
  * {@link CanonicalField}s.
  */

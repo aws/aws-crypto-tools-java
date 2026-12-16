@@ -34,7 +34,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.He
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader;
 
 /**
- * The StructuredEncryption path operations (behavior spec §1–§2, §4). Callers
+ * The StructuredEncryption path operations ({@code EncryptPathStructure} and
+ * {@code DecryptPathStructure} in AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy). Callers
  * supply resolved materials (a data key, suite descriptor, EDKs, signing keys);
  * the CMM and the V2 encryption-context CMM wrapping live at the seam above this
  * class, so the pipeline itself has no MPL dependency.

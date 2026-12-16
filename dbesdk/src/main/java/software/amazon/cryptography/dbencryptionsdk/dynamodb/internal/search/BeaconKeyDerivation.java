@@ -9,7 +9,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto.
 
 /**
  * Derives the per-beacon HMAC keys that the {@link StandardBeaconHasher} primitive consumes
- * (BeaconKeyMaterials behavior spec §2). From a single beacon key (retrieved elsewhere
+ * (SearchInfo.dfy {@code GetBeaconKey}). From a single beacon key (retrieved elsewhere
  * from the key store), each standard beacon gets its own key via HKDF-SHA512.
  *
  * <p>Scope: the pure HKDF-SHA512 derivation only. Retrieving the beacon key from the key

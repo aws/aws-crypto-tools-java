@@ -17,8 +17,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Unsuppor
  *
  * <p>This is the write-value core (the Dafny {@code hash}/{@code TryConstructors}/
  * {@code TryConstructor}/{@code PartValueCalc}). The read-path query helpers
- * ({@code GetBeaconValue}, prefix-based part parsing) are a separate slice; see the B3
- * behavior spec.
+ * ({@code GetBeaconValue}, prefix-based part parsing) are a separate slice
+ * (CompoundBeacon.dfy).
  */
 public final class CompoundBeaconAssembler {
 

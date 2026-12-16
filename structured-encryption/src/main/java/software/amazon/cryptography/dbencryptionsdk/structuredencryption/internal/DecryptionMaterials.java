@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 
 /**
  * Resolved decryption materials — the output of a CMM's DecryptMaterials, passed
- * to the pipeline as plain data (StructuredEncryption behavior spec §2). The
+ * to the pipeline as plain data. The
  * suite here governs all decryption crypto and may differ from the header's.
  *
  * @param plaintextDataKey the data key, or {@code null} when the CMM returned none

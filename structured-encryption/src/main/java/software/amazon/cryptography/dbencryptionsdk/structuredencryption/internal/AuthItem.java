@@ -2,7 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.intern
 
 /**
  * A field to decrypt: its path, value, and authenticate action
- * (StructuredEncryption behavior spec §1). The caller only states SIGN vs
+ * (StructuredEncryption.smithy {@code AuthItem}). The caller only states SIGN vs
  * DO_NOT_SIGN; the actual crypto action is recovered from the header legend.
  */
 public record AuthItem(Path key, Terminal data, AuthenticateAction action) {}

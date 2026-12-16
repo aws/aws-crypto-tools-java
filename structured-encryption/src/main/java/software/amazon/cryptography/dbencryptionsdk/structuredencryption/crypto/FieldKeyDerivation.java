@@ -10,7 +10,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.excepti
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.SecurityProviderException;
 
 /**
- * Derives per-field encryption keys (StructuredEncryption behavior spec §4.3).
+ * Derives per-field encryption keys (Crypt.dfy {@code FieldKey}, {@code FieldKeyNonce}).
  * Two steps that must reproduce the Dafny bytes exactly:
  *
  * <ol>
@@ -36,7 +36,7 @@ public final class FieldKeyDerivation {
   private static final int NONCE_SIZE = 12;
   private static final int FIELD_KEY_SIZE = CIPHER_KEY_SIZE + NONCE_SIZE; // 44
 
-  // offset * 3 must fit the nonce's unsigned 32-bit counter (behavior spec §4.3).
+  // offset * 3 must fit the nonce's unsigned 32-bit counter (Crypt.dfy ONE_THIRD_MAX_INT).
   private static final int MAX_OFFSET = 1431655765;
 
   private FieldKeyDerivation() {}

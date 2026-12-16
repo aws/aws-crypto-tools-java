@@ -19,7 +19,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoA
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
 
 /**
- * DynamoDB attribute serialization (DynamoToStruct behavior spec): converts a
+ * DynamoDB attribute serialization (DynamoToStruct.dfy): converts a
  * DynamoDB {@link AttributeValue} to/from a StructuredEncryption {@link Terminal}
  * (value bytes + a 2-byte type id).
  *
@@ -84,7 +84,7 @@ public final class DynamoToStruct {
 
   /**
    * Convert a DynamoDB item to a terminal map for the structured-encryption
-   * pipeline (DynamoToStruct behavior spec §6). {@code DO_NOTHING} attributes are
+   * pipeline (DynamoToStruct.dfy {@code ItemToStructured2}). {@code DO_NOTHING} attributes are
    * omitted — they are neither signed nor encrypted — unless they carry the
    * reserved prefix. Every other attribute (including those absent from
    * {@code actions}) becomes a terminal.
@@ -109,7 +109,7 @@ public final class DynamoToStruct {
 
   /**
    * Rebuild the DynamoDB item to store from an encrypted structured map
-   * (DynamoToStruct behavior spec §6). Each {@code ENCRYPT_AND_SIGN} attribute is
+   * (DynamoToStruct.dfy {@code StructuredToItemEncrypt}). Each {@code ENCRYPT_AND_SIGN} attribute is
    * replaced by the encrypted terminal serialized back to an attribute; every
    * other original attribute passes through unchanged, including a reserved
    * {@code aws_dbe_*} one such as the beacon version tag {@code aws_dbe_v_1}
@@ -138,7 +138,7 @@ public final class DynamoToStruct {
 
   /**
    * Rebuild the plaintext DynamoDB item from a decrypted structured map
-   * (DynamoToStruct behavior spec §6). Each {@code ENCRYPT_AND_SIGN} attribute is
+   * (DynamoToStruct.dfy {@code StructuredToItemDecrypt}). Each {@code ENCRYPT_AND_SIGN} attribute is
    * replaced by its decrypted value; other original attributes pass through; the
    * reserved header/footer attributes are dropped (they are reserved-prefix in
    * {@code orig}, and any structured entry absent from {@code orig} is ignored).

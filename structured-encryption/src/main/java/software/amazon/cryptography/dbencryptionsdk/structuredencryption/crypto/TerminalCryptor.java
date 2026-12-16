@@ -13,7 +13,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
 
 /**
  * Encrypts and decrypts a single terminal value with AES-256-GCM
- * (StructuredEncryption behavior spec §4.4). The canonical path is the AAD, so
+ * (Crypt.dfy {@code EncryptTerminal}, {@code DecryptTerminal}). The canonical path is the AAD, so
  * a value can only be decrypted at the same path it was encrypted at.
  *
  * <p>An encrypted terminal's value is {@code originalTypeId(2) ++ ciphertext ++

@@ -1,7 +1,7 @@
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto;
 
 /**
- * Constant-time byte-array equality (StructuredEncryption behavior spec §4.9).
+ * Constant-time byte-array equality (Util.dfy {@code ConstantTimeEquals}).
  * Used where a timing side channel would leak secret-dependent information —
  * header commitment verification and recipient-tag comparison. The comparison
  * accumulates differences over every byte rather than returning early.

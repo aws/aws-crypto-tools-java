@@ -22,7 +22,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
 
 /**
  * Serializes and parses the structured-encryption header, and computes and
- * verifies its commitment (StructuredEncryption behavior spec §4.5).
+ * verifies its commitment (Header.dfy {@code Serialize}, {@code PartialDeserialize},
+ * {@code CalculateHeaderCommitment}, {@code verifyCommitment}).
  *
  * <p>The full header is the partial header followed by a 32-byte commitment,
  * the first 32 bytes of an HMAC (SHA-384 for both DB-ESDK suites) over the
@@ -177,7 +178,7 @@ public final class Header {
   }
 
   // Encryption context is serialized with entries in ascending order of the
-  // keys' UTF-8 bytes (behavior spec §4.5) — not Java string order, which
+  // keys' UTF-8 bytes (Header.dfy SerializeContext, BytesLess) — not Java string order, which
   // differs for multi-byte keys.
   /**
    * Whether the header can hold this encryption context: fewer than 65536 entries, and each key and

@@ -17,7 +17,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
 
 /**
  * Builds the version-2 encryption-context entries a record's
- * SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT fields contribute (behavior spec §4.8).
+ * SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT fields contribute
+ * (AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy {@code GetV2EncryptionContext}).
  * For each such field it adds an {@code aws-crypto-attr.<dotted-path>} entry
  * whose value is the field's type-specific string encoding, plus a single
  * {@code aws-crypto-legend} entry — one character per attribute, in the order

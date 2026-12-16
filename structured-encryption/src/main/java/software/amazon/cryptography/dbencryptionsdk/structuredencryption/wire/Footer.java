@@ -27,7 +27,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoA
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
 
 /**
- * Builds and verifies the footer (StructuredEncryption behavior spec §4.6). The
+ * Builds and verifies the footer (Footer.dfy {@code CreateFooter}, {@code validate}). The
  * footer terminal value is the recipient tags (one 48-byte HMAC per encrypted
  * data key, in signing-key order) followed by an optional 103-byte ECDSA
  * signature. Both are computed over the canonical hash — SHA-384 of the

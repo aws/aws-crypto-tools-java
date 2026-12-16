@@ -9,7 +9,8 @@ import java.util.function.Supplier;
 /**
  * Resolved encryption materials — the output of a CMM's GetEncryptionMaterials,
  * passed to the pipeline as plain data so the pipeline needs no MPL dependency
- * (StructuredEncryption behavior spec §2). The full {@code encryptionContext} is
+ * (AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy
+ * {@code GetStructuredEncryptionMaterials}). The full {@code encryptionContext} is
  * the footer AAD; the header stores it minus {@code requiredEncryptionContextKeys}.
  *
  * @param plaintextDataKey the data key, or {@code null} when the CMM returned none

@@ -2,5 +2,5 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.intern
 
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
 
-/** A field to encrypt: its path, value, and crypto action (StructuredEncryption behavior spec §1). */
+/** A field to encrypt: its path, value, and crypto action (StructuredEncryption.smithy {@code CryptoItem}). */
 public record CryptoItem(Path key, Terminal data, CryptoAction action) {}

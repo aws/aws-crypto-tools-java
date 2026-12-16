@@ -18,7 +18,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Security
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 
 /**
- * A standard beacon (Beacon behavior spec §2; BeaconValueLocation spec): maps a plaintext
+ * A standard beacon (Beacon.dfy {@code StandardBeacon}): maps a plaintext
  * value in a DynamoDB item to a truncated keyed hash — the "beacon value" — that can be
  * equality-queried without decrypting. The beacon locates its source value in the item via
  * a {@link TerminalLocation}, serializes it, and hashes it under a per-beacon HMAC key, keeping the

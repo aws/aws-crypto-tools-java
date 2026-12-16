@@ -11,7 +11,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidI
 
 /**
  * A terminal location: the parsed form of a beacon's source-value path into a DynamoDB
- * item (BeaconValueLocation behavior spec §1–§3). A location string like
+ * item (TermLoc.dfy {@code MakeTermLoc}, {@code TermToAttr}). A location string like
  * {@code "a.b[3].c"} parses to a list of {@link Selector}s whose first element is always
  * a map key; locating a value walks the item along those selectors.
  *

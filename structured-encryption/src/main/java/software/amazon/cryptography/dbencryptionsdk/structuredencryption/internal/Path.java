@@ -7,10 +7,10 @@ import java.util.List;
  * segments are used (flat maps): a top-level DynamoDB attribute is a single
  * segment whose value is the attribute name. Nested-path support is a later
  * additive change — the Dafny source only enables the map-member segment
- * variant (StructuredEncryption behavior spec §1, §5).
+ * variant (Paths.dfy {@code Selector}).
  *
  * <p>The segment list order is significant: it drives the canonical-path
- * encoding (behavior spec §4.1), which is both the AES-GCM AAD and the sort key.
+ * encoding (Paths.dfy {@code CanonPath}), which is both the AES-GCM AAD and the sort key.
  */
 public record Path(List<String> segments) {
   public Path {

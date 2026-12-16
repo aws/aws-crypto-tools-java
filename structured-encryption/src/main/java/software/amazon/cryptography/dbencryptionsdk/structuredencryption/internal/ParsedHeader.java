@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * The header information a path/map operation parsed or produced, returned
- * alongside the structure (StructuredEncryption behavior spec §4.5). Mirrors the
+ * alongside the structure. Mirrors the
  * Dafny {@code ParsedHeader}, expressed in native types so the pipeline stays
  * MPL-free: {@code algorithmSuite} stands in for the Dafny suite id, and the two
  * contexts capture the version-2 distinction — {@code storedEncryptionContext}

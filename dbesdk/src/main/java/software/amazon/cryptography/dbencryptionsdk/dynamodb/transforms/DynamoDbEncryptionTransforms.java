@@ -77,8 +77,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoA
 /**
  * The DynamoDB-SDK integration layer: wraps DynamoDB request/response objects,
  * encrypting items before a write reaches DynamoDB and decrypting them after a
- * read. Mirrors the Dafny {@code DynamoDbEncryptionTransforms} middleware; see
- * the DynamoDbEncryptionTransforms behavior spec.
+ * read. Mirrors the Dafny {@code DynamoDbEncryptionTransforms} middleware
+ * (DynamoDbEncryptionTransforms/src/, one {@code *Transform.dfy} per operation).
  *
  * <p>A table with a {@link software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconConfig}
  * gets its signed beacons and version tag before encryption and its encrypted beacons after, and

@@ -214,7 +214,7 @@ class DynamoDbItemEncryptorTest {
     }
   }
 
-  // FORCE_PLAINTEXT_WRITE returns the item unchanged, with no header (behavior spec §3 step 4).
+  // FORCE_PLAINTEXT_WRITE returns the item unchanged, with no header (Dafny EncryptItem).
   @Test
   void forcePlaintextWriteReturnsTheItem() {
     assertEquals(
@@ -225,7 +225,7 @@ class DynamoDbItemEncryptorTest {
     );
   }
 
-  // A plaintext item is rejected unless the policy allows plaintext reads (behavior spec §4 step 4).
+  // A plaintext item is rejected unless the policy allows plaintext reads (Dafny DecryptItem).
   @Test
   void plaintextReadDependsOnThePolicy() {
     assertEquals(
@@ -286,7 +286,7 @@ class DynamoDbItemEncryptorTest {
   }
 
   // The primary key check comes before the plaintext policies, so an item without its key never
-  // passes through (Dafny EncryptItem and DecryptItem check it first; behavior spec §3, §4 step 1).
+  // passes through (Dafny EncryptItem and DecryptItem check it first).
   @Test
   void missingKeyFailsBeforeThePlaintextPolicy() {
     Map<String, AttributeValue> keyless = Map.of(
@@ -364,7 +364,7 @@ class DynamoDbItemEncryptorTest {
     );
   }
 
-  // Exactly one of keyring and CMM (behavior spec §2 item 1).
+  // Exactly one of keyring and CMM (DynamoDbItemEncryptor/src/Index.dfy DynamoDbItemEncryptor).
   @Test
   void keyringAndCmmAreExclusive() {
     DynamoDbItemEncryptor.Builder both = DynamoDbItemEncryptor
@@ -390,7 +390,7 @@ class DynamoDbItemEncryptorTest {
   }
 
   // signAndIncludeInEncryptionContext without the key flag leaves the keys SIGN_ONLY, which the
-  // item encryptor rejects for a version-2 configuration (behavior spec §2 item 3).
+  // item encryptor rejects for a version-2 configuration (Index.dfy DynamoDbItemEncryptor).
   @Test
   void contextAttributeNeedsTheKeyFlag() {
     ItemEncryptionSchema schema = ItemEncryptionSchema

@@ -14,7 +14,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoA
 
 /**
  * Not public API. The MPL-free half of a DynamoDbItemEncryptor configuration and its validation
- * (DynamoDbItemEncryptor behavior spec §2). It carries the table/key names, the
+ * (DynamoDbItemEncryptor/src/Index.dfy {@code DynamoDbItemEncryptor}). It carries the table/key names, the
  * per-attribute crypto actions, the unsigned-attribute allowances, and the
  * plaintext policy — everything needed to build encryption contexts and schemas
  * and to decide signature scope. The keyring/CMM, algorithm suite, and legacy

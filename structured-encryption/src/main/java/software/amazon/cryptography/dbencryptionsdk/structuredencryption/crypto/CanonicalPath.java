@@ -6,7 +6,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
 
 /**
  * Computes the canonical path bytes for a terminal. These bytes are used in two
- * load-bearing places (StructuredEncryption behavior spec §4.1, §4.2): as the
+ * load-bearing places (Paths.dfy {@code CanonPath}; SortCanon.dfy): as the
  * AES-GCM AAD when a field is encrypted, and as the sort key that fixes field
  * ordering. A port that produces different bytes cannot decrypt Dafny-written
  * data even if every other step is correct.
@@ -21,7 +21,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
 public final class CanonicalPath {
 
   // '$' marks a map-member segment. '#' (list index) is reserved but unused,
-  // since only flat maps are supported today (behavior spec §4.1, §5).
+  // since only flat maps are supported today (Paths.dfy {@code CanonPath}).
   private static final byte MAP_SEGMENT_MARKER = 0x24;
 
   private CanonicalPath() {}

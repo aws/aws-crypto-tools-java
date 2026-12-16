@@ -19,8 +19,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Path;
 
 /**
- * Canonicalization and legend resolution (StructuredEncryption behavior spec
- * §4.2, §4.7). Both directions assign each field its canonical path and sort by
+ * Canonicalization and legend resolution (Canonize.dfy {@code
+ * EncryptionSelector}, {@code UnCanon}, {@code LegendToAction}). Both directions assign each field its canonical path and sort by
  * those bytes; decrypt then re-derives each field's crypto action from the
  * stored header legend, walked over the signed fields in canonical order.
  */
@@ -142,7 +142,7 @@ public final class Canonize {
   }
 
   // The inverse of legend resolution: one e/c/s byte per signed field, in
-  // canonical order, none for DO_NOTHING (behavior spec §4.5).
+  // canonical order, none for DO_NOTHING (Header.dfy MakeLegend).
   public static byte[] makeLegend(List<CanonicalField> sortedFields) {
     ByteArrayOutputStream legend = new ByteArrayOutputStream();
     for (CanonicalField field : sortedFields) {
