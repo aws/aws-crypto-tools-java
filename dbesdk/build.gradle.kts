@@ -67,6 +67,11 @@ val examples: SourceSet by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output + configurations.compileClasspath.get()
     runtimeClasspath += output + compileClasspath
 }
+// The library is Java 8; the examples are not held to it, so they compile with JDK 17, which
+// dbesdk-native-java.yml installs alongside 8, against the library's Java 8 classes.
+tasks.named<JavaCompile>(examples.compileJavaTaskName) {
+    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+}
 
 dependencies {
     // The format-neutral encrypt/decrypt core this library maps DynamoDB items onto.
