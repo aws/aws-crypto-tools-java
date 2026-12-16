@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2 and 2026-12-15-1)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1 and 2026-12-16-1)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -16,6 +16,8 @@ Update it at the end of every run (done items out, new decisions in).
   Never merge an examples branch. PR #16 (`dbesdk-native-java-error-handling-examples`) defines the
   error-handling API; compile its `errorhandling/` folder in a scratch copy outside the repository after
   each component and report which files compile.
+- Layout since D-130: `sel/` (package `software.amazon.cryptography.structuredencryption`), `dbesdk/`, `mpl/` on main's
+  build files; Java 8 toolchains (mpl: javac 21 `--release 8` with Error Prone). `structured-encryption/` is gone.
 - Push only with `skills/dbesdk-native-java-branching/scripts/push-branch.sh <worktree>` (never main,
   never force), after the temporary exception's five conditions (condition 1: every example on the branch
   compiles except `BasicSearchableEncryptionExample.java` (beacon component B) and
@@ -28,7 +30,7 @@ Update it at the end of every run (done items out, new decisions in).
 - Scratch compile of PR #16: the run 2026-12-10-1 report ("Scratch compile") has the init script and the
   per-file `javac` loop; the scratch folder was deleted. 15 of 24 compile (run 2026-12-10-4).
 - Local checks (JDK 21 at `/usr/lib/jvm/java-21-amazon-corretto`): `./gradlew -p dbesdk test`,
-  `./gradlew -p structured-encryption test`, `./gradlew -p mpl test` (about 27 minutes; run it only when
+  `./gradlew -p sel test`, `./gradlew -p mpl test` (about 27 minutes; run it only when
   `mpl/` changed), and in `test-server/dbesdk`:
   `./gradlew test -PmodelDir=<commons worktree>/dbesdk/test-server/model` with commons at
   `/local/home/huaye/github/aws-crypto-tools-commons-native-unverified`.
@@ -39,35 +41,39 @@ Update it at the end of every run (done items out, new decisions in).
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
 ## Read first
-`blocked.md` has no open entry. Run 2026-12-15-1's report has the current combined list: N1-N7 first, then P1-P6, run
-2026-12-12-1 items 29-37 and M1-M6. **N1 matters most: origin/main (08f87100) moved to a Java 8 toolchain, a `sel/`
-module in package `software.amazon.cryptography.structuredencryption`, Error Prone, `-Werror` and google-java-format, and
-merged PR #16's error-handling examples; it is not merged here.** Don't merge it before the operator answers N1.
+`blocked.md` has no open entry. **Run 2026-12-16-1 (D-130) is in the middle of merging origin/main and porting the branch
+to main's layout, Java 8 and format; nothing of it is pushed.** Its plan is `planning/main-port-plan.md`; its report is
+`runs/2026-12-16-1.md`. The operator's answers to N1-N7, P1-P6, items 29-37 and M1-M6 are recorded as D-130..D-157.
 
 ## Build next, in this order (one component per session when each is large; stop between components)
-Done and pushed through run 2026-12-14-2: see the earlier versions of this file in git history and the run reports.
-Run 2026-12-15-1: D108-UndecoratedAwsMessage, D109-StructuredEncryptionErrorCode and NamingSweep (with D-098, the comment
-nits and license headers on every Java file outside the examples), pushed up to da0957a6; specs in `dbesdk-behavior/`.
-1. Whatever the operator decides for N1 (merging origin/main 08f87100): it changes the toolchain, module layout and format
-   for everything after it, so do it before new feature work.
-2. When the operator has edited main's `BasicSearchableEncryptionExample.java` (D-096; exact diff in run 2026-12-14-2's
-   "Actions", line numbers now +2 for the license header) and it is merged here: drop its `examplesNotYet` entry in
-   `dbesdk/build.gradle.kts`.
-3. If approved: N2 (StructuredEncryption `Optional` accessors, with N3), N5 (`ClientIdGuardPropertyTest` pins
-   `GenericServerError`), N7 (rename `DynamoToStruct`, name from the operator), P5 (the test server's
-   `QueryOutputTransform` original request).
-4. Small, when next touching the files: `BeaconKeyIds` test gaps (no-values request, no-tenant output request, non-UTF-8
-   branch key ID).
-Scratch-compile procedure: run 2026-12-15-1's report. 14 of 24 compile at PR #16 head fa313a00 (= origin/main's examples).
+Run 2026-12-16-1's assignment (in `progress.json` `run.assignment` until run-end, and at the top of its report) is the
+plan; its components 0-2 are done and 3 is half done. Component `MainMergePort` in `progress.json` (base d46b3305).
+Commits so far, local only: c0785fd7 (decisions), f68b1066 (merge of origin/main f99a3f9f), 5df9b7a1 (sel/ move and
+package rename), 37126a21 (build files), 3d516e95, 40ce2681, dd2111d3, 4dc7f4b0 (mpl: Error Prone scope, spotless,
+duvet annotation style, Error Prone fixes), f38a045a (sel Java 8, 95 tests green), 85b78666 (dbesdk records, part 1).
+1. **Component 3, dbesdk part (next):** port `dbesdk/src/main`, `src/test` and `dbesdk/examples` to Java 8 by the plan's
+   rules: 11 sealed interfaces, 28 switches (2 with type patterns: `KeyStoreBeaconKeyProvider`, `VirtualTransforms`),
+   about 70 `instanceof` patterns (list: `git grep -nE "instanceof [A-Z][A-Za-z0-9_.<>?]* [a-z][A-Za-z0-9]*\b"`),
+   `List/Set/Map.of`/`copyOf` (main code: keep a null element failing where a public builder relied on it; tests:
+   `/tmp` script `java8coll.py` is gone, the rule is in the plan), Java 9+ calls (28 files). Compile-driven:
+   `./gradlew -p dbesdk compileJava compileTestJava compileExamplesJava`, with `-Xmaxerrs` raised by an init script.
+   Check records nested in interfaces: the converter gave their constructors package access (a record's is public).
+   Then `./gradlew -p dbesdk test` on Java 8 (jqwik 1.9.2 and ArchUnit 1.3.0 are expected to run on 8; unverified).
+   Then the test server: it stays on JDK 21 (smithy-java), consumes the Java 8 jars; `./gradlew test -PmodelDir=...`.
+2. Push after component 3 is green (`push-branch.sh`; the remote must always compile). Watch `dbesdk-native-java.yml`,
+   `sel-native-java.yml`, `license-headers.yml`, the test-server and conformance workflows.
+3. Components 4-6 of the run assignment: the examples and main's own problems (the run 2026-12-15-1 list), dropping the
+   D-012 and D-096 exclusions; D-131/D-132, D-134, D-136 (rename `DynamoToStruct` to `DynamoDbStructuredConverter`),
+   D-141 (test server `QueryOutputTransform`), D-146's message; whole-tree verification and push.
+4. Decision Q1 (below) decides whether sel and dbesdk also get spotless and Error Prone.
+5. Small, when next touching the files: `BeaconKeyIds` test gaps (no-values request, no-tenant output request, non-UTF-8
+   branch key ID); D-157-style strict UTF-8 for key IDs (M5, a later component).
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-15-1's report has the one combined list: N1-N7 (new: merging origin/main 08f87100, StructuredEncryption's
-  nullable accessors, its copied error code, D-108's blank fallback, the SUSPECT `ClientIdGuardPropertyTest`, MPL
-  `toBuilder()`, the `DynamoToStruct` class name), then P1-P6, run 2026-12-12-1 items 29-37 and M1-M6 (built as
-  recommended; reversible until answered).
-- Still the operator's as edits: the merged error-handling examples on main (D-051, D-082, D-094's lines), the footer spec
-  (D-085), D-096's example edit on main, and whether to raise the missing share-chain spec text with the DB-ESDK owners
-  (D-061).
+- Run 2026-12-16-1's report has the current list (Q1-Q4: spotless and Error Prone for sel and dbesdk, the two Error
+  Prone suppressions in mpl, the duvet comment style on main, the MPL test server's location).
+- Still the operator's as edits: the footer spec (D-085), and whether to raise the missing share-chain spec text with the
+  DB-ESDK owners (D-061).
 - Declaring `beacon-partitions` with `searchable-encryption` (O-032): rows they gate are in run 2026-12-14-2 (12 and 81).
 
 ## Only the operator can do

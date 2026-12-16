@@ -283,3 +283,22 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   file whose diff against the base, with `git diff -M`, only adds or removes the license header lines from
   `.github/not-grep.toml`, and follow renames so a moved test file keeps its entries.
 - Status: open
+
+## HF-21: The local checks and the done-check still name structured-encryption/, which main's layout replaced with sel/
+- Date / component: 2026-12-16, MainMergePort
+- What happened: D-130 moved StructuredEncryption to `sel/` (origin/main #33). `loop_state.py check_local` runs
+  `./gradlew -p structured-encryption test` only when `structured-encryption/` exists, so after the move the done-check
+  silently skips the Structured Encryption tests. dbesdk-native-java-overview "Local checks" also still says
+  `./gradlew -p structured-encryption test`, says the default `java` and JDK 21 are what the build needs (main's builds
+  use a Java 8 toolchain, plus 21 for mpl's Error Prone and 17 for pitest), and says `dbesdk` is not part of the root
+  composite (main's root `settings.gradle.kts` includes `mpl`, `sel` and `dbesdk`).
+- Cost: wasted time (small); a done-check that passes without running a module's tests
+- Root cause: wrong or out-of-date doc and script
+- Proposed fix: `skills/dbesdk-native-java-unattended-loop/scripts/loop_state.py` `check_local`: replace the
+  `structured-encryption` block with `for module in ("sel", "structured-encryption"): if (repo / module).exists(): ...`
+  running `./gradlew -p <module> test`. `context/dbesdk-native-java-overview.md` "Local checks" item 3: "**Structured
+  Encryption's tests**, from the root: `./gradlew -p sel test`." and replace the item 1 sentence about the root
+  composite with: "`dbesdk`, `sel` and `mpl` are included builds of the root `settings.gradle.kts`; `./gradlew check` at
+  the root runs all three." Add: "The builds pin a Java 8 toolchain (mpl compiles with javac 21 `--release 8` for Error
+  Prone); Gradle itself runs on JAVA_HOME 17 or 21, and finds the toolchains under `/usr/lib/jvm`."
+- Status: open

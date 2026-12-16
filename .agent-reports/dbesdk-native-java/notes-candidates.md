@@ -77,3 +77,9 @@ unmodifiable copy, so one mutable map can be reused across several `build()` cal
 to "Service returned error code <code>" when it is blank. Source: aws-core 2.31.48 `AwsServiceException.java` 63-84,
 sdk-core `SdkException.rawMessage()`; used in `mpl/.../internal/AwsErrors.from` (D-108, run 2026-12-15-1).
 
+
+## 2026-12-16 | google-java-format breaks duvet annotations unless the comment style changes
+It turns `//=` and `//#` into `// =` and `// #` and wraps long quotes onto plain `//` lines, which duvet drops. Fix: wrap
+each quote line by hand with the `// #` prefix and set `comment-style = { meta = "// =", content = "// #" }` on every
+`[[source]]` in `.duvet/config.toml` (duvet 0.4 schema `CommentStyle`). Checked in aws-crypto-tools-java `dd2111d3`:
+`mpl/scripts/duvet.sh` reports the same 1988 annotations and 3330 references before and after.
