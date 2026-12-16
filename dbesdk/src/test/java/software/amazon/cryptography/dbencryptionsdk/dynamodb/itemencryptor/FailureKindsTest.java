@@ -139,24 +139,24 @@ class FailureKindsTest {
   void anUndescribableHeaderKeepsTheNoMatchingDataKeyFailure() {
     Map<String, AttributeValue> item = new java.util.HashMap<>(encrypted());
     byte[] header = item.get("aws_dbe_head").b().asByteArray();
-    software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader parsed =
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.Header.deserialize(header);
-    software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader withShortHierarchyKey =
-      new software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader(
+    software.amazon.cryptography.structuredencryption.wire.PartialHeader parsed =
+      software.amazon.cryptography.structuredencryption.wire.Header.deserialize(header);
+    software.amazon.cryptography.structuredencryption.wire.PartialHeader withShortHierarchyKey =
+      new software.amazon.cryptography.structuredencryption.wire.PartialHeader(
         parsed.version(),
         parsed.flavor(),
         parsed.messageId(),
         parsed.legend(),
         parsed.encryptionContext(),
         List.of(
-          new software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptedDataKey(
+          new software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey(
             "aws-kms-hierarchy".getBytes(java.nio.charset.StandardCharsets.UTF_8),
             "branch".getBytes(java.nio.charset.StandardCharsets.UTF_8),
             new byte[10]
           )
         )
       );
-    byte[] partial = software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.Header.serialize(withShortHierarchyKey);
+    byte[] partial = software.amazon.cryptography.structuredencryption.wire.Header.serialize(withShortHierarchyKey);
     item.put("aws_dbe_head", AttributeValue.fromB(SdkBytes.fromByteArray(Arrays.copyOf(partial, partial.length + 32))));
 
     NoMatchingDataKeyException thrown = assertKind(
@@ -234,7 +234,7 @@ class FailureKindsTest {
     // The cause is the StructuredEncryption exception, whose cause is the MPL exception holding
     // every attempt; the deciding attempt's AWS SDK exception is that attempt's cause.
     assertEquals(
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
+      software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException.class,
       thrown.getCause().getClass()
     );
     assertSame(mpl, thrown.getCause().getCause());
@@ -293,7 +293,7 @@ class FailureKindsTest {
     // StructuredEncryption's exception, with every attempt under it, is the cause; the nested
     // throttled attempt is the third entry of failures(), with the MPL exception as its cause.
     assertEquals(
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
+      software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException.class,
       thrown.getCause().getClass()
     );
     assertSame(throttled, thrown.failures().get(2).getCause());

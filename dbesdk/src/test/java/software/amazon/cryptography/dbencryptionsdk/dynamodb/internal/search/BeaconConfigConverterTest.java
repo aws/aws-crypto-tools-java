@@ -30,7 +30,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestKeyStore;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualField;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualPart;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 class BeaconConfigConverterTest {
 

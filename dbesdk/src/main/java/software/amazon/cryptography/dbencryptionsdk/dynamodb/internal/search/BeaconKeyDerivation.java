@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto.Hkdf;
+import software.amazon.cryptography.structuredencryption.crypto.Hkdf;
 
 /**
  * Derives the per-beacon HMAC keys that the {@link StandardBeaconHasher} primitive consumes

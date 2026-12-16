@@ -17,8 +17,8 @@ import java.util.Set;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
 /**
  * DynamoDB attribute serialization (DynamoToStruct.dfy): converts a

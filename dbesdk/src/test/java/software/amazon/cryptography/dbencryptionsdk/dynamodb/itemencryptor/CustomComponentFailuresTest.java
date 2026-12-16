@@ -389,7 +389,7 @@ class CustomComponentFailuresTest {
 
     assertSame(denied, thrown.failures().get(0).getCause());
     assertSame(
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
+      software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException.class,
       thrown.getCause().getClass()
     );
     assertSame(attempts, thrown.getCause().getCause());

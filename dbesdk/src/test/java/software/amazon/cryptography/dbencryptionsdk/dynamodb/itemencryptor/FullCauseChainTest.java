@@ -42,7 +42,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Resource
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
+import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.DecryptMaterialsRequest;
 import software.amazon.cryptography.materialproviders.DecryptMaterialsResponse;
@@ -131,7 +131,7 @@ class FullCauseChainTest {
     assertEquals(
       List.of(
         AccessDeniedException.class,
-        software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException.class,
+        software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException.class,
         software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class,
         software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException.class,
         KmsException.class
@@ -158,7 +158,7 @@ class FullCauseChainTest {
     assertEquals(
       List.of(
         InvalidMaterialsException.class,
-        software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.InvalidMaterialsException.class,
+        software.amazon.cryptography.structuredencryption.exceptions.InvalidMaterialsException.class,
         software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException.class,
         software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException.class,
         KmsException.class
@@ -181,7 +181,7 @@ class FullCauseChainTest {
     String trace = printed(thrown);
     String bottom = "Caused by: " + KmsException.class.getName();
     String[] causedBy = {
-      "Caused by: " + software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.AccessDeniedException.class.getName(),
+      "Caused by: " + software.amazon.cryptography.structuredencryption.exceptions.AccessDeniedException.class.getName(),
       "Caused by: " + software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException.class.getName(),
       bottom,
     };
@@ -308,7 +308,7 @@ class FullCauseChainTest {
   void aBuildersCauseIsStoredAsGiven() {
     Throwable[] causes = {
       new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("mpl", kmsAnswer("AccessDeniedException", 400)),
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.AccessDeniedException.builder().message("se").build(),
+      software.amazon.cryptography.structuredencryption.exceptions.AccessDeniedException.builder().message("se").build(),
       ThrottlingException.builder().message("db-esdk").build(),
       kmsAnswer("AccessDeniedException", 400),
     };

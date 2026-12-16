@@ -56,7 +56,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Lit
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.StandardBeaconHasher;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 

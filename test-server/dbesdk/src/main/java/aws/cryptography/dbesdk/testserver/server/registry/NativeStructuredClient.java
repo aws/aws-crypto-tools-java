@@ -6,17 +6,17 @@ import aws.cryptography.dbesdk.testserver.server.error.DbesdkClientException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.StructuredEncryptionClient;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.MalformedHeaderOrFooterException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthItem;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthenticateAction;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.CryptoItem;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.DecryptionMaterials;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptionMaterials;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Path;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.mpl.CmmMaterialResolver;
+import software.amazon.cryptography.structuredencryption.StructuredEncryptionClient;
+import software.amazon.cryptography.structuredencryption.exceptions.MalformedHeaderOrFooterException;
+import software.amazon.cryptography.structuredencryption.internal.AuthItem;
+import software.amazon.cryptography.structuredencryption.internal.AuthenticateAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.internal.CryptoItem;
+import software.amazon.cryptography.structuredencryption.internal.DecryptionMaterials;
+import software.amazon.cryptography.structuredencryption.internal.EncryptionMaterials;
+import software.amazon.cryptography.structuredencryption.internal.Path;
+import software.amazon.cryptography.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.internal.mpl.CmmMaterialResolver;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
 
 /**

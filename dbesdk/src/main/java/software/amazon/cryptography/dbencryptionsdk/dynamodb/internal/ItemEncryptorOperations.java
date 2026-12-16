@@ -10,9 +10,9 @@ import java.util.Set;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthenticateAction;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.internal.AuthenticateAction;
+import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
 /**
  * The pure (MPL-free) operations of the DynamoDbItemEncryptor: encryption-context

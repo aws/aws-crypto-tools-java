@@ -8,8 +8,8 @@ import aws.cryptography.dbesdk.testserver.server.registry.NativeStructuredClient
 import aws.cryptography.dbesdk.testserver.server.registry.StructuredClient;
 import java.nio.ByteBuffer;
 import java.util.List;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthItem;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.CryptoItem;
+import software.amazon.cryptography.structuredencryption.internal.AuthItem;
+import software.amazon.cryptography.structuredencryption.internal.CryptoItem;
 import software.amazon.cryptography.materialproviders.cmm.DefaultCryptographicMaterialsManager;
 
 /**

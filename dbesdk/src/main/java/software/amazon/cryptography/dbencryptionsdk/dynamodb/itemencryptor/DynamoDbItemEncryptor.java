@@ -13,7 +13,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryp
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryptorCore;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.CallerComponents;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.DefaultCmm;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.Keyring;

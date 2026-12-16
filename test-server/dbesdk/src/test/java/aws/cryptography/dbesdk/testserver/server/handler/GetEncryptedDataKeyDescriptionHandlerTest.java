@@ -19,9 +19,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptedDataKey;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.Header;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader;
+import software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey;
+import software.amazon.cryptography.structuredencryption.wire.Header;
+import software.amazon.cryptography.structuredencryption.wire.PartialHeader;
 
 // Known values from DB-ESDK test/DynamoDbGetEncryptedDataKeyDescriptionTest.dfy (main 2c5c6d2e):
 // testAwsKmsHDataKey decodes to branch key version 155b7a3d-7625-4826-4302-113d1179075a.

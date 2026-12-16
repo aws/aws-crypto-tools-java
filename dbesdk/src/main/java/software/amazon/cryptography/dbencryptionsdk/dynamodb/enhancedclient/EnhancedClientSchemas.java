@@ -18,7 +18,7 @@ import software.amazon.awssdk.enhanced.dynamodb.TableMetadata;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
  * Builds an {@link ItemEncryptionSchema} from enhanced-client table schemas and their encryption

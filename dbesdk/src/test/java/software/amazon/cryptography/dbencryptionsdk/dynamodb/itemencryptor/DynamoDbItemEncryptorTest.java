@@ -150,7 +150,7 @@ class DynamoDbItemEncryptorTest {
     );
     // StructuredEncryption detected it, so its exception is the cause and has none of its own.
     assertEquals(
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException.class,
+      software.amazon.cryptography.structuredencryption.exceptions.VerificationFailedException.class,
       failure.getCause().getClass()
     );
     assertNull(failure.getCause().getCause());

@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
  * One table's transforms configuration: the names that identify its primary

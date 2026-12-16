@@ -72,7 +72,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.Dynam
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.EncryptItemResponse;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
  * The DynamoDB-SDK integration layer: wraps DynamoDB request/response objects,

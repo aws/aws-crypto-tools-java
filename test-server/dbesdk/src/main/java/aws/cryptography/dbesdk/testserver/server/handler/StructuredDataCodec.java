@@ -10,12 +10,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthItem;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.AuthenticateAction;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.CryptoItem;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Path;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.internal.AuthItem;
+import software.amazon.cryptography.structuredencryption.internal.AuthenticateAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.internal.CryptoItem;
+import software.amazon.cryptography.structuredencryption.internal.Path;
+import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
 /**
  * Maps the wire structured-data shapes onto the native StructuredEncryption types

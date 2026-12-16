@@ -35,7 +35,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceE
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
+import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
 import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 

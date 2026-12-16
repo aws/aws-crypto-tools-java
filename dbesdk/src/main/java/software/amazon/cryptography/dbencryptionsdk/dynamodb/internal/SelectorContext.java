@@ -13,7 +13,7 @@ import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
 /**
  * Turns an item's encryption context back into DynamoDB attribute values, the way a branch key ID

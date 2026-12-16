@@ -23,9 +23,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingE
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionBuilders;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptedDataKey;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.Header;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.wire.PartialHeader;
+import software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey;
+import software.amazon.cryptography.structuredencryption.wire.Header;
+import software.amazon.cryptography.structuredencryption.wire.PartialHeader;
 
 // Known values from DB-ESDK test/DynamoDbGetEncryptedDataKeyDescriptionTest.dfy (main 2c5c6d2e).
 class EncryptedDataKeyDescriptionTest {

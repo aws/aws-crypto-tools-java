@@ -29,8 +29,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Throttli
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionBuilders;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.StructuredEncryptionException;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.mpl.MplCryptographicFailures;
+import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
+import software.amazon.cryptography.structuredencryption.internal.mpl.MplCryptographicFailures;
 import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
@@ -53,7 +53,7 @@ public final class MplFailures {
     StructuredEncryptionException failure
   ) {
     if (
-      failure instanceof software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException &&
+      failure instanceof software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException &&
       mplBelow(failure) instanceof MaterialProvidersException attempts
     ) {
       return decryptMaterialsFailure(failure, attempts);
@@ -62,28 +62,28 @@ public final class MplFailures {
     // through, threw the MPL's exception for its own failure. That exception, not
     // StructuredEncryption's, is the cause, so the caller reads their own exception from getCause().
     if (
-      failure instanceof software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.CustomComponentException &&
+      failure instanceof software.amazon.cryptography.structuredencryption.exceptions.CustomComponentException &&
       failure.getCause() != null
     ) {
       return fromComponent(failure.getCause(), null);
     }
     DynamoDbEncryptionException.Builder builder = switch (failure) {
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoMatchingDataKeyException e -> NoMatchingDataKeyException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ServiceException e -> ServiceException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ThrottlingException e -> ThrottlingException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.AccessDeniedException e -> AccessDeniedException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ResourceNotFoundException e -> ResourceNotFoundException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.NoResponseException e -> NoResponseException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.ValidationException e -> ValidationException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.InvalidMaterialsException e -> InvalidMaterialsException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.MalformedHeaderOrFooterException e -> MalformedHeaderOrFooterException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.SecurityProviderException e -> SecurityProviderException.builder();
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.VerificationFailedException e -> VerificationFailedException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException e -> NoMatchingDataKeyException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.ServiceException e -> ServiceException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.ThrottlingException e -> ThrottlingException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.AccessDeniedException e -> AccessDeniedException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.ResourceNotFoundException e -> ResourceNotFoundException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.NoResponseException e -> NoResponseException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.ValidationException e -> ValidationException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.InvalidMaterialsException e -> InvalidMaterialsException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.MalformedHeaderOrFooterException e -> MalformedHeaderOrFooterException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.SecurityProviderException e -> SecurityProviderException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.VerificationFailedException e -> VerificationFailedException.builder();
       // Without a cause, StructuredEncryption's exception is all there is to keep.
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.CustomComponentException e -> CustomComponentException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.CustomComponentException e -> CustomComponentException.builder();
       // The DB-ESDK has no mismatch kind; a reproduced context that disagrees with the stored one
       // is a verification failure.
-      case software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions.EncryptionContextMismatchException e -> VerificationFailedException.builder();
+      case software.amazon.cryptography.structuredencryption.exceptions.EncryptionContextMismatchException e -> VerificationFailedException.builder();
       // InternalException, and any kind StructuredEncryption adds later.
       default -> InternalException.builder();
     };

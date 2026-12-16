@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.EncryptedDataKey;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
@@ -20,7 +20,7 @@ public final class ParsedHeaders {
   private ParsedHeaders() {}
 
   public static ParsedHeader of(
-    software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.ParsedHeader header,
+    software.amazon.cryptography.structuredencryption.internal.ParsedHeader header,
     Map<String, CryptoAction> signedAttributeActions,
     Map<String, AttributeValue> selectorContext
   ) {

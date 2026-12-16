@@ -175,7 +175,7 @@ public final class ItemEncryptorFactory {
   static ItemEncryptionSchema schema(DBEClientConfig config) {
     Map<
       String,
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction
+      software.amazon.cryptography.structuredencryption.CryptoAction
     > actions = toNativeCryptoActions(config.getAttributeActionsOnEncrypt());
     requireKeyAction(actions, config.getPartitionKeyName(), "Partition");
     if (config.getSortKeyName() != null) {
@@ -224,7 +224,7 @@ public final class ItemEncryptorFactory {
   }
 
   private static void requireKeyAction(
-    Map<String, software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction> actions,
+    Map<String, software.amazon.cryptography.structuredencryption.CryptoAction> actions,
     String keyName,
     String label
   ) {
@@ -241,7 +241,7 @@ public final class ItemEncryptorFactory {
   /** Maps the modeled {@code Map<String, CryptoAction>} onto the native crypto-action enum. */
   private static Map<
     String,
-    software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction
+    software.amazon.cryptography.structuredencryption.CryptoAction
   > toNativeCryptoActions(
     Map<
       String,
@@ -250,12 +250,12 @@ public final class ItemEncryptorFactory {
   ) {
     Map<
       String,
-      software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction
+      software.amazon.cryptography.structuredencryption.CryptoAction
     > out = new HashMap<>(modeled.size());
     modeled.forEach((name, action) ->
       out.put(
         name,
-        software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction.valueOf(
+        software.amazon.cryptography.structuredencryption.CryptoAction.valueOf(
           action.getValue()
         )
       )

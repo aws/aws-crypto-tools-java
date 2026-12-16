@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
-import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoAction;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
  * Not public API. The MPL-free half of a DynamoDbItemEncryptor configuration and its validation
