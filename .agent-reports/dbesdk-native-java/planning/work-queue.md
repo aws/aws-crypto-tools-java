@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1 and 2026-12-16-1)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1, 2026-12-16-1 and 2026-12-16-2)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -20,8 +20,8 @@ Update it at the end of every run (done items out, new decisions in).
   build files; Java 8 toolchains (mpl: javac 21 `--release 8` with Error Prone). `structured-encryption/` is gone.
 - Push only with `skills/dbesdk-native-java-branching/scripts/push-branch.sh <worktree>` (never main,
   never force), after the temporary exception's five conditions (condition 1: every example on the branch
-  compiles except `BasicSearchableEncryptionExample.java` (beacon component B) and
-  `GetEncryptedDataKeyDescriptionExample.java` (D-012)). Watch the run: it passed on 2026-12-11 at 488ab1ff (48689599421). Then watch
+  compiles; none is excluded since d3bcd28a). Last push 1d8c294b (2026-12-16): dbesdk-native-java, sel-native-java,
+  the test-server and conformance workflows green; license-headers failed in a Docker Hub pull. Then watch
   `.github/workflows/dbesdk-native-conformance.yml` with `gh run list/watch/view` (read-only): it passed on
   2026-12-10 (run 48447630113, at b218a4c; see run 2026-12-10-1 for the later push). `gh api`,
   `gh pr merge/comment/review` stay denied.
@@ -41,36 +41,35 @@ Update it at the end of every run (done items out, new decisions in).
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
 ## Read first
-`blocked.md` has no open entry. **Run 2026-12-16-1 (D-130) is in the middle of merging origin/main and porting the branch
-to main's layout, Java 8 and format; nothing of it is pushed.** Its plan is `planning/main-port-plan.md`; its report is
-`runs/2026-12-16-1.md`. The operator's answers to N1-N7, P1-P6, items 29-37 and M1-M6 are recorded as D-130..D-157.
+`blocked.md` has no open entry. **The main merge and Java 8 port (D-130, D-158) is done and pushed** (cf527bbb..1d8c294b,
+component `MainMergePort` done at c66a1030). Report: `runs/2026-12-16-2.md`; plan: `planning/main-port-plan.md`.
+Layout now: `sel/`, `dbesdk/`, `mpl/` on main's build files; sel and dbesdk main and tests on javac 8 with
+`-Xlint:all,-serial -Werror`; mpl on javac 21 `--release 8` with Error Prone and spotless; `dbesdk/examples` on a JDK 17
+toolchain (D-158) and every example compiles (no exclusions); test servers on JDK 21.
+Java 8 helpers: `dynamodb.internal.ImmutableCopies` (the `copyOf` stand-in, null-hostile on reads too), test-side
+`TestMaps` and `TestStrings` in `dbesdk/src/test/.../dynamodb/`. Local checks: `./gradlew -p dbesdk build` (includes the
+examples), `./gradlew -p sel build`, `./gradlew -p mpl test` (27 min; only when `mpl/` changed), the test server as below.
+Before the done-check, make sure no stale `structured-encryption/` folder exists in the worktree (HF-21).
 
 ## Build next, in this order (one component per session when each is large; stop between components)
-Run 2026-12-16-1's assignment (in `progress.json` `run.assignment` until run-end, and at the top of its report) is the
-plan; its components 0-2 are done and 3 is half done. Component `MainMergePort` in `progress.json` (base d46b3305).
-Commits so far, local only: c0785fd7 (decisions), f68b1066 (merge of origin/main f99a3f9f), 5df9b7a1 (sel/ move and
-package rename), 37126a21 (build files), 3d516e95, 40ce2681, dd2111d3, 4dc7f4b0 (mpl: Error Prone scope, spotless,
-duvet annotation style, Error Prone fixes), f38a045a (sel Java 8, 95 tests green), 85b78666 (dbesdk records, part 1).
-1. **Component 3, dbesdk part (next):** port `dbesdk/src/main`, `src/test` and `dbesdk/examples` to Java 8 by the plan's
-   rules: 11 sealed interfaces, 28 switches (2 with type patterns: `KeyStoreBeaconKeyProvider`, `VirtualTransforms`),
-   about 70 `instanceof` patterns (list: `git grep -nE "instanceof [A-Z][A-Za-z0-9_.<>?]* [a-z][A-Za-z0-9]*\b"`),
-   `List/Set/Map.of`/`copyOf` (main code: keep a null element failing where a public builder relied on it; tests:
-   `/tmp` script `java8coll.py` is gone, the rule is in the plan), Java 9+ calls (28 files). Compile-driven:
-   `./gradlew -p dbesdk compileJava compileTestJava compileExamplesJava`, with `-Xmaxerrs` raised by an init script.
-   Check records nested in interfaces: the converter gave their constructors package access (a record's is public).
-   Then `./gradlew -p dbesdk test` on Java 8 (jqwik 1.9.2 and ArchUnit 1.3.0 are expected to run on 8; unverified).
-   Then the test server: it stays on JDK 21 (smithy-java), consumes the Java 8 jars; `./gradlew test -PmodelDir=...`.
-2. Push after component 3 is green (`push-branch.sh`; the remote must always compile). Watch `dbesdk-native-java.yml`,
-   `sel-native-java.yml`, `license-headers.yml`, the test-server and conformance workflows.
-3. Components 4-6 of the run assignment: the examples and main's own problems (the run 2026-12-15-1 list), dropping the
-   D-012 and D-096 exclusions; D-131/D-132, D-134, D-136 (rename `DynamoToStruct` to `DynamoDbStructuredConverter`),
-   D-141 (test server `QueryOutputTransform`), D-146's message; whole-tree verification and push.
-4. Decision Q1 (below) decides whether sel and dbesdk also get spotless and Error Prone.
+1. If license-headers on 1d8c294b is still red from the Docker Hub failure, the operator re-runs it (run report,
+   "Actions"); confirm it is green before the next push.
+2. Run 2026-12-16-1's component 5, each its own small component and commit(s): D-131/D-132 (StructuredEncryption
+   `Optional` accessors and error code from the chain), D-134, D-136 (rename `DynamoToStruct` to
+   `DynamoDbStructuredConverter`), D-141 (test server `QueryOutputTransform`), D-146's message. R1 (explicit table-name
+   check in the transforms) fits here if the operator agrees.
+3. Component 6: whole-tree verification against main's CI: `ci.yml`'s mpl jobs (build, spotlessCheck, Error Prone
+   compile, per-test coverage, pitest smoke, `mpl/scripts/duvet.sh`, `apiCompatibility`, Java 11/17/21 test runs), the
+   dbesdk and sel duvet jobs (`dbesdk/scripts/duvet.sh`, needs commons `specs/dbesdk` and `cargo install duvet`), and say
+   which ran locally. Then push and watch every workflow.
+4. Decision Q1 (below) decides whether sel and dbesdk also get spotless and Error Prone; R5 folds the de-recorded classes'
+   unused `equals`/`hashCode`/`toString` and long lines into it.
 5. Small, when next touching the files: `BeaconKeyIds` test gaps (no-values request, no-tenant output request, non-UTF-8
-   branch key ID); D-157-style strict UTF-8 for key IDs (M5, a later component).
+   branch key ID); D-157-style strict UTF-8 for key IDs (M5, a later component); review 16's kept non-blocking items
+   (set-order test for `ImmutableCopies`, record `@param` tags, `Path.ofAttribute`'s copy).
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-16-1's report has the current list (Q1-Q4: spotless and Error Prone for sel and dbesdk, the two Error
+- Run 2026-12-16-2's report has the current list (R1-R5, and Q1-Q4 from run 2026-12-16-1: spotless and Error Prone for sel and dbesdk, the two Error
   Prone suppressions in mpl, the duvet comment style on main, the MPL test server's location).
 - Still the operator's as edits: the footer spec (D-085), and whether to raise the missing share-chain spec text with the
   DB-ESDK owners (D-061).
