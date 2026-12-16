@@ -238,11 +238,12 @@ class DynamoDbEncryptionTransformsTest {
     // The first encrypted attribute in the expression is named, not the alphabetically first.
     ScanRequest secretFirst = ScanRequest.builder().tableName(TABLE).filterExpression("secret = :v AND other = :v").build();
 
-    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(byKey)));
-    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(keyThenFilter)));
-    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.queryInputTransform(byName)));
-    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.scanInputTransform(scan)));
-    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.scanInputTransform(secretFirst)));
+    String refused = "Field secret is encrypted, and cannot be searched without a beacon.";
+    assertEquals(refused, refusal(() -> client.queryInputTransform(byKey)));
+    assertEquals(refused, refusal(() -> client.queryInputTransform(keyThenFilter)));
+    assertEquals(refused, refusal(() -> client.queryInputTransform(byName)));
+    assertEquals(refused, refusal(() -> client.scanInputTransform(scan)));
+    assertEquals(refused, refusal(() -> client.scanInputTransform(secretFirst)));
   }
 
   // The names that TestBeaconize does not resolve to an encrypted attribute pass unchanged: a
@@ -281,7 +282,7 @@ class DynamoDbEncryptionTransformsTest {
       .build();
 
     assertEquals("FilterExpression exceeds maximum length of 4096 characters.", refusal(() -> client.scanInputTransform(overLimit)));
-    assertEquals("Query is using encrypted field : secret.", refusal(() -> client.scanInputTransform(byName)));
+    assertEquals("Field secret is encrypted, and cannot be searched without a beacon.", refusal(() -> client.scanInputTransform(byName)));
   }
 
   // BatchWriteItemTransform.dfy 55: each put request's item is checked for reserved names.

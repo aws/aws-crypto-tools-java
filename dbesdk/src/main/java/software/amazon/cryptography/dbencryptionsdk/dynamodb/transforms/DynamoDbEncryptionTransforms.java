@@ -931,7 +931,8 @@ public final class DynamoDbEncryptionTransforms {
   // Dafny TestBeaconize, for a table with no beacons: DynamoDB holds only the ciphertext of an
   // ENCRYPT_AND_SIGN attribute, so an expression that reads one can't match. An attribute token is
   // looked up in names when it is a key there; a document path is one token and is not an
-  // attribute name. A null expression passes.
+  // attribute name. A null expression passes. Dafny's message is "Query is using encrypted field :
+  // <name>."; this one says what is missing, and reads right for a Scan too.
   private static void refuseEncryptedAttribute(TableConfig table, String expression, Map<String, String> names) {
     if (expression == null) {
       return;
@@ -941,7 +942,10 @@ public final class DynamoDbEncryptionTransforms {
         ExpressionTokenizer.Token.Attribute attribute = (ExpressionTokenizer.Token.Attribute) token;
         String name = names.getOrDefault(attribute.text(), attribute.text());
         if (isEncrypted(table, name)) {
-          throw UnsupportedRequestException.builder().message("Query is using encrypted field : " + name + ".").build();
+          throw UnsupportedRequestException
+            .builder()
+            .message("Field " + name + " is encrypted, and cannot be searched without a beacon.")
+            .build();
         }
       }
     }
