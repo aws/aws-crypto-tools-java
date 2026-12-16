@@ -274,9 +274,9 @@ public final class DynamoToStruct {
     return out.toByteArray();
   }
 
-  private static byte[] binarySetToBytes(List<SdkBytes> bs) {
-    List<byte[]> entries = new ArrayList<>(bs.size());
-    for (SdkBytes b : bs) {
+  private static byte[] binarySetToBytes(List<SdkBytes> binarySet) {
+    List<byte[]> entries = new ArrayList<>(binarySet.size());
+    for (SdkBytes b : binarySet) {
       entries.add(b.asByteArray());
     }
     entries.sort(Arrays::compareUnsigned);

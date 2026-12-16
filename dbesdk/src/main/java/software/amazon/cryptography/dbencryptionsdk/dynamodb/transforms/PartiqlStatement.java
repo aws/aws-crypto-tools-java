@@ -26,9 +26,9 @@ final class PartiqlStatement {
       return tableFromExists(s.substring(6));
     }
     int length = findTokenLength(s);
-    String cmd = asciiLower(s.substring(0, length));
+    String command = asciiLower(s.substring(0, length));
     String rest = s.substring(length);
-    switch (cmd) {
+    switch (command) {
       case "select":
         return tableFromSelect(rest);
       case "update":

@@ -446,7 +446,7 @@ public final class StandardBeaconHasher {
     return partition == 0 ? new byte[0] : new byte[] { (byte) partition };
   }
 
-  // Beacon.dfy hash: HMAC-SHA384(key, value ++ partitionBytes), first 8
+  // Beacon.dfy BeaconBase.hash: HMAC-SHA384(key, value ++ partitionBytes), first 8
   // bytes, reduced to the rightmost `lengthBits` bits as lowercase hex (BytesToHex).
   static String basicHash(
     byte[] value,

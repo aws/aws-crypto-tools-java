@@ -6,8 +6,7 @@ import java.math.BigInteger;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
- * DynamoDB number normalization, a faithful
- * port of {@code NormalizeNumber.dfy}. A DynamoDB Number is stored as its
+ * DynamoDB number normalization, a faithful port of {@code NormalizeNumber.dfy}. A DynamoDB Number is stored as its
  * normalized decimal string: the exponent is folded into the decimal point,
  * insignificant leading/trailing zeros are dropped, and the result is bounded to
  * 38 significant digits and DynamoDB's supported magnitude range. Zero
@@ -233,7 +232,7 @@ public final class NumberNormalizer {
   }
 
   private static BigInteger stringToIntInner(String s) {
-    BigInteger accumulator = BigInteger.ZERO;
+    BigInteger value = BigInteger.ZERO;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (!isDecimalDigit(c)) {
@@ -242,9 +241,9 @@ public final class NumberNormalizer {
           .message("The exponent has a character that is not a decimal digit.")
           .build();
       }
-      accumulator = accumulator.multiply(BigInteger.TEN).add(BigInteger.valueOf(c - '0'));
+      value = value.multiply(BigInteger.TEN).add(BigInteger.valueOf(c - '0'));
     }
-    return accumulator;
+    return value;
   }
 
   private static String zeros(int n) {

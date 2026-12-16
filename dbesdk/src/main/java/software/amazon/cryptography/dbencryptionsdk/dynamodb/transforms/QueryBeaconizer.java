@@ -80,7 +80,7 @@ final class QueryBeaconizer {
     String newFilterExpression = context.filterExpression();
 
     if (context.keyExpression() != null) {
-      ParsedContext pc = beaconizeParsedExpression(
+      ParsedContext parsed = beaconizeParsedExpression(
         b,
         ExpressionTokenizer.parse(context.keyExpression()),
         oldValues,
@@ -89,12 +89,12 @@ final class QueryBeaconizer {
         newValues,
         partition
       );
-      newKeyExpression = ExpressionTokenizer.toExpression(pc.expression());
-      newValues = pc.values();
-      names = pc.names();
+      newKeyExpression = ExpressionTokenizer.toExpression(parsed.expression());
+      newValues = parsed.values();
+      names = parsed.names();
     }
     if (context.filterExpression() != null) {
-      ParsedContext pc = beaconizeParsedExpression(
+      ParsedContext parsed = beaconizeParsedExpression(
         b,
         ExpressionTokenizer.parse(context.filterExpression()),
         oldValues,
@@ -103,9 +103,9 @@ final class QueryBeaconizer {
         newValues,
         partition
       );
-      newFilterExpression = ExpressionTokenizer.toExpression(pc.expression());
-      newValues = pc.values();
-      names = pc.names();
+      newFilterExpression = ExpressionTokenizer.toExpression(parsed.expression());
+      newValues = parsed.values();
+      names = parsed.names();
     }
     return new ExpressionContext(
       newKeyExpression,

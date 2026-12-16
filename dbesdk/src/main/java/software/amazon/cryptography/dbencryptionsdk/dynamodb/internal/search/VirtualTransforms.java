@@ -65,7 +65,7 @@ final class VirtualTransforms {
     return new String(out);
   }
 
-  // Dafny GetPos: a non-negative position is clamped to limit - 1; a negative one counts from the
+  // Dafny GetPos: a non-negative index is clamped to limit - 1; a negative one counts from the
   // end and is clamped to 0.
   static int clampIndex(int index, int limit) {
     if (limit == 0) {

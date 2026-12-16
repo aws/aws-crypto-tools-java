@@ -54,7 +54,7 @@ class StandardBeaconHasherTest {
   @Test
   void getHmacMatchesDafnyVector() {
     assertArrayEquals(HMAC_OF_123, StandardBeaconHasher.getHmac(VALUE_123, KEY));
-    // Partition byte appended before hashing (Beacon.dfy hash):
+    // Partition byte appended before hashing (Beacon.dfy BeaconBase.hash):
     assertArrayEquals(
       new byte[] { 42, 100, (byte) 242, 20, (byte) 188, 0, 33, 0x1d },
       StandardBeaconHasher.getHmac(new byte[] { 1, 2, 3, 1 }, KEY)
