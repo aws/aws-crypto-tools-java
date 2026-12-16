@@ -17,11 +17,11 @@ import software.amazon.cryptography.materialproviders.exceptions.Service;
  *
  * <p>StructuredEncryption makes no AWS calls itself. When the materials manager throws a Material
  * Providers Library (MPL) exception, StructuredEncryption throws its own exception of the matching
- * kind with the MPL exception as the cause, and copies the MPL exception's service details:
- * {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link #requestId()}. For a
- * failure StructuredEncryption detected itself, {@link #errorCode()} is empty and the others are
- * null. {@link #retryable()} asks the first MPL exception in the cause chain. An MPL exception of a
- * kind StructuredEncryption doesn't know becomes an {@link InternalException}.
+ * kind with the MPL exception as the cause, and copies the MPL exception's {@link #service()},
+ * {@link #resource()} and {@link #requestId()}. {@link #errorCode()} and {@link #retryable()} ask
+ * the first MPL exception in the cause chain. For a failure StructuredEncryption detected itself,
+ * every one of these is empty or false. An MPL exception of a kind StructuredEncryption doesn't
+ * know becomes an {@link InternalException}.
  */
 public abstract class StructuredEncryptionException extends RuntimeException {
 
@@ -29,41 +29,41 @@ public abstract class StructuredEncryptionException extends RuntimeException {
 
   private final Service service;
   private final Resource resource;
-  private final String errorCode;
   private final String requestId;
 
   StructuredEncryptionException(Builder<?, ?> builder) {
     super(builder.message, builder.cause);
     this.service = builder.service;
     this.resource = builder.resource;
-    this.errorCode = builder.errorCode;
     this.requestId = builder.requestId;
   }
 
-  /** The AWS service that failed or answered with the failure; null when unknown. */
-  public Service service() {
-    return service;
+  /** The AWS service that failed or answered with the failure; empty when unknown. */
+  public Optional<Service> service() {
+    return Optional.ofNullable(service);
   }
 
   /**
-   * What the failure is about, such as a KMS key or a key store table; null when unknown. Test it
+   * What the failure is about, such as a KMS key or a key store table; empty when unknown. Test it
    * with {@code instanceof}.
    */
-  public Resource resource() {
-    return resource;
+  public Optional<Resource> resource() {
+    return Optional.ofNullable(resource);
   }
 
   /**
-   * The error code AWS returned, such as {@code ThrottlingException}, or empty when there is none.
-   * The code is stable and safe to match on, unlike the message.
+   * The error code AWS returned, such as {@code ThrottlingException}, as the first MPL exception in
+   * the cause chain reads it; empty when AWS gave none or the chain has no MPL exception. The code
+   * is stable and safe to match on, unlike the message.
    */
   public Optional<String> errorCode() {
-    return Optional.ofNullable(errorCode);
+    MaterialProvidersException mpl = firstMplCause();
+    return mpl == null ? Optional.empty() : mpl.errorCode();
   }
 
-  /** The AWS request ID of the failed call; null when unknown. */
-  public String requestId() {
-    return requestId;
+  /** The AWS request ID of the failed call; empty when unknown. */
+  public Optional<String> requestId() {
+    return Optional.ofNullable(requestId);
   }
 
   /**
@@ -72,13 +72,18 @@ public abstract class StructuredEncryptionException extends RuntimeException {
    * exception.
    */
   public boolean retryable() {
+    MaterialProvidersException mpl = firstMplCause();
+    return mpl != null && mpl.retryable();
+  }
+
+  private MaterialProvidersException firstMplCause() {
     Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
     for (Throwable cause = getCause(); cause != null && seen.add(cause); cause = cause.getCause()) {
       if (cause instanceof MaterialProvidersException) {
-        return ((MaterialProvidersException) cause).retryable();
+        return (MaterialProvidersException) cause;
       }
     }
-    return false;
+    return null;
   }
 
   /**
@@ -96,7 +101,6 @@ public abstract class StructuredEncryptionException extends RuntimeException {
     private Throwable cause;
     private Service service;
     private Resource resource;
-    private String errorCode;
     private String requestId;
 
     Builder() {}
@@ -111,25 +115,19 @@ public abstract class StructuredEncryptionException extends RuntimeException {
       return self();
     }
 
-    /** Sets {@link StructuredEncryptionException#service()}. */
+    /** Sets {@link StructuredEncryptionException#service()}; null leaves it empty. */
     public B service(Service service) {
       this.service = service;
       return self();
     }
 
-    /** Sets {@link StructuredEncryptionException#resource()}. */
+    /** Sets {@link StructuredEncryptionException#resource()}; null leaves it empty. */
     public B resource(Resource resource) {
       this.resource = resource;
       return self();
     }
 
-    /** Sets {@link StructuredEncryptionException#errorCode()}; null leaves it empty. */
-    public B errorCode(String errorCode) {
-      this.errorCode = errorCode;
-      return self();
-    }
-
-    /** Sets {@link StructuredEncryptionException#requestId()}. */
+    /** Sets {@link StructuredEncryptionException#requestId()}; null leaves it empty. */
     public B requestId(String requestId) {
       this.requestId = requestId;
       return self();

@@ -238,7 +238,6 @@ public final class CmmMaterialResolver {
       .cause(failure)
       .service(failure.service().orElse(null))
       .resource(failure.resource().orElse(null))
-      .errorCode(failure.errorCode().orElse(null))
       .requestId(failure.requestId().orElse(null))
       .build();
   }

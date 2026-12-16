@@ -73,8 +73,8 @@ public final class MplFailures {
     return builderFor(failure)
       .message(failure.getMessage())
       .cause(failure)
-      .service(service(failure.service()))
-      .resource(resource(failure.resource()))
+      .service(service(failure.service().orElse(null)))
+      .resource(resource(failure.resource().orElse(null)))
       .retryKind(retryKind(failure))
       .build();
   }

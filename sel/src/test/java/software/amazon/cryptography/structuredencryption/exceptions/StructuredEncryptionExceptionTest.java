@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.structuredencryption.exceptions;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.awscore.exception.AwsServiceException;
 
 class StructuredEncryptionExceptionTest {
 
@@ -53,6 +57,41 @@ class StructuredEncryptionExceptionTest {
       .build();
 
     assertFalse(thrown.retryable());
+  }
+
+  // The error code is the first MPL exception's, read through an exception that sits between them.
+  @Test
+  void theErrorCodeComesFromTheFirstMplExceptionInTheChain() {
+    AwsServiceException awsAnswer = AwsServiceException
+      .builder()
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode("ThrottlingException").build())
+      .build();
+    ThrottlingException thrown = ThrottlingException
+      .builder()
+      .message("wrapped")
+      .cause(
+        new IllegalStateException(
+          new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down", awsAnswer)
+        )
+      )
+      .build();
+
+    assertEquals(Optional.of("ThrottlingException"), thrown.errorCode());
+  }
+
+  // A failure StructuredEncryption detected itself has no service details.
+  @Test
+  void aFailureWithNoMplExceptionHasNoServiceDetails() {
+    InternalException thrown = InternalException
+      .builder()
+      .message("bug")
+      .cause(new IllegalStateException("bug"))
+      .build();
+
+    assertEquals(Optional.empty(), thrown.service());
+    assertEquals(Optional.empty(), thrown.resource());
+    assertEquals(Optional.empty(), thrown.errorCode());
+    assertEquals(Optional.empty(), thrown.requestId());
   }
 
   // Throwable.initCause refuses only an exception as its own cause, so a chain can loop.
