@@ -9,6 +9,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
@@ -28,20 +29,127 @@ public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
   public sealed interface KeyLocation
     permits KeyLocation.Single, KeyLocation.Multi {
     /** Single-tenant: a fixed branch-key id; a query must not supply its own. */
-    record Single(String keyId) implements KeyLocation {}
+    static final class Single implements KeyLocation {
+      private final String keyId;
+
+      Single(String keyId) {
+        this.keyId = keyId;
+      }
+
+      public String keyId() {
+        return keyId;
+      }
+
+      @Override
+      public boolean equals(Object other) {
+        if (this == other) {
+          return true;
+        }
+        if (!(other instanceof Single)) {
+          return false;
+        }
+        Single that = (Single) other;
+        return Objects.equals(keyId, that.keyId);
+      }
+
+      @Override
+      public int hashCode() {
+        return Objects.hash(keyId);
+      }
+
+      @Override
+      public String toString() {
+        return "Single[keyId=" + keyId + "]";
+      }
+    }
 
     /** Multi-tenant: the branch-key id is taken from the query/item. */
-    record Multi() implements KeyLocation {}
+    static final class Multi implements KeyLocation {
+
+      Multi() {
+      }
+
+      @Override
+      public boolean equals(Object other) {
+        if (this == other) {
+          return true;
+        }
+        if (!(other instanceof Multi)) {
+          return false;
+        }
+        return true;
+      }
+
+      @Override
+      public int hashCode() {
+        return Objects.hash();
+      }
+
+      @Override
+      public String toString() {
+        return "Multi[]";
+      }
+    }
   }
 
   /** What every lookup shares: the key store and cache, the TTL, and the cache identifier inputs. */
-  public record Context(
-    BeaconKeyMaterialsSource materials,
-    long cacheTtlSeconds,
-    byte[] partitionIdBytes,
-    byte[] logicalKeyStoreNameBytes,
-    Clock clock
-  ) {}
+  public static final class Context {
+    private final BeaconKeyMaterialsSource materials;
+    private final long cacheTtlSeconds;
+    private final byte[] partitionIdBytes;
+    private final byte[] logicalKeyStoreNameBytes;
+    private final Clock clock;
+
+    public Context(BeaconKeyMaterialsSource materials, long cacheTtlSeconds, byte[] partitionIdBytes, byte[] logicalKeyStoreNameBytes, Clock clock) {
+      this.materials = materials;
+      this.cacheTtlSeconds = cacheTtlSeconds;
+      this.partitionIdBytes = partitionIdBytes;
+      this.logicalKeyStoreNameBytes = logicalKeyStoreNameBytes;
+      this.clock = clock;
+    }
+
+    public BeaconKeyMaterialsSource materials() {
+      return materials;
+    }
+
+    public long cacheTtlSeconds() {
+      return cacheTtlSeconds;
+    }
+
+    public byte[] partitionIdBytes() {
+      return partitionIdBytes;
+    }
+
+    public byte[] logicalKeyStoreNameBytes() {
+      return logicalKeyStoreNameBytes;
+    }
+
+    public Clock clock() {
+      return clock;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Context)) {
+        return false;
+      }
+      Context that = (Context) other;
+      return Objects.equals(materials, that.materials) && cacheTtlSeconds == that.cacheTtlSeconds && Objects.equals(partitionIdBytes, that.partitionIdBytes) && Objects.equals(logicalKeyStoreNameBytes, that.logicalKeyStoreNameBytes) && Objects.equals(clock, that.clock);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(materials, cacheTtlSeconds, partitionIdBytes, logicalKeyStoreNameBytes, clock);
+    }
+
+    @Override
+    public String toString() {
+      return "Context[materials=" + materials + ", cacheTtlSeconds=" + cacheTtlSeconds + ", partitionIdBytes=" + partitionIdBytes + ", logicalKeyStoreNameBytes=" + logicalKeyStoreNameBytes + ", clock=" + clock + "]";
+    }
+  }
 
   // Cache-identifier framing bytes (MPL CacheConstants.dfy).
   private static final byte RESOURCE_ID_HIERARCHICAL_KEYRING = 0x02;

@@ -64,7 +64,45 @@ public final class ItemEncryptorCore {
   }
 
   /** An item and its header; the header is null when the item passed through as plaintext. */
-  public record Result(Map<String, AttributeValue> item, ParsedHeader parsedHeader) {}
+  public static final class Result {
+    private final Map<String, AttributeValue> item;
+    private final ParsedHeader parsedHeader;
+
+    public Result(Map<String, AttributeValue> item, ParsedHeader parsedHeader) {
+      this.item = item;
+      this.parsedHeader = parsedHeader;
+    }
+
+    public Map<String, AttributeValue> item() {
+      return item;
+    }
+
+    public ParsedHeader parsedHeader() {
+      return parsedHeader;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Result)) {
+        return false;
+      }
+      Result that = (Result) other;
+      return Objects.equals(item, that.item) && Objects.equals(parsedHeader, that.parsedHeader);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(item, parsedHeader);
+    }
+
+    @Override
+    public String toString() {
+      return "Result[item=" + item + ", parsedHeader=" + parsedHeader + "]";
+    }
+  }
 
   public Map<String, AttributeValue> encrypt(Map<String, AttributeValue> plaintextItem) {
     return encryptItem(plaintextItem).item();

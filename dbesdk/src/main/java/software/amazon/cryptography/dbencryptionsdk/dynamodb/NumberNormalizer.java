@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.math.BigInteger;
+import java.util.Objects;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
@@ -60,7 +61,51 @@ public final class NumberNormalizer {
 
   // Parsed form of AAA.BBBeCCC: digits = "AAABBB", pointPosition = index of the decimal
   // point within digits, exponent = CCC.
-  private record Parsed(String digits, int pointPosition, BigInteger exponent) {}
+  private static final class Parsed {
+    private final String digits;
+    private final int pointPosition;
+    private final BigInteger exponent;
+
+    private Parsed(String digits, int pointPosition, BigInteger exponent) {
+      this.digits = digits;
+      this.pointPosition = pointPosition;
+      this.exponent = exponent;
+    }
+
+    public String digits() {
+      return digits;
+    }
+
+    public int pointPosition() {
+      return pointPosition;
+    }
+
+    public BigInteger exponent() {
+      return exponent;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Parsed)) {
+        return false;
+      }
+      Parsed that = (Parsed) other;
+      return Objects.equals(digits, that.digits) && pointPosition == that.pointPosition && Objects.equals(exponent, that.exponent);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(digits, pointPosition, exponent);
+    }
+
+    @Override
+    public String toString() {
+      return "Parsed[digits=" + digits + ", pointPosition=" + pointPosition + ", exponent=" + exponent + "]";
+    }
+  }
 
   private static String normalizePositive(String n) {
     Parsed parsed = parseNumber(n);

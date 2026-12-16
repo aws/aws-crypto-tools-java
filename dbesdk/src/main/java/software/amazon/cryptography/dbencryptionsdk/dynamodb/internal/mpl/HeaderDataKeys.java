@@ -8,6 +8,7 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
 import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
@@ -26,7 +27,51 @@ import software.amazon.cryptography.materialproviders.internal.EdkWrapping;
 public final class HeaderDataKeys {
 
   /** One encrypted data key's provider ID and, for the AWS KMS keyrings, its key; null when absent. */
-  public record Described(String keyProviderId, String keyProviderInfo, String branchKeyVersion) {}
+  public static final class Described {
+    private final String keyProviderId;
+    private final String keyProviderInfo;
+    private final String branchKeyVersion;
+
+    public Described(String keyProviderId, String keyProviderInfo, String branchKeyVersion) {
+      this.keyProviderId = keyProviderId;
+      this.keyProviderInfo = keyProviderInfo;
+      this.branchKeyVersion = branchKeyVersion;
+    }
+
+    public String keyProviderId() {
+      return keyProviderId;
+    }
+
+    public String keyProviderInfo() {
+      return keyProviderInfo;
+    }
+
+    public String branchKeyVersion() {
+      return branchKeyVersion;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Described)) {
+        return false;
+      }
+      Described that = (Described) other;
+      return Objects.equals(keyProviderId, that.keyProviderId) && Objects.equals(keyProviderInfo, that.keyProviderInfo) && Objects.equals(branchKeyVersion, that.branchKeyVersion);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(keyProviderId, keyProviderInfo, branchKeyVersion);
+    }
+
+    @Override
+    public String toString() {
+      return "Described[keyProviderId=" + keyProviderId + ", keyProviderInfo=" + keyProviderInfo + ", branchKeyVersion=" + branchKeyVersion + "]";
+    }
+  }
 
   private static final String AWS_KMS = "aws-kms";
   private static final String AWS_KMS_HIERARCHY = "aws-kms-hierarchy";

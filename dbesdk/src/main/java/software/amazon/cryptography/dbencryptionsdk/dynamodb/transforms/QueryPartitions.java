@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeSet;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -35,7 +36,45 @@ final class QueryPartitions {
   private QueryPartitions() {}
 
   /** The partition a query names, and the attribute values without {@code :aws_dbe_partition}. */
-  record Extracted(Map<String, AttributeValue> values, int partition) {}
+  static final class Extracted {
+    private final Map<String, AttributeValue> values;
+    private final int partition;
+
+    Extracted(Map<String, AttributeValue> values, int partition) {
+      this.values = values;
+      this.partition = partition;
+    }
+
+    public Map<String, AttributeValue> values() {
+      return values;
+    }
+
+    public int partition() {
+      return partition;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Extracted)) {
+        return false;
+      }
+      Extracted that = (Extracted) other;
+      return Objects.equals(values, that.values) && partition == that.partition;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(values, partition);
+    }
+
+    @Override
+    public String toString() {
+      return "Extracted[values=" + values + ", partition=" + partition + "]";
+    }
+  }
 
   /**
    * The partition a query names in {@code :aws_dbe_partition}, removed from the values (null when
@@ -130,7 +169,45 @@ final class QueryPartitions {
     return new ExpressionContext(first.keyExpression(), filter, values, first.names());
   }
 
-  private record Merged(String filter, Map<String, AttributeValue> values) {}
+  private static final class Merged {
+    private final String filter;
+    private final Map<String, AttributeValue> values;
+
+    private Merged(String filter, Map<String, AttributeValue> values) {
+      this.filter = filter;
+      this.values = values;
+    }
+
+    public String filter() {
+      return filter;
+    }
+
+    public Map<String, AttributeValue> values() {
+      return values;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Merged)) {
+        return false;
+      }
+      Merged that = (Merged) other;
+      return Objects.equals(filter, that.filter) && Objects.equals(values, that.values);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(filter, values);
+    }
+
+    @Override
+    public String toString() {
+      return "Merged[filter=" + filter + ", values=" + values + "]";
+    }
+  }
 
   // FilterExpr.dfy AddContext: a later partition's filter and values merged into the values so far.
   // Each value whose name already holds a different value is renamed in that filter. A name only

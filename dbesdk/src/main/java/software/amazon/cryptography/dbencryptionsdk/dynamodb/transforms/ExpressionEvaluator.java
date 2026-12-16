@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.FloatCompare;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.NumberNormalizer;
@@ -38,9 +39,73 @@ final class ExpressionEvaluator {
   /** The evaluation stack holds a boolean, a located value, or the "attribute absent" marker. */
   private sealed interface StackValue permits BoolValue, AttributeStackValue, Absent {}
 
-  private record BoolValue(boolean value) implements StackValue {}
+  private static final class BoolValue implements StackValue {
+    private final boolean value;
 
-  private record AttributeStackValue(AttributeValue value) implements StackValue {}
+    private BoolValue(boolean value) {
+      this.value = value;
+    }
+
+    public boolean value() {
+      return value;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof BoolValue)) {
+        return false;
+      }
+      BoolValue that = (BoolValue) other;
+      return value == that.value;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(value);
+    }
+
+    @Override
+    public String toString() {
+      return "BoolValue[value=" + value + "]";
+    }
+  }
+
+  private static final class AttributeStackValue implements StackValue {
+    private final AttributeValue value;
+
+    private AttributeStackValue(AttributeValue value) {
+      this.value = value;
+    }
+
+    public AttributeValue value() {
+      return value;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof AttributeStackValue)) {
+        return false;
+      }
+      AttributeStackValue that = (AttributeStackValue) other;
+      return Objects.equals(value, that.value);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(value);
+    }
+
+    @Override
+    public String toString() {
+      return "AttributeStackValue[value=" + value + "]";
+    }
+  }
 
   private enum Absent implements StackValue {
     ABSENT,

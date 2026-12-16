@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
@@ -21,7 +22,45 @@ interface ItemCryptor {
    * through as plaintext under the table's plaintext policy; a multi-tenant table reads its data
    * keys.
    */
-  record Result(Map<String, AttributeValue> item, Optional<ParsedHeader> parsedHeader) {}
+  static final class Result {
+    private final Map<String, AttributeValue> item;
+    private final Optional<ParsedHeader> parsedHeader;
+
+    Result(Map<String, AttributeValue> item, Optional<ParsedHeader> parsedHeader) {
+      this.item = item;
+      this.parsedHeader = parsedHeader;
+    }
+
+    public Map<String, AttributeValue> item() {
+      return item;
+    }
+
+    public Optional<ParsedHeader> parsedHeader() {
+      return parsedHeader;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Result)) {
+        return false;
+      }
+      Result that = (Result) other;
+      return Objects.equals(item, that.item) && Objects.equals(parsedHeader, that.parsedHeader);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(item, parsedHeader);
+    }
+
+    @Override
+    public String toString() {
+      return "Result[item=" + item + ", parsedHeader=" + parsedHeader + "]";
+    }
+  }
 
   /** Encrypt a plaintext DynamoDB item into its encrypted form. */
   Result encryptItem(Map<String, AttributeValue> plaintextItem);

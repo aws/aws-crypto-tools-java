@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
@@ -61,13 +62,107 @@ class ModelValueMethodsTest {
   private static final KeyStore OTHER_KEY_STORE = new SecretPrintingKeyStore();
 
   /** Two objects built separately from the same calls, or from calls that configure the same values. */
-  private record EqualCase(String label, Supplier<Object> first, Supplier<Object> second) {}
+  private static final class EqualCase {
+    private final String label;
+    private final Supplier<Object> first;
+    private final Supplier<Object> second;
+
+    private EqualCase(String label, Supplier<Object> first, Supplier<Object> second) {
+      this.label = label;
+      this.first = first;
+      this.second = second;
+    }
+
+    public String label() {
+      return label;
+    }
+
+    public Supplier<Object> first() {
+      return first;
+    }
+
+    public Supplier<Object> second() {
+      return second;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof EqualCase)) {
+        return false;
+      }
+      EqualCase that = (EqualCase) other;
+      return Objects.equals(label, that.label) && Objects.equals(first, that.first) && Objects.equals(second, that.second);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(label, first, second);
+    }
+
+    @Override
+    public String toString() {
+      return "EqualCase[label=" + label + ", first=" + first + ", second=" + second + "]";
+    }
+  }
 
   /**
    * The fixture, and the fixture with one setting changed. {@code printsAlike} when the change is
    * a component swapped for another instance of its class, which prints only its class name.
    */
-  private record UnequalCase(String label, Supplier<Object> fixture, Supplier<Object> changed, boolean printsAlike) {}
+  private static final class UnequalCase {
+    private final String label;
+    private final Supplier<Object> fixture;
+    private final Supplier<Object> changed;
+    private final boolean printsAlike;
+
+    private UnequalCase(String label, Supplier<Object> fixture, Supplier<Object> changed, boolean printsAlike) {
+      this.label = label;
+      this.fixture = fixture;
+      this.changed = changed;
+      this.printsAlike = printsAlike;
+    }
+
+    public String label() {
+      return label;
+    }
+
+    public Supplier<Object> fixture() {
+      return fixture;
+    }
+
+    public Supplier<Object> changed() {
+      return changed;
+    }
+
+    public boolean printsAlike() {
+      return printsAlike;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof UnequalCase)) {
+        return false;
+      }
+      UnequalCase that = (UnequalCase) other;
+      return Objects.equals(label, that.label) && Objects.equals(fixture, that.fixture) && Objects.equals(changed, that.changed) && printsAlike == that.printsAlike;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(label, fixture, changed, printsAlike);
+    }
+
+    @Override
+    public String toString() {
+      return "UnequalCase[label=" + label + ", fixture=" + fixture + ", changed=" + changed + ", printsAlike=" + printsAlike + "]";
+    }
+  }
 
   private static StandardBeacon.Builder beacon() {
     return StandardBeacon.builder().name("b").bitLength(8).location("loc").style(BeaconStyle.asSet());
@@ -691,7 +786,45 @@ class ModelValueMethodsTest {
 
   @Test
   void toStringNamesComponentsByClassAndNeverPrintsThem() {
-    record PrintedWith(Object value, String component) {}
+    static final class PrintedWith {
+      private final Object value;
+      private final String component;
+
+      PrintedWith(Object value, String component) {
+        this.value = value;
+        this.component = component;
+      }
+
+      public Object value() {
+        return value;
+      }
+
+      public String component() {
+        return component;
+      }
+
+      @Override
+      public boolean equals(Object other) {
+        if (this == other) {
+          return true;
+        }
+        if (!(other instanceof PrintedWith)) {
+          return false;
+        }
+        PrintedWith that = (PrintedWith) other;
+        return Objects.equals(value, that.value) && Objects.equals(component, that.component);
+      }
+
+      @Override
+      public int hashCode() {
+        return Objects.hash(value, component);
+      }
+
+      @Override
+      public String toString() {
+        return "PrintedWith[value=" + value + ", component=" + component + "]";
+      }
+    }
     String component = SecretPrintingComponent.class.getName();
     List<PrintedWith> cases = List.of(
       new PrintedWith(keySource().build(), "cache=" + component),

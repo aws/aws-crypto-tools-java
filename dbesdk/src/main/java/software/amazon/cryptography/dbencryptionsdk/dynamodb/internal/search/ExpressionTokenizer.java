@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 /**
@@ -26,10 +27,80 @@ public final class ExpressionTokenizer {
     String text();
 
     /** An attribute reference: a bare name, a {@code #name} placeholder, or a document path. */
-    record Attribute(String text, TerminalLocation location) implements Token {}
+    static final class Attribute implements Token {
+      private final String text;
+      private final TerminalLocation location;
+
+      Attribute(String text, TerminalLocation location) {
+        this.text = text;
+        this.location = location;
+      }
+
+      public String text() {
+        return text;
+      }
+
+      public TerminalLocation location() {
+        return location;
+      }
+
+      @Override
+      public boolean equals(Object other) {
+        if (this == other) {
+          return true;
+        }
+        if (!(other instanceof Attribute)) {
+          return false;
+        }
+        Attribute that = (Attribute) other;
+        return Objects.equals(text, that.text) && Objects.equals(location, that.location);
+      }
+
+      @Override
+      public int hashCode() {
+        return Objects.hash(text, location);
+      }
+
+      @Override
+      public String toString() {
+        return "Attribute[text=" + text + ", location=" + location + "]";
+      }
+    }
 
     /** A {@code :value} placeholder into {@code ExpressionAttributeValues}. */
-    record Value(String text) implements Token {}
+    static final class Value implements Token {
+      private final String text;
+
+      Value(String text) {
+        this.text = text;
+      }
+
+      public String text() {
+        return text;
+      }
+
+      @Override
+      public boolean equals(Object other) {
+        if (this == other) {
+          return true;
+        }
+        if (!(other instanceof Value)) {
+          return false;
+        }
+        Value that = (Value) other;
+        return Objects.equals(text, that.text);
+      }
+
+      @Override
+      public int hashCode() {
+        return Objects.hash(text);
+      }
+
+      @Override
+      public String toString() {
+        return "Value[text=" + text + "]";
+      }
+    }
 
     /** An operator, keyword, or punctuation token. */
     enum Symbol implements Token {
@@ -94,7 +165,45 @@ public final class ExpressionTokenizer {
     return out.toString();
   }
 
-  private record Lexed(int length, Token token) {}
+  private static final class Lexed {
+    private final int length;
+    private final Token token;
+
+    private Lexed(int length, Token token) {
+      this.length = length;
+      this.token = token;
+    }
+
+    public int length() {
+      return length;
+    }
+
+    public Token token() {
+      return token;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Lexed)) {
+        return false;
+      }
+      Lexed that = (Lexed) other;
+      return length == that.length && Objects.equals(token, that.token);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(length, token);
+    }
+
+    @Override
+    public String toString() {
+      return "Lexed[length=" + length + ", token=" + token + "]";
+    }
+  }
 
   // The next token and the characters it consumes (Dafny FindIndexToken). A zero length
   // means "stop" (end of input or an unrecognized character).

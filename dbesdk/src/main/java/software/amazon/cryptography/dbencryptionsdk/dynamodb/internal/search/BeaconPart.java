@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -60,7 +61,45 @@ public sealed interface BeaconPart
   }
 
   /** An encrypted part: its value is hashed under the embedded standard beacon's key. */
-  record Encrypted(String prefix, StandardBeaconHasher beacon) implements BeaconPart {
+  static final class Encrypted implements BeaconPart {
+    private final String prefix;
+    private final StandardBeaconHasher beacon;
+
+    Encrypted(String prefix, StandardBeaconHasher beacon) {
+      this.prefix = prefix;
+      this.beacon = beacon;
+    }
+
+    public String prefix() {
+      return prefix;
+    }
+
+    public StandardBeaconHasher beacon() {
+      return beacon;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Encrypted)) {
+        return false;
+      }
+      Encrypted that = (Encrypted) other;
+      return Objects.equals(prefix, that.prefix) && Objects.equals(beacon, that.beacon);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(prefix, beacon);
+    }
+
+    @Override
+    public String toString() {
+      return "Encrypted[prefix=" + prefix + ", beacon=" + beacon + "]";
+    }
+
     @Override
     public String name() {
       return beacon.name();
@@ -97,10 +136,55 @@ public sealed interface BeaconPart
         beacon.hash(data.getBytes(StandardCharsets.UTF_8), key, partition)
       );
     }
+
   }
 
   /** A signed part: its value is the plaintext (no key needed). */
-  record Signed(String prefix, String name, TerminalLocation location) implements BeaconPart {
+  static final class Signed implements BeaconPart {
+    private final String prefix;
+    private final String name;
+    private final TerminalLocation location;
+
+    Signed(String prefix, String name, TerminalLocation location) {
+      this.prefix = prefix;
+      this.name = name;
+      this.location = location;
+    }
+
+    public String prefix() {
+      return prefix;
+    }
+
+    public String name() {
+      return name;
+    }
+
+    public TerminalLocation location() {
+      return location;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Signed)) {
+        return false;
+      }
+      Signed that = (Signed) other;
+      return Objects.equals(prefix, that.prefix) && Objects.equals(name, that.name) && Objects.equals(location, that.location);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(prefix, name, location);
+    }
+
+    @Override
+    public String toString() {
+      return "Signed[prefix=" + prefix + ", name=" + name + ", location=" + location + "]";
+    }
+
     @Override
     public Optional<String> getString(
       Map<String, AttributeValue> item,
@@ -124,5 +208,6 @@ public sealed interface BeaconPart
     ) {
       return prefix + data;
     }
+
   }
 }

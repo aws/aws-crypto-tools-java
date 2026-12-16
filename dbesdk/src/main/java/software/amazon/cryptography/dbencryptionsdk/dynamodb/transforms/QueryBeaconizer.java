@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
@@ -38,22 +39,103 @@ final class QueryBeaconizer {
   private QueryBeaconizer() {}
 
   /** A value's beacon context: which beacon (if any) it compares against, and how. */
-  private record EqualityBeacon(
-    Optional<Beacon> beacon,
-    boolean forEquality,
-    boolean forContains
-  ) {
+  private static final class EqualityBeacon {
+    private final Optional<Beacon> beacon;
+    private final boolean forEquality;
+    private final boolean forContains;
+
+    private EqualityBeacon(Optional<Beacon> beacon, boolean forEquality, boolean forContains) {
+      this.beacon = beacon;
+      this.forEquality = forEquality;
+      this.forContains = forContains;
+    }
+
+    public Optional<Beacon> beacon() {
+      return beacon;
+    }
+
+    public boolean forEquality() {
+      return forEquality;
+    }
+
+    public boolean forContains() {
+      return forContains;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof EqualityBeacon)) {
+        return false;
+      }
+      EqualityBeacon that = (EqualityBeacon) other;
+      return Objects.equals(beacon, that.beacon) && forEquality == that.forEquality && forContains == that.forContains;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(beacon, forEquality, forContains);
+    }
+
+    @Override
+    public String toString() {
+      return "EqualityBeacon[beacon=" + beacon + ", forEquality=" + forEquality + ", forContains=" + forContains + "]";
+    }
+
     static EqualityBeacon none() {
       return new EqualityBeacon(Optional.empty(), true, false);
     }
+
   }
 
   /** The rewritten tokens plus the updated value and name maps (Dafny {@code ParsedContext}). */
-  record ParsedContext(
-    List<Token> expression,
-    Map<String, AttributeValue> values,
-    Map<String, String> names
-  ) {}
+  static final class ParsedContext {
+    private final List<Token> expression;
+    private final Map<String, AttributeValue> values;
+    private final Map<String, String> names;
+
+    ParsedContext(List<Token> expression, Map<String, AttributeValue> values, Map<String, String> names) {
+      this.expression = expression;
+      this.values = values;
+      this.names = names;
+    }
+
+    public List<Token> expression() {
+      return expression;
+    }
+
+    public Map<String, AttributeValue> values() {
+      return values;
+    }
+
+    public Map<String, String> names() {
+      return names;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof ParsedContext)) {
+        return false;
+      }
+      ParsedContext that = (ParsedContext) other;
+      return Objects.equals(expression, that.expression) && Objects.equals(values, that.values) && Objects.equals(names, that.names);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(expression, values, names);
+    }
+
+    @Override
+    public String toString() {
+      return "ParsedContext[expression=" + expression + ", values=" + values + ", names=" + names + "]";
+    }
+  }
 
   /**
    * Rewrite the key and filter expressions of {@code context} into beacon form, under the

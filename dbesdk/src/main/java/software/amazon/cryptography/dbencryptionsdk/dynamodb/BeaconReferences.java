@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -32,7 +33,45 @@ final class BeaconReferences {
   private BeaconReferences() {}
 
   // A listed part and the list that holds it, as the error message names it.
-  private record Listed(Object part, String listName) {}
+  private static final class Listed {
+    private final Object part;
+    private final String listName;
+
+    private Listed(Object part, String listName) {
+      this.part = part;
+      this.listName = listName;
+    }
+
+    public Object part() {
+      return part;
+    }
+
+    public String listName() {
+      return listName;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Listed)) {
+        return false;
+      }
+      Listed that = (Listed) other;
+      return Objects.equals(part, that.part) && Objects.equals(listName, that.listName);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(part, listName);
+    }
+
+    @Override
+    public String toString() {
+      return "Listed[part=" + part + ", listName=" + listName + "]";
+    }
+  }
 
   static void check(BeaconConfig config) {
     for (StandardBeacon beacon : config.standardBeacons()) {

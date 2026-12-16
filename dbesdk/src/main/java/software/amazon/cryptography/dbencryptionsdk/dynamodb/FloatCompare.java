@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
+import java.util.Objects;
+
 /**
  * Compare two numbers held as decimal strings, as the query output filter must to evaluate
  * numeric key/sort conditions (a DynamoDB Number is stored as text). A faithful port of the
@@ -66,7 +68,51 @@ public final class FloatCompare {
 
   // A string split into a leading part and either a trailing fraction (splitDot) or a
   // parsed exponent (splitExponent).
-  private record Split(String head, String tail, int exponent) {}
+  private static final class Split {
+    private final String head;
+    private final String tail;
+    private final int exponent;
+
+    private Split(String head, String tail, int exponent) {
+      this.head = head;
+      this.tail = tail;
+      this.exponent = exponent;
+    }
+
+    public String head() {
+      return head;
+    }
+
+    public String tail() {
+      return tail;
+    }
+
+    public int exponent() {
+      return exponent;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Split)) {
+        return false;
+      }
+      Split that = (Split) other;
+      return Objects.equals(head, that.head) && Objects.equals(tail, that.tail) && exponent == that.exponent;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(head, tail, exponent);
+    }
+
+    @Override
+    public String toString() {
+      return "Split[head=" + head + ", tail=" + tail + ", exponent=" + exponent + "]";
+    }
+  }
 
   // Split off an e/E exponent; absent exponent is 0.
   private static Split splitExponent(String x) {

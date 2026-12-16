@@ -74,30 +74,293 @@ public sealed interface VirtualTransform
   }
 
   /** See {@link VirtualTransform#upper()}. */
-  record Upper() implements VirtualTransform {}
+  static final class Upper implements VirtualTransform {
+
+    Upper() {
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Upper)) {
+        return false;
+      }
+      return true;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash();
+    }
+
+    @Override
+    public String toString() {
+      return "Upper[]";
+    }
+  }
 
   /** See {@link VirtualTransform#lower()}. */
-  record Lower() implements VirtualTransform {}
+  static final class Lower implements VirtualTransform {
+
+    Lower() {
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Lower)) {
+        return false;
+      }
+      return true;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash();
+    }
+
+    @Override
+    public String toString() {
+      return "Lower[]";
+    }
+  }
 
   /** See {@link VirtualTransform#insert(String)}. */
-  record Insert(String literal) implements VirtualTransform {
-    public Insert {
+  static final class Insert implements VirtualTransform {
+    private final String literal;
+
+    public Insert(String literal) {
       Objects.requireNonNull(literal, "literal");
+      this.literal = literal;
+    }
+
+    public String literal() {
+      return literal;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Insert)) {
+        return false;
+      }
+      Insert that = (Insert) other;
+      return Objects.equals(literal, that.literal);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(literal);
+    }
+
+    @Override
+    public String toString() {
+      return "Insert[literal=" + literal + "]";
     }
   }
 
   /** See {@link VirtualTransform#prefix(int)}. */
-  record Prefix(int length) implements VirtualTransform {}
+  static final class Prefix implements VirtualTransform {
+    private final int length;
+
+    Prefix(int length) {
+      this.length = length;
+    }
+
+    public int length() {
+      return length;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Prefix)) {
+        return false;
+      }
+      Prefix that = (Prefix) other;
+      return length == that.length;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(length);
+    }
+
+    @Override
+    public String toString() {
+      return "Prefix[length=" + length + "]";
+    }
+  }
 
   /** See {@link VirtualTransform#suffix(int)}. */
-  record Suffix(int length) implements VirtualTransform {}
+  static final class Suffix implements VirtualTransform {
+    private final int length;
+
+    Suffix(int length) {
+      this.length = length;
+    }
+
+    public int length() {
+      return length;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Suffix)) {
+        return false;
+      }
+      Suffix that = (Suffix) other;
+      return length == that.length;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(length);
+    }
+
+    @Override
+    public String toString() {
+      return "Suffix[length=" + length + "]";
+    }
+  }
 
   /** See {@link VirtualTransform#substring(int, int)}. */
-  record Substring(int low, int high) implements VirtualTransform {}
+  static final class Substring implements VirtualTransform {
+    private final int low;
+    private final int high;
+
+    Substring(int low, int high) {
+      this.low = low;
+      this.high = high;
+    }
+
+    public int low() {
+      return low;
+    }
+
+    public int high() {
+      return high;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Substring)) {
+        return false;
+      }
+      Substring that = (Substring) other;
+      return low == that.low && high == that.high;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(low, high);
+    }
+
+    @Override
+    public String toString() {
+      return "Substring[low=" + low + ", high=" + high + "]";
+    }
+  }
 
   /** See {@link VirtualTransform#segment(char, int)}. */
-  record Segment(char split, int index) implements VirtualTransform {}
+  static final class Segment implements VirtualTransform {
+    private final char split;
+    private final int index;
+
+    Segment(char split, int index) {
+      this.split = split;
+      this.index = index;
+    }
+
+    public char split() {
+      return split;
+    }
+
+    public int index() {
+      return index;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Segment)) {
+        return false;
+      }
+      Segment that = (Segment) other;
+      return split == that.split && index == that.index;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(split, index);
+    }
+
+    @Override
+    public String toString() {
+      return "Segment[split=" + split + ", index=" + index + "]";
+    }
+  }
 
   /** See {@link VirtualTransform#segments(char, int, int)}. */
-  record Segments(char split, int low, int high) implements VirtualTransform {}
+  static final class Segments implements VirtualTransform {
+    private final char split;
+    private final int low;
+    private final int high;
+
+    Segments(char split, int low, int high) {
+      this.split = split;
+      this.low = low;
+      this.high = high;
+    }
+
+    public char split() {
+      return split;
+    }
+
+    public int low() {
+      return low;
+    }
+
+    public int high() {
+      return high;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Segments)) {
+        return false;
+      }
+      Segments that = (Segments) other;
+      return split == that.split && low == that.low && high == that.high;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(split, low, high);
+    }
+
+    @Override
+    public String toString() {
+      return "Segments[split=" + split + ", low=" + low + ", high=" + high + "]";
+    }
+  }
 }

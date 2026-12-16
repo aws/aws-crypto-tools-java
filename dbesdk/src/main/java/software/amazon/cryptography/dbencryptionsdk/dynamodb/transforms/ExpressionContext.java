@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.util.Map;
+import java.util.Objects;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 /**
@@ -17,9 +18,54 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * @param values           {@code ExpressionAttributeValues}, or {@code null}
  * @param names            {@code ExpressionAttributeNames} ({@code #name} aliases), or {@code null}
  */
-record ExpressionContext(
-  String keyExpression,
-  String filterExpression,
-  Map<String, AttributeValue> values,
-  Map<String, String> names
-) {}
+final class ExpressionContext {
+  private final String keyExpression;
+  private final String filterExpression;
+  private final Map<String, AttributeValue> values;
+  private final Map<String, String> names;
+
+  ExpressionContext(String keyExpression, String filterExpression, Map<String, AttributeValue> values, Map<String, String> names) {
+    this.keyExpression = keyExpression;
+    this.filterExpression = filterExpression;
+    this.values = values;
+    this.names = names;
+  }
+
+  public String keyExpression() {
+    return keyExpression;
+  }
+
+  public String filterExpression() {
+    return filterExpression;
+  }
+
+  public Map<String, AttributeValue> values() {
+    return values;
+  }
+
+  public Map<String, String> names() {
+    return names;
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    if (this == other) {
+      return true;
+    }
+    if (!(other instanceof ExpressionContext)) {
+      return false;
+    }
+    ExpressionContext that = (ExpressionContext) other;
+    return Objects.equals(keyExpression, that.keyExpression) && Objects.equals(filterExpression, that.filterExpression) && Objects.equals(values, that.values) && Objects.equals(names, that.names);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(keyExpression, filterExpression, values, names);
+  }
+
+  @Override
+  public String toString() {
+    return "ExpressionContext[keyExpression=" + keyExpression + ", filterExpression=" + filterExpression + ", values=" + values + ", names=" + names + "]";
+  }
+}

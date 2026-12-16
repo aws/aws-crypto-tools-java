@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
@@ -69,12 +70,57 @@ class BeaconReferencesTest {
    * A configuration that passes the given beacon where it refers to the listed one. The referrer
    * starts a message; {@code nested} is how a message about the passed beacon's field names it.
    */
-  private record Reference(
-    String label,
-    String referrer,
-    String nested,
-    Function<StandardBeacon, BeaconConfig.Builder> withPassed
-  ) {}
+  private static final class Reference {
+    private final String label;
+    private final String referrer;
+    private final String nested;
+    private final Function<StandardBeacon, BeaconConfig.Builder> withPassed;
+
+    private Reference(String label, String referrer, String nested, Function<StandardBeacon, BeaconConfig.Builder> withPassed) {
+      this.label = label;
+      this.referrer = referrer;
+      this.nested = nested;
+      this.withPassed = withPassed;
+    }
+
+    public String label() {
+      return label;
+    }
+
+    public String referrer() {
+      return referrer;
+    }
+
+    public String nested() {
+      return nested;
+    }
+
+    public Function<StandardBeacon, BeaconConfig.Builder> withPassed() {
+      return withPassed;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Reference)) {
+        return false;
+      }
+      Reference that = (Reference) other;
+      return Objects.equals(label, that.label) && Objects.equals(referrer, that.referrer) && Objects.equals(nested, that.nested) && Objects.equals(withPassed, that.withPassed);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(label, referrer, nested, withPassed);
+    }
+
+    @Override
+    public String toString() {
+      return "Reference[label=" + label + ", referrer=" + referrer + ", nested=" + nested + ", withPassed=" + withPassed + "]";
+    }
+  }
 
   private static List<Reference> beaconReferences() {
     return List.of(
@@ -146,7 +192,45 @@ class BeaconReferencesTest {
 
   @Test
   void aBeaconThatDiffersInOneSettingIsRejectedByBuild() {
-    record Difference(String field, StandardBeacon passed) {}
+    static final class Difference {
+      private final String field;
+      private final StandardBeacon passed;
+
+      Difference(String field, StandardBeacon passed) {
+        this.field = field;
+        this.passed = passed;
+      }
+
+      public String field() {
+        return field;
+      }
+
+      public StandardBeacon passed() {
+        return passed;
+      }
+
+      @Override
+      public boolean equals(Object other) {
+        if (this == other) {
+          return true;
+        }
+        if (!(other instanceof Difference)) {
+          return false;
+        }
+        Difference that = (Difference) other;
+        return Objects.equals(field, that.field) && Objects.equals(passed, that.passed);
+      }
+
+      @Override
+      public int hashCode() {
+        return Objects.hash(field, passed);
+      }
+
+      @Override
+      public String toString() {
+        return "Difference[field=" + field + ", passed=" + passed + "]";
+      }
+    }
     List<Difference> differences = List.of(
       new Difference("bitLength", beacon("secret").bitLength(8).build()),
       new Difference("location", beacon("secret").location("other").build()),
@@ -185,7 +269,63 @@ class BeaconReferencesTest {
 
   @Test
   void aConstructorPartThatDiffersFromTheListedPartIsRejectedByBuild() {
-    record Difference(String field, Object passed, Object listed, String listName, CompoundBeaconConstructorPart part) {}
+    static final class Difference {
+      private final String field;
+      private final Object passed;
+      private final Object listed;
+      private final String listName;
+      private final CompoundBeaconConstructorPart part;
+
+      Difference(String field, Object passed, Object listed, String listName, CompoundBeaconConstructorPart part) {
+        this.field = field;
+        this.passed = passed;
+        this.listed = listed;
+        this.listName = listName;
+        this.part = part;
+      }
+
+      public String field() {
+        return field;
+      }
+
+      public Object passed() {
+        return passed;
+      }
+
+      public Object listed() {
+        return listed;
+      }
+
+      public String listName() {
+        return listName;
+      }
+
+      public CompoundBeaconConstructorPart part() {
+        return part;
+      }
+
+      @Override
+      public boolean equals(Object other) {
+        if (this == other) {
+          return true;
+        }
+        if (!(other instanceof Difference)) {
+          return false;
+        }
+        Difference that = (Difference) other;
+        return Objects.equals(field, that.field) && Objects.equals(passed, that.passed) && Objects.equals(listed, that.listed) && Objects.equals(listName, that.listName) && Objects.equals(part, that.part);
+      }
+
+      @Override
+      public int hashCode() {
+        return Objects.hash(field, passed, listed, listName, part);
+      }
+
+      @Override
+      public String toString() {
+        return "Difference[field=" + field + ", passed=" + passed + ", listed=" + listed + ", listName=" + listName + ", part=" + part + "]";
+      }
+    }
     SignedPart otherPrefix = SignedPart.builder().name("signed").prefix("T-").location("a.b").build();
     SignedPart otherLocation = SignedPart.builder().name("signed").prefix("S-").build();
     EncryptedPart otherBeacon = EncryptedPart.builder().beacon(beacon("secret").bitLength(8).build()).prefix("E-").build();

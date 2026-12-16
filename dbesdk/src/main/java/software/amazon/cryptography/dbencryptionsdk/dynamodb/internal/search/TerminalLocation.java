@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
@@ -27,9 +28,73 @@ public final class TerminalLocation {
   /** One navigation step: into a map by key, or into a list by index. */
   sealed interface Selector permits MapKey, ListIndex {}
 
-  record MapKey(String key) implements Selector {}
+  static final class MapKey implements Selector {
+    private final String key;
 
-  record ListIndex(long position) implements Selector {}
+    MapKey(String key) {
+      this.key = key;
+    }
+
+    public String key() {
+      return key;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof MapKey)) {
+        return false;
+      }
+      MapKey that = (MapKey) other;
+      return Objects.equals(key, that.key);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(key);
+    }
+
+    @Override
+    public String toString() {
+      return "MapKey[key=" + key + "]";
+    }
+  }
+
+  static final class ListIndex implements Selector {
+    private final long position;
+
+    ListIndex(long position) {
+      this.position = position;
+    }
+
+    public long position() {
+      return position;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof ListIndex)) {
+        return false;
+      }
+      ListIndex that = (ListIndex) other;
+      return position == that.position;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(position);
+    }
+
+    @Override
+    public String toString() {
+      return "ListIndex[position=" + position + "]";
+    }
+  }
 
   // Largest value GetNumber accepts for a list index (Dafny TermLoc.dfy GetNumber);
   // a larger index fails parsing rather than silently wrapping.

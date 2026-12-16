@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -45,18 +46,96 @@ public final class BeaconConfigConverter {
    * The beacons for one table and where their keys come from; {@code beaconKeyField} is present
    * when each tenant has its own beacon key.
    */
-  public record SearchBeacons(
-    BeaconVersion beaconVersion,
-    BeaconKeyProvider keyProvider,
-    Optional<BeaconKeyField> beaconKeyField
-  ) {}
+  public static final class SearchBeacons {
+    private final BeaconVersion beaconVersion;
+    private final BeaconKeyProvider keyProvider;
+    private final Optional<BeaconKeyField> beaconKeyField;
+
+    public SearchBeacons(BeaconVersion beaconVersion, BeaconKeyProvider keyProvider, Optional<BeaconKeyField> beaconKeyField) {
+      this.beaconVersion = beaconVersion;
+      this.keyProvider = keyProvider;
+      this.beaconKeyField = beaconKeyField;
+    }
+
+    public BeaconVersion beaconVersion() {
+      return beaconVersion;
+    }
+
+    public BeaconKeyProvider keyProvider() {
+      return keyProvider;
+    }
+
+    public Optional<BeaconKeyField> beaconKeyField() {
+      return beaconKeyField;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof SearchBeacons)) {
+        return false;
+      }
+      SearchBeacons that = (SearchBeacons) other;
+      return Objects.equals(beaconVersion, that.beaconVersion) && Objects.equals(keyProvider, that.keyProvider) && Objects.equals(beaconKeyField, that.beaconKeyField);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(beaconVersion, keyProvider, beaconKeyField);
+    }
+
+    @Override
+    public String toString() {
+      return "SearchBeacons[beaconVersion=" + beaconVersion + ", keyProvider=" + keyProvider + ", beaconKeyField=" + beaconKeyField + "]";
+    }
+  }
 
   /**
    * The attribute a multi-tenant Query or Scan names its tenant's beacon key ID in, and whether a
    * write keeps it in the item (ConfigToInfo.dfy {@code ShouldDeleteKeyField}): it does when the
    * schema signs it.
    */
-  public record BeaconKeyField(String name, boolean written) {}
+  public static final class BeaconKeyField {
+    private final String name;
+    private final boolean written;
+
+    public BeaconKeyField(String name, boolean written) {
+      this.name = name;
+      this.written = written;
+    }
+
+    public String name() {
+      return name;
+    }
+
+    public boolean written() {
+      return written;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof BeaconKeyField)) {
+        return false;
+      }
+      BeaconKeyField that = (BeaconKeyField) other;
+      return Objects.equals(name, that.name) && written == that.written;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(name, written);
+    }
+
+    @Override
+    public String toString() {
+      return "BeaconKeyField[name=" + name + ", written=" + written + "]";
+    }
+  }
 
   private static final String RESERVED_PREFIX = "aws_dbe_";
   private static final String GLOBAL_PARTS = "Global Parts List";

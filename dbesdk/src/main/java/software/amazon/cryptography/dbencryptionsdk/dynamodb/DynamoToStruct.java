@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -326,7 +327,45 @@ public final class DynamoToStruct {
     return out.toByteArray();
   }
 
-  private record Decoded(AttributeValue value, int consumed) {}
+  private static final class Decoded {
+    private final AttributeValue value;
+    private final int consumed;
+
+    private Decoded(AttributeValue value, int consumed) {
+      this.value = value;
+      this.consumed = consumed;
+    }
+
+    public AttributeValue value() {
+      return value;
+    }
+
+    public int consumed() {
+      return consumed;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Decoded)) {
+        return false;
+      }
+      Decoded that = (Decoded) other;
+      return Objects.equals(value, that.value) && consumed == that.consumed;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(value, consumed);
+    }
+
+    @Override
+    public String toString() {
+      return "Decoded[value=" + value + ", consumed=" + consumed + "]";
+    }
+  }
 
   private static Decoded decodeValue(
     byte[] data,

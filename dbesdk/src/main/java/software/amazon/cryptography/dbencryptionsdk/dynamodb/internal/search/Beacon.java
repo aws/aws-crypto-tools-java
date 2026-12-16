@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -76,7 +77,39 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
   int numberOfQueries(int maximum, String value);
 
   /** A standard beacon; always encrypted, written as {@code aws_dbe_b_<name>}. */
-  record Standard(StandardBeaconHasher beacon) implements Beacon {
+  static final class Standard implements Beacon {
+    private final StandardBeaconHasher beacon;
+
+    Standard(StandardBeaconHasher beacon) {
+      this.beacon = beacon;
+    }
+
+    public StandardBeaconHasher beacon() {
+      return beacon;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Standard)) {
+        return false;
+      }
+      Standard that = (Standard) other;
+      return Objects.equals(beacon, that.beacon);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(beacon);
+    }
+
+    @Override
+    public String toString() {
+      return "Standard[beacon=" + beacon + "]";
+    }
+
     @Override
     public String name() {
       return beacon.name();
@@ -152,6 +185,7 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
       }
       return beacon.getBeaconValue(value, key, forContains, partition);
     }
+
   }
 
   /**
@@ -159,7 +193,39 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
    * beacon is written as {@code aws_dbe_b_<name>}, a fully-signed one as {@code <name>}
    * (ConfigToInfo CreateCompoundBeacon).
    */
-  record Compound(CompoundBeaconAssembler beacon) implements Beacon {
+  static final class Compound implements Beacon {
+    private final CompoundBeaconAssembler beacon;
+
+    Compound(CompoundBeaconAssembler beacon) {
+      this.beacon = beacon;
+    }
+
+    public CompoundBeaconAssembler beacon() {
+      return beacon;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Compound)) {
+        return false;
+      }
+      Compound that = (Compound) other;
+      return Objects.equals(beacon, that.beacon);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(beacon);
+    }
+
+    @Override
+    public String toString() {
+      return "Compound[beacon=" + beacon + "]";
+    }
+
     @Override
     public String name() {
       return beacon.name();
@@ -212,5 +278,6 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
       }
       return beacon.getBeaconValue(value, keys, forEquality, partition);
     }
+
   }
 }

@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualTransform;
@@ -21,9 +22,44 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidI
 public final class VirtualFieldEvaluator {
 
   /** One part: a source location and the transforms applied to its string value, in order. */
-  public record Part(TerminalLocation location, List<VirtualTransform> transforms) {
-    public Part {
+  public static final class Part {
+    private final TerminalLocation location;
+    private final List<VirtualTransform> transforms;
+
+    public Part(TerminalLocation location, List<VirtualTransform> transforms) {
       transforms = List.copyOf(transforms);
+      this.location = location;
+      this.transforms = transforms;
+    }
+
+    public TerminalLocation location() {
+      return location;
+    }
+
+    public List<VirtualTransform> transforms() {
+      return transforms;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Part)) {
+        return false;
+      }
+      Part that = (Part) other;
+      return Objects.equals(location, that.location) && Objects.equals(transforms, that.transforms);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(location, transforms);
+    }
+
+    @Override
+    public String toString() {
+      return "Part[location=" + location + ", transforms=" + transforms + "]";
     }
   }
 

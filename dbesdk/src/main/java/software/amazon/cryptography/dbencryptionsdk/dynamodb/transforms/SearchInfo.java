@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -240,8 +241,47 @@ final class SearchInfo {
   }
 
   /** An item's virtual field values and compound beacon values, each by name. */
-  record ResolvedAttributes(Map<String, String> virtualFields, Map<String, String> compoundBeacons) {
+  static final class ResolvedAttributes {
+    private final Map<String, String> virtualFields;
+    private final Map<String, String> compoundBeacons;
+
+    ResolvedAttributes(Map<String, String> virtualFields, Map<String, String> compoundBeacons) {
+      this.virtualFields = virtualFields;
+      this.compoundBeacons = compoundBeacons;
+    }
+
+    public Map<String, String> virtualFields() {
+      return virtualFields;
+    }
+
+    public Map<String, String> compoundBeacons() {
+      return compoundBeacons;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof ResolvedAttributes)) {
+        return false;
+      }
+      ResolvedAttributes that = (ResolvedAttributes) other;
+      return Objects.equals(virtualFields, that.virtualFields) && Objects.equals(compoundBeacons, that.compoundBeacons);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(virtualFields, compoundBeacons);
+    }
+
+    @Override
+    public String toString() {
+      return "ResolvedAttributes[virtualFields=" + virtualFields + ", compoundBeacons=" + compoundBeacons + "]";
+    }
+
     static final ResolvedAttributes NONE = new ResolvedAttributes(Map.of(), Map.of());
+
   }
 
   /**

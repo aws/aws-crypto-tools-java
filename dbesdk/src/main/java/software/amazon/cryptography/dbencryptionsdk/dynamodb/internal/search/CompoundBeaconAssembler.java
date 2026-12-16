@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -25,7 +26,45 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Unsuppor
 public final class CompoundBeaconAssembler {
 
   /** One part of a constructor, optionally required for that constructor to succeed. */
-  public record ConstructorPart(BeaconPart part, boolean required) {}
+  public static final class ConstructorPart {
+    private final BeaconPart part;
+    private final boolean required;
+
+    public ConstructorPart(BeaconPart part, boolean required) {
+      this.part = part;
+      this.required = required;
+    }
+
+    public BeaconPart part() {
+      return part;
+    }
+
+    public boolean required() {
+      return required;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof ConstructorPart)) {
+        return false;
+      }
+      ConstructorPart that = (ConstructorPart) other;
+      return Objects.equals(part, that.part) && required == that.required;
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(part, required);
+    }
+
+    @Override
+    public String toString() {
+      return "ConstructorPart[part=" + part + ", required=" + required + "]";
+    }
+  }
 
   private final String name;
   private final char split;
