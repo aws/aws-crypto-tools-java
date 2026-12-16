@@ -7,6 +7,7 @@
 
 import java.net.URI
 import java.security.MessageDigest
+import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
     id("crypto-tools.java-library")
@@ -153,4 +154,14 @@ val oldApiModel = tasks.register("oldApiModel") {
 
 sourceSets.test {
     java.srcDir(oldApiModel)
+}
+
+// The old-API model is generated code: Error Prone and google-java-format check only the sources written here.
+tasks.named<JavaCompile>("compileTestJava") {
+    options.errorprone.excludedPaths = ".*/build/generated/.*"
+}
+spotless {
+    java {
+        target("src/*/java/**/*.java")
+    }
 }
