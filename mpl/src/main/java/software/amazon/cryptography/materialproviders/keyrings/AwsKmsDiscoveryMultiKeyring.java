@@ -114,9 +114,9 @@ public final class AwsKmsDiscoveryMultiKeyring implements Keyring, AutoCloseable
   // # The caller MUST provide:
   // # -  A set of Region strings
   // # -  An optional discovery filter that is an AWS partition and a set of
-  // #   AWS accounts
+  // # AWS accounts
   // # -  An optional method that can take a region string and return an AWS
-  // #   KMS client e.g. a regional client supplier
+  // # KMS client e.g. a regional client supplier
   // # -  An optional list of AWS KMS grant tokens
   public static final class Builder {
 

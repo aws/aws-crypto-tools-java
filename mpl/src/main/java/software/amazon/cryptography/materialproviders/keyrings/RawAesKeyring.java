@@ -143,9 +143,9 @@ public final class RawAesKeyring implements Keyring {
     // = spec/framework/raw-aes-keyring.md#ondecrypt
     // = type=implication
     // # The keyring MUST attempt to serialize the [decryption
-    // materials'](structures.md#decryption-materials)
+    // # materials'](structures.md#decryption-materials)
     // # [encryption context](structures.md#encryption-context-1) according to the [encryption
-    // context serialization specification](structures.md#serialization).
+    // # context serialization specification](structures.md#serialization).
     // = spec/framework/raw-aes-keyring.md#ondecrypt
     // = type=implication
     // # If the keyring cannot

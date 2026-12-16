@@ -72,7 +72,7 @@ class AwsKmsRsaKeyringTest {
   // = spec/framework/aws-kms/aws-kms-rsa-keyring.md#initialization
   // = type=test
   // # The AWS KMS key identifier MUST be [a valid
-  // identifier](../../framework/aws-kms/aws-kms-key-arn.md#a-valid-aws-kms-identifier).
+  // # identifier](../../framework/aws-kms/aws-kms-key-arn.md#a-valid-aws-kms-identifier).
   // = spec/framework/aws-kms/aws-kms-rsa-keyring.md#initialization
   // = type=test
   // # If provided the Public Key
@@ -241,7 +241,7 @@ class AwsKmsRsaKeyringTest {
   // = spec/framework/aws-kms/aws-kms-rsa-keyring.md#onencrypt
   // = type=test
   // # OnEncrypt MUST fail if the input [encryption
-  // materials](../structures.md#encryption-materials)
+  // # materials](../structures.md#encryption-materials)
   // # contains an [algorithm suite](../algorithm-suites.md) containing an
   // # [asymmetric signature](../algorithm-suites.md#asymmetric-signature-algorithm).
   void encryptFailures() {
@@ -282,7 +282,7 @@ class AwsKmsRsaKeyringTest {
   // = spec/framework/aws-kms/aws-kms-rsa-keyring.md#ondecrypt
   // = type=test
   // # OnDecrypt MUST fail if the input [decryption
-  // materials](../structures.md#decryption-materials)
+  // # materials](../structures.md#decryption-materials)
   // # contains an [algorithm suite](../algorithm-suites.md) containing an
   // # [asymmetric signature](../algorithm-suites.md#asymmetric-signature-algorithm).
   void decryptFailures() {

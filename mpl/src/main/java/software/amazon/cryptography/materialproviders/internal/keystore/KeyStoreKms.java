@@ -58,22 +58,22 @@ final class KeyStoreKms {
       // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
       // = type=implication
       // # The operation MUST call [AWS KMS API
-      // GenerateDataKeyWithoutPlaintext](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKeyWithoutPlaintext.html).
+      // #GenerateDataKeyWithoutPlaintext](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKeyWithoutPlaintext.html).
 
       // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
       // = type=implication
       // # The call to AWS KMS GenerateDataKeyWithoutPlaintext MUST use the configured AWS KMS
-      // client to make the call.
+      // # client to make the call.
 
       // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
       // = type=implication
       // # The operation MUST call AWS KMS GenerateDataKeyWithoutPlaintext with a request
-      // constructed as follows:
+      // # constructed as follows:
 
       // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
       // = type=implication
       // # - `KeyId` MUST be [compatible with](#aws-key-arn-compatibility) the configured KMS Key in
-      // the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
+      // # the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
 
       // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
       // = type=implication
@@ -82,27 +82,27 @@ final class KeyStoreKms {
       // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
       // = type=implication
       // # - `GrantTokens` MUST be this keystore's [grant
-      // tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
+      // # tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
 
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # The operation MUST call [AWS KMS API
-      // GenerateDataKeyWithoutPlaintext](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKeyWithoutPlaintext.html).
+      // #GenerateDataKeyWithoutPlaintext](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKeyWithoutPlaintext.html).
 
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # The call to AWS KMS GenerateDataKeyWithoutPlaintext MUST use the configured AWS KMS
-      // client to make the call.
+      // # client to make the call.
 
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # The operation MUST call AWS KMS GenerateDataKeyWithoutPlaintext with a request
-      // constructed as follows:
+      // # constructed as follows:
 
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # - `KeyId` MUST be [compatible with](#aws-key-arn-compatibility) the configured KMS Key in
-      // the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
+      // # the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
 
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
@@ -111,7 +111,7 @@ final class KeyStoreKms {
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # - GenerateDataKeyWithoutPlaintext `GrantTokens` MUST be this keystore's [grant
-      // tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
+      // # tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
       response =
           kms.generateDataKeyWithoutPlaintext(
               r ->
@@ -151,43 +151,43 @@ final class KeyStoreKms {
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # The operation MUST call [AWS KMS API
-      // ReEncrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html)
+      // # ReEncrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html)
       // # with a request constructed as follows:
 
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # - `SourceKeyId` MUST be [compatible with](#aws-key-arn-compatibility) the configured KMS
-      // Key in the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
+      // # Key in the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
 
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # - `DestinationKeyId` MUST be [compatible with](#aws-key-arn-compatibility) the configured
-      // KMS Key in the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
+      // # KMS Key in the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
 
       // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
       // = type=implication
       // # - ReEncrypt `GrantTokens` MUST be this keystore's [grant
-      // tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
+      // # tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
 
       // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
       // = type=implication
       // # The operation MUST use the configured `KMS SDK Client` to authenticate the value of the
-      // keystore item.
+      // # keystore item.
 
       // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
       // = type=implication
       // # - `SourceKeyId` MUST be [compatible with](#aws-key-arn-compatibility) the configured KMS
-      // Key in the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
+      // # Key in the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
 
       // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
       // = type=implication
       // # - `GrantTokens` MUST be the configured [grant
-      // tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
+      // # tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
 
       // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
       // = type=implication
       // # - `DestinationKeyId` MUST be [compatible with](#aws-key-arn-compatibility) the configured
-      // KMS Key in the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
+      // # KMS Key in the [AWS KMS Configuration](#aws-kms-configuration) for this keystore.
       response =
           kms.reEncrypt(
               r ->
@@ -223,12 +223,12 @@ final class KeyStoreKms {
       // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
       // = type=implication
       // # The operation MUST use the configured `KMS SDK Client` to decrypt the value of the branch
-      // key field.
+      // # key field.
 
       // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
       // = type=implication
       // # When calling [AWS KMS
-      // Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html),
+      // # Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html),
       // # the keystore operation MUST call with a request constructed as follows:
 
       // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
@@ -243,12 +243,12 @@ final class KeyStoreKms {
       // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
       // = type=implication
       // # - `EncryptionContext` MUST be the [encryption context](#encryption-context) constructed
-      // above
+      // # above
 
       // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
       // = type=implication
       // # - `GrantTokens` MUST be this keystore's [grant
-      // tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
+      // # tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
       response =
           kms.decrypt(
               r ->
@@ -281,13 +281,13 @@ final class KeyStoreKms {
       // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
       // = type=implication
       // # If the KMS Configuration is MRDiscovery, `KeyId` MUST be the `kms-arn` attribute value of
-      // the AWS DDB response item, with the region replaced by the configured region.
+      // # the AWS DDB response item, with the region replaced by the configured region.
       case MR_DISCOVERY:
         return Arns.replaceRegion(storedArn, kmsConfiguration.region().get());
       // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
       // = type=implication
       // # - `KeyId`, if the KMS Configuration is Discovery, MUST be the `kms-arn` attribute value
-      // of the AWS DDB response item.
+      // # of the AWS DDB response item.
       default:
         return storedArn;
     }

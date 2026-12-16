@@ -32,9 +32,9 @@ class CommitmentPolicyTest {
   // = spec/framework/commitment-policy.md#esdk-forbid-encrypt-allow-decrypt
   // = type=test
   // # - [Get Encryption Materials](./cmm-interface.md#get-encryption-materials) MUST only support
-  // algorithm suites that have a [Key
-  // Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value of
-  // False
+  // # algorithm suites that have a [Key
+  // # Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value
+  // # of False
   //
   // = spec/framework/commitment-policy.md#esdk-forbid-encrypt-allow-decrypt
   // = type=test
@@ -43,9 +43,9 @@ class CommitmentPolicyTest {
   // = spec/framework/commitment-policy.md#esdk-require-encrypt-allow-decrypt
   // = type=test
   // # - [Get Encryption Materials](./cmm-interface.md#get-encryption-materials) MUST only support
-  // algorithm suites that have a [Key
-  // Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value of
-  // True
+  // # algorithm suites that have a [Key
+  // # Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value
+  // # of True
   //
   // = spec/framework/commitment-policy.md#esdk-require-encrypt-allow-decrypt
   // = type=test
@@ -54,30 +54,30 @@ class CommitmentPolicyTest {
   // = spec/framework/commitment-policy.md#esdk-require-encrypt-require-decrypt
   // = type=test
   // # - [Get Encryption Materials](./cmm-interface.md#get-encryption-materials) MUST only support
-  // algorithm suites that have a [Key
-  // Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value of
-  // True
+  // # algorithm suites that have a [Key
+  // # Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value
+  // # of True
   //
   // = spec/framework/commitment-policy.md#esdk-require-encrypt-require-decrypt
   // = type=test
   // # - [Decrypt Materials](./cmm-interface.md#decrypt-materials) MUST only support algorithm
-  // suites that have a [Key
-  // Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value of
-  // True
+  // # suites that have a [Key
+  // # Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value
+  // # of True
   //
   // = spec/framework/commitment-policy.md#dbe-require-encrypt-require-decrypt
   // = type=test
   // # - [Get Encryption Materials](./cmm-interface.md#get-encryption-materials) MUST only support
-  // algorithm suites that have a [Key
-  // Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value of
-  // True
+  // # algorithm suites that have a [Key
+  // # Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value
+  // # of True
   //
   // = spec/framework/commitment-policy.md#dbe-require-encrypt-require-decrypt
   // = type=test
   // # - [Decrypt Materials](./cmm-interface.md#decrypt-materials) MUST only support algorithm
-  // suites that have a [Key
-  // Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value of
-  // True
+  // # suites that have a [Key
+  // # Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value
+  // # of True
   @Test
   void matchesReferenceForEverySuitePolicyAndDirection() {
     TreeMap<String, Integer> outcomes = new TreeMap<>();

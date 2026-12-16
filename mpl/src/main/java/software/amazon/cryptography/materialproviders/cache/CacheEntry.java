@@ -16,7 +16,7 @@ import software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterial
 // = spec/framework/cryptographic-materials-cache.md#cache-entry
 // = type=exception
 // = reason=A cache entry holds materials, creation time, and expiry time but no usage metadata; the
-// branch key and beacon key caches never read it.
+// = reason=branch key and beacon key caches never read it.
 // # A cache entry represents an entry in the cryptographic materials cache
 // # and MUST have the following information.
 // #

@@ -103,7 +103,7 @@ public final class KeyStoreItems {
     // = spec/framework/branch-key-store.md#decrypt-only-encryption-context
     // = type=implication
     // # The `type` attribute MUST stores the branch key version formatted like `"branch:version:"`
-    // + `version`.
+    // # + `version`.
     context.put(BRANCH_KEY_IDENTIFIER_FIELD, branchKeyId);
     context.put(TYPE_FIELD, BRANCH_KEY_TYPE_PREFIX + branchKeyVersion);
     context.put(KEY_CREATE_TIME, timestamp);
@@ -117,12 +117,12 @@ public final class KeyStoreItems {
     // = type=implication
     // # If custom [encryption context](./structures.md#encryption-context-3)
     // # is associated with the branch key these values MUST be added to the AWS KMS encryption
-    // context.
+    // # context.
 
     // = spec/framework/branch-key-store.md#custom-encryption-context
     // = type=implication
     // # To avoid name collisions each added attribute from the custom [encryption
-    // context](./structures.md#encryption-context-3)
+    // # context](./structures.md#encryption-context-3)
     // # MUST be prefixed with `aws-crypto-ec:`.
     for (Map.Entry<String, String> entry : customEncryptionContext.entrySet()) {
       context.put(ENCRYPTION_CONTEXT_PREFIX + entry.getKey(), entry.getValue());
@@ -140,12 +140,12 @@ public final class KeyStoreItems {
     // = spec/framework/branch-key-store.md#active-encryption-context
     // = type=implication
     // # The `version` attribute MUST store the branch key version formatted like
-    // `"branch:version:"` + `version`.
+    // # `"branch:version:"` + `version`.
     context.put(BRANCH_KEY_ACTIVE_VERSION_FIELD, decryptOnlyContext.get(TYPE_FIELD));
     // = spec/framework/branch-key-store.md#active-encryption-context
     // = type=implication
     // # The ACTIVE encryption context value of the `type` attribute MUST equal to
-    // `"branch:ACTIVE"`.
+    // # `"branch:ACTIVE"`.
     context.put(TYPE_FIELD, BRANCH_KEY_ACTIVE_TYPE);
     return context;
   }
@@ -159,7 +159,7 @@ public final class KeyStoreItems {
     // = spec/framework/branch-key-store.md#beacon-key-encryption-context
     // = type=implication
     // # The Beacon key encryption context value of the `type` attribute MUST equal to
-    // `"beacon:ACTIVE"`.
+    // # `"beacon:ACTIVE"`.
     context.put(TYPE_FIELD, BEACON_KEY_TYPE_VALUE);
     return context;
   }
@@ -175,7 +175,7 @@ public final class KeyStoreItems {
   // = type=implication
   // # The `kms-arn` stored in the DDB table MUST NOT change as a result of this operation,
   // # even if the KeyStore is configured with a `KMS MRKey ARN` that does not exactly match the
-  // stored ARN.
+  // # stored ARN.
   static Map<String, String> newVersionContext(
       Map<String, String> activeContext, String branchKeyVersion, String timestamp) {
     Map<String, String> context = new HashMap<>(activeContext);
@@ -189,15 +189,15 @@ public final class KeyStoreItems {
   // = spec/framework/branch-key-store.md#writing-branch-key-and-beacon-key-to-keystore
   // = type=implication
   // # - Every key-value pair of the custom [encryption
-  // context](./structures.md#encryption-context-3) that is associated with the branch key
+  // # context](./structures.md#encryption-context-3) that is associated with the branch key
   // # MUST be added with an Attribute Name of `aws-crypto-ec:` + the Key and Attribute Value (S) of
-  // the value.
+  // # the value.
   // = spec/framework/branch-key-store.md#versionkey
   // = type=implication
   // # - Every key-value pair of the custom [encryption
-  // context](./structures.md#encryption-context-3) that is associated with the branch key
+  // # context](./structures.md#encryption-context-3) that is associated with the branch key
   // # MUST be added with an Attribute Name of `aws-crypto-ec:` + the Key and Attribute Value (S) of
-  // the value.
+  // # the value.
   static Map<String, AttributeValue> toItem(Map<String, String> context, byte[] wrappedKey) {
     Map<String, AttributeValue> item = new HashMap<>();
     for (Map.Entry<String, String> entry : context.entrySet()) {
@@ -252,12 +252,12 @@ public final class KeyStoreItems {
       String name = entry.getKey();
       // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
       // # The key `enc` MUST NOT exist in the constructed [encryption
-      // context](#encryption-context).
+      // # context](#encryption-context).
 
       // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
       // = type=implication
       // # The key `enc` MUST NOT exist in the constructed [encryption
-      // context](#encryption-context).
+      // # context](#encryption-context).
       if (name.equals(BRANCH_KEY_FIELD)) {
         continue;
       }
@@ -293,7 +293,7 @@ public final class KeyStoreItems {
   // = spec/framework/branch-key-store.md#record-format
   // = type=implication
   // # A branch key record MAY include [custom encryption context](#custom-encryption-context)
-  // key-value pairs.
+  // # key-value pairs.
   private static boolean isBranchKeyItem(Map<String, AttributeValue> item) {
     if (!hasType(item, BRANCH_KEY_IDENTIFIER_FIELD, AttributeValue.Type.S)
         || !hasType(item, TYPE_FIELD, AttributeValue.Type.S)
@@ -324,11 +324,10 @@ public final class KeyStoreItems {
     // = type=implication
     // # - The `type` field MUST not be an empty string
 
-    // =
-    // spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
+    // =spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
     // = type=implication
     // # The `type` attribute MUST either be equal to `"branch:ACTIVE"` or start with
-    // `"branch:version:"`.
+    // # `"branch:version:"`.
     String type = item.get(TYPE_FIELD).s();
     boolean hasVersion = item.containsKey(BRANCH_KEY_ACTIVE_VERSION_FIELD);
     if (hasVersion != type.equals(BRANCH_KEY_ACTIVE_TYPE)) {
@@ -368,7 +367,7 @@ public final class KeyStoreItems {
   // = spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
   // = type=implication
   // # If the `type` attribute start with `"branch:version:"` then the version string MUST be equal
-  // to this value.
+  // # to this value.
 
   // = spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
   // = type=implication
@@ -386,18 +385,16 @@ public final class KeyStoreItems {
    * The caller's encryption context stored in a branch key context: the prefixed entries, prefix
    * removed.
    */
-  // =
-  // spec/framework/branch-key-store.md#custom-encryption-context-from-authenticated-encryption-context
+  // =spec/framework/branch-key-store.md#custom-encryption-context-from-authenticated-encryption-context
   // = type=implication
   // # For every key in the [encryption context](./structures.md#encryption-context-3)
   // # the string `aws-crypto-ec:` + the UTF8 decode of this key
   // # MUST exist as a key in the authenticated encryption context.
 
-  // =
-  // spec/framework/branch-key-store.md#custom-encryption-context-from-authenticated-encryption-context
+  // =spec/framework/branch-key-store.md#custom-encryption-context-from-authenticated-encryption-context
   // = type=implication
   // # Also, the value in the [encryption context](./structures.md#encryption-context-3) for this
-  // key
+  // # key
   // # MUST equal the value in the authenticated encryption context
   // # for the constructed key.
   static Map<String, String> customContext(Map<String, String> context) {

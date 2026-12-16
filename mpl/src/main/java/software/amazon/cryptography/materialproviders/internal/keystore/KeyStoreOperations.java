@@ -234,13 +234,13 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
     // = type=exception
     // = reason=The fraction is the millisecond count zero-padded to six digits (SimpleDateFormat
-    // "SSSSSS"), as the Dafny MPL for Java writes it.
+    // = reason="SSSSSS"), as the Dafny MPL for Java writes it.
     // # This timestamp MUST be in ISO8601 format in UTC, to microsecond precision (e.g.
-    // “YYYY-MM-DDTHH:mm:ss.ssssssZ“)
+    // # “YYYY-MM-DDTHH:mm:ss.ssssssZ“)
     String timestamp = timestamp();
     // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
     // # - `version`: a new guid. This guid MUST be [version 4
-    // UUID](https://www.ietf.org/rfc/rfc4122.txt)
+    // # UUID](https://www.ietf.org/rfc/rfc4122.txt)
     String version = UUID.randomUUID().toString();
     Map<String, String> custom =
         encryptionContext == null ? Collections.emptyMap() : encryptionContext;
@@ -253,7 +253,7 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#createkey
     // = type=implication
     // # This operation MUST create a [branch key](structures.md#branch-key) and a [beacon
-    // key](structures.md#beacon-key) according to
+    // # key](structures.md#beacon-key) according to
     // # the [Branch Key and Beacon Key Creation](#branch-key-and-beacon-key-creation) section.
     Map<String, String> decryptOnly =
         KeyStoreItems.decryptOnlyContext(
@@ -263,12 +263,12 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
     // = type=implication
     // # The wrapped Branch Keys, DECRYPT_ONLY and ACTIVE, MUST be created according to [Wrapped
-    // Branch Key Creation](#wrapped-branch-key-creation).
+    // # Branch Key Creation](#wrapped-branch-key-creation).
 
     // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
     // = type=implication
     // # - `EncryptionContext` MUST be the [DECRYPT_ONLY encryption context for branch
-    // keys](#decrypt_only-encryption-context).
+    // # keys](#decrypt_only-encryption-context).
     byte[] wrappedDecryptOnly = kms.generateKey(decryptOnly);
     // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
     // = type=implication
@@ -277,23 +277,23 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
     // = type=implication
     // # - `SourceEncryptionContext` MUST be the [DECRYPT_ONLY encryption context for branch
-    // keys](#decrypt_only-encryption-context).
+    // # keys](#decrypt_only-encryption-context).
 
     // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
     // = type=implication
     // # - `DestinationEncryptionContext` MUST be the [ACTIVE encryption context for branch
-    // keys](#active-encryption-context).
+    // # keys](#active-encryption-context).
     byte[] wrappedActive = kms.reEncrypt(wrappedDecryptOnly, decryptOnly, active);
     // = spec/framework/branch-key-store.md#branch-key-and-beacon-key-creation
     // = type=implication
     // # - `EncryptionContext` MUST be the [encryption context for beacon
-    // keys](#beacon-key-encryption-context).
+    // # keys](#beacon-key-encryption-context).
     byte[] wrappedBeacon = kms.generateKey(beacon);
     // = spec/framework/branch-key-store.md#createkey
     // = type=implication
     // # If creation of the keys are successful,
     // # the operation MUST call Amazon DynamoDB TransactWriteItems according to the [write key
-    // material](#writing-branch-key-and-beacon-key-to-key-store) section.
+    // # material](#writing-branch-key-and-beacon-key-to-key-store) section.
 
     // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
     // = type=implication
@@ -359,9 +359,9 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#versionkey
     // = type=implication
     // # The `kms-arn` field of DDB response item MUST be [compatible
-    // with](#aws-key-arn-compatibility)
+    // # with](#aws-key-arn-compatibility)
     // # the configured `KMS ARN` in the [AWS KMS Configuration](#aws-kms-configuration) for this
-    // keystore.
+    // # keystore.
     if (!kms.mayUse(oldActive)) {
       throw new ValidationException(KeyStoreMessages.VERSION_KEY_KMS_KEY_ARN_DISAGREEMENT);
     }
@@ -369,7 +369,7 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = type=implication
     // # The values on the AWS DDB response item
     // # MUST be authenticated according to [authenticating a keystore
-    // item](#authenticating-a-keystore-item).
+    // # item](#authenticating-a-keystore-item).
 
     // = spec/framework/branch-key-store.md#versionkey
     // = type=implication
@@ -378,13 +378,13 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
     // = type=implication
     // # The operation MUST call [AWS KMS API
-    // ReEncrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html)
+    // # ReEncrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html)
     // # with a request constructed as follows:
 
     // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
     // = type=implication
     // # - `SourceEncryptionContext` MUST be the [encryption context](#encryption-context)
-    // constructed above
+    // # constructed above
 
     // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
     // = type=implication
@@ -393,7 +393,7 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#authenticating-a-keystore-item
     // = type=implication
     // # - `DestinationEncryptionContext` MUST be the [encryption context](#encryption-context)
-    // constructed above
+    // # constructed above
     kms.reEncrypt(KeyStoreItems.wrappedKey(oldActiveItem), oldActive, oldActive);
 
     Map<String, String> decryptOnly =
@@ -402,14 +402,14 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#versionkey
     // = type=implication
     // # The wrapped Branch Keys, DECRYPT_ONLY and ACTIVE, MUST be created according to [Wrapped
-    // Branch Key Creation](#wrapped-branch-key-creation).
+    // # Branch Key Creation](#wrapped-branch-key-creation).
     byte[] wrappedDecryptOnly = kms.generateKey(decryptOnly);
     byte[] wrappedActive = kms.reEncrypt(wrappedDecryptOnly, decryptOnly, active);
     // = spec/framework/branch-key-store.md#versionkey
     // = type=implication
     // # To add the new branch key to the keystore,
     // # the operation MUST call [Amazon DynamoDB API
-    // TransactWriteItems](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html).
+    // #TransactWriteItems](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html).
 
     // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
     // = type=implication
@@ -426,7 +426,7 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#versionkey
     // = type=implication
     // # If DDB TransactWriteItems is successful, this operation MUST return a successful response
-    // containing no additional data.
+    // # containing no additional data.
 
     // = spec/framework/branch-key-store.md#versionkey
     // = type=implication
@@ -445,7 +445,7 @@ public final class KeyStoreOperations implements AutoCloseable {
   // = spec/framework/branch-key-store.md#getactivebranchkey
   // = type=implication
   // # The operation MUST decrypt the branch key according to the [AWS KMS Branch Key
-  // Decryption](#aws-kms-branch-key-decryption) section.
+  // # Decryption](#aws-kms-branch-key-decryption) section.
 
   // = spec/framework/branch-key-store.md#getactivebranchkey
   // = type=implication
@@ -462,12 +462,12 @@ public final class KeyStoreOperations implements AutoCloseable {
   // = type=implication
   // # To get a branch key from the keystore this operation MUST call AWS DDB `GetItem`
   // # using the `branch-key-id` as the Partition Key and "branch:version:" + `branchKeyVersion`
-  // value as the Sort Key.
+  // # value as the Sort Key.
 
   // = spec/framework/branch-key-store.md#getbranchkeyversion
   // = type=implication
   // # The operation MUST decrypt the branch key according to the [AWS KMS Branch Key
-  // Decryption](#aws-kms-branch-key-decryption) section.
+  // # Decryption](#aws-kms-branch-key-decryption) section.
 
   // = spec/framework/branch-key-store.md#getbranchkeyversion
   // = type=implication
@@ -488,7 +488,7 @@ public final class KeyStoreOperations implements AutoCloseable {
   // = spec/framework/branch-key-store.md#getbeaconkey
   // = type=implication
   // # The operation MUST decrypt the beacon key according to the [AWS KMS Branch Key
-  // Decryption](#aws-kms-branch-key-decryption) section.
+  // # Decryption](#aws-kms-branch-key-decryption) section.
 
   // = spec/framework/branch-key-store.md#getbeaconkey
   // = type=implication
@@ -508,7 +508,7 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
     // = type=implication
     // # If the Keystore's [AWS KMS Configuration](#aws-kms-configuration) is `Discovery` or
-    // `MRDiscovery`,
+    // # `MRDiscovery`,
     // # the `kms-arn` field of DDB response item MUST NOT be an Alias
     // # or the operation MUST fail.
     if (!Arns.isValidKeyArn(context.get(KeyStoreItems.KMS_FIELD))) {
@@ -517,7 +517,7 @@ public final class KeyStoreOperations implements AutoCloseable {
     // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
     // = type=implication
     // # If the Keystore's [AWS KMS Configuration](#aws-kms-configuration) is `KMS Key ARN` or `KMS
-    // MRKey ARN`,
+    // # MRKey ARN`,
     // # the `kms-arn` field of the DDB response item MUST be
     // # [compatible with](#aws-key-arn-compatibility) the configured KMS Key in
     // # the [AWS KMS Configuration](#aws-kms-configuration) for this keystore,

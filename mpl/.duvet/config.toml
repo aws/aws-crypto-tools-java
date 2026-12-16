@@ -2,12 +2,15 @@
 
 [[source]]
 pattern = "./src/main/java/**/*.java"
+comment-style = { meta = "// =", content = "// #" }
 
 [[source]]
 pattern = "./src/test/java/**/*.java"
+comment-style = { meta = "// =", content = "// #" }
 
 [[source]]
 pattern = "./src/integrationTest/java/**/*.java"
+comment-style = { meta = "// =", content = "// #" }
 
 # The master key specifications (framework/master-key-interface.md, master-key-provider-interface.md,
 # aws-kms/aws-kms-mrk-aware-master-key.md, aws-kms/aws-kms-mrk-aware-master-key-provider.md) are not listed:

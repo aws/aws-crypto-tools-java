@@ -22,15 +22,15 @@ import software.amazon.cryptography.materialproviders.internal.primitives.EcKeys
 // = spec/framework/structures.md#overview
 // = type=implication
 // # While these structures will usually be represented as objects, lower level languages MAY
-// represent
+// # represent
 // # these fields in a less strictly defined way as long as all field properties are still upheld.
 //
 // = spec/framework/structures.md#overview
 // = type=exception
 // = reason=The materials are Java objects, so the less strictly defined representation this permits
-// is not used.
+// = reason=is not used.
 // # While these structures will usually be represented as objects, lower level languages MAY
-// represent
+// # represent
 // # these fields in a less strictly defined way as long as all field properties are still upheld.
 //
 // = spec/framework/structures.md#structure-2
@@ -163,9 +163,9 @@ public final class EncryptionMaterials implements Destroyable {
   // = spec/framework/structures.md#encrypted-data-keys
   // = type=exception
   // = reason=Keyrings, including custom ones, produce the ciphertext; the materials cannot check
-  // that it holds this plaintext data key.
+  // = reason=that it holds this plaintext data key.
   // # The [ciphertext](#ciphertext) of each encrypted data key in this list MUST be an opaque form
-  // of the
+  // # of the
   // # plaintext data key from this set of encryption materials.
   /** These materials with one more encrypted data key, for a suite without symmetric signing. */
   public EncryptionMaterials withEncryptedDataKey(EncryptedDataKey encryptedDataKey) {

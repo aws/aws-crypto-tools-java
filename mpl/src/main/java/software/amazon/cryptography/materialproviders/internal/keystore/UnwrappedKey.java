@@ -41,7 +41,7 @@ public final class UnwrappedKey {
   // = type=implication
   // # - [Encryption Context](./structures.md#encryption-context-3) MUST be constructed by
   // # [Custom Encryption Context From Authenticated Encryption
-  // Context](#custom-encryption-context-from-authenticated-encryption-context)
+  // # Context](#custom-encryption-context-from-authenticated-encryption-context)
   public Map<String, String> encryptionContext() {
     Map<String, String> custom = KeyStoreItems.customContext(context);
     for (Map.Entry<String, String> entry : custom.entrySet()) {

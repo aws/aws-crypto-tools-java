@@ -20,7 +20,7 @@ import software.amazon.cryptography.materialproviders.internal.MaterialsRules;
 // # - [Commitment Policy](./commitment-policy.md#supported-commitment-policy-enum)
 // # - [Encrypted Data Keys](structures.md#encrypted-data-keys)
 // # - [Encryption Context](structures.md#encryption-context)
-// #   - The encryption context provided MAY be empty.
+// # - The encryption context provided MAY be empty.
 //
 // = spec/framework/cmm-interface.md#decrypt-materials-request
 // = type=implication

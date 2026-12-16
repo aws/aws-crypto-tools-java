@@ -143,8 +143,7 @@ public final class KmsMultiKeyrings {
           // = spec/framework/aws-kms/aws-kms-multi-keyrings.md#aws-kms-discovery-multi-keyring
           // # If an empty set of Region is provided this function MUST fail.
 
-          // =
-          // spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
+          // =spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
           // # If an empty set of Region is provided this function MUST fail.
           if (regions.isEmpty()) {
             throw new ValidationException("No regions passed.");
@@ -154,8 +153,7 @@ public final class KmsMultiKeyrings {
           // # any element of the set of regions is null or an empty string this
           // # function MUST fail.
 
-          // =
-          // spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
+          // =spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
           // # If
           // # any element of the set of regions is null or an empty string this
           // # function MUST fail.
@@ -168,8 +166,7 @@ public final class KmsMultiKeyrings {
             // # A set of AWS KMS clients MUST be created by calling regional client
             // # supplier for each region in the input set of regions.
 
-            // =
-            // spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
+            // =spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
             // # A set of AWS KMS clients MUST be created by calling regional client
             // # supplier for each region in the input set of regions.
             children.add(keyring.apply(supplier.getClient(region), region));
@@ -182,8 +179,7 @@ public final class KmsMultiKeyrings {
           // # This Multi-Keyring MUST be
           // # this functions output.
 
-          // =
-          // spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
+          // =spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
           // = type=implication
           // # Then a [Multi-Keyring](../multi-keyring.md#inputs) MUST be initialize
           // # by using this set of discovery keyrings as the [child keyrings]
@@ -214,15 +210,15 @@ public final class KmsMultiKeyrings {
 
     // = spec/framework/aws-kms/aws-kms-multi-keyrings.md#aws-kms-discovery-multi-keyring
     // # If a regional client supplier is not passed, then a default MUST be created that takes a
-    // region string and generates a default AWS SDK client for the given region.
+    // # region string and generates a default AWS SDK client for the given region.
 
     // = spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-multi-keyring
     // # If a regional client supplier is not passed, then a default MUST be created that takes a
-    // region string and generates a default AWS SDK client for the given region.
+    // # region string and generates a default AWS SDK client for the given region.
 
     // = spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
     // # If a regional client supplier is not passed, then a default MUST be created that takes a
-    // region string and generates a default AWS SDK client for the given region.
+    // # region string and generates a default AWS SDK client for the given region.
     DefaultClientSupplier owned = ClientSupplier.defaultSupplier();
     try {
       return new Built(build.apply(owned), owned);

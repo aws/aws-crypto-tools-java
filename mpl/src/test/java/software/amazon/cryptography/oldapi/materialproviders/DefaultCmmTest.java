@@ -50,14 +50,14 @@ class DefaultCmmTest {
   // = spec/framework/default-cmm.md#get-encryption-materials
   // = type=test
   // # If the encryption context included in the [encryption materials
-  // request](cmm-interface.md#encryption-materials-request)
+  // # request](cmm-interface.md#encryption-materials-request)
   // # already contains the `aws-crypto-public-key` key,
   // # this operation MUST fail rather than overwrite the associated value.
   //
   // = spec/framework/default-cmm.md#get-encryption-materials
   // = type=test
   // # If the algorithm suite contains a [signing
-  // algorithm](algorithm-suites.md#signature-algorithm),
+  // # algorithm](algorithm-suites.md#signature-algorithm),
   // # the default CMM MUST Add the key-value pair of
   // # key `aws-crypto-public-key`,
   // # value `base64-encoded public verification key`
@@ -66,7 +66,7 @@ class DefaultCmmTest {
   // = spec/framework/default-cmm.md#get-encryption-materials
   // = type=test
   // # If the algorithm suite contains a [signing
-  // algorithm](algorithm-suites.md#signature-algorithm),
+  // # algorithm](algorithm-suites.md#signature-algorithm),
   // # the default CMM MUST Generate a [signing key](structures.md#signing-key).
   //
   // = spec/framework/default-cmm.md#get-encryption-materials
@@ -112,34 +112,33 @@ class DefaultCmmTest {
   // = type=test
   // # The CMM MUST ensure that the encryption materials returned are valid.
   // # - The encryption materials returned MUST follow the specification for
-  // [encryption-materials](structures.md#encryption-materials).
+  // # [encryption-materials](structures.md#encryption-materials).
   // # - The value of the plaintext data key MUST be non-NULL.
   // # - The plaintext data key length MUST be equal to the [key derivation input
-  // length](algorithm-suites.md#key-derivation-input-length).
+  // # length](algorithm-suites.md#key-derivation-input-length).
   // # - The encrypted data keys list MUST contain at least one encrypted data key.
   // # - If the algorithm suite contains a signing algorithm, the encryption materials returned MUST
-  // include the generated signing key.
+  // # include the generated signing key.
   // # - For every key in [Required Encryption Context
-  // Keys](structures.md#required-encryption-context-keys)
-  // #   there MUST be a matching key in the [Encryption
-  // Context](structures.md#encryption-context-1).
+  // # Keys](structures.md#required-encryption-context-keys)
+  // # there MUST be a matching key in the [Encryption Context](structures.md#encryption-context-1).
   //
   // = spec/framework/cmm-interface.md#get-encryption-materials
   // = type=test
   // # If the algorithm suite contains a [signing
-  // algorithm](algorithm-suites.md#signature-algorithm):
+  // # algorithm](algorithm-suites.md#signature-algorithm):
   // #
   // # - The CMM MUST include a [signing key](structures.md#signing-key).
   // # - The CMM SHOULD also add a key-value pair using the reserved key `aws-crypto-public-key` to
-  // the encryption context.
-  // #   If it does, the mapped value SHOULD be the signature verification key corresponding to the
-  // signing key.
+  // # the encryption context.
+  // # If it does, the mapped value SHOULD be the signature verification key corresponding to the
+  // # signing key.
   // #
   // # If the algorithm suite does not contain a [signing
-  // algorithm](algorithm-suites.md#signature-algorithm):
+  // # algorithm](algorithm-suites.md#signature-algorithm):
   // #
   // # - The CMM SHOULD NOT add a key-value pair using the reserved key `aws-crypto-public-key` to
-  // the encryption context.
+  // # the encryption context.
   @Test
   void getEncryptionMaterials() {
     List<Map<String, String>> contexts =
@@ -195,7 +194,7 @@ class DefaultCmmTest {
   // = spec/framework/default-cmm.md#decrypt-materials
   // = type=test
   // # If the algorithm suite contains a [signing
-  // algorithm](algorithm-suites.md#signature-algorithm),
+  // # algorithm](algorithm-suites.md#signature-algorithm),
   // # the default CMM MUST extract the verification key
   // # from the encryption context under the reserved `aws-crypto-public-key` key.
   //
@@ -214,34 +213,34 @@ class DefaultCmmTest {
   // = type=test
   // # The CMM MUST validate the [Encryption Context](structures.md#encryption-context)
   // # by comparing it to the customer supplied [Reproduced Encryption
-  // Context](structures.md#encryption-context)
+  // # Context](structures.md#encryption-context)
   // # in [decrypt materials request](#decrypt-materials-request).
   // # For every key that exists in both [Reproduced Encryption
-  // Context](structures.md#encryption-context)
+  // # Context](structures.md#encryption-context)
   // # and [Encryption Context](structures.md#encryption-context),
   // # the values MUST be equal or the operation MUST fail.
   //
   // = spec/framework/cmm-interface.md#decrypt-materials
   // = type=test
   // # - All key-value pairs that exist in [Reproduced Encryption
-  // Context](structures.md#encryption-context)
+  // # Context](structures.md#encryption-context)
   // # but do not exist in encryption context on the [decrypt materials
-  // request](#decrypt-materials-request)
+  // # request](#decrypt-materials-request)
   // # SHOULD be appended to the decryption materials.
   //
   // = spec/framework/cmm-interface.md#decrypt-materials
   // = type=test
   // # - This set MUST include all keys added to the decryption materials encryption context
   // # that existed in the [decrypt materials request's](#decrypt-materials-request) reproduced
-  // encryption context
+  // # encryption context
   // # but did not exist in the [decrypt materials request's](#decrypt-materials-request) encryption
-  // context.
+  // # context.
   //
   // = spec/framework/cmm-interface.md#decrypt-materials
   // = type=test
   // # The CMM MUST ensure that the decryption materials returned are valid.
   // # - The decryption materials returned MUST follow the specification for
-  // [decryption-materials](structures.md#decryption-materials).
+  // # [decryption-materials](structures.md#decryption-materials).
   // # - The value of the plaintext data key MUST be non-NULL.
   @Test
   void decryptMaterials() {

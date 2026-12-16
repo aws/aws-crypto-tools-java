@@ -31,7 +31,7 @@ import software.amazon.cryptography.materialproviders.internal.primitives.Ecdsa;
 // = spec/framework/default-cmm.md#legacy-behavior-master-key-providers
 // = type=exception
 // = reason=Master key providers are not part of this library, so this default CMM uses keyrings
-// only.
+// = reason=only.
 // # For implementations that support [master key providers](master-key-provider-interface.md),
 // # the default CMM MUST support generating, encrypting, and decrypting data keys
 // # using master key providers.
@@ -56,7 +56,7 @@ import software.amazon.cryptography.materialproviders.internal.primitives.Ecdsa;
 // #
 // # The default CMM MUST call its master key provider's
 // # [Get Master Keys for
-// Encryption](master-key-provider-interface.md#get-master-keys-for-encryption) operation
+// # Encryption](master-key-provider-interface.md#get-master-keys-for-encryption) operation
 // # to obtain a list of master keys to use.
 // #
 // # If the master key provider does not identify which master key MUST generate the data key,
@@ -108,22 +108,22 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
   // = spec/framework/cmm-interface.md#get-encryption-materials
   // = type=exception
   // = reason=Whether the materials suit the request depends on the keyring, which this CMM cannot
-  // verify.
+  // = reason=verify.
   // # When the CMM gets an [encryption materials request](#encryption-materials-request),
   // # it MUST return [encryption materials](structures.md#encryption-materials) appropriate for the
-  // request.
+  // # request.
   //
   // = spec/framework/cmm-interface.md#get-encryption-materials
   // = type=exception
   // = reason=Whether each encrypted data key decrypts to the plaintext data key depends on the
-  // keyring, which this CMM cannot verify.
+  // = reason=keyring, which this CMM cannot verify.
   // # - Every encrypted data key in this list MUST correspond to the above plaintext data key.
   @Override
   public GetEncryptionMaterialsResponse getEncryptionMaterials(
       GetEncryptionMaterialsRequest request) {
     // = spec/framework/default-cmm.md#get-encryption-materials
     // # If the encryption context included in the [encryption materials
-    // request](cmm-interface.md#encryption-materials-request)
+    // # request](cmm-interface.md#encryption-materials-request)
     // # already contains the `aws-crypto-public-key` key,
     // # this operation MUST fail rather than overwrite the associated value.
     if (request.encryptionContext().containsKey(MaterialsRules.EC_PUBLIC_KEY_FIELD)) {
@@ -142,7 +142,7 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
     // # algorithm suite in the encryption materials returned.
     // = spec/framework/cmm-interface.md#get-encryption-materials
     // # - If the encryption materials request contains an algorithm suite, the encryption materials
-    // returned
+    // # returned
     // # SHOULD contain the same algorithm suite.
     AlgorithmSuite suite =
         request.algorithmSuite().orElse(request.commitmentPolicy().defaultSuite());
@@ -159,19 +159,19 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
             .requiredEncryptionContextKeys(request.requiredEncryptionContextKeys());
     // = spec/framework/cmm-interface.md#get-encryption-materials
     // # If the algorithm suite contains a [signing
-    // algorithm](algorithm-suites.md#signature-algorithm):
+    // # algorithm](algorithm-suites.md#signature-algorithm):
     // #
     // # - The CMM MUST include a [signing key](structures.md#signing-key).
     // # - The CMM SHOULD also add a key-value pair using the reserved key `aws-crypto-public-key`
-    // to the encryption context.
-    // #   If it does, the mapped value SHOULD be the signature verification key corresponding to
-    // the signing key.
+    // # to the encryption context.
+    // # If it does, the mapped value SHOULD be the signature verification key corresponding to the
+    // # signing key.
     // #
     // # If the algorithm suite does not contain a [signing
-    // algorithm](algorithm-suites.md#signature-algorithm):
+    // # algorithm](algorithm-suites.md#signature-algorithm):
     // #
     // # - The CMM SHOULD NOT add a key-value pair using the reserved key `aws-crypto-public-key` to
-    // the encryption context.
+    // # the encryption context.
     //
     // = spec/framework/cmm-interface.md#get-encryption-materials
     // = type=implication
@@ -179,7 +179,7 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
     if (suite.signature().isPresent()) {
       // = spec/framework/default-cmm.md#get-encryption-materials
       // # If the algorithm suite contains a [signing
-      // algorithm](algorithm-suites.md#signature-algorithm),
+      // # algorithm](algorithm-suites.md#signature-algorithm),
       // # the default CMM MUST Generate a [signing key](structures.md#signing-key).
       byte[][] pair = Ecdsa.generateKeyPair(suite.signature().get());
       SecretBytes signingKey = SecretBytes.copyOf(pair[1]);
@@ -201,26 +201,26 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
     // = spec/framework/cmm-interface.md#get-encryption-materials
     // # The CMM MUST ensure that the encryption materials returned are valid.
     // # - The encryption materials returned MUST follow the specification for
-    // [encryption-materials](structures.md#encryption-materials).
+    // # [encryption-materials](structures.md#encryption-materials).
     // # - The value of the plaintext data key MUST be non-NULL.
     // # - The plaintext data key length MUST be equal to the [key derivation input
-    // length](algorithm-suites.md#key-derivation-input-length).
+    // # length](algorithm-suites.md#key-derivation-input-length).
     // # - The encrypted data keys list MUST contain at least one encrypted data key.
     // # - If the algorithm suite contains a signing algorithm, the encryption materials returned
-    // MUST include the generated signing key.
+    // # MUST include the generated signing key.
     // # - For every key in [Required Encryption Context
-    // Keys](structures.md#required-encryption-context-keys)
-    // #   there MUST be a matching key in the [Encryption
-    // Context](structures.md#encryption-context-1).
+    // # Keys](structures.md#required-encryption-context-keys)
+    // # there MUST be a matching key in the [Encryption
+    // # Context](structures.md#encryption-context-1).
     if (!MaterialsRules.isReadyForEncrypt(fields)) {
       throw new InvalidMaterialsException("Could not retrieve materials required for encryption");
     }
     // = spec/framework/cmm-interface.md#get-encryption-materials
     // = type=implication
     // # - The [Required Encryption Context Keys](structures.md#required-encryption-context-keys)
-    // MUST be
-    // #   a super set of the Required Encryption Context Keys in the [encryption materials
-    // request](#encryption-materials-request).
+    // # MUST be
+    // # a super set of the Required Encryption Context Keys in the [encryption materials
+    // # request](#encryption-materials-request).
     if (!MaterialsRules.isValidTransition(MaterialsAccess.fields(materials), fields)) {
       throw new InvalidMaterialsException("Keyring returned an invalid response");
     }
@@ -242,10 +242,10 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
   // = spec/framework/cmm-interface.md#decrypt-materials
   // = type=exception
   // = reason=Whether the materials suit the request depends on the keyring, which this CMM cannot
-  // verify.
+  // = reason=verify.
   // # When the CMM gets a [decrypt materials request](#decrypt-materials-request),
   // # it MUST return [decryption materials](structures.md#decryption-materials) appropriate for the
-  // request.
+  // # request.
   //
   // = spec/framework/cmm-interface.md#decrypt-materials
   // = type=exception
@@ -255,14 +255,14 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
   // = spec/framework/cmm-interface.md#decrypt-materials
   // = type=exception
   // = reason=Whether the plaintext data key matches an encrypted data key depends on the keyring,
-  // which this CMM cannot verify.
+  // = reason=which this CMM cannot verify.
   // # - The plaintext data key returned MUST correspond with at least one of the encrypted data
-  // keys.
+  // # keys.
   //
   // = spec/framework/cmm-interface.md#decrypt-materials
   // = type=exception
   // = reason=This is a requirement of intent on custom CMMs; this CMM's only change to the context
-  // is the public key it adds and later reads back.
+  // = reason=is the public key it adds and later reads back.
   // # - The operations made on the encryption context on the Get Encryption Materials call
   // # SHOULD be inverted on the Decrypt Materials call.
   /**
@@ -280,7 +280,7 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
     // = spec/framework/default-cmm.md#decrypt-materials
     // # The request MUST fail if the algorithm suite on the request is not
     // # supported by the [commitment
-    // policy](./commitment-policy.md#supported-commitment-policy-enum)
+    // # policy](./commitment-policy.md#supported-commitment-policy-enum)
     // # on the request.
     CommitmentChecks.requireDecrypt(request.commitmentPolicy(), request.algorithmSuite());
     EncryptionContext stored = request.encryptionContext();
@@ -295,10 +295,10 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
           // = spec/framework/cmm-interface.md#decrypt-materials
           // # The CMM MUST validate the [Encryption Context](structures.md#encryption-context)
           // # by comparing it to the customer supplied [Reproduced Encryption
-          // Context](structures.md#encryption-context)
+          // # Context](structures.md#encryption-context)
           // # in [decrypt materials request](#decrypt-materials-request).
           // # For every key that exists in both [Reproduced Encryption
-          // Context](structures.md#encryption-context)
+          // # Context](structures.md#encryption-context)
           // # and [Encryption Context](structures.md#encryption-context),
           // # the values MUST be equal or the operation MUST fail.
           if (!stored.get(key).equals(entry.getValue())) {
@@ -309,15 +309,15 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
           // = spec/framework/cmm-interface.md#decrypt-materials
           // # - This set MUST include all keys added to the decryption materials encryption context
           // # that existed in the [decrypt materials request's](#decrypt-materials-request)
-          // reproduced encryption context
+          // # reproduced encryption context
           // # but did not exist in the [decrypt materials request's](#decrypt-materials-request)
-          // encryption context.
+          // # encryption context.
           requiredKeys.add(key);
           // = spec/framework/cmm-interface.md#decrypt-materials
           // # - All key-value pairs that exist in [Reproduced Encryption
-          // Context](structures.md#encryption-context)
+          // # Context](structures.md#encryption-context)
           // # but do not exist in encryption context on the [decrypt materials
-          // request](#decrypt-materials-request)
+          // # request](#decrypt-materials-request)
           // # SHOULD be appended to the decryption materials.
           merged = merged.with(key, entry.getValue());
         }
@@ -330,9 +330,9 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
     // = spec/framework/cmm-interface.md#decrypt-materials
     // = type=implication
     // # If the algorithm suite obtained from the decryption request contains a [signing
-    // algorithm](algorithm-suites.md#signature-algorithm),
+    // # algorithm](algorithm-suites.md#signature-algorithm),
     // # the decryption materials MUST include the [signature verification
-    // key](structures.md#verification-key).
+    // # key](structures.md#verification-key).
     DecryptionMaterials materials =
         DecryptionMaterials.builder(request.algorithmSuite())
             .encryptionContext(merged)
@@ -356,7 +356,7 @@ public final class DefaultCryptographicMaterialsManager implements Cryptographic
     // = spec/framework/cmm-interface.md#decrypt-materials
     // # The CMM MUST ensure that the decryption materials returned are valid.
     // # - The decryption materials returned MUST follow the specification for
-    // [decryption-materials](structures.md#decryption-materials).
+    // # [decryption-materials](structures.md#decryption-materials).
     // # - The value of the plaintext data key MUST be non-NULL.
     if (!MaterialsRules.isValidTransition(
         MaterialsAccess.fields(materials), MaterialsAccess.fields(result))) {

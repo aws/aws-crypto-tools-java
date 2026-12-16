@@ -8,7 +8,7 @@ import java.util.Optional;
 // = type=implication
 // # The Material Providers Library MUST provide
 // # an ENUM that is the super set of all the [supported format algorithm suites
-// enum](#supported-format-algorithm-suites-enum)
+// # enum](#supported-format-algorithm-suites-enum)
 // # called the Algorithm Suite ENUM.
 //
 // = spec/framework/algorithm-suites.md#supported-algorithm-suites-enum
@@ -18,7 +18,7 @@ import java.util.Optional;
 // = spec/framework/algorithm-suites.md#overview
 // = type=implication
 // # The algorithm suite defines the behaviors [supported formats](#supported-formats) MUST follow
-// for cryptographic operations.
+// # for cryptographic operations.
 //
 // = spec/framework/algorithm-suites.md#gcm
 // = type=implication
@@ -134,11 +134,11 @@ public interface AlgorithmSuite {
     // = spec/framework/algorithm-suites.md#algorithm-suites-signature-settings
     // = type=implication
     // # An algorithm suite with a symmetric signature algorithm MUST use [intermediate key
-    // wrapping](#intermediate-key-wrapping).
+    // # wrapping](#intermediate-key-wrapping).
     //
     // = spec/framework/algorithm-suites.md#symmetric-signature-algorithm
     // # - The algorithm suite MUST also use [Intermediate Key
-    // Wrapping](#intermediate-key-wrapping).
+    // # Wrapping](#intermediate-key-wrapping).
     return isSymmetricSigning();
   }
 

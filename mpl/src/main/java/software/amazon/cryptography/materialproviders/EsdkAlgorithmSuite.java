@@ -53,7 +53,7 @@ public enum EsdkAlgorithmSuite implements AlgorithmSuite {
   // = spec/framework/algorithm-suites.md#structure
   // = type=implication
   // # The fields described below are REQUIRED to be specified by algorithm suites, unless otherwise
-  // specified.
+  // # specified.
   EsdkAlgorithmSuite(
       int binaryId,
       int messageVersion,

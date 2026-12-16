@@ -56,9 +56,9 @@ class KeyStoreVersionKeyTest {
   // = spec/framework/branch-key-store.md#versionkey
   // = type=test
   // # - Every key-value pair of the custom [encryption
-  // context](./structures.md#encryption-context-3) that is associated with the branch key
+  // # context](./structures.md#encryption-context-3) that is associated with the branch key
   // # MUST be added with an Attribute Name of `aws-crypto-ec:` + the Key and Attribute Value (S) of
-  // the value.
+  // # the value.
 
   // = spec/framework/branch-key-store.md#custom-encryption-context
   // = type=test
@@ -79,14 +79,14 @@ class KeyStoreVersionKeyTest {
   // = type=test
   // # The `kms-arn` stored in the DDB table MUST NOT change as a result of this operation,
   // # even if the KeyStore is configured with a `KMS MRKey ARN` that does not exactly match the
-  // stored ARN.
+  // # stored ARN.
 
   // = spec/framework/branch-key-store.md#versionkey
   // = type=test
   // # The `kms-arn` field of DDB response item MUST be [compatible
-  // with](#aws-key-arn-compatibility)
+  // # with](#aws-key-arn-compatibility)
   // # the configured `KMS ARN` in the [AWS KMS Configuration](#aws-kms-configuration) for this
-  // keystore.
+  // # keystore.
   @Test
   void multiRegionKeyFromAnotherRegion() {
     // Created through the us-west-2 replica, versioned through the us-east-1 one; the table stays

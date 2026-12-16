@@ -117,7 +117,7 @@ public final class AwsKmsEcdhKeyring implements Keyring {
     // = type=implication
     // # OnEncrypt MUST fail if configured with a
     // # [KmsPublicKeyDiscovery Key Agreement
-    // Configuration](../key-agreement-schemas.md#kmspublickeydiscovery)
+    // # Configuration](../key-agreement-schemas.md#kmspublickeydiscovery)
     if (isDiscovery()) {
       throw new ValidationException(
           "KmsPublicKeyDiscovery Key Agreement Scheme is forbidden on encrypt.");
@@ -139,7 +139,7 @@ public final class AwsKmsEcdhKeyring implements Keyring {
               materials.encryptionContext());
       // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#onencrypt
       // # The keyring MUST perform data key wrapping according to the [Data Key Wrapping
-      // section](../raw-ecdh-keyring.md#data-key-wrapping).
+      // # section](../raw-ecdh-keyring.md#data-key-wrapping).
       EdkWrapping.WrapResult<Void> result =
           EdkWrapping.wrap(
               materials,
@@ -150,15 +150,15 @@ public final class AwsKmsEcdhKeyring implements Keyring {
       // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#onencrypt
       // # OnEncrypt MUST append a new [encrypted data key](../structures.md#encrypted-data-key)
       // # to the encrypted data key list in the [encryption
-      // materials](../structures.md#encryption-materials)
+      // # materials](../structures.md#encryption-materials)
 
       // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#onencrypt
       // # - The [key provider id](../structures.md#key-provider-id) MUST be the UTF8 encoded string
-      // "aws-kms-ecdh".
+      // # "aws-kms-ecdh".
 
       // = spec/framework/raw-ecdh-keyring.md#data-key-wrapping
       // # If the keyring successfully wraps the plaintext data key it MUST set it on the
-      // [encryption materials](structures.md#encryption-materials).
+      // # [encryption materials](structures.md#encryption-materials).
       return OnEncryptResponse.builder()
           .materials(
               result.addTo(
@@ -196,19 +196,19 @@ public final class AwsKmsEcdhKeyring implements Keyring {
     KmsDataKeys.requireNoPlaintextDataKey(materials);
     // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
     // # The set of encrypted data keys MUST first be filtered to match this keyring’s
-    // configuration.
+    // # configuration.
     // # For the encrypted data key to match:
     List<Candidate> candidates = new ArrayList<>();
     for (EncryptedDataKey edk : encryptedDataKeys) {
       String id = edk.keyProviderId();
       // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
       // # - The key provider ID of the encrypted data key MUST have a value equal to the UTF8
-      // encoded strings `raw-ecdh` OR `aws-kms-ecdh`.
+      // # encoded strings `raw-ecdh` OR `aws-kms-ecdh`.
       if (id.equals(EcdhEdkWrapping.RAW_PROVIDER_ID)
           || id.equals(EcdhEdkWrapping.KMS_PROVIDER_ID)) {
         // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
         // # - The [ciphertext](#ciphertext) and [key provider
-        // information](#key-provider-information) MUST be successfully deserialized.
+        // # information](#key-provider-information) MUST be successfully deserialized.
         EcdhEdkWrapping.ProviderInfo info =
             EcdhEdkWrapping.parseProviderInfo(edk.keyProviderInfo());
         if (matches(info)) {
@@ -218,7 +218,7 @@ public final class AwsKmsEcdhKeyring implements Keyring {
     }
     // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
     // # For each encrypted data key in the filtered set, one at a time, the OnDecrypt MUST attempt
-    // to decrypt the data key.
+    // # to decrypt the data key.
     // # If this attempt results in an error, then these errors MUST be collected.
 
     // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
@@ -244,13 +244,13 @@ public final class AwsKmsEcdhKeyring implements Keyring {
     boolean recipient = Arrays.equals(compressedRecipientPublicKey, info.recipientPublicKey);
     // = spec/framework/key-agreement-schemas.md#kmspublickeydiscovery
     // # - MUST verify that the configured recipient's public key
-    // #   matches the public key stored on the message ciphertext.
+    // # matches the public key stored on the message ciphertext.
     if (isDiscovery()) {
       return recipient;
     }
     // = spec/framework/key-agreement-schemas.md#kmsprivatekeytostaticpublickey
     // # - MUST verify that both the configured sender's and recipient's
-    // #   public keys match the public keys stored on the message ciphertext.
+    // # public keys match the public keys stored on the message ciphertext.
     return ((recipient && Arrays.equals(compressedSenderPublicKey, info.senderPublicKey))
         || (Arrays.equals(compressedSenderPublicKey, info.recipientPublicKey)
             && Arrays.equals(compressedRecipientPublicKey, info.senderPublicKey)));
@@ -276,8 +276,8 @@ public final class AwsKmsEcdhKeyring implements Keyring {
       // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
       // = type=exception
       // = reason=A static keyring sends KMS the recipient key decompressed from its compressed form
-      // (named curve, uncompressed point), so a recipient key configured in another valid encoding
-      // still decrypts.
+      // = reason=(named curve, uncompressed point), so a recipient key configured in another valid
+      // = reason=encoding still decrypts.
       // # - `PublicKey` MUST be the configured Recipient Public Key on the schema
       otherPublicKey = Ecdh.decompressPublicKey(compressedRecipientPublicKey, curveSpec);
     }
@@ -293,9 +293,9 @@ public final class AwsKmsEcdhKeyring implements Keyring {
               EcdhEdkWrapping.unwrap(sharedSecret, curveSpec, candidate.info));
       // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
       // # - MUST set the plaintext data key on the [decryption
-      // materials](./structures.md#decryption-materials)
+      // # materials](./structures.md#decryption-materials)
       // # - MUST immediately return the modified [decryption
-      // materials](../structures.md#decryption-materials).
+      // # materials](../structures.md#decryption-materials).
       return unwrapped.addTo(materials);
     } finally {
       Bytes.zero(sharedSecret);
@@ -326,7 +326,7 @@ public final class AwsKmsEcdhKeyring implements Keyring {
             // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#onencrypt
             // = type=implication
             // # - `GrantTokens` MUST be this keyring's [grant
-            // tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
+            // #tokens](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#grant_token).
             .grantTokens(grantTokens)
             .build();
     DeriveSharedSecretResponse response;
@@ -456,8 +456,8 @@ public final class AwsKmsEcdhKeyring implements Keyring {
         senderPublicKey = keyAgreementScheme.senderPublicKey();
         // = spec/framework/key-agreement-schemas.md#kmsprivatekeytostaticpublickey
         // # - MAY provide the sender's public key
-        // #   - Public key MUST be DER-encoded [X.509
-        // SubjectPublicKeyInfo](https://datatracker.ietf.org/doc/html/rfc5280#section-4.1)
+        // # - Public key MUST be DER-encoded [X.509
+        // # SubjectPublicKeyInfo](https://datatracker.ietf.org/doc/html/rfc5280#section-4.1)
         if (senderPublicKey != null) {
           if (!isValidKmsPublicKey(senderPublicKey)) {
             throw new ValidationException("Invalid SenderPublicKey length.");

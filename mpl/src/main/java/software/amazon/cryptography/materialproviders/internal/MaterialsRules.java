@@ -137,7 +137,7 @@ public final class MaterialsRules {
     java.util.HashMap<String, String> withKey = new java.util.HashMap<>(encryptionContext);
     // = spec/framework/default-cmm.md#get-encryption-materials
     // # If the algorithm suite contains a [signing
-    // algorithm](algorithm-suites.md#signature-algorithm),
+    // # algorithm](algorithm-suites.md#signature-algorithm),
     // # the default CMM MUST Add the key-value pair of
     // # key `aws-crypto-public-key`,
     // # value `base64-encoded public verification key`
@@ -172,22 +172,22 @@ public final class MaterialsRules {
     //
     // = spec/framework/default-cmm.md#decrypt-materials
     // # If the algorithm suite does not contain a [signing
-    // algorithm](algorithm-suites.md#signature-algorithm),
+    // # algorithm](algorithm-suites.md#signature-algorithm),
     // # but the encryption context includes the reserved `aws-crypto-public-key` key,
     // # the operation MUST fail without returning any decryption materials.
     // = spec/framework/cmm-interface.md#decrypt-materials
     // # If the requested algorithm suite does not include a signing algorithm
     // # but the encryption context includes the reserved `aws-crypto-public-key` key, the operation
-    // SHOULD fail.
+    // # SHOULD fail.
     // # Likewise, if the requested algorithm suite includes a signing algorithm
     // # but the encryption context does not include the reserved `aws-crypto-public-key` key, the
-    // operation SHOULD fail.
+    // # operation SHOULD fail.
     if (suite.isSigning() != encryptionContext.containsKey(EC_PUBLIC_KEY_FIELD)) {
       throw new ValidationException("Encryption Context missing verification key.");
     }
     // = spec/framework/default-cmm.md#decrypt-materials
     // # If the algorithm suite contains a [signing
-    // algorithm](algorithm-suites.md#signature-algorithm),
+    // # algorithm](algorithm-suites.md#signature-algorithm),
     // # the default CMM MUST extract the verification key
     // # from the encryption context under the reserved `aws-crypto-public-key` key.
     String encoded = encryptionContext.get(EC_PUBLIC_KEY_FIELD);
@@ -210,17 +210,17 @@ public final class MaterialsRules {
     // = spec/framework/structures.md#signing-key
     // = type=exception
     // = reason=Only the presence of the signing key is checked; its bytes are not checked against
-    // the suite's curve.
+    // = reason=the suite's curve.
     // # The signing key MUST fit the specification described by the [asymmetric signature
-    // algorithm](algorithm-suites.md#asymmetric-signature-algorithm)
+    // # algorithm](algorithm-suites.md#asymmetric-signature-algorithm)
     // # included in this encryption material's [algorithm suite](#algorithm-suite).
     m.suite.isSigning() == (m.signingKey != null)
         &&
         // = spec/framework/structures.md#plaintext-data-key
         // # The plaintext data key MUST:
         // # - Fit the specification for the [key derivation algorithm](algorithm-
-        // #   suites.md#key-derivation-algorithm) included in this decryption
-        // #   material's [algorithm suite](#algorithm-suite).
+        // # suites.md#key-derivation-algorithm) included in this decryption
+        // # material's [algorithm suite](#algorithm-suite).
         (m.plaintextDataKey == null || m.plaintextDataKey.length() == m.suite.dataKeyLength())
         &&
         // = spec/framework/structures.md#encrypted-data-keys
@@ -242,11 +242,12 @@ public final class MaterialsRules {
         &&
         // = spec/framework/structures.md#symmetric-signing-keys
         // # If the algorithm suite does contain a symmetric signing algorithm, this list MUST have
-        // length equal to the [encrypted data key list](#encrypted-data-keys).
+        // # length equal to the [encrypted data key list](#encrypted-data-keys).
         //
         // = spec/framework/structures.md#symmetric-signing-keys
         // # If the algorithm suite does not contain a symmetric signing algorithm, this list MUST
-        // NOT be included in the materials.
+        // # NOT
+        // # be included in the materials.
         (m.suite.isSymmetricSigning()
             // One symmetric signing key per encrypted data key; the list may be empty only before
             // any are added.
@@ -293,17 +294,16 @@ public final class MaterialsRules {
   // = spec/framework/cmm-interface.md#get-encryption-materials
   // # The CMM MUST ensure that the encryption materials returned are valid.
   // # - The encryption materials returned MUST follow the specification for
-  // [encryption-materials](structures.md#encryption-materials).
+  // # [encryption-materials](structures.md#encryption-materials).
   // # - The value of the plaintext data key MUST be non-NULL.
   // # - The plaintext data key length MUST be equal to the [key derivation input
-  // length](algorithm-suites.md#key-derivation-input-length).
+  // # length](algorithm-suites.md#key-derivation-input-length).
   // # - The encrypted data keys list MUST contain at least one encrypted data key.
   // # - If the algorithm suite contains a signing algorithm, the encryption materials returned MUST
-  // include the generated signing key.
+  // # include the generated signing key.
   // # - For every key in [Required Encryption Context
-  // Keys](structures.md#required-encryption-context-keys)
-  // #   there MUST be a matching key in the [Encryption
-  // Context](structures.md#encryption-context-1).
+  // # Keys](structures.md#required-encryption-context-keys)
+  // # there MUST be a matching key in the [Encryption Context](structures.md#encryption-context-1).
   /** EncryptionMaterialsHasPlaintextDataKey. */
   public static boolean isReadyForEncrypt(Encryption m) {
     return m.plaintextDataKey != null && !m.encryptedDataKeys.isEmpty() && isValid(m);
@@ -333,9 +333,9 @@ public final class MaterialsRules {
         // = spec/framework/structures.md#verification-key
         // = type=exception
         // = reason=Only the presence of the verification key is checked; its bytes are not checked
-        // against the suite's curve.
+        // = reason=against the suite's curve.
         // # The verification key MUST fit the specification for the [asymmetric signature
-        // algorithm](algorithm-suites.md#asymmetric-signature-algorithm)
+        // # algorithm](algorithm-suites.md#asymmetric-signature-algorithm)
         // # included in this decryption material's [algorithm suite](#algorithm-suite-1).
         m.suite.isSigning() == (m.verificationKey != null)
         &&
@@ -343,7 +343,7 @@ public final class MaterialsRules {
         // # If the algorithm suite does contain a symmetric signing algorithm,
         // # the symmetric signing key MUST also be included in the materials
         // # if and only if the materials also include a [plaintext data
-        // key](#plaintext-data-key-1).
+        // # key](#plaintext-data-key-1).
         //
         // = spec/framework/structures.md#symmetric-signing-key
         // # If the algorithm suite does not contain a symmetric signing algorithm,
@@ -384,7 +384,7 @@ public final class MaterialsRules {
   // = spec/framework/cmm-interface.md#decrypt-materials
   // # The CMM MUST ensure that the decryption materials returned are valid.
   // # - The decryption materials returned MUST follow the specification for
-  // [decryption-materials](structures.md#decryption-materials).
+  // # [decryption-materials](structures.md#decryption-materials).
   // # - The value of the plaintext data key MUST be non-NULL.
   /** DecryptionMaterialsWithPlaintextDataKey. */
   public static boolean isReadyForDecrypt(Decryption m) {

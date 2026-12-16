@@ -216,19 +216,19 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
     // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#onencrypt
     // # OnEncrypt MUST append a new [encrypted data key](../structures.md#encrypted-data-key)
     // # to the encrypted data key list in the [encryption
-    // materials](../structures.md#encryption-materials)
+    // # materials](../structures.md#encryption-materials)
     //
     // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#onencrypt
     // # [key provider id](../structures.md#key-provider-id): MUST be UTF8 Encoded
-    // "aws-kms-hierarchy"
+    // # "aws-kms-hierarchy"
     //
     // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#onencrypt
     // # [key provider info](../structures.md#key-provider-information): MUST be the UTF8 Encoded
-    // AWS DDB response `branch-key-id`
+    // # AWS DDB response `branch-key-id`
     //
     // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#onencrypt
     // # [ciphertext](../structures.md#ciphertext): MUST be serialized as the [hierarchical keyring
-    // ciphertext](#ciphertext)
+    // # ciphertext](#ciphertext)
     return OnEncryptResponse.builder()
         .materials(
             result.addTo(
@@ -262,7 +262,7 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
       // # -- The deserialized key provider info MUST be UTF8 Decoded
       //
       // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#ondecrypt
-      // #  MUST match this keyring's configured `Branch Key Identifier`.
+      // # MUST match this keyring's configured `Branch Key Identifier`.
       if (edk.keyProviderId().equals(PROVIDER_ID)
           && decodeProviderInfo(edk.keyProviderInfo()).equals(id)) {
         matching.add(edk);
@@ -459,10 +459,9 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
     byte[] saltAndIv = Randoms.generate(SALT_LENGTH + IV_LENGTH);
     byte[] salt = Arrays.copyOfRange(saltAndIv, 0, SALT_LENGTH);
     byte[] iv = Arrays.copyOfRange(saltAndIv, SALT_LENGTH, SALT_LENGTH + IV_LENGTH);
-    // =
-    // spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#branch-key-wrapping-and-unwrapping-aad
+    // =spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#branch-key-wrapping-and-unwrapping-aad
     // # To Encrypt and Decrypt the `wrappedDerivedBranchKey` the keyring MUST include the following
-    // values as part of the AAD for
+    // # values as part of the AAD for
     // # the AES Encrypt/Decrypt calls.
     byte[] aad = aad(idBytes, versionBytes, encryptionContext);
     byte[] derived = deriveKey(branchKey, salt);
@@ -479,11 +478,11 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
       //
       // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#branch-key-wrapping
       // # MUST use the plain text data key that will be wrapped by the `derivedBranchKey` as the
-      // AES-GCM message.
+      // # AES-GCM message.
       //
       // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#branch-key-wrapping
       // # - MUST use the serialized [AAD](#branch-key-wrapping-and-unwrapping-aad) as the AES-GCM
-      // AAD.
+      // # AAD.
       byte[][] encrypted = AesGcm.encrypt(TAG_LENGTH, derived, iv, plaintext, aad);
       return ByteBuffer.allocate(WRAPPED_KEY_INDEX + encrypted[0].length + encrypted[1].length)
           .put(saltAndIv)
@@ -693,7 +692,7 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
       // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#initialization
       // = type=implication
       // # - MUST provide either a Branch Key Identifier or a [Branch Key
-      // Supplier](#branch-key-supplier)
+      // # Supplier](#branch-key-supplier)
       if (branchKeyId == null && branchKeyIdSupplier == null) {
         throw new ValidationException(
             "Must initialize keyring with either branchKeyId or BranchKeyIdSupplier.");

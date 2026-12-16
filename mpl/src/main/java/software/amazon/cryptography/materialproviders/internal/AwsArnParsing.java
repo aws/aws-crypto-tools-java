@@ -208,7 +208,7 @@ public final class AwsArnParsing {
     // = type=implication
     // # If the input starts with "arn:",
     // # this MUST return the output of [identifying an an AWS KMS multi-Region
-    // ARN](aws-kms-key-arn.md#identifying-an-an-aws-kms-multi-region-arn)
+    // # ARN](aws-kms-key-arn.md#identifying-an-an-aws-kms-multi-region-arn)
     // # called with this input.
     // = spec/framework/aws-kms/aws-kms-key-arn.md#identifying-an-an-aws-kms-multi-region-identifier
     // = type=implication

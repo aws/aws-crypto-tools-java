@@ -15,7 +15,7 @@ package software.amazon.cryptography.materialproviders.cache;
 // = spec/framework/cryptographic-materials-cache.md#overview
 // = type=implication
 // # Cryptographic materials cache (CMC) is used by the [caching cryptographic materials manager
-// (CMM)](caching-cmm.md)
+// # (CMM)](caching-cmm.md)
 // # to store cryptographic materials for reuse.
 // # This document describes the interface that all CMCs MUST implement.
 public interface CryptographicMaterialsCache {
@@ -32,7 +32,7 @@ public interface CryptographicMaterialsCache {
   // = spec/framework/cryptographic-materials-cache.md#put-cache-entry
   // = type=exception
   // = reason=Cache entries carry no usage metadata; the branch key and beacon key caches never read
-  // it.
+  // = reason=it.
   // # The cache entry MUST include all [usage metadata](#usage-metadata)
   // # since this information can not be updated after the put operation.
   PutCacheEntryResponse putCacheEntry(PutCacheEntryRequest request);

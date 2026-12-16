@@ -43,7 +43,7 @@ public interface Keyring {
   // # - [Generate data key](#generate-data-key)
   // # - [Encrypt data key](#encrypt-data-key)
   // # If this keyring attempted any of the above behaviors, and successfully completed those
-  // behaviors,
+  // # behaviors,
   // # it MUST output the modified [encryption materials](structures.md#encryption-materials).
   OnEncryptResponse onEncrypt(OnEncryptRequest request);
 
@@ -69,6 +69,6 @@ public interface Keyring {
   // # and MUST NOT modify the [decryption materials](structures.md#decryption-materials).
   // #
   // # If this keyring attempted the above behavior, and succeeded, it MUST output the modified
-  // [decryption materials](structures.md#decryption-materials).
+  // # [decryption materials](structures.md#decryption-materials).
   OnDecryptResponse onDecrypt(OnDecryptRequest request);
 }

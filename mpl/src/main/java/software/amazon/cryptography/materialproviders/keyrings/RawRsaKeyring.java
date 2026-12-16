@@ -128,19 +128,19 @@ public final class RawRsaKeyring implements Keyring {
     // # [encryption materials](structures.md#encryption-materials), modified
     // # in the following ways:
     // # - The encrypted data key list has a new encrypted data key added,
-    // #   constructed as follows:
+    // # constructed as follows:
     // = spec/framework/raw-rsa-keyring.md#onencrypt
-    // #  -  The [key provider ID](structures.md#key-provider-id) field is
-    // #     this keyring's [key namespace](keyring-interface.md#key-
-    // #     namespace).
+    // # -  The [key provider ID](structures.md#key-provider-id) field is
+    // # this keyring's [key namespace](keyring-interface.md#key-
+    // # namespace).
     // = spec/framework/raw-rsa-keyring.md#onencrypt
-    // #  -  The [key provider information](structures.md#key-provider-
-    // #     information) field is this keyring's [key name](keyring-
-    // #     interface.md#key-name).
+    // # -  The [key provider information](structures.md#key-provider-
+    // # information) field is this keyring's [key name](keyring-
+    // # interface.md#key-name).
     // = spec/framework/raw-rsa-keyring.md#onencrypt
-    // #  -  The [ciphertext](structures.md#ciphertext) field is the
-    // #     ciphertext output by the RSA encryption of the plaintext data
-    // #     key.
+    // # -  The [ciphertext](structures.md#ciphertext) field is the
+    // # ciphertext output by the RSA encryption of the plaintext data
+    // # key.
     return OnEncryptResponse.builder()
         .materials(
             result.addTo(
@@ -201,7 +201,7 @@ public final class RawRsaKeyring implements Keyring {
         // # modified in the following ways:
         // = spec/framework/raw-rsa-keyring.md#ondecrypt
         // # - The output of RSA decryption is set as the decryption material's
-        // #   plaintext data key.
+        // # plaintext data key.
         return OnDecryptResponse.builder().materials(unwrapped.addTo(materials)).build();
       }
       errors.add(
@@ -225,7 +225,7 @@ public final class RawRsaKeyring implements Keyring {
     // # following specifics:
     // = spec/framework/raw-rsa-keyring.md#onencrypt
     // # - This keyring's [padding scheme](#supported-padding-schemes) is the RSA padding
-    // #   scheme.
+    // # scheme.
     // = spec/framework/raw-rsa-keyring.md#onencrypt
     // # - This keyring's [public key](#public-key) is the RSA public key.
     // = spec/framework/raw-rsa-keyring.md#onencrypt
@@ -258,15 +258,15 @@ public final class RawRsaKeyring implements Keyring {
     // = spec/framework/raw-rsa-keyring.md#ondecrypt
     // = type=implication
     // # - The encrypted data key's [key provider information]
-    // #   (structures.md#key-provider-information). has a value equal to
-    // #   this keyring's [key name](keyring-interface.md#key-name).
+    // # (structures.md#key-provider-information). has a value equal to
+    // # this keyring's [key name](keyring-interface.md#key-name).
     Arrays.equals(info, keyNameBytes)
         &&
         // = spec/framework/raw-rsa-keyring.md#ondecrypt
         // = type=implication
         // # - The encrypted data key's [key provider ID](structures.md#key-
-        // #   provider-id) has a value equal to this keyring's [key namespace]
-        // #   (keyring-interface.md#key-namespace).
+        // # provider-id) has a value equal to this keyring's [key namespace]
+        // # (keyring-interface.md#key-namespace).
         edk.keyProviderId().equals(keyNamespace)
         && edk.ciphertext().length > 0);
   }

@@ -221,7 +221,7 @@ public final class KmsDataKeys {
     // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
     // = type=implication
     // # If the response does satisfy these requirements then OnDecrypt MUST do the following with
-    // the response:
+    // # the response:
     try {
       // = spec/framework/aws-kms/aws-kms-keyring.md#ondecrypt
       // # - MUST set the plaintext data key on the [decryption materials]
@@ -399,7 +399,7 @@ public final class KmsDataKeys {
       // = type=implication
       // # If the call to [AWS KMS GenerateDataKey]
       // # (https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html) does not
-      // succeed,
+      // # succeed,
       // # OnEncrypt MUST NOT modify the [encryption materials]
       // # (../structures.md#encryption-materials) and MUST fail.
       throw AwsErrors.from(e, Service.KMS, KmsKeyResource.of(keyId));
@@ -501,12 +501,12 @@ public final class KmsDataKeys {
       // = type=implication
       // # The keyring MUST call [AWS KMS Encrypt]
       // # (https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html) using the
-      // configured AWS KMS client.
+      // # configured AWS KMS client.
       // = spec/framework/aws-kms/aws-kms-mrk-keyring.md#onencrypt
       // = type=implication
       // # The keyring MUST call [AWS KMS Encrypt]
       // # (https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html) using the
-      // configured AWS KMS client.
+      // # configured AWS KMS client.
       response = client.encrypt(request);
     } catch (SdkException e) {
       // = spec/framework/aws-kms/aws-kms-keyring.md#onencrypt
@@ -565,13 +565,13 @@ public final class KmsDataKeys {
     // = spec/framework/aws-kms/aws-kms-mrk-keyring.md#ondecrypt
     // = type=implication
     // # When calling [AWS KMS
-    // Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html),
+    // # Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html),
     // # the keyring MUST call with a request constructed as follows:
     // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
     // = type=implication
     // # When calling [AWS KMS
-    // Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html), the keyring
-    // MUST call with a request constructed as follows:
+    // # Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html), the keyring
+    // # MUST call with a request constructed as follows:
     DecryptRequest request =
         DecryptRequest.builder()
             // = spec/framework/aws-kms/aws-kms-keyring.md#ondecrypt
@@ -620,9 +620,9 @@ public final class KmsDataKeys {
     // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
     // = type=implication
     // # - The length of the response’s `Plaintext` MUST equal the [key derivation input
-    // length](../algorithm-suites.md#key-derivation-input-length)
-    // #  specified by the [algorithm suite](../algorithm-suites.md) included in the input
-    // [decryption materials](../structures.md#decryption-materials).
+    // # length](../algorithm-suites.md#key-derivation-input-length)
+    // # specified by the [algorithm suite](../algorithm-suites.md) included in the input
+    // # [decryption materials](../structures.md#decryption-materials).
 
     // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#ondecrypt
     // = type=implication

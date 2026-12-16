@@ -30,7 +30,7 @@ public enum DbeAlgorithmSuite implements AlgorithmSuite {
   // = spec/framework/algorithm-suites.md#structure
   // = type=implication
   // # The fields described below are REQUIRED to be specified by algorithm suites, unless otherwise
-  // specified.
+  // # specified.
   DbeAlgorithmSuite(
       int binaryId,
       int messageVersion,

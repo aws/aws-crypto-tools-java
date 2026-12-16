@@ -99,15 +99,15 @@ class RequiredEncryptionContextCmmTest {
   // = spec/framework/required-encryption-context-cmm.md#get-encryption-materials
   // = type=test
   // # The encryption context on the [encryption materials
-  // request](./cmm-interface.md#encryption-materials-request)
+  // # request](./cmm-interface.md#encryption-materials-request)
   // # MUST contain a value for every key in the configured [required encryption context
-  // keys](#required-encryption-context-keys)
+  // # keys](#required-encryption-context-keys)
   // # or this request MUST fail.
   //
   // = spec/framework/required-encryption-context-cmm.md#get-encryption-materials
   // = type=test
   // # The Required Encryption Context CMM MUST attempt to obtain [encryption
-  // materials](./structures.md#encryption-materials)
+  // # materials](./structures.md#encryption-materials)
   // # by making a call to the [underlying CMM's](#underlying-cryptographic-materials-manager)
   // # [Get Encryption Materials](cmm-interface.md#get-encryption-materials).
   //
@@ -197,9 +197,9 @@ class RequiredEncryptionContextCmmTest {
   // = spec/framework/required-encryption-context-cmm.md#decrypt-materials
   // = type=test
   // # The reproduced encryption context on the [decrypt materials
-  // request](./cmm-interface.md#decrypt-materials-request)
+  // # request](./cmm-interface.md#decrypt-materials-request)
   // # MUST contain a value for every key in the configured [required encryption context
-  // keys](#required-encryption-context-keys)
+  // # keys](#required-encryption-context-keys)
   // # or this request MUST fail.
   //
   // = spec/framework/required-encryption-context-cmm.md#decrypt-materials

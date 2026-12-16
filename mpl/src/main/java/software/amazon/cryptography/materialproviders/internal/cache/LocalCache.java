@@ -100,7 +100,7 @@ public final class LocalCache<V> implements CacheEngine<V> {
     // = spec/framework/local-cryptographic-materials-cache.md#put-cache-entry
     // = type=exception
     // = reason=The least recently used entry is evicted before the new entry is inserted, so the
-    // count never exceeds the capacity.
+    // = reason=count never exceeds the capacity.
     // # While performing a Put Cache Entry operation,
     // # the local CMC MAY store more entries than the entry capacity.
     if (entries.size() == entryCapacity) {

@@ -16,7 +16,7 @@ import software.amazon.cryptography.materialproviders.internal.Utf8;
 // = type=implication
 // # The encryption context is a key-value mapping of arbitrary, non-secret, UTF-8 encoded strings.
 // # It is used during [encryption](../client-apis/encrypt.md) and
-// [decryption](../client-apis/decrypt.md) to provide additional authenticated data (AAD).
+// # [decryption](../client-apis/decrypt.md) to provide additional authenticated data (AAD).
 //
 // = spec/framework/structures.md#structure-1
 // = type=exception
@@ -24,9 +24,9 @@ import software.amazon.cryptography.materialproviders.internal.Utf8;
 // # Users SHOULD use the encryption context to store:
 // #
 // # - Non-secret data that MUST remain associated with the [message](../data-format/message.md)
-// ciphertext.
+// # ciphertext.
 // # - Data that is useful in logging and tracking, such as data about the file type, purpose, or
-// ownership.
+// # ownership.
 // #
 // # Users MUST NOT use the encryption context to store secret data.
 /**

@@ -18,7 +18,7 @@ import software.amazon.cryptography.materialproviders.internal.MaterialsRules;
 // # The encryption materials request MUST include the following:
 // #
 // # - [Encryption Context](structures.md#encryption-context)
-// #   - The encryption context provided MAY be empty.
+// # - The encryption context provided MAY be empty.
 // # - [Commitment Policy](./commitment-policy.md#supported-commitment-policy-enum)
 //
 // = spec/framework/cmm-interface.md#encryption-materials-request
@@ -28,9 +28,9 @@ import software.amazon.cryptography.materialproviders.internal.MaterialsRules;
 // # - [Algorithm Suite Id](algorithm-suites.md#algorithm-suite-id)
 // # - Required Encryption Context Keys - a set of strings.
 // # - Max Plaintext Length
-// #   - This value represents the maximum length of the plaintext to be encrypted
-// #     using the returned materials.
-// #     The length of the plaintext to be encrypted MUST not be larger than this value.
+// # - This value represents the maximum length of the plaintext to be encrypted
+// # using the returned materials.
+// # The length of the plaintext to be encrypted MUST not be larger than this value.
 /** Input to {@link CryptographicMaterialsManager#getEncryptionMaterials}. Immutable. */
 public final class GetEncryptionMaterialsRequest {
 

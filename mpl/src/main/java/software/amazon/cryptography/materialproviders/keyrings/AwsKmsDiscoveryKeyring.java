@@ -105,11 +105,11 @@ public final class AwsKmsDiscoveryKeyring implements Keyring {
 
   // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
   // # - If a discovery filter is configured, its partition and the provider info partition MUST
-  // match.
+  // # match.
 
   // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
   // # - If a discovery filter is configured, its set of accounts MUST contain the provider info
-  // account.
+  // # account.
 
   // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#ondecrypt
   // # - If a discovery filter is configured, its partition and the
@@ -135,9 +135,9 @@ public final class AwsKmsDiscoveryKeyring implements Keyring {
     // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
     // = type=implication
     // # If the [decryption materials](../structures.md#decryption-materials) already contained a
-    // valid plaintext data key,
+    // # valid plaintext data key,
     // # they keyring MUST fail and MUST NOT modify the [decryption
-    // materials](../structures.md#decryption-materials).
+    // # materials](../structures.md#decryption-materials).
 
     // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#ondecrypt
     // = type=implication
@@ -148,7 +148,7 @@ public final class AwsKmsDiscoveryKeyring implements Keyring {
     KmsDataKeys.requireNoPlaintextDataKey(materials);
     // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
     // # The set of encrypted data keys MUST first be filtered to match this keyring’s
-    // configuration.
+    // # configuration.
 
     // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#ondecrypt
     // # The set of encrypted data keys MUST first be filtered to match this
@@ -181,7 +181,7 @@ public final class AwsKmsDiscoveryKeyring implements Keyring {
     }
     // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
     // # For each encrypted data key in the filtered set, one at a time, the OnDecrypt MUST attempt
-    // to decrypt the data key.
+    // # to decrypt the data key.
 
     // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#ondecrypt
     // # For each encrypted data key in the filtered set, one at a time, the
@@ -190,7 +190,7 @@ public final class AwsKmsDiscoveryKeyring implements Keyring {
     // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
     // # If the response does not satisfy these requirements
     // # then an error is collected and the next encrypted data key in the filtered set MUST be
-    // attempted.
+    // # attempted.
 
     // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#ondecrypt
     // # If the response does not satisfies these requirements then an error
@@ -199,7 +199,7 @@ public final class AwsKmsDiscoveryKeyring implements Keyring {
 
     // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
     // # If OnDecrypt fails to successfully decrypt any [encrypted data
-    // key](../structures.md#encrypted-data-key),
+    // # key](../structures.md#encrypted-data-key),
     // # then it MUST yield an error that includes all collected errors.
 
     // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#ondecrypt
@@ -211,18 +211,18 @@ public final class AwsKmsDiscoveryKeyring implements Keyring {
         // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
         // = type=implication
         // # To attempt to decrypt a particular [encrypted data
-        // key](../structures.md#encrypted-data-key),
+        // # key](../structures.md#encrypted-data-key),
         // # OnDecrypt MUST call [AWS KMS
-        // Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html) with the
-        // configured AWS KMS client.
+        // # Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html) with the
+        // # configured AWS KMS client.
 
         // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#ondecrypt
         // = type=implication
         // # To attempt to decrypt a particular [encrypted data
-        // key](../structures.md#encrypted-data-key),
+        // # key](../structures.md#encrypted-data-key),
         // # OnDecrypt MUST call [AWS KMS
-        // Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html) with the
-        // configured AWS KMS client.
+        // # Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html) with the
+        // # configured AWS KMS client.
         candidate -> KmsDataKeys.decryptAs(kmsClient, candidate, grantTokens, materials),
         encryptedDataKeys,
         materials.algorithmSuite());

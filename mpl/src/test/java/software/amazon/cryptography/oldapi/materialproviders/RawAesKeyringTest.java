@@ -152,9 +152,9 @@ class RawAesKeyringTest {
   // = spec/framework/raw-aes-keyring.md#ondecrypt
   // = type=test
   // # The keyring MUST attempt to serialize the [decryption
-  // materials'](structures.md#decryption-materials)
+  // # materials'](structures.md#decryption-materials)
   // # [encryption context](structures.md#encryption-context-1) according to the [encryption context
-  // serialization specification](structures.md#serialization).
+  // # serialization specification](structures.md#serialization).
   // = spec/framework/raw-aes-keyring.md#ondecrypt
   // = type=test
   // # If no decryption succeeds, the keyring MUST fail and MUST NOT modify

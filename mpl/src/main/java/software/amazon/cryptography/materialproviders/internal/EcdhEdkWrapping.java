@@ -115,7 +115,7 @@ public final class EcdhEdkWrapping {
     }
     // = spec/framework/raw-ecdh-keyring.md#ondecrypt
     // # - The deserialized version value in the [key provider
-    // information](#key-provider-information) MUST match `0x01`.
+    // # information](#key-provider-information) MUST match `0x01`.
     if (info[0] != KEYRING_VERSION) {
       throw new ValidationException("Incorrect Keyring version found in provider info.");
     }
@@ -177,7 +177,7 @@ public final class EcdhEdkWrapping {
         // = spec/framework/key-agreement-schemas.md#key-derivation
         // = type=implication
         // # - MUST be A concatenation of the static public keys used by the parties
-        // #  in the format of sender followed by receiver
+        // # in the format of sender followed by receiver
         .put(senderPublicKey)
         .put(recipientPublicKey)
         .put((byte) 0)
@@ -189,7 +189,7 @@ public final class EcdhEdkWrapping {
         // = spec/framework/key-agreement-schemas.md#key-derivation
         // = type=implication
         // # - MUST be The canonicalized encryption context found in the [encryption
-        // materials](structures.md#encryption-materials)
+        // # materials](structures.md#encryption-materials)
         .put(context)
         .array();
   }
@@ -207,7 +207,7 @@ public final class EcdhEdkWrapping {
       // = spec/framework/raw-ecdh-keyring.md#data-key-wrapping
       // = type=implication
       // # If the [encryption materials](structures.md#encryption-materials) do not contain a
-      // plaintext data key,
+      // # plaintext data key,
       // # OnEncrypt MUST generate a random plaintext data key.
       byte[] plaintextMaterial = Randoms.generate(suite.dataKeyLength());
       try {
@@ -258,27 +258,27 @@ public final class EcdhEdkWrapping {
         }
         // = spec/framework/raw-ecdh-keyring.md#data-key-unwrapping
         // # The keyring MUST decrypt the encrypted data key with the shared wrapping key using
-        // `AES-GCM-256` with the following inputs:
+        // # `AES-GCM-256` with the following inputs:
 
         // = spec/framework/raw-ecdh-keyring.md#data-key-unwrapping
         // # - It MUST use the shared wrapping key as the AES-GCM cipher key.
 
         // = spec/framework/raw-ecdh-keyring.md#data-key-unwrapping
         // # - It MUST use the `encrypted key` obtained from deserialization as the AES-GCM input
-        // ciphertext.
+        // # ciphertext.
 
         // = spec/framework/raw-ecdh-keyring.md#data-key-unwrapping
         // # - It MUST use the `authentication tag` obtained from deserialization as the AES-GCM
-        // input authentication tag.
+        // # input authentication tag.
 
         // = spec/framework/raw-ecdh-keyring.md#data-key-unwrapping
         // # - It MUST use a zeroed out 12 byte IV
 
         // = spec/framework/raw-ecdh-keyring.md#data-key-unwrapping
         // # - MUST use the serialized [AAD](#branch-key-wrapping-and-unwrapping-aad) concatenated
-        // #   with the `FixedInfo` used as part of the key derivation step concatenated with the
-        // keyring version found
-        // #   in the key provider information.
+        // # with the `FixedInfo` used as part of the key derivation step concatenated with the
+        // # keyring version found
+        // # in the key provider information.
         return new EdkWrapping.Unwrapped<>(
             AesGcm.decrypt(TAG_LENGTH, key, new byte[IV_LENGTH], wrappedKey, tag, fixedInfo), null);
       } catch (GeneralSecurityException e) {
@@ -293,7 +293,7 @@ public final class EcdhEdkWrapping {
   private static byte[] wrap(byte[] sharedSecret, byte[] fixedInfo, byte[] plaintextMaterial) {
     // = spec/framework/key-agreement-schemas.md#key-derivation
     // # Before deriving a shared wrapping key, the keyring MUST generate a 32 byte random salt
-    // value.
+    // # value.
 
     // = spec/framework/key-agreement-schemas.md#key-derivation
     // # If the keyring fails to generate a random value, the operation MUST fail.
@@ -323,16 +323,16 @@ public final class EcdhEdkWrapping {
 
       // = spec/framework/raw-ecdh-keyring.md#data-key-wrapping
       // # - MUST use the plain text data key that will be wrapped by the shared wrapping key as the
-      // AES-GCM message.
+      // # AES-GCM message.
 
       // = spec/framework/raw-ecdh-keyring.md#data-key-wrapping
       // # - It MUST use a zeroed out 12 byte IV
 
       // = spec/framework/raw-ecdh-keyring.md#data-key-wrapping
       // # - MUST use the serialized [AAD](#branch-key-wrapping-and-unwrapping-aad) concatenated
-      // #   with the `FixedInfo` used as part of the key derivation step concatenated with the
-      // keyring version found
-      // #   in the key provider information.
+      // # with the `FixedInfo` used as part of the key derivation step concatenated with the
+      // # keyring version found
+      // # in the key provider information.
       byte[][] encrypted =
           AesGcm.encrypt(TAG_LENGTH, key, new byte[IV_LENGTH], plaintextMaterial, fixedInfo);
       return ByteBuffer.allocate(WRAPPED_KEY_INDEX + encrypted[0].length + encrypted[1].length)

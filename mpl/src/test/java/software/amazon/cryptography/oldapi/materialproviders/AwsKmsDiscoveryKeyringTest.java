@@ -308,7 +308,7 @@ class AwsKmsDiscoveryKeyringTest {
   // = spec/framework/aws-kms/aws-kms-discovery-keyring.md#ondecrypt
   // = type=test
   // # - If a discovery filter is configured, its set of accounts MUST contain the provider info
-  // account.
+  // # account.
   @Test
   void filterWithSeveralAccountsMatchesEachAccount() {
     String arn = aws.kms().createSymmetricKey(REGION);

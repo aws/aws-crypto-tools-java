@@ -18,9 +18,9 @@ public enum DbeCommitmentPolicy implements CommitmentPolicy {
   public boolean allowsEncrypt(AlgorithmSuite suite) {
     // = spec/framework/commitment-policy.md#dbe-require-encrypt-require-decrypt
     // # - [Get Encryption Materials](./cmm-interface.md#get-encryption-materials) MUST only support
-    // algorithm suites that have a [Key
-    // Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value
-    // of True
+    // # algorithm suites that have a [Key
+    // # Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings)
+    // # value of True
     return suite.isCommitting();
   }
 
@@ -28,9 +28,9 @@ public enum DbeCommitmentPolicy implements CommitmentPolicy {
   public boolean allowsDecrypt(AlgorithmSuite suite) {
     // = spec/framework/commitment-policy.md#dbe-require-encrypt-require-decrypt
     // # - [Decrypt Materials](./cmm-interface.md#decrypt-materials) MUST only support algorithm
-    // suites that have a [Key
-    // Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings) value
-    // of True
+    // # suites that have a [Key
+    // # Commitment](./algorithm-suites.md#algorithm-suites-encryption-key-derivation-settings)
+    // # value of True
     return suite.isCommitting();
   }
 

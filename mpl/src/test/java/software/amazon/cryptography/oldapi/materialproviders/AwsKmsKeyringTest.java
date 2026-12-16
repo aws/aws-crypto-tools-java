@@ -260,7 +260,7 @@ class AwsKmsKeyringTest {
   // = type=test
   // # If the call to [AWS KMS GenerateDataKey]
   // # (https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html) does not
-  // succeed,
+  // # succeed,
   // # OnEncrypt MUST NOT modify the [encryption materials]
   // # (../structures.md#encryption-materials) and MUST fail.
   // = spec/framework/aws-kms/aws-kms-mrk-keyring.md#onencrypt

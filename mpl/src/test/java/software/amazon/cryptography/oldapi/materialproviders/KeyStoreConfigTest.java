@@ -151,7 +151,7 @@ class KeyStoreConfigTest {
   // = spec/framework/branch-key-store.md#keystore-id
   // = type=test
   // # If one is not supplied, then a [version 4 UUID](https://www.ietf.org/rfc/rfc4122.txt) MUST be
-  // used.
+  // # used.
   @Test
   void defaultIdIsARandomUuid() {
     KeyStoreHarness.Stores stores =

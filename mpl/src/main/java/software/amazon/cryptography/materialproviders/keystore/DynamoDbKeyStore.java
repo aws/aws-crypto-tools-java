@@ -43,13 +43,13 @@ import software.amazon.cryptography.materialproviders.internal.primitives.Bytes;
 // = type=implication
 // # The Keystore MUST support the following operations:
 // #
-// #- [GetKeyStoreInfo](#getkeystoreinfo)
-// #- [CreateKeyStore](#createkeystore)
-// #- [CreateKey](#createkey)
-// #- [VersionKey](#versionkey)
-// #- [GetActiveBranchKey](#getactivebranchkey)
-// #- [GetBranchKeyVersion](#getbranchkeyversion)
-// #- [GetBeaconKey](#getbeaconkey)
+// # - [GetKeyStoreInfo](#getkeystoreinfo)
+// # - [CreateKeyStore](#createkeystore)
+// # - [CreateKey](#createkey)
+// # - [VersionKey](#versionkey)
+// # - [GetActiveBranchKey](#getactivebranchkey)
+// # - [GetBranchKeyVersion](#getbranchkeyversion)
+// # - [GetBeaconKey](#getbeaconkey)
 public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
 
   private final GetKeyStoreInfoResponse info;
@@ -150,14 +150,14 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
     // = spec/framework/branch-key-store.md#getactivebranchkey
     // = type=implication
     // # This GetActiveBranchKey MUST construct [branch key
-    // materials](./structures.md#branch-key-materials)
+    // # materials](./structures.md#branch-key-materials)
     // # according to [Branch Key Materials From Authenticated Encryption
-    // Context](#branch-key-materials-from-authenticated-encryption-context).
+    // # Context](#branch-key-materials-from-authenticated-encryption-context).
 
     // = spec/framework/branch-key-store.md#getactivebranchkey
     // = type=implication
     // # This operation MUST return the constructed [branch key
-    // materials](./structures.md#branch-key-materials).
+    // # materials](./structures.md#branch-key-materials).
     return GetActiveBranchKeyResponse.builder()
         .branchKeyMaterials(
             branchKeyMaterials(operations.getActiveBranchKey(request.branchKeyId())))
@@ -176,14 +176,14 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
     // = spec/framework/branch-key-store.md#getbranchkeyversion
     // = type=implication
     // # This GetBranchKeyVersion MUST construct [branch key
-    // materials](./structures.md#branch-key-materials)
+    // # materials](./structures.md#branch-key-materials)
     // # according to [Branch Key Materials From Authenticated Encryption
-    // Context](#branch-key-materials-from-authenticated-encryption-context).
+    // # Context](#branch-key-materials-from-authenticated-encryption-context).
 
     // = spec/framework/branch-key-store.md#getbranchkeyversion
     // = type=implication
     // # This operation MUST return the constructed [branch key
-    // materials](./structures.md#branch-key-materials).
+    // # materials](./structures.md#branch-key-materials).
     return GetBranchKeyVersionResponse.builder()
         .branchKeyMaterials(
             branchKeyMaterials(
@@ -202,13 +202,13 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
       // = spec/framework/branch-key-store.md#getbeaconkey
       // = type=implication
       // # This GetBeaconKey MUST construct [beacon key
-      // materials](./structures.md#beacon-key-materials) from the decrypted branch key material
+      // # materials](./structures.md#beacon-key-materials) from the decrypted branch key material
       // # and the `branchKeyId` from the returned `branch-key-id` field.
 
       // = spec/framework/branch-key-store.md#getbeaconkey
       // = type=implication
       // # This operation MUST return the constructed [beacon key
-      // materials](./structures.md#beacon-key-materials).
+      // # materials](./structures.md#beacon-key-materials).
       return GetBeaconKeyResponse.builder()
           .beaconKeyMaterials(
               KeyMaterialsAccess.beaconKey(
@@ -240,14 +240,12 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
     try {
       String version = unwrapped.branchKeyVersion();
       EncryptionContext context = EncryptionContext.copyOf(unwrapped.encryptionContext());
-      // =
-      // spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
+      // =spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
       // = type=implication
       // # - [Branch Key](./structures.md#branch-key) MUST be the [decrypted branch key
-      // material](#aws-kms-branch-key-decryption)
+      // # material](#aws-kms-branch-key-decryption)
 
-      // =
-      // spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
+      // =spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
       // = type=implication
       // # - [Branch Key Id](./structures.md#branch-key-id) MUST be the `branch-key-id`
       return KeyMaterialsAccess.branchKey(
@@ -363,7 +361,7 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
               ddbClient);
       // = spec/framework/branch-key-store.md#keystore-id
       // # If one is not supplied, then a [version 4 UUID](https://www.ietf.org/rfc/rfc4122.txt)
-      // MUST be used.
+      // # MUST be used.
       String keyStoreId = id == null ? UUID.randomUUID().toString() : id;
       // = spec/framework/branch-key-store.md#getkeystoreinfo
       // = type=implication

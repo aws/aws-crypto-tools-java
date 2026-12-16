@@ -228,17 +228,17 @@ class DefaultClientSupplierTest {
   // = spec/framework/aws-kms/aws-kms-multi-keyrings.md#aws-kms-discovery-multi-keyring
   // = type=test
   // # If a regional client supplier is not passed, then a default MUST be created that takes a
-  // region string and generates a default AWS SDK client for the given region.
+  // # region string and generates a default AWS SDK client for the given region.
 
   // = spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-multi-keyring
   // = type=test
   // # If a regional client supplier is not passed, then a default MUST be created that takes a
-  // region string and generates a default AWS SDK client for the given region.
+  // # region string and generates a default AWS SDK client for the given region.
 
   // = spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
   // = type=test
   // # If a regional client supplier is not passed, then a default MUST be created that takes a
-  // region string and generates a default AWS SDK client for the given region.
+  // # region string and generates a default AWS SDK client for the given region.
   @Test
   void multiKeyringsWithTheDefaultSupplier() {
     String generator = aws.kms().createSymmetricKey(REGION);

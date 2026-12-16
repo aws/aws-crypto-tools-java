@@ -43,7 +43,7 @@ class KeyStoreCreateKeyStoreTest {
   // = spec/framework/branch-key-store.md#createkeystore
   // = type=test
   // # If the operation successfully creates a table, the operation MUST return the AWS DDB Table
-  // Arn
+  // # Arn
   // # back to the caller.
   @Test
   void createsAMissingTable() {

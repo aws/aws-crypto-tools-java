@@ -119,28 +119,28 @@ class RawEcdhKeyringTest {
   // = spec/framework/raw-ecdh-keyring.md#onencrypt
   // = type=test
   // # The keyring MUST perform data key wrapping according to the [Data Key Wrapping
-  // section](#data-key-wrapping).
+  // # section](#data-key-wrapping).
 
   // = spec/framework/raw-ecdh-keyring.md#onencrypt
   // = type=test
   // # - The [key provider id](../structures.md#key-provider-id) MUST be the UTF8 encoded string
-  // "raw-ecdh".
+  // # "raw-ecdh".
 
   // = spec/framework/raw-ecdh-keyring.md#data-key-wrapping
   // = type=test
   // # If the [encryption materials](structures.md#encryption-materials) do not contain a plaintext
-  // data key,
+  // # data key,
   // # OnEncrypt MUST generate a random plaintext data key.
 
   // = spec/framework/raw-ecdh-keyring.md#ondecrypt
   // = type=test
   // # The keyring MUST perform data key unwrapping according to the [Data Key Unwrapping
-  // section](#data-key-unwrapping).
+  // # section](#data-key-unwrapping).
 
   // = spec/framework/key-agreement-schemas.md#rawprivatekeytostaticpublickey
   // = type=test
   // # - MUST verify that both the configured sender's and recipient's
-  // #   public keys match the public keys stored on the message ciphertext.
+  // # public keys match the public keys stored on the message ciphertext.
 
   // = spec/framework/key-agreement-schemas.md#publickeydiscovery
   // = type=test
@@ -214,8 +214,8 @@ class RawEcdhKeyringTest {
   // = spec/framework/key-agreement-schemas.md#key-derivation
   // = type=test
   // # Before deriving a shared wrapping key, the keyring MUST generate a 32 byte random salt value.
-  // A zero IV is safe only because every encryption draws a fresh salt (and data key, and ephemeral
-  // key).
+  // A zero IV is safe only because every encryption draws a fresh salt (and data key, and
+  // ephemeral key).
   @Test
   void everyEncryptionIsFresh() {
     for (ECDHCurveSpec curve : NIST) {
@@ -250,7 +250,7 @@ class RawEcdhKeyringTest {
   // = type=test
   // # OnEncrypt MUST fail if configured with a
   // # [PublicKeyDiscovery Key Agreement
-  // Configuration](./key-agreement-schemas.md#publickeydiscovery)
+  // # Configuration](./key-agreement-schemas.md#publickeydiscovery)
 
   // = spec/framework/raw-ecdh-keyring.md#onencrypt
   // = type=test
@@ -303,7 +303,7 @@ class RawEcdhKeyringTest {
   // = type=test
   // # OnDecrypt MUST fail if configured with a
   // # [EphemeralPrivateKeyToStaticPublicKey Key Agreement
-  // Configuration](./key-agreement-schemas.md#ephemeralprivatekeytostaticpublickey)
+  // # Configuration](./key-agreement-schemas.md#ephemeralprivatekeytostaticpublickey)
 
   // = spec/framework/raw-ecdh-keyring.md#ondecrypt
   // = type=test
@@ -319,12 +319,12 @@ class RawEcdhKeyringTest {
   // = spec/framework/raw-ecdh-keyring.md#ondecrypt
   // = type=test
   // # - The deserialized version value in the [key provider information](#key-provider-information)
-  // MUST match `0x01`.
+  // # MUST match `0x01`.
 
   // = spec/framework/raw-ecdh-keyring.md#ondecrypt
   // = type=test
   // # - The key provider ID of the encrypted data key MUST have a value equal to the UTF8 encoded
-  // strings `raw-ecdh` OR `aws-kms-ecdh`.
+  // # strings `raw-ecdh` OR `aws-kms-ecdh`.
 
   // = spec/framework/raw-ecdh-keyring.md#ondecrypt
   // = type=test
@@ -943,8 +943,8 @@ class RawEcdhKeyringTest {
     return spki(namedCurve(curve), point);
   }
 
-  // A point on the curve with x = 0, which ValidatePublicKey reports as invalid: y = sqrt(b), as p
-  // = 3 mod 4.
+  // A point on the curve with x = 0, which ValidatePublicKey reports as invalid: y = sqrt(b),
+  // because p is 3 mod 4.
   static byte[] zeroXKey(ECDHCurveSpec curve) {
     ECNamedCurveParameterSpec spec = curveOf(curve);
     BigInteger p = spec.getCurve().getField().getCharacteristic();

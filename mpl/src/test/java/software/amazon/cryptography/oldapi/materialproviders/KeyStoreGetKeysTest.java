@@ -181,7 +181,7 @@ class KeyStoreGetKeysTest {
   // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
   // = type=test
   // # If the Keystore's [AWS KMS Configuration](#aws-kms-configuration) is `KMS Key ARN` or `KMS
-  // MRKey ARN`,
+  // # MRKey ARN`,
   // # the `kms-arn` field of the DDB response item MUST be
   // # [compatible with](#aws-key-arn-compatibility) the configured KMS Key in
   // # the [AWS KMS Configuration](#aws-kms-configuration) for this keystore,
@@ -190,14 +190,14 @@ class KeyStoreGetKeysTest {
   // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
   // = type=test
   // # If the Keystore's [AWS KMS Configuration](#aws-kms-configuration) is `Discovery` or
-  // `MRDiscovery`,
+  // # `MRDiscovery`,
   // # the `kms-arn` field of DDB response item MUST NOT be an Alias
   // # or the operation MUST fail.
 
   // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
   // = type=test
   // # If the KMS Configuration is MRDiscovery, `KeyId` MUST be the `kms-arn` attribute value of the
-  // AWS DDB response item, with the region replaced by the configured region.
+  // # AWS DDB response item, with the region replaced by the configured region.
   @Test
   void storedKmsKeyArns() {
     List<String> arns =

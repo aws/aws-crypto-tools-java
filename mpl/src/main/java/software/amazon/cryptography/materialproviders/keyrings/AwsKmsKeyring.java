@@ -102,7 +102,7 @@ public final class AwsKmsKeyring implements Keyring {
     List<EncryptedDataKey> candidates = new ArrayList<>();
     // = spec/framework/aws-kms/aws-kms-keyring.md#ondecrypt
     // # The set of encrypted data keys MUST first be filtered to match this
-    // #  keyring’s configuration.
+    // # keyring’s configuration.
     for (EncryptedDataKey edk : encryptedDataKeys) {
       // = spec/framework/aws-kms/aws-kms-keyring.md#ondecrypt
       // = type=implication

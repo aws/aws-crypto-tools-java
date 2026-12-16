@@ -105,8 +105,8 @@ class MaterialsTest {
   // = type=test
   // # The plaintext data key MUST:
   // # - Fit the specification for the [key derivation algorithm](algorithm-
-  // #   suites.md#key-derivation-algorithm) included in this decryption
-  // #   material's [algorithm suite](#algorithm-suite).
+  // # suites.md#key-derivation-algorithm) included in this decryption
+  // # material's [algorithm suite](#algorithm-suite).
   //
   // = spec/framework/structures.md#encrypted-data-keys
   // = type=test
@@ -122,7 +122,7 @@ class MaterialsTest {
   // = spec/framework/structures.md#symmetric-signing-keys
   // = type=test
   // # If the algorithm suite does contain a symmetric signing algorithm, this list MUST have length
-  // equal to the [encrypted data key list](#encrypted-data-keys).
+  // # equal to the [encrypted data key list](#encrypted-data-keys).
   //
   // = spec/framework/structures.md#required-encryption-context-keys
   // = type=test

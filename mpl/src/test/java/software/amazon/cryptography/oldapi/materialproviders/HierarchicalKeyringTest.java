@@ -321,7 +321,7 @@ class HierarchicalKeyringTest {
   // = type=test
   // # OnEncrypt MUST append a new [encrypted data key](../structures.md#encrypted-data-key)
   // # to the encrypted data key list in the [encryption
-  // materials](../structures.md#encryption-materials)
+  // # materials](../structures.md#encryption-materials)
   //
   // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#onencrypt
   // = type=test
@@ -330,12 +330,12 @@ class HierarchicalKeyringTest {
   // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#onencrypt
   // = type=test
   // # [key provider info](../structures.md#key-provider-information): MUST be the UTF8 Encoded AWS
-  // DDB response `branch-key-id`
+  // # DDB response `branch-key-id`
   //
   // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#onencrypt
   // = type=test
   // # [ciphertext](../structures.md#ciphertext): MUST be serialized as the [hierarchical keyring
-  // ciphertext](#ciphertext)
+  // # ciphertext](#ciphertext)
   @Test
   void eachSideDecryptsTheOther() {
     String version = h.active(branchKey).branchKeyVersion();

@@ -142,7 +142,7 @@ public final class AwsKmsRsaKeyring implements Keyring {
     // = spec/framework/aws-kms/aws-kms-rsa-keyring.md#onencrypt
     // = type=implication
     // # OnEncrypt MUST fail if the input [encryption
-    // materials](../structures.md#encryption-materials)
+    // # materials](../structures.md#encryption-materials)
     // # contains an [algorithm suite](../algorithm-suites.md) containing an
     // # [asymmetric signature](../algorithm-suites.md#asymmetric-signature-algorithm).
     if (materials.algorithmSuite().isSigning()) {
@@ -197,7 +197,7 @@ public final class AwsKmsRsaKeyring implements Keyring {
     // = spec/framework/aws-kms/aws-kms-rsa-keyring.md#ondecrypt
     // = type=implication
     // # OnDecrypt MUST fail if the input [decryption
-    // materials](../structures.md#decryption-materials)
+    // # materials](../structures.md#decryption-materials)
     // # contains an [algorithm suite](../algorithm-suites.md) containing an
     // # [asymmetric signature](../algorithm-suites.md#asymmetric-signature-algorithm).
     if (suite.isSigning()) {
@@ -404,11 +404,11 @@ public final class AwsKmsRsaKeyring implements Keyring {
       // = spec/framework/aws-kms/aws-kms-rsa-keyring.md#initialization
       // = type=implication
       // # The AWS KMS key identifier MUST be [a valid
-      // identifier](../../framework/aws-kms/aws-kms-key-arn.md#a-valid-aws-kms-identifier).
+      // # identifier](../../framework/aws-kms/aws-kms-key-arn.md#a-valid-aws-kms-identifier).
       // = spec/framework/aws-kms/aws-kms-rsa-keyring.md#initialization
       // = type=exception
       // = reason=An alias ARN is accepted at creation so the keyring can encrypt with its public
-      // key; onDecrypt rejects the alias.
+      // = reason=key; onDecrypt rejects the alias.
       // # The AWS KMS key identifier MUST NOT be an AWS KMS alias.
       // An alias ARN passes this check: encryption needs only the public key; onDecrypt rejects the
       // alias.

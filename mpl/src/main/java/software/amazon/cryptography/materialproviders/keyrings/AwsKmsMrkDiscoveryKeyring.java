@@ -146,7 +146,7 @@ public final class AwsKmsMrkDiscoveryKeyring implements Keyring {
   // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#initialization
   // = type=exception
   // = reason=The Region of a caller-supplied KMS client is not known to the builder, so the
-  // configured region is not compared with it.
+  // = reason=configured region is not compared with it.
   // # The keyring SHOULD fail initialization if the provided region does not match the
   // # region of the KMS client.
   public static final class Builder {

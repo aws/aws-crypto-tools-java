@@ -66,9 +66,9 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
       GetEncryptionMaterialsRequest request) {
     // = spec/framework/required-encryption-context-cmm.md#get-encryption-materials
     // # The encryption context on the [encryption materials
-    // request](./cmm-interface.md#encryption-materials-request)
+    // # request](./cmm-interface.md#encryption-materials-request)
     // # MUST contain a value for every key in the configured [required encryption context
-    // keys](#required-encryption-context-keys)
+    // # keys](#required-encryption-context-keys)
     // # or this request MUST fail.
     if (!request.encryptionContext().keySet().containsAll(requiredEncryptionContextKeys)) {
       throw new ValidationException("Encryption context does not contain required keys.");
@@ -82,7 +82,7 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
     keys.addAll(requiredEncryptionContextKeys);
     // = spec/framework/required-encryption-context-cmm.md#get-encryption-materials
     // # The Required Encryption Context CMM MUST attempt to obtain [encryption
-    // materials](./structures.md#encryption-materials)
+    // # materials](./structures.md#encryption-materials)
     // # by making a call to the [underlying CMM's](#underlying-cryptographic-materials-manager)
     // # [Get Encryption Materials](cmm-interface.md#get-encryption-materials).
     EncryptionMaterials result =
@@ -93,7 +93,7 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
     // # The obtained [encryption materials](./structures.md#encryption-materials) MUST
     // # have all configured [required encryption context keys](#required-encryption-context-keys)
     // # in it's [required encryption context
-    // keys](./structures.md#required-encryption-context-keys).
+    // # keys](./structures.md#required-encryption-context-keys).
     if (!result.requiredEncryptionContextKeys().containsAll(requiredEncryptionContextKeys)) {
       throw new InvalidMaterialsException(
           "Expected encryption context keys do not exist in keys to only authenticate.");
@@ -104,25 +104,25 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
     // = spec/framework/cmm-interface.md#get-encryption-materials
     // # The CMM MUST ensure that the encryption materials returned are valid.
     // # - The encryption materials returned MUST follow the specification for
-    // [encryption-materials](structures.md#encryption-materials).
+    // # [encryption-materials](structures.md#encryption-materials).
     // # - The value of the plaintext data key MUST be non-NULL.
     // # - The plaintext data key length MUST be equal to the [key derivation input
-    // length](algorithm-suites.md#key-derivation-input-length).
+    // # length](algorithm-suites.md#key-derivation-input-length).
     // # - The encrypted data keys list MUST contain at least one encrypted data key.
     // # - If the algorithm suite contains a signing algorithm, the encryption materials returned
-    // MUST include the generated signing key.
+    // # MUST include the generated signing key.
     // # - For every key in [Required Encryption Context
-    // Keys](structures.md#required-encryption-context-keys)
-    // #   there MUST be a matching key in the [Encryption
-    // Context](structures.md#encryption-context-1).
+    // # Keys](structures.md#required-encryption-context-keys)
+    // # there MUST be a matching key in the [Encryption
+    // # Context](structures.md#encryption-context-1).
     if (!MaterialsRules.isReadyForEncrypt(MaterialsAccess.fields(result))) {
       throw new InvalidMaterialsException("Could not retrieve materials required for encryption");
     }
     // = spec/framework/cmm-interface.md#get-encryption-materials
     // # - The [Required Encryption Context Keys](structures.md#required-encryption-context-keys)
-    // MUST be
-    // #   a super set of the Required Encryption Context Keys in the [encryption materials
-    // request](#encryption-materials-request).
+    // # MUST be
+    // # a super set of the Required Encryption Context Keys in the [encryption materials
+    // # request](#encryption-materials-request).
     if (!result
         .requiredEncryptionContextKeys()
         .containsAll(request.requiredEncryptionContextKeys())) {
@@ -149,10 +149,10 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
       // = spec/framework/cmm-interface.md#decrypt-materials
       // # The CMM MUST validate the [Encryption Context](structures.md#encryption-context)
       // # by comparing it to the customer supplied [Reproduced Encryption
-      // Context](structures.md#encryption-context)
+      // # Context](structures.md#encryption-context)
       // # in [decrypt materials request](#decrypt-materials-request).
       // # For every key that exists in both [Reproduced Encryption
-      // Context](structures.md#encryption-context)
+      // # Context](structures.md#encryption-context)
       // # and [Encryption Context](structures.md#encryption-context),
       // # the values MUST be equal or the operation MUST fail.
       if (stored.containsKey(entry.getKey())
@@ -163,9 +163,9 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
     }
     // = spec/framework/required-encryption-context-cmm.md#decrypt-materials
     // # The reproduced encryption context on the [decrypt materials
-    // request](./cmm-interface.md#decrypt-materials-request)
+    // # request](./cmm-interface.md#decrypt-materials-request)
     // # MUST contain a value for every key in the configured [required encryption context
-    // keys](#required-encryption-context-keys)
+    // # keys](#required-encryption-context-keys)
     // # or this request MUST fail.
     if (!reproduced.keySet().containsAll(requiredEncryptionContextKeys)) {
       throw new ValidationException("Reproduced encryption context missing required keys.");
@@ -176,7 +176,7 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
     // # by making a call to the [underlying CMM's](#underlying-cryptographic-materials-manager)
     // # [decrypt materials](cmm-interface.md#decrypt-materials) interface
     // # with the unchanged [decrypt materials
-    // request](./cmm-interface.md#decrypt-materials-request).
+    // # request](./cmm-interface.md#decrypt-materials-request).
     DecryptionMaterials result = underlyingCmm.decryptMaterials(request).decryptionMaterials();
     EncryptionContext finalContext = result.encryptionContext();
     // = spec/framework/required-encryption-context-cmm.md#decrypt-materials
@@ -188,9 +188,9 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
     }
     // = spec/framework/cmm-interface.md#decrypt-materials
     // # - All key-value pairs that exist in [Reproduced Encryption
-    // Context](structures.md#encryption-context)
+    // # Context](structures.md#encryption-context)
     // # but do not exist in encryption context on the [decrypt materials
-    // request](#decrypt-materials-request)
+    // # request](#decrypt-materials-request)
     // # SHOULD be appended to the decryption materials.
     if (!finalContext.entrySet().containsAll(reproduced.entrySet())) {
       throw new InvalidMaterialsException(
@@ -202,7 +202,7 @@ public final class RequiredEncryptionContextCryptographicMaterialsManager
     // = spec/framework/cmm-interface.md#decrypt-materials
     // # The CMM MUST ensure that the decryption materials returned are valid.
     // # - The decryption materials returned MUST follow the specification for
-    // [decryption-materials](structures.md#decryption-materials).
+    // # [decryption-materials](structures.md#decryption-materials).
     // # - The value of the plaintext data key MUST be non-NULL.
     if (!MaterialsRules.isReadyForDecrypt(MaterialsAccess.fields(result))) {
       throw new InvalidMaterialsException(

@@ -79,7 +79,7 @@ final class KeyStoreTable {
     try {
       // = spec/framework/branch-key-store.md#createkeystore
       // # This operation MUST first calls the DDB::DescribeTable API with the configured
-      // `tableName`.
+      // # `tableName`.
       table = ddb.describeTable(r -> r.tableName(tableName)).table();
       // = spec/framework/branch-key-store.md#createkeystore
       // # If the client responds with a `ResourceNotFoundException`,
@@ -88,7 +88,7 @@ final class KeyStoreTable {
       try {
         // = spec/framework/branch-key-store.md#createkeystore
         // # MUST call [AWS DDB
-        // CreateTable](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_CreateTable.html)
+        // #CreateTable](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_CreateTable.html)
         // # with the following specifics:
 
         // = spec/framework/branch-key-store.md#createkeystore
@@ -121,7 +121,7 @@ final class KeyStoreTable {
     }
     // = spec/framework/branch-key-store.md#createkeystore
     // # If the operation successfully creates a table, the operation MUST return the AWS DDB Table
-    // Arn
+    // # Arn
     // # back to the caller.
     return table.tableArn();
   }
@@ -179,17 +179,17 @@ final class KeyStoreTable {
     // = spec/framework/branch-key-store.md#getactivebranchkey
     // = type=implication
     // # The AWS DDB response MUST contain the fields defined in the [branch keystore record
-    // format](#record-format).
+    // # format](#record-format).
 
     // = spec/framework/branch-key-store.md#getbranchkeyversion
     // = type=implication
     // # The AWS DDB response MUST contain the fields defined in the [branch keystore record
-    // format](#record-format).
+    // # format](#record-format).
 
     // = spec/framework/branch-key-store.md#getbeaconkey
     // = type=implication
     // # The AWS DDB response MUST contain the fields defined in the [branch keystore record
-    // format](#record-format).
+    // # format](#record-format).
     if (!KeyStoreItems.isValid(item, branchKeyId, type)) {
       throw new InvalidMaterialsException(
           invalidItem, null, Service.DYNAMODB, BranchKeyResource.of(branchKeyId));
@@ -201,7 +201,7 @@ final class KeyStoreTable {
   // = spec/framework/branch-key-store.md#writing-branch-key-and-beacon-key-to-keystore
   // = type=implication
   // # The operation MUST call Amazon DynamoDB TransactWriteItems with a request constructed as
-  // follows:
+  // # follows:
   void writeNewKey(
       Map<String, AttributeValue> version,
       Map<String, AttributeValue> active,
@@ -219,7 +219,7 @@ final class KeyStoreTable {
   // = spec/framework/branch-key-store.md#versionkey
   // = type=implication
   // # The operation MUST call Amazon DynamoDB TransactWriteItems with a request constructed as
-  // follows:
+  // # follows:
   void writeNewVersion(Map<String, AttributeValue> version, Map<String, AttributeValue> active) {
     transactWrite(put(version, BRANCH_KEY_NOT_EXIST), put(active, BRANCH_KEY_EXISTS));
   }
@@ -238,7 +238,7 @@ final class KeyStoreTable {
   // = spec/framework/branch-key-store.md#writing-branch-key-and-beacon-key-to-keystore
   // = type=implication
   // # If DDB TransactWriteItems is successful, this operation MUST return a successful response
-  // containing no additional data.
+  // # containing no additional data.
 
   // = spec/framework/branch-key-store.md#writing-branch-key-and-beacon-key-to-keystore
   // = type=implication
@@ -249,17 +249,17 @@ final class KeyStoreTable {
       // = type=implication
       // # To add the branch keys and a beacon key to the keystore the
       // # operation MUST call [Amazon DynamoDB API
-      // TransactWriteItems](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html).
+      // #TransactWriteItems](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html).
 
       // = spec/framework/branch-key-store.md#writing-branch-key-and-beacon-key-to-keystore
       // = type=implication
       // # The call to Amazon DynamoDB TransactWriteItems MUST use the configured Amazon DynamoDB
-      // Client to make the call.
+      // # Client to make the call.
 
       // = spec/framework/branch-key-store.md#versionkey
       // = type=implication
       // # The call to Amazon DynamoDB TransactWriteItems MUST use the configured Amazon DynamoDB
-      // Client to make the call.
+      // # Client to make the call.
       ddb.transactWriteItems(r -> r.transactItems(items));
     } catch (SdkException e) {
       throw AwsErrors.from(e, Service.DYNAMODB, KeyStoreTableResource.of(tableName));

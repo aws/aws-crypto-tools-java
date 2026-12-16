@@ -16,28 +16,28 @@ import software.amazon.cryptography.materialproviders.internal.Utf8;
 // # - [Ciphertext](#ciphertext)
 // #
 // # Note: "Encrypted" is a misnomer here, as the process by which a key provider may obtain the
-// plaintext data key
+// # plaintext data key
 // # from the ciphertext and vice versa does not have to be an encryption and decryption cipher.
 // # This specification uses the terms "encrypt" and "decrypt" for simplicity,
 // # but the actual process by which a key provider obtains the plaintext data key from the
-// ciphertext
+// # ciphertext
 // # and vice versa MAY be any reversible operation, though we expect that most will use encryption.
 //
 // = spec/framework/structures.md#structure
 // = type=exception
 // = reason=How the ciphertext relates to the data key is the keyring's choice; this type does not
-// constrain it.
+// = reason=constrain it.
 // # This specification uses the terms "encrypt" and "decrypt" for simplicity,
 // # but the actual process by which a key provider obtains the plaintext data key from the
-// ciphertext
+// # ciphertext
 // # and vice versa MAY be any reversible operation, though we expect that most will use encryption.
 //
 // = spec/framework/structures.md#ciphertext
 // = type=exception
 // = reason=Only the built-in keyrings can be held to this; a custom keyring may produce any
-// ciphertext.
+// = reason=ciphertext.
 // # Some key provider MUST be capable of deterministically obtaining the plaintext key from the
-// ciphertext.
+// # ciphertext.
 /**
  * A data key encrypted by one keyring, as stored in a message. Build one with {@link #builder()}.
  * Immutable; {@code equals} compares all three fields; {@code toString} shows the provider id and

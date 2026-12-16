@@ -87,7 +87,7 @@ public final class RawEcdhKeyring implements Keyring {
     // = type=implication
     // # OnEncrypt MUST fail if configured with a
     // # [PublicKeyDiscovery Key Agreement
-    // Configuration](./key-agreement-schemas.md#publickeydiscovery)
+    // # Configuration](./key-agreement-schemas.md#publickeydiscovery)
     if (kind == RawEcdhKeyAgreementScheme.Kind.PUBLIC_KEY_DISCOVERY) {
       throw new ValidationException(
           "PublicKeyDiscovery Key Agreement Scheme is forbidden on encrypt.");
@@ -128,7 +128,7 @@ public final class RawEcdhKeyring implements Keyring {
               materials.encryptionContext());
       // = spec/framework/raw-ecdh-keyring.md#onencrypt
       // # The keyring MUST perform data key wrapping according to the [Data Key Wrapping
-      // section](#data-key-wrapping).
+      // # section](#data-key-wrapping).
       EdkWrapping.WrapResult<Void> result =
           EdkWrapping.wrap(
               materials,
@@ -140,11 +140,11 @@ public final class RawEcdhKeyring implements Keyring {
           EcdhEdkWrapping.providerInfo(senderPublicKey, compressedRecipientPublicKey);
       // = spec/framework/raw-ecdh-keyring.md#onencrypt
       // # - The [key provider id](../structures.md#key-provider-id) MUST be the UTF8 encoded string
-      // "raw-ecdh".
+      // # "raw-ecdh".
 
       // = spec/framework/raw-ecdh-keyring.md#data-key-wrapping
       // # If the keyring successfully wraps the plaintext data key it MUST set it on the
-      // [encryption materials](structures.md#encryption-materials).
+      // # [encryption materials](structures.md#encryption-materials).
       return OnEncryptResponse.builder()
           .materials(
               result.addTo(
@@ -168,7 +168,7 @@ public final class RawEcdhKeyring implements Keyring {
     // = type=implication
     // # OnDecrypt MUST fail if configured with a
     // # [EphemeralPrivateKeyToStaticPublicKey Key Agreement
-    // Configuration](./key-agreement-schemas.md#ephemeralprivatekeytostaticpublickey)
+    // # Configuration](./key-agreement-schemas.md#ephemeralprivatekeytostaticpublickey)
 
     // = spec/framework/key-agreement-schemas.md#ephemeralprivatekeytostaticpublickey
     // # On decrypt, the keyring MUST fail.
@@ -188,7 +188,7 @@ public final class RawEcdhKeyring implements Keyring {
     }
     // = spec/framework/raw-ecdh-keyring.md#ondecrypt
     // # The set of encrypted data keys MUST first be filtered to match this keyring’s
-    // configuration.
+    // # configuration.
     // # For the encrypted data key to match:
     // Every key is filtered before any is tried; a malformed provider info fails the whole call.
     List<EncryptedDataKey> matching = new ArrayList<>();
@@ -197,18 +197,18 @@ public final class RawEcdhKeyring implements Keyring {
       String id = edk.keyProviderId();
       // = spec/framework/raw-ecdh-keyring.md#ondecrypt
       // # - The key provider ID of the encrypted data key MUST have a value equal to the UTF8
-      // encoded strings `raw-ecdh` OR `aws-kms-ecdh`.
+      // # encoded strings `raw-ecdh` OR `aws-kms-ecdh`.
       if (id.equals(EcdhEdkWrapping.RAW_PROVIDER_ID)
           || id.equals(EcdhEdkWrapping.KMS_PROVIDER_ID)) {
         // = spec/framework/raw-ecdh-keyring.md#ondecrypt
         // # - The [ciphertext](#ciphertext) and [key provider
-        // information](#key-provider-information) MUST be successfully deserialized.
+        // # information](#key-provider-information) MUST be successfully deserialized.
         EcdhEdkWrapping.ProviderInfo info =
             EcdhEdkWrapping.parseProviderInfo(edk.keyProviderInfo());
         // = spec/framework/raw-ecdh-keyring.md#ondecrypt
         // # - MUST first verify that the uncompressed deserialized sender public key
-        // #   and the uncompressed deserialized recipient public key match the public
-        // #   keys configured on the keyring.
+        // # and the uncompressed deserialized recipient public key match the public
+        // # keys configured on the keyring.
         if (matches(info)) {
           matching.add(edk);
           infos.add(info);
@@ -222,7 +222,7 @@ public final class RawEcdhKeyring implements Keyring {
     List<Throwable> errors = new ArrayList<>();
     // = spec/framework/raw-ecdh-keyring.md#ondecrypt
     // # For each encrypted data key in the filtered set, one at a time, the OnDecrypt MUST attempt
-    // to decrypt the data key.
+    // # to decrypt the data key.
     // # If this attempt results in an error, then these errors MUST be collected.
     for (int i = 0; i < matching.size(); i++) {
       EdkWrapping.UnwrapResult<Void> unwrapped;
@@ -234,9 +234,9 @@ public final class RawEcdhKeyring implements Keyring {
       }
       // = spec/framework/raw-ecdh-keyring.md#ondecrypt
       // # - MUST set the plaintext data key on the [decryption
-      // materials](./structures.md#decryption-materials)
+      // # materials](./structures.md#decryption-materials)
       // # - MUST immediately return the modified [decryption
-      // materials](../structures.md#decryption-materials).
+      // # materials](../structures.md#decryption-materials).
       return OnDecryptResponse.builder().materials(unwrapped.addTo(materials)).build();
     }
     // = spec/framework/raw-ecdh-keyring.md#ondecrypt
@@ -260,7 +260,7 @@ public final class RawEcdhKeyring implements Keyring {
     }
     // = spec/framework/key-agreement-schemas.md#rawprivatekeytostaticpublickey
     // # - MUST verify that both the configured sender's and recipient's
-    // #   public keys match the public keys stored on the message ciphertext.
+    // # public keys match the public keys stored on the message ciphertext.
     return ((recipient && Arrays.equals(compressedSenderPublicKey, info.senderPublicKey))
         || (Arrays.equals(compressedSenderPublicKey, info.recipientPublicKey)
             && Arrays.equals(compressedRecipientPublicKey, info.senderPublicKey)));
@@ -298,7 +298,7 @@ public final class RawEcdhKeyring implements Keyring {
     try {
       // = spec/framework/raw-ecdh-keyring.md#ondecrypt
       // # The keyring MUST perform data key unwrapping according to the [Data Key Unwrapping
-      // section](#data-key-unwrapping).
+      // # section](#data-key-unwrapping).
       return EdkWrapping.unwrap(
           ciphertext, materials, EcdhEdkWrapping.unwrap(sharedSecret, curveSpec, info));
     } finally {

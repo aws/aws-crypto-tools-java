@@ -121,7 +121,7 @@ class AwsKmsHierarchicalKeyringTest {
   // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#initialization
   // = type=test
   // # - MUST provide either a Branch Key Identifier or a [Branch Key
-  // Supplier](#branch-key-supplier)
+  // # Supplier](#branch-key-supplier)
   @Test
   void builderChecks() {
     assertEquals(

@@ -173,26 +173,26 @@ public final class EdkWrapping {
     // = spec/framework/keyring-interface.md#decrypt-data-key
     // = type=implication
     // # If the encryption materials do contain a plaintext data key, OnDecrypt MUST NOT decrypt a
-    // data key.
+    // # data key.
     // # If the [decryption materials](structures.md#decryption-materials) do not include a
-    // plaintext data key,
+    // # plaintext data key,
     // # OnDecrypt MUST decrypt a data key.
     // #
     // # The decrypt data key MUST modify the following fields in the [decryption
-    // materials](structures.md#decryption-materials):
+    // # materials](structures.md#decryption-materials):
     // #
     // # - [Plaintext data key](structures.md#plaintext-data-key-1)
     // #
     // # To perform this behavior, the keyring attempts to retrieve a plaintext data key from the
-    // input list
+    // # input list
     // # of [encrypted data keys](structures.md#encrypted-data-key).
     // #
     // # If the keyring is able to succesfully get at least one plaintext data key from any
-    // [encrypted data key](structures.md#encrypted-data-key)
+    // # [encrypted data key](structures.md#encrypted-data-key)
     // # and the [decryption materials](structures.md#decryption-materials) still do not include a
-    // plaintext data key,
+    // # plaintext data key,
     // # it SHOULD set one resulting plaintext data key on the [decryption
-    // materials](structures.md#decryption-materials).
+    // # materials](structures.md#decryption-materials).
     public DecryptionMaterials addTo(DecryptionMaterials materials) {
       SecretBytes key = SecretBytes.copyOf(plaintextDataKey);
       SecretBytes signing =
@@ -226,40 +226,40 @@ public final class EdkWrapping {
   // = spec/framework/keyring-interface.md#generate-data-key
   // = type=implication
   // # If the [encryption materials](structures.md#encryption-materials) do not contain a plaintext
-  // data key,
+  // # data key,
   // # OnEncrypt MUST generate a data key.
   // # If the encryption materials contain a plaintext data key, OnEncrypt MUST NOT generate a data
-  // key.
+  // # key.
   // #
   // # Generate Data Key MUST modify the following fields in the [encryption
-  // materials](structures.md#encryption-materials):
+  // # materials](structures.md#encryption-materials):
   // #
   // # - [plaintext data key](structures.md#plaintext-data-key)
   // #
   // # To perform this behavior, the keyring generates a [plaintext data
-  // key](structures.md#plaintext-data-key)
+  // # key](structures.md#plaintext-data-key)
   // # and sets the resulting plaintext data key on the [encryption
-  // materials](structures.md#encryption-materials).
+  // # materials](structures.md#encryption-materials).
   // #
   // # The length of the output plaintext data key MUST be equal to the KDF input length of the
-  // [algorithm suite](algorithm-suites.md)
+  // # [algorithm suite](algorithm-suites.md)
   // # specified in the [encryption materials](structures.md#encryption-materials).
   // # The value of the plaintext data key MUST consist of cryptographically secure (pseudo-)random
-  // bits.
+  // # bits.
   // #
   // # Note: If the keyring successfully performs this behavior, this means that the keyring MAY
-  // then
+  // # then
   // # perform the [Encrypt Data Key](#encrypt-data-key) behavior.
   // = spec/framework/keyring-interface.md#encrypt-data-key
   // = type=implication
   // # If the [encryption materials](structures.md#encryption-materials) contain a plaintext data
-  // key,
+  // # key,
   // # OnEncrypt MUST encrypt a data key.
   // # If the encryption materials do not contain a plaintext data key, OnEncrypt MUST NOT encrypt a
-  // data key.
+  // # data key.
   // #
   // # Encrypt Data Key MUST modify the following fields in the [encryption
-  // materials](structures.md#encryption-materials):
+  // # materials](structures.md#encryption-materials):
   // #
   // # - [encrypted data keys](structures.md#encrypted-data-keys)
   public static <T> WrapResult<T> wrap(
@@ -389,7 +389,7 @@ public final class EdkWrapping {
       EncryptionContext encryptionContext) {
     // = spec/framework/algorithm-suites.md#intermediate-key-wrapping
     // # - For each encrypted data key, a distinct `intermediate key` MUST be generated using
-    // cryptographically secure random bytes.
+    // # cryptographically secure random bytes.
     Generated<T> generated = generateAndWrap.generateAndWrap(suite, encryptionContext);
     byte[][] keys = deriveKeys(generated.plaintextMaterial, suite);
     byte[] symmetricSigningKey = keys[0];
@@ -398,7 +398,7 @@ public final class EdkWrapping {
       byte[] aad = CanonicalEncryptionContext.serialize(encryptionContext);
       // = spec/framework/algorithm-suites.md#wrapped-plaintext-data-key
       // # The wrapped plaintext data key MUST be the result of the following AES GCM 256 Encrypt
-      // operation:
+      // # operation:
       byte[][] encrypted =
           AesGcm.encrypt(
               suite.tagLength(),
@@ -440,15 +440,15 @@ public final class EdkWrapping {
       return new byte[][] {
         // = spec/framework/algorithm-suites.md#intermediate-key-wrapping
         // # - For each encrypted data key, a [symmetric signing
-        // key](./structures.md#symmetric-signing-key) MUST be derived from the `intermediate key`
+        // # key](./structures.md#symmetric-signing-key) MUST be derived from the `intermediate key`
         // # using the key derivation algorithm in the algorithm suite, with the following
-        // specifics:
+        // # specifics:
         Hkdf.expand(DigestAlgorithm.SHA_512, prk, KEYWRAP_MAC_INFO, suite.dataKeyLength()),
         // = spec/framework/algorithm-suites.md#intermediate-key-wrapping
         // # - For each encrypted data key, a `key encryption key` MUST be derived from the
-        // `intermediate key`
+        // # `intermediate key`
         // # using the key derivation algorithm in the algorithm suite, with the following
-        // specifics:
+        // # specifics:
         Hkdf.expand(DigestAlgorithm.SHA_512, prk, KEYWRAP_ENC_INFO, suite.dataKeyLength()),
       };
     } finally {

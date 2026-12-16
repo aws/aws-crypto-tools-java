@@ -192,12 +192,12 @@ class AwsKmsEcdhKeyringTest {
   // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#onencrypt
   // = type=test
   // # The keyring MUST perform data key wrapping according to the [Data Key Wrapping
-  // section](../raw-ecdh-keyring.md#data-key-wrapping).
+  // # section](../raw-ecdh-keyring.md#data-key-wrapping).
 
   // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#onencrypt
   // = type=test
   // # - The [key provider id](../structures.md#key-provider-id) MUST be the UTF8 encoded string
-  // "aws-kms-ecdh".
+  // # "aws-kms-ecdh".
 
   // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
   // = type=test
@@ -207,12 +207,12 @@ class AwsKmsEcdhKeyringTest {
   // = spec/framework/key-agreement-schemas.md#kmsprivatekeytostaticpublickey
   // = type=test
   // # - MUST verify that both the configured sender's and recipient's
-  // #   public keys match the public keys stored on the message ciphertext.
+  // # public keys match the public keys stored on the message ciphertext.
 
   // = spec/framework/key-agreement-schemas.md#kmspublickeydiscovery
   // = type=test
   // # - MUST verify that the configured recipient's public key
-  // #   matches the public key stored on the message ciphertext.
+  // # matches the public key stored on the message ciphertext.
   @Test
   void eachSideDecryptsTheOther() {
     for (ECDHCurveSpec curve : NIST) {
@@ -329,8 +329,8 @@ class AwsKmsEcdhKeyringTest {
   // = spec/framework/key-agreement-schemas.md#key-derivation
   // = type=test
   // # Before deriving a shared wrapping key, the keyring MUST generate a 32 byte random salt value.
-  // The IV is zero and a static keyring's shared secret is fixed: only the salt (and the data key)
-  // make each encryption new.
+  // The IV is zero and a static keyring's shared secret is fixed: only the salt (and the data
+  // key) make each encryption new.
   @Test
   void everyEncryptionIsFresh() {
     for (ECDHCurveSpec curve : NIST) {
@@ -365,7 +365,7 @@ class AwsKmsEcdhKeyringTest {
   // = type=test
   // # OnEncrypt MUST fail if configured with a
   // # [KmsPublicKeyDiscovery Key Agreement
-  // Configuration](../key-agreement-schemas.md#kmspublickeydiscovery)
+  // # Configuration](../key-agreement-schemas.md#kmspublickeydiscovery)
 
   // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#onencrypt
   // = type=test
@@ -439,12 +439,12 @@ class AwsKmsEcdhKeyringTest {
   // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
   // = type=test
   // # - The key provider ID of the encrypted data key MUST have a value equal to the UTF8 encoded
-  // strings `raw-ecdh` OR `aws-kms-ecdh`.
+  // # strings `raw-ecdh` OR `aws-kms-ecdh`.
 
   // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt
   // = type=test
   // # For each encrypted data key in the filtered set, one at a time, the OnDecrypt MUST attempt to
-  // decrypt the data key.
+  // # decrypt the data key.
   // # If this attempt results in an error, then these errors MUST be collected.
 
   // = spec/framework/aws-kms/aws-kms-ecdh-keyring.md#ondecrypt

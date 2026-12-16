@@ -65,9 +65,9 @@ class KeyStoreCreateKeyTest {
   // = spec/framework/branch-key-store.md#writing-branch-key-and-beacon-key-to-keystore
   // = type=test
   // # - Every key-value pair of the custom [encryption
-  // context](./structures.md#encryption-context-3) that is associated with the branch key
+  // # context](./structures.md#encryption-context-3) that is associated with the branch key
   // # MUST be added with an Attribute Name of `aws-crypto-ec:` + the Key and Attribute Value (S) of
-  // the value.
+  // # the value.
   @Test
   void inputs() {
     harness.createTable(WEST);
@@ -341,7 +341,7 @@ class KeyStoreCreateKeyTest {
   // = type=test
   // # - `timestamp`: a timestamp for the current time.
   // # This timestamp MUST be in ISO8601 format in UTC, to microsecond precision (e.g.
-  // “YYYY-MM-DDTHH:mm:ss.ssssssZ“)
+  // # “YYYY-MM-DDTHH:mm:ss.ssssssZ“)
 
   // = spec/framework/branch-key-store.md#logical-keystore-name
   // = type=test
@@ -354,12 +354,12 @@ class KeyStoreCreateKeyTest {
   // = spec/framework/branch-key-store.md#beacon-key-encryption-context
   // = type=test
   // # The Beacon key encryption context value of the `type` attribute MUST equal to
-  // `"beacon:ACTIVE"`.
+  // # `"beacon:ACTIVE"`.
 
   // = spec/framework/branch-key-store.md#wrapped-branch-key-creation
   // = type=test
   // # - `SourceEncryptionContext` MUST be the [DECRYPT_ONLY encryption context for branch
-  // keys](#decrypt_only-encryption-context).
+  // # keys](#decrypt_only-encryption-context).
   // The items the native store writes, beyond what the masked request comparison shows.
   @Test
   void nativeItemsShareOneVersionAndTimestamp() {
