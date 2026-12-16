@@ -518,6 +518,16 @@
       "status": "done",
       "updated": "2026-11-30T19:17:53Z"
     },
+    "MainMergePort": {
+      "attempts": {},
+      "base": "d46b3305e43648092f98a700747b281d917bdd9e",
+      "features": [
+        "structured-encryption",
+        "ddb-transforms"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-16T18:18:02Z"
+    },
     "MergeMain": {
       "attempts": {
         "independent-review:CUSTOM_COMPONENT maps to InternalException (D-034)": 3
