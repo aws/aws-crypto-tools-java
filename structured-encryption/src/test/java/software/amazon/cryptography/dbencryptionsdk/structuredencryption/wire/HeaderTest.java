@@ -211,13 +211,13 @@ class HeaderTest {
       parsed.encryptionContext().get("abc")
     );
     assertEquals(1, parsed.dataKeys().size());
-    EncryptedDataKey edk = parsed.dataKeys().get(0);
+    EncryptedDataKey encryptedDataKey = parsed.dataKeys().get(0);
     assertArrayEquals(
       "provID".getBytes(StandardCharsets.US_ASCII),
-      edk.keyProviderId()
+      encryptedDataKey.keyProviderId()
     );
-    assertArrayEquals(new byte[] { 1, 2, 3, 4, 5 }, edk.keyProviderInfo());
-    assertArrayEquals(new byte[] { 6, 7, 8, 9 }, edk.ciphertext());
+    assertArrayEquals(new byte[] { 1, 2, 3, 4, 5 }, encryptedDataKey.keyProviderInfo());
+    assertArrayEquals(new byte[] { 6, 7, 8, 9 }, encryptedDataKey.ciphertext());
   }
 
   /** test/Header.dfy TestOutOfOrderContext: abc after cba is rejected. */

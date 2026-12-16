@@ -101,7 +101,7 @@ public final class CmmMaterialResolver {
     try {
       CryptographicMaterialsManager effectiveCmm = context.isEmpty()
         ? cmm
-        : requiredEcCmm(context.keySet());
+        : requiredEncryptionContextCmm(context.keySet());
       mpl = effectiveCmm.getEncryptionMaterials(request.build()).encryptionMaterials();
     } catch (MaterialProvidersException e) {
       throw sameKind(e);
@@ -111,15 +111,15 @@ public final class CmmMaterialResolver {
     // copied out below, so the MPL copies are destroyed rather than left to the GC.
     try {
       AlgorithmSuite suite = nativeSuite(mpl.algorithmSuite());
-      List<EncryptedDataKey> edks = new ArrayList<>(
+      List<EncryptedDataKey> encryptedDataKeys = new ArrayList<>(
         mpl.encryptedDataKeys().size()
       );
-      for (var edk : mpl.encryptedDataKeys()) {
-        edks.add(
+      for (var encryptedDataKey : mpl.encryptedDataKeys()) {
+        encryptedDataKeys.add(
           new EncryptedDataKey(
-            edk.keyProviderIdUtf8(),
-            edk.keyProviderInfo(),
-            edk.ciphertext()
+            encryptedDataKey.keyProviderIdUtf8(),
+            encryptedDataKey.keyProviderInfo(),
+            encryptedDataKey.ciphertext()
           )
         );
       }
@@ -138,7 +138,7 @@ public final class CmmMaterialResolver {
       return new EncryptionMaterials(
         mpl.plaintextDataKey().map(SecretBytes::toByteArray).orElse(null),
         suite,
-        edks,
+        encryptedDataKeys,
         materialsContext,
         Set.copyOf(mpl.requiredEncryptionContextKeys()),
         symmetricSigningKeys,
@@ -170,15 +170,15 @@ public final class CmmMaterialResolver {
       V2EncryptionContext.build(resolved)
     );
 
-    List<software.amazon.cryptography.materialproviders.EncryptedDataKey> edks =
+    List<software.amazon.cryptography.materialproviders.EncryptedDataKey> encryptedDataKeys =
       new ArrayList<>(header.dataKeys().size());
-    for (EncryptedDataKey edk : header.dataKeys()) {
-      edks.add(
+    for (EncryptedDataKey encryptedDataKey : header.dataKeys()) {
+      encryptedDataKeys.add(
         software.amazon.cryptography.materialproviders.EncryptedDataKey
           .builder()
-          .keyProviderIdUtf8(edk.keyProviderId())
-          .keyProviderInfo(edk.keyProviderInfo())
-          .ciphertext(edk.ciphertext())
+          .keyProviderIdUtf8(encryptedDataKey.keyProviderId())
+          .keyProviderInfo(encryptedDataKey.keyProviderInfo())
+          .ciphertext(encryptedDataKey.ciphertext())
           .build()
       );
     }
@@ -187,7 +187,7 @@ public final class CmmMaterialResolver {
       .builder()
       .algorithmSuite(suiteForFlavor(header.flavor()))
       .commitmentPolicy(DbeCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
-      .encryptedDataKeys(edks)
+      .encryptedDataKeys(encryptedDataKeys)
       .encryptionContext(toStringContext(header.encryptionContext()))
       .reproducedEncryptionContext(toStringContext(reproduced))
       .build();
@@ -195,7 +195,7 @@ public final class CmmMaterialResolver {
     try {
       CryptographicMaterialsManager effectiveCmm = reproduced.isEmpty()
         ? cmm
-        : requiredEcCmm(reproduced.keySet());
+        : requiredEncryptionContextCmm(reproduced.keySet());
       mpl = effectiveCmm.decryptMaterials(request).decryptionMaterials();
     } catch (MaterialProvidersException e) {
       throw sameKind(e);
@@ -290,7 +290,7 @@ public final class CmmMaterialResolver {
     return SecurityProviderException.builder().message(failure.getMessage()).cause(failure).build();
   }
 
-  private CryptographicMaterialsManager requiredEcCmm(Set<String> requiredKeys) {
+  private CryptographicMaterialsManager requiredEncryptionContextCmm(Set<String> requiredKeys) {
     return RequiredEncryptionContextCryptographicMaterialsManager
       .builder()
       .underlyingCmm(cmm)

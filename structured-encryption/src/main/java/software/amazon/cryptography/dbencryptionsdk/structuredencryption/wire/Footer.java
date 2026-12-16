@@ -286,8 +286,8 @@ public final class Footer {
 
   private static List<byte[]> gatherTags(byte[] data, int tagsLength) {
     List<byte[]> tags = new ArrayList<>();
-    for (int pos = 0; pos < tagsLength; pos += RECIPIENT_TAG_SIZE) {
-      tags.add(Arrays.copyOfRange(data, pos, pos + RECIPIENT_TAG_SIZE));
+    for (int position = 0; position < tagsLength; position += RECIPIENT_TAG_SIZE) {
+      tags.add(Arrays.copyOfRange(data, position, position + RECIPIENT_TAG_SIZE));
     }
     return tags;
   }

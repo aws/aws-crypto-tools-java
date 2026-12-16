@@ -88,20 +88,20 @@ public final class Canonize {
     byte[] legend
   ) {
     List<CanonicalField> resolved = new ArrayList<>(sorted.size());
-    int legendPos = 0;
+    int legendPosition = 0;
     for (CanonicalAuthField field : sorted) {
       CryptoAction action;
       if (field.action() == AuthenticateAction.DO_NOT_SIGN) {
         action = CryptoAction.DO_NOTHING;
       } else {
-        if (legendPos >= legend.length) {
+        if (legendPosition >= legend.length) {
           throw VerificationFailedException
             .builder()
             .message("Schema changed : something that was unsigned is now signed.")
             .build();
         }
-        action = legendToAction(legend[legendPos]);
-        legendPos++;
+        action = legendToAction(legend[legendPosition]);
+        legendPosition++;
       }
       resolved.add(
         new CanonicalField(
@@ -112,7 +112,7 @@ public final class Canonize {
         )
       );
     }
-    if (legendPos != legend.length) {
+    if (legendPosition != legend.length) {
       throw VerificationFailedException
         .builder()
         .message("Schema changed : something that was signed is now unsigned.")

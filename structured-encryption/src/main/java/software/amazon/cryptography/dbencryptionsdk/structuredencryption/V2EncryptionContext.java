@@ -33,7 +33,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
  */
 public final class V2EncryptionContext {
 
-  private static final String ATTR_PREFIX = "aws-crypto-attr.";
+  private static final String ATTRIBUTE_PREFIX = "aws-crypto-attr.";
   private static final String LEGEND_KEY = "aws-crypto-legend";
 
   private static final byte LEGEND_STRING = 'S';
@@ -76,7 +76,7 @@ public final class V2EncryptionContext {
 
     Map<String, Terminal> byKey = new LinkedHashMap<>();
     for (CryptoItem field : included) {
-      String key = ATTR_PREFIX + String.join(".", field.key().segments());
+      String key = ATTRIBUTE_PREFIX + String.join(".", field.key().segments());
       if (byKey.put(key, field.data()) != null) {
         throw ValidationException
           .builder()
