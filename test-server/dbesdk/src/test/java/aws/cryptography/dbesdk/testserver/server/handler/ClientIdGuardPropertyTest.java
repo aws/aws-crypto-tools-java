@@ -60,8 +60,8 @@ class ClientIdGuardPropertyTest {
     );
 
     // (3.9, P5) absent/empty/unknown ClientId -> GenericServerError. The wrapper turns any
-    // failure into a GenericServerError, so the guard itself must throw it: a guard that
-    // returned null would fail later with another exception and still pass the first check.
+    // framework failure, such as a NullPointerException, into a GenericServerError, so the guard
+    // itself must throw it: a guard that returned null would still pass the first check.
     assertInstanceOf(
       GenericServerError.class,
       thrown,
