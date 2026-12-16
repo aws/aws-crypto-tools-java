@@ -5,6 +5,7 @@ package software.amazon.cryptography.structuredencryption.wire;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -140,8 +141,8 @@ class HeaderTest {
       (byte) 1,
       MESSAGE_ID,
       new byte[] { 0x65, 0x73 },
-      Map.of("abc", new byte[] { 0x64, 0x65, 0x66 }),
-      List.of(
+      Collections.singletonMap("abc", new byte[] { 0x64, 0x65, 0x66 }),
+      Collections.singletonList(
         new EncryptedDataKey(
           "provID".getBytes(StandardCharsets.US_ASCII),
           new byte[] { 1, 2, 3, 4, 5 },
@@ -277,10 +278,10 @@ class HeaderTest {
   void deserializeRejectsAKeyProviderIdThatIsNotUtf8() {
     byte[] invalid = { (byte) 0xC3, 0x28 };
     PartialHeader badId = new PartialHeader(
-      1, (byte) 0, MESSAGE_ID, new byte[] { 0x65 }, Map.of(), List.of(new EncryptedDataKey(invalid, new byte[] { 1 }, new byte[] { 2 }))
+      1, (byte) 0, MESSAGE_ID, new byte[] { 0x65 }, Collections.emptyMap(), Collections.singletonList(new EncryptedDataKey(invalid, new byte[] { 1 }, new byte[] { 2 }))
     );
     PartialHeader badInfo = new PartialHeader(
-      1, (byte) 0, MESSAGE_ID, new byte[] { 0x65 }, Map.of(), List.of(new EncryptedDataKey(new byte[] { 0x61 }, invalid, new byte[] { 2 }))
+      1, (byte) 0, MESSAGE_ID, new byte[] { 0x65 }, Collections.emptyMap(), Collections.singletonList(new EncryptedDataKey(new byte[] { 0x61 }, invalid, new byte[] { 2 }))
     );
 
     assertEquals(

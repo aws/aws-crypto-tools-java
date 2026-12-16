@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.structuredencryption.internal;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * An ordered path to a terminal within a structure. Today only map-member
@@ -14,13 +17,45 @@ import java.util.List;
  * <p>The segment list order is significant: it drives the canonical-path
  * encoding (Paths.dfy {@code CanonPath}), which is both the AES-GCM AAD and the sort key.
  */
-public record Path(List<String> segments) {
-  public Path {
-    segments = List.copyOf(segments);
+public final class Path {
+  private final List<String> segments;
+
+  public Path(List<String> segments) {
+    List<String> copy = new ArrayList<>(segments);
+    copy.forEach(Objects::requireNonNull);
+    segments = Collections.unmodifiableList(copy);
+
+    this.segments = segments;
+  }
+
+  public List<String> segments() {
+    return segments;
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    if (this == other) {
+      return true;
+    }
+    if (!(other instanceof Path)) {
+      return false;
+    }
+    Path that = (Path) other;
+    return Objects.equals(segments, that.segments);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(segments);
+  }
+
+  @Override
+  public String toString() {
+    return "Path[segments=" + segments + "]";
   }
 
   /** Convenience for the flat-map case: a single-segment path over one attribute. */
   public static Path ofAttribute(String attributeName) {
-    return new Path(List.of(attributeName));
+    return new Path(Collections.singletonList(attributeName));
   }
 }

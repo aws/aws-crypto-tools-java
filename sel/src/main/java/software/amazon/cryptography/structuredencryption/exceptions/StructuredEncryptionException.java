@@ -74,8 +74,8 @@ public abstract class StructuredEncryptionException extends RuntimeException {
   public boolean retryable() {
     Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
     for (Throwable cause = getCause(); cause != null && seen.add(cause); cause = cause.getCause()) {
-      if (cause instanceof MaterialProvidersException mpl) {
-        return mpl.retryable();
+      if (cause instanceof MaterialProvidersException) {
+        return ((MaterialProvidersException) cause).retryable();
       }
     }
     return false;

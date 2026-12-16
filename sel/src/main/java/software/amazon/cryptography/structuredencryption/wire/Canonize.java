@@ -156,15 +156,19 @@ public final class Canonize {
   }
 
   private static byte actionToLegend(CryptoAction action) {
-    return switch (action) {
-      case ENCRYPT_AND_SIGN -> Header.ENCRYPT_AND_SIGN_LEGEND;
-      case SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT -> Header.SIGN_AND_INCLUDE_LEGEND;
-      case SIGN_ONLY -> Header.SIGN_ONLY_LEGEND;
-      case DO_NOTHING -> throw InternalException
-        .builder()
-        .message("DO_NOTHING has no legend byte")
-        .build();
-    };
+    switch (action) {
+      case ENCRYPT_AND_SIGN:
+        return Header.ENCRYPT_AND_SIGN_LEGEND;
+      case SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT:
+        return Header.SIGN_AND_INCLUDE_LEGEND;
+      case SIGN_ONLY:
+        return Header.SIGN_ONLY_LEGEND;
+      default:
+        throw InternalException
+          .builder()
+          .message(action + " has no legend byte")
+          .build();
+    }
   }
 
   private static void requireValidPath(Path path) {

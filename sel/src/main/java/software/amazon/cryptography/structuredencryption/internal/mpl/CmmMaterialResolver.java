@@ -6,6 +6,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -116,7 +118,8 @@ public final class CmmMaterialResolver {
       List<EncryptedDataKey> encryptedDataKeys = new ArrayList<>(
         mpl.encryptedDataKeys().size()
       );
-      for (var encryptedDataKey : mpl.encryptedDataKeys()) {
+      for (software.amazon.cryptography.materialproviders.EncryptedDataKey encryptedDataKey :
+        mpl.encryptedDataKeys()) {
         encryptedDataKeys.add(
           new EncryptedDataKey(
             encryptedDataKey.keyProviderIdUtf8(),
@@ -142,7 +145,7 @@ public final class CmmMaterialResolver {
         suite,
         encryptedDataKeys,
         materialsContext,
-        Set.copyOf(mpl.requiredEncryptionContextKeys()),
+        Collections.unmodifiableSet(new HashSet<>(mpl.requiredEncryptionContextKeys())),
         symmetricSigningKeys,
         signingKey
       );
@@ -230,25 +233,7 @@ public final class CmmMaterialResolver {
   // failure to this caller. A kind added to the MPL later is one this code doesn't understand, so
   // it is reported as internal rather than let out as an MPL class.
   private static StructuredEncryptionException sameKind(MaterialProvidersException failure) {
-    StructuredEncryptionException.Builder<?, ?> builder = switch (failure.kind()) {
-      case SERVICE, CONFLICT -> ServiceException.builder();
-      case THROTTLING -> ThrottlingException.builder();
-      case ACCESS_DENIED -> AccessDeniedException.builder();
-      case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
-      case DISPATCH -> NoResponseException.builder();
-      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
-      case VALIDATION -> ValidationException.builder();
-      case INVALID_MATERIALS -> InvalidMaterialsException.builder();
-      case ENCRYPTION_CONTEXT_MISMATCH -> EncryptionContextMismatchException.builder();
-      // One MPL kind for a failed check and for a provider that can't run an operation.
-      case CRYPTOGRAPHIC -> MplCryptographicFailures.isFailedCheck((CryptographicException) failure)
-        ? VerificationFailedException.builder()
-        : SecurityProviderException.builder();
-      case CUSTOM_COMPONENT -> CustomComponentException.builder();
-      // INTERNAL, and any kind added to the MPL later.
-      default -> InternalException.builder();
-    };
-    return builder
+    return builderOfKind(failure)
       .message(failure.getMessage())
       .cause(failure)
       .service(failure.service().orElse(null))
@@ -257,6 +242,42 @@ public final class CmmMaterialResolver {
       .requestId(failure.requestId().orElse(null))
       .build();
   }
+  private static StructuredEncryptionException.Builder<?, ?> builderOfKind(
+    MaterialProvidersException failure
+  ) {
+    switch (failure.kind()) {
+      case SERVICE:
+      case CONFLICT:
+        return ServiceException.builder();
+      case THROTTLING:
+        return ThrottlingException.builder();
+      case ACCESS_DENIED:
+        return AccessDeniedException.builder();
+      case RESOURCE_NOT_FOUND:
+        return ResourceNotFoundException.builder();
+      case DISPATCH:
+        return NoResponseException.builder();
+      case NO_MATCHING_DATA_KEY:
+        return NoMatchingDataKeyException.builder();
+      case VALIDATION:
+        return ValidationException.builder();
+      case INVALID_MATERIALS:
+        return InvalidMaterialsException.builder();
+      case ENCRYPTION_CONTEXT_MISMATCH:
+        return EncryptionContextMismatchException.builder();
+      case CRYPTOGRAPHIC:
+        // One MPL kind for a failed check and for a provider that can't run an operation.
+        return MplCryptographicFailures.isFailedCheck((CryptographicException) failure)
+          ? VerificationFailedException.builder()
+          : SecurityProviderException.builder();
+      case CUSTOM_COMPONENT:
+        return CustomComponentException.builder();
+      default:
+        // INTERNAL, and any kind added to the MPL later.
+        return InternalException.builder();
+    }
+  }
+
 
   // The MPL decodes the key bytes when the key is read, before the MPL materials are destroyed
   // below, so materials a custom manager built with bad key bytes fail here. Dafny fails the same
@@ -327,14 +348,15 @@ public final class CmmMaterialResolver {
   }
 
   private static DbeAlgorithmSuite suiteForFlavor(byte flavor) {
-    return switch (flavor) {
-      case 0x00 -> DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384;
-      case 0x01 -> DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384;
-      // Header.deserialize has already rejected any other flavor.
-      default -> throw new IllegalStateException(
-        "Unknown message format flavor: " + (flavor & 0xFF)
-      );
-    };
+    switch (flavor) {
+      case 0x00:
+        return DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384;
+      case 0x01:
+        return DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384;
+      default:
+        // Header.deserialize has already rejected any other flavor.
+        throw new IllegalStateException("Unknown message format flavor: " + (flavor & 0xFF));
+    }
   }
 
   private static Map<String, String> toStringContext(

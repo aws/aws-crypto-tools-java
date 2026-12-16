@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.structuredencryption.wire;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.structuredencryption.crypto.CanonicalPath;
 import software.amazon.cryptography.structuredencryption.exceptions.ValidationException;
@@ -30,7 +33,7 @@ class CanonizeTest {
 
   @Test
   void forEncryptAssignsCanonicalPathAndSortsLengthMajor() {
-    List<CryptoItem> input = List.of(
+    List<CryptoItem> input = Arrays.asList(
       crypto("zz", CryptoAction.SIGN_ONLY),
       crypto("aa", CryptoAction.ENCRYPT_AND_SIGN),
       crypto("aaa", CryptoAction.DO_NOTHING)
@@ -40,11 +43,11 @@ class CanonizeTest {
 
     // Length-major: "aa" and "zz" (2 chars) before "aaa" (3 chars).
     assertEquals(
-      List.of("aa", "zz", "aaa"),
+      Arrays.asList("aa", "zz", "aaa"),
       result
         .stream()
         .map(field -> field.originalKey().segments().get(0))
-        .toList()
+        .collect(Collectors.toList())
     );
     assertArrayEquals(
       CanonicalPath.canonicalPath("name", Path.ofAttribute("aa")),
@@ -55,7 +58,7 @@ class CanonizeTest {
 
   @Test
   void forEncryptRejectsUnencodablePath() {
-    List<CryptoItem> input = List.of(
+    List<CryptoItem> input = Collections.singletonList(
       new CryptoItem(
         Path.ofAttribute("\ud800"),
         TERMINAL,
@@ -72,7 +75,7 @@ class CanonizeTest {
 
   @Test
   void resolveLegendMapsSignedFieldsAndSkipsUnsigned() {
-    List<CanonicalAuthField> sorted = List.of(
+    List<CanonicalAuthField> sorted = Arrays.asList(
       auth("a", AuthenticateAction.SIGN),
       auth("b", AuthenticateAction.DO_NOT_SIGN),
       auth("c", AuthenticateAction.SIGN)
@@ -84,18 +87,18 @@ class CanonizeTest {
     );
 
     assertEquals(
-      List.of(
+      Arrays.asList(
         CryptoAction.ENCRYPT_AND_SIGN,
         CryptoAction.DO_NOTHING,
         CryptoAction.SIGN_ONLY
       ),
-      resolved.stream().map(CanonicalField::action).toList()
+      resolved.stream().map(CanonicalField::action).collect(Collectors.toList())
     );
   }
 
   @Test
   void resolveLegendRejectsTooFewLegendBytes() {
-    List<CanonicalAuthField> sorted = List.of(
+    List<CanonicalAuthField> sorted = Arrays.asList(
       auth("a", AuthenticateAction.SIGN),
       auth("b", AuthenticateAction.SIGN)
     );
@@ -112,7 +115,7 @@ class CanonizeTest {
 
   @Test
   void resolveLegendRejectsTooManyLegendBytes() {
-    List<CanonicalAuthField> sorted = List.of(
+    List<CanonicalAuthField> sorted = Collections.singletonList(
       auth("a", AuthenticateAction.SIGN)
     );
 
@@ -128,7 +131,7 @@ class CanonizeTest {
 
   @Test
   void forDecryptCanonicalizesSortsAndResolves() {
-    List<AuthItem> input = List.of(
+    List<AuthItem> input = Arrays.asList(
       new AuthItem(Path.ofAttribute("zz"), TERMINAL, AuthenticateAction.SIGN),
       new AuthItem(Path.ofAttribute("aa"), TERMINAL, AuthenticateAction.SIGN)
     );
@@ -141,15 +144,15 @@ class CanonizeTest {
     );
 
     assertEquals(
-      List.of("aa", "zz"),
+      Arrays.asList("aa", "zz"),
       result
         .stream()
         .map(field -> field.originalKey().segments().get(0))
-        .toList()
+        .collect(Collectors.toList())
     );
     assertEquals(
-      List.of(CryptoAction.ENCRYPT_AND_SIGN, CryptoAction.SIGN_ONLY),
-      result.stream().map(CanonicalField::action).toList()
+      Arrays.asList(CryptoAction.ENCRYPT_AND_SIGN, CryptoAction.SIGN_ONLY),
+      result.stream().map(CanonicalField::action).collect(Collectors.toList())
     );
   }
 
@@ -162,10 +165,10 @@ class CanonizeTest {
       CryptoAction.SIGN_ONLY
     );
 
-    List<CryptoItem> result = Canonize.unCanon(List.of(field));
+    List<CryptoItem> result = Canonize.unCanon(Collections.singletonList(field));
 
     assertEquals(1, result.size());
-    assertEquals(List.of("aa"), result.get(0).key().segments());
+    assertEquals(Collections.singletonList("aa"), result.get(0).key().segments());
     assertArrayEquals(TERMINAL.value(), result.get(0).data().value());
     assertEquals(CryptoAction.SIGN_ONLY, result.get(0).action());
   }

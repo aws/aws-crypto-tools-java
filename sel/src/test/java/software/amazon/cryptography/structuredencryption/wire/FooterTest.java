@@ -8,6 +8,7 @@ import java.security.KeyPairGenerator;
 import java.security.PublicKey;
 import java.security.spec.ECGenParameterSpec;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -116,7 +117,7 @@ class FooterTest {
   @Test
   void canonicalRecordConcatenatesHeaderAadAndSignedFieldsSkippingDoNothing() {
     byte[] header = { 1, 2 };
-    Map<String, byte[]> encryptionContext = Map.of("k", new byte[] { 0x76 }); // "v"
+    Map<String, byte[]> encryptionContext = Collections.singletonMap("k", new byte[] { 0x76 }); // "v"
     CanonicalField signed = new CanonicalField(
       CANON_PATH,
       Path.ofAttribute("a"),
@@ -149,7 +150,7 @@ class FooterTest {
       Footer.canonicalRecord(
         header,
         encryptionContext,
-        List.of(signed, skipped)
+        Arrays.asList(signed, skipped)
       )
     );
   }
@@ -179,7 +180,7 @@ class FooterTest {
     byte[] canonicalHash = filled((byte) 0x2a, 48);
     byte[] signingKey = filled((byte) 0x01, 32);
     byte[] tag = Footer.recipientTag(HMAC_SHA384, signingKey, canonicalHash);
-    Footer.Parsed footer = new Footer.Parsed(List.of(tag), Optional.empty());
+    Footer.Parsed footer = new Footer.Parsed(Collections.singletonList(tag), Optional.empty());
 
     Footer.validate(
       footer,
@@ -216,7 +217,7 @@ class FooterTest {
     byte[] canonicalHash = filled((byte) 0x2a, 48);
     byte[] signingKey = filled((byte) 0x01, 32);
     Footer.Parsed unsignedFooter = new Footer.Parsed(
-      List.of(Footer.recipientTag(HMAC_SHA384, signingKey, canonicalHash)),
+      Collections.singletonList(Footer.recipientTag(HMAC_SHA384, signingKey, canonicalHash)),
       Optional.empty()
     );
 
@@ -248,7 +249,7 @@ class FooterTest {
     byte[] signature = Footer.sign(keyPair.getPrivate(), canonicalHash);
 
     Terminal terminal = Footer.makeTerminal(
-      List.of(tag),
+      Collections.singletonList(tag),
       Optional.of(signature)
     );
     assertArrayEquals(
@@ -260,7 +261,7 @@ class FooterTest {
     Footer.Parsed parsed = Footer.deserialize(terminal.value(), true);
     assertEquals(1, parsed.recipientTags().size());
     assertArrayEquals(tag, parsed.recipientTags().get(0));
-    assertArrayEquals(signature, parsed.signature().orElseThrow());
+    assertArrayEquals(signature, parsed.signature().get());
 
     PublicKey verificationKey = keyPair.getPublic();
     Footer.validate(
@@ -282,7 +283,7 @@ class FooterTest {
     byte[] signingKey = filled((byte) 0x01, 32);
     byte[] tag = Footer.recipientTag(HMAC_SHA384, signingKey, canonicalHash);
     byte[] otherSignature = Footer.sign(keyPair.getPrivate(), filled((byte) 0x2b, 48));
-    Footer.Parsed footer = new Footer.Parsed(List.of(tag), Optional.of(otherSignature));
+    Footer.Parsed footer = new Footer.Parsed(Collections.singletonList(tag), Optional.of(otherSignature));
 
     VerificationFailedException thrown = assertThrows(
       VerificationFailedException.class,
@@ -361,7 +362,7 @@ class FooterTest {
   private static byte[] concat(byte[]... parts) {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     for (byte[] part : parts) {
-      out.writeBytes(part);
+      out.write(part, 0, part.length);
     }
     return out.toByteArray();
   }

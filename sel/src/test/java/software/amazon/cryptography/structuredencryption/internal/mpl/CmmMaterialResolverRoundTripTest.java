@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -140,7 +141,7 @@ class CmmMaterialResolverRoundTripTest {
         CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
       )
     );
-    Map<String, byte[]> baseContext = Map.of(
+    Map<String, byte[]> baseContext = Collections.singletonMap(
       "aws-crypto-attr.d",
       "other".getBytes(StandardCharsets.UTF_8)
     );
@@ -160,7 +161,7 @@ class CmmMaterialResolverRoundTripTest {
     List<CryptoItem> items = baseItems();
     EncryptionMaterials encryptMaterials = resolver.forEncrypt(
       items,
-      Map.of(),
+      Collections.emptyMap(),
       NON_SIGNING
     );
     Map<String, Terminal> encrypted = StructuredEncryptionClient
@@ -180,7 +181,7 @@ class CmmMaterialResolverRoundTripTest {
           "\uD800",
           authItems(encrypted, authSchema),
           encrypted.get("aws_dbe_head").value(),
-          Map.of()
+          Collections.emptyMap()
         )
     );
     assertEquals("Bad Table Name", thrown.getMessage());
@@ -221,7 +222,7 @@ class CmmMaterialResolverRoundTripTest {
     kinds.put(new software.amazon.cryptography.materialproviders.exceptions.DispatchException("no answer", awsAnswer, Service.KMS, key), NoResponseException.class);
     kinds.put(
       new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException(
-        "no key", List.of()
+        "no key", Collections.emptyList()
       ),
       NoMatchingDataKeyException.class
     );
@@ -263,13 +264,13 @@ class CmmMaterialResolverRoundTripTest {
       Map<String, StructuredEncryptionException> legs = new LinkedHashMap<>();
       legs.put(
         "encrypt",
-        assertThrowsExactly(expected, () -> failing.forEncrypt(baseItems(), Map.of(), NON_SIGNING))
+        assertThrowsExactly(expected, () -> failing.forEncrypt(baseItems(), Collections.emptyMap(), NON_SIGNING))
       );
       legs.put(
         "decrypt",
         assertThrowsExactly(
           expected,
-          () -> failing.forDecrypt(TABLE, authItems, headerBytes, Map.of())
+          () -> failing.forDecrypt(TABLE, authItems, headerBytes, Collections.emptyMap())
         )
       );
       legs.forEach((leg, thrown) -> {
@@ -335,12 +336,12 @@ class CmmMaterialResolverRoundTripTest {
       String label = failure.getMessage();
       StructuredEncryptionException onEncrypt = assertThrowsExactly(
         expected,
-        () -> failing.forEncrypt(baseItems(), Map.of(), NON_SIGNING),
+        () -> failing.forEncrypt(baseItems(), Collections.emptyMap(), NON_SIGNING),
         label + " on encrypt"
       );
       StructuredEncryptionException onDecrypt = assertThrowsExactly(
         expected,
-        () -> failing.forDecrypt(TABLE, authItems, headerBytes, Map.of()),
+        () -> failing.forDecrypt(TABLE, authItems, headerBytes, Collections.emptyMap()),
         label + " on decrypt"
       );
       assertSame(failure, onEncrypt.getCause(), label + " on encrypt");
@@ -370,7 +371,7 @@ class CmmMaterialResolverRoundTripTest {
           SecretBytes.copyOf(new byte[48])
         );
 
-    EncryptionMaterials resolved = returning(badKey).forEncrypt(baseItems(), Map.of(), SIGNING);
+    EncryptionMaterials resolved = returning(badKey).forEncrypt(baseItems(), Collections.emptyMap(), SIGNING);
     SecurityProviderException thrown = assertThrowsExactly(
       SecurityProviderException.class,
       () -> StructuredEncryptionClient.encryptStructure(
@@ -403,7 +404,7 @@ class CmmMaterialResolverRoundTripTest {
         TABLE,
         terminalMap(baseItems()),
         cryptoSchema(baseItems()),
-        resolver.forEncrypt(baseItems(), Map.of(), SIGNING)
+        resolver.forEncrypt(baseItems(), Collections.emptyMap(), SIGNING)
       )
     );
     assertEquals("Encryption material has no key", thrown.getMessage());
@@ -418,7 +419,7 @@ class CmmMaterialResolverRoundTripTest {
       software.amazon.cryptography.materialproviders.DecryptionMaterials
         .builder(SIGNING)
         .encryptionContext(
-          Map.of("aws-crypto-public-key", java.util.Base64.getEncoder().encodeToString(new byte[49]))
+          Collections.singletonMap("aws-crypto-public-key", java.util.Base64.getEncoder().encodeToString(new byte[49]))
         )
         .build()
         .withPlaintextDataKey(SecretBytes.copyOf(new byte[32]), SecretBytes.copyOf(new byte[48]));
@@ -441,7 +442,7 @@ class CmmMaterialResolverRoundTripTest {
     List<AuthItem> authItems = authItems(record, authSchema(record.keySet()));
     byte[] headerBytes = record.get("aws_dbe_head").value();
 
-    DecryptionMaterials resolved = returningBadKey.forDecrypt(TABLE, authItems, headerBytes, Map.of());
+    DecryptionMaterials resolved = returningBadKey.forDecrypt(TABLE, authItems, headerBytes, Collections.emptyMap());
     assertThrowsExactly(
       VerificationFailedException.class,
       () -> StructuredEncryptionClient.decryptStructure(
@@ -518,7 +519,7 @@ class CmmMaterialResolverRoundTripTest {
         TABLE,
         terminalMap(items),
         cryptoSchema(items),
-        resolver.forEncrypt(items, Map.of(), NON_SIGNING)
+        resolver.forEncrypt(items, Collections.emptyMap(), NON_SIGNING)
       )
       .structure();
   }
@@ -535,7 +536,7 @@ class CmmMaterialResolverRoundTripTest {
 
     EncryptionMaterials encryptMaterials = resolver.forEncrypt(
       items,
-      Map.of(),
+      Collections.emptyMap(),
       suiteId
     );
     Map<String, Terminal> encrypted = StructuredEncryptionClient
@@ -550,7 +551,7 @@ class CmmMaterialResolverRoundTripTest {
       TABLE,
       authItems,
       headerBytes,
-      Map.of()
+      Collections.emptyMap()
     );
     Map<String, Terminal> decrypted = StructuredEncryptionClient
       .decryptStructure(TABLE, encrypted, authSchema, decryptMaterials)
@@ -564,7 +565,7 @@ class CmmMaterialResolverRoundTripTest {
 
   private static List<CryptoItem> baseItems() {
     return new ArrayList<>(
-      List.of(
+      Arrays.asList(
         new CryptoItem(
           Path.ofAttribute("a"),
           terminal("alpha"),

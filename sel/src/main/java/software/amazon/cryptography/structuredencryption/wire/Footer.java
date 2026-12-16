@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 import javax.crypto.Mac;
@@ -59,10 +60,45 @@ public final class Footer {
   private Footer() {}
 
   /** A parsed footer: the recipient tags and, if the suite signs, the signature. */
-  public record Parsed(
-    List<byte[]> recipientTags,
-    Optional<byte[]> signature
-  ) {}
+  public static final class Parsed {
+    private final List<byte[]> recipientTags;
+    private final Optional<byte[]> signature;
+
+    public Parsed(List<byte[]> recipientTags, Optional<byte[]> signature) {
+      this.recipientTags = recipientTags;
+      this.signature = signature;
+    }
+
+    public List<byte[]> recipientTags() {
+      return recipientTags;
+    }
+
+    public Optional<byte[]> signature() {
+      return signature;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Parsed)) {
+        return false;
+      }
+      Parsed that = (Parsed) other;
+      return Objects.equals(recipientTags, that.recipientTags) && Objects.equals(signature, that.signature);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(recipientTags, signature);
+    }
+
+    @Override
+    public String toString() {
+      return "Parsed[recipientTags=" + recipientTags + ", signature=" + signature + "]";
+    }
+  }
 
   public static byte[] canonicalRecord(
     byte[] header,

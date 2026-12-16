@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.structuredencryption.crypto;
 
-import java.util.Arrays;
+import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
 import java.util.Comparator;
 
 /**
@@ -24,6 +24,6 @@ public final class CanonicalPathComparator implements Comparator<byte[]> {
 
   @Override
   public int compare(byte[] a, byte[] b) {
-    return Arrays.compareUnsigned(a, b);
+    return UnsignedBytes.compare(a, b);
   }
 }

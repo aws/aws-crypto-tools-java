@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ class CanonicalPathComparatorTest {
   @Test
   void ordersLengthMajorLikeDafny() {
     List<String> keys = new ArrayList<>(
-      List.of("zzzz", "aa", "aaaa", "zz", "aaa", "zzz")
+      Arrays.asList("zzzz", "aa", "aaaa", "zz", "aaa", "zzz")
     );
 
     keys.sort(
@@ -37,7 +38,7 @@ class CanonicalPathComparatorTest {
       )
     );
 
-    assertEquals(List.of("aa", "zz", "aaa", "zzz", "aaaa", "zzzz"), keys);
+    assertEquals(Arrays.asList("aa", "zz", "aaa", "zzz", "aaaa", "zzzz"), keys);
   }
 
   /**

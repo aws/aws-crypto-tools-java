@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import software.amazon.cryptography.structuredencryption.exceptions.InternalExce
 import software.amazon.cryptography.structuredencryption.exceptions.ValidationException;
 import software.amazon.cryptography.structuredencryption.internal.CryptoItem;
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
 
 /**
  * Builds the version-2 encryption-context entries a record's
@@ -74,7 +76,7 @@ public final class V2EncryptionContext {
       }
     }
     if (included.isEmpty()) {
-      return Map.of();
+      return Collections.emptyMap();
     }
 
     Map<String, Terminal> byKey = new LinkedHashMap<>();
@@ -90,7 +92,7 @@ public final class V2EncryptionContext {
 
     List<String> sortedKeys = new ArrayList<>(byKey.keySet());
     sortedKeys.sort((left, right) ->
-      Arrays.compareUnsigned(
+      UnsignedBytes.compare(
         left.getBytes(StandardCharsets.UTF_8),
         right.getBytes(StandardCharsets.UTF_8)
       )

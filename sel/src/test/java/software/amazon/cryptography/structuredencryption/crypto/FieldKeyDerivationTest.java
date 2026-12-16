@@ -4,19 +4,64 @@ package software.amazon.cryptography.structuredencryption.crypto;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
-import java.util.HexFormat;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.structuredencryption.crypto.FieldKeyDerivation.FieldKey;
 
 class FieldKeyDerivationTest {
 
-  private record Vector(String rootKeyHex, int offset, String fieldKeyHex) {}
+  private static final class Vector {
+    private final String rootKeyHex;
+    private final int offset;
+    private final String fieldKeyHex;
+
+    private Vector(String rootKeyHex, int offset, String fieldKeyHex) {
+      this.rootKeyHex = rootKeyHex;
+      this.offset = offset;
+      this.fieldKeyHex = fieldKeyHex;
+    }
+
+    public String rootKeyHex() {
+      return rootKeyHex;
+    }
+
+    public int offset() {
+      return offset;
+    }
+
+    public String fieldKeyHex() {
+      return fieldKeyHex;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+      if (this == other) {
+        return true;
+      }
+      if (!(other instanceof Vector)) {
+        return false;
+      }
+      Vector that = (Vector) other;
+      return Objects.equals(rootKeyHex, that.rootKeyHex) && offset == that.offset && Objects.equals(fieldKeyHex, that.fieldKeyHex);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(rootKeyHex, offset, fieldKeyHex);
+    }
+
+    @Override
+    public String toString() {
+      return "Vector[rootKeyHex=" + rootKeyHex + ", offset=" + offset + ", fieldKeyHex=" + fieldKeyHex + "]";
+    }
+  }
 
   // The 40 golden vectors from test/Crypt.dfy TestFieldKey: (32-byte root key,
   // offset) -> 44-byte FieldKey (32-byte cipher key ++ 12-byte nonce), one
   // block of 8 offsets per root key.
-  private static final List<Vector> VECTORS = List.of(
+  private static final List<Vector> VECTORS = Arrays.asList(
     new Vector(
       "0000000000000000000000000000000000000000000000000000000000000000",
       0,
@@ -221,10 +266,9 @@ class FieldKeyDerivationTest {
 
   @Test
   void matchesDafnyFieldKeyVectors() {
-    HexFormat hex = HexFormat.of();
     for (Vector vector : VECTORS) {
       FieldKey fieldKey = FieldKeyDerivation.fieldKey(
-        hex.parseHex(vector.rootKeyHex()),
+        parseHex(vector.rootKeyHex()),
         vector.offset()
       );
       byte[] actual = new byte[fieldKey.cipherKey().length +
@@ -244,7 +288,7 @@ class FieldKeyDerivationTest {
         fieldKey.nonce().length
       );
       assertArrayEquals(
-        hex.parseHex(vector.fieldKeyHex()),
+        parseHex(vector.fieldKeyHex()),
         actual,
         () -> "rootKey=" + vector.rootKeyHex() + " offset=" + vector.offset()
       );
@@ -286,5 +330,13 @@ class FieldKeyDerivationTest {
     };
 
     assertArrayEquals(expected, FieldKeyDerivation.deriveKeyInfo(messageId));
+  }
+
+  private static byte[] parseHex(String hex) {
+    byte[] bytes = new byte[hex.length() / 2];
+    for (int i = 0; i < bytes.length; i++) {
+      bytes[i] = (byte) Integer.parseInt(hex.substring(2 * i, 2 * i + 2), 16);
+    }
+    return bytes;
   }
 }

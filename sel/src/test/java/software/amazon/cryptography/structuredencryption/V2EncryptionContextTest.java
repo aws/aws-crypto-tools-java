@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,7 +28,7 @@ class V2EncryptionContextTest {
 
   @Test
   void buildsAttributeEntriesWithLegendSortedByKeyUtf8() {
-    List<CryptoItem> fields = List.of(
+    List<CryptoItem> fields = Arrays.asList(
       signInclude("str", STRING, "hello".getBytes(StandardCharsets.UTF_8)),
       signInclude("num", NUMBER, "123".getBytes(StandardCharsets.UTF_8)),
       signInclude("nul", NULL, new byte[0]),
@@ -43,7 +45,7 @@ class V2EncryptionContextTest {
     Map<String, byte[]> context = V2EncryptionContext.build(fields);
 
     assertEquals(
-      Set.of(
+      new HashSet<>(Arrays.asList(
         "aws-crypto-attr.bin",
         "aws-crypto-attr.boolF",
         "aws-crypto-attr.boolT",
@@ -51,7 +53,7 @@ class V2EncryptionContextTest {
         "aws-crypto-attr.num",
         "aws-crypto-attr.str",
         "aws-crypto-legend"
-      ),
+      )),
       context.keySet()
     );
     // Sorted key order bin < boolF < boolT < nul < num < str, one char each.
@@ -87,7 +89,7 @@ class V2EncryptionContextTest {
 
   @Test
   void returnsEmptyWhenNoSignAndIncludeField() {
-    List<CryptoItem> fields = List.of(
+    List<CryptoItem> fields = Arrays.asList(
       new CryptoItem(
         Path.ofAttribute("a"),
         new Terminal("x".getBytes(StandardCharsets.UTF_8), STRING),
@@ -105,14 +107,14 @@ class V2EncryptionContextTest {
 
   @Test
   void rejectsTwoPathsThatProduceTheSameKey() {
-    List<CryptoItem> fields = List.of(
+    List<CryptoItem> fields = Arrays.asList(
       new CryptoItem(
         Path.ofAttribute("a.b"),
         new Terminal("x".getBytes(StandardCharsets.UTF_8), STRING),
         CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
       ),
       new CryptoItem(
-        new Path(List.of("a", "b")),
+        new Path(Arrays.asList("a", "b")),
         new Terminal("y".getBytes(StandardCharsets.UTF_8), STRING),
         CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
       )

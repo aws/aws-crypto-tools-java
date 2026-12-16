@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -152,7 +153,7 @@ class CrossDecryptParityTest {
       items.add(new CryptoItem(Path.ofAttribute(name), terminal(name), action))
     );
     List<CryptoItem> encrypted = StructuredEncryptionClient
-      .encryptPathStructure(TABLE, items, nativeMaterials.forEncrypt(items, Map.of(), suite))
+      .encryptPathStructure(TABLE, items, nativeMaterials.forEncrypt(items, Collections.emptyMap(), suite))
       .structure();
 
     Map<String, byte[][]> record = new LinkedHashMap<>();
@@ -220,7 +221,7 @@ class CrossDecryptParityTest {
         TABLE,
         encrypted,
         schema,
-        nativeMaterials.forDecrypt(TABLE, authItems, encrypted.get("aws_dbe_head").value(), Map.of())
+        nativeMaterials.forDecrypt(TABLE, authItems, encrypted.get("aws_dbe_head").value(), Collections.emptyMap())
       )
       .structure();
 

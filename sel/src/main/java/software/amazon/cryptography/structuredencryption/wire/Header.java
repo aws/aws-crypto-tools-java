@@ -21,6 +21,7 @@ import software.amazon.cryptography.structuredencryption.exceptions.MalformedHea
 import software.amazon.cryptography.structuredencryption.exceptions.SecurityProviderException;
 import software.amazon.cryptography.structuredencryption.exceptions.VerificationFailedException;
 import software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey;
+import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
 
 /**
  * Serializes and parses the structured-encryption header, and computes and
@@ -222,7 +223,7 @@ public final class Header {
     entries.sort(
       Comparator.comparing(
         entry -> entry.getKey().getBytes(StandardCharsets.UTF_8),
-        Arrays::compareUnsigned
+        UnsignedBytes::compare
       )
     );
 
@@ -281,7 +282,7 @@ public final class Header {
       requireUtf8(key);
       byte[] value = reader.readBytes(reader.readUint16());
       requireUtf8(value);
-      if (Arrays.compareUnsigned(previousKey, key) >= 0) {
+      if (UnsignedBytes.compare(previousKey, key) >= 0) {
         throw MalformedHeaderOrFooterException
           .builder()
           .message("Context keys out of order.")

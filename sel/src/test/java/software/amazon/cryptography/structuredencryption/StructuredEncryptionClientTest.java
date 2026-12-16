@@ -12,6 +12,9 @@ import java.security.KeyPairGenerator;
 import java.security.spec.ECGenParameterSpec;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +42,7 @@ class StructuredEncryptionClientTest {
   private static final byte[] BYTES_TYPE_ID = { (byte) 0xFF, (byte) 0xFF };
 
   private static List<CryptoItem> plaintext() {
-    return List.of(
+    return Arrays.asList(
       new CryptoItem(
         Path.ofAttribute("a"),
         terminal("alpha"),
@@ -136,7 +139,7 @@ class StructuredEncryptionClientTest {
 
   @Test
   void encryptRejectsAllDoNothingSchema() {
-    List<CryptoItem> allDoNothing = List.of(
+    List<CryptoItem> allDoNothing = Collections.singletonList(
       new CryptoItem(
         Path.ofAttribute("a"),
         terminal("alpha"),
@@ -231,13 +234,13 @@ class StructuredEncryptionClientTest {
     Map<String, Terminal> encrypted = encryptOutput.structure();
     // The reserved fields are present in the encrypted map.
     assertEquals(
-      Set.of("a", "b", "c", "aws_dbe_head", "aws_dbe_foot"),
+      new HashSet<>(Arrays.asList("a", "b", "c", "aws_dbe_head", "aws_dbe_foot")),
       encrypted.keySet()
     );
     // cryptoSchema carries only the authenticated fields (DO_NOTHING "c" and the
     // reserved header/footer are excluded).
     assertEquals(
-      Map.of("a", CryptoAction.ENCRYPT_AND_SIGN, "b", CryptoAction.SIGN_ONLY),
+      cryptoSchemaOfAAndB(),
       encryptOutput.cryptoSchema()
     );
 
@@ -257,7 +260,7 @@ class StructuredEncryptionClientTest {
       );
     Map<String, Terminal> decrypted = decryptOutput.structure();
 
-    assertEquals(Set.of("a", "b", "c"), decrypted.keySet());
+    assertEquals(new HashSet<>(Arrays.asList("a", "b", "c")), decrypted.keySet());
     assertArrayEquals(
       "alpha".getBytes(StandardCharsets.UTF_8),
       decrypted.get("a").value()
@@ -272,7 +275,7 @@ class StructuredEncryptionClientTest {
     );
     // Decrypt recovers each authenticated field's action from the header legend.
     assertEquals(
-      Map.of("a", CryptoAction.ENCRYPT_AND_SIGN, "b", CryptoAction.SIGN_ONLY),
+      cryptoSchemaOfAAndB(),
       decryptOutput.cryptoSchema()
     );
   }
@@ -284,8 +287,8 @@ class StructuredEncryptionClientTest {
       () ->
         StructuredEncryptionClient.encryptStructure(
           TABLE,
-          Map.of("a", terminal("alpha")),
-          Map.of("b", CryptoAction.ENCRYPT_AND_SIGN),
+          Collections.singletonMap("a", terminal("alpha")),
+          Collections.singletonMap("b", CryptoAction.ENCRYPT_AND_SIGN),
           encryptionMaterials(suite((byte) 0x00, false), null)
         )
     );
@@ -299,8 +302,8 @@ class StructuredEncryptionClientTest {
       () ->
         StructuredEncryptionClient.decryptStructure(
           TABLE,
-          Map.of("a", terminal("alpha")),
-          Map.of("b", AuthenticateAction.SIGN),
+          Collections.singletonMap("a", terminal("alpha")),
+          Collections.singletonMap("b", AuthenticateAction.SIGN),
           decryptionMaterials(suite((byte) 0x00, false), null)
         )
     );
@@ -322,11 +325,11 @@ class StructuredEncryptionClientTest {
       "delta".getBytes(StandardCharsets.UTF_8)
     );
     fullContext.put("aws-crypto-legend", "S".getBytes(StandardCharsets.UTF_8));
-    Set<String> required = Set.of("aws-crypto-attr.d", "aws-crypto-legend");
+    Set<String> required = new HashSet<>(Arrays.asList("aws-crypto-attr.d", "aws-crypto-legend"));
     EncryptionMaterials materials = new EncryptionMaterials(
       DATA_KEY,
       suite,
-      List.of(
+      Collections.singletonList(
         new EncryptedDataKey(
           "prov".getBytes(StandardCharsets.UTF_8),
           new byte[0],
@@ -335,10 +338,10 @@ class StructuredEncryptionClientTest {
       ),
       fullContext,
       required,
-      List.of(SIGNING_KEY),
+      Collections.singletonList(SIGNING_KEY),
       null
     );
-    List<CryptoItem> plaintext = List.of(
+    List<CryptoItem> plaintext = Arrays.asList(
       new CryptoItem(
         Path.ofAttribute("a"),
         terminal("alpha"),
@@ -364,7 +367,7 @@ class StructuredEncryptionClientTest {
       encryptHeader.encryptionContext().keySet()
     );
     assertEquals(
-      Set.of("plain"),
+      Collections.singleton("plain"),
       encryptHeader.storedEncryptionContext().keySet()
     );
     assertArrayEquals(
@@ -389,7 +392,7 @@ class StructuredEncryptionClientTest {
       .parsedHeader();
 
     assertEquals(
-      Set.of("plain"),
+      Collections.singleton("plain"),
       decryptHeader.storedEncryptionContext().keySet()
     );
     assertEquals(
@@ -401,7 +404,7 @@ class StructuredEncryptionClientTest {
   @Test
   void encryptRejectsMaterialsWithNoDataKey() {
     assertEncryptRejects(
-      encryptionMaterials(null, unsignedSuite(), oneDataKey(), Map.of()),
+      encryptionMaterials(null, unsignedSuite(), oneDataKey(), Collections.emptyMap()),
       "Encryption material has no key"
     );
   }
@@ -409,7 +412,7 @@ class StructuredEncryptionClientTest {
   @Test
   void encryptRejectsMaterialsWithNoEncryptedDataKeys() {
     assertEncryptRejects(
-      encryptionMaterials(DATA_KEY, unsignedSuite(), List.of(), Map.of()),
+      encryptionMaterials(DATA_KEY, unsignedSuite(), Collections.emptyList(), Collections.emptyMap()),
       "Encryption material has no key"
     );
   }
@@ -417,7 +420,7 @@ class StructuredEncryptionClientTest {
   @Test
   void encryptRejectsASuiteThatIsNotADbeSuite() {
     assertEncryptRejects(
-      encryptionMaterials(DATA_KEY, null, oneDataKey(), Map.of()),
+      encryptionMaterials(DATA_KEY, null, oneDataKey(), Collections.emptyMap()),
       "Invalid Algorithm Suite"
     );
   }
@@ -425,7 +428,7 @@ class StructuredEncryptionClientTest {
   @Test
   void encryptChecksTheDataKeyBeforeTheSuite() {
     assertEncryptRejects(
-      encryptionMaterials(null, null, oneDataKey(), Map.of()),
+      encryptionMaterials(null, null, oneDataKey(), Collections.emptyMap()),
       "Encryption material has no key"
     );
   }
@@ -437,7 +440,7 @@ class StructuredEncryptionClientTest {
         DATA_KEY,
         unsignedSuite(),
         oneDataKey(),
-        Map.of("k", new byte[65536])
+        Collections.singletonMap("k", new byte[65536])
       ),
       "Bad encryption context"
     );
@@ -450,14 +453,14 @@ class StructuredEncryptionClientTest {
       dataKeys.add(oneDataKey().get(0));
     }
     assertEncryptRejects(
-      encryptionMaterials(DATA_KEY, unsignedSuite(), dataKeys, Map.of()),
+      encryptionMaterials(DATA_KEY, unsignedSuite(), dataKeys, Collections.emptyMap()),
       "Too many data keys."
     );
   }
 
   @Test
   void encryptRejectsADataKeyTheHeaderCannotHold() {
-    List<EncryptedDataKey> dataKeys = List.of(
+    List<EncryptedDataKey> dataKeys = Collections.singletonList(
       new EncryptedDataKey(
         "prov".getBytes(StandardCharsets.UTF_8),
         new byte[0],
@@ -465,7 +468,7 @@ class StructuredEncryptionClientTest {
       )
     );
     assertEncryptRejects(
-      encryptionMaterials(DATA_KEY, unsignedSuite(), dataKeys, Map.of()),
+      encryptionMaterials(DATA_KEY, unsignedSuite(), dataKeys, Collections.emptyMap()),
       "Invalid Data Key"
     );
   }
@@ -473,7 +476,7 @@ class StructuredEncryptionClientTest {
   @Test
   void decryptRejectsMaterialsWithNoDataKey() {
     assertDecryptRejects(
-      new DecryptionMaterials(null, unsignedSuite(), Map.of(), SIGNING_KEY, null),
+      new DecryptionMaterials(null, unsignedSuite(), Collections.emptyMap(), SIGNING_KEY, null),
       "Encryption material has no key"
     );
   }
@@ -481,7 +484,7 @@ class StructuredEncryptionClientTest {
   @Test
   void decryptRejectsASuiteThatIsNotADbeSuite() {
     assertDecryptRejects(
-      new DecryptionMaterials(DATA_KEY, null, Map.of(), SIGNING_KEY, null),
+      new DecryptionMaterials(DATA_KEY, null, Collections.emptyMap(), SIGNING_KEY, null),
       "Invalid Algorithm Suite"
     );
   }
@@ -492,7 +495,7 @@ class StructuredEncryptionClientTest {
       new DecryptionMaterials(
         null,
         null,
-        Map.of("k", new byte[65536]),
+        Collections.singletonMap("k", new byte[65536]),
         SIGNING_KEY,
         null
       ),
@@ -544,7 +547,7 @@ class StructuredEncryptionClientTest {
   }
 
   private static List<EncryptedDataKey> oneDataKey() {
-    return List.of(
+    return Collections.singletonList(
       new EncryptedDataKey(
         "prov".getBytes(StandardCharsets.UTF_8),
         new byte[0],
@@ -564,15 +567,15 @@ class StructuredEncryptionClientTest {
       suite,
       dataKeys,
       encryptionContext,
-      Set.of(),
-      List.of(SIGNING_KEY),
+      Collections.emptySet(),
+      Collections.singletonList(SIGNING_KEY),
       null
     );
   }
 
   private static void assertRecovered(List<CryptoItem> decrypted) {
     Map<String, Terminal> byName = byName(decrypted);
-    assertEquals(Set.of("a", "b", "c"), byName.keySet());
+    assertEquals(new HashSet<>(Arrays.asList("a", "b", "c")), byName.keySet());
     assertArrayEquals(
       "alpha".getBytes(StandardCharsets.UTF_8),
       byName.get("a").value()
@@ -620,16 +623,16 @@ class StructuredEncryptionClientTest {
     return new EncryptionMaterials(
       DATA_KEY,
       suite,
-      List.of(
+      Collections.singletonList(
         new EncryptedDataKey(
           "prov".getBytes(StandardCharsets.UTF_8),
           new byte[0],
           new byte[] { 1, 2, 3 }
         )
       ),
-      Map.of(),
-      Set.of(),
-      List.of(SIGNING_KEY),
+      Collections.emptyMap(),
+      Collections.emptySet(),
+      Collections.singletonList(SIGNING_KEY),
       keyPair == null ? null : keyPair::getPrivate
     );
   }
@@ -641,7 +644,7 @@ class StructuredEncryptionClientTest {
     return new DecryptionMaterials(
       DATA_KEY,
       suite,
-      Map.of(),
+      Collections.emptyMap(),
       SIGNING_KEY,
       keyPair == null ? null : keyPair::getPublic
     );
@@ -669,5 +672,12 @@ class StructuredEncryptionClientTest {
     KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
     generator.initialize(new ECGenParameterSpec("secp384r1"));
     return generator.generateKeyPair();
+  }
+
+  private static Map<String, CryptoAction> cryptoSchemaOfAAndB() {
+    Map<String, CryptoAction> schema = new HashMap<>();
+    schema.put("a", CryptoAction.ENCRYPT_AND_SIGN);
+    schema.put("b", CryptoAction.SIGN_ONLY);
+    return schema;
   }
 }

@@ -184,8 +184,8 @@ final class DafnyStructuredEncryption {
           method.setAccessible(true);
           return method.invoke(target, args);
         } catch (InvocationTargetException e) {
-          if (e.getCause() instanceof RuntimeException runtime) {
-            throw runtime;
+          if (e.getCause() instanceof RuntimeException) {
+            throw (RuntimeException) e.getCause();
           }
           throw new IllegalStateException(name, e.getCause());
         } catch (IllegalAccessException e) {
@@ -210,7 +210,8 @@ final class DafnyStructuredEncryption {
     } catch (MalformedURLException e) {
       throw new IllegalStateException(e);
     }
-    // Parent: the platform loader, so only JDK classes are shared with the test.
-    return new URLClassLoader(urls, ClassLoader.getPlatformClassLoader());
+    // Parent: the system loader's parent (the extension loader on Java 8, the platform loader
+    // later), so only JDK classes are shared with the test.
+    return new URLClassLoader(urls, ClassLoader.getSystemClassLoader().getParent());
   }
 }
