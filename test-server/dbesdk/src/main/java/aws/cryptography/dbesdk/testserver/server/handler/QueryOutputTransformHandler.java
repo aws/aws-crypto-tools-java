@@ -4,7 +4,6 @@ package aws.cryptography.dbesdk.testserver.server.handler;
 
 import aws.cryptography.dbesdk.testserver.server.error.OperationWrapper;
 import aws.cryptography.dbesdk.testserver.server.model.AttributeValue;
-import aws.cryptography.dbesdk.testserver.server.model.QueryInput;
 import aws.cryptography.dbesdk.testserver.server.model.QueryOutput;
 import aws.cryptography.dbesdk.testserver.server.model.QueryOutputTransformInput;
 import aws.cryptography.dbesdk.testserver.server.model.QueryOutputTransformOutput;
@@ -18,10 +17,10 @@ import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.smithy.java.server.RequestContext;
 
 /**
- * Resolves the transforms {@code ClientId}, maps the minimal wire
- * {@code QueryOutput} / {@code QueryInput} onto a real AWS SDK
- * {@link QueryResponse} / {@link QueryRequest}, runs the DBE decrypt-after
- * transform, and maps every decrypted item back. A Query output with no items
+ * Resolves the transforms {@code ClientId}, maps the wire {@code QueryOutput} and the
+ * original {@code QueryInput} onto a real AWS SDK {@link QueryResponse} and
+ * {@link QueryRequest}, runs the DBE decrypt-after transform, and maps every decrypted
+ * item back. A Query output with no items
  * passes through with no items.
  */
 public final class QueryOutputTransformHandler
@@ -50,13 +49,9 @@ public final class QueryOutputTransformHandler
       "QueryOutputTransform",
       () -> {
         TransformsClient client = guard.resolve(input.getClientId());
-        QueryInput wireInput = input.getOriginalInput();
         QueryOutput wireOutput = input.getSdkOutput();
-
-        QueryRequest originalInput = QueryRequest
-          .builder()
-          .tableName(wireInput.getTableName())
-          .build();
+        // The library filters the decrypted items again with the original expressions.
+        QueryRequest originalInput = QueryRequests.toSdk(input.getOriginalInput(), itemCodec);
 
         QueryResponse.Builder sdkOutput = QueryResponse.builder();
         if (wireOutput.getItems() != null) {
