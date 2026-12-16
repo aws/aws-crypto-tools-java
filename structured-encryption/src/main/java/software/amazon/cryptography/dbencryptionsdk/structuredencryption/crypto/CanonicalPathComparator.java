@@ -6,8 +6,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 
 /**
- * Orders fields by their canonical-path bytes (StructuredEncryption behavior
- * spec §4.2). This single ordering fixes three things at once: the per-field
+ * Orders fields by their canonical-path bytes (SortCanon.dfy {@code CryptoSort},
+ * {@code AuthSort}). This single ordering fixes three things at once: the per-field
  * AES-CTR key offset, the footer canonical-content order, and the legend↔field
  * correspondence on decrypt.
  *

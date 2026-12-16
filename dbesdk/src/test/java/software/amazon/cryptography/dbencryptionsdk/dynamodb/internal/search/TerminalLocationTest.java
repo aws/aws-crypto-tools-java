@@ -147,7 +147,7 @@ class TerminalLocationTest {
   }
 
   @Test
-  void termToBytesSerializesLocatedValue() {
+  void terminalToBytesSerializesLocatedValue() {
     Map<String, AttributeValue> item = Map.of(
       "a",
       AttributeValue.fromN("1.23")

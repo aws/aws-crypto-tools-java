@@ -75,11 +75,11 @@ final class BeaconKeyIds {
       if (!(tokens.get(position) instanceof Token.Value value)) {
         continue;
       }
-      AttributeValue compared = values.get(value.s());
+      AttributeValue compared = values.get(value.text());
       if (compared == null) {
         throw UnsupportedRequestException
           .builder()
-          .message(value.s() + " not found in ExpressionAttributeValueMap")
+          .message(value.text() + " not found in ExpressionAttributeValueMap")
           .build();
       }
       if (compared.type() != AttributeValue.Type.S) {
@@ -89,7 +89,7 @@ final class BeaconKeyIds {
       if (attribute == null) {
         continue;
       }
-      Optional<String> keyId = keyIdFrom(beacons, beaconKeyField, attribute.s(), compared.s(), names);
+      Optional<String> keyId = keyIdFrom(beacons, beaconKeyField, attribute.text(), compared.s(), names);
       if (keyId.isPresent() && !found.contains(keyId.get())) {
         found.add(keyId.get());
       }

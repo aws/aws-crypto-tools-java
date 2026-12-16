@@ -159,7 +159,7 @@ final class BeaconReferences {
   // would point at a fix that conversion then rejects. A standard beacon listed twice fails in
   // AddStandardBeacons ("Duplicate StandardBeacon name"). A part whose beacon is not listed fails in
   // GetEncryptedParts ("... refers to standard beacon N which is not configured."). ConfigToInfo.dfy
-  // ConvertConfig converts the shared parts before AddCompoundBeacons, and CreateCompoundBeacon
+  // ConvertVersionWithSource converts the shared parts before AddCompoundBeacons, and CreateCompoundBeacon
   // converts a compound beacon's own parts before AddConstructors.
   private static boolean hasEncryptedPartWithoutOneListedBeacon(CompoundBeacon compound, BeaconConfig config) {
     for (EncryptedPart part : config.encryptedParts()) {

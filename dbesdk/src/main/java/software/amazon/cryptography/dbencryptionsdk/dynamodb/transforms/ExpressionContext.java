@@ -14,8 +14,8 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  *
  * @param keyExpression    the key-condition expression, or {@code null}
  * @param filterExpression the filter expression, or {@code null}
- * @param values     {@code ExpressionAttributeValues}, or {@code null}
- * @param names      {@code ExpressionAttributeNames} ({@code #name} aliases), or {@code null}
+ * @param values           {@code ExpressionAttributeValues}, or {@code null}
+ * @param names            {@code ExpressionAttributeNames} ({@code #name} aliases), or {@code null}
  */
 record ExpressionContext(
   String keyExpression,

@@ -94,7 +94,7 @@ final class ExpressionEvaluator {
   private static boolean isIn(List<Token> input, int position) {
     return (
       position + 2 < input.size() &&
-      isVar(input.get(position)) &&
+      isVariable(input.get(position)) &&
       input.get(position + 1) == Token.Symbol.IN &&
       input.get(position + 2) == Token.Symbol.OPEN
     );
@@ -107,7 +107,7 @@ final class ExpressionEvaluator {
     if (n < position + 5) {
       return null;
     }
-    int p1 = varOrSize(input, position);
+    int p1 = variableOrSize(input, position);
     if (
       p1 <= 0 ||
       position + p1 + 1 >= n ||
@@ -115,7 +115,7 @@ final class ExpressionEvaluator {
     ) {
       return null;
     }
-    int p2 = varOrSize(input, position + p1 + 1);
+    int p2 = variableOrSize(input, position + p1 + 1);
     if (
       p2 <= 0 ||
       position + p1 + p2 + 2 >= n ||
@@ -123,23 +123,23 @@ final class ExpressionEvaluator {
     ) {
       return null;
     }
-    int p3 = varOrSize(input, position + p1 + p2 + 2);
+    int p3 = variableOrSize(input, position + p1 + p2 + 2);
     return p3 > 0 ? new int[] { p1, p2, p3 } : null;
   }
 
   // Token-length of an operand: 1 for a value/attribute, 4 for size(var), else 0 (VarOrSize).
-  private static int varOrSize(List<Token> input, int position) {
+  private static int variableOrSize(List<Token> input, int position) {
     if (position >= input.size()) {
       return 0;
     }
-    if (isVar(input.get(position))) {
+    if (isVariable(input.get(position))) {
       return 1;
     }
     if (
       position + 3 < input.size() &&
       input.get(position) == Token.Symbol.SIZE &&
       input.get(position + 1) == Token.Symbol.OPEN &&
-      isVar(input.get(position + 2)) &&
+      isVariable(input.get(position + 2)) &&
       input.get(position + 3) == Token.Symbol.CLOSE
     ) {
       return 4;
@@ -222,7 +222,7 @@ final class ExpressionEvaluator {
     List<StackValue> stack = new ArrayList<>();
     for (Token t : rpn) {
       if (t instanceof Token.Value value) {
-        stack.add(stackValueFromValue(value.s(), values));
+        stack.add(stackValueFromValue(value.text(), values));
       } else if (t instanceof Token.Attribute attribute) {
         stack.add(stackValueFromAttribute(attribute, item, names));
       } else if (t == Token.Symbol.NOT) {
@@ -272,8 +272,8 @@ final class ExpressionEvaluator {
     Map<String, AttributeValue> item,
     Map<String, String> names
   ) {
-    if (names != null && names.containsKey(attribute.s())) {
-      AttributeValue value = item.get(names.get(attribute.s()));
+    if (names != null && names.containsKey(attribute.text())) {
+      AttributeValue value = item.get(names.get(attribute.text()));
       return value == null ? Absent.ABSENT : new AttributeStackValue(value);
     }
     return attribute
@@ -485,14 +485,14 @@ final class ExpressionEvaluator {
   private static boolean unicodeLess(String a, String b) {
     int n = Math.min(a.length(), b.length());
     for (int i = 0; i < n; i++) {
-      char ca = a.charAt(i);
-      char cb = b.charAt(i);
-      if (ca == cb) {
+      char first = a.charAt(i);
+      char second = b.charAt(i);
+      if (first == second) {
         continue;
       }
-      boolean firstIsHighSurrogate = isHighSurrogate(ca);
-      boolean secondIsHighSurrogate = isHighSurrogate(cb);
-      return firstIsHighSurrogate == secondIsHighSurrogate ? ca < cb : secondIsHighSurrogate;
+      boolean firstIsHighSurrogate = isHighSurrogate(first);
+      boolean secondIsHighSurrogate = isHighSurrogate(second);
+      return firstIsHighSurrogate == secondIsHighSurrogate ? first < second : secondIsHighSurrogate;
     }
     return a.length() < b.length();
   }
@@ -626,8 +626,8 @@ final class ExpressionEvaluator {
 
   // A located value as the attribute it is, or NULL for a boolean/absent entry (Dafny GetStr).
   private static AttributeValue attributeValueOf(StackValue stackValue) {
-    return stackValue instanceof AttributeStackValue string
-      ? string.value()
+    return stackValue instanceof AttributeStackValue attribute
+      ? attribute.value()
       : AttributeValue.fromNul(true);
   }
 
@@ -695,7 +695,7 @@ final class ExpressionEvaluator {
     return isComparison(t) || t == Token.Symbol.AND || t == Token.Symbol.OR;
   }
 
-  private static boolean isVar(Token t) {
+  private static boolean isVariable(Token t) {
     return t instanceof Token.Attribute || t instanceof Token.Value;
   }
 

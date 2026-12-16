@@ -62,7 +62,7 @@ public final class VirtualFieldEvaluator {
 
   /**
    * The virtual field's value for an item: each part's located value as a string (see
-   * {@code TermLoc.termToString}) with its transforms applied in order, concatenated. Absent if
+   * {@code TerminalLocation.terminalToString}) with its transforms applied in order, concatenated. Absent if
    * any part's location is absent.
    *
    * @throws InvalidItemException if a part's location holds a binary, a set, a list or a map
@@ -70,7 +70,7 @@ public final class VirtualFieldEvaluator {
   public Optional<String> getValue(Map<String, AttributeValue> item) {
     StringBuilder accumulator = new StringBuilder();
     for (Part part : parts) {
-      Optional<String> located = part.location().termToString(item);
+      Optional<String> located = part.location().terminalToString(item);
       if (located.isEmpty()) {
         return Optional.empty();
       }

@@ -26,20 +26,10 @@ public final class ExpressionTokenizer {
     String text();
 
     /** An attribute reference: a bare name, a {@code #name} placeholder, or a document path. */
-    record Attribute(String s, TerminalLocation location) implements Token {
-      @Override
-      public String text() {
-        return s;
-      }
-    }
+    record Attribute(String text, TerminalLocation location) implements Token {}
 
     /** A {@code :value} placeholder into {@code ExpressionAttributeValues}. */
-    record Value(String s) implements Token {
-      @Override
-      public String text() {
-        return s;
-      }
-    }
+    record Value(String text) implements Token {}
 
     /** An operator, keyword, or punctuation token. */
     enum Symbol implements Token {

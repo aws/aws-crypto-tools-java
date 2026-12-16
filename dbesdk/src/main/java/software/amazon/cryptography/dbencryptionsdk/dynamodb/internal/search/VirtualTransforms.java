@@ -25,8 +25,8 @@ final class VirtualTransforms {
         ? s.substring(s.length() - Math.min(suffix.length(), s.length()))
         : s.substring((int) Math.min(-(long) suffix.length(), s.length()));
       case VirtualTransform.Substring substring -> {
-        int lo = position(substring.low(), s.length());
-        int hi = position(substring.high(), s.length());
+        int lo = clampIndex(substring.low(), s.length());
+        int hi = clampIndex(substring.high(), s.length());
         yield lo < hi ? s.substring(lo, hi) : "";
       }
       case VirtualTransform.Segment segment -> {
@@ -34,12 +34,12 @@ final class VirtualTransforms {
         int index = segment.index();
         yield index >= parts.size() || -(long) index > parts.size()
           ? ""
-          : parts.get(position(index, parts.size()));
+          : parts.get(clampIndex(index, parts.size()));
       }
       case VirtualTransform.Segments segments -> {
         List<String> parts = splitOn(s, segments.split());
-        int lo = position(segments.low(), parts.size());
-        int hi = position(segments.high(), parts.size());
+        int lo = clampIndex(segments.low(), parts.size());
+        int hi = clampIndex(segments.high(), parts.size());
         yield lo >= hi ? "" : String.join(String.valueOf(segments.split()), parts.subList(lo, hi));
       }
     };
@@ -67,14 +67,14 @@ final class VirtualTransforms {
 
   // Dafny GetPos: a non-negative position is clamped to limit - 1; a negative one counts from the
   // end and is clamped to 0.
-  static int position(int position, int limit) {
+  static int clampIndex(int index, int limit) {
     if (limit == 0) {
       return 0;
     }
-    if (position >= 0) {
-      return Math.min(position, limit - 1);
+    if (index >= 0) {
+      return Math.min(index, limit - 1);
     }
-    return limit + position < 0 ? 0 : limit + position;
+    return limit + index < 0 ? 0 : limit + index;
   }
 
   // Dafny StandardLibrary Split: every delimiter splits, empty pieces kept, so N delimiters give

@@ -78,10 +78,10 @@ class DynamoToStructItemLayerTest {
 
   @Test
   void structuredToItemEncryptReplacesEncryptedPassesThroughOthersAndAddsReserved() {
-    Map<String, AttributeValue> orig = new LinkedHashMap<>();
-    orig.put("enc", AttributeValue.fromS("secret"));
-    orig.put("sign", AttributeValue.fromN("7"));
-    orig.put("plain", AttributeValue.fromS("keep"));
+    Map<String, AttributeValue> original = new LinkedHashMap<>();
+    original.put("enc", AttributeValue.fromS("secret"));
+    original.put("sign", AttributeValue.fromN("7"));
+    original.put("plain", AttributeValue.fromS("keep"));
     Map<String, CryptoAction> actions = Map.of(
       "enc",
       CryptoAction.ENCRYPT_AND_SIGN,
@@ -94,11 +94,11 @@ class DynamoToStructItemLayerTest {
     Map<String, Terminal> s = new LinkedHashMap<>();
     s.put("enc", DynamoToStruct.attributeToStructured(bin(1, 2, 3))); // stands in for ciphertext
     s.put("sign", DynamoToStruct.attributeToStructured(AttributeValue.fromN("7")));
-    s.put("aws_dbe_head", DynamoToStruct.attributeToStructured(bin(9, 9))); // added by SE, not in orig
+    s.put("aws_dbe_head", DynamoToStruct.attributeToStructured(bin(9, 9))); // added by SE, not in original
 
     Map<String, AttributeValue> item = DynamoToStruct.structuredToItemEncrypt(
       s,
-      orig,
+      original,
       actions
     );
 
@@ -111,12 +111,12 @@ class DynamoToStructItemLayerTest {
 
   @Test
   void structuredToItemDecryptDecryptsPassesThroughAndDropsReserved() {
-    Map<String, AttributeValue> orig = new LinkedHashMap<>();
-    orig.put("enc", bin(1, 2, 3)); // stored ciphertext
-    orig.put("sign", AttributeValue.fromN("7"));
-    orig.put("plain", AttributeValue.fromS("keep"));
-    orig.put("aws_dbe_head", bin(9));
-    orig.put("aws_dbe_foot", bin(8));
+    Map<String, AttributeValue> original = new LinkedHashMap<>();
+    original.put("enc", bin(1, 2, 3)); // stored ciphertext
+    original.put("sign", AttributeValue.fromN("7"));
+    original.put("plain", AttributeValue.fromS("keep"));
+    original.put("aws_dbe_head", bin(9));
+    original.put("aws_dbe_foot", bin(8));
     Map<String, CryptoAction> actions = Map.of(
       "enc",
       CryptoAction.ENCRYPT_AND_SIGN,
@@ -135,7 +135,7 @@ class DynamoToStructItemLayerTest {
 
     Map<String, AttributeValue> item = DynamoToStruct.structuredToItemDecrypt(
       s,
-      orig,
+      original,
       actions
     );
 

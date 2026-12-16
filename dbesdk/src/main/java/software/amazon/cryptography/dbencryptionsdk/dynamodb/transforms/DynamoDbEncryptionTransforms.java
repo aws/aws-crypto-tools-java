@@ -937,7 +937,7 @@ public final class DynamoDbEncryptionTransforms {
     }
     for (ExpressionTokenizer.Token token : ExpressionTokenizer.parse(expression)) {
       if (token instanceof ExpressionTokenizer.Token.Attribute attribute) {
-        String name = names.getOrDefault(attribute.s(), attribute.s());
+        String name = names.getOrDefault(attribute.text(), attribute.text());
         if (isEncrypted(table, name)) {
           throw UnsupportedRequestException.builder().message("Query is using encrypted field : " + name + ".").build();
         }

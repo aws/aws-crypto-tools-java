@@ -248,7 +248,7 @@ final class QueryPartitions {
     }
     for (Token token : ExpressionTokenizer.parse(expression)) {
       if (token instanceof Token.Attribute attribute) {
-        String name = names != null ? names.getOrDefault(attribute.s(), attribute.s()) : attribute.s();
+        String name = names != null ? names.getOrDefault(attribute.text(), attribute.text()) : attribute.text();
         if (beacons.encryptedFields().contains(name)) {
           return true;
         }

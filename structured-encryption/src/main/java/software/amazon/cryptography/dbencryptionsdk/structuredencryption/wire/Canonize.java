@@ -21,8 +21,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.Path;
 
 /**
- * Canonicalization and legend resolution (Canonize.dfy {@code
- * EncryptionSelector}, {@code UnCanon}, {@code LegendToAction}). Both directions assign each field its canonical path and sort by
+ * Canonicalization and legend resolution (Canonize.dfy {@code ForEncrypt},
+ * {@code ForDecrypt}, {@code ResolveLegend}). Both directions assign each field its canonical path and sort by
  * those bytes; decrypt then re-derives each field's crypto action from the
  * stored header legend, walked over the signed fields in canonical order.
  */

@@ -34,7 +34,7 @@ class BeaconVersionTest {
   void generatesBeaconAttributesMatchingDafnyGoldenVectors() {
     // Compose config->beacons + GenerateEncryptedBeacons over the already-pinned
     // derivation+primitive: the aws_dbe_b_ values must equal the test/Beacon.dfy goldens
-    // (base key [1,2,3,4,5]); loc defaults to the beacon name, so each reads its own attribute.
+    // (base key [1,2,3,4,5]); location defaults to the beacon name, so each reads its own attribute.
     BeaconVersion version = BeaconVersion.of(
       List.of(
         StandardBeaconHasher.create("std2", 24, "std2", false, 0),

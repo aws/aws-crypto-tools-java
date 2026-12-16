@@ -117,21 +117,21 @@ public final class DynamoToStruct {
    * {@code aws_dbe_*} one such as the beacon version tag {@code aws_dbe_v_1}
    * (DynamoToStruct.dfy StructuredToItemEncrypt, DB-ESDK main 2c5c6d2e); the
    * attributes the structured-encryption client added (header/footer, present
-   * in {@code s} but not in {@code orig}) are serialized in.
+   * in {@code s} but not in {@code original}) are serialized in.
    */
   public static Map<String, AttributeValue> structuredToItemEncrypt(
     Map<String, Terminal> s,
-    Map<String, AttributeValue> orig,
+    Map<String, AttributeValue> original,
     Map<String, CryptoAction> actions
   ) {
     Map<String, AttributeValue> item = convertOriginalAttributes(
       s,
-      orig,
+      original,
       actions,
       true
     );
     for (Map.Entry<String, Terminal> entry : s.entrySet()) {
-      if (!orig.containsKey(entry.getKey())) {
+      if (!original.containsKey(entry.getKey())) {
         item.put(entry.getKey(), structuredToAttribute(entry.getValue()));
       }
     }
@@ -143,14 +143,14 @@ public final class DynamoToStruct {
    * (DynamoToStruct.dfy {@code StructuredToItemDecrypt}). Each {@code ENCRYPT_AND_SIGN} attribute is
    * replaced by its decrypted value; other original attributes pass through; the
    * reserved header/footer attributes are dropped (they are reserved-prefix in
-   * {@code orig}, and any structured entry absent from {@code orig} is ignored).
+   * {@code original}, and any structured entry absent from {@code original} is ignored).
    */
   public static Map<String, AttributeValue> structuredToItemDecrypt(
     Map<String, Terminal> s,
-    Map<String, AttributeValue> orig,
+    Map<String, AttributeValue> original,
     Map<String, CryptoAction> actions
   ) {
-    return convertOriginalAttributes(s, orig, actions, false);
+    return convertOriginalAttributes(s, original, actions, false);
   }
 
   // For each original attribute: the decrypted/re-serialized terminal when it is
@@ -159,12 +159,12 @@ public final class DynamoToStruct {
   // StructuredToItemEncrypt and StructuredToItemDecrypt do.
   private static Map<String, AttributeValue> convertOriginalAttributes(
     Map<String, Terminal> s,
-    Map<String, AttributeValue> orig,
+    Map<String, AttributeValue> original,
     Map<String, CryptoAction> actions,
     boolean keepReserved
   ) {
     Map<String, AttributeValue> item = new LinkedHashMap<>();
-    for (Map.Entry<String, AttributeValue> entry : orig.entrySet()) {
+    for (Map.Entry<String, AttributeValue> entry : original.entrySet()) {
       String name = entry.getKey();
       if (!keepReserved && name.startsWith(RESERVED_PREFIX)) {
         continue;

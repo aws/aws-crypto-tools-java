@@ -46,17 +46,17 @@ public final class QueryCount {
       if (!(expression.get(position) instanceof Token.Value value)) {
         continue;
       }
-      AttributeValue compared = values.get(value.s());
+      AttributeValue compared = values.get(value.text());
       if (compared == null) {
         throw UnsupportedRequestException
           .builder()
-          .message(value.s() + " not found in ExpressionAttributeValueMap")
+          .message(value.text() + " not found in ExpressionAttributeValueMap")
           .build();
       }
       Token.Attribute attribute = attributeForValue(expression, position);
-      if (attribute != null && beacons.isBeacon(attribute.s())) {
+      if (attribute != null && beacons.isBeacon(attribute.text())) {
         String text = compared.type() == AttributeValue.Type.S ? compared.s() : "";
-        int count = beacons.getBeacon(attribute.s()).numberOfQueries(maximum, text);
+        int count = beacons.getBeacon(attribute.text()).numberOfQueries(maximum, text);
         queries = PartitionCounts.combine(queries, count, maximum);
       }
     }
@@ -80,7 +80,7 @@ public final class QueryCount {
   }
 
   /**
-   * The attribute the value at {@code expr[pos]} is compared against, or null (FilterExpr.dfy
+   * The attribute the value at {@code expression[position]} is compared against, or null (FilterExpr.dfy
    * {@code AttrForValue}): {@code value <comparison> A}, {@code A <comparison> value}, {@code contains(A, value)},
    * {@code begins_with(A, value)}, {@code A BETWEEN value}, {@code A BETWEEN x AND value} and
    * {@code A IN (..., value, ...)}.
@@ -121,7 +121,7 @@ public final class QueryCount {
 
   /**
    * The index of {@code IN} when {@code expression} is {@code A IN (value, value, ...)} and {@code
-   * expr[pos]} is one of the values; else -1 (FilterExpr.dfy {@code GetInPos}).
+   * expression[position]} is one of the values; else -1 (FilterExpr.dfy {@code GetInPos}).
    */
   public static int inPosition(List<Token> expression, int position) {
     while (position >= 3) {

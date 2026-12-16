@@ -136,24 +136,24 @@ final class QueryBeaconizer {
     for (int position = 0; position < expression.size(); position++) {
       Token token = expression.get(position);
       if (token instanceof Token.Attribute attribute) {
-        boolean indirect = attribute.s().startsWith("#");
-        if (indirect && (currentNames == null || !currentNames.containsKey(attribute.s()))) {
+        boolean indirect = attribute.text().startsWith("#");
+        if (indirect && (currentNames == null || !currentNames.containsKey(attribute.text()))) {
           throw UnsupportedRequestException
             .builder()
-            .message("Name " + attribute.s() + " not in ExpressionAttributeNameMap.")
+            .message("Name " + attribute.text() + " not in ExpressionAttributeNameMap.")
             .build();
         }
-        String oldName = indirect ? currentNames.get(attribute.s()) : attribute.s();
+        String oldName = indirect ? currentNames.get(attribute.text()) : attribute.text();
         boolean exclude =
           keys instanceof MaybeKeyMap.DontUseKeys &&
-          !isAllowedOnBeaconPred(expression, position);
+          !isAllowedOnBeaconPredicate(expression, position);
         if (b.isBeacon(oldName) && !exclude) {
           isAllowedOnBeacon(expression, position, oldName);
           if (operationNeedsBeacon(expression, position)) {
             String newName = b.getBeacon(oldName).beaconName();
             if (indirect) {
               currentNames = new LinkedHashMap<>(currentNames);
-              currentNames.put(attribute.s(), newName);
+              currentNames.put(attribute.text(), newName);
               accumulator.add(token);
             } else {
               accumulator.add(new Token.Attribute(newName, TerminalLocation.ofKey(newName)));
@@ -165,7 +165,7 @@ final class QueryBeaconizer {
           accumulator.add(token);
         }
       } else if (token instanceof Token.Value value) {
-        String name = value.s();
+        String name = value.text();
         if (!oldValues.containsKey(name)) {
           throw UnsupportedRequestException
             .builder()
@@ -342,7 +342,7 @@ final class QueryBeaconizer {
     Map<String, AttributeValue> values
   ) {
     Beacon beacon = getBeacon2(b, t, names);
-    canBeacon(beacon, operation, ((Token.Value) value).s(), values);
+    canBeacon(beacon, operation, ((Token.Value) value).text(), values);
     return new EqualityBeacon(
       Optional.of(beacon),
       isEquality(operation),
@@ -364,8 +364,8 @@ final class QueryBeaconizer {
     Beacon beacon = getBeacon2(b, t, names);
     canBetween(
       beacon,
-      ((Token.Value) leftValue).s(),
-      ((Token.Value) rightValue).s(),
+      ((Token.Value) leftValue).text(),
+      ((Token.Value) rightValue).text(),
       values
     );
     return new EqualityBeacon(Optional.of(beacon), false, false);
@@ -378,7 +378,7 @@ final class QueryBeaconizer {
     Token t,
     Map<String, String> names
   ) {
-    String name = realName(((Token.Attribute) t).s());
+    String name = realName(((Token.Attribute) t).text());
     if (b.isBeacon(name)) {
       Beacon beacon = b.getBeacon(name);
       if (beacon.isPartOnly()) {
@@ -429,7 +429,7 @@ final class QueryBeaconizer {
     if (!(t instanceof Token.Attribute attribute)) {
       return false;
     }
-    String name = realName(attribute.s());
+    String name = realName(attribute.text());
     boolean aliased = names != null && names.containsKey(name);
     return (
       b.isBeacon(name) ||
@@ -572,7 +572,7 @@ final class QueryBeaconizer {
 
   // True unless the beacon attribute is the operand of size()/attribute_type(), which can
   // operate on neither the encrypted value nor its beacon (IsAllowedOnBeaconPred).
-  private static boolean isAllowedOnBeaconPred(List<Token> expression, int position) {
+  private static boolean isAllowedOnBeaconPredicate(List<Token> expression, int position) {
     if (position < 2 || !is(expression, position - 1, Token.Symbol.OPEN)) {
       return true;
     }
@@ -585,7 +585,7 @@ final class QueryBeaconizer {
     int position,
     String name
   ) {
-    if (!isAllowedOnBeaconPred(expression, position)) {
+    if (!isAllowedOnBeaconPredicate(expression, position)) {
       throw UnsupportedRequestException
         .builder()
         .message(

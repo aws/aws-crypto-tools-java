@@ -56,7 +56,7 @@ public sealed interface BeaconPart
     if (key.isPresent() && virtualFields.containsKey(key.get())) {
       return virtualFields.get(key.get()).getValue(item);
     }
-    return location.termToString(item);
+    return location.terminalToString(item);
   }
 
   /** An encrypted part: its value is hashed under the embedded standard beacon's key. */

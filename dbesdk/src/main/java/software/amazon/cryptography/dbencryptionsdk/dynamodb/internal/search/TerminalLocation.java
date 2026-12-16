@@ -20,7 +20,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidI
  * <p>Behavioral parity target: {@code TermLoc} in
  * DynamoDbEncryption/dafny/DynamoDbEncryption/src/TermLoc.dfy. Expression-attribute-name
  * alias resolution (the {@code names} argument in Dafny) is a query-rewrite concern; the
- * write-time path never supplies aliases, so it is not ported here (spec §7).
+ * write-time path never supplies aliases, so it is not ported here.
  */
 public final class TerminalLocation {
 
@@ -79,7 +79,7 @@ public final class TerminalLocation {
   /**
    * The located attribute value, or empty if it is absent. Every navigation miss — a
    * missing key, an out-of-range index, or a selector that does not match the value's
-   * shape — is reported as absent, not an error (BeaconValueLocation spec §3): a beacon
+   * shape — is reported as absent, not an error (TermLoc.dfy {@code GetTerminal}): a beacon
    * is simply not written for an item that lacks the field.
    */
   public Optional<AttributeValue> terminalToAttribute(Map<String, AttributeValue> item) {
@@ -118,7 +118,7 @@ public final class TerminalLocation {
    * @throws InvalidItemException if the located value is a binary, a set, a list, a map or has no
    *     member set
    */
-  Optional<String> termToString(Map<String, AttributeValue> item) {
+  Optional<String> terminalToString(Map<String, AttributeValue> item) {
     return terminalToAttribute(item).map(TerminalLocation::attributeToString);
   }
 

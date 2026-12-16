@@ -28,7 +28,8 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.interna
  * {@code CalculateHeaderCommitment}, {@code verifyCommitment}).
  *
  * <p>The full header is the partial header followed by a 32-byte commitment,
- * the first 32 bytes of an HMAC (SHA-384 for both DB-ESDK suites) over the
+ * the first 32 bytes of an HMAC (the suite's commitment HMAC, SHA-512 for both
+ * DB-ESDK suites) over the
  * partial header keyed by the Commit Key. The caller supplies the flavor byte,
  * version, legend, and commit inputs; this class owns only the byte layout.
  * Commitment verification is constant-time.

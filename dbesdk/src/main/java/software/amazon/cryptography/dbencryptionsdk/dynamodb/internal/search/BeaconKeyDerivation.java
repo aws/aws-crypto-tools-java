@@ -16,7 +16,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.crypto.
  *
  * <p>Scope: the pure HKDF-SHA512 derivation only. Retrieving the beacon key from the key
  * store / branch-key materials is the MPL boundary and belongs at the searchable-encryption
- * seam (spec §7). Behavioral parity target: {@code GetBeaconKey} / {@code GetAllKeys} in
+ * seam. Behavioral parity target: {@code GetBeaconKey} / {@code GetAllKeys} in
  * DynamoDbEncryption/dafny/DynamoDbEncryption/src/SearchInfo.dfy.
  *
  * <p>Note the pipeline uses two distinct hashes: this derivation is HKDF-<b>SHA512</b>,
@@ -54,7 +54,7 @@ public final class BeaconKeyDerivation {
 
   /**
    * The HMAC key map for a set of beacons: beacon name → {@link #deriveBeaconKey}
-   * (BeaconKeyMaterials spec §3). Beacon names must be unique (enforced here; upstream
+   * (SearchInfo.dfy {@code GetHmacKeys}). Beacon names must be unique (enforced here; upstream
    * they come from a deduplicated set).
    */
   public static Map<String, byte[]> deriveHmacKeys(

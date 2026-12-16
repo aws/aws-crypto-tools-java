@@ -90,7 +90,7 @@ public final class StandardBeaconHasher {
    *                           used in error messages)
    * @param lengthBits         beacon length in bits, 1..63 — how many rightmost hash
    *                           bits are kept in the beacon value
-   * @param location                the source-value location string (see {@link TerminalLocation#make})
+   * @param location           the source-value location string (see {@link TerminalLocation#make})
    * @param asSet              whether a Set attribute is beaconized element-wise into an
    *                           {@code SS} of beacon values rather than hashed whole
    * @param numberOfPartitions 0..255; 0 leaves the partition unconstrained (the base
@@ -117,7 +117,7 @@ public final class StandardBeaconHasher {
 
   /**
    * The full factory, carrying the two style flags the write-path orchestration needs
-   * (Beacon spec §7, ConfigToInfo.AddStandardBeacons):
+   * (ConfigToInfo.dfy {@code AddStandardBeacons}):
    *
    * @param share    the {@code other} beacon's name for a Shared/SharedSet beacon, so
    *                 this beacon hashes under {@code other}'s key and equal values across
@@ -215,7 +215,7 @@ public final class StandardBeaconHasher {
   }
 
   /**
-   * The beacon value for an item (Beacon spec §5–§6): locate this beacon's source value,
+   * The beacon value for an item (Beacon.dfy {@code getHash}): locate this beacon's source value,
    * serialize and hash it, or beaconize its elements for an {@code asSet} beacon. Empty
    * when the source field is absent — no beacon is written for that item.
    *
@@ -364,7 +364,7 @@ public final class StandardBeaconHasher {
     return location.terminalToAttribute(item).map(value -> valueToSet(value, key, partition));
   }
 
-  // Beaconize each element of a Set attribute (Beacon spec §6). An asSet beacon over a
+  // Beaconize each element of a Set attribute (Beacon.dfy {@code getHashSet}). An asSet beacon over a
   // non-Set value fails as the item's value. The result is always an "SS", even for a
   // number or binary source set.
   private AttributeValue valueToSet(
@@ -392,7 +392,7 @@ public final class StandardBeaconHasher {
   }
 
   // Hash each element in input order, keeping only the first occurrence of each distinct
-  // beacon value (dedup is on the output, not the input — Beacon spec §6).
+  // beacon value (dedup is on the output, not the input — Beacon.dfy {@code BeaconizeStringSet}).
   private List<String> beaconizeSet(
     List<AttributeValue> elements,
     byte[] key,
@@ -417,7 +417,7 @@ public final class StandardBeaconHasher {
    * of {@code value}, augmented by this beacon's partition encoding, under {@code key}.
    *
    * @param value     the attribute's serialized bytes (DynamoToStruct top-level bytes)
-   * @param key       the per-beacon HMAC key (Beacon spec §6)
+   * @param key       the per-beacon HMAC key
    * @param partition the write/query partition number, 0..254 (0 is the base case)
    * @return the lowercase-hex beacon value, exactly {@code ceil(lengthBits / 4)} chars
    */
@@ -431,7 +431,7 @@ public final class StandardBeaconHasher {
     return basicHash(value, key, lengthBits, constrainedPartition(partition));
   }
 
-  // The partition bytes appended to the value before hashing (Beacon spec §4). An
+  // The partition bytes appended to the value before hashing (Beacon.dfy {@code hash}). An
   // unconstrained beacon (numberOfPartitions == 0) or partition 0 encodes the partition
   // as-is; otherwise the partition is reduced modulo the partition count.
   byte[] constrainedPartition(int partition) {
@@ -446,8 +446,8 @@ public final class StandardBeaconHasher {
     return partition == 0 ? new byte[0] : new byte[] { (byte) partition };
   }
 
-  // basicHash (Beacon spec §2): HMAC-SHA384(key, value ++ partitionBytes), first 8
-  // bytes, reduced to the rightmost `lengthBits` bits as lowercase hex (§3).
+  // Beacon.dfy hash: HMAC-SHA384(key, value ++ partitionBytes), first 8
+  // bytes, reduced to the rightmost `lengthBits` bits as lowercase hex (BytesToHex).
   static String basicHash(
     byte[] value,
     byte[] key,
@@ -481,8 +481,8 @@ public final class StandardBeaconHasher {
     }
   }
 
-  // Render the rightmost `lengthBits` bits of an 8-byte MAC as lowercase hex (Beacon
-  // spec §3): the rightmost ceil(lengthBits/8) bytes are used, the output is
+  // Render the rightmost `lengthBits` bits of an 8-byte MAC as lowercase hex (Beacon.dfy
+  // BytesToHex, TruncateNibble): the rightmost ceil(lengthBits/8) bytes are used, the output is
   // ceil(lengthBits/4) chars, and the leading nibble is truncated to `lengthBits mod 4`
   // bits (or 4 when that is 0).
   static String bytesToHex(byte[] mac, int lengthBits) {

@@ -14,7 +14,7 @@ import software.amazon.cryptography.dbencryptionsdk.structuredencryption.CryptoA
 class ItemEncryptionSchemaTest {
 
   // The keys get SIGN_ONLY by default and SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT with the flag,
-  // the only actions the item encryptor accepts for them (DynamoDbItemEncryptor spec §2 item 3).
+  // the only actions the item encryptor accepts for them (DynamoDbItemEncryptor/src/Index.dfy DynamoDbItemEncryptor).
   @Test
   void keysTakeTheActionTheFlagSelects() {
     ItemEncryptionSchema signOnly = ItemEncryptionSchema
