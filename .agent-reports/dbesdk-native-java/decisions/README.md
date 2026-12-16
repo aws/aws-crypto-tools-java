@@ -211,6 +211,6 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-155 | The two-tenants message leaves the values out (run 2026-12-14-1 decision M4) | approved (2026-12-16) |
 | D-156 | A strict UTF-8 encoder for key IDs, in a later component (run 2026-12-14-1 decision M5) | approved (2026-12-16) |
 | D-157 | A compound beacon named through the names map keeps Dafny's behavior; raised with the DB-ESDK owners (run 2026-12-14-1 decision M6) | approved (2026-12-16) |
-| D-158 | Java 8 for mpl, sel and dbesdk (main code, tests and examples); the test servers stay on JDK 21 | approved (2026-12-16) |
+| D-158 | Java 8 for the native code (mpl, sel, dbesdk main code and tests), not for the examples or the test servers | approved (2026-12-16), corrected the same day |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
