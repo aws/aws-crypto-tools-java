@@ -12,8 +12,9 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMultiKeyrin
 import software.amazon.cryptography.materialproviders.keyrings.ClientSupplier;
 
 /**
- * Pattern (f): the customer decides how KMS clients are built, for example to share one HTTP client.
- * The keyring never closes clients from a supplier it was given. ESDK example: CustomizeSDKClient.
+ * Pattern (f): the customer decides how KMS clients are built, for example to share one HTTP
+ * client. The keyring never closes clients from a supplier it was given. ESDK example:
+ * CustomizeSDKClient.
  */
 public final class CustomClientSupplierExample {
 
@@ -22,20 +23,25 @@ public final class CustomClientSupplierExample {
   private CustomClientSupplierExample() {}
 
   /**
-   * @param newClient builds a client for a Region; real AWS:
-   *   {@code region -> KmsClient.builder().region(Region.of(region)).httpClient(sharedHttpClient).build()}
+   * @param newClient builds a client for a Region; real AWS: {@code region ->
+   *     KmsClient.builder().region(Region.of(region)).httpClient(sharedHttpClient).build()}
    * @return the clients the supplier built, by Region; the caller closes them
    */
-  public static Map<String, KmsClient> encryptAndDecrypt(String keyArn, Function<String, KmsClient> newClient) {
+  public static Map<String, KmsClient> encryptAndDecrypt(
+      String keyArn, Function<String, KmsClient> newClient) {
     Map<String, KmsClient> clients = new ConcurrentHashMap<>();
     ClientSupplier supplier = region -> clients.computeIfAbsent(region, newClient);
 
     EsdkLikeClient crypto = EsdkLikeClient.builder().build();
-    Map<String, String> encryptionContext = Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
-    // Closing a keyring is optional; it closes only clients it created, so these stay open for the caller.
-    try (AwsKmsMultiKeyring keyring = AwsKmsMultiKeyring.builder().generator(keyArn).clientSupplier(supplier).build()) {
+    Map<String, String> encryptionContext =
+        Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
+    // Closing a keyring is optional; it closes only clients it created, so these stay open for the
+    // caller.
+    try (AwsKmsMultiKeyring keyring =
+        AwsKmsMultiKeyring.builder().generator(keyArn).clientSupplier(supplier).build()) {
       byte[] ciphertext = crypto.encryptData(keyring, EXAMPLE_DATA, encryptionContext);
-      Expect.equal(EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
+      Expect.equal(
+          EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
     }
     return clients;
   }

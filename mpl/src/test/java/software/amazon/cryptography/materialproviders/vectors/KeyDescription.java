@@ -13,8 +13,8 @@ import java.util.Optional;
 import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
 
 /**
- * A keyring or CMM a test vector names: the KeyDescription union of key-vectors.smithy,
- * read and written as KeyDescription.dfy does (ToKeyDescription, ToJson version 3).
+ * A keyring or CMM a test vector names: the KeyDescription union of key-vectors.smithy, read and
+ * written as KeyDescription.dfy does (ToKeyDescription, ToJson version 3).
  */
 abstract class KeyDescription {
 
@@ -49,13 +49,17 @@ abstract class KeyDescription {
     String type = Json.getString("type", json);
     switch (type) {
       case "aws-kms-mrk-aware-discovery":
-        return new KmsMrkDiscovery("aws-kms-mrk-aware-discovery", Json.getString("default-mrk-region", json), discoveryFilter(json));
+        return new KmsMrkDiscovery(
+            "aws-kms-mrk-aware-discovery",
+            Json.getString("default-mrk-region", json),
+            discoveryFilter(json));
       case "multi-keyring":
         return multi(Json.find("generator", json), Json.getArray("childKeyrings", json));
       case "required-encryption-context-cmm":
         {
           KeyDescription underlying = parse(Json.get("underlying", json));
-          // GetArrayString(...).ToOption().UnwrapOr([]): anything but an array of strings means no keys.
+          // GetArrayString(...).ToOption().UnwrapOr([]): anything but an array of strings means no
+          // keys.
           List<String> keys;
           try {
             keys = Json.getArrayString("requiredEncryptionContextKeys", json);
@@ -66,14 +70,13 @@ abstract class KeyDescription {
         }
       case "raw-ecdh":
         return new RawEcdh(
-          Json.getString("sender", json),
-          Json.getString("recipient", json),
-          Json.getString("sender-public-key", json),
-          Json.getString("recipient-public-key", json),
-          Json.getString("provider-id", json),
-          Json.getString("ecc-curve", json),
-          Json.getString("schema", json)
-        );
+            Json.getString("sender", json),
+            Json.getString("recipient", json),
+            Json.getString("sender-public-key", json),
+            Json.getString("recipient-public-key", json),
+            Json.getString("provider-id", json),
+            Json.getString("ecc-curve", json),
+            Json.getString("schema", json));
       case "aws-kms-ecdh":
         {
           String curve = Json.getString("ecc-curve", json);
@@ -81,13 +84,12 @@ abstract class KeyDescription {
             throw new VectorException("Unsupported ECC Curve Spec:" + curve);
           }
           return new KmsEcdh(
-            Json.getString("sender", json),
-            Json.getString("recipient", json),
-            Json.getString("sender-public-key", json),
-            Json.getString("recipient-public-key", json),
-            curve,
-            Json.getString("schema", json)
-          );
+              Json.getString("sender", json),
+              Json.getString("recipient", json),
+              Json.getString("sender-public-key", json),
+              Json.getString("recipient-public-key", json),
+              curve,
+              Json.getString("schema", json));
         }
       case "static-material-keyring":
       case "aws-kms":
@@ -269,7 +271,8 @@ abstract class KeyDescription {
 
     @Override
     ObjectNode toJson() {
-      ObjectNode json = typed("aws-kms-mrk-aware-discovery").put("default-mrk-region", defaultMrkRegion);
+      ObjectNode json =
+          typed("aws-kms-mrk-aware-discovery").put("default-mrk-region", defaultMrkRegion);
       if (filter.isPresent()) {
         ObjectNode filterJson = json.putObject("aws-kms-discovery-filter");
         filterJson.put("partition", filter.get().partition);
@@ -295,15 +298,15 @@ abstract class KeyDescription {
     static String[] names(PaddingScheme padding) {
       switch (padding) {
         case PKCS1:
-          return new String[] { "pkcs1", "sha1" };
+          return new String[] {"pkcs1", "sha1"};
         case OAEP_SHA1_MGF1:
-          return new String[] { "oaep-mgf1", "sha1" };
+          return new String[] {"oaep-mgf1", "sha1"};
         case OAEP_SHA256_MGF1:
-          return new String[] { "oaep-mgf1", "sha256" };
+          return new String[] {"oaep-mgf1", "sha256"};
         case OAEP_SHA384_MGF1:
-          return new String[] { "oaep-mgf1", "sha384" };
+          return new String[] {"oaep-mgf1", "sha384"};
         case OAEP_SHA512_MGF1:
-          return new String[] { "oaep-mgf1", "sha512" };
+          return new String[] {"oaep-mgf1", "sha512"};
         default:
           throw new IllegalArgumentException(padding.name());
       }
@@ -323,11 +326,11 @@ abstract class KeyDescription {
     ObjectNode toJson() {
       String[] names = names(padding);
       return typed("raw")
-        .put("key", keyId)
-        .put("provider-id", providerId)
-        .put("encryption-algorithm", "rsa")
-        .put("padding-algorithm", names[0])
-        .put("padding-hash", names[1]);
+          .put("key", keyId)
+          .put("provider-id", providerId)
+          .put("encryption-algorithm", "rsa")
+          .put("padding-algorithm", names[0])
+          .put("padding-hash", names[1]);
     }
   }
 
@@ -353,7 +356,10 @@ abstract class KeyDescription {
 
     @Override
     ObjectNode toJson() {
-      return typed("raw").put("key", keyId).put("provider-id", providerId).put("encryption-algorithm", "aes");
+      return typed("raw")
+          .put("key", keyId)
+          .put("provider-id", providerId)
+          .put("encryption-algorithm", "aes");
     }
   }
 
@@ -368,14 +374,13 @@ abstract class KeyDescription {
     final String keyAgreementScheme;
 
     RawEcdh(
-      String senderKeyId,
-      String recipientKeyId,
-      String senderPublicKey,
-      String recipientPublicKey,
-      String providerId,
-      String curveSpec,
-      String keyAgreementScheme
-    ) {
+        String senderKeyId,
+        String recipientKeyId,
+        String senderPublicKey,
+        String recipientPublicKey,
+        String providerId,
+        String curveSpec,
+        String keyAgreementScheme) {
       this.senderKeyId = senderKeyId;
       this.recipientKeyId = recipientKeyId;
       this.senderPublicKey = senderPublicKey;
@@ -398,13 +403,13 @@ abstract class KeyDescription {
     @Override
     ObjectNode toJson() {
       return typed("raw-ecdh")
-        .put("sender", senderKeyId)
-        .put("recipient", recipientKeyId)
-        .put("sender-public-key", senderPublicKey)
-        .put("recipient-public-key", recipientPublicKey)
-        .put("provider-id", providerId)
-        .put("ecc-curve", curveSpec)
-        .put("schema", keyAgreementScheme);
+          .put("sender", senderKeyId)
+          .put("recipient", recipientKeyId)
+          .put("sender-public-key", senderPublicKey)
+          .put("recipient-public-key", recipientPublicKey)
+          .put("provider-id", providerId)
+          .put("ecc-curve", curveSpec)
+          .put("schema", keyAgreementScheme);
     }
   }
 
@@ -457,14 +462,17 @@ abstract class KeyDescription {
 
     @Override
     ObjectNode toJson() {
-      return typed("aws-kms-rsa").put("key", keyId).put("encryption-algorithm", encryptionAlgorithm);
+      return typed("aws-kms-rsa")
+          .put("key", keyId)
+          .put("encryption-algorithm", encryptionAlgorithm);
     }
   }
 
   static final class KmsEcdh extends KeyDescription {
 
     // KmsKey2EccAlgorithmSpec: the curve is named by the key.
-    static final List<String> CURVES = Arrays.asList("us-west-2-256-ecc", "us-west-2-384-ecc", "us-west-2-521-ecc");
+    static final List<String> CURVES =
+        Arrays.asList("us-west-2-256-ecc", "us-west-2-384-ecc", "us-west-2-521-ecc");
 
     final String senderKeyId;
     final String recipientKeyId;
@@ -474,13 +482,12 @@ abstract class KeyDescription {
     final String keyAgreementScheme;
 
     KmsEcdh(
-      String senderKeyId,
-      String recipientKeyId,
-      String senderPublicKey,
-      String recipientPublicKey,
-      String curveSpec,
-      String keyAgreementScheme
-    ) {
+        String senderKeyId,
+        String recipientKeyId,
+        String senderPublicKey,
+        String recipientPublicKey,
+        String curveSpec,
+        String keyAgreementScheme) {
       this.senderKeyId = senderKeyId;
       this.recipientKeyId = recipientKeyId;
       this.senderPublicKey = senderPublicKey;
@@ -502,12 +509,12 @@ abstract class KeyDescription {
     @Override
     ObjectNode toJson() {
       return typed("aws-kms-ecdh")
-        .put("sender", senderKeyId)
-        .put("recipient", recipientKeyId)
-        .put("sender-public-key", senderPublicKey)
-        .put("recipient-public-key", recipientPublicKey)
-        .put("ecc-curve", curveSpec)
-        .put("schema", keyAgreementScheme);
+          .put("sender", senderKeyId)
+          .put("recipient", recipientKeyId)
+          .put("sender-public-key", senderPublicKey)
+          .put("recipient-public-key", recipientPublicKey)
+          .put("ecc-curve", curveSpec)
+          .put("schema", keyAgreementScheme);
     }
   }
 
@@ -558,7 +565,8 @@ abstract class KeyDescription {
 
     @Override
     ObjectNode toJson() {
-      if ((generator != null && !generator.isKeyring()) || childKeyrings.stream().anyMatch(c -> !c.isKeyring())) {
+      if ((generator != null && !generator.isKeyring())
+          || childKeyrings.stream().anyMatch(c -> !c.isKeyring())) {
         throw new VectorException("CMMs not supported by Multi Keyrings");
       }
       ObjectNode json = typed("multi-keyring");
@@ -576,9 +584,11 @@ abstract class KeyDescription {
     final KeyDescription underlying;
     final List<String> requiredEncryptionContextKeys;
 
-    RequiredEncryptionContext(KeyDescription underlying, List<String> requiredEncryptionContextKeys) {
+    RequiredEncryptionContext(
+        KeyDescription underlying, List<String> requiredEncryptionContextKeys) {
       this.underlying = underlying;
-      this.requiredEncryptionContextKeys = Collections.unmodifiableList(new ArrayList<>(requiredEncryptionContextKeys));
+      this.requiredEncryptionContextKeys =
+          Collections.unmodifiableList(new ArrayList<>(requiredEncryptionContextKeys));
     }
 
     @Override

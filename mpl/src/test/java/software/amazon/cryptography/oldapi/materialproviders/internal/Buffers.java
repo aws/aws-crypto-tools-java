@@ -4,15 +4,18 @@ package software.amazon.cryptography.oldapi.materialproviders.internal;
 
 import java.nio.ByteBuffer;
 
-/** Test adapter: conversions between the old API's {@link ByteBuffer} values and the native byte arrays. */
+/**
+ * Test adapter: conversions between the old API's {@link ByteBuffer} values and the native byte
+ * arrays.
+ */
 public final class Buffers {
 
   private Buffers() {}
 
   /**
-   * Copies bytes {@code [0, limit)} of the buffer, ignoring its position, without changing its state.
-   * The Dafny-based MPL read every ByteBuffer input this way: a caller that passes a buffer after reading from it
-   * still has the whole value used.
+   * Copies bytes {@code [0, limit)} of the buffer, ignoring its position, without changing its
+   * state. The Dafny-based MPL read every ByteBuffer input this way: a caller that passes a buffer
+   * after reading from it still has the whole value used.
    */
   public static byte[] toArray(ByteBuffer buffer) {
     byte[] copy = new byte[buffer.limit()];

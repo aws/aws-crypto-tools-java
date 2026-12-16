@@ -18,9 +18,11 @@ import software.amazon.cryptography.materialproviders.cache.StormTrackingCache;
 import software.amazon.cryptography.materialproviders.exceptions.ThrottlingException;
 
 // StormTracker.dfy and StormTrackingCMC.java behavior on an injected clock.
-// The first tests port test/CMCs/StormTracker.dfy step for step: each step sets the clock to the Dafny `now`
+// The first tests port test/CMCs/StormTracker.dfy step for step: each step sets the clock to the
+// Dafny `now`
 // (milliseconds) and checks the state Dafny's GetFromCacheWithTime returns.
-// Full and Fetch are a hit and a miss; Wait is a caller parked until something changes, seen here by interrupting it.
+// Full and Fetch are a hit and a miss; Wait is a caller parked until something changes, seen here
+// by interrupting it.
 @Timeout(60)
 class StormTrackerTest {
 
@@ -34,15 +36,14 @@ class StormTrackerTest {
 
   // StormTracker.dfy DefaultStorm.
   private static StormTrackingCache.Builder defaultStorm() {
-    return StormTrackingCache
-      .builder()
-      .entryCapacity(1000)
-      .entryPruningTailSize(1)
-      .gracePeriod(Duration.ofMillis(10 * 1000))
-      .graceInterval(Duration.ofMillis(1 * 1000))
-      .fanOut(20)
-      .inFlightTtl(Duration.ofMillis(10 * 1000))
-      .sleep(Duration.ofMillis(20));
+    return StormTrackingCache.builder()
+        .entryCapacity(1000)
+        .entryPruningTailSize(1)
+        .gracePeriod(Duration.ofMillis(10 * 1000))
+        .graceInterval(Duration.ofMillis(1 * 1000))
+        .fanOut(20)
+        .inFlightTtl(Duration.ofMillis(10 * 1000))
+        .sleep(Duration.ofMillis(20));
   }
 
   @Test
@@ -60,7 +61,8 @@ class StormTrackerTest {
 
   @Test
   void dafnyStormTrackerFanOut() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().fanOut(3).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(StormSettings.of(defaultStorm().fanOut(3).build()), clock);
     assertEquals(State.FETCH, poll(st, "one", 10000));
     assertEquals(State.FETCH, poll(st, "two", 10000));
     assertEquals(State.FETCH, poll(st, "three", 10000));
@@ -69,7 +71,15 @@ class StormTrackerTest {
 
   @Test
   void dafnyStormTrackerPruneTTL() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(3)).fanOut(3).inFlightTtl(Duration.ofMillis(5)).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(
+                defaultStorm()
+                    .graceInterval(Duration.ofMillis(3))
+                    .fanOut(3)
+                    .inFlightTtl(Duration.ofMillis(5))
+                    .build()),
+            clock);
     assertEquals(State.FETCH, poll(st, "one", 10000));
     assertEquals(State.FETCH, poll(st, "two", 10000));
     assertEquals(State.FETCH, poll(st, "three", 10000));
@@ -82,7 +92,9 @@ class StormTrackerTest {
 
   @Test
   void dafnyStormTrackerGraceInterval() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(3)).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(3)).build()), clock);
     assertEquals(State.FETCH, poll(st, "one", 10000));
     assertEquals(State.WAIT, poll(st, "one", 10000));
     assertEquals(State.WAIT, poll(st, "one", 10001));
@@ -92,7 +104,15 @@ class StormTrackerTest {
 
   @Test
   void dafnyFullStormTrackerGraceInterval() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(2)).inFlightTtl(Duration.ofMillis(3)).gracePeriod(Duration.ofMillis(5)).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(
+                defaultStorm()
+                    .graceInterval(Duration.ofMillis(2))
+                    .inFlightTtl(Duration.ofMillis(3))
+                    .gracePeriod(Duration.ofMillis(5))
+                    .build()),
+            clock);
     // Live until millisecond 10999.
     st.put(key("one"), "one", 10000 / 1000);
     assertEquals(State.FETCH, poll(st, "one", 11000 - 5));
@@ -111,7 +131,8 @@ class StormTrackerTest {
   void dafnyStormTrackerGracePeriod() {
     StormTrackingCache config = defaultStorm().build();
     long expiryTime = 100100;
-    // Expiry is stored in seconds, so one millisecond earlier is not before the grace period; a second is.
+    // Expiry is stored in seconds, so one millisecond earlier is not before the grace period; a
+    // second is.
     long beforeGracePeriod = expiryTime - config.gracePeriod().toMillis() - 1000;
     long insideGracePeriod = expiryTime - config.gracePeriod().toMillis() + 1;
     StormTracker<String> st = new StormTracker<>(StormSettings.of(config), clock);
@@ -123,7 +144,14 @@ class StormTrackerTest {
 
   @Test
   void dafnyEmptyStormTrackerTtlAndInterval() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(2)).inFlightTtl(Duration.ofMillis(3)).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(
+                defaultStorm()
+                    .graceInterval(Duration.ofMillis(2))
+                    .inFlightTtl(Duration.ofMillis(3))
+                    .build()),
+            clock);
     assertEquals(State.FETCH, poll(st, "one", 10000));
     assertEquals(State.WAIT, poll(st, "one", 10000));
     assertEquals(State.WAIT, poll(st, "one", 10001));
@@ -135,7 +163,8 @@ class StormTrackerTest {
   @Test
   void gracePeriodBoundary() {
     // The Dafny-based settings' Milliseconds unit.
-    StormTracker<String> st = new StormTracker<>(StormSettings.create(1000, 1, 2000, 1000, 20, 1000, 20, false), clock);
+    StormTracker<String> st =
+        new StormTracker<>(StormSettings.create(1000, 1, 2000, 1000, 20, 1000, 20, false), clock);
     st.put(key("a"), "a", 100);
     assertEquals(State.FULL, poll(st, "a", 97_999));
     assertEquals(State.FETCH, poll(st, "a", 98_000));
@@ -143,8 +172,10 @@ class StormTrackerTest {
 
   @Test
   void secondsMultiplyByAThousand() {
-    // The Dafny-based settings' Seconds unit: gracePeriodBoundary's grace period and interval, in seconds.
-    StormTracker<String> st = new StormTracker<>(StormSettings.create(1000, 1, 2, 1, 20, 2, 20, true), clock);
+    // The Dafny-based settings' Seconds unit: gracePeriodBoundary's grace period and interval, in
+    // seconds.
+    StormTracker<String> st =
+        new StormTracker<>(StormSettings.create(1000, 1, 2, 1, 20, 2, 20, true), clock);
     st.put(key("a"), "a", 100);
     assertEquals(State.FULL, poll(st, "a", 97_999));
     assertEquals(State.FETCH, poll(st, "a", 98_000));
@@ -191,7 +222,8 @@ class StormTrackerTest {
   // With fanOut keys in flight, an entry inside the grace period is returned, not refreshed.
   @Test
   void fanOutReachedReturnsEntriesInTheGracePeriod() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().fanOut(1).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(StormSettings.of(defaultStorm().fanOut(1).build()), clock);
     st.put(key("a"), "a", 15);
     assertEquals(State.FETCH, poll(st, "b", 10_000));
     assertEquals(State.FULL, poll(st, "a", 10_000));
@@ -199,10 +231,19 @@ class StormTrackerTest {
     assertEquals(State.FETCH, poll(st, "a", 10_000));
   }
 
-  // In-flight keys are pruned only when fanOut is reached, so a prune below fanOut cannot use up the once-a-second window.
+  // In-flight keys are pruned only when fanOut is reached, so a prune below fanOut cannot use up
+  // the once-a-second window.
   @Test
   void pruningWaitsForFanOut() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(500)).inFlightTtl(Duration.ofMillis(500)).fanOut(2).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(
+                defaultStorm()
+                    .graceInterval(Duration.ofMillis(500))
+                    .inFlightTtl(Duration.ofMillis(500))
+                    .fanOut(2)
+                    .build()),
+            clock);
     assertEquals(State.FETCH, poll(st, "a", 10_000));
     assertEquals(State.FETCH, poll(st, "b", 10_500));
     // fanOut reached: a has been in flight for 900 ms, so the prune frees its slot.
@@ -212,10 +253,26 @@ class StormTrackerTest {
   // A key in flight for exactly inFlightTtl is pruned.
   @Test
   void pruningRemovesKeysAtInFlightTtl() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(500)).inFlightTtl(Duration.ofMillis(500)).fanOut(1).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(
+                defaultStorm()
+                    .graceInterval(Duration.ofMillis(500))
+                    .inFlightTtl(Duration.ofMillis(500))
+                    .fanOut(1)
+                    .build()),
+            clock);
     assertEquals(State.FETCH, poll(st, "a", 10_000));
     assertEquals(State.WAIT, poll(st, "b", 10_499));
-    StormTracker<String> second = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(500)).inFlightTtl(Duration.ofMillis(500)).fanOut(1).build()), clock);
+    StormTracker<String> second =
+        new StormTracker<>(
+            StormSettings.of(
+                defaultStorm()
+                    .graceInterval(Duration.ofMillis(500))
+                    .inFlightTtl(Duration.ofMillis(500))
+                    .fanOut(1)
+                    .build()),
+            clock);
     assertEquals(State.FETCH, poll(second, "a", 10_000));
     assertEquals(State.FETCH, poll(second, "b", 10_500));
   }
@@ -223,22 +280,32 @@ class StormTrackerTest {
   // The first prune runs whatever the monotonic clock reads, even less than a second.
   @Test
   void firstPruneRunsNearTheClockOrigin() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(5)).inFlightTtl(Duration.ofMillis(5)).fanOut(1).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(
+                defaultStorm()
+                    .graceInterval(Duration.ofMillis(5))
+                    .inFlightTtl(Duration.ofMillis(5))
+                    .fanOut(1)
+                    .build()),
+            clock);
     assertEquals(State.FETCH, poll(st, "a", 100));
     assertEquals(State.FETCH, poll(st, "b", 200));
   }
 
-  // A hit prunes up to entryPruningTailSize expired entries; retainIf, which ignores expiry, shows which are left.
+  // A hit prunes up to entryPruningTailSize expired entries; retainIf, which ignores expiry, shows
+  // which are left.
   @Test
   void aHitPrunesWithTheConfiguredTailSize() {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().entryPruningTailSize(2).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(StormSettings.of(defaultStorm().entryPruningTailSize(2).build()), clock);
     st.put(key("e1"), "e1", 1);
     st.put(key("e2"), "e2", 1);
     st.put(key("e3"), "e3", 1);
     st.put(key("live"), "live", 1000);
     assertEquals(State.FULL, poll(st, "live", 10_000));
     StringBuilder left = new StringBuilder();
-    for (String id : new String[] { "e1", "e2", "e3" }) {
+    for (String id : new String[] {"e1", "e2", "e3"}) {
       st.retainIf(key(id), value -> left.append(value) != null);
     }
     assertEquals("e3", left.toString());
@@ -276,7 +343,14 @@ class StormTrackerTest {
   // Slots free up only by the once-a-second prune here, after the wait limit.
   @Test
   void waitingEndsWithThrottlingAfterInFlightTtl() throws Exception {
-    StormTrackingCache settings = defaultStorm().gracePeriod(Duration.ofMillis(100)).graceInterval(Duration.ofMillis(100)).inFlightTtl(Duration.ofMillis(100)).fanOut(1).sleep(Duration.ofMillis(1)).build();
+    StormTrackingCache settings =
+        defaultStorm()
+            .gracePeriod(Duration.ofMillis(100))
+            .graceInterval(Duration.ofMillis(100))
+            .inFlightTtl(Duration.ofMillis(100))
+            .fanOut(1)
+            .sleep(Duration.ofMillis(1))
+            .build();
     StormTracker<String> st = new StormTracker<>(StormSettings.of(settings), clock);
     assertEquals(State.FETCH, poll(st, "b", 10_000));
     clock.set(10_050);
@@ -312,7 +386,9 @@ class StormTrackerTest {
   // F1: a waiter wakes when the entry is put, not after its sleep (an hour here).
   @Test
   void putWakesWaiters() throws Exception {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().sleep(Duration.ofMillis(3_600_000)).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(defaultStorm().sleep(Duration.ofMillis(3_600_000)).build()), clock);
     clock.set(10_000);
     st.get(key("a"));
     Waiter waiter = new Waiter(st, "a");
@@ -324,7 +400,9 @@ class StormTrackerTest {
 
   @Test
   void removeWakesWaitersToFetch() throws Exception {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().sleep(Duration.ofMillis(3_600_000)).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(defaultStorm().sleep(Duration.ofMillis(3_600_000)).build()), clock);
     clock.set(10_000);
     st.get(key("a"));
     Waiter waiter = new Waiter(st, "a");
@@ -336,7 +414,14 @@ class StormTrackerTest {
 
   @Test
   void aWaiterSeesTimePassWithoutASignal() throws Exception {
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(defaultStorm().graceInterval(Duration.ofMillis(1000)).sleep(Duration.ofMillis(1)).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(
+            StormSettings.of(
+                defaultStorm()
+                    .graceInterval(Duration.ofMillis(1000))
+                    .sleep(Duration.ofMillis(1))
+                    .build()),
+            clock);
     clock.set(10_000);
     st.get(key("a"));
     Waiter waiter = new Waiter(st, "a");
@@ -381,14 +466,16 @@ class StormTrackerTest {
     final AtomicBoolean interruptedAfter = new AtomicBoolean();
 
     Waiter(StormTracker<String> st, String id) {
-      thread = new Thread(() -> {
-        try {
-          result.set(st.get(key(id)));
-        } catch (RuntimeException e) {
-          result.set(e);
-        }
-        interruptedAfter.set(Thread.currentThread().isInterrupted());
-      });
+      thread =
+          new Thread(
+              () -> {
+                try {
+                  result.set(st.get(key(id)));
+                } catch (RuntimeException e) {
+                  result.set(e);
+                }
+                interruptedAfter.set(Thread.currentThread().isInterrupted());
+              });
       thread.start();
     }
 

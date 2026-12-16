@@ -22,10 +22,10 @@ import software.amazon.cryptography.materialproviders.exceptions.CryptographicEx
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
- * The encodings the message format and the materials use for ECDSA keys, and their JCA keys:
- * the private key as {@link BigInteger#toByteArray()} of the scalar (big-endian two's complement),
- * the public key as a SEC 1 compressed point.
- * Keys are built by the installed JCA providers; a missing EC provider is a {@link CryptographicException}.
+ * The encodings the message format and the materials use for ECDSA keys, and their JCA keys: the
+ * private key as {@link BigInteger#toByteArray()} of the scalar (big-endian two's complement), the
+ * public key as a SEC 1 compressed point. Keys are built by the installed JCA providers; a missing
+ * EC provider is a {@link CryptographicException}.
  */
 public final class EcKeys {
 
@@ -38,7 +38,9 @@ public final class EcKeys {
 
   private EcKeys() {}
 
-  /** @throws CryptographicException if no installed provider has the curve */
+  /**
+   * @throws CryptographicException if no installed provider has the curve
+   */
   public static ECParameterSpec parameters(AlgorithmSuite.Signature signature) {
     try {
       return parameters(signature.curveName());
@@ -54,7 +56,9 @@ public final class EcKeys {
     return parameters.getParameterSpec(ECParameterSpec.class);
   }
 
-  /** {@link BigInteger#toByteArray()} of the private scalar, so it may carry a leading zero byte. */
+  /**
+   * {@link BigInteger#toByteArray()} of the private scalar, so it may carry a leading zero byte.
+   */
   public static byte[] encodePrivateKey(ECPrivateKey key) {
     return key.getS().toByteArray();
   }
@@ -77,7 +81,10 @@ public final class EcKeys {
     }
   }
 
-  /** The compressed point: 0x02 for even y or 0x03 for odd y, then x as a field-length big-endian integer. */
+  /**
+   * The compressed point: 0x02 for even y or 0x03 for odd y, then x as a field-length big-endian
+   * integer.
+   */
   public static byte[] compressPublicKey(AlgorithmSuite.Signature signature, ECPublicKey key) {
     ECPoint point = key.getW();
     int fieldLength = signature == AlgorithmSuite.Signature.ECDSA_P256 ? 32 : 48;
@@ -85,17 +92,17 @@ public final class EcKeys {
     compressed[0] = point.getAffineY().testBit(0) ? (byte) 3 : (byte) 2;
     byte[] x = point.getAffineX().toByteArray();
     int significant = Math.min(x.length, fieldLength);
-    System.arraycopy(x, x.length - significant, compressed, compressed.length - significant, significant);
+    System.arraycopy(
+        x, x.length - significant, compressed, compressed.length - significant, significant);
     return compressed;
   }
 
   /**
-   * The public key from a compressed point.
-   * x is every byte after the first, read unsigned, so a point of any length is decoded;
-   * x is not reduced modulo p.
+   * The public key from a compressed point. x is every byte after the first, read unsigned, so a
+   * point of any length is decoded; x is not reduced modulo p.
    *
-   * @throws ValidationException if {@code compressed} is empty, the first byte is not 2 or 3, x has no point on the curve,
-   *   or the key factory rejects the point
+   * @throws ValidationException if {@code compressed} is empty, the first byte is not 2 or 3, x has
+   *     no point on the curve, or the key factory rejects the point
    */
   public static PublicKey publicKey(AlgorithmSuite.Signature signature, byte[] compressed) {
     ECParameterSpec spec = parameters(signature);
@@ -106,7 +113,8 @@ public final class EcKeys {
     try {
       point = decodePoint(compressed, spec);
     } catch (ValidationException e) {
-      throw new ValidationException("Could not decode Elliptic Curve point due to: " + e.getMessage() + ".", e);
+      throw new ValidationException(
+          "Could not decode Elliptic Curve point due to: " + e.getMessage() + ".", e);
     }
     try {
       return KeyFactory.getInstance("EC").generatePublic(new ECPublicKeySpec(point, spec));
@@ -116,11 +124,12 @@ public final class EcKeys {
   }
 
   /**
-   * Decodes a compressed point as SEC 1 v2 section 2.3.4 does, for a curve with p = 3 mod 4
-   * (P-256, P-384, and P-521 all have it).
+   * Decodes a compressed point as SEC 1 v2 section 2.3.4 does, for a curve with p = 3 mod 4 (P-256,
+   * P-384, and P-521 all have it).
    *
    * @throws IllegalArgumentException if {@code compressed} is empty
-   * @throws ValidationException with the reason, if the first byte is not 2 or 3 or x has no point on the curve
+   * @throws ValidationException with the reason, if the first byte is not 2 or 3 or x has no point
+   *     on the curve
    */
   static ECPoint decodePoint(byte[] compressed, ECParameterSpec spec) {
     BigInteger x = new BigInteger(1, Arrays.copyOfRange(compressed, 1, compressed.length));
@@ -133,14 +142,15 @@ public final class EcKeys {
       throw new ValidationException("Compressed y value was invalid");
     }
     BigInteger p = ((ECFieldFp) spec.getCurve().getField()).getP();
-    BigInteger alpha = x
-      .modPow(THREE, p)
-      .add(spec.getCurve().getA().multiply(x))
-      .add(spec.getCurve().getB())
-      .mod(p);
+    BigInteger alpha =
+        x.modPow(THREE, p)
+            .add(spec.getCurve().getA().multiply(x))
+            .add(spec.getCurve().getB())
+            .mod(p);
     BigInteger beta = alpha.modPow(p.add(BigInteger.ONE).divide(FOUR), p);
     BigInteger y = beta.testBit(0) == oddY ? beta : p.subtract(beta);
-    // For an x with no point on the curve, beta is not a square root of alpha; accepting it would allow invalid-curve attacks.
+    // For an x with no point on the curve, beta is not a square root of alpha; accepting it would
+    // allow invalid-curve attacks.
     if (!alpha.equals(y.modPow(TWO, p))) {
       throw new ValidationException("Y was invalid");
     }

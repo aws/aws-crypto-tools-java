@@ -18,8 +18,9 @@ import software.amazon.cryptography.materialproviders.vectors.TestVectors.Encryp
 import software.amazon.cryptography.materialproviders.vectors.TestVectors.EncryptVector;
 
 /**
- * CompleteVectors.AllPositiveKeyringTests: the encrypt vectors the Dafny runner generates (VectorsComposition/*.dfy).
- * Dafny builds them as a set, so equal vectors collapse; {@link #all()} keeps one of each by their manifest JSON.
+ * CompleteVectors.AllPositiveKeyringTests: the encrypt vectors the Dafny runner generates
+ * (VectorsComposition/*.dfy). Dafny builds them as a set, so equal vectors collapse; {@link #all()}
+ * keeps one of each by their manifest JSON.
  */
 final class CompleteVectors {
 
@@ -44,29 +45,30 @@ final class CompleteVectors {
   private static final String UTF8_4_3 = utf8(0xf0, 0x93, 0x89, 0xa9);
 
   private static final Map<String, String> WITH_PSI = map(NORMAL, NORMAL, PSI, PSI);
-  private static final Map<String, String> WITH_REPLACEMENT = map(NORMAL, NORMAL, REPLACEMENT_CHAR, REPLACEMENT_CHAR);
+  private static final Map<String, String> WITH_REPLACEMENT =
+      map(NORMAL, NORMAL, REPLACEMENT_CHAR, REPLACEMENT_CHAR);
   private static final Map<String, String> CONTROL = map(NORMAL, NORMAL);
   private static final Map<String, String> BASIC = map("a", "a");
-  private static final List<Map<String, String>> VARIED_UTF8 = Arrays.asList(
-    map(ASCII4, ASCII4),
-    map(UTF8_2_3, UTF8_2_3),
-    map(UTF8_3_3, UTF8_3_3),
-    map(UTF8_4_1, UTF8_4_1),
-    WITH_REPLACEMENT
-  );
-  private static final List<Map<String, String>> MULTIPLE_UTF8 = Arrays.asList(
-    map(ASCII1, ASCII1, ASCII2, ASCII2, ASCII3, ASCII3),
-    map(UTF8_2_1, UTF8_2_1, UTF8_2_2, UTF8_2_2, UTF8_2_3, UTF8_2_3),
-    map(UTF8_3_1, UTF8_3_1, UTF8_3_2, UTF8_3_2, UTF8_3_3, UTF8_3_3),
-    map(UTF8_4_1, UTF8_4_1, UTF8_4_2, UTF8_4_2, UTF8_4_3, UTF8_4_3)
-  );
+  private static final List<Map<String, String>> VARIED_UTF8 =
+      Arrays.asList(
+          map(ASCII4, ASCII4),
+          map(UTF8_2_3, UTF8_2_3),
+          map(UTF8_3_3, UTF8_3_3),
+          map(UTF8_4_1, UTF8_4_1),
+          WITH_REPLACEMENT);
+  private static final List<Map<String, String>> MULTIPLE_UTF8 =
+      Arrays.asList(
+          map(ASCII1, ASCII1, ASCII2, ASCII2, ASCII3, ASCII3),
+          map(UTF8_2_1, UTF8_2_1, UTF8_2_2, UTF8_2_2, UTF8_2_3, UTF8_2_3),
+          map(UTF8_3_1, UTF8_3_1, UTF8_3_2, UTF8_3_2, UTF8_3_3, UTF8_3_3),
+          map(UTF8_4_1, UTF8_4_1, UTF8_4_2, UTF8_4_2, UTF8_4_3, UTF8_4_3));
 
   // AllRawAES.aesPersistentKeyNames.
-  static final List<String> AES_KEY_NAMES = Arrays.asList(
-    "aes-128",
-    "aes-256",
-    "\uD835\uDFC1-nonascii-\uD800\uDC02-aes-256-\uD835\uDFC1-with-\uFFFD"
-  );
+  static final List<String> AES_KEY_NAMES =
+      Arrays.asList(
+          "aes-128",
+          "aes-256",
+          "\uD835\uDFC1-nonascii-\uD800\uDC02-aes-256-\uD835\uDFC1-with-\uFFFD");
 
   static List<EncryptVector> all() {
     Map<String, EncryptVector> vectors = new LinkedHashMap<>();
@@ -87,13 +89,13 @@ final class CompleteVectors {
   }
 
   private static EncryptVector positive(
-    String name,
-    Map<String, String> encryptionContext,
-    AlgorithmSuite suite,
-    KeyDescription encrypt,
-    KeyDescription decrypt
-  ) {
-    return EncryptVector.generated(EncryptKind.POSITIVE, name, encryptionContext, suite, null, null, encrypt, decrypt, null);
+      String name,
+      Map<String, String> encryptionContext,
+      AlgorithmSuite suite,
+      KeyDescription encrypt,
+      KeyDescription decrypt) {
+    return EncryptVector.generated(
+        EncryptKind.POSITIVE, name, encryptionContext, suite, null, null, encrypt, decrypt, null);
   }
 
   // AllRawAES.
@@ -101,17 +103,31 @@ final class CompleteVectors {
     List<KeyDescription.RawAes> descriptions = new ArrayList<>();
     for (String key : AES_KEY_NAMES) {
       descriptions.add(new KeyDescription.RawAes(key, "aws-raw-vectors-persistent-" + key));
-      descriptions.add(new KeyDescription.RawAes(key, "aws-raw-vectors-persistent-" + key + "-\uD835\uDFC1"));
+      descriptions.add(
+          new KeyDescription.RawAes(key, "aws-raw-vectors-persistent-" + key + "-\uD835\uDFC1"));
     }
     for (KeyDescription.RawAes d : descriptions) {
       for (AlgorithmSuite suite : TestVectors.allSuites()) {
-        add.accept(positive("Generated RawAES No Encryption Context " + d.keyId, map(), suite, d, d));
-        add.accept(positive("Generated RawAES Encryption Context With Psi " + d.keyId, WITH_PSI, suite, d, d));
-        add.accept(positive("Generated RawAES Basic Encryption Context " + d.keyId, BASIC, suite, d, d));
-        add.accept(positive("Generated RawAES Control Encryption Context " + d.keyId, CONTROL, suite, d, d));
-        add.accept(positive("Generated RawAES Encryption Context With Psi " + d.keyId, WITH_REPLACEMENT, suite, d, d));
+        add.accept(
+            positive("Generated RawAES No Encryption Context " + d.keyId, map(), suite, d, d));
+        add.accept(
+            positive(
+                "Generated RawAES Encryption Context With Psi " + d.keyId, WITH_PSI, suite, d, d));
+        add.accept(
+            positive("Generated RawAES Basic Encryption Context " + d.keyId, BASIC, suite, d, d));
+        add.accept(
+            positive(
+                "Generated RawAES Control Encryption Context " + d.keyId, CONTROL, suite, d, d));
+        add.accept(
+            positive(
+                "Generated RawAES Encryption Context With Psi " + d.keyId,
+                WITH_REPLACEMENT,
+                suite,
+                d,
+                d));
         for (Map<String, String> ec : MULTIPLE_UTF8) {
-          add.accept(positive("Generated RawAES Multiple UTF8 Entries EC " + d.keyId, ec, suite, d, d));
+          add.accept(
+              positive("Generated RawAES Multiple UTF8 Entries EC " + d.keyId, ec, suite, d, d));
         }
       }
     }
@@ -120,8 +136,12 @@ final class CompleteVectors {
   // AllRawRSA: every padding, encrypting with the public key and decrypting with the private one.
   private static void rawRsa(Consumer<EncryptVector> add) {
     for (PaddingScheme padding : PaddingScheme.values()) {
-      KeyDescription encrypt = new KeyDescription.RawRsa("rsa-4096-public", "aws-raw-vectors-persistent-rsa-4096", padding);
-      KeyDescription decrypt = new KeyDescription.RawRsa("rsa-4096-private", "aws-raw-vectors-persistent-rsa-4096", padding);
+      KeyDescription encrypt =
+          new KeyDescription.RawRsa(
+              "rsa-4096-public", "aws-raw-vectors-persistent-rsa-4096", padding);
+      KeyDescription decrypt =
+          new KeyDescription.RawRsa(
+              "rsa-4096-private", "aws-raw-vectors-persistent-rsa-4096", padding);
       for (AlgorithmSuite suite : TestVectors.allSuites()) {
         add.accept(positive("Generated RawRSA rsa-4096", map(), suite, encrypt, decrypt));
       }
@@ -132,37 +152,50 @@ final class CompleteVectors {
   private static void rawEcdh(Consumer<EncryptVector> add) {
     for (String curve : Arrays.asList("ecc-256", "ecc-384", "ecc-521")) {
       String key = curve + "-private";
-      KeyDescription.RawEcdh ephemeral = new KeyDescription.RawEcdh(
-        "ephemeral",
-        key,
-        "ephemeral",
-        "recipient-material-public-key",
-        "aws-raw-vectors-persistent-ephemeral " + curve,
-        curve,
-        "ephemeral"
-      );
-      KeyDescription.RawEcdh discovery = new KeyDescription.RawEcdh(
-        "discovery",
-        key,
-        "discovery",
-        "recipient-material-public-key",
-        "aws-raw-vectors-persistent-discovery " + curve,
-        curve,
-        "discovery"
-      );
-      KeyDescription.RawEcdh sender = new KeyDescription.RawEcdh(
-        key,
-        key,
-        "sender-material-public-key",
-        "recipient-material-public-key",
-        "aws-raw-vectors-persistent-static " + curve,
-        curve,
-        "static"
-      );
+      KeyDescription.RawEcdh ephemeral =
+          new KeyDescription.RawEcdh(
+              "ephemeral",
+              key,
+              "ephemeral",
+              "recipient-material-public-key",
+              "aws-raw-vectors-persistent-ephemeral " + curve,
+              curve,
+              "ephemeral");
+      KeyDescription.RawEcdh discovery =
+          new KeyDescription.RawEcdh(
+              "discovery",
+              key,
+              "discovery",
+              "recipient-material-public-key",
+              "aws-raw-vectors-persistent-discovery " + curve,
+              curve,
+              "discovery");
+      KeyDescription.RawEcdh sender =
+          new KeyDescription.RawEcdh(
+              key,
+              key,
+              "sender-material-public-key",
+              "recipient-material-public-key",
+              "aws-raw-vectors-persistent-static " + curve,
+              curve,
+              "static");
       for (AlgorithmSuite suite : TestVectors.allSuites()) {
-        add.accept(positive("Generated RawECDH Ephemeral-Discovery ephemeral " + key, map(), suite, ephemeral, discovery));
-        add.accept(positive("Generated RawECDH Static " + key + " " + key, map(), suite, sender, sender));
-        add.accept(positive("Generated RawECDH Static " + key + " Discovery " + key, map(), suite, sender, discovery));
+        add.accept(
+            positive(
+                "Generated RawECDH Ephemeral-Discovery ephemeral " + key,
+                map(),
+                suite,
+                ephemeral,
+                discovery));
+        add.accept(
+            positive("Generated RawECDH Static " + key + " " + key, map(), suite, sender, sender));
+        add.accept(
+            positive(
+                "Generated RawECDH Static " + key + " Discovery " + key,
+                map(),
+                suite,
+                sender,
+                discovery));
       }
     }
   }
@@ -170,17 +203,18 @@ final class CompleteVectors {
   // AllMulti: a generator alone, and a generator with the other AES keys as children.
   private static void multi(Consumer<EncryptVector> add) {
     for (String key : AES_KEY_NAMES) {
-      KeyDescription generator = new KeyDescription.RawAes(key, "aws-raw-vectors-persistent-" + key);
+      KeyDescription generator =
+          new KeyDescription.RawAes(key, "aws-raw-vectors-persistent-" + key);
       List<KeyDescription> children = new ArrayList<>();
       for (String other : AES_KEY_NAMES) {
         if (!other.equals(key)) {
           children.add(new KeyDescription.RawAes(other, "aws-raw-vectors-persistent-" + other));
         }
       }
-      for (KeyDescription d : Arrays.asList(
-        new KeyDescription.Multi(generator, Collections.emptyList()),
-        new KeyDescription.Multi(generator, children)
-      )) {
+      for (KeyDescription d :
+          Arrays.asList(
+              new KeyDescription.Multi(generator, Collections.emptyList()),
+              new KeyDescription.Multi(generator, children))) {
         for (AlgorithmSuite suite : TestVectors.allSuites()) {
           add.accept(positive("MultiKeyring " + key, map(), suite, d, d));
         }
@@ -194,13 +228,21 @@ final class CompleteVectors {
       KeyDescription d = new KeyDescription.Kms(key);
       for (AlgorithmSuite suite : TestVectors.allSuites()) {
         add.accept(positive("Generated KMS No Encryption Context" + key, map(), suite, d, d));
-        add.accept(positive("Generated KMS Encryption Context With Psi " + key, WITH_PSI, suite, d, d));
+        add.accept(
+            positive("Generated KMS Encryption Context With Psi " + key, WITH_PSI, suite, d, d));
         add.accept(positive("Generated KMS Basic Encryption Context " + key, BASIC, suite, d, d));
-        add.accept(positive("Generated KMS Control Encryption Context " + key, CONTROL, suite, d, d));
+        add.accept(
+            positive("Generated KMS Control Encryption Context " + key, CONTROL, suite, d, d));
         for (Map<String, String> ec : VARIED_UTF8) {
           add.accept(positive("Generated KMS Basic Encryption Context " + key, ec, suite, d, d));
         }
-        add.accept(positive("Generated KMS Encryption Context With Replacement Char " + key, WITH_REPLACEMENT, suite, d, d));
+        add.accept(
+            positive(
+                "Generated KMS Encryption Context With Replacement Char " + key,
+                WITH_REPLACEMENT,
+                suite,
+                d,
+                d));
       }
     }
   }
@@ -213,8 +255,12 @@ final class CompleteVectors {
       for (String decrypt : MRK_KEYS) {
         for (AlgorithmSuite suite : TestVectors.allSuites()) {
           add.accept(
-            positive("Generated KMS MRK " + encrypt + "->" + decrypt, map(), suite, new KeyDescription.KmsMrk(encrypt), new KeyDescription.KmsMrk(decrypt))
-          );
+              positive(
+                  "Generated KMS MRK " + encrypt + "->" + decrypt,
+                  map(),
+                  suite,
+                  new KeyDescription.KmsMrk(encrypt),
+                  new KeyDescription.KmsMrk(decrypt)));
         }
       }
     }
@@ -222,16 +268,25 @@ final class CompleteVectors {
 
   // AllKmsMrkAwareDiscovery.
   private static void kmsMrkAwareDiscovery(Consumer<EncryptVector> add) {
-    List<Optional<KeyDescription.KmsMrkDiscovery.Filter>> filters = Arrays.asList(
-      Optional.of(new KeyDescription.KmsMrkDiscovery.Filter("aws", Collections.singletonList("658956600833"))),
-      Optional.empty()
-    );
+    List<Optional<KeyDescription.KmsMrkDiscovery.Filter>> filters =
+        Arrays.asList(
+            Optional.of(
+                new KeyDescription.KmsMrkDiscovery.Filter(
+                    "aws", Collections.singletonList("658956600833"))),
+            Optional.empty());
     for (String encrypt : MRK_KEYS) {
       for (Optional<KeyDescription.KmsMrkDiscovery.Filter> filter : filters) {
         KeyDescription decrypt = new KeyDescription.KmsMrkDiscovery("", "us-west-2", filter);
         String name =
-          "Generated Discovery KMS MRK " + encrypt + "->" +
-          (filter.isPresent() ? "Filter " + filter.get().partition + " " + String.join("", filter.get().accountIds) : "No Filter");
+            "Generated Discovery KMS MRK "
+                + encrypt
+                + "->"
+                + (filter.isPresent()
+                    ? "Filter "
+                        + filter.get().partition
+                        + " "
+                        + String.join("", filter.get().accountIds)
+                    : "No Filter");
         for (AlgorithmSuite suite : TestVectors.allSuites()) {
           add.accept(positive(name, map(), suite, new KeyDescription.KmsMrk(encrypt), decrypt));
         }
@@ -254,11 +309,23 @@ final class CompleteVectors {
   // AllKmsEcdh.
   private static void kmsEcdh(Consumer<EncryptVector> add) {
     for (String key : KeyDescription.KmsEcdh.CURVES) {
-      KeyDescription sender = new KeyDescription.KmsEcdh(key, key, "sender-material-public-key", "recipient-material-public-key", key, "static");
-      KeyDescription discovery = new KeyDescription.KmsEcdh("discovery", key, "discovery", "recipient-material-public-key", key, "discovery");
+      KeyDescription sender =
+          new KeyDescription.KmsEcdh(
+              key,
+              key,
+              "sender-material-public-key",
+              "recipient-material-public-key",
+              key,
+              "static");
+      KeyDescription discovery =
+          new KeyDescription.KmsEcdh(
+              "discovery", key, "discovery", "recipient-material-public-key", key, "discovery");
       for (AlgorithmSuite suite : TestVectors.allSuites()) {
-        add.accept(positive("AWS KMS ECDH Static " + key + " " + key, map(), suite, sender, sender));
-        add.accept(positive("AWS KMS ECDH Discovery " + key + " discovery", map(), suite, sender, discovery));
+        add.accept(
+            positive("AWS KMS ECDH Static " + key + " " + key, map(), suite, sender, sender));
+        add.accept(
+            positive(
+                "AWS KMS ECDH Discovery " + key + " discovery", map(), suite, sender, discovery));
       }
     }
   }
@@ -271,67 +338,90 @@ final class CompleteVectors {
     }
   }
 
-  private static final AlgorithmSuite STATIC_SUITE = EsdkAlgorithmSuite.ALG_AES_128_GCM_IV12_TAG16_NO_KDF;
-  private static final KeyDescription STATIC_PLAINTEXT_DATA_KEY = new KeyDescription.Static("static-plaintext-data-key");
-  private static final KeyDescription STATIC_NO_PLAINTEXT_DATA_KEY = new KeyDescription.Static("no-plaintext-data-key");
+  private static final AlgorithmSuite STATIC_SUITE =
+      EsdkAlgorithmSuite.ALG_AES_128_GCM_IV12_TAG16_NO_KDF;
+  private static final KeyDescription STATIC_PLAINTEXT_DATA_KEY =
+      new KeyDescription.Static("static-plaintext-data-key");
+  private static final KeyDescription STATIC_NO_PLAINTEXT_DATA_KEY =
+      new KeyDescription.Static("no-plaintext-data-key");
   // AllDefaultCmm.RawAesKeyring: the last AES key name.
   private static final String DEFAULT_CMM_AES_KEY = AES_KEY_NAMES.get(AES_KEY_NAMES.size() - 1);
-  private static final KeyDescription RAW_AES = new KeyDescription.RawAes(DEFAULT_CMM_AES_KEY, "aws-raw-vectors-persistent-" + DEFAULT_CMM_AES_KEY);
+  private static final KeyDescription RAW_AES =
+      new KeyDescription.RawAes(
+          DEFAULT_CMM_AES_KEY, "aws-raw-vectors-persistent-" + DEFAULT_CMM_AES_KEY);
   private static final Map<String, String> ROOT_CONTEXT = map("a", "a", "b", "b");
   private static final Map<String, String> DISJOINT_CONTEXT = map("a", "c", "b", "c", "c", "c");
 
   // AllDefaultCmm.
   private static void defaultCmm(Consumer<EncryptVector> add) {
-    add.accept(positive("Simplest possible happy path", map(), STATIC_SUITE, STATIC_PLAINTEXT_DATA_KEY, STATIC_PLAINTEXT_DATA_KEY));
-    add.accept(positive("SurrogatePair Encryption Context Test", map(PSI, PSI), STATIC_SUITE, RAW_AES, RAW_AES));
     add.accept(
-      EncryptVector.generated(
-        EncryptKind.NEGATIVE_ENCRYPT,
-        "Missing plaintext data key on decrypt",
-        map(),
-        STATIC_SUITE,
-        null,
-        null,
-        STATIC_NO_PLAINTEXT_DATA_KEY,
-        null,
-        "No plaintext data key on encrypt fails"
-      )
-    );
+        positive(
+            "Simplest possible happy path",
+            map(),
+            STATIC_SUITE,
+            STATIC_PLAINTEXT_DATA_KEY,
+            STATIC_PLAINTEXT_DATA_KEY));
     add.accept(
-      EncryptVector.generated(
-        EncryptKind.NEGATIVE_DECRYPT,
-        "Missing plaintext data key on decrypt",
-        map(),
-        STATIC_SUITE,
-        null,
-        null,
-        STATIC_PLAINTEXT_DATA_KEY,
-        STATIC_NO_PLAINTEXT_DATA_KEY,
-        "No plaintext data key on encrypt fails"
-      )
-    );
+        positive(
+            "SurrogatePair Encryption Context Test",
+            map(PSI, PSI),
+            STATIC_SUITE,
+            RAW_AES,
+            RAW_AES));
+    add.accept(
+        EncryptVector.generated(
+            EncryptKind.NEGATIVE_ENCRYPT,
+            "Missing plaintext data key on decrypt",
+            map(),
+            STATIC_SUITE,
+            null,
+            null,
+            STATIC_NO_PLAINTEXT_DATA_KEY,
+            null,
+            "No plaintext data key on encrypt fails"));
+    add.accept(
+        EncryptVector.generated(
+            EncryptKind.NEGATIVE_DECRYPT,
+            "Missing plaintext data key on decrypt",
+            map(),
+            STATIC_SUITE,
+            null,
+            null,
+            STATIC_PLAINTEXT_DATA_KEY,
+            STATIC_NO_PLAINTEXT_DATA_KEY,
+            "No plaintext data key on encrypt fails"));
     requiredAndReproduced(add, ROOT_CONTEXT, true, required -> RAW_AES);
   }
 
   // AllRequiredEncryptionContextCmm.
   private static void requiredEncryptionContextCmm(Consumer<EncryptVector> add) {
     KeyDescription kms = new KeyDescription.Kms("us-west-2-decryptable");
-    requiredAndReproduced(add, ROOT_CONTEXT, false, required -> new KeyDescription.RequiredEncryptionContext(RAW_AES, required));
-    successOnly(add, map("a", "a", PSI, PSI), required -> new KeyDescription.RequiredEncryptionContext(kms, required));
-    successOnly(add, map("a", "a", REPLACEMENT_CHAR, REPLACEMENT_CHAR), required -> new KeyDescription.RequiredEncryptionContext(kms, required));
+    requiredAndReproduced(
+        add,
+        ROOT_CONTEXT,
+        false,
+        required -> new KeyDescription.RequiredEncryptionContext(RAW_AES, required));
+    successOnly(
+        add,
+        map("a", "a", PSI, PSI),
+        required -> new KeyDescription.RequiredEncryptionContext(kms, required));
+    successOnly(
+        add,
+        map("a", "a", REPLACEMENT_CHAR, REPLACEMENT_CHAR),
+        required -> new KeyDescription.RequiredEncryptionContext(kms, required));
   }
 
   /**
-   * SuccessTestingRequiredEncryptionContextKeysReproducedEncryptionContext and FailureBadReproducedEncryptionContext:
-   * every required key subset (the empty one only for the default CMM), with every reproduced context that covers it,
-   * and then with every reproduced context made wrong by a disjoint context.
+   * SuccessTestingRequiredEncryptionContextKeysReproducedEncryptionContext and
+   * FailureBadReproducedEncryptionContext: every required key subset (the empty one only for the
+   * default CMM), with every reproduced context that covers it, and then with every reproduced
+   * context made wrong by a disjoint context.
    */
   private static void requiredAndReproduced(
-    Consumer<EncryptVector> add,
-    Map<String, String> context,
-    boolean emptyRequired,
-    java.util.function.Function<List<String>, KeyDescription> description
-  ) {
+      Consumer<EncryptVector> add,
+      Map<String, String> context,
+      boolean emptyRequired,
+      java.util.function.Function<List<String>, KeyDescription> description) {
     successOnly(add, context, emptyRequired, description);
     for (Map<String, String> requiredSubset : subsets(context)) {
       if (!emptyRequired && requiredSubset.isEmpty()) {
@@ -347,37 +437,33 @@ final class CompleteVectors {
           Map<String, String> reproduced = new LinkedHashMap<>(subset);
           reproduced.putAll(incorrect);
           add.accept(
-            EncryptVector.generated(
-              EncryptKind.NEGATIVE_DECRYPT,
-              "Failure of reproducedEncryptionContext",
-              context,
-              STATIC_SUITE,
-              required,
-              reproduced,
-              d,
-              d,
-              "The reproducedEncryptionContext is not correct"
-            )
-          );
+              EncryptVector.generated(
+                  EncryptKind.NEGATIVE_DECRYPT,
+                  "Failure of reproducedEncryptionContext",
+                  context,
+                  STATIC_SUITE,
+                  required,
+                  reproduced,
+                  d,
+                  d,
+                  "The reproducedEncryptionContext is not correct"));
         }
       }
     }
   }
 
   private static void successOnly(
-    Consumer<EncryptVector> add,
-    Map<String, String> context,
-    java.util.function.Function<List<String>, KeyDescription> description
-  ) {
+      Consumer<EncryptVector> add,
+      Map<String, String> context,
+      java.util.function.Function<List<String>, KeyDescription> description) {
     successOnly(add, context, false, description);
   }
 
   private static void successOnly(
-    Consumer<EncryptVector> add,
-    Map<String, String> context,
-    boolean emptyRequired,
-    java.util.function.Function<List<String>, KeyDescription> description
-  ) {
+      Consumer<EncryptVector> add,
+      Map<String, String> context,
+      boolean emptyRequired,
+      java.util.function.Function<List<String>, KeyDescription> description) {
     for (Map<String, String> requiredSubset : subsets(context)) {
       if (!emptyRequired && requiredSubset.isEmpty()) {
         continue;
@@ -389,18 +475,16 @@ final class CompleteVectors {
           continue;
         }
         add.accept(
-          EncryptVector.generated(
-            EncryptKind.POSITIVE,
-            "Success testing requiredEncryptionContextKeys/reproducedEncryptionContext",
-            context,
-            STATIC_SUITE,
-            required,
-            reproduced,
-            d,
-            d,
-            null
-          )
-        );
+            EncryptVector.generated(
+                EncryptKind.POSITIVE,
+                "Success testing requiredEncryptionContextKeys/reproducedEncryptionContext",
+                context,
+                STATIC_SUITE,
+                required,
+                reproduced,
+                d,
+                d,
+                null));
       }
     }
   }

@@ -7,8 +7,8 @@ import software.amazon.cryptography.oldapi.materialproviders.model.GetBranchKeyI
 import software.amazon.cryptography.oldapi.materialproviders.model.GetBranchKeyIdOutput;
 
 /**
- * Test adapter: the old wrapper type, delegating to the wrapped implementation.
- * Written for this module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
+ * Test adapter: the old wrapper type, delegating to the wrapped implementation. Written for this
+ * module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
  */
 public final class BranchKeyIdSupplier implements IBranchKeyIdSupplier {
 
@@ -20,9 +20,7 @@ public final class BranchKeyIdSupplier implements IBranchKeyIdSupplier {
 
   public static <I extends IBranchKeyIdSupplier> BranchKeyIdSupplier wrap(I iBranchKeyIdSupplier) {
     Objects.requireNonNull(
-      iBranchKeyIdSupplier,
-      "Missing value for required argument `iBranchKeyIdSupplier`"
-    );
+        iBranchKeyIdSupplier, "Missing value for required argument `iBranchKeyIdSupplier`");
     if (iBranchKeyIdSupplier instanceof BranchKeyIdSupplier) {
       return ((BranchKeyIdSupplier) iBranchKeyIdSupplier);
     }
@@ -30,10 +28,13 @@ public final class BranchKeyIdSupplier implements IBranchKeyIdSupplier {
   }
 
   /**
-   * Given the Encryption Context associated with this encryption or decryption, returns the branch key that should be responsible for unwrapping or wrapping the data key.
+   * Given the Encryption Context associated with this encryption or decryption, returns the branch
+   * key that should be responsible for unwrapping or wrapping the data key.
    *
-   * @param input Inputs for determining the Branch Key which should be used to wrap or unwrap the data key for this encryption or decryption
-   * @return Outputs for the Branch Key responsible for wrapping or unwrapping the data key in this encryption or decryption.
+   * @param input Inputs for determining the Branch Key which should be used to wrap or unwrap the
+   *     data key for this encryption or decryption
+   * @return Outputs for the Branch Key responsible for wrapping or unwrapping the data key in this
+   *     encryption or decryption.
    */
   public GetBranchKeyIdOutput GetBranchKeyId(GetBranchKeyIdInput input) {
     return this._impl.GetBranchKeyId(input);

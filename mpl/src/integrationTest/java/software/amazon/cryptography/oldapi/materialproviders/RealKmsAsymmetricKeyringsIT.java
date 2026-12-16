@@ -62,12 +62,14 @@ import software.amazon.cryptography.oldapi.primitives.model.ECDHCurveSpec;
 class RealKmsAsymmetricKeyringsIT {
 
   private static final ECDHCurveSpec P256 = ECDHCurveSpec.ECC_NIST_P256;
-  private static final List<EncryptionAlgorithmSpec> OAEP = Arrays.asList(EncryptionAlgorithmSpec.RSAES_OAEP_SHA_1, EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256);
+  private static final List<EncryptionAlgorithmSpec> OAEP =
+      Arrays.asList(
+          EncryptionAlgorithmSpec.RSAES_OAEP_SHA_1, EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256);
   // The KMS RSA keyring refuses signing suites, so a DB-ESDK suite without ECDSA is added for it.
-  private static final AlgorithmSuiteId DBE_NOT_SIGNING = AlgorithmSuiteId
-    .builder()
-    .DBE(DBEAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384)
-    .build();
+  private static final AlgorithmSuiteId DBE_NOT_SIGNING =
+      AlgorithmSuiteId.builder()
+          .DBE(DBEAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384)
+          .build();
 
   private static RealAws aws;
   private static KmsClient kms;
@@ -100,9 +102,10 @@ class RealKmsAsymmetricKeyringsIT {
       Pair otherPadding = rsa(null, aws.rsa, OAEP.get(1 - OAEP.indexOf(algorithm)), kms);
       Pair otherRegion = rsa(null, aws.rsa, algorithm, replicaKms);
       for (AlgorithmSuiteId suite : suites) {
-        for (boolean withDataKey : new boolean[] { false, true }) {
+        for (boolean withDataKey : new boolean[] {false, true}) {
           EncryptionMaterials start = encryptionMaterials(suite, map("a", "b"), withDataKey);
-          String context = algorithm + " " + ReferenceMpl.describe(suite) + " data key " + withDataKey;
+          String context =
+              algorithm + " " + ReferenceMpl.describe(suite) + " data key " + withDataKey;
           assertSameEncrypt(outcomes, decryptOnly, start, KMS, context + " decrypt only");
           if (assertSameEncrypt(outcomes, keyring, start, KMS, context).startsWith("throws")) {
             continue;
@@ -110,15 +113,23 @@ class RealKmsAsymmetricKeyringsIT {
           List<EncryptionMaterials> results = new ArrayList<>(encryptedByBoth(keyring, start));
           results.addAll(encryptedByBoth(encryptOnly, start));
           assertEachDecrypts(outcomes, results, Arrays.asList(keyring, decryptOnly), context);
-          assertEachFails(outcomes, results, Arrays.asList(otherPadding, otherRegion, encryptOnly), context);
+          assertEachFails(
+              outcomes, results, Arrays.asList(otherPadding, otherRegion, encryptOnly), context);
           for (EncryptionMaterials result : results) {
             // The encryption context is bound by the OAEP label digest, not sent to KMS.
-            String failed = assertSameDecrypt(outcomes, keyring, decryptionMaterials(result, map("a", "c")), result.encryptedDataKeys(), context + " other context");
+            String failed =
+                assertSameDecrypt(
+                    outcomes,
+                    keyring,
+                    decryptionMaterials(result, map("a", "c")),
+                    result.encryptedDataKeys(),
+                    context + " other context");
             assertTrue(failed.startsWith("throws"), failed);
           }
         }
         if (!suite.equals(RealAws.COMMITTING_SIGNING) && !suite.equals(RealAws.DBE)) {
-          assertCmmRoundTrip(reference, outcomes, keyring, decryptOnly, suite, KMS, "RSA " + algorithm);
+          assertCmmRoundTrip(
+              reference, outcomes, keyring, decryptOnly, suite, KMS, "RSA " + algorithm);
         }
       }
     }
@@ -134,27 +145,49 @@ class RealKmsAsymmetricKeyringsIT {
     Pair keyring = rsa(pem, aws.rsa, EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256, kms);
     KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
     generator.initialize(2048);
-    Pair otherPublicKey = rsa(pem(generator.generateKeyPair().getPublic().getEncoded()), aws.rsa, EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256, null);
+    Pair otherPublicKey =
+        rsa(
+            pem(generator.generateKeyPair().getPublic().getEncoded()),
+            aws.rsa,
+            EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256,
+            null);
     Pair symmetric = rsa(null, aws.sym, EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256, kms);
     for (AlgorithmSuiteId suite : Arrays.asList(RealAws.NON_COMMITTING, DBE_NOT_SIGNING)) {
       String label = ReferenceMpl.describe(suite);
-      EncryptionMaterials encrypted = keyring.nativeEncrypt(encryptionMaterials(suite, map("a", "b"), false));
+      EncryptionMaterials encrypted =
+          keyring.nativeEncrypt(encryptionMaterials(suite, map("a", "b"), false));
       EncryptedDataKey good = encrypted.encryptedDataKeys().get(0);
       byte[] ciphertext = array(good.ciphertext());
       byte[] info = array(good.keyProviderInfo());
       DecryptionMaterials materials = decryptionMaterials(encrypted);
       Map<String, List<EncryptedDataKey>> edkLists = new LinkedHashMap<>();
-      edkLists.put("last byte flipped", Collections.singletonList(edk("aws-kms-rsa", info, flip(ciphertext, ciphertext.length - 1))));
-      edkLists.put("first byte flipped", Collections.singletonList(edk("aws-kms-rsa", info, flip(ciphertext, 0))));
-      edkLists.put("truncated", Collections.singletonList(edk("aws-kms-rsa", info, Arrays.copyOf(ciphertext, 255))));
+      edkLists.put(
+          "last byte flipped",
+          Collections.singletonList(
+              edk("aws-kms-rsa", info, flip(ciphertext, ciphertext.length - 1))));
+      edkLists.put(
+          "first byte flipped",
+          Collections.singletonList(edk("aws-kms-rsa", info, flip(ciphertext, 0))));
+      edkLists.put(
+          "truncated",
+          Collections.singletonList(edk("aws-kms-rsa", info, Arrays.copyOf(ciphertext, 255))));
       edkLists.put("empty", Collections.singletonList(edk("aws-kms-rsa", info, new byte[0])));
-      edkLists.put("for another public key", otherPublicKey.nativeEncrypt(encryptionMaterials(suite, map("a", "b"), false)).encryptedDataKeys());
+      edkLists.put(
+          "for another public key",
+          otherPublicKey
+              .nativeEncrypt(encryptionMaterials(suite, map("a", "b"), false))
+              .encryptedDataKeys());
       for (Map.Entry<String, List<EncryptedDataKey>> edks : edkLists.entrySet()) {
-        String failed = assertSameDecrypt(outcomes, keyring, materials, edks.getValue(), label + " " + edks.getKey());
+        String failed =
+            assertSameDecrypt(
+                outcomes, keyring, materials, edks.getValue(), label + " " + edks.getKey());
         assertTrue(failed.startsWith("throws"), failed);
       }
-      List<EncryptedDataKey> forSymmetric = Collections.singletonList(edk("aws-kms-rsa", aws.sym.getBytes(StandardCharsets.UTF_8), ciphertext));
-      String failed = assertSameDecrypt(outcomes, symmetric, materials, forSymmetric, label + " symmetric key");
+      List<EncryptedDataKey> forSymmetric =
+          Collections.singletonList(
+              edk("aws-kms-rsa", aws.sym.getBytes(StandardCharsets.UTF_8), ciphertext));
+      String failed =
+          assertSameDecrypt(outcomes, symmetric, materials, forSymmetric, label + " symmetric key");
       assertTrue(failed.startsWith("throws"), failed);
     }
   }
@@ -167,53 +200,83 @@ class RealKmsAsymmetricKeyringsIT {
     Pair toItselfWithKey = kmsEcdh(kmsPrivate(aws.ecc, eccPublic, eccPublic), kms);
     Pair toLocal = kmsEcdh(kmsPrivate(aws.ecc, null, local.senderPublic), kms);
     Pair discovery = kmsEcdh(discovery(aws.ecc), kms);
-    Pair localToKms = rawEcdh(
-      RawEcdhStaticConfigurations
-        .builder()
-        .RawPrivateKeyToStaticPublicKey(
-          RawPrivateKeyToStaticPublicKeyInput.builder().senderStaticPrivateKey(ByteBuffer.wrap(local.senderPrivate)).recipientPublicKey(ByteBuffer.wrap(eccPublic)).build()
-        )
-        .build()
-    );
-    Pair ephemeralToKms = rawEcdh(
-      RawEcdhStaticConfigurations
-        .builder()
-        .EphemeralPrivateKeyToStaticPublicKey(EphemeralPrivateKeyToStaticPublicKeyInput.builder().recipientPublicKey(ByteBuffer.wrap(eccPublic)).build())
-        .build()
-    );
-    Pair localDiscovery = rawEcdh(
-      RawEcdhStaticConfigurations
-        .builder()
-        .PublicKeyDiscovery(PublicKeyDiscoveryInput.builder().recipientStaticPrivateKey(ByteBuffer.wrap(local.senderPrivate)).build())
-        .build()
-    );
-    // A static keyring whose public key is given makes its first KMS call when it derives the secret.
+    Pair localToKms =
+        rawEcdh(
+            RawEcdhStaticConfigurations.builder()
+                .RawPrivateKeyToStaticPublicKey(
+                    RawPrivateKeyToStaticPublicKeyInput.builder()
+                        .senderStaticPrivateKey(ByteBuffer.wrap(local.senderPrivate))
+                        .recipientPublicKey(ByteBuffer.wrap(eccPublic))
+                        .build())
+                .build());
+    Pair ephemeralToKms =
+        rawEcdh(
+            RawEcdhStaticConfigurations.builder()
+                .EphemeralPrivateKeyToStaticPublicKey(
+                    EphemeralPrivateKeyToStaticPublicKeyInput.builder()
+                        .recipientPublicKey(ByteBuffer.wrap(eccPublic))
+                        .build())
+                .build());
+    Pair localDiscovery =
+        rawEcdh(
+            RawEcdhStaticConfigurations.builder()
+                .PublicKeyDiscovery(
+                    PublicKeyDiscoveryInput.builder()
+                        .recipientStaticPrivateKey(ByteBuffer.wrap(local.senderPrivate))
+                        .build())
+                .build());
+    // A static keyring whose public key is given makes its first KMS call when it derives the
+    // secret.
     Pair otherRegion = kmsEcdh(kmsPrivate(aws.ecc, eccPublic, eccPublic), replicaKms);
 
     Map<String, Pair> encryptors = new LinkedHashMap<>();
     Map<Pair, List<List<Pair>>> cases = new LinkedHashMap<>();
     encryptors.put("KMS key to itself", toItself);
-    cases.put(toItself, Arrays.asList(Arrays.asList(toItself, toItselfWithKey, discovery), Arrays.asList(toLocal, localDiscovery, otherRegion)));
+    cases.put(
+        toItself,
+        Arrays.asList(
+            Arrays.asList(toItself, toItselfWithKey, discovery),
+            Arrays.asList(toLocal, localDiscovery, otherRegion)));
     encryptors.put("KMS key to itself, public key given", toItselfWithKey);
-    cases.put(toItselfWithKey, Arrays.asList(Arrays.asList(toItself, discovery), Collections.singletonList(toLocal)));
+    cases.put(
+        toItselfWithKey,
+        Arrays.asList(Arrays.asList(toItself, discovery), Collections.singletonList(toLocal)));
     encryptors.put("KMS key to a local key", toLocal);
-    cases.put(toLocal, Arrays.asList(Arrays.asList(toLocal, localDiscovery), Arrays.asList(discovery, toItself)));
+    cases.put(
+        toLocal,
+        Arrays.asList(Arrays.asList(toLocal, localDiscovery), Arrays.asList(discovery, toItself)));
     encryptors.put("local key to the KMS key", localToKms);
-    cases.put(localToKms, Arrays.asList(Arrays.asList(toLocal, discovery), Collections.singletonList(toItself)));
+    cases.put(
+        localToKms,
+        Arrays.asList(Arrays.asList(toLocal, discovery), Collections.singletonList(toItself)));
     encryptors.put("ephemeral key to the KMS key", ephemeralToKms);
-    cases.put(ephemeralToKms, Arrays.asList(Collections.singletonList(discovery), Arrays.asList(toLocal, toItself)));
+    cases.put(
+        ephemeralToKms,
+        Arrays.asList(Collections.singletonList(discovery), Arrays.asList(toLocal, toItself)));
     for (Map.Entry<String, Pair> encryptor : encryptors.entrySet()) {
-      Mask mask = binaryInfo(encryptor.getValue() == ephemeralToKms ? RawEcdhKeyringTest.compressedLength(P256) : 0);
+      Mask mask =
+          binaryInfo(
+              encryptor.getValue() == ephemeralToKms
+                  ? RawEcdhKeyringTest.compressedLength(P256)
+                  : 0);
       for (AlgorithmSuiteId suite : RealAws.SUITES) {
-        for (boolean withDataKey : new boolean[] { false, true }) {
+        for (boolean withDataKey : new boolean[] {false, true}) {
           EncryptionMaterials start = encryptionMaterials(suite, map("a", "b"), withDataKey);
-          String context = encryptor.getKey() + " " + ReferenceMpl.describe(suite) + " data key " + withDataKey;
+          String context =
+              encryptor.getKey() + " " + ReferenceMpl.describe(suite) + " data key " + withDataKey;
           assertSameEncrypt(outcomes, encryptor.getValue(), start, mask, context);
           List<EncryptionMaterials> results = encryptedByBoth(encryptor.getValue(), start);
           assertEachDecrypts(outcomes, results, cases.get(encryptor.getValue()).get(0), context);
           assertEachFails(outcomes, results, cases.get(encryptor.getValue()).get(1), context);
         }
-        assertCmmRoundTrip(reference, outcomes, encryptor.getValue(), cases.get(encryptor.getValue()).get(0).get(0), suite, mask, encryptor.getKey());
+        assertCmmRoundTrip(
+            reference,
+            outcomes,
+            encryptor.getValue(),
+            cases.get(encryptor.getValue()).get(0).get(0),
+            suite,
+            mask,
+            encryptor.getKey());
       }
     }
     outcomes.assertBothSeen("OnDecrypt");
@@ -234,52 +297,89 @@ class RealKmsAsymmetricKeyringsIT {
     creates.put("static, RSA sender", input(kmsPrivate(aws.rsa, null, eccPublic), kms));
     creates.put("static, other Region", input(kmsPrivate(aws.ecc, null, eccPublic), replicaKms));
     creates.put("static, RSA recipient", input(kmsPrivate(aws.ecc, null, publicKey(aws.rsa)), kms));
-    // GetPublicKey answers with the key ARN, which the keyring requires to equal the configured identifier.
+    // GetPublicKey answers with the key ARN, which the keyring requires to equal the configured
+    // identifier.
     creates.put("static, key id", input(kmsPrivate(RealAws.keyId(aws.ecc), null, eccPublic), kms));
     for (Map.Entry<String, CreateAwsKmsEcdhKeyringInput> create : creates.entrySet()) {
       RealAws.assertSame(
-        outcomes,
-        "CreateAwsKmsEcdhKeyring",
-        () -> AwsKmsKeyringTest.created(ReferenceMpl.call(reference, "CreateAwsKmsEcdhKeyring", create.getValue())),
-        () -> AwsKmsKeyringTest.created(KeyringTests.MPL.CreateAwsKmsEcdhKeyring(create.getValue())),
-        create.getKey()
-      );
+          outcomes,
+          "CreateAwsKmsEcdhKeyring",
+          () ->
+              AwsKmsKeyringTest.created(
+                  ReferenceMpl.call(reference, "CreateAwsKmsEcdhKeyring", create.getValue())),
+          () ->
+              AwsKmsKeyringTest.created(
+                  KeyringTests.MPL.CreateAwsKmsEcdhKeyring(create.getValue())),
+          create.getKey());
     }
     outcomes.assertBothSeen("CreateAwsKmsEcdhKeyring");
 
     Pair keyring = kmsEcdh(kmsPrivate(aws.ecc, null, eccPublic), kms);
-    // Sender keys given, so creation makes no KMS call; the secret is derived with the wrong key or Region.
+    // Sender keys given, so creation makes no KMS call; the secret is derived with the wrong key or
+    // Region.
     Map<String, Pair> deriveFails = new LinkedHashMap<>();
     deriveFails.put("other Region", kmsEcdh(kmsPrivate(aws.ecc, eccPublic, eccPublic), replicaKms));
-    deriveFails.put("symmetric key as the sender", kmsEcdh(kmsPrivate(aws.sym, eccPublic, eccPublic), kms));
-    deriveFails.put("RSA key as the sender", kmsEcdh(kmsPrivate(aws.rsa, eccPublic, eccPublic), kms));
+    deriveFails.put(
+        "symmetric key as the sender", kmsEcdh(kmsPrivate(aws.sym, eccPublic, eccPublic), kms));
+    deriveFails.put(
+        "RSA key as the sender", kmsEcdh(kmsPrivate(aws.rsa, eccPublic, eccPublic), kms));
     for (AlgorithmSuiteId suite : RealAws.SUITES) {
       String label = ReferenceMpl.describe(suite);
       for (Map.Entry<String, Pair> failing : deriveFails.entrySet()) {
-        String failed = assertSameEncrypt(outcomes, failing.getValue(), encryptionMaterials(suite, map("a", "b"), false), binaryInfo(0), label + " " + failing.getKey());
+        String failed =
+            assertSameEncrypt(
+                outcomes,
+                failing.getValue(),
+                encryptionMaterials(suite, map("a", "b"), false),
+                binaryInfo(0),
+                label + " " + failing.getKey());
         assertTrue(failed.startsWith("throws"), failed);
       }
-      EncryptionMaterials encrypted = keyring.nativeEncrypt(encryptionMaterials(suite, map("a", "b"), false));
+      EncryptionMaterials encrypted =
+          keyring.nativeEncrypt(encryptionMaterials(suite, map("a", "b"), false));
       DecryptionMaterials materials = decryptionMaterials(encrypted);
       for (Map.Entry<String, Pair> failing : deriveFails.entrySet()) {
-        String failed = assertSameDecrypt(outcomes, failing.getValue(), materials, encrypted.encryptedDataKeys(), label + " " + failing.getKey());
+        String failed =
+            assertSameDecrypt(
+                outcomes,
+                failing.getValue(),
+                materials,
+                encrypted.encryptedDataKeys(),
+                label + " " + failing.getKey());
         assertTrue(failed.startsWith("throws"), failed);
       }
       EncryptedDataKey good = encrypted.encryptedDataKeys().get(0);
       byte[] ciphertext = array(good.ciphertext());
       byte[] info = array(good.keyProviderInfo());
       Map<String, List<EncryptedDataKey>> edkLists = new LinkedHashMap<>();
-      edkLists.put("last byte flipped", Collections.singletonList(edk("aws-kms-ecdh", info, flip(ciphertext, ciphertext.length - 1))));
-      edkLists.put("truncated", Collections.singletonList(edk("aws-kms-ecdh", info, Arrays.copyOf(ciphertext, 40))));
-      edkLists.put("sender key flipped", Collections.singletonList(edk("aws-kms-ecdh", flip(info, info.length - 1), ciphertext)));
+      edkLists.put(
+          "last byte flipped",
+          Collections.singletonList(
+              edk("aws-kms-ecdh", info, flip(ciphertext, ciphertext.length - 1))));
+      edkLists.put(
+          "truncated",
+          Collections.singletonList(edk("aws-kms-ecdh", info, Arrays.copyOf(ciphertext, 40))));
+      edkLists.put(
+          "sender key flipped",
+          Collections.singletonList(edk("aws-kms-ecdh", flip(info, info.length - 1), ciphertext)));
       for (Pair decryptor : Arrays.asList(keyring, kmsEcdh(discovery(aws.ecc), kms))) {
         for (Map.Entry<String, List<EncryptedDataKey>> edks : edkLists.entrySet()) {
-          String failed = assertSameDecrypt(outcomes, decryptor, materials, edks.getValue(), label + " " + edks.getKey());
+          String failed =
+              assertSameDecrypt(
+                  outcomes, decryptor, materials, edks.getValue(), label + " " + edks.getKey());
           assertTrue(failed.startsWith("throws"), failed);
         }
-        String otherContext = assertSameDecrypt(outcomes, decryptor, decryptionMaterials(encrypted, map("a", "c")), encrypted.encryptedDataKeys(), label + " other context");
+        String otherContext =
+            assertSameDecrypt(
+                outcomes,
+                decryptor,
+                decryptionMaterials(encrypted, map("a", "c")),
+                encrypted.encryptedDataKeys(),
+                label + " other context");
         assertTrue(otherContext.startsWith("throws"), otherContext);
-        assertFalse(assertSameDecrypt(outcomes, decryptor, materials, encrypted.encryptedDataKeys(), label).startsWith("throws"));
+        assertFalse(
+            assertSameDecrypt(outcomes, decryptor, materials, encrypted.encryptedDataKeys(), label)
+                .startsWith("throws"));
       }
     }
   }
@@ -289,50 +389,66 @@ class RealKmsAsymmetricKeyringsIT {
   }
 
   private static byte[] pem(byte[] der) {
-    String base64 = Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.US_ASCII)).encodeToString(der);
-    return ("-----BEGIN PUBLIC KEY-----\n" + base64 + "\n-----END PUBLIC KEY-----\n").getBytes(StandardCharsets.US_ASCII);
+    String base64 =
+        Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.US_ASCII)).encodeToString(der);
+    return ("-----BEGIN PUBLIC KEY-----\n" + base64 + "\n-----END PUBLIC KEY-----\n")
+        .getBytes(StandardCharsets.US_ASCII);
   }
 
-  private Pair rsa(byte[] publicKey, String keyId, EncryptionAlgorithmSpec algorithm, KmsClient client) {
-    CreateAwsKmsRsaKeyringInput input = CreateAwsKmsRsaKeyringInput
-      .builder()
-      .publicKey(publicKey == null ? null : ByteBuffer.wrap(publicKey))
-      .kmsKeyId(keyId)
-      .encryptionAlgorithm(algorithm)
-      .kmsClient(client)
-      .build();
-    return new Pair(KeyringTests.MPL.CreateAwsKmsRsaKeyring(input), ReferenceMpl.call(reference, "CreateAwsKmsRsaKeyring", input));
+  private Pair rsa(
+      byte[] publicKey, String keyId, EncryptionAlgorithmSpec algorithm, KmsClient client) {
+    CreateAwsKmsRsaKeyringInput input =
+        CreateAwsKmsRsaKeyringInput.builder()
+            .publicKey(publicKey == null ? null : ByteBuffer.wrap(publicKey))
+            .kmsKeyId(keyId)
+            .encryptionAlgorithm(algorithm)
+            .kmsClient(client)
+            .build();
+    return new Pair(
+        KeyringTests.MPL.CreateAwsKmsRsaKeyring(input),
+        ReferenceMpl.call(reference, "CreateAwsKmsRsaKeyring", input));
   }
 
   private Pair kmsEcdh(KmsEcdhStaticConfigurations scheme, KmsClient client) {
     CreateAwsKmsEcdhKeyringInput input = input(scheme, client);
-    return new Pair(KeyringTests.MPL.CreateAwsKmsEcdhKeyring(input), ReferenceMpl.call(reference, "CreateAwsKmsEcdhKeyring", input));
+    return new Pair(
+        KeyringTests.MPL.CreateAwsKmsEcdhKeyring(input),
+        ReferenceMpl.call(reference, "CreateAwsKmsEcdhKeyring", input));
   }
 
   private Pair rawEcdh(RawEcdhStaticConfigurations scheme) {
-    CreateRawEcdhKeyringInput input = CreateRawEcdhKeyringInput.builder().curveSpec(P256).KeyAgreementScheme(scheme).build();
-    return new Pair(KeyringTests.MPL.CreateRawEcdhKeyring(input), ReferenceMpl.call(reference, "CreateRawEcdhKeyring", input));
+    CreateRawEcdhKeyringInput input =
+        CreateRawEcdhKeyringInput.builder().curveSpec(P256).KeyAgreementScheme(scheme).build();
+    return new Pair(
+        KeyringTests.MPL.CreateRawEcdhKeyring(input),
+        ReferenceMpl.call(reference, "CreateRawEcdhKeyring", input));
   }
 
-  private static CreateAwsKmsEcdhKeyringInput input(KmsEcdhStaticConfigurations scheme, KmsClient client) {
-    return CreateAwsKmsEcdhKeyringInput.builder().curveSpec(P256).KeyAgreementScheme(scheme).kmsClient(client).build();
+  private static CreateAwsKmsEcdhKeyringInput input(
+      KmsEcdhStaticConfigurations scheme, KmsClient client) {
+    return CreateAwsKmsEcdhKeyringInput.builder()
+        .curveSpec(P256)
+        .KeyAgreementScheme(scheme)
+        .kmsClient(client)
+        .build();
   }
 
   private static KmsEcdhStaticConfigurations discovery(String recipient) {
-    return KmsEcdhStaticConfigurations.builder().KmsPublicKeyDiscovery(KmsPublicKeyDiscoveryInput.builder().recipientKmsIdentifier(recipient).build()).build();
+    return KmsEcdhStaticConfigurations.builder()
+        .KmsPublicKeyDiscovery(
+            KmsPublicKeyDiscoveryInput.builder().recipientKmsIdentifier(recipient).build())
+        .build();
   }
 
-  private static KmsEcdhStaticConfigurations kmsPrivate(String sender, byte[] senderPublicKey, byte[] recipientPublicKey) {
-    return KmsEcdhStaticConfigurations
-      .builder()
-      .KmsPrivateKeyToStaticPublicKey(
-        KmsPrivateKeyToStaticPublicKeyInput
-          .builder()
-          .senderKmsIdentifier(sender)
-          .senderPublicKey(senderPublicKey == null ? null : ByteBuffer.wrap(senderPublicKey))
-          .recipientPublicKey(ByteBuffer.wrap(recipientPublicKey))
-          .build()
-      )
-      .build();
+  private static KmsEcdhStaticConfigurations kmsPrivate(
+      String sender, byte[] senderPublicKey, byte[] recipientPublicKey) {
+    return KmsEcdhStaticConfigurations.builder()
+        .KmsPrivateKeyToStaticPublicKey(
+            KmsPrivateKeyToStaticPublicKeyInput.builder()
+                .senderKmsIdentifier(sender)
+                .senderPublicKey(senderPublicKey == null ? null : ByteBuffer.wrap(senderPublicKey))
+                .recipientPublicKey(ByteBuffer.wrap(recipientPublicKey))
+                .build())
+        .build();
   }
 }

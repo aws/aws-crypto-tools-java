@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A material providers implementation the runner drives: the native one, or the published Dafny-based one.
- * Values cross as plain data, so one side can decrypt what the other encrypted.
+ * A material providers implementation the runner drives: the native one, or the published
+ * Dafny-based one. Values cross as plain data, so one side can decrypt what the other encrypted.
  */
 interface Side {
   String name();
@@ -35,20 +35,22 @@ interface Side {
 
     final Map<String, String> encryptionContext;
     final List<TestVectors.Edk> encryptedDataKeys;
+
     /** Null when absent. */
     final byte[] plaintextDataKey;
+
     final List<byte[]> symmetricSigningKeys;
 
     Encrypted(
-      Map<String, String> encryptionContext,
-      List<TestVectors.Edk> encryptedDataKeys,
-      byte[] plaintextDataKey,
-      List<byte[]> symmetricSigningKeys
-    ) {
+        Map<String, String> encryptionContext,
+        List<TestVectors.Edk> encryptedDataKeys,
+        byte[] plaintextDataKey,
+        List<byte[]> symmetricSigningKeys) {
       this.encryptionContext = Collections.unmodifiableMap(new LinkedHashMap<>(encryptionContext));
       this.encryptedDataKeys = Collections.unmodifiableList(new ArrayList<>(encryptedDataKeys));
       this.plaintextDataKey = plaintextDataKey;
-      this.symmetricSigningKeys = Collections.unmodifiableList(new ArrayList<>(symmetricSigningKeys));
+      this.symmetricSigningKeys =
+          Collections.unmodifiableList(new ArrayList<>(symmetricSigningKeys));
     }
   }
 
@@ -57,14 +59,20 @@ interface Side {
 
     /** Null when absent. */
     final byte[] plaintextDataKey;
+
     /** Null when absent. */
     final byte[] symmetricSigningKey;
+
     final List<String> requiredEncryptionContextKeys;
 
-    Decrypted(byte[] plaintextDataKey, byte[] symmetricSigningKey, List<String> requiredEncryptionContextKeys) {
+    Decrypted(
+        byte[] plaintextDataKey,
+        byte[] symmetricSigningKey,
+        List<String> requiredEncryptionContextKeys) {
       this.plaintextDataKey = plaintextDataKey;
       this.symmetricSigningKey = symmetricSigningKey;
-      this.requiredEncryptionContextKeys = Collections.unmodifiableList(new ArrayList<>(requiredEncryptionContextKeys));
+      this.requiredEncryptionContextKeys =
+          Collections.unmodifiableList(new ArrayList<>(requiredEncryptionContextKeys));
     }
   }
 

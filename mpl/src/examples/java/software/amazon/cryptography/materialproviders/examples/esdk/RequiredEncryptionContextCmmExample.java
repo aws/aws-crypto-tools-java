@@ -14,8 +14,9 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsKeyring;
 
 /**
- * Pattern (e): context keys that are authenticated but not stored in the message, so decrypt must supply them again.
- * ESDK examples: RequiredEncryptionContextCMMExample, StreamingWithRequiredEncryptionContextCMMExample.
+ * Pattern (e): context keys that are authenticated but not stored in the message, so decrypt must
+ * supply them again. ESDK examples: RequiredEncryptionContextCMMExample,
+ * StreamingWithRequiredEncryptionContextCMMExample.
  */
 public final class RequiredEncryptionContextCmmExample {
 
@@ -23,14 +24,18 @@ public final class RequiredEncryptionContextCmmExample {
 
   private RequiredEncryptionContextCmmExample() {}
 
-  /** @param kmsClient real AWS: {@code KmsClient.create()} */
+  /**
+   * @param kmsClient real AWS: {@code KmsClient.create()}
+   */
   public static void encryptAndDecrypt(String keyArn, KmsClient kmsClient) {
     EsdkLikeClient crypto = EsdkLikeClient.builder().build();
-    CryptographicMaterialsManager cmm = RequiredEncryptionContextCryptographicMaterialsManager
-      .builder()
-      .underlyingCmm(DefaultCryptographicMaterialsManager.create(AwsKmsKeyring.builder().kmsKeyId(keyArn).kmsClient(kmsClient).build()))
-      .requiredEncryptionContextKeys("requiredKey1", "requiredKey2")
-      .build();
+    CryptographicMaterialsManager cmm =
+        RequiredEncryptionContextCryptographicMaterialsManager.builder()
+            .underlyingCmm(
+                DefaultCryptographicMaterialsManager.create(
+                    AwsKmsKeyring.builder().kmsKeyId(keyArn).kmsClient(kmsClient).build()))
+            .requiredEncryptionContextKeys("requiredKey1", "requiredKey2")
+            .build();
 
     Map<String, String> encryptionContext = new HashMap<>();
     encryptionContext.put("key1", "value1");
@@ -43,17 +48,24 @@ public final class RequiredEncryptionContextCmmExample {
     reproduced.put("requiredKey2", "requiredValue2");
     EsdkLikeClient.Decrypted decrypted = crypto.decryptData(cmm, ciphertext, reproduced);
     Expect.equal(EXAMPLE_DATA, decrypted.getResult());
-    Expect.isTrue("requiredValue1".equals(decrypted.getEncryptionContext().get("requiredKey1")), "the required pair in the result");
+    Expect.isTrue(
+        "requiredValue1".equals(decrypted.getEncryptionContext().get("requiredKey1")),
+        "the required pair in the result");
 
     // A reader with only the plain default manager can decrypt too, given the full context:
     // reproduced pairs the message does not store become required keys of its materials.
-    CryptographicMaterialsManager plain = DefaultCryptographicMaterialsManager.create(AwsKmsKeyring.builder().kmsKeyId(keyArn).kmsClient(kmsClient).build());
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(plain, ciphertext, encryptionContext).getResult());
+    CryptographicMaterialsManager plain =
+        DefaultCryptographicMaterialsManager.create(
+            AwsKmsKeyring.builder().kmsKeyId(keyArn).kmsClient(kmsClient).build());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(plain, ciphertext, encryptionContext).getResult());
 
     // Leaving out a required pair fails: with the required-context manager at once,
     // with the plain one when KMS, given an incomplete context, refuses to decrypt the data key.
     reproduced.remove("requiredKey2");
-    Expect.failure(ValidationException.class, () -> crypto.decryptData(cmm, ciphertext, reproduced));
-    Expect.failure(NoMatchingDataKeyException.class, () -> crypto.decryptData(plain, ciphertext, reproduced));
+    Expect.failure(
+        ValidationException.class, () -> crypto.decryptData(cmm, ciphertext, reproduced));
+    Expect.failure(
+        NoMatchingDataKeyException.class, () -> crypto.decryptData(plain, ciphertext, reproduced));
   }
 }

@@ -10,8 +10,8 @@ import software.amazon.cryptography.oldapi.materialproviders.model.PutCacheEntry
 import software.amazon.cryptography.oldapi.materialproviders.model.UpdateUsageMetadataInput;
 
 /**
- * Test adapter: the old wrapper type, delegating to the wrapped implementation.
- * Written for this module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
+ * Test adapter: the old wrapper type, delegating to the wrapped implementation. Written for this
+ * module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
  */
 public final class CryptographicMaterialsCache implements ICryptographicMaterialsCache {
 
@@ -21,11 +21,11 @@ public final class CryptographicMaterialsCache implements ICryptographicMaterial
     this._impl = iCryptographicMaterialsCache;
   }
 
-  public static <I extends ICryptographicMaterialsCache> CryptographicMaterialsCache wrap(I iCryptographicMaterialsCache) {
+  public static <I extends ICryptographicMaterialsCache> CryptographicMaterialsCache wrap(
+      I iCryptographicMaterialsCache) {
     Objects.requireNonNull(
-      iCryptographicMaterialsCache,
-      "Missing value for required argument `iCryptographicMaterialsCache`"
-    );
+        iCryptographicMaterialsCache,
+        "Missing value for required argument `iCryptographicMaterialsCache`");
     if (iCryptographicMaterialsCache instanceof CryptographicMaterialsCache) {
       return ((CryptographicMaterialsCache) iCryptographicMaterialsCache);
     }

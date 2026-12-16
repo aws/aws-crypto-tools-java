@@ -2,24 +2,24 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.oldapi.materialproviders.internal;
 
-import java.util.ArrayList;
-import java.util.List;
-import software.amazon.cryptography.oldapi.materialproviders.IKeyring;
-import software.amazon.cryptography.oldapi.materialproviders.model.EncryptedDataKey;
-import software.amazon.cryptography.oldapi.materialproviders.model.OnDecryptInput;
-import software.amazon.cryptography.oldapi.materialproviders.model.OnDecryptOutput;
-import software.amazon.cryptography.oldapi.materialproviders.model.OnEncryptInput;
-import software.amazon.cryptography.oldapi.materialproviders.model.OnEncryptOutput;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
-import software.amazon.cryptography.oldapi.materialproviders.model.AwsCryptographicMaterialProvidersException;
+import java.util.ArrayList;
+import java.util.List;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.OnDecryptRequest;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 import software.amazon.cryptography.materialproviders.internal.KeyringNames;
 import software.amazon.cryptography.materialproviders.internal.MaterialsAccess;
+import software.amazon.cryptography.oldapi.materialproviders.IKeyring;
+import software.amazon.cryptography.oldapi.materialproviders.model.AwsCryptographicMaterialProvidersException;
+import software.amazon.cryptography.oldapi.materialproviders.model.EncryptedDataKey;
+import software.amazon.cryptography.oldapi.materialproviders.model.OnDecryptInput;
+import software.amazon.cryptography.oldapi.materialproviders.model.OnDecryptOutput;
+import software.amazon.cryptography.oldapi.materialproviders.model.OnEncryptInput;
+import software.amazon.cryptography.oldapi.materialproviders.model.OnEncryptOutput;
 
 /** Test adapter: a native keyring behind the old keyring interface. */
 public final class NativeKeyring implements IKeyring {
@@ -38,10 +38,17 @@ public final class NativeKeyring implements IKeyring {
   public OnEncryptOutput OnEncrypt(OnEncryptInput input) {
     Boundary.encryptionMaterials(input.materials());
     try {
-      return OnEncryptOutput
-        .builder()
-        .materials(Convert.materials(keyring.onEncrypt(OnEncryptRequest.builder().materials(MaterialsAccess.encryption(Convert.fields(input.materials()))).build()).materials()))
-        .build();
+      return OnEncryptOutput.builder()
+          .materials(
+              Convert.materials(
+                  keyring
+                      .onEncrypt(
+                          OnEncryptRequest.builder()
+                              .materials(
+                                  MaterialsAccess.encryption(Convert.fields(input.materials())))
+                              .build())
+                      .materials()))
+          .build();
     } catch (RuntimeException e) {
       throw Errors.toOld(e);
     }
@@ -55,12 +62,18 @@ public final class NativeKeyring implements IKeyring {
       edks.add(Convert.edk(Boundary.encryptedDataKey(edk)));
     }
     try {
-      return OnDecryptOutput
-        .builder()
-        .materials(Convert.materials(keyring.onDecrypt(
-            OnDecryptRequest.builder().materials(MaterialsAccess.decryption(Convert.fields(input.materials()))).encryptedDataKeys(edks).build()
-          ).materials()))
-        .build();
+      return OnDecryptOutput.builder()
+          .materials(
+              Convert.materials(
+                  keyring
+                      .onDecrypt(
+                          OnDecryptRequest.builder()
+                              .materials(
+                                  MaterialsAccess.decryption(Convert.fields(input.materials())))
+                              .encryptedDataKeys(edks)
+                              .build())
+                      .materials()))
+          .build();
     } catch (RuntimeException e) {
       if (isIncorrectDataKeysFailure(e)) {
         dafnyIncorrectDataKeysFailure(edks, Convert.suite(input.materials().algorithmSuite().id()));
@@ -71,33 +84,39 @@ public final class NativeKeyring implements IKeyring {
 
   // ErrorMessages.IncorrectDataKeys, or a failure while building it.
   private static boolean isIncorrectDataKeysFailure(RuntimeException e) {
-    if (e instanceof NoMatchingDataKeyException && Errors.message(e).startsWith(KeyringNames.INCORRECT_DATA_KEYS)) {
+    if (e instanceof NoMatchingDataKeyException
+        && Errors.message(e).startsWith(KeyringNames.INCORRECT_DATA_KEYS)) {
       return true;
     }
     for (StackTraceElement frame : e.getStackTrace()) {
-      if (frame.getClassName().equals(KeyringNames.class.getName()) && frame.getMethodName().equals("incorrectDataKeys")) {
+      if (frame.getClassName().equals(KeyringNames.class.getName())
+          && frame.getMethodName().equals("incorrectDataKeys")) {
         return true;
       }
     }
     return false;
   }
 
-  // Bug B11: while building the no-match message, the Dafny-based MPL decoded each key's provider info as UTF-8 and failed
-  // on the first that was not (a Raw AES key's always is not), before reaching any later key's structure check.
+  // Bug B11: while building the no-match message, the Dafny-based MPL decoded each key's provider
+  // info as UTF-8 and failed
+  // on the first that was not (a Raw AES key's always is not), before reaching any later key's
+  // structure check.
   // The native message shows such info as hex instead.
   private static void dafnyIncorrectDataKeysFailure(
-    List<software.amazon.cryptography.materialproviders.EncryptedDataKey> edks,
-    software.amazon.cryptography.materialproviders.AlgorithmSuite suite
-  ) {
+      List<software.amazon.cryptography.materialproviders.EncryptedDataKey> edks,
+      software.amazon.cryptography.materialproviders.AlgorithmSuite suite) {
     for (int i = 0; i < edks.size(); i++) {
       if (!isUtf8(edks.get(i).keyProviderInfo())) {
-        // A malformed hierarchy key before this one fails first, as the native message builder reports it.
+        // A malformed hierarchy key before this one fails first, as the native message builder
+        // reports it.
         try {
           KeyringNames.incorrectDataKeys(edks.subList(0, i), suite);
         } catch (RuntimeException e) {
           throw Errors.toOld(e);
         }
-        throw AwsCryptographicMaterialProvidersException.builder().message("Could not encode input to Dafny Bytes.").build();
+        throw AwsCryptographicMaterialProvidersException.builder()
+            .message("Could not encode input to Dafny Bytes.")
+            .build();
       }
     }
   }

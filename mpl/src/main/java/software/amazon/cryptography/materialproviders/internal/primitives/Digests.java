@@ -35,9 +35,8 @@ public final class Digests {
   }
 
   /**
-   * A Mac keyed with {@code key}. {@code doFinal} resets it and keeps the key,
-   * so one instance computes several MACs under the same key.
-   * The caller's key array is not retained.
+   * A Mac keyed with {@code key}. {@code doFinal} resets it and keeps the key, so one instance
+   * computes several MACs under the same key. The caller's key array is not retained.
    */
   static Mac mac(DigestAlgorithm algorithm, byte[] key) {
     String name = hmacName(algorithm);
@@ -46,7 +45,8 @@ public final class Digests {
       mac.init(new SecretKeySpec(key, name));
       return mac;
     } catch (GeneralSecurityException e) {
-      // Every DigestAlgorithm has an HMAC in the default providers, and HMAC accepts any non-empty key.
+      // Every DigestAlgorithm has an HMAC in the default providers, and HMAC accepts any non-empty
+      // key.
       throw new IllegalStateException("HMAC unavailable: " + name, e);
     }
   }

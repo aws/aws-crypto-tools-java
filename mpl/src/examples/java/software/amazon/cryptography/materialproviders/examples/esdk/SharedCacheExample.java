@@ -16,9 +16,9 @@ import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
- * Pattern (c): two hierarchical keyrings, each with its own key store object, share one branch key cache.
- * Equal partition ids and logical key store names let the second keyring use what the first one cached.
- * ESDK example: SharedCacheAcrossHierarchicalKeyringsExample.
+ * Pattern (c): two hierarchical keyrings, each with its own key store object, share one branch key
+ * cache. Equal partition ids and logical key store names let the second keyring use what the first
+ * one cached. ESDK example: SharedCacheAcrossHierarchicalKeyringsExample.
  */
 public final class SharedCacheExample {
 
@@ -27,24 +27,25 @@ public final class SharedCacheExample {
   private SharedCacheExample() {}
 
   /**
-   * The key store table and {@code branchKeyId} exist already.
-   * Real AWS: {@code KmsClient.create()} and {@code DynamoDbClient.create()} for the clients.
+   * The key store table and {@code branchKeyId} exist already. Real AWS: {@code KmsClient.create()}
+   * and {@code DynamoDbClient.create()} for the clients.
    */
   public static void encryptAndDecrypt(
-    String keyStoreTableName,
-    String logicalKeyStoreName,
-    String partitionId,
-    String kmsKeyArn,
-    String branchKeyId,
-    KmsClient kmsClient,
-    DynamoDbClient ddbClient
-  ) {
+      String keyStoreTableName,
+      String logicalKeyStoreName,
+      String partitionId,
+      String kmsKeyArn,
+      String branchKeyId,
+      KmsClient kmsClient,
+      DynamoDbClient ddbClient) {
     CryptographicMaterialsCache sharedCache = DefaultCache.builder().entryCapacity(100).build();
     EsdkLikeClient crypto = EsdkLikeClient.builder().build();
     Map<String, String> encryptionContext = Collections.singletonMap("encryption", "context");
 
-    DynamoDbKeyStore keyStore1 = keyStore(keyStoreTableName, logicalKeyStoreName, kmsKeyArn, kmsClient, ddbClient);
-    DynamoDbKeyStore keyStore2 = keyStore(keyStoreTableName, logicalKeyStoreName, kmsKeyArn, kmsClient, ddbClient);
+    DynamoDbKeyStore keyStore1 =
+        keyStore(keyStoreTableName, logicalKeyStoreName, kmsKeyArn, kmsClient, ddbClient);
+    DynamoDbKeyStore keyStore2 =
+        keyStore(keyStoreTableName, logicalKeyStoreName, kmsKeyArn, kmsClient, ddbClient);
     Keyring keyring1 = keyring(keyStore1, branchKeyId, sharedCache, partitionId);
     Keyring keyring2 = keyring(keyStore2, branchKeyId, sharedCache, partitionId);
 
@@ -55,25 +56,28 @@ public final class SharedCacheExample {
     Expect.equal(EXAMPLE_DATA, crypto.decryptData(keyring2, ciphertext2).getResult());
   }
 
-  private static DynamoDbKeyStore keyStore(String table, String logicalName, String kmsKeyArn, KmsClient kms, DynamoDbClient ddb) {
-    return DynamoDbKeyStore
-      .builder()
-      .ddbTableName(table)
-      .logicalKeyStoreName(logicalName)
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(kmsKeyArn))
-      .kmsClient(kms)
-      .ddbClient(ddb)
-      .build();
+  private static DynamoDbKeyStore keyStore(
+      String table, String logicalName, String kmsKeyArn, KmsClient kms, DynamoDbClient ddb) {
+    return DynamoDbKeyStore.builder()
+        .ddbTableName(table)
+        .logicalKeyStoreName(logicalName)
+        .kmsConfiguration(KmsConfiguration.kmsKeyArn(kmsKeyArn))
+        .kmsClient(kms)
+        .ddbClient(ddb)
+        .build();
   }
 
-  private static Keyring keyring(DynamoDbKeyStore keyStore, String branchKeyId, CryptographicMaterialsCache cache, String partitionId) {
-    return AwsKmsHierarchicalKeyring
-      .builder()
-      .keyStore(keyStore)
-      .branchKeyId(branchKeyId)
-      .ttl(Duration.ofMinutes(10))
-      .cache(cache)
-      .partitionId(partitionId)
-      .build();
+  private static Keyring keyring(
+      DynamoDbKeyStore keyStore,
+      String branchKeyId,
+      CryptographicMaterialsCache cache,
+      String partitionId) {
+    return AwsKmsHierarchicalKeyring.builder()
+        .keyStore(keyStore)
+        .branchKeyId(branchKeyId)
+        .ttl(Duration.ofMinutes(10))
+        .cache(cache)
+        .partitionId(partitionId)
+        .build();
   }
 }

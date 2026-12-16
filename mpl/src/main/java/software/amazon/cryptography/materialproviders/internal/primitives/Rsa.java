@@ -20,11 +20,11 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
 
 /**
- * RSA encryption with BouncyCastle's lightweight API, on PEM keys:
- * public keys as X.509 SubjectPublicKeyInfo ("PUBLIC KEY"), private keys as PKCS #8 ("PRIVATE KEY").
+ * RSA encryption with BouncyCastle's lightweight API, on PEM keys: public keys as X.509
+ * SubjectPublicKeyInfo ("PUBLIC KEY"), private keys as PKCS #8 ("PRIVATE KEY").
  *
- * <p>A failure inside BouncyCastle, including a malformed key, is reported with BouncyCastle's message
- * and its exception as the cause. The library's own checks have no cause.
+ * <p>A failure inside BouncyCastle, including a malformed key, is reported with BouncyCastle's
+ * message and its exception as the cause. The library's own checks have no cause.
  */
 public final class Rsa {
 
@@ -45,7 +45,10 @@ public final class Rsa {
     return length;
   }
 
-  /** @throws ValidationException if the key or plaintext is empty, the key does not parse, or the plaintext is too long */
+  /**
+   * @throws ValidationException if the key or plaintext is empty, the key does not parse, or the
+   *     plaintext is too long
+   */
   public static byte[] encrypt(PaddingScheme padding, byte[] publicKeyPem, byte[] plaintext) {
     if (publicKeyPem.length == 0 || plaintext.length == 0) {
       throw new ValidationException("");
@@ -62,8 +65,9 @@ public final class Rsa {
 
   /**
    * @throws ValidationException if the key or ciphertext is empty, or the key does not parse
-   * @throws CryptographicException if the ciphertext does not decrypt under the key and padding (with Bouncy Castle's
-   *     exception as the cause), or the RSA implementation fails for another reason
+   * @throws CryptographicException if the ciphertext does not decrypt under the key and padding
+   *     (with Bouncy Castle's exception as the cause), or the RSA implementation fails for another
+   *     reason
    */
   public static byte[] decrypt(PaddingScheme padding, byte[] privateKeyPem, byte[] ciphertext) {
     if (privateKeyPem.length == 0 || ciphertext.length == 0) {
@@ -82,13 +86,13 @@ public final class Rsa {
     }
   }
 
-  //= spec/framework/raw-rsa-keyring.md#public-key
-  //# The raw RSA keyring SHOULD support loading PEM
-  //# encoded [X.509 SubjectPublicKeyInfo structures]
-  //# (https://tools.ietf.org/html/rfc5280#section-4.1) as public keys.
-  //= spec/framework/raw-rsa-keyring.md#public-key
-  //= type=implication
-  //# The public key MUST follow the [RSA specification for public keys](#rsa)
+  // = spec/framework/raw-rsa-keyring.md#public-key
+  // # The raw RSA keyring SHOULD support loading PEM
+  // # encoded [X.509 SubjectPublicKeyInfo structures]
+  // # (https://tools.ietf.org/html/rfc5280#section-4.1) as public keys.
+  // = spec/framework/raw-rsa-keyring.md#public-key
+  // = type=implication
+  // # The public key MUST follow the [RSA specification for public keys](#rsa)
   private static RSAKeyParameters parsePublicKey(byte[] pem) {
     try {
       return (RSAKeyParameters) PublicKeyFactory.createKey(Pem.content(pem));
@@ -97,15 +101,15 @@ public final class Rsa {
     }
   }
 
-  //= spec/framework/raw-rsa-keyring.md#private-key
-  //= type=implication
-  //# The private key MUST follow the [RSA specification for private keys](#rsa)
-  //= spec/framework/raw-rsa-keyring.md#private-key
-  //= type=implication
-  //# The
-  //# private key SHOULD contain all Chinese Remainder Theorem (CRT)
-  //# components (public exponent, prime factors, CRT exponents, and CRT
-  //# coefficient).
+  // = spec/framework/raw-rsa-keyring.md#private-key
+  // = type=implication
+  // # The private key MUST follow the [RSA specification for private keys](#rsa)
+  // = spec/framework/raw-rsa-keyring.md#private-key
+  // = type=implication
+  // # The
+  // # private key SHOULD contain all Chinese Remainder Theorem (CRT)
+  // # components (public exponent, prime factors, CRT exponents, and CRT
+  // # coefficient).
   private static RSAKeyParameters parsePrivateKey(byte[] pem) {
     byte[] der = null;
     try {

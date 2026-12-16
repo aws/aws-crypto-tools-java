@@ -30,18 +30,48 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 // The public API parts the differential tests cannot reach: argument checks, copies, and accessors.
 class RawEcdhKeyringApiTest {
 
-  private static final AlgorithmSuite SUITE = EsdkAlgorithmSuite.fromBinaryId(new byte[] { 0x01, 0x78 });
+  private static final AlgorithmSuite SUITE =
+      EsdkAlgorithmSuite.fromBinaryId(new byte[] {0x01, 0x78});
 
   @Test
   void requiredArguments() {
     byte[] key = new byte[1];
-    assertMessage("Missing value for required field `senderStaticPrivateKey`", () -> RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey().senderStaticPrivateKey((SecretBytes) null).recipientPublicKey(key).build());
-    assertMessage("Missing value for required field `recipientPublicKey`", () -> RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey().senderStaticPrivateKey(SecretBytes.copyOf(key)).recipientPublicKey((byte[]) null).build());
-    assertMessage("Missing value for required field `recipientPublicKey`", () -> RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey().recipientPublicKey((byte[]) null).build());
-    assertMessage("Missing value for required field `recipientStaticPrivateKey`", () -> RawEcdhKeyAgreementScheme.publicKeyDiscovery().recipientStaticPrivateKey((SecretBytes) null).build());
-    RawEcdhKeyAgreementScheme scheme = RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey().recipientPublicKey(key).build();
-    assertMessage("Missing value for required field `keyAgreementScheme`", () -> RawEcdhKeyring.builder().curveSpec(EcdhCurveSpec.ECC_NIST_P256).build());
-    assertMessage("Missing value for required field `curveSpec`", () -> RawEcdhKeyring.builder().keyAgreementScheme(scheme).build());
+    assertMessage(
+        "Missing value for required field `senderStaticPrivateKey`",
+        () ->
+            RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey()
+                .senderStaticPrivateKey((SecretBytes) null)
+                .recipientPublicKey(key)
+                .build());
+    assertMessage(
+        "Missing value for required field `recipientPublicKey`",
+        () ->
+            RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey()
+                .senderStaticPrivateKey(SecretBytes.copyOf(key))
+                .recipientPublicKey((byte[]) null)
+                .build());
+    assertMessage(
+        "Missing value for required field `recipientPublicKey`",
+        () ->
+            RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey()
+                .recipientPublicKey((byte[]) null)
+                .build());
+    assertMessage(
+        "Missing value for required field `recipientStaticPrivateKey`",
+        () ->
+            RawEcdhKeyAgreementScheme.publicKeyDiscovery()
+                .recipientStaticPrivateKey((SecretBytes) null)
+                .build());
+    RawEcdhKeyAgreementScheme scheme =
+        RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey()
+            .recipientPublicKey(key)
+            .build();
+    assertMessage(
+        "Missing value for required field `keyAgreementScheme`",
+        () -> RawEcdhKeyring.builder().curveSpec(EcdhCurveSpec.ECC_NIST_P256).build());
+    assertMessage(
+        "Missing value for required field `curveSpec`",
+        () -> RawEcdhKeyring.builder().keyAgreementScheme(scheme).build());
   }
 
   // The configurations copy the keys: clearing the caller's copies changes nothing.
@@ -52,15 +82,28 @@ class RawEcdhKeyringApiTest {
     SecretBytes senderPrivate = privatePem(sender);
     SecretBytes recipientPrivate = privatePem(recipient);
     byte[] recipientPublic = recipient.getPublic().getEncoded();
-    RawEcdhKeyAgreementScheme staticScheme = RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey().senderStaticPrivateKey(senderPrivate).recipientPublicKey(recipientPublic).build();
-    RawEcdhKeyAgreementScheme ephemeralScheme = RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey().recipientPublicKey(recipientPublic).build();
-    RawEcdhKeyAgreementScheme discoveryScheme = RawEcdhKeyAgreementScheme.publicKeyDiscovery().recipientStaticPrivateKey(recipientPrivate).build();
+    RawEcdhKeyAgreementScheme staticScheme =
+        RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey()
+            .senderStaticPrivateKey(senderPrivate)
+            .recipientPublicKey(recipientPublic)
+            .build();
+    RawEcdhKeyAgreementScheme ephemeralScheme =
+        RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey()
+            .recipientPublicKey(recipientPublic)
+            .build();
+    RawEcdhKeyAgreementScheme discoveryScheme =
+        RawEcdhKeyAgreementScheme.publicKeyDiscovery()
+            .recipientStaticPrivateKey(recipientPrivate)
+            .build();
     senderPrivate.destroy();
     recipientPrivate.destroy();
     Arrays.fill(recipientPublic, (byte) 0);
 
-    assertEquals(RawEcdhKeyAgreementScheme.Kind.RAW_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY, staticScheme.kind());
-    assertEquals(RawEcdhKeyAgreementScheme.Kind.EPHEMERAL_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY, ephemeralScheme.kind());
+    assertEquals(
+        RawEcdhKeyAgreementScheme.Kind.RAW_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY, staticScheme.kind());
+    assertEquals(
+        RawEcdhKeyAgreementScheme.Kind.EPHEMERAL_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY,
+        ephemeralScheme.kind());
     assertEquals(RawEcdhKeyAgreementScheme.Kind.PUBLIC_KEY_DISCOVERY, discoveryScheme.kind());
     RawEcdhKeyring staticKeyring = keyring(staticScheme);
     RawEcdhKeyring discoveryKeyring = keyring(discoveryScheme);
@@ -68,10 +111,30 @@ class RawEcdhKeyringApiTest {
     assertEquals(EcdhCurveSpec.ECC_NIST_P256, staticKeyring.curveSpec());
 
     for (RawEcdhKeyring encryptor : Arrays.asList(staticKeyring, keyring(ephemeralScheme))) {
-      EncryptionMaterials encrypted = encryptor.onEncrypt(OnEncryptRequest.builder().materials(EncryptionMaterials.builder(SUITE).encryptionContext(EncryptionContext.of("a", "b")).build()).build()).materials();
-      DecryptionMaterials start = DecryptionMaterials.builder(SUITE).encryptionContext(EncryptionContext.of("a", "b")).build();
-      DecryptionMaterials decrypted = discoveryKeyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(encrypted.encryptedDataKeys()).build()).materials();
-      assertTrue(decrypted.plaintextDataKey().get().contentEquals(encrypted.plaintextDataKey().get()));
+      EncryptionMaterials encrypted =
+          encryptor
+              .onEncrypt(
+                  OnEncryptRequest.builder()
+                      .materials(
+                          EncryptionMaterials.builder(SUITE)
+                              .encryptionContext(EncryptionContext.of("a", "b"))
+                              .build())
+                      .build())
+              .materials();
+      DecryptionMaterials start =
+          DecryptionMaterials.builder(SUITE)
+              .encryptionContext(EncryptionContext.of("a", "b"))
+              .build();
+      DecryptionMaterials decrypted =
+          discoveryKeyring
+              .onDecrypt(
+                  OnDecryptRequest.builder()
+                      .materials(start)
+                      .encryptedDataKeys(encrypted.encryptedDataKeys())
+                      .build())
+              .materials();
+      assertTrue(
+          decrypted.plaintextDataKey().get().contentEquals(encrypted.plaintextDataKey().get()));
     }
   }
 
@@ -81,10 +144,10 @@ class RawEcdhKeyringApiTest {
     KeyPair pair = keyPair();
     SecretBytes privateKey = privatePem(pair);
     byte[] publicKey = pair.getPublic().getEncoded();
-    RawEcdhKeyAgreementScheme.RawPrivateKeyToStaticPublicKeyBuilder raw = RawEcdhKeyAgreementScheme
-      .rawPrivateKeyToStaticPublicKey()
-      .senderStaticPrivateKey(privateKey)
-      .recipientPublicKey(publicKey);
+    RawEcdhKeyAgreementScheme.RawPrivateKeyToStaticPublicKeyBuilder raw =
+        RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey()
+            .senderStaticPrivateKey(privateKey)
+            .recipientPublicKey(publicKey);
     RawEcdhKeyAgreementScheme first = raw.build();
     RawEcdhKeyAgreementScheme second = raw.build();
     assertNotSame(first.privateKey(), second.privateKey());
@@ -95,7 +158,8 @@ class RawEcdhKeyringApiTest {
     assertTrue(first.privateKey().contentEquals(privatePem(pair)));
     // The byte[] overload copies when set.
     byte[] privateBytes = privatePem(pair).toByteArray();
-    RawEcdhKeyAgreementScheme.PublicKeyDiscoveryBuilder discovery = RawEcdhKeyAgreementScheme.publicKeyDiscovery().recipientStaticPrivateKey(privateBytes);
+    RawEcdhKeyAgreementScheme.PublicKeyDiscoveryBuilder discovery =
+        RawEcdhKeyAgreementScheme.publicKeyDiscovery().recipientStaticPrivateKey(privateBytes);
     Arrays.fill(privateBytes, (byte) 0);
     RawEcdhKeyAgreementScheme built = discovery.build();
     assertTrue(built.privateKey().contentEquals(privatePem(pair)));
@@ -104,24 +168,48 @@ class RawEcdhKeyringApiTest {
     discovery.recipientStaticPrivateKey(privatePem(other).toByteArray());
     assertTrue(built.privateKey().contentEquals(privatePem(pair)));
     assertTrue(discovery.build().privateKey().contentEquals(privatePem(other)));
-    assertMessage("Missing value for required field `recipientStaticPrivateKey`", () -> RawEcdhKeyAgreementScheme.publicKeyDiscovery().build());
-    assertMessage("Missing value for required field `recipientPublicKey`", () -> RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey().build());
-    assertMessage("Missing value for required field `senderStaticPrivateKey`", () -> RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey().recipientPublicKey(publicKey).build());
+    assertMessage(
+        "Missing value for required field `recipientStaticPrivateKey`",
+        () -> RawEcdhKeyAgreementScheme.publicKeyDiscovery().build());
+    assertMessage(
+        "Missing value for required field `recipientPublicKey`",
+        () -> RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey().build());
+    assertMessage(
+        "Missing value for required field `senderStaticPrivateKey`",
+        () ->
+            RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey()
+                .recipientPublicKey(publicKey)
+                .build());
     // The KMS scheme's sender public key is optional: absent, the keyring fetches it.
-    KmsEcdhKeyAgreementScheme fetched = KmsEcdhKeyAgreementScheme
-      .kmsPrivateKeyToStaticPublicKey()
-      .senderKmsIdentifier("arn")
-      .senderPublicKey((byte[]) null)
-      .recipientPublicKey(publicKey)
-      .build();
+    KmsEcdhKeyAgreementScheme fetched =
+        KmsEcdhKeyAgreementScheme.kmsPrivateKeyToStaticPublicKey()
+            .senderKmsIdentifier("arn")
+            .senderPublicKey((byte[]) null)
+            .recipientPublicKey(publicKey)
+            .build();
     assertNull(fetched.senderPublicKey());
-    assertMessage("Missing value for required field `recipientPublicKey`", () -> KmsEcdhKeyAgreementScheme.kmsPrivateKeyToStaticPublicKey().senderKmsIdentifier("arn").build());
-    assertMessage("Missing value for required field `recipientKmsIdentifier`", () -> KmsEcdhKeyAgreementScheme.kmsPublicKeyDiscovery().build());
-    assertEquals(KmsEcdhKeyAgreementScheme.Kind.KMS_PUBLIC_KEY_DISCOVERY, KmsEcdhKeyAgreementScheme.kmsPublicKeyDiscovery().recipientKmsIdentifier("arn").build().kind());
+    assertMessage(
+        "Missing value for required field `recipientPublicKey`",
+        () ->
+            KmsEcdhKeyAgreementScheme.kmsPrivateKeyToStaticPublicKey()
+                .senderKmsIdentifier("arn")
+                .build());
+    assertMessage(
+        "Missing value for required field `recipientKmsIdentifier`",
+        () -> KmsEcdhKeyAgreementScheme.kmsPublicKeyDiscovery().build());
+    assertEquals(
+        KmsEcdhKeyAgreementScheme.Kind.KMS_PUBLIC_KEY_DISCOVERY,
+        KmsEcdhKeyAgreementScheme.kmsPublicKeyDiscovery()
+            .recipientKmsIdentifier("arn")
+            .build()
+            .kind());
   }
 
   private static RawEcdhKeyring keyring(RawEcdhKeyAgreementScheme scheme) {
-    return RawEcdhKeyring.builder().keyAgreementScheme(scheme).curveSpec(EcdhCurveSpec.ECC_NIST_P256).build();
+    return RawEcdhKeyring.builder()
+        .keyAgreementScheme(scheme)
+        .curveSpec(EcdhCurveSpec.ECC_NIST_P256)
+        .build();
   }
 
   private static KeyPair keyPair() throws Exception {
@@ -131,8 +219,12 @@ class RawEcdhKeyringApiTest {
   }
 
   private static SecretBytes privatePem(KeyPair pair) {
-    String body = Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.US_ASCII)).encodeToString(pair.getPrivate().getEncoded());
-    return SecretBytes.copyOf(("-----BEGIN PRIVATE KEY-----\n" + body + "\n-----END PRIVATE KEY-----\n").getBytes(StandardCharsets.US_ASCII));
+    String body =
+        Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.US_ASCII))
+            .encodeToString(pair.getPrivate().getEncoded());
+    return SecretBytes.copyOf(
+        ("-----BEGIN PRIVATE KEY-----\n" + body + "\n-----END PRIVATE KEY-----\n")
+            .getBytes(StandardCharsets.US_ASCII));
   }
 
   private static void assertMessage(String message, Runnable call) {

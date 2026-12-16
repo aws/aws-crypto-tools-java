@@ -29,9 +29,9 @@ import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataK
 import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
 
 /**
- * A keyring the customer implements, here for a key held by an in-house key service (modeled by a local AES key).
- * It generates the data key when it is the generator, binds each wrapped key to the encryption context,
- * and reports why it could not decrypt. No ESDK example.
+ * A keyring the customer implements, here for a key held by an in-house key service (modeled by a
+ * local AES key). It generates the data key when it is the generator, binds each wrapped key to the
+ * encryption context, and reports why it could not decrypt. No ESDK example.
  */
 public final class CustomKeyringExample {
 
@@ -47,22 +47,33 @@ public final class CustomKeyringExample {
     Map<String, String> encryptionContext = Collections.singletonMap("purpose", "example");
 
     byte[] ciphertext = crypto.encryptData(keyService, EXAMPLE_DATA, encryptionContext);
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(keyService, ciphertext, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(keyService, ciphertext, encryptionContext).getResult());
 
     // As a child of a multi keyring it adds its copy of a data key another keyring generated.
-    Keyring withEscrowCopy = MultiKeyring.builder()
-      .generator(keyService)
-      .childKeyrings(new KeyServiceKeyring("key-2", new SecretKeySpec(keyBytes, "AES")))
-      .build();
+    Keyring withEscrowCopy =
+        MultiKeyring.builder()
+            .generator(keyService)
+            .childKeyrings(new KeyServiceKeyring("key-2", new SecretKeySpec(keyBytes, "AES")))
+            .build();
     byte[] twoCopies = crypto.encryptData(withEscrowCopy, EXAMPLE_DATA, encryptionContext);
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(new KeyServiceKeyring("key-2", new SecretKeySpec(keyBytes, "AES")), twoCopies).getResult());
+    Expect.equal(
+        EXAMPLE_DATA,
+        crypto
+            .decryptData(
+                new KeyServiceKeyring("key-2", new SecretKeySpec(keyBytes, "AES")), twoCopies)
+            .getResult());
 
     // Another key name finds no encrypted data key of its own.
     Keyring otherKey = new KeyServiceKeyring("key-3", new SecretKeySpec(keyBytes, "AES"));
-    Expect.failure(NoMatchingDataKeyException.class, () -> crypto.decryptData(otherKey, ciphertext));
+    Expect.failure(
+        NoMatchingDataKeyException.class, () -> crypto.decryptData(otherKey, ciphertext));
   }
 
-  /** Provider id {@code example-key-service}; provider info = key name; ciphertext = IV || AES-GCM(data key) with the context as AAD. */
+  /**
+   * Provider id {@code example-key-service}; provider info = key name; ciphertext = IV ||
+   * AES-GCM(data key) with the context as AAD.
+   */
   static final class KeyServiceKeyring implements Keyring {
 
     private static final String PROVIDER_ID = "example-key-service";
@@ -96,14 +107,17 @@ public final class CustomKeyringExample {
       } finally {
         Arrays.fill(dataKey, (byte) 0);
       }
-      byte[] ciphertext = ByteBuffer.allocate(iv.length + wrapped.length).put(iv).put(wrapped).array();
+      byte[] ciphertext =
+          ByteBuffer.allocate(iv.length + wrapped.length).put(iv).put(wrapped).array();
       return OnEncryptResponse.builder()
-        .materials(withKey.withEncryptedDataKey(EncryptedDataKey.builder()
-            .keyProviderId(PROVIDER_ID)
-            .keyProviderInfo(keyName.getBytes(StandardCharsets.UTF_8))
-            .ciphertext(ciphertext)
-            .build()))
-        .build();
+          .materials(
+              withKey.withEncryptedDataKey(
+                  EncryptedDataKey.builder()
+                      .keyProviderId(PROVIDER_ID)
+                      .keyProviderInfo(keyName.getBytes(StandardCharsets.UTF_8))
+                      .ciphertext(ciphertext)
+                      .build()))
+          .build();
     }
 
     @Override
@@ -115,15 +129,23 @@ public final class CustomKeyringExample {
       byte[] aad = materials.encryptionContext().canonicalBytes();
       List<Throwable> failures = new ArrayList<>();
       for (EncryptedDataKey edk : request.encryptedDataKeys()) {
-        if (!PROVIDER_ID.equals(edk.keyProviderId()) || !Arrays.equals(keyName.getBytes(StandardCharsets.UTF_8), edk.keyProviderInfo())) {
+        if (!PROVIDER_ID.equals(edk.keyProviderId())
+            || !Arrays.equals(keyName.getBytes(StandardCharsets.UTF_8), edk.keyProviderInfo())) {
           continue;
         }
         byte[] ciphertext = edk.ciphertext();
         byte[] dataKey = null;
         try {
-          dataKey = gcm(Cipher.DECRYPT_MODE, Arrays.copyOf(ciphertext, 12), aad, Arrays.copyOfRange(ciphertext, 12, ciphertext.length));
+          dataKey =
+              gcm(
+                  Cipher.DECRYPT_MODE,
+                  Arrays.copyOf(ciphertext, 12),
+                  aad,
+                  Arrays.copyOfRange(ciphertext, 12, ciphertext.length));
           try (SecretBytes secret = SecretBytes.copyOf(dataKey)) {
-            return OnDecryptResponse.builder().materials(materials.withPlaintextDataKey(secret)).build();
+            return OnDecryptResponse.builder()
+                .materials(materials.withPlaintextDataKey(secret))
+                .build();
           }
         } catch (IllegalStateException e) {
           failures.add(e);
@@ -133,7 +155,8 @@ public final class CustomKeyringExample {
           }
         }
       }
-      throw new NoMatchingDataKeyException("No encrypted data key for " + keyName + " decrypted", failures);
+      throw new NoMatchingDataKeyException(
+          "No encrypted data key for " + keyName + " decrypted", failures);
     }
 
     private byte[] gcm(int mode, byte[] iv, byte[] aad, byte[] input) {

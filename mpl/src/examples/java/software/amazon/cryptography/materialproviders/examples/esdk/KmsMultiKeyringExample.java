@@ -10,8 +10,8 @@ import software.amazon.cryptography.materialproviders.keyrings.AwsKmsMultiKeyrin
 import software.amazon.cryptography.materialproviders.keyrings.ClientSupplier;
 
 /**
- * Pattern (a), the most common setup: encrypt under a generator KMS key and a second KMS key; either decrypts.
- * ESDK examples: BasicEncryptionKeyringExample, MultipleCmkEncryptKeyringExample.
+ * Pattern (a), the most common setup: encrypt under a generator KMS key and a second KMS key;
+ * either decrypts. ESDK examples: BasicEncryptionKeyringExample, MultipleCmkEncryptKeyringExample.
  */
 public final class KmsMultiKeyringExample {
 
@@ -20,29 +20,37 @@ public final class KmsMultiKeyringExample {
   private KmsMultiKeyringExample() {}
 
   /**
-   * @param clientSupplier real code leaves it out: the keyring then creates a client per Region
-   *   and closes those clients when the keyring is closed
+   * @param clientSupplier real code leaves it out: the keyring then creates a client per Region and
+   *     closes those clients when the keyring is closed
    */
-  public static void encryptAndDecrypt(String generatorKeyArn, String additionalKeyArn, ClientSupplier clientSupplier) {
-    EsdkLikeClient crypto = EsdkLikeClient.builder().withCommitmentPolicy(CommitmentPolicy.RequireEncryptRequireDecrypt).build();
-    Map<String, String> encryptionContext = Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
+  public static void encryptAndDecrypt(
+      String generatorKeyArn, String additionalKeyArn, ClientSupplier clientSupplier) {
+    EsdkLikeClient crypto =
+        EsdkLikeClient.builder()
+            .withCommitmentPolicy(CommitmentPolicy.RequireEncryptRequireDecrypt)
+            .build();
+    Map<String, String> encryptionContext =
+        Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
 
     // Real AWS: AwsKmsMultiKeyring.builder().generator(generatorKeyArn).kmsKeyIds(...).build()
-    AwsKmsMultiKeyring keyring = AwsKmsMultiKeyring
-      .builder()
-      .generator(generatorKeyArn)
-      .kmsKeyIds(additionalKeyArn)
-      .clientSupplier(clientSupplier)
-      .build();
+    AwsKmsMultiKeyring keyring =
+        AwsKmsMultiKeyring.builder()
+            .generator(generatorKeyArn)
+            .kmsKeyIds(additionalKeyArn)
+            .clientSupplier(clientSupplier)
+            .build();
     byte[] ciphertext = crypto.encryptData(keyring, EXAMPLE_DATA, encryptionContext);
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
 
     // The second key alone also decrypts: a multi keyring without a generator.
-    AwsKmsMultiKeyring additionalKeyOnly = AwsKmsMultiKeyring
-      .builder()
-      .kmsKeyIds(additionalKeyArn)
-      .clientSupplier(clientSupplier)
-      .build();
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(additionalKeyOnly, ciphertext, encryptionContext).getResult());
+    AwsKmsMultiKeyring additionalKeyOnly =
+        AwsKmsMultiKeyring.builder()
+            .kmsKeyIds(additionalKeyArn)
+            .clientSupplier(clientSupplier)
+            .build();
+    Expect.equal(
+        EXAMPLE_DATA,
+        crypto.decryptData(additionalKeyOnly, ciphertext, encryptionContext).getResult());
   }
 }

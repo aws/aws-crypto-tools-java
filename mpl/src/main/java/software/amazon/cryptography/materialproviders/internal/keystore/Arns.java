@@ -6,8 +6,9 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 import software.amazon.cryptography.materialproviders.internal.AwsArnParsing.AwsKmsIdentifier;
 
 /**
- * The key store's checks on KMS key ARNs, per KmsArn.dfy and KMSKeystoreOperations.dfy, over {@link AwsKmsIdentifier}.
- * They report an ARN that does not parse as null or false instead of an exception.
+ * The key store's checks on KMS key ARNs, per KmsArn.dfy and KMSKeystoreOperations.dfy, over {@link
+ * AwsKmsIdentifier}. They report an ARN that does not parse as null or false instead of an
+ * exception.
  */
 public final class Arns {
 
@@ -40,15 +41,18 @@ public final class Arns {
     } catch (ValidationException e) {
       return KeyStoreMessages.KMS_CONFIG_KMS_ARN_INVALID + ". " + e.getMessage();
     }
-    //= spec/framework/branch-key-store.md#aws-kms-configuration
-    //# This ARN MUST NOT be an Alias.
+    // = spec/framework/branch-key-store.md#aws-kms-configuration
+    // # This ARN MUST NOT be an Alias.
     if (!arn.resourceType().equals("key")) {
       return KeyStoreMessages.ALIAS_NOT_ALLOWED;
     }
     return null;
   }
 
-  /** KmsArn.ValidKmsArn?: a KeyIdType-length string that parses as a KMS ARN of resource type {@code key}. */
+  /**
+   * KmsArn.ValidKmsArn?: a KeyIdType-length string that parses as a KMS ARN of resource type {@code
+   * key}.
+   */
   static boolean isValidKeyArn(String identifier) {
     return keyArnFailure(identifier) == null;
   }
@@ -59,8 +63,8 @@ public final class Arns {
   }
 
   /**
-   * MrkMatch: whether a stored ARN names the configured key for decryption, as AwsKmsMrkMatchForDecrypt decides.
-   * False if either does not parse.
+   * MrkMatch: whether a stored ARN names the configured key for decryption, as
+   * AwsKmsMrkMatchForDecrypt decides. False if either does not parse.
    */
   static boolean mrkMatch(String configured, String stored) {
     AwsKmsIdentifier a = parseKmsArn(configured);
@@ -68,7 +72,10 @@ public final class Arns {
     return a != null && b != null && a.mrkMatches(b);
   }
 
-  /** replaceRegion: a multi-Region key ARN with its region replaced, unless the result is too long; any other value unchanged. */
+  /**
+   * replaceRegion: a multi-Region key ARN with its region replaced, unless the result is too long;
+   * any other value unchanged.
+   */
   static String replaceRegion(String arn, String region) {
     AwsKmsIdentifier parsed = parseKmsArn(arn);
     if (parsed == null || !parsed.isMultiRegion()) {

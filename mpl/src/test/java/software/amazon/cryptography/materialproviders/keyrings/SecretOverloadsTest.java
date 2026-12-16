@@ -18,20 +18,22 @@ import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
-import software.amazon.cryptography.materialproviders.EsdkAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.DecryptionMaterials;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.EncryptionMaterials;
+import software.amazon.cryptography.materialproviders.EsdkAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.OnDecryptRequest;
 import software.amazon.cryptography.materialproviders.OnEncryptRequest;
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
-// The byte[] and SecretKey forms of secret settings behave as the SecretBytes form with the same bytes.
+// The byte[] and SecretKey forms of secret settings behave as the SecretBytes form with the same
+// bytes.
 class SecretOverloadsTest {
 
-  private static final AlgorithmSuite SUITE = EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA256;
+  private static final AlgorithmSuite SUITE =
+      EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA256;
   private static final EncryptionContext CONTEXT = EncryptionContext.of("a", "b");
 
   @Test
@@ -49,10 +51,12 @@ class SecretOverloadsTest {
   void aesKeyFromSecretKey() {
     byte[] key = new byte[32];
     Arrays.fill(key, (byte) 9);
-    assertRoundTrip(aes().wrappingKey(new SecretKeySpec(key, "AES")).build(), aes().wrappingKey(key).build());
+    assertRoundTrip(
+        aes().wrappingKey(new SecretKeySpec(key, "AES")).build(), aes().wrappingKey(key).build());
   }
 
-  // getEncoded() returns a new copy of the key each time; the keyring must not leave that copy behind.
+  // getEncoded() returns a new copy of the key each time; the keyring must not leave that copy
+  // behind.
   @Test
   void aesSecretKeyEncodingIsZeroed() {
     byte[] shared = new byte[32];
@@ -63,16 +67,34 @@ class SecretOverloadsTest {
 
   @Test
   void aesSecretKeyWithoutRawEncodingIsRejected() {
-    assertMessage("wrappingKey has no encoded form", () -> aes().wrappingKey(new Unencoded(null, null)));
-    assertMessage("wrappingKey must use the RAW encoding format", () -> aes().wrappingKey(new Unencoded("PKCS#8", new byte[32])));
+    assertMessage(
+        "wrappingKey has no encoded form", () -> aes().wrappingKey(new Unencoded(null, null)));
+    assertMessage(
+        "wrappingKey must use the RAW encoding format",
+        () -> aes().wrappingKey(new Unencoded("PKCS#8", new byte[32])));
   }
 
   @Test
   void nullSecretsAreMissing() {
-    assertMessage("Missing value for required field `wrappingKey`", () -> aes().wrappingKey((byte[]) null).build());
-    assertMessage("Missing value for required field `wrappingKey`", () -> aes().wrappingKey((SecretKey) null).build());
-    assertMessage("Missing value for required field `senderStaticPrivateKey`", () -> RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey().senderStaticPrivateKey((byte[]) null).recipientPublicKey(new byte[1]).build());
-    assertMessage("Missing value for required field `recipientStaticPrivateKey`", () -> RawEcdhKeyAgreementScheme.publicKeyDiscovery().recipientStaticPrivateKey((byte[]) null).build());
+    assertMessage(
+        "Missing value for required field `wrappingKey`",
+        () -> aes().wrappingKey((byte[]) null).build());
+    assertMessage(
+        "Missing value for required field `wrappingKey`",
+        () -> aes().wrappingKey((SecretKey) null).build());
+    assertMessage(
+        "Missing value for required field `senderStaticPrivateKey`",
+        () ->
+            RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey()
+                .senderStaticPrivateKey((byte[]) null)
+                .recipientPublicKey(new byte[1])
+                .build());
+    assertMessage(
+        "Missing value for required field `recipientStaticPrivateKey`",
+        () ->
+            RawEcdhKeyAgreementScheme.publicKeyDiscovery()
+                .recipientStaticPrivateKey((byte[]) null)
+                .build());
   }
 
   @Test
@@ -93,8 +115,15 @@ class SecretOverloadsTest {
     KeyPair recipient = ecKeyPair();
     byte[] senderPem = pem("PRIVATE KEY", sender.getPrivate().getEncoded());
     byte[] recipientPem = pem("PRIVATE KEY", recipient.getPrivate().getEncoded());
-    RawEcdhKeyAgreementScheme fromBytes = RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey().senderStaticPrivateKey(senderPem).recipientPublicKey(recipient.getPublic().getEncoded()).build();
-    RawEcdhKeyAgreementScheme discovery = RawEcdhKeyAgreementScheme.publicKeyDiscovery().recipientStaticPrivateKey(recipientPem).build();
+    RawEcdhKeyAgreementScheme fromBytes =
+        RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey()
+            .senderStaticPrivateKey(senderPem)
+            .recipientPublicKey(recipient.getPublic().getEncoded())
+            .build();
+    RawEcdhKeyAgreementScheme discovery =
+        RawEcdhKeyAgreementScheme.publicKeyDiscovery()
+            .recipientStaticPrivateKey(recipientPem)
+            .build();
     byte[] expected = senderPem.clone();
     Arrays.fill(senderPem, (byte) 0);
     Arrays.fill(recipientPem, (byte) 0);
@@ -105,37 +134,50 @@ class SecretOverloadsTest {
   @Test
   void signingKeyPairFromBytes() {
     AlgorithmSuite signing = EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384;
-    byte[] signingKey = { 1, 2, 3 };
-    EncryptionMaterials materials = EncryptionMaterials.builder(signing).signingKeyPair(signingKey, new byte[] { 4 }).build();
+    byte[] signingKey = {1, 2, 3};
+    EncryptionMaterials materials =
+        EncryptionMaterials.builder(signing).signingKeyPair(signingKey, new byte[] {4}).build();
     Arrays.fill(signingKey, (byte) 0);
-    assertArrayEquals(new byte[] { 1, 2, 3 }, materials.signingKey().get().toByteArray());
+    assertArrayEquals(new byte[] {1, 2, 3}, materials.signingKey().get().toByteArray());
   }
 
   private static void assertRoundTrip(Keyring encryptor, Keyring decryptor) {
-    EncryptionMaterials start = EncryptionMaterials.builder(SUITE).encryptionContext(CONTEXT).build();
-    EncryptionMaterials encrypted = encryptor.onEncrypt(OnEncryptRequest.builder().materials(start).build()).materials();
-    DecryptionMaterials decrypted = decryptor
-      .onDecrypt(
-        OnDecryptRequest
-          .builder()
-          .materials(DecryptionMaterials.builder(SUITE).encryptionContext(CONTEXT).build())
-          .encryptedDataKeys(encrypted.encryptedDataKeys())
-          .build()
-      )
-      .materials();
-    assertTrue(decrypted.plaintextDataKey().get().contentEquals(encrypted.plaintextDataKey().get()));
+    EncryptionMaterials start =
+        EncryptionMaterials.builder(SUITE).encryptionContext(CONTEXT).build();
+    EncryptionMaterials encrypted =
+        encryptor.onEncrypt(OnEncryptRequest.builder().materials(start).build()).materials();
+    DecryptionMaterials decrypted =
+        decryptor
+            .onDecrypt(
+                OnDecryptRequest.builder()
+                    .materials(
+                        DecryptionMaterials.builder(SUITE).encryptionContext(CONTEXT).build())
+                    .encryptedDataKeys(encrypted.encryptedDataKeys())
+                    .build())
+            .materials();
+    assertTrue(
+        decrypted.plaintextDataKey().get().contentEquals(encrypted.plaintextDataKey().get()));
   }
 
   private static RawAesKeyring.Builder aes() {
-    return RawAesKeyring.builder().keyNamespace("ns").keyName("name").wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16);
+    return RawAesKeyring.builder()
+        .keyNamespace("ns")
+        .keyName("name")
+        .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16);
   }
 
   private static RawRsaKeyring.Builder rsa() {
-    return RawRsaKeyring.builder().keyNamespace("ns").keyName("name").paddingScheme(PaddingScheme.OAEP_SHA256_MGF1);
+    return RawRsaKeyring.builder()
+        .keyNamespace("ns")
+        .keyName("name")
+        .paddingScheme(PaddingScheme.OAEP_SHA256_MGF1);
   }
 
   private static RawEcdhKeyring ecdh(RawEcdhKeyAgreementScheme scheme) {
-    return RawEcdhKeyring.builder().keyAgreementScheme(scheme).curveSpec(EcdhCurveSpec.ECC_NIST_P256).build();
+    return RawEcdhKeyring.builder()
+        .keyAgreementScheme(scheme)
+        .curveSpec(EcdhCurveSpec.ECC_NIST_P256)
+        .build();
   }
 
   private static KeyPair ecKeyPair() throws Exception {
@@ -145,8 +187,10 @@ class SecretOverloadsTest {
   }
 
   private static byte[] pem(String label, byte[] der) {
-    String body = Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.US_ASCII)).encodeToString(der);
-    return ("-----BEGIN " + label + "-----\n" + body + "\n-----END " + label + "-----\n").getBytes(StandardCharsets.US_ASCII);
+    String body =
+        Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.US_ASCII)).encodeToString(der);
+    return ("-----BEGIN " + label + "-----\n" + body + "\n-----END " + label + "-----\n")
+        .getBytes(StandardCharsets.US_ASCII);
   }
 
   private static void assertMessage(String message, Executable call) {

@@ -35,94 +35,102 @@ import software.amazon.cryptography.oldapi.primitives.model.ECDSAVerifyInput;
 import software.amazon.cryptography.oldapi.primitives.model.GenerateECDSASignatureKeyInput;
 import software.amazon.cryptography.oldapi.primitives.model.GenerateECDSASignatureKeyOutput;
 
-// ECDSA uses the installed providers for "EC" and "NONEwithECDSA". SunEC accepts every key these tests build,
-// so its failure branches are reached by replacing SunEC (and BouncyCastle, which the reference installs)
-// with a provider that defers to SunEC except where it fails on purpose. The JCA falls back to the next
+// ECDSA uses the installed providers for "EC" and "NONEwithECDSA". SunEC accepts every key these
+// tests build,
+// so its failure branches are reached by replacing SunEC (and BouncyCastle, which the reference
+// installs)
+// with a provider that defers to SunEC except where it fails on purpose. The JCA falls back to the
+// next
 // provider when one fails, so the failing provider must be the only one.
-// It is named SunEC because SunEC's own key classes look up "EC" parameters from the provider of that name.
+// It is named SunEC because SunEC's own key classes look up "EC" parameters from the provider of
+// that name.
 // Both libraries share java.security.Security, so the reference sees the same providers.
-// No ECDH operation runs while the providers are replaced: the reference would install BouncyCastle again.
+// No ECDH operation runs while the providers are replaced: the reference would install BouncyCastle
+// again.
 class ProviderFailuresTest {
 
   private static final Provider SUN_EC = Security.getProvider("SunEC");
   private static volatile String failing = "";
 
-  private final AtomicPrimitives primitives = AtomicPrimitives
-    .builder()
-    .CryptoConfig(CryptoConfig.builder().build())
-    .build();
+  private final AtomicPrimitives primitives =
+      AtomicPrimitives.builder().CryptoConfig(CryptoConfig.builder().build()).build();
   private final Object reference = ReferenceMpl.atomicPrimitives();
 
   @Test
   void providerFailuresSurfaceAsTheDafnyBasedMplReportedThem() throws Exception {
     Inputs in = new Inputs();
-    withOnlyProvider(new FailingProvider(), () -> {
-      failing = "generatePrivate";
-      assertEquals(
-        "throws software.amazon.cryptography.primitives.model.OpaqueError: generatePrivate [obj java.security.spec.InvalidKeySpecException]",
-        assertSameOutcome("ECDSASign", in.sign, () -> primitives.ECDSASign(in.sign))
-      );
-      failing = "generatePublic";
-      assertEquals(
-        "throws software.amazon.cryptography.primitives.model.OpaqueError: generatePublic [obj java.security.spec.InvalidKeySpecException]",
-        assertSameOutcome("ECDSAVerify", in.verify, () -> primitives.ECDSAVerify(in.verify))
-      );
-      failing = "initSign";
-      String initSign = assertSameOutcome("ECDSASign", in.sign, () -> primitives.ECDSASign(in.sign));
-      assertTrue(
-        initSign.startsWith(
-          "throws software.amazon.cryptography.primitives.model.AwsCryptographicPrimitivesError: " +
-          "Signature Cipher does not support provided key.Signature Signature object: NONEwithECDSA<not initialized>Key "
-        ),
-        initSign
-      );
-      failing = "initVerify";
-      String initVerify = assertSameOutcome("ECDSAVerify", in.verify, () -> primitives.ECDSAVerify(in.verify));
-      assertTrue(
-        initVerify.startsWith(
-          "throws software.amazon.cryptography.primitives.model.AwsCryptographicPrimitivesError: " +
-          "Signature does not support provided key.Signature Signature object: NONEwithECDSA<not initialized>Key Sun EC public key"
-        ),
-        initVerify
-      );
-      failing = "sign";
-      assertEquals(
-        "throws software.amazon.cryptography.primitives.model.OpaqueError: sign [obj java.security.SignatureException]",
-        assertSameOutcome("ECDSASign", in.sign, () -> primitives.ECDSASign(in.sign))
-      );
-      failing = "";
-      assertEquals("true", assertSameOutcome("ECDSAVerify", in.verify, () -> primitives.ECDSAVerify(in.verify)));
-    });
+    withOnlyProvider(
+        new FailingProvider(),
+        () -> {
+          failing = "generatePrivate";
+          assertEquals(
+              "throws software.amazon.cryptography.primitives.model.OpaqueError: generatePrivate [obj java.security.spec.InvalidKeySpecException]",
+              assertSameOutcome("ECDSASign", in.sign, () -> primitives.ECDSASign(in.sign)));
+          failing = "generatePublic";
+          assertEquals(
+              "throws software.amazon.cryptography.primitives.model.OpaqueError: generatePublic [obj java.security.spec.InvalidKeySpecException]",
+              assertSameOutcome("ECDSAVerify", in.verify, () -> primitives.ECDSAVerify(in.verify)));
+          failing = "initSign";
+          String initSign =
+              assertSameOutcome("ECDSASign", in.sign, () -> primitives.ECDSASign(in.sign));
+          assertTrue(
+              initSign.startsWith(
+                  "throws software.amazon.cryptography.primitives.model.AwsCryptographicPrimitivesError: "
+                      + "Signature Cipher does not support provided key.Signature Signature object: NONEwithECDSA<not initialized>Key "),
+              initSign);
+          failing = "initVerify";
+          String initVerify =
+              assertSameOutcome("ECDSAVerify", in.verify, () -> primitives.ECDSAVerify(in.verify));
+          assertTrue(
+              initVerify.startsWith(
+                  "throws software.amazon.cryptography.primitives.model.AwsCryptographicPrimitivesError: "
+                      + "Signature does not support provided key.Signature Signature object: NONEwithECDSA<not initialized>Key Sun EC public key"),
+              initVerify);
+          failing = "sign";
+          assertEquals(
+              "throws software.amazon.cryptography.primitives.model.OpaqueError: sign [obj java.security.SignatureException]",
+              assertSameOutcome("ECDSASign", in.sign, () -> primitives.ECDSASign(in.sign)));
+          failing = "";
+          assertEquals(
+              "true",
+              assertSameOutcome("ECDSAVerify", in.verify, () -> primitives.ECDSAVerify(in.verify)));
+        });
   }
 
   // A JVM without SunEC, for example one limited to a FIPS provider without these algorithms.
   @Test
   void missingEcProvidersSurfaceAsTheDafnyBasedMplReportedThem() throws Exception {
     Inputs in = new Inputs();
-    GenerateECDSASignatureKeyInput generate = GenerateECDSASignatureKeyInput.builder().signatureAlgorithm(ECDSASignatureAlgorithm.ECDSA_P384).build();
-    withOnlyProvider(null, () -> {
-      assertEquals(
-        "throws software.amazon.cryptography.primitives.model.AwsCryptographicPrimitivesError: " +
-        "Requested Signature Algorithm is not supported. Requested NONEwithECDSA.",
-        assertSameOutcome("ECDSASign", in.sign, () -> primitives.ECDSASign(in.sign))
-      );
-      assertEquals(
-        "throws software.amazon.cryptography.primitives.model.OpaqueError: EC AlgorithmParameters not available [obj java.security.NoSuchAlgorithmException]",
-        assertSameOutcome("ECDSAVerify", in.verify, () -> primitives.ECDSAVerify(in.verify))
-      );
-      assertEquals(
-        "throws software.amazon.cryptography.primitives.model.OpaqueError: EC KeyPairGenerator not available [obj java.security.NoSuchAlgorithmException]",
-        assertSameOutcome("GenerateECDSASignatureKey", generate, () -> primitives.GenerateECDSASignatureKey(generate))
-      );
-    });
-    // The curve is looked up before the signing key is read, so even an empty key fails for the missing curve.
+    GenerateECDSASignatureKeyInput generate =
+        GenerateECDSASignatureKeyInput.builder()
+            .signatureAlgorithm(ECDSASignatureAlgorithm.ECDSA_P384)
+            .build();
+    withOnlyProvider(
+        null,
+        () -> {
+          assertEquals(
+              "throws software.amazon.cryptography.primitives.model.AwsCryptographicPrimitivesError: "
+                  + "Requested Signature Algorithm is not supported. Requested NONEwithECDSA.",
+              assertSameOutcome("ECDSASign", in.sign, () -> primitives.ECDSASign(in.sign)));
+          assertEquals(
+              "throws software.amazon.cryptography.primitives.model.OpaqueError: EC AlgorithmParameters not available [obj java.security.NoSuchAlgorithmException]",
+              assertSameOutcome("ECDSAVerify", in.verify, () -> primitives.ECDSAVerify(in.verify)));
+          assertEquals(
+              "throws software.amazon.cryptography.primitives.model.OpaqueError: EC KeyPairGenerator not available [obj java.security.NoSuchAlgorithmException]",
+              assertSameOutcome(
+                  "GenerateECDSASignatureKey",
+                  generate,
+                  () -> primitives.GenerateECDSASignatureKey(generate)));
+        });
+    // The curve is looked up before the signing key is read, so even an empty key fails for the
+    // missing curve.
     ECDSASignInput emptyKey = in.sign.toBuilder().signingKey(ByteBuffer.allocate(0)).build();
-    withOnlyProvider(new SignatureOnlyProvider(), () ->
-      assertEquals(
-        "throws software.amazon.cryptography.primitives.model.OpaqueError: EC AlgorithmParameters not available [obj java.security.NoSuchAlgorithmException]",
-        assertSameOutcome("ECDSASign", emptyKey, () -> primitives.ECDSASign(emptyKey))
-      )
-    );
+    withOnlyProvider(
+        new SignatureOnlyProvider(),
+        () ->
+            assertEquals(
+                "throws software.amazon.cryptography.primitives.model.OpaqueError: EC AlgorithmParameters not available [obj java.security.NoSuchAlgorithmException]",
+                assertSameOutcome("ECDSASign", emptyKey, () -> primitives.ECDSASign(emptyKey))));
   }
 
   /** A P-256 key pair from the default providers, and inputs that use it. */
@@ -132,27 +140,31 @@ class ProviderFailuresTest {
     final ECDSAVerifyInput verify;
 
     Inputs() {
-      GenerateECDSASignatureKeyOutput keys = primitives.GenerateECDSASignatureKey(
-        GenerateECDSASignatureKeyInput.builder().signatureAlgorithm(ECDSASignatureAlgorithm.ECDSA_P256).build()
-      );
-      sign = ECDSASignInput
-        .builder()
-        .signatureAlgorithm(ECDSASignatureAlgorithm.ECDSA_P256)
-        .signingKey(keys.signingKey())
-        .message(ByteBuffer.wrap(new byte[] { 1 }))
-        .build();
-      verify = ECDSAVerifyInput
-        .builder()
-        .signatureAlgorithm(ECDSASignatureAlgorithm.ECDSA_P256)
-        .verificationKey(keys.verificationKey())
-        .message(sign.message())
-        .signature(primitives.ECDSASign(sign))
-        .build();
+      GenerateECDSASignatureKeyOutput keys =
+          primitives.GenerateECDSASignatureKey(
+              GenerateECDSASignatureKeyInput.builder()
+                  .signatureAlgorithm(ECDSASignatureAlgorithm.ECDSA_P256)
+                  .build());
+      sign =
+          ECDSASignInput.builder()
+              .signatureAlgorithm(ECDSASignatureAlgorithm.ECDSA_P256)
+              .signingKey(keys.signingKey())
+              .message(ByteBuffer.wrap(new byte[] {1}))
+              .build();
+      verify =
+          ECDSAVerifyInput.builder()
+              .signatureAlgorithm(ECDSASignatureAlgorithm.ECDSA_P256)
+              .verificationKey(keys.verificationKey())
+              .message(sign.message())
+              .signature(primitives.ECDSASign(sign))
+              .build();
     }
   }
 
-  // Runs body with SunEC and BouncyCastle uninstalled and {@code replacement}, if any, installed first; then restores the list.
-  private static void withOnlyProvider(Provider replacement, ThrowingRunnable body) throws Exception {
+  // Runs body with SunEC and BouncyCastle uninstalled and {@code replacement}, if any, installed
+  // first; then restores the list.
+  private static void withOnlyProvider(Provider replacement, ThrowingRunnable body)
+      throws Exception {
     Provider[] installed = Security.getProviders();
     Security.removeProvider("SunEC");
     Security.removeProvider("BC");
@@ -172,7 +184,8 @@ class ProviderFailuresTest {
         }
       }
     }
-    assertEquals(java.util.Arrays.asList(installed), java.util.Arrays.asList(Security.getProviders()));
+    assertEquals(
+        java.util.Arrays.asList(installed), java.util.Arrays.asList(Security.getProviders()));
   }
 
   private interface ThrowingRunnable {
@@ -183,7 +196,8 @@ class ProviderFailuresTest {
   private String assertSameOutcome(String operation, Object input, Supplier<Object> nativeCall) {
     String expected = ReferenceMpl.outcome(() -> ReferenceMpl.call(reference, operation, input));
     String actual = ReferenceMpl.outcome(nativeCall);
-    assertEquals(expected.replaceAll("@[0-9a-f]+", "@"), actual.replaceAll("@[0-9a-f]+", "@"), operation);
+    assertEquals(
+        expected.replaceAll("@[0-9a-f]+", "@"), actual.replaceAll("@[0-9a-f]+", "@"), operation);
     return actual;
   }
 
@@ -197,7 +211,8 @@ class ProviderFailuresTest {
     }
 
     @Override
-    protected void engineInit(AlgorithmParameterSpec paramSpec) throws InvalidParameterSpecException {
+    protected void engineInit(AlgorithmParameterSpec paramSpec)
+        throws InvalidParameterSpecException {
       sunEc.init(paramSpec);
     }
 
@@ -212,7 +227,8 @@ class ProviderFailuresTest {
     }
 
     @Override
-    protected <T extends AlgorithmParameterSpec> T engineGetParameterSpec(Class<T> paramSpec) throws InvalidParameterSpecException {
+    protected <T extends AlgorithmParameterSpec> T engineGetParameterSpec(Class<T> paramSpec)
+        throws InvalidParameterSpecException {
       return sunEc.getParameterSpec(paramSpec);
     }
 
@@ -232,7 +248,10 @@ class ProviderFailuresTest {
     }
   }
 
-  /** Stands in for SunEC. Offers "EC" key factories and "NONEwithECDSA" signatures that defer to SunEC except for the step named by {@link #failing}. */
+  /**
+   * Stands in for SunEC. Offers "EC" key factories and "NONEwithECDSA" signatures that defer to
+   * SunEC except for the step named by {@link #failing}.
+   */
   public static final class FailingProvider extends Provider {
 
     private static final long serialVersionUID = 1L;
@@ -271,7 +290,8 @@ class ProviderFailuresTest {
     }
 
     @Override
-    protected <T extends KeySpec> T engineGetKeySpec(Key key, Class<T> keySpec) throws InvalidKeySpecException {
+    protected <T extends KeySpec> T engineGetKeySpec(Key key, Class<T> keySpec)
+        throws InvalidKeySpecException {
       return sunEc().getKeySpec(key, keySpec);
     }
 

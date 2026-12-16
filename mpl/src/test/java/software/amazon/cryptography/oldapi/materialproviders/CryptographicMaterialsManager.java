@@ -9,22 +9,23 @@ import software.amazon.cryptography.oldapi.materialproviders.model.GetEncryption
 import software.amazon.cryptography.oldapi.materialproviders.model.GetEncryptionMaterialsOutput;
 
 /**
- * Test adapter: the old wrapper type, delegating to the wrapped implementation.
- * Written for this module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
+ * Test adapter: the old wrapper type, delegating to the wrapped implementation. Written for this
+ * module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
  */
 public final class CryptographicMaterialsManager implements ICryptographicMaterialsManager {
 
   private final ICryptographicMaterialsManager _impl;
 
-  private CryptographicMaterialsManager(ICryptographicMaterialsManager iCryptographicMaterialsManager) {
+  private CryptographicMaterialsManager(
+      ICryptographicMaterialsManager iCryptographicMaterialsManager) {
     this._impl = iCryptographicMaterialsManager;
   }
 
-  public static <I extends ICryptographicMaterialsManager> CryptographicMaterialsManager wrap(I iCryptographicMaterialsManager) {
+  public static <I extends ICryptographicMaterialsManager> CryptographicMaterialsManager wrap(
+      I iCryptographicMaterialsManager) {
     Objects.requireNonNull(
-      iCryptographicMaterialsManager,
-      "Missing value for required argument `iCryptographicMaterialsManager`"
-    );
+        iCryptographicMaterialsManager,
+        "Missing value for required argument `iCryptographicMaterialsManager`");
     if (iCryptographicMaterialsManager instanceof CryptographicMaterialsManager) {
       return ((CryptographicMaterialsManager) iCryptographicMaterialsManager);
     }

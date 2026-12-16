@@ -20,7 +20,8 @@ class SecretBytesTest {
   void noPublicMethodHandsOutTheArray() {
     for (Method method : SecretBytes.class.getDeclaredMethods()) {
       for (Class<?> parameter : method.getParameterTypes()) {
-        if (Modifier.isPublic(method.getModifiers()) && Function.class.isAssignableFrom(parameter)) {
+        if (Modifier.isPublic(method.getModifiers())
+            && Function.class.isAssignableFrom(parameter)) {
           throw new AssertionError("public method takes a function: " + method);
         }
       }
@@ -29,24 +30,25 @@ class SecretBytesTest {
 
   @Test
   void theInternalReaderSeesTheBytesAndCannotBeReplaced() {
-    SecretBytes secret = SecretBytes.copyOf(new byte[] { 1, 2, 3 });
-    assertArrayEquals(new byte[] { 1, 2, 3 }, SecretBytesAccess.apply(secret, byte[]::clone));
+    SecretBytes secret = SecretBytes.copyOf(new byte[] {1, 2, 3});
+    assertArrayEquals(new byte[] {1, 2, 3}, SecretBytesAccess.apply(secret, byte[]::clone));
     // The secret's own array, not a copy that would need clearing.
-    assertSame(SecretBytesAccess.apply(secret, bytes -> bytes), SecretBytesAccess.apply(secret, bytes -> bytes));
-    IllegalStateException e = assertThrows(
-      IllegalStateException.class,
-      () ->
-        SecretBytesAccess.register(
-          new SecretBytesAccess.Reader() {
-            @Override
-            public <R> R apply(SecretBytes s, Function<byte[], R> use) {
-              return use.apply(new byte[0]);
-            }
-          }
-        )
-    );
+    assertSame(
+        SecretBytesAccess.apply(secret, bytes -> bytes),
+        SecretBytesAccess.apply(secret, bytes -> bytes));
+    IllegalStateException e =
+        assertThrows(
+            IllegalStateException.class,
+            () ->
+                SecretBytesAccess.register(
+                    new SecretBytesAccess.Reader() {
+                      @Override
+                      public <R> R apply(SecretBytes s, Function<byte[], R> use) {
+                        return use.apply(new byte[0]);
+                      }
+                    }));
     assertEquals("SecretBytes reader already registered", e.getMessage());
-    assertArrayEquals(new byte[] { 1, 2, 3 }, SecretBytesAccess.apply(secret, byte[]::clone));
+    assertArrayEquals(new byte[] {1, 2, 3}, SecretBytesAccess.apply(secret, byte[]::clone));
     secret.destroy();
     assertThrows(IllegalStateException.class, () -> SecretBytesAccess.apply(secret, byte[]::clone));
   }

@@ -6,13 +6,15 @@ import software.amazon.cryptography.materialproviders.AlgorithmSuite;
 import software.amazon.cryptography.materialproviders.EsdkAlgorithmSuite;
 
 /**
- * The ESDK's {@code com.amazonaws.encryptionsdk.CryptoAlgorithm}, rebuilt on the native suite catalogue.
+ * The ESDK's {@code com.amazonaws.encryptionsdk.CryptoAlgorithm}, rebuilt on the native suite
+ * catalogue.
  *
- * <p>ESDK 3.x builds a {@code MaterialProviders} client for each constant and calls {@code GetAlgorithmSuiteInfo}
- * while the enum initializes. Here each constant looks its {@link EsdkAlgorithmSuite} up by id, with no client.
- * The getters that read MPL suite facts keep their ESDK names and return what ESDK 3.x returns. Getters that do not
- * depend on the MPL ({@code getBlockSize}, {@code getMaxContentLen}, {@code getKeyAlgo}, key derivation) are left out;
- * {@link #getKdfMacAlgo} is not in the ESDK and serves the stand-in's key derivation.
+ * <p>ESDK 3.x builds a {@code MaterialProviders} client for each constant and calls {@code
+ * GetAlgorithmSuiteInfo} while the enum initializes. Here each constant looks its {@link
+ * EsdkAlgorithmSuite} up by id, with no client. The getters that read MPL suite facts keep their
+ * ESDK names and return what ESDK 3.x returns. Getters that do not depend on the MPL ({@code
+ * getBlockSize}, {@code getMaxContentLen}, {@code getKeyAlgo}, key derivation) are left out; {@link
+ * #getKdfMacAlgo} is not in the ESDK and serves the stand-in's key derivation.
  */
 public enum CryptoAlgorithm {
   ALG_AES_128_GCM_IV12_TAG16_NO_KDF(0x0014),
@@ -35,14 +37,18 @@ public enum CryptoAlgorithm {
     this.suite = EsdkAlgorithmSuite.fromBinaryId(value);
   }
 
-  /** Replaces {@code getAlgorithmSuiteId()}, which returned the MPL's {@code AlgorithmSuiteId} union. */
+  /**
+   * Replaces {@code getAlgorithmSuiteId()}, which returned the MPL's {@code AlgorithmSuiteId}
+   * union.
+   */
   public EsdkAlgorithmSuite algorithmSuite() {
     return suite;
   }
 
   /**
-   * The constant for a suite the MPL returned. Replaces {@code CryptoAlgorithm.valueOf(suite.id().ESDK().name())}.
-   * The constant names are the same in both enums.
+   * The constant for a suite the MPL returned. Replaces {@code
+   * CryptoAlgorithm.valueOf(suite.id().ESDK().name())}. The constant names are the same in both
+   * enums.
    *
    * @throws IllegalArgumentException for a DBE suite (ESDK 3.x threw NullPointerException there)
    */
@@ -75,7 +81,8 @@ public enum CryptoAlgorithm {
       case 2:
         return 32;
       default:
-        throw new UnsupportedOperationException("Support for version " + suite.messageVersion() + " not yet built.");
+        throw new UnsupportedOperationException(
+            "Support for version " + suite.messageVersion() + " not yet built.");
     }
   }
 
@@ -100,7 +107,10 @@ public enum CryptoAlgorithm {
     return suite.dataKeyLength();
   }
 
-  /** The ESDK's own JCA names for the data key ("AES" or "HkdfSHA..."), which the ESDK's key derivation expects. */
+  /**
+   * The ESDK's own JCA names for the data key ("AES" or "HkdfSHA..."), which the ESDK's key
+   * derivation expects.
+   */
   public String getDataKeyAlgo() {
     switch (suite.keyDerivation()) {
       case IDENTITY:
@@ -112,7 +122,8 @@ public enum CryptoAlgorithm {
       case HKDF_SHA512:
         return "HkdfSHA512";
       default:
-        throw new UnsupportedOperationException("Support for Data Key Algorithm:" + suite.keyDerivation() + " not yet built");
+        throw new UnsupportedOperationException(
+            "Support for Data Key Algorithm:" + suite.keyDerivation() + " not yet built");
     }
   }
 
@@ -137,7 +148,8 @@ public enum CryptoAlgorithm {
       case ECDSA_P384:
         return 103;
       default:
-        throw new UnsupportedOperationException("Support for Data Key Algorithm:" + suite.signature().get() + " not yet built");
+        throw new UnsupportedOperationException(
+            "Support for Data Key Algorithm:" + suite.signature().get() + " not yet built");
     }
   }
 
@@ -149,7 +161,10 @@ public enum CryptoAlgorithm {
     return suite.isCommitting();
   }
 
-  /** The ESDK's own JCA name of the commitment HKDF; the HMAC under it is {@code suite.commitmentHmacAlgorithm()}. */
+  /**
+   * The ESDK's own JCA name of the commitment HKDF; the HMAC under it is {@code
+   * suite.commitmentHmacAlgorithm()}.
+   */
   public String getKeyCommitmentAlgo_() {
     return suite.isCommitting() ? "HkdfSHA512" : null;
   }

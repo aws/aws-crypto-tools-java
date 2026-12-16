@@ -17,7 +17,9 @@ public final class SingleThreadedCache implements CryptographicMaterialsCache {
   private SingleThreadedCache(int entryCapacity, int entryPruningTailSize) {
     this.entryCapacity = entryCapacity;
     this.entryPruningTailSize = entryPruningTailSize;
-    this.cache = new BuiltInCache(Caches.singleThreaded(entryCapacity, entryPruningTailSize, CacheClock.SYSTEM));
+    this.cache =
+        new BuiltInCache(
+            Caches.singleThreaded(entryCapacity, entryPruningTailSize, CacheClock.SYSTEM));
   }
 
   public static Builder builder() {
@@ -49,20 +51,27 @@ public final class SingleThreadedCache implements CryptographicMaterialsCache {
 
   @Override
   public String toString() {
-    return "SingleThreadedCache[entryCapacity=" + entryCapacity + ", entryPruningTailSize=" + entryPruningTailSize + "]";
+    return "SingleThreadedCache[entryCapacity="
+        + entryCapacity
+        + ", entryPruningTailSize="
+        + entryPruningTailSize
+        + "]";
   }
 
-  /** Not thread-safe. Requires {@code entryCapacity}; {@code entryPruningTailSize} defaults to {@link StormTrackingCache#DEFAULT_ENTRY_PRUNING_TAIL_SIZE}. */
-  //= spec/framework/local-cryptographic-materials-cache.md#initialization
-  //= type=implication
-  //# On initialization of the local CMC,
-  //# the caller MUST provide the following:
-  //#
-  //# - [Entry Capacity](#entry-capacity)
-  //#
-  //# The local CMC MUST also define the following:
-  //#
-  //# - [Entry Pruning Tail Size](#entry-pruning-tail-size)
+  /**
+   * Not thread-safe. Requires {@code entryCapacity}; {@code entryPruningTailSize} defaults to
+   * {@link StormTrackingCache#DEFAULT_ENTRY_PRUNING_TAIL_SIZE}.
+   */
+  // = spec/framework/local-cryptographic-materials-cache.md#initialization
+  // = type=implication
+  // # On initialization of the local CMC,
+  // # the caller MUST provide the following:
+  // #
+  // # - [Entry Capacity](#entry-capacity)
+  // #
+  // # The local CMC MUST also define the following:
+  // #
+  // # - [Entry Pruning Tail Size](#entry-pruning-tail-size)
   public static final class Builder {
 
     private Integer entryCapacity;
@@ -82,7 +91,9 @@ public final class SingleThreadedCache implements CryptographicMaterialsCache {
       return this;
     }
 
-    /** @throws ValidationException if {@code entryCapacity} is missing, or either number is below 1 */
+    /**
+     * @throws ValidationException if {@code entryCapacity} is missing, or either number is below 1
+     */
     public SingleThreadedCache build() {
       Caches.checkLocal(entryCapacity, entryPruningTailSize);
       return new SingleThreadedCache(entryCapacity, entryPruningTailSize);

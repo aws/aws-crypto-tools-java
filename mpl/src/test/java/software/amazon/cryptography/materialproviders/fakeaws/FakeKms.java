@@ -43,30 +43,33 @@ import javax.crypto.spec.SecretKeySpec;
  *
  * <p>Supported: GenerateDataKey, GenerateDataKeyWithoutPlaintext, Encrypt, Decrypt, ReEncrypt with
  * symmetric keys; Decrypt (RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256) and GetPublicKey with RSA keys;
- * GetPublicKey and DeriveSharedSecret (ECDH) with ECC key agreement keys.
- * Any other operation fails with {@code UnknownOperationException}.
+ * GetPublicKey and DeriveSharedSecret (ECDH) with ECC key agreement keys. Any other operation fails
+ * with {@code UnknownOperationException}.
  *
- * <p>A key identifier may be a key ARN, a key id, an alias name, or an alias ARN.
- * Key ids and alias names resolve in the request's region and {@link #ACCOUNT}.
- * A key ARN or alias ARN for another region does not resolve, as with KMS.
+ * <p>A key identifier may be a key ARN, a key id, an alias name, or an alias ARN. Key ids and alias
+ * names resolve in the request's region and {@link #ACCOUNT}. A key ARN or alias ARN for another
+ * region does not resolve, as with KMS.
  *
  * <p>A symmetric ciphertext blob holds the ARN of the key that made it and an AES-GCM ciphertext
- * whose AAD is the encryption context, so a changed blob or a different context fails
- * with {@code InvalidCiphertextException}. Decrypt resolves the blob's key id in the request's region,
- * so a multi-Region key's replica decrypts what another replica encrypted.
- * Responses name keys by their ARN in the request's region.
+ * whose AAD is the encryption context, so a changed blob or a different context fails with {@code
+ * InvalidCiphertextException}. Decrypt resolves the blob's key id in the request's region, so a
+ * multi-Region key's replica decrypts what another replica encrypted. Responses name keys by their
+ * ARN in the request's region.
  *
- * <p>Error codes and messages follow what real KMS answered in the integration tests (report 27):
- * a symmetric ciphertext whose key is not in the request's region is AccessDeniedException;
- * a symmetric Decrypt KeyId that names no key of the region, or another key, is IncorrectKeyException;
- * other operations, and Decrypt with an RSA algorithm, report an unknown identifier as NotFoundException.
+ * <p>Error codes and messages follow what real KMS answered in the integration tests (report 27): a
+ * symmetric ciphertext whose key is not in the request's region is AccessDeniedException; a
+ * symmetric Decrypt KeyId that names no key of the region, or another key, is
+ * IncorrectKeyException; other operations, and Decrypt with an RSA algorithm, report an unknown
+ * identifier as NotFoundException.
  */
 public final class FakeKms {
 
   /** The account of every key this fake creates. */
   public static final String ACCOUNT = "111122223333";
+
   // The principal real KMS names in AccessDeniedException messages.
-  private static final String CALLER = "arn:aws:sts::" + ACCOUNT + ":assumed-role/fake-role/fake-session";
+  private static final String CALLER =
+      "arn:aws:sts::" + ACCOUNT + ":assumed-role/fake-role/fake-session";
 
   private static final byte BLOB_VERSION = 1;
   private static final int IV_LENGTH = 12;
@@ -74,7 +77,8 @@ public final class FakeKms {
   private static final String SYMMETRIC_DEFAULT = "SYMMETRIC_DEFAULT";
   private static final String ENCRYPT_DECRYPT = "ENCRYPT_DECRYPT";
   private static final String KEY_AGREEMENT = "KEY_AGREEMENT";
-  private static final List<String> RSA_ALGORITHMS = Arrays.asList("RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256");
+  private static final List<String> RSA_ALGORITHMS =
+      Arrays.asList("RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256");
 
   private final SecureRandom random = new SecureRandom();
   private final Map<String, Key> keys = new HashMap<>();
@@ -92,8 +96,8 @@ public final class FakeKms {
   }
 
   /**
-   * Creates a symmetric multi-Region key with a replica in each region and returns the replica ARNs in order.
-   * The ARNs differ only by region and the replicas share key material.
+   * Creates a symmetric multi-Region key with a replica in each region and returns the replica ARNs
+   * in order. The ARNs differ only by region and the replicas share key material.
    */
   public synchronized List<String> createMultiRegionKey(String... regions) {
     if (regions.length == 0) {
@@ -109,21 +113,28 @@ public final class FakeKms {
   }
 
   /**
-   * Creates symmetric encryption keys with the given key ARNs, of any account, sharing key material, so a test can use
-   * the ARNs a manifest names. ARNs that differ only by Region model one multi-Region key's replicas.
+   * Creates symmetric encryption keys with the given key ARNs, of any account, sharing key
+   * material, so a test can use the ARNs a manifest names. ARNs that differ only by Region model
+   * one multi-Region key's replicas.
    */
   public synchronized void createSymmetricKeys(String... keyArns) {
     Material material = new Material(SYMMETRIC_DEFAULT, ENCRYPT_DECRYPT, randomBytes(32), null);
     for (String arn : keyArns) {
       String[] parts = arn.split(":", 6);
-      if (parts.length != 6 || !parts[2].equals("kms") || !parts[5].startsWith("key/") || keys.containsKey(arn)) {
+      if (parts.length != 6
+          || !parts[2].equals("kms")
+          || !parts[5].startsWith("key/")
+          || keys.containsKey(arn)) {
         throw new IllegalArgumentException("not a new key ARN: " + arn);
       }
       keys.put(arn, new Key(arn, parts[3], material));
     }
   }
 
-  /** Creates an RSA encryption key ({@code keySpec} RSA_2048, RSA_3072, or RSA_4096) and returns its ARN. */
+  /**
+   * Creates an RSA encryption key ({@code keySpec} RSA_2048, RSA_3072, or RSA_4096) and returns its
+   * ARN.
+   */
   public synchronized String createRsaKey(String region, String keySpec) {
     int bits;
     switch (keySpec) {
@@ -147,12 +158,15 @@ public final class FakeKms {
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException(e);
     }
-    return add(region, String.format("00000000-0000-4000-8000-%012d", ++keyCount), new Material(keySpec, ENCRYPT_DECRYPT, null, pair));
+    return add(
+        region,
+        String.format("00000000-0000-4000-8000-%012d", ++keyCount),
+        new Material(keySpec, ENCRYPT_DECRYPT, null, pair));
   }
 
   /**
-   * Creates an ECC key agreement key ({@code keySpec} ECC_NIST_P256, ECC_NIST_P384, or ECC_NIST_P521)
-   * and returns its ARN.
+   * Creates an ECC key agreement key ({@code keySpec} ECC_NIST_P256, ECC_NIST_P384, or
+   * ECC_NIST_P521) and returns its ARN.
    */
   public synchronized String createEccKeyAgreementKey(String region, String keySpec) {
     String curve;
@@ -177,10 +191,15 @@ public final class FakeKms {
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException(e);
     }
-    return add(region, String.format("00000000-0000-4000-8000-%012d", ++keyCount), new Material(keySpec, KEY_AGREEMENT, null, pair));
+    return add(
+        region,
+        String.format("00000000-0000-4000-8000-%012d", ++keyCount),
+        new Material(keySpec, KEY_AGREEMENT, null, pair));
   }
 
-  /** Creates {@code aliasName} (starting with "alias/") for a key, in the key's region and account. */
+  /**
+   * Creates {@code aliasName} (starting with "alias/") for a key, in the key's region and account.
+   */
   public synchronized void createAlias(String aliasName, String keyArn) {
     if (!aliasName.startsWith("alias/")) {
       throw new IllegalArgumentException("alias names start with alias/: " + aliasName);
@@ -195,14 +214,16 @@ public final class FakeKms {
     if (key.material.pair == null) {
       throw new IllegalArgumentException("not an asymmetric key: " + keyArn);
     }
-    String base64 = Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.US_ASCII)).encodeToString(publicKeyDer(key));
+    String base64 =
+        Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.US_ASCII))
+            .encodeToString(publicKeyDer(key));
     return "-----BEGIN PUBLIC KEY-----\n" + base64 + "\n-----END PUBLIC KEY-----\n";
   }
 
   /**
    * Makes every later {@code operation} request fail with {@code error}: requests that use the key
-   * {@code keyArn}, or every request when {@code keyArn} is null. A key-specific rule applies after the
-   * request's key identifier resolves, so an unknown key still fails with NotFoundException.
+   * {@code keyArn}, or every request when {@code keyArn} is null. A key-specific rule applies after
+   * the request's key identifier resolves, so an unknown key still fails with NotFoundException.
    * Rules stay until {@link #clearFailures}.
    */
   public synchronized void fail(String operation, String keyArn, ServiceError error) {
@@ -210,15 +231,19 @@ public final class FakeKms {
   }
 
   /**
-   * Makes every later successful {@code operation} response pass through {@code edit}, to model a misbehaving KMS.
-   * Edits stay until {@link #clearFailures}.
+   * Makes every later successful {@code operation} response pass through {@code edit}, to model a
+   * misbehaving KMS. Edits stay until {@link #clearFailures}.
    */
   public synchronized void editResponses(String operation, UnaryOperator<ObjectNode> edit) {
     editResponses(operation, null, edit);
   }
 
-  /** As {@link #editResponses(String, UnaryOperator)}, for responses whose KeyId is {@code keyArn}, or all if null. */
-  public synchronized void editResponses(String operation, String keyArn, UnaryOperator<ObjectNode> edit) {
+  /**
+   * As {@link #editResponses(String, UnaryOperator)}, for responses whose KeyId is {@code keyArn},
+   * or all if null.
+   */
+  public synchronized void editResponses(
+      String operation, String keyArn, UnaryOperator<ObjectNode> edit) {
     edits.add(new Edit(operation, keyArn, edit));
   }
 
@@ -231,7 +256,8 @@ public final class FakeKms {
   synchronized JsonNode handle(String operation, String region, ObjectNode request) {
     JsonNode response = respond(operation, region, request);
     for (Edit edit : edits) {
-      boolean keyMatches = edit.keyArn == null || edit.keyArn.equals(response.path("KeyId").asText(null));
+      boolean keyMatches =
+          edit.keyArn == null || edit.keyArn.equals(response.path("KeyId").asText(null));
       if (edit.operation.equals(operation) && keyMatches) {
         response = edit.edit.apply((ObjectNode) response);
       }
@@ -257,7 +283,8 @@ public final class FakeKms {
       case "DeriveSharedSecret":
         return deriveSharedSecret(region, request);
       default:
-        throw ServiceError.of("UnknownOperationException", "the fake KMS does not implement " + operation);
+        throw ServiceError.of(
+            "UnknownOperationException", "the fake KMS does not implement " + operation);
     }
   }
 
@@ -274,7 +301,10 @@ public final class FakeKms {
     } else if (numberOfBytes != null) {
       length = numberOfBytes.asInt();
       if (length < 1 || length > 1024) {
-        throw validation("Value '" + length + "' at 'numberOfBytes' failed to satisfy constraint: Member must have value between 1 and 1024");
+        throw validation(
+            "Value '"
+                + length
+                + "' at 'numberOfBytes' failed to satisfy constraint: Member must have value between 1 and 1024");
       }
     } else if (keySpec != null && keySpec.asText().equals("AES_256")) {
       length = 32;
@@ -285,7 +315,9 @@ public final class FakeKms {
     }
     byte[] plaintext = randomBytes(length);
     ObjectNode response = JsonNodeFactory.instance.objectNode();
-    response.put("CiphertextBlob", encode(seal(key, plaintext, encryptionContext(request, "EncryptionContext"))));
+    response.put(
+        "CiphertextBlob",
+        encode(seal(key, plaintext, encryptionContext(request, "EncryptionContext"))));
     if (withPlaintext) {
       response.put("Plaintext", encode(plaintext));
     }
@@ -300,10 +332,13 @@ public final class FakeKms {
     requireAlgorithm(request, "EncryptionAlgorithm");
     byte[] plaintext = blob(request, "Plaintext");
     if (plaintext.length < 1 || plaintext.length > 4096) {
-      throw validation("Value at 'plaintext' failed to satisfy constraint: Member must have length between 1 and 4096");
+      throw validation(
+          "Value at 'plaintext' failed to satisfy constraint: Member must have length between 1 and 4096");
     }
     ObjectNode response = JsonNodeFactory.instance.objectNode();
-    response.put("CiphertextBlob", encode(seal(key, plaintext, encryptionContext(request, "EncryptionContext"))));
+    response.put(
+        "CiphertextBlob",
+        encode(seal(key, plaintext, encryptionContext(request, "EncryptionContext"))));
     response.put("KeyId", key.arn);
     response.put("EncryptionAlgorithm", SYMMETRIC_DEFAULT);
     return response;
@@ -316,13 +351,20 @@ public final class FakeKms {
     if (algorithm != null && RSA_ALGORITHMS.contains(algorithm.asText())) {
       Key key = resolve(required(request, "KeyId").asText(), region);
       if (key.material.pair == null) {
-        throw ServiceError.of("InvalidKeyUsageException", "Algorithm " + algorithm.asText() + " is incompatible with key spec " + key.material.keySpec + ".");
+        throw ServiceError.of(
+            "InvalidKeyUsageException",
+            "Algorithm "
+                + algorithm.asText()
+                + " is incompatible with key spec "
+                + key.material.keySpec
+                + ".");
       }
       failIfConfigured("Decrypt", key.arn);
       return decryptAsymmetric(key, ciphertext, request);
     }
     requireAlgorithm(request, "EncryptionAlgorithm");
-    Opened opened = open(ciphertext, region, encryptionContext(request, "EncryptionContext"), keyId, "Decrypt");
+    Opened opened =
+        open(ciphertext, region, encryptionContext(request, "EncryptionContext"), keyId, "Decrypt");
     ObjectNode response = JsonNodeFactory.instance.objectNode();
     response.put("KeyId", opened.key.arn);
     response.put("Plaintext", encode(opened.plaintext));
@@ -339,15 +381,15 @@ public final class FakeKms {
       throw validation("EncryptionContext is not supported with asymmetric keys");
     }
     String hash = algorithm.asText().equals("RSAES_OAEP_SHA_1") ? "SHA-1" : "SHA-256";
-    MGF1ParameterSpec mgf = hash.equals("SHA-1") ? MGF1ParameterSpec.SHA1 : MGF1ParameterSpec.SHA256;
+    MGF1ParameterSpec mgf =
+        hash.equals("SHA-1") ? MGF1ParameterSpec.SHA1 : MGF1ParameterSpec.SHA256;
     byte[] plaintext;
     try {
       Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPPadding");
       cipher.init(
-        Cipher.DECRYPT_MODE,
-        key.material.pair.getPrivate(),
-        new OAEPParameterSpec(hash, "MGF1", mgf, PSource.PSpecified.DEFAULT)
-      );
+          Cipher.DECRYPT_MODE,
+          key.material.pair.getPrivate(),
+          new OAEPParameterSpec(hash, "MGF1", mgf, PSource.PSpecified.DEFAULT));
       plaintext = cipher.doFinal(ciphertext);
     } catch (GeneralSecurityException e) {
       throw ServiceError.of("InvalidCiphertextException", null);
@@ -367,12 +409,21 @@ public final class FakeKms {
     requireSymmetric(destination, "ReEncrypt");
     requireAlgorithm(request, "SourceEncryptionAlgorithm");
     requireAlgorithm(request, "DestinationEncryptionAlgorithm");
-    Opened opened = open(ciphertext, region, encryptionContext(request, "SourceEncryptionContext"), sourceKeyId, "ReEncrypt");
+    Opened opened =
+        open(
+            ciphertext,
+            region,
+            encryptionContext(request, "SourceEncryptionContext"),
+            sourceKeyId,
+            "ReEncrypt");
     ObjectNode response = JsonNodeFactory.instance.objectNode();
     response.put(
-      "CiphertextBlob",
-      encode(seal(destination, opened.plaintext, encryptionContext(request, "DestinationEncryptionContext")))
-    );
+        "CiphertextBlob",
+        encode(
+            seal(
+                destination,
+                opened.plaintext,
+                encryptionContext(request, "DestinationEncryptionContext"))));
     response.put("SourceKeyId", opened.key.arn);
     response.put("KeyId", destination.arn);
     response.put("SourceEncryptionAlgorithm", SYMMETRIC_DEFAULT);
@@ -405,17 +456,28 @@ public final class FakeKms {
     Key key = resolve(required(request, "KeyId").asText(), region);
     failIfConfigured("DeriveSharedSecret", key.arn);
     if (!key.material.keyUsage.equals(KEY_AGREEMENT)) {
-      throw ServiceError.of("InvalidKeyUsageException", key.arn + " key usage is " + key.material.keyUsage + " which is not valid for DeriveSharedSecret.");
+      throw ServiceError.of(
+          "InvalidKeyUsageException",
+          key.arn
+              + " key usage is "
+              + key.material.keyUsage
+              + " which is not valid for DeriveSharedSecret.");
     }
     String algorithm = required(request, "KeyAgreementAlgorithm").asText();
     if (!algorithm.equals("ECDH")) {
-      throw validation("Value '" + algorithm + "' at 'keyAgreementAlgorithm' failed to satisfy constraint: Member must satisfy enum value set: [ECDH]");
+      throw validation(
+          "Value '"
+              + algorithm
+              + "' at 'keyAgreementAlgorithm' failed to satisfy constraint: Member must satisfy enum value set: [ECDH]");
     }
     ECPrivateKey privateKey = (ECPrivateKey) key.material.pair.getPrivate();
     byte[] secret;
     try {
-      PublicKey peer = KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(blob(request, "PublicKey")));
-      if (!(peer instanceof ECPublicKey) || !sameCurve(((ECPublicKey) peer).getParams(), privateKey.getParams())) {
+      PublicKey peer =
+          KeyFactory.getInstance("EC")
+              .generatePublic(new X509EncodedKeySpec(blob(request, "PublicKey")));
+      if (!(peer instanceof ECPublicKey)
+          || !sameCurve(((ECPublicKey) peer).getParams(), privateKey.getParams())) {
         throw validation("The public key is not on the key's curve " + key.material.keySpec);
       }
       KeyAgreement agreement = KeyAgreement.getInstance("ECDH");
@@ -423,7 +485,8 @@ public final class FakeKms {
       agreement.doPhase(peer, true);
       secret = agreement.generateSecret();
     } catch (GeneralSecurityException e) {
-      throw validation("The public key is not a valid X.509 SubjectPublicKeyInfo EC key: " + e.getMessage());
+      throw validation(
+          "The public key is not a valid X.509 SubjectPublicKeyInfo EC key: " + e.getMessage());
     }
     ObjectNode response = JsonNodeFactory.instance.objectNode();
     response.put("KeyId", key.arn);
@@ -434,27 +497,44 @@ public final class FakeKms {
   }
 
   private static boolean sameCurve(ECParameterSpec a, ECParameterSpec b) {
-    return a.getCurve().equals(b.getCurve()) && a.getGenerator().equals(b.getGenerator()) && a.getOrder().equals(b.getOrder());
+    return a.getCurve().equals(b.getCurve())
+        && a.getGenerator().equals(b.getGenerator())
+        && a.getOrder().equals(b.getOrder());
   }
 
-  // blob = version || u16 ARN length || ARN || IV || AES-GCM(ciphertext || tag), AAD = encoded context.
-  // The ARN needs no authentication: another ARN selects other key material, so the tag check fails.
+  // blob = version || u16 ARN length || ARN || IV || AES-GCM(ciphertext || tag), AAD = encoded
+  // context.
+  // The ARN needs no authentication: another ARN selects other key material, so the tag check
+  // fails.
   private byte[] seal(Key key, byte[] plaintext, Map<String, String> context) {
     byte[] header = header(key.arn);
     byte[] iv = randomBytes(IV_LENGTH);
     try {
       Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-      cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key.material.aesKey, "AES"), new GCMParameterSpec(TAG_BITS, iv));
+      cipher.init(
+          Cipher.ENCRYPT_MODE,
+          new SecretKeySpec(key.material.aesKey, "AES"),
+          new GCMParameterSpec(TAG_BITS, iv));
       cipher.updateAAD(aad(context));
       byte[] sealed = cipher.doFinal(plaintext);
-      return ByteBuffer.allocate(header.length + iv.length + sealed.length).put(header).put(iv).put(sealed).array();
+      return ByteBuffer.allocate(header.length + iv.length + sealed.length)
+          .put(header)
+          .put(iv)
+          .put(sealed)
+          .array();
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException(e);
     }
   }
 
-  // Resolves the blob's key in the request's region, checks it against the requested key, and decrypts.
-  private Opened open(byte[] blob, String region, Map<String, String> context, JsonNode requestedKeyId, String operation) {
+  // Resolves the blob's key in the request's region, checks it against the requested key, and
+  // decrypts.
+  private Opened open(
+      byte[] blob,
+      String region,
+      Map<String, String> context,
+      JsonNode requestedKeyId,
+      String operation) {
     ByteBuffer buffer = ByteBuffer.wrap(blob);
     if (buffer.remaining() < 3 || buffer.get() != BLOB_VERSION) {
       throw ServiceError.of("InvalidCiphertextException", null);
@@ -473,17 +553,18 @@ public final class FakeKms {
     Key key = keys.get(String.join(":", arn));
     if (key == null) {
       throw ServiceError.of(
-        "AccessDeniedException",
-        "User: " + CALLER + " is not authorized to perform: kms:" + (operation.equals("ReEncrypt") ? "ReEncryptFrom" : operation) +
-          " on the resource associated with this ciphertext because the resource does not exist in this Region," +
-          " no resource-based policies allow access, or a resource-based policy explicitly denies access"
-      );
+          "AccessDeniedException",
+          "User: "
+              + CALLER
+              + " is not authorized to perform: kms:"
+              + (operation.equals("ReEncrypt") ? "ReEncryptFrom" : operation)
+              + " on the resource associated with this ciphertext because the resource does not exist in this Region,"
+              + " no resource-based policies allow access, or a resource-based policy explicitly denies access");
     }
     if (requestedKeyId != null && tryResolve(requestedKeyId.asText(), region) != key) {
       throw ServiceError.of(
-        "IncorrectKeyException",
-        "The key ID in the request does not identify a CMK that can perform this operation."
-      );
+          "IncorrectKeyException",
+          "The key ID in the request does not identify a CMK that can perform this operation.");
     }
     failIfConfigured(operation, key.arn);
     byte[] iv = new byte[IV_LENGTH];
@@ -492,7 +573,10 @@ public final class FakeKms {
     buffer.get(sealed);
     try {
       Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-      cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key.material.aesKey, "AES"), new GCMParameterSpec(TAG_BITS, iv));
+      cipher.init(
+          Cipher.DECRYPT_MODE,
+          new SecretKeySpec(key.material.aesKey, "AES"),
+          new GCMParameterSpec(TAG_BITS, iv));
       cipher.updateAAD(aad(context));
       return new Opened(key, cipher.doFinal(sealed));
     } catch (AEADBadTagException e) {
@@ -504,7 +588,11 @@ public final class FakeKms {
 
   private static byte[] header(String arn) {
     byte[] arnBytes = arn.getBytes(StandardCharsets.UTF_8);
-    return ByteBuffer.allocate(3 + arnBytes.length).put(BLOB_VERSION).putShort((short) arnBytes.length).put(arnBytes).array();
+    return ByteBuffer.allocate(3 + arnBytes.length)
+        .put(BLOB_VERSION)
+        .putShort((short) arnBytes.length)
+        .put(arnBytes)
+        .array();
   }
 
   // An absent and an empty encryption context are the same, as in KMS.
@@ -525,14 +613,21 @@ public final class FakeKms {
 
   private Key resolve(String identifier, String region) {
     String[] parts = identifier.split(":", 6);
-    if (identifier.startsWith("arn:") && parts.length == 6 && parts[2].equals("kms") && !parts[3].equals(region)) {
+    if (identifier.startsWith("arn:")
+        && parts.length == 6
+        && parts[2].equals("kms")
+        && !parts[3].equals(region)) {
       throw ServiceError.of("NotFoundException", "Invalid arn " + parts[3]);
     }
     Key key = tryResolve(identifier, region);
     if (key != null) {
       return key;
     }
-    String arn = identifier.startsWith("arn:") ? identifier : arnPrefix(region) + (identifier.startsWith("alias/") ? identifier : "key/" + identifier);
+    String arn =
+        identifier.startsWith("arn:")
+            ? identifier
+            : arnPrefix(region)
+                + (identifier.startsWith("alias/") ? identifier : "key/" + identifier);
     if (arn.contains(":alias/")) {
       throw ServiceError.of("NotFoundException", "Alias " + arn + " is not found.");
     }
@@ -592,16 +687,25 @@ public final class FakeKms {
   private static void requireAlgorithm(ObjectNode request, String field) {
     JsonNode algorithm = request.get(field);
     if (algorithm != null && !algorithm.asText().equals(SYMMETRIC_DEFAULT)) {
-      throw ServiceError.of("InvalidKeyUsageException", "The encryption algorithm " + algorithm.asText() + " is not compatible with a symmetric key");
+      throw ServiceError.of(
+          "InvalidKeyUsageException",
+          "The encryption algorithm "
+              + algorithm.asText()
+              + " is not compatible with a symmetric key");
     }
   }
 
   private static ServiceError invalidKeyUsage(Key key, String operation) {
     return ServiceError.of(
-      "InvalidKeyUsageException",
-      "You cannot use " + operation + " with " + key.arn + ": its key spec is " + key.material.keySpec +
-        " and its key usage is " + key.material.keyUsage
-    );
+        "InvalidKeyUsageException",
+        "You cannot use "
+            + operation
+            + " with "
+            + key.arn
+            + ": its key spec is "
+            + key.material.keySpec
+            + " and its key usage is "
+            + key.material.keyUsage);
   }
 
   private static ServiceError validation(String message) {
@@ -611,7 +715,8 @@ public final class FakeKms {
   private static JsonNode required(ObjectNode request, String field) {
     JsonNode value = request.get(field);
     if (value == null || value.isNull()) {
-      throw validation("Value null at '" + field + "' failed to satisfy constraint: Member must not be null");
+      throw validation(
+          "Value null at '" + field + "' failed to satisfy constraint: Member must not be null");
     }
     return value;
   }

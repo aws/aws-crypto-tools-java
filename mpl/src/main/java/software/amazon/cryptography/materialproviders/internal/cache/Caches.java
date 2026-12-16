@@ -4,7 +4,10 @@ package software.amazon.cryptography.materialproviders.internal.cache;
 
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
-/** The built-in cache engines, per CreateCryptographicMaterialsCache in AwsCryptographyMaterialProvidersOperations.dfy. */
+/**
+ * The built-in cache engines, per CreateCryptographicMaterialsCache in
+ * AwsCryptographyMaterialProvidersOperations.dfy.
+ */
 public final class Caches {
 
   /** The entry capacity of the cache a hierarchical keyring builds when none is set. */
@@ -25,11 +28,13 @@ public final class Caches {
     return new LocalCache<>(0, 1, clock);
   }
 
-  public static <V> CacheEngine<V> singleThreaded(int entryCapacity, int entryPruningTailSize, CacheClock clock) {
+  public static <V> CacheEngine<V> singleThreaded(
+      int entryCapacity, int entryPruningTailSize, CacheClock clock) {
     return new LocalCache<>(entryCapacity, entryPruningTailSize, clock);
   }
 
-  public static <V> CacheEngine<V> multiThreaded(int entryCapacity, int entryPruningTailSize, CacheClock clock) {
+  public static <V> CacheEngine<V> multiThreaded(
+      int entryCapacity, int entryPruningTailSize, CacheClock clock) {
     return new SynchronizedCache<>(new LocalCache<>(entryCapacity, entryPruningTailSize, clock));
   }
 

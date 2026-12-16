@@ -17,21 +17,27 @@ import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
  * The keys of a keys manifest, and an in-process AWS that serves the ones that live in AWS:
+ *
  * <ul>
- *   <li>each {@code aws-kms} key is a fake KMS symmetric key with the manifest's ARN; {@code mrk-} ARNs that differ
- *       only by Region are replicas of one key. KMS key material is never visible to a caller, so this is faithful;</li>
- *   <li>each {@code static-branch-key} is written to a fake key store table, wrapped by a fake KMS key, so a key store
- *       returns exactly the branch key, version, and id the Dafny runner's static key store returns.</li>
+ *   <li>each {@code aws-kms} key is a fake KMS symmetric key with the manifest's ARN; {@code mrk-}
+ *       ARNs that differ only by Region are replicas of one key. KMS key material is never visible
+ *       to a caller, so this is faithful;
+ *   <li>each {@code static-branch-key} is written to a fake key store table, wrapped by a fake KMS
+ *       key, so a key store returns exactly the branch key, version, and id the Dafny runner's
+ *       static key store returns.
  * </ul>
- * The {@code aws-kms-rsa} and {@code aws-kms-ecdh} keys are not served: their manifests carry public keys whose
- * private halves exist only in real KMS.
+ *
+ * The {@code aws-kms-rsa} and {@code aws-kms-ecdh} keys are not served: their manifests carry
+ * public keys whose private halves exist only in real KMS.
  */
 final class VectorEnvironment implements AutoCloseable {
 
   static final String KEY_STORE_REGION = "us-west-2";
   static final String KEY_STORE_TABLE = "KeyStoreTable";
+
   /** The logical name the Dafny runner's static key store reports. */
   static final String LOGICAL_KEY_STORE_NAME = "logical-key-store-name";
+
   private static final String CREATE_TIME = "2023-04-18T00:00:00.000000Z";
 
   final FakeAws aws = FakeAws.start();
@@ -55,14 +61,13 @@ final class VectorEnvironment implements AutoCloseable {
   }
 
   DynamoDbKeyStore keyStore() {
-    return DynamoDbKeyStore
-      .builder()
-      .ddbTableName(KEY_STORE_TABLE)
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(keyStoreKmsKey))
-      .logicalKeyStoreName(LOGICAL_KEY_STORE_NAME)
-      .ddbClient(dynamoDb())
-      .kmsClient(kms(KEY_STORE_REGION))
-      .build();
+    return DynamoDbKeyStore.builder()
+        .ddbTableName(KEY_STORE_TABLE)
+        .kmsConfiguration(KmsConfiguration.kmsKeyArn(keyStoreKmsKey))
+        .logicalKeyStoreName(LOGICAL_KEY_STORE_NAME)
+        .ddbClient(dynamoDb())
+        .kmsClient(kms(KEY_STORE_REGION))
+        .build();
   }
 
   /** The Region of a KMS key ARN, as getKmsClient reads it; empty for anything else. */
@@ -89,7 +94,8 @@ final class VectorEnvironment implements AutoCloseable {
     }
   }
 
-  // The items CreateKey would write (Structure.dfy), with the manifest's branch key instead of a generated one.
+  // The items CreateKey would write (Structure.dfy), with the manifest's branch key instead of a
+  // generated one.
   private void seedBranchKeys() {
     try (DynamoDbKeyStore store = keyStore()) {
       store.createKeyStore();
@@ -116,18 +122,22 @@ final class VectorEnvironment implements AutoCloseable {
   private void putItem(Map<String, String> attributes, byte[] branchKey) {
     Map<String, String> context = new HashMap<>(attributes);
     context.put("tablename", LOGICAL_KEY_STORE_NAME);
-    byte[] wrapped = kms(KEY_STORE_REGION)
-      .encrypt(r -> r.keyId(keyStoreKmsKey).plaintext(SdkBytes.fromByteArray(branchKey)).encryptionContext(context))
-      .ciphertextBlob()
-      .asByteArray();
+    byte[] wrapped =
+        kms(KEY_STORE_REGION)
+            .encrypt(
+                r ->
+                    r.keyId(keyStoreKmsKey)
+                        .plaintext(SdkBytes.fromByteArray(branchKey))
+                        .encryptionContext(context))
+            .ciphertextBlob()
+            .asByteArray();
     Map<String, AttributeValue> item = new HashMap<>();
     for (Map.Entry<String, String> attribute : attributes.entrySet()) {
       item.put(
-        attribute.getKey(),
-        attribute.getKey().equals("hierarchy-version")
-          ? AttributeValue.builder().n(attribute.getValue()).build()
-          : AttributeValue.builder().s(attribute.getValue()).build()
-      );
+          attribute.getKey(),
+          attribute.getKey().equals("hierarchy-version")
+              ? AttributeValue.builder().n(attribute.getValue()).build()
+              : AttributeValue.builder().s(attribute.getValue()).build());
     }
     item.put("enc", AttributeValue.builder().b(SdkBytes.fromByteArray(wrapped)).build());
     dynamoDb().putItem(r -> r.tableName(KEY_STORE_TABLE).item(item));

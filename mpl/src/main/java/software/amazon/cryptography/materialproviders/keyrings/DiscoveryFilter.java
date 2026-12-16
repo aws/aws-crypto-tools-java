@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Objects;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
-/** Restricts discovery keyrings to KMS keys in the given AWS accounts of one partition. Immutable. */
+/**
+ * Restricts discovery keyrings to KMS keys in the given AWS accounts of one partition. Immutable.
+ */
 public final class DiscoveryFilter {
 
   private final List<String> accountIds;

@@ -23,13 +23,15 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 /**
- * The manifest JSON accessors of JSONHelpers.dfy, failing with its messages as {@link VectorException}.
- * Duplicate object keys fail the parse, as JsonObjectToStringStringMap rejects them.
+ * The manifest JSON accessors of JSONHelpers.dfy, failing with its messages as {@link
+ * VectorException}. Duplicate object keys fail the parse, as JsonObjectToStringStringMap rejects
+ * them.
  */
 final class Json {
 
   static final JsonNodeFactory NODES = JsonNodeFactory.instance;
-  private static final ObjectMapper MAPPER = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+  private static final ObjectMapper MAPPER =
+      new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
 
   private Json() {}
 
@@ -52,7 +54,10 @@ final class Json {
     }
   }
 
-  /** Serializes and parses again, as the Dafny runner writes each manifest to disk and reads it back. */
+  /**
+   * Serializes and parses again, as the Dafny runner writes each manifest to disk and reads it
+   * back.
+   */
   static JsonNode roundTrip(JsonNode node) {
     try {
       return MAPPER.readTree(MAPPER.writeValueAsBytes(node));
@@ -193,7 +198,10 @@ final class Json {
     return Base64.getEncoder().encodeToString(bytes);
   }
 
-  /** An encryption context object with keys in UTF-8 byte order, as EncryptionContextToJson writes it. */
+  /**
+   * An encryption context object with keys in UTF-8 byte order, as EncryptionContextToJson writes
+   * it.
+   */
   static ObjectNode stringMap(Map<String, String> map) {
     ObjectNode node = NODES.objectNode();
     for (Map.Entry<String, String> entry : sortedByUtf8(map).entrySet()) {

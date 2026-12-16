@@ -54,7 +54,9 @@ class ReferenceAwsTest {
     Object twin = ReferenceMpl.toReference(kms);
     assertNotSame(kms, twin);
     assertSame(ReferenceMpl.loader(), twin.getClass().getClassLoader());
-    assertEquals("software.amazon.awssdk.services.kms.KmsClient", twin.getClass().getInterfaces()[0].getName());
+    assertEquals(
+        "software.amazon.awssdk.services.kms.KmsClient",
+        twin.getClass().getInterfaces()[0].getName());
     assertSame(twin, ReferenceMpl.toReference(twin));
   }
 
@@ -65,33 +67,52 @@ class ReferenceAwsTest {
     Object referenceKms = ReferenceMpl.toReference(kms);
     Map<String, String> context = Collections.singletonMap("purpose", "cross");
 
-    Object generated = call(
-      referenceKms,
-      "generateDataKey",
-      request("GenerateDataKeyRequest", "keyId", key, "numberOfBytes", 32, "encryptionContext", context)
-    );
+    Object generated =
+        call(
+            referenceKms,
+            "generateDataKey",
+            request(
+                "GenerateDataKeyRequest",
+                "keyId",
+                key,
+                "numberOfBytes",
+                32,
+                "encryptionContext",
+                context));
     assertEquals(key, call(generated, "keyId"));
     byte[] plaintext = sdkBytes(call(generated, "plaintext"));
     byte[] blob = sdkBytes(call(generated, "ciphertextBlob"));
     assertArrayEquals(
-      plaintext,
-      kms.decrypt(r -> r.ciphertextBlob(SdkBytes.fromByteArray(blob)).encryptionContext(context)).plaintext().asByteArray()
-    );
+        plaintext,
+        kms.decrypt(r -> r.ciphertextBlob(SdkBytes.fromByteArray(blob)).encryptionContext(context))
+            .plaintext()
+            .asByteArray());
 
     // The same call from each side is recorded the same.
-    Object decrypted = call(
-      referenceKms,
-      "decrypt",
-      request("DecryptRequest", "ciphertextBlob", referenceSdkBytes(blob), "encryptionContext", context)
-    );
+    Object decrypted =
+        call(
+            referenceKms,
+            "decrypt",
+            request(
+                "DecryptRequest",
+                "ciphertextBlob",
+                referenceSdkBytes(blob),
+                "encryptionContext",
+                context));
     assertArrayEquals(plaintext, sdkBytes(call(decrypted, "plaintext")));
     assertEquals(
-      RecordedRequest.describe(aws.requests(ReferenceAws.NATIVE)),
-      RecordedRequest.describe(aws.requests(ReferenceAws.REFERENCE).subList(1, 2))
-    );
+        RecordedRequest.describe(aws.requests(ReferenceAws.NATIVE)),
+        RecordedRequest.describe(aws.requests(ReferenceAws.REFERENCE).subList(1, 2)));
 
-    byte[] nativeBlob = kms.encrypt(r -> r.keyId(key).plaintext(SdkBytes.fromByteArray(plaintext))).ciphertextBlob().asByteArray();
-    Object fromNative = call(referenceKms, "decrypt", request("DecryptRequest", "ciphertextBlob", referenceSdkBytes(nativeBlob)));
+    byte[] nativeBlob =
+        kms.encrypt(r -> r.keyId(key).plaintext(SdkBytes.fromByteArray(plaintext)))
+            .ciphertextBlob()
+            .asByteArray();
+    Object fromNative =
+        call(
+            referenceKms,
+            "decrypt",
+            request("DecryptRequest", "ciphertextBlob", referenceSdkBytes(nativeBlob)));
     assertArrayEquals(plaintext, sdkBytes(call(fromNative, "plaintext")));
     assertEquals(key, call(fromNative, "keyId"));
   }
@@ -102,87 +123,103 @@ class ReferenceAwsTest {
     String key = aws.kms().createRsaKey(REGION, "RSA_2048");
     KmsClient kms = ReferenceAws.kms(aws, REGION);
     Object primitives = ReferenceMpl.atomicPrimitives();
-    RSAPaddingMode[] paddings = { RSAPaddingMode.OAEP_SHA1, RSAPaddingMode.OAEP_SHA256 };
-    EncryptionAlgorithmSpec[] algorithms = { EncryptionAlgorithmSpec.RSAES_OAEP_SHA_1, EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256 };
+    RSAPaddingMode[] paddings = {RSAPaddingMode.OAEP_SHA1, RSAPaddingMode.OAEP_SHA256};
+    EncryptionAlgorithmSpec[] algorithms = {
+      EncryptionAlgorithmSpec.RSAES_OAEP_SHA_1, EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256
+    };
     for (int i = 0; i < paddings.length; i++) {
-      RSAEncryptInput input = RSAEncryptInput
-        .builder()
-        .padding(paddings[i])
-        .publicKey(ByteBuffer.wrap(aws.kms().publicKeyPem(key).getBytes(StandardCharsets.UTF_8)))
-        .plaintext(ByteBuffer.wrap(new byte[] { 1, 2, 3 }))
-        .build();
+      RSAEncryptInput input =
+          RSAEncryptInput.builder()
+              .padding(paddings[i])
+              .publicKey(
+                  ByteBuffer.wrap(aws.kms().publicKeyPem(key).getBytes(StandardCharsets.UTF_8)))
+              .plaintext(ByteBuffer.wrap(new byte[] {1, 2, 3}))
+              .build();
       ByteBuffer ciphertext = (ByteBuffer) ReferenceMpl.call(primitives, "RSAEncrypt", input);
       EncryptionAlgorithmSpec algorithm = algorithms[i];
-      byte[] plaintext = kms
-        .decrypt(r -> r.keyId(key).encryptionAlgorithm(algorithm).ciphertextBlob(SdkBytes.fromByteBuffer(ciphertext)))
-        .plaintext()
-        .asByteArray();
-      assertArrayEquals(new byte[] { 1, 2, 3 }, plaintext, paddings[i].name());
+      byte[] plaintext =
+          kms.decrypt(
+                  r ->
+                      r.keyId(key)
+                          .encryptionAlgorithm(algorithm)
+                          .ciphertextBlob(SdkBytes.fromByteBuffer(ciphertext)))
+              .plaintext()
+              .asByteArray();
+      assertArrayEquals(new byte[] {1, 2, 3}, plaintext, paddings[i].name());
     }
   }
 
-  // The reference key store's own calls, through twins in ReferenceMpl.call, against the Dafny source's request order.
+  // The reference key store's own calls, through twins in ReferenceMpl.call, against the Dafny
+  // source's request order.
   @Test
   void referenceKeyStoreRunsOnTheFake() {
     String kmsKey = aws.kms().createSymmetricKey(REGION);
     KmsClient kms = ReferenceAws.kms(aws, REGION);
     DynamoDbClient ddb = ReferenceAws.dynamoDb(aws, REGION);
-    KeyStoreConfig config = KeyStoreConfig
-      .builder()
-      .ddbTableName("KeyStoreTable")
-      .logicalKeyStoreName("KeyStoreTable")
-      .kmsConfiguration(KMSConfiguration.builder().kmsKeyArn(kmsKey).build())
-      .grantTokens(Arrays.asList("grant"))
-      .kmsClient(kms)
-      .ddbClient(ddb)
-      .build();
+    KeyStoreConfig config =
+        KeyStoreConfig.builder()
+            .ddbTableName("KeyStoreTable")
+            .logicalKeyStoreName("KeyStoreTable")
+            .kmsConfiguration(KMSConfiguration.builder().kmsKeyArn(kmsKey).build())
+            .grantTokens(Arrays.asList("grant"))
+            .kmsClient(kms)
+            .ddbClient(ddb)
+            .build();
     Object keyStore = referenceKeyStore(config);
 
     ReferenceMpl.call(keyStore, "CreateKeyStore", CreateKeyStoreInput.builder().build());
     Map<String, String> customContext = Collections.singletonMap("tenant", "a");
-    Object created = ReferenceMpl.call(
-      keyStore,
-      "CreateKey",
-      CreateKeyInput.builder().branchKeyIdentifier("branch-1").encryptionContext(customContext).build()
-    );
+    Object created =
+        ReferenceMpl.call(
+            keyStore,
+            "CreateKey",
+            CreateKeyInput.builder()
+                .branchKeyIdentifier("branch-1")
+                .encryptionContext(customContext)
+                .build());
     assertEquals("branch-1", call(created, "branchKeyIdentifier"));
-    Object active = ReferenceMpl.call(keyStore, "GetActiveBranchKey", GetActiveBranchKeyInput.builder().branchKeyIdentifier("branch-1").build());
+    Object active =
+        ReferenceMpl.call(
+            keyStore,
+            "GetActiveBranchKey",
+            GetActiveBranchKeyInput.builder().branchKeyIdentifier("branch-1").build());
     ByteBuffer branchKey = (ByteBuffer) call(call(active, "branchKeyMaterials"), "branchKey");
 
     List<RecordedRequest> requests = aws.requests(ReferenceAws.REFERENCE);
     assertEquals(
-      Arrays.asList(
-        "dynamodb DescribeTable",
-        "dynamodb CreateTable",
-        "kms GenerateDataKeyWithoutPlaintext",
-        "kms ReEncrypt",
-        "kms GenerateDataKeyWithoutPlaintext",
-        "dynamodb TransactWriteItems",
-        "dynamodb GetItem",
-        "kms Decrypt"
-      ),
-      operations(requests)
-    );
+        Arrays.asList(
+            "dynamodb DescribeTable",
+            "dynamodb CreateTable",
+            "kms GenerateDataKeyWithoutPlaintext",
+            "kms ReEncrypt",
+            "kms GenerateDataKeyWithoutPlaintext",
+            "dynamodb TransactWriteItems",
+            "dynamodb GetItem",
+            "kms Decrypt"),
+        operations(requests));
     for (RecordedRequest request : requests) {
       assertEquals(REGION, request.region());
       if (request.service().equals("kms")) {
-        assertEquals("[\"grant\"]", request.body().get("GrantTokens").toString(), request.operation());
+        assertEquals(
+            "[\"grant\"]", request.body().get("GrantTokens").toString(), request.operation());
       }
     }
 
-    // The branch key the reference unwrapped through its client, unwrapped again through the native client.
+    // The branch key the reference unwrapped through its client, unwrapped again through the native
+    // client.
     JsonNode decrypt = requests.get(7).body();
     assertEquals(kmsKey, decrypt.get("KeyId").asText());
-    byte[] nativePlaintext = kms
-      .decrypt(r ->
-        r
-          .keyId(decrypt.get("KeyId").asText())
-          .ciphertextBlob(SdkBytes.fromByteArray(Base64.getDecoder().decode(decrypt.get("CiphertextBlob").asText())))
-          .encryptionContext(strings(decrypt.get("EncryptionContext")))
-          .grantTokens("grant")
-      )
-      .plaintext()
-      .asByteArray();
+    byte[] nativePlaintext =
+        kms.decrypt(
+                r ->
+                    r.keyId(decrypt.get("KeyId").asText())
+                        .ciphertextBlob(
+                            SdkBytes.fromByteArray(
+                                Base64.getDecoder().decode(decrypt.get("CiphertextBlob").asText())))
+                        .encryptionContext(strings(decrypt.get("EncryptionContext")))
+                        .grantTokens("grant"))
+            .plaintext()
+            .asByteArray();
     byte[] referencePlaintext = new byte[branchKey.remaining()];
     branchKey.duplicate().get(referencePlaintext);
     assertArrayEquals(referencePlaintext, nativePlaintext);
@@ -190,7 +227,8 @@ class ReferenceAwsTest {
   }
 
   private static Object referenceKeyStore(KeyStoreConfig config) {
-    Object builder = call(null, referenceClass("software.amazon.cryptography.keystore.KeyStore"), "builder");
+    Object builder =
+        call(null, referenceClass("software.amazon.cryptography.keystore.KeyStore"), "builder");
     call(builder, "KeyStoreConfig", ReferenceMpl.toReference(config));
     return call(builder, "build");
   }
@@ -215,7 +253,8 @@ class ReferenceAwsTest {
 
   // A reference-side KMS request: builder(), then name/value setter pairs, then build().
   private static Object request(String model, Object... settersAndValues) {
-    Object builder = call(null, referenceClass("software.amazon.awssdk.services.kms.model." + model), "builder");
+    Object builder =
+        call(null, referenceClass("software.amazon.awssdk.services.kms.model." + model), "builder");
     for (int i = 0; i < settersAndValues.length; i += 2) {
       call(builder, (String) settersAndValues[i], settersAndValues[i + 1]);
     }
@@ -223,7 +262,11 @@ class ReferenceAwsTest {
   }
 
   private static Object referenceSdkBytes(byte[] bytes) {
-    return call(null, referenceClass("software.amazon.awssdk.core.SdkBytes"), "fromByteArray", (Object) bytes);
+    return call(
+        null,
+        referenceClass("software.amazon.awssdk.core.SdkBytes"),
+        "fromByteArray",
+        (Object) bytes);
   }
 
   private static byte[] sdkBytes(Object referenceSdkBytes) {
@@ -245,7 +288,9 @@ class ReferenceAwsTest {
   // The public method of that name and arity whose parameter types accept the arguments.
   private static Object call(Object target, Class<?> type, String name, Object... args) {
     for (Method method : type.getMethods()) {
-      if (method.getName().equals(name) && method.getParameterCount() == args.length && accepts(method, args)) {
+      if (method.getName().equals(name)
+          && method.getParameterCount() == args.length
+          && accepts(method, args)) {
         try {
           method.setAccessible(true);
           return method.invoke(target, args);
@@ -256,7 +301,8 @@ class ReferenceAwsTest {
         }
       }
     }
-    throw new IllegalArgumentException("no method " + name + "/" + args.length + " on " + type.getName());
+    throw new IllegalArgumentException(
+        "no method " + name + "/" + args.length + " on " + type.getName());
   }
 
   private static boolean accepts(Method method, Object[] args) {

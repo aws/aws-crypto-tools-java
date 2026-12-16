@@ -7,8 +7,8 @@ import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.cryptography.oldapi.materialproviders.model.GetClientInput;
 
 /**
- * Test adapter: the old wrapper type, delegating to the wrapped implementation.
- * Written for this module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
+ * Test adapter: the old wrapper type, delegating to the wrapped implementation. Written for this
+ * module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
  */
 public final class ClientSupplier implements IClientSupplier {
 
@@ -20,9 +20,7 @@ public final class ClientSupplier implements IClientSupplier {
 
   public static <I extends IClientSupplier> ClientSupplier wrap(I iClientSupplier) {
     Objects.requireNonNull(
-      iClientSupplier,
-      "Missing value for required argument `iClientSupplier`"
-    );
+        iClientSupplier, "Missing value for required argument `iClientSupplier`");
     if (iClientSupplier instanceof ClientSupplier) {
       return ((ClientSupplier) iClientSupplier);
     }
@@ -37,7 +35,6 @@ public final class ClientSupplier implements IClientSupplier {
    * Returns an AWS KMS Client.
    *
    * @param input Inputs for getting a AWS KMS Client.
-   *
    */
   public KmsClient GetClient(GetClientInput input) {
     return this._impl.GetClient(input);

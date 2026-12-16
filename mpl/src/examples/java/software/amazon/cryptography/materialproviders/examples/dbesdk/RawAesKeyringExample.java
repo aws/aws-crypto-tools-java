@@ -8,8 +8,8 @@ import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Customer example (RawAesKeyringExample): a local AES-256 wrapping key.
- * The namespace and name are stored with every encrypted data key and must match on decrypt.
+ * Customer example (RawAesKeyringExample): a local AES-256 wrapping key. The namespace and name are
+ * stored with every encrypted data key and must match on decrypt.
  */
 public final class RawAesKeyringExample {
 
@@ -20,13 +20,14 @@ public final class RawAesKeyringExample {
    * @return the encrypted item
    */
   public static Map<String, String> encryptAndDecrypt(SecretBytes aesKey) {
-    RawAesKeyring keyring = RawAesKeyring
-      .builder()
-      .keyNamespace("my-key-namespace")
-      .keyName("my-aes-key-name")
-      .wrappingKey(aesKey)
-      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-      .build();
-    return ExampleItems.roundTrip(ExampleItems.encryptor(keyring), ExampleItems.item("rawAesKeyringItem"));
+    RawAesKeyring keyring =
+        RawAesKeyring.builder()
+            .keyNamespace("my-key-namespace")
+            .keyName("my-aes-key-name")
+            .wrappingKey(aesKey)
+            .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+            .build();
+    return ExampleItems.roundTrip(
+        ExampleItems.encryptor(keyring), ExampleItems.item("rawAesKeyringItem"));
   }
 }

@@ -5,8 +5,8 @@ package software.amazon.cryptography.materialproviders;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
- * Input to {@link Keyring#onEncrypt}. Immutable.
- * Holds the caller's materials, not a copy; they stay with the caller.
+ * Input to {@link Keyring#onEncrypt}. Immutable. Holds the caller's materials, not a copy; they
+ * stay with the caller.
  */
 public final class OnEncryptRequest {
 

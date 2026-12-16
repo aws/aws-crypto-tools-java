@@ -7,10 +7,11 @@ import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.cryptography.materialproviders.fakeaws.FakeAws;
 
 /**
- * AWS clients for differential tests: a native client, labeled {@link #NATIVE}, whose reference-side twin,
- * labeled {@link #REFERENCE}, talks to the same {@link FakeAws} endpoint.
- * Put the native client in a native model; {@link ReferenceMpl#call} passes the twin to the reference MPL.
- * Then {@code fake.requests(NATIVE)} and {@code fake.requests(REFERENCE)} hold what each side sent.
+ * AWS clients for differential tests: a native client, labeled {@link #NATIVE}, whose
+ * reference-side twin, labeled {@link #REFERENCE}, talks to the same {@link FakeAws} endpoint. Put
+ * the native client in a native model; {@link ReferenceMpl#call} passes the twin to the reference
+ * MPL. Then {@code fake.requests(NATIVE)} and {@code fake.requests(REFERENCE)} hold what each side
+ * sent.
  */
 final class ReferenceAws {
 
@@ -27,7 +28,8 @@ final class ReferenceAws {
 
   static DynamoDbClient dynamoDb(FakeAws fake, String region) {
     DynamoDbClient client = fake.dynamoDbClient(NATIVE, region);
-    ReferenceMpl.registerTwin(client, fake.dynamoDbClient(ReferenceMpl.loader(), REFERENCE, region));
+    ReferenceMpl.registerTwin(
+        client, fake.dynamoDbClient(ReferenceMpl.loader(), REFERENCE, region));
     return client;
   }
 }

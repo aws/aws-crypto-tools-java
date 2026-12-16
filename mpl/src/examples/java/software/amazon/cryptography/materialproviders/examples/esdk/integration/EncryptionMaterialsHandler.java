@@ -12,7 +12,8 @@ import software.amazon.cryptography.materialproviders.EncryptionMaterials;
 import software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException;
 
 /**
- * The MPL half of the ESDK's {@code EncryptionMaterialsHandler}: what the message format code reads from encryption materials.
+ * The MPL half of the ESDK's {@code EncryptionMaterialsHandler}: what the message format code reads
+ * from encryption materials.
  */
 public final class EncryptionMaterialsHandler {
 
@@ -22,12 +23,18 @@ public final class EncryptionMaterialsHandler {
     this.materials = materials;
   }
 
-  /** Whether the materials hold a data key and at least one encrypted copy; a customer's manager may return less. */
+  /**
+   * Whether the materials hold a data key and at least one encrypted copy; a customer's manager may
+   * return less.
+   */
   public boolean isReadyForEncrypt() {
     return materials.isReadyForEncrypt();
   }
 
-  /** The caller owns the materials the manager returned; this clears their secrets once the message is written. */
+  /**
+   * The caller owns the materials the manager returned; this clears their secrets once the message
+   * is written.
+   */
   public void destroy() {
     materials.destroy();
   }
@@ -57,14 +64,14 @@ public final class EncryptionMaterialsHandler {
   public SecretKey getCleartextDataKey() {
     // A built-in manager never returns materials without a data key; a customer's manager might.
     return materials
-      .plaintextDataKey()
-      .orElseThrow(() -> new InvalidMaterialsException("Materials have no plaintext data key"))
-      .toSecretKey(getAlgorithm().getDataKeyAlgo());
+        .plaintextDataKey()
+        .orElseThrow(() -> new InvalidMaterialsException("Materials have no plaintext data key"))
+        .toSecretKey(getAlgorithm().getDataKeyAlgo());
   }
 
   /**
-   * Replaces {@code TrailingSignatureAlgorithm.privateKeyFromByteBuffer(signingKey())}: the MPL decodes the scalar.
-   * Null for a suite that does not sign, as in ESDK 3.x.
+   * Replaces {@code TrailingSignatureAlgorithm.privateKeyFromByteBuffer(signingKey())}: the MPL
+   * decodes the scalar. Null for a suite that does not sign, as in ESDK 3.x.
    */
   public PrivateKey getTrailingSignatureKey() {
     return materials.signingPrivateKey().orElse(null);

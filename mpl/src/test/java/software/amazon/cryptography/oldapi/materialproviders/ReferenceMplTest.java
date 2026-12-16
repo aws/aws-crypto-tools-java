@@ -28,11 +28,12 @@ import software.amazon.cryptography.oldapi.materialproviders.model.GetEncryption
 class ReferenceMplTest {
 
   @Test
-  void everyClassOfTheReferenceJarComesFromTheIsolatedLoader() throws IOException, ClassNotFoundException {
+  void everyClassOfTheReferenceJarComesFromTheIsolatedLoader()
+      throws IOException, ClassNotFoundException {
     ClassLoader loader = ReferenceMpl.loader();
     int classes = 0;
     try (JarFile jar = new JarFile(ReferenceMpl.jar())) {
-      for (Enumeration<JarEntry> entries = jar.entries(); entries.hasMoreElements();) {
+      for (Enumeration<JarEntry> entries = jar.entries(); entries.hasMoreElements(); ) {
         String entry = entries.nextElement().getName();
         if (!entry.endsWith(".class") || entry.endsWith("module-info.class")) {
           continue;
@@ -51,30 +52,39 @@ class ReferenceMplTest {
     for (Class<?> type : Arrays.asList(String.class, ByteBuffer.class, Long.class)) {
       assertSame(type, Class.forName(type.getName(), false, loader));
     }
-    // The reference's counterpart of an old-API model class, and the AWS SDK, which each side has its own copy of.
+    // The reference's counterpart of an old-API model class, and the AWS SDK, which each side has
+    // its own copy of.
     for (Class<?> type : Arrays.asList(EncryptedDataKey.class, KmsClient.class)) {
       assertNotSame(type, Class.forName(ReferenceMpl.apiName(type), false, loader));
     }
     // Only the old-API copy maps to the reference; main classes share its packages.
-    Object main = software.amazon.cryptography.materialproviders.EncryptedDataKey.builder()
-        .keyProviderId("provider")
-        .keyProviderInfo(new byte[0])
-        .ciphertext(new byte[0])
-        .build();
-    IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> ReferenceMpl.toReference(main));
+    Object main =
+        software.amazon.cryptography.materialproviders.EncryptedDataKey.builder()
+            .keyProviderId("provider")
+            .keyProviderInfo(new byte[0])
+            .ciphertext(new byte[0])
+            .build();
+    IllegalArgumentException e =
+        assertThrows(IllegalArgumentException.class, () -> ReferenceMpl.toReference(main));
     assertEquals("cannot rebuild " + main.getClass().getName(), e.getMessage());
   }
 
   @Test
   void aModelValueRoundTripsThroughTheReferenceLoader() {
-    GetEncryptionMaterialsInput value = GetEncryptionMaterialsInput
-      .builder()
-      .encryptionContext(Collections.singletonMap("purpose", "test"))
-      .commitmentPolicy(CommitmentPolicy.builder().ESDK(ESDKCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT).build())
-      .algorithmSuiteId(AlgorithmSuiteId.builder().ESDK(ESDKAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY).build())
-      .maxPlaintextLength(1024L)
-      .requiredEncryptionContextKeys(Collections.singletonList("purpose"))
-      .build();
+    GetEncryptionMaterialsInput value =
+        GetEncryptionMaterialsInput.builder()
+            .encryptionContext(Collections.singletonMap("purpose", "test"))
+            .commitmentPolicy(
+                CommitmentPolicy.builder()
+                    .ESDK(ESDKCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
+                    .build())
+            .algorithmSuiteId(
+                AlgorithmSuiteId.builder()
+                    .ESDK(ESDKAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY)
+                    .build())
+            .maxPlaintextLength(1024L)
+            .requiredEncryptionContextKeys(Collections.singletonList("purpose"))
+            .build();
 
     Object reference = ReferenceMpl.toReference(value);
     Object back = ReferenceMpl.fromReference(reference);

@@ -99,8 +99,9 @@ public class MaterialProviders {
    * Returns the algorithm suite with the given 2-byte id.
    *
    * @param input the id; bytes {@code [0, limit)} are read, regardless of position
-   * @throws software.amazon.cryptography.oldapi.materialproviders.model.AwsCryptographicMaterialProvidersException
-   *   if no supported suite has that id
+   * @throws
+   *     software.amazon.cryptography.oldapi.materialproviders.model.AwsCryptographicMaterialProvidersException
+   *     if no supported suite has that id
    */
   public AlgorithmSuiteInfo GetAlgorithmSuiteInfo(ByteBuffer input) {
     return AlgorithmSuite.ofBinaryId(Buffers.toArray(input)).info();
@@ -122,9 +123,7 @@ public class MaterialProviders {
    *
    * @throws InvalidAlgorithmSuiteInfoOnEncrypt if it does not
    */
-  public void ValidateCommitmentPolicyOnEncrypt(
-    ValidateCommitmentPolicyOnEncryptInput input
-  ) {
+  public void ValidateCommitmentPolicyOnEncrypt(ValidateCommitmentPolicyOnEncryptInput input) {
     CommitmentPolicies.validateOnEncrypt(input.algorithm(), input.commitmentPolicy());
   }
 
@@ -133,43 +132,39 @@ public class MaterialProviders {
    *
    * @throws InvalidAlgorithmSuiteInfoOnDecrypt if it does not
    */
-  public void ValidateCommitmentPolicyOnDecrypt(
-    ValidateCommitmentPolicyOnDecryptInput input
-  ) {
+  public void ValidateCommitmentPolicyOnDecrypt(ValidateCommitmentPolicyOnDecryptInput input) {
     CommitmentPolicies.validateOnDecrypt(input.algorithm(), input.commitmentPolicy());
   }
 
   /**
-   * Starts encryption materials for a suite: no data key yet, and the verification key,
-   * for a signing suite, added to the encryption context under {@code aws-crypto-public-key}.
+   * Starts encryption materials for a suite: no data key yet, and the verification key, for a
+   * signing suite, added to the encryption context under {@code aws-crypto-public-key}.
    */
   public EncryptionMaterials InitializeEncryptionMaterials(
-    InitializeEncryptionMaterialsInput input
-  ) {
+      InitializeEncryptionMaterialsInput input) {
     return Materials.initializeEncryptionMaterials(input);
   }
 
   /**
-   * Starts decryption materials for a suite: no data key yet, and the verification key,
-   * for a signing suite, decoded from the encryption context.
+   * Starts decryption materials for a suite: no data key yet, and the verification key, for a
+   * signing suite, decoded from the encryption context.
    */
   public DecryptionMaterials InitializeDecryptionMaterials(
-    InitializeDecryptionMaterialsInput input
-  ) {
+      InitializeDecryptionMaterialsInput input) {
     return Materials.initializeDecryptionMaterials(input);
   }
 
   /**
-   * Checks that {@code stop} can follow {@code start}: both valid, nothing changed or removed,
-   * a plaintext data key present, and encrypted data keys only added.
+   * Checks that {@code stop} can follow {@code start}: both valid, nothing changed or removed, a
+   * plaintext data key present, and encrypted data keys only added.
    *
    * @throws InvalidEncryptionMaterialsTransition if not
    */
-  public void ValidEncryptionMaterialsTransition(
-    ValidEncryptionMaterialsTransitionInput input
-  ) {
+  public void ValidEncryptionMaterialsTransition(ValidEncryptionMaterialsTransitionInput input) {
     if (!Materials.validEncryptionMaterialsTransition(input.start(), input.stop())) {
-      throw InvalidEncryptionMaterialsTransition.builder().message("Invalid Encryption Materials Transition").build();
+      throw InvalidEncryptionMaterialsTransition.builder()
+          .message("Invalid Encryption Materials Transition")
+          .build();
     }
   }
 
@@ -178,16 +173,17 @@ public class MaterialProviders {
    *
    * @throws InvalidDecryptionMaterialsTransition if not
    */
-  public void ValidDecryptionMaterialsTransition(
-    ValidDecryptionMaterialsTransitionInput input
-  ) {
+  public void ValidDecryptionMaterialsTransition(ValidDecryptionMaterialsTransitionInput input) {
     if (!Materials.validDecryptionMaterialsTransition(input.start(), input.stop())) {
-      throw InvalidDecryptionMaterialsTransition.builder().message("Invalid Decryption Materials Transition").build();
+      throw InvalidDecryptionMaterialsTransition.builder()
+          .message("Invalid Decryption Materials Transition")
+          .build();
     }
   }
 
   /**
-   * Checks that the materials are valid and ready to encrypt: a plaintext data key and at least one encrypted data key.
+   * Checks that the materials are valid and ready to encrypt: a plaintext data key and at least one
+   * encrypted data key.
    *
    * @throws InvalidDecryptionMaterials if not
    */
@@ -211,14 +207,14 @@ public class MaterialProviders {
   public IKeyring CreateRawAesKeyring(CreateRawAesKeyringInput input) {
     try {
       return new NativeKeyring(
-        RawAesKeyring
-          .builder()
-          .keyNamespace(input.keyNamespace())
-          .keyName(input.keyName())
-          .wrappingKey(SecretBytes.copyOf(Buffers.toArray(input.wrappingKey())))
-          .wrappingAlg(software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg.valueOf(input.wrappingAlg().name()))
-          .build()
-      );
+          RawAesKeyring.builder()
+              .keyNamespace(input.keyNamespace())
+              .keyName(input.keyName())
+              .wrappingKey(SecretBytes.copyOf(Buffers.toArray(input.wrappingKey())))
+              .wrappingAlg(
+                  software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg.valueOf(
+                      input.wrappingAlg().name()))
+              .build());
     } catch (RuntimeException e) {
       throw Errors.toOld(e);
     }
@@ -227,15 +223,18 @@ public class MaterialProviders {
   public IKeyring CreateRawRsaKeyring(CreateRawRsaKeyringInput input) {
     try {
       return new NativeKeyring(
-        RawRsaKeyring
-          .builder()
-          .keyNamespace(input.keyNamespace())
-          .keyName(input.keyName())
-          .paddingScheme(software.amazon.cryptography.materialproviders.keyrings.PaddingScheme.valueOf(input.paddingScheme().name()))
-          .publicKey(input.publicKey() == null ? null : Buffers.toArray(input.publicKey()))
-          .privateKey(input.privateKey() == null ? null : SecretBytes.copyOf(Buffers.toArray(input.privateKey())))
-          .build()
-      );
+          RawRsaKeyring.builder()
+              .keyNamespace(input.keyNamespace())
+              .keyName(input.keyName())
+              .paddingScheme(
+                  software.amazon.cryptography.materialproviders.keyrings.PaddingScheme.valueOf(
+                      input.paddingScheme().name()))
+              .publicKey(input.publicKey() == null ? null : Buffers.toArray(input.publicKey()))
+              .privateKey(
+                  input.privateKey() == null
+                      ? null
+                      : SecretBytes.copyOf(Buffers.toArray(input.privateKey())))
+              .build());
     } catch (RuntimeException e) {
       throw Errors.toOld(e);
     }
@@ -244,50 +243,59 @@ public class MaterialProviders {
   public IKeyring CreateRawEcdhKeyring(CreateRawEcdhKeyringInput input) {
     try {
       return new NativeKeyring(
-        RawEcdhKeyring
-          .builder()
-          .keyAgreementScheme(ecdhScheme(input.KeyAgreementScheme()))
-          .curveSpec(EcdhCurveSpec.valueOf(input.curveSpec().name()))
-          .build()
-      );
+          RawEcdhKeyring.builder()
+              .keyAgreementScheme(ecdhScheme(input.KeyAgreementScheme()))
+              .curveSpec(EcdhCurveSpec.valueOf(input.curveSpec().name()))
+              .build());
     } catch (RuntimeException e) {
       throw Errors.toOld(e);
     }
   }
 
-  private static software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyAgreementScheme ecdhScheme(RawEcdhStaticConfigurations scheme) {
+  private static software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyAgreementScheme
+      ecdhScheme(RawEcdhStaticConfigurations scheme) {
     if (scheme.RawPrivateKeyToStaticPublicKey() != null) {
       return software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyAgreementScheme
-        .rawPrivateKeyToStaticPublicKey()
-        .senderStaticPrivateKey(SecretBytes.copyOf(Buffers.toArray(scheme.RawPrivateKeyToStaticPublicKey().senderStaticPrivateKey())))
-        .recipientPublicKey(Buffers.toArray(scheme.RawPrivateKeyToStaticPublicKey().recipientPublicKey()))
-        .build();
+          .rawPrivateKeyToStaticPublicKey()
+          .senderStaticPrivateKey(
+              SecretBytes.copyOf(
+                  Buffers.toArray(
+                      scheme.RawPrivateKeyToStaticPublicKey().senderStaticPrivateKey())))
+          .recipientPublicKey(
+              Buffers.toArray(scheme.RawPrivateKeyToStaticPublicKey().recipientPublicKey()))
+          .build();
     }
     if (scheme.EphemeralPrivateKeyToStaticPublicKey() != null) {
       return software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyAgreementScheme
-        .ephemeralPrivateKeyToStaticPublicKey()
-        .recipientPublicKey(Buffers.toArray(scheme.EphemeralPrivateKeyToStaticPublicKey().recipientPublicKey()))
-        .build();
+          .ephemeralPrivateKeyToStaticPublicKey()
+          .recipientPublicKey(
+              Buffers.toArray(scheme.EphemeralPrivateKeyToStaticPublicKey().recipientPublicKey()))
+          .build();
     }
     return software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyAgreementScheme
-      .publicKeyDiscovery()
-      .recipientStaticPrivateKey(SecretBytes.copyOf(Buffers.toArray(scheme.PublicKeyDiscovery().recipientStaticPrivateKey())))
-      .build();
+        .publicKeyDiscovery()
+        .recipientStaticPrivateKey(
+            SecretBytes.copyOf(
+                Buffers.toArray(scheme.PublicKeyDiscovery().recipientStaticPrivateKey())))
+        .build();
   }
 
   /**
-   * A hierarchical keyring on the native key store behind {@code keyStore}.
-   * A {@code Shared} cache from {@link #CreateCryptographicMaterialsCache} keeps its entries; see {@link SharedCaches}.
+   * A hierarchical keyring on the native key store behind {@code keyStore}. A {@code Shared} cache
+   * from {@link #CreateCryptographicMaterialsCache} keeps its entries; see {@link SharedCaches}.
    */
   public IKeyring CreateAwsKmsHierarchicalKeyring(CreateAwsKmsHierarchicalKeyringInput input) {
     try {
-      AwsKmsHierarchicalKeyring.Builder builder = AwsKmsHierarchicalKeyring
-        .builder()
-        .keyStore(input.keyStore().impl())
-        .ttl(Duration.ofSeconds(input.ttlSeconds()))
-        .branchKeyId(input.branchKeyId())
-        .branchKeyIdSupplier(input.branchKeyIdSupplier() == null ? null : CustomBranchKeyIdSupplier.of(input.branchKeyIdSupplier()))
-        .partitionId(input.partitionId());
+      AwsKmsHierarchicalKeyring.Builder builder =
+          AwsKmsHierarchicalKeyring.builder()
+              .keyStore(input.keyStore().impl())
+              .ttl(Duration.ofSeconds(input.ttlSeconds()))
+              .branchKeyId(input.branchKeyId())
+              .branchKeyIdSupplier(
+                  input.branchKeyIdSupplier() == null
+                      ? null
+                      : CustomBranchKeyIdSupplier.of(input.branchKeyIdSupplier()))
+              .partitionId(input.partitionId());
       if (input.cache() != null) {
         builder.cache(CacheAdapter.cache(input.cache(), SharedCaches::toNative));
       }
@@ -304,171 +312,175 @@ public class MaterialProviders {
     }
     try {
       return new NativeKeyring(
-        MultiKeyring
-          .builder()
-          .generator(input.generator() == null ? null : CustomKeyring.of(input.generator()))
-          .childKeyrings(children)
-          .build()
-      );
+          MultiKeyring.builder()
+              .generator(input.generator() == null ? null : CustomKeyring.of(input.generator()))
+              .childKeyrings(children)
+              .build());
     } catch (RuntimeException e) {
       throw Errors.toOld(e);
     }
   }
 
   public ICryptographicMaterialsManager CreateDefaultCryptographicMaterialsManager(
-    CreateDefaultCryptographicMaterialsManagerInput input
-  ) {
-    return new NativeCmm(DefaultCryptographicMaterialsManager.create(CustomKeyring.of(input.keyring())));
+      CreateDefaultCryptographicMaterialsManagerInput input) {
+    return new NativeCmm(
+        DefaultCryptographicMaterialsManager.create(CustomKeyring.of(input.keyring())));
   }
 
-  public ICryptographicMaterialsManager CreateRequiredEncryptionContextCMM(CreateRequiredEncryptionContextCMMInput input) {
+  public ICryptographicMaterialsManager CreateRequiredEncryptionContextCMM(
+      CreateRequiredEncryptionContextCMMInput input) {
     Boundary.utf8List(input.requiredEncryptionContextKeys());
     try {
       if (input.keyring() != null) {
-        throw new ValidationException("CreateRequiredEncryptionContextCMM currently only supports cmm.");
+        throw new ValidationException(
+            "CreateRequiredEncryptionContextCMM currently only supports cmm.");
       }
       return new NativeCmm(
-        RequiredEncryptionContextCryptographicMaterialsManager
-          .builder()
-          .underlyingCmm(input.underlyingCMM() == null ? null : CustomCmm.of(input.underlyingCMM()))
-          .requiredEncryptionContextKeys(input.requiredEncryptionContextKeys())
-          .build()
-      );
+          RequiredEncryptionContextCryptographicMaterialsManager.builder()
+              .underlyingCmm(
+                  input.underlyingCMM() == null ? null : CustomCmm.of(input.underlyingCMM()))
+              .requiredEncryptionContextKeys(input.requiredEncryptionContextKeys())
+              .build());
     } catch (RuntimeException e) {
       throw Errors.toOld(e);
     }
   }
 
   public IKeyring CreateAwsKmsKeyring(CreateAwsKmsKeyringInput input) {
-    return create(() ->
-      AwsKmsKeyring.builder().kmsKeyId(input.kmsKeyId()).kmsClient(input.kmsClient()).grantTokens(input.grantTokens()).build()
-    );
+    return create(
+        () ->
+            AwsKmsKeyring.builder()
+                .kmsKeyId(input.kmsKeyId())
+                .kmsClient(input.kmsClient())
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
   public IKeyring CreateAwsKmsMrkKeyring(CreateAwsKmsMrkKeyringInput input) {
-    return create(() ->
-      AwsKmsMrkKeyring.builder().kmsKeyId(input.kmsKeyId()).kmsClient(input.kmsClient()).grantTokens(input.grantTokens()).build()
-    );
+    return create(
+        () ->
+            AwsKmsMrkKeyring.builder()
+                .kmsKeyId(input.kmsKeyId())
+                .kmsClient(input.kmsClient())
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
   public IKeyring CreateAwsKmsDiscoveryKeyring(CreateAwsKmsDiscoveryKeyringInput input) {
-    return create(() ->
-      AwsKmsDiscoveryKeyring
-        .builder()
-        .kmsClient(input.kmsClient())
-        .discoveryFilter(discoveryFilter(input.discoveryFilter()))
-        .grantTokens(input.grantTokens())
-        .build()
-    );
+    return create(
+        () ->
+            AwsKmsDiscoveryKeyring.builder()
+                .kmsClient(input.kmsClient())
+                .discoveryFilter(discoveryFilter(input.discoveryFilter()))
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
   public IKeyring CreateAwsKmsMrkDiscoveryKeyring(CreateAwsKmsMrkDiscoveryKeyringInput input) {
-    return create(() ->
-      AwsKmsMrkDiscoveryKeyring
-        .builder()
-        .kmsClient(input.kmsClient())
-        .discoveryFilter(discoveryFilter(input.discoveryFilter()))
-        .grantTokens(input.grantTokens())
-        .region(input.region())
-        .build()
-    );
+    return create(
+        () ->
+            AwsKmsMrkDiscoveryKeyring.builder()
+                .kmsClient(input.kmsClient())
+                .discoveryFilter(discoveryFilter(input.discoveryFilter()))
+                .grantTokens(input.grantTokens())
+                .region(input.region())
+                .build());
   }
 
   public IKeyring CreateAwsKmsMultiKeyring(CreateAwsKmsMultiKeyringInput input) {
-    return create(() ->
-      AwsKmsMultiKeyring
-        .builder()
-        .generator(input.generator())
-        .kmsKeyIds(input.kmsKeyIds())
-        .clientSupplier(clientSupplier(input.clientSupplier()))
-        .grantTokens(input.grantTokens())
-        .build()
-    );
+    return create(
+        () ->
+            AwsKmsMultiKeyring.builder()
+                .generator(input.generator())
+                .kmsKeyIds(input.kmsKeyIds())
+                .clientSupplier(clientSupplier(input.clientSupplier()))
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
   public IKeyring CreateAwsKmsMrkMultiKeyring(CreateAwsKmsMrkMultiKeyringInput input) {
-    return create(() ->
-      AwsKmsMrkMultiKeyring
-        .builder()
-        .generator(input.generator())
-        .kmsKeyIds(input.kmsKeyIds())
-        .clientSupplier(clientSupplier(input.clientSupplier()))
-        .grantTokens(input.grantTokens())
-        .build()
-    );
+    return create(
+        () ->
+            AwsKmsMrkMultiKeyring.builder()
+                .generator(input.generator())
+                .kmsKeyIds(input.kmsKeyIds())
+                .clientSupplier(clientSupplier(input.clientSupplier()))
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
   public IKeyring CreateAwsKmsDiscoveryMultiKeyring(CreateAwsKmsDiscoveryMultiKeyringInput input) {
-    return create(() ->
-      AwsKmsDiscoveryMultiKeyring
-        .builder()
-        .regions(input.regions())
-        .discoveryFilter(discoveryFilter(input.discoveryFilter()))
-        .clientSupplier(clientSupplier(input.clientSupplier()))
-        .grantTokens(input.grantTokens())
-        .build()
-    );
+    return create(
+        () ->
+            AwsKmsDiscoveryMultiKeyring.builder()
+                .regions(input.regions())
+                .discoveryFilter(discoveryFilter(input.discoveryFilter()))
+                .clientSupplier(clientSupplier(input.clientSupplier()))
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
-  public IKeyring CreateAwsKmsMrkDiscoveryMultiKeyring(CreateAwsKmsMrkDiscoveryMultiKeyringInput input) {
-    return create(() ->
-      AwsKmsMrkDiscoveryMultiKeyring
-        .builder()
-        .regions(input.regions())
-        .discoveryFilter(discoveryFilter(input.discoveryFilter()))
-        .clientSupplier(clientSupplier(input.clientSupplier()))
-        .grantTokens(input.grantTokens())
-        .build()
-    );
+  public IKeyring CreateAwsKmsMrkDiscoveryMultiKeyring(
+      CreateAwsKmsMrkDiscoveryMultiKeyringInput input) {
+    return create(
+        () ->
+            AwsKmsMrkDiscoveryMultiKeyring.builder()
+                .regions(input.regions())
+                .discoveryFilter(discoveryFilter(input.discoveryFilter()))
+                .clientSupplier(clientSupplier(input.clientSupplier()))
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
   public IKeyring CreateAwsKmsRsaKeyring(CreateAwsKmsRsaKeyringInput input) {
     Boundary.kmsEncryptionAlgorithm(input.encryptionAlgorithm());
-    return create(() ->
-      AwsKmsRsaKeyring
-        .builder()
-        .publicKey(input.publicKey() == null ? null : Buffers.toArray(input.publicKey()))
-        .kmsKeyId(input.kmsKeyId())
-        .encryptionAlgorithm(input.encryptionAlgorithm())
-        .kmsClient(input.kmsClient())
-        .grantTokens(input.grantTokens())
-        .build()
-    );
+    return create(
+        () ->
+            AwsKmsRsaKeyring.builder()
+                .publicKey(input.publicKey() == null ? null : Buffers.toArray(input.publicKey()))
+                .kmsKeyId(input.kmsKeyId())
+                .encryptionAlgorithm(input.encryptionAlgorithm())
+                .kmsClient(input.kmsClient())
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
   public IKeyring CreateAwsKmsEcdhKeyring(CreateAwsKmsEcdhKeyringInput input) {
-    return create(() ->
-      AwsKmsEcdhKeyring
-        .builder()
-        .keyAgreementScheme(kmsEcdhScheme(input.KeyAgreementScheme()))
-        .curveSpec(EcdhCurveSpec.valueOf(input.curveSpec().name()))
-        .kmsClient(input.kmsClient())
-        .grantTokens(input.grantTokens())
-        .build()
-    );
+    return create(
+        () ->
+            AwsKmsEcdhKeyring.builder()
+                .keyAgreementScheme(kmsEcdhScheme(input.KeyAgreementScheme()))
+                .curveSpec(EcdhCurveSpec.valueOf(input.curveSpec().name()))
+                .kmsClient(input.kmsClient())
+                .grantTokens(input.grantTokens())
+                .build());
   }
 
-  private static software.amazon.cryptography.materialproviders.keyrings.KmsEcdhKeyAgreementScheme kmsEcdhScheme(KmsEcdhStaticConfigurations scheme) {
+  private static software.amazon.cryptography.materialproviders.keyrings.KmsEcdhKeyAgreementScheme
+      kmsEcdhScheme(KmsEcdhStaticConfigurations scheme) {
     if (scheme.KmsPublicKeyDiscovery() != null) {
       return software.amazon.cryptography.materialproviders.keyrings.KmsEcdhKeyAgreementScheme
-        .kmsPublicKeyDiscovery()
-        .recipientKmsIdentifier(scheme.KmsPublicKeyDiscovery().recipientKmsIdentifier())
-        .build();
+          .kmsPublicKeyDiscovery()
+          .recipientKmsIdentifier(scheme.KmsPublicKeyDiscovery().recipientKmsIdentifier())
+          .build();
     }
     KmsPrivateKeyToStaticPublicKeyInput config = scheme.KmsPrivateKeyToStaticPublicKey();
     return software.amazon.cryptography.materialproviders.keyrings.KmsEcdhKeyAgreementScheme
-      .kmsPrivateKeyToStaticPublicKey()
-      .senderKmsIdentifier(config.senderKmsIdentifier())
-      .senderPublicKey(config.senderPublicKey() == null ? null : Buffers.toArray(config.senderPublicKey()))
-      .recipientPublicKey(Buffers.toArray(config.recipientPublicKey()))
-      .build();
+        .kmsPrivateKeyToStaticPublicKey()
+        .senderKmsIdentifier(config.senderKmsIdentifier())
+        .senderPublicKey(
+            config.senderPublicKey() == null ? null : Buffers.toArray(config.senderPublicKey()))
+        .recipientPublicKey(Buffers.toArray(config.recipientPublicKey()))
+        .build();
   }
 
   public IClientSupplier CreateDefaultClientSupplier(CreateDefaultClientSupplierInput input) {
-    return CustomClientSupplier.toOld(software.amazon.cryptography.materialproviders.keyrings.ClientSupplier.defaultSupplier());
+    return CustomClientSupplier.toOld(
+        software.amazon.cryptography.materialproviders.keyrings.ClientSupplier.defaultSupplier());
   }
 
-  private static IKeyring create(Supplier<software.amazon.cryptography.materialproviders.Keyring> build) {
+  private static IKeyring create(
+      Supplier<software.amazon.cryptography.materialproviders.Keyring> build) {
     try {
       return new NativeKeyring(build.get());
     } catch (RuntimeException e) {
@@ -477,17 +489,20 @@ public class MaterialProviders {
   }
 
   /**
-   * A built-in cache: Default (storm tracking, timed in milliseconds), No, SingleThreaded, MultiThreaded,
-   * or StormTracking (timed in seconds unless timeUnits says otherwise).
+   * A built-in cache: Default (storm tracking, timed in milliseconds), No, SingleThreaded,
+   * MultiThreaded, or StormTracking (timed in seconds unless timeUnits says otherwise).
    *
-   * @throws AwsCryptographicMaterialProvidersException for inconsistent storm-tracking settings, or a Shared cache
+   * @throws AwsCryptographicMaterialProvidersException for inconsistent storm-tracking settings, or
+   *     a Shared cache
    */
-  public ICryptographicMaterialsCache CreateCryptographicMaterialsCache(CreateCryptographicMaterialsCacheInput input) {
+  public ICryptographicMaterialsCache CreateCryptographicMaterialsCache(
+      CreateCryptographicMaterialsCacheInput input) {
     return CryptographicMaterialsCache.wrap(new NativeCache(cacheEngine(input, CacheClock.SYSTEM)));
   }
 
   /** The engine behind {@link #CreateCryptographicMaterialsCache}, on a given clock. */
-  static CacheEngine<NativeCache.Entry> cacheEngine(CreateCryptographicMaterialsCacheInput input, CacheClock clock) {
+  static CacheEngine<NativeCache.Entry> cacheEngine(
+      CreateCryptographicMaterialsCacheInput input, CacheClock clock) {
     try {
       return CacheAdapter.engine(input.cache(), clock);
     } catch (ValidationException e) {
@@ -495,18 +510,21 @@ public class MaterialProviders {
     }
   }
 
-  private static software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter discoveryFilter(DiscoveryFilter filter) {
-    return filter == null ? null : software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter.of(filter.accountIds(), filter.partition());
+  private static software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter
+      discoveryFilter(DiscoveryFilter filter) {
+    return filter == null
+        ? null
+        : software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter.of(
+            filter.accountIds(), filter.partition());
   }
 
-  private static software.amazon.cryptography.materialproviders.keyrings.ClientSupplier clientSupplier(IClientSupplier supplier) {
+  private static software.amazon.cryptography.materialproviders.keyrings.ClientSupplier
+      clientSupplier(IClientSupplier supplier) {
     return supplier == null ? null : CustomClientSupplier.of(supplier);
   }
 
   public interface Builder {
-    Builder MaterialProvidersConfig(
-      MaterialProvidersConfig MaterialProvidersConfig
-    );
+    Builder MaterialProvidersConfig(MaterialProvidersConfig MaterialProvidersConfig);
 
     MaterialProvidersConfig MaterialProvidersConfig();
 
@@ -519,9 +537,7 @@ public class MaterialProviders {
 
     protected BuilderImpl() {}
 
-    public Builder MaterialProvidersConfig(
-      MaterialProvidersConfig MaterialProvidersConfig
-    ) {
+    public Builder MaterialProvidersConfig(MaterialProvidersConfig MaterialProvidersConfig) {
       this.MaterialProvidersConfig = MaterialProvidersConfig;
       return this;
     }
@@ -533,8 +549,7 @@ public class MaterialProviders {
     public MaterialProviders build() {
       if (Objects.isNull(this.MaterialProvidersConfig())) {
         throw new IllegalArgumentException(
-          "Missing value for required field `MaterialProvidersConfig`"
-        );
+            "Missing value for required field `MaterialProvidersConfig`");
       }
       return new MaterialProviders(this);
     }

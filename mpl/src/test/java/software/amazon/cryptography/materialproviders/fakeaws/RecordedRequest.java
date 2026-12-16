@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * One request the fake endpoint received.
- * Headers (User-Agent, signature, invocation id) are not kept: they differ between SDK copies and calls.
- * Neither is the ClientRequestToken of a DynamoDB TransactWriteItems, for the same reason.
+ * One request the fake endpoint received. Headers (User-Agent, signature, invocation id) are not
+ * kept: they differ between SDK copies and calls. Neither is the ClientRequestToken of a DynamoDB
+ * TransactWriteItems, for the same reason.
  */
 public final class RecordedRequest {
 
@@ -33,7 +33,8 @@ public final class RecordedRequest {
     this.operation = operation;
     this.region = region;
     this.body = sorted(body);
-    // The SDK generates a random idempotency token for each call whose caller sets none (the MPL never does).
+    // The SDK generates a random idempotency token for each call whose caller sets none (the MPL
+    // never does).
     if (service.equals("dynamodb") && operation.equals("TransactWriteItems")) {
       ((ObjectNode) this.body).remove("ClientRequestToken");
     }
@@ -65,10 +66,10 @@ public final class RecordedRequest {
   }
 
   /**
-   * {@code "<service> <operation> <region> <body>"}, without the client label,
-   * so the same call from two clients describes the same.
-   * Object fields named in {@code ignoredFields} show as {@code "<ignored>"} at every depth,
-   * for values that legitimately differ between the two sides, such as a random plaintext data key.
+   * {@code "<service> <operation> <region> <body>"}, without the client label, so the same call
+   * from two clients describes the same. Object fields named in {@code ignoredFields} show as
+   * {@code "<ignored>"} at every depth, for values that legitimately differ between the two sides,
+   * such as a random plaintext data key.
    */
   public String describe(String... ignoredFields) {
     JsonNode shown = body;

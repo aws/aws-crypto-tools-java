@@ -16,12 +16,11 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 class GetKeyStoreInfoResponseTest {
 
   private static GetKeyStoreInfoResponse.Builder complete() {
-    return GetKeyStoreInfoResponse
-      .builder()
-      .keyStoreId("id")
-      .keyStoreName("table")
-      .logicalKeyStoreName("logical")
-      .kmsConfiguration(KmsConfiguration.discovery());
+    return GetKeyStoreInfoResponse.builder()
+        .keyStoreId("id")
+        .keyStoreName("table")
+        .logicalKeyStoreName("logical")
+        .kmsConfiguration(KmsConfiguration.discovery());
   }
 
   @Test
@@ -39,12 +38,14 @@ class GetKeyStoreInfoResponseTest {
     tokens.clear();
     assertEquals(Arrays.asList("a", "b"), info.grantTokens());
     assertThrows(UnsupportedOperationException.class, () -> info.grantTokens().add("c"));
-    assertEquals(Collections.singletonList("t"), info.toBuilder().grantTokens("t").build().grantTokens());
+    assertEquals(
+        Collections.singletonList("t"), info.toBuilder().grantTokens("t").build().grantTokens());
   }
 
   @Test
   void rejectsNullGrantTokens() {
-    assertThrows(NullPointerException.class, () -> complete().grantTokens(Arrays.asList("a", null)));
+    assertThrows(
+        NullPointerException.class, () -> complete().grantTokens(Arrays.asList("a", null)));
   }
 
   @Test
@@ -56,6 +57,8 @@ class GetKeyStoreInfoResponseTest {
   }
 
   private static void assertMessage(String field, GetKeyStoreInfoResponse.Builder builder) {
-    assertEquals("Missing value for required field `" + field + "`", assertThrows(ValidationException.class, builder::build).getMessage());
+    assertEquals(
+        "Missing value for required field `" + field + "`",
+        assertThrows(ValidationException.class, builder::build).getMessage());
   }
 }

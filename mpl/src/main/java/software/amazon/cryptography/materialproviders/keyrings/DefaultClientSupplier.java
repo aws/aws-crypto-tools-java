@@ -11,12 +11,12 @@ import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.kms.KmsClientBuilder;
-import software.amazon.cryptography.materialproviders.internal.UserAgent;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
+import software.amazon.cryptography.materialproviders.internal.UserAgent;
 
 /**
- * Creates one KMS client per Region on first request and reuses it; an empty Region means the SDK's default Region.
- * Thread-safe; {@link #close()} closes the clients.
+ * Creates one KMS client per Region on first request and reuses it; an empty Region means the SDK's
+ * default Region. Thread-safe; {@link #close()} closes the clients.
  */
 public final class DefaultClientSupplier implements ClientSupplier, AutoCloseable {
 
@@ -46,9 +46,8 @@ public final class DefaultClientSupplier implements ClientSupplier, AutoCloseabl
   }
 
   private static KmsClient create(String region) {
-    KmsClientBuilder builder = KmsClient
-      .builder()
-      .overrideConfiguration(UserAgent.overrideConfiguration());
+    KmsClientBuilder builder =
+        KmsClient.builder().overrideConfiguration(UserAgent.overrideConfiguration());
     if (!region.isEmpty()) {
       builder.region(Region.of(region));
     }

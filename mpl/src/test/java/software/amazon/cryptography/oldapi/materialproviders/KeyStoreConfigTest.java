@@ -41,46 +41,52 @@ class KeyStoreConfigTest {
   }
 
   // Every ARN shape AwsArnParsing and KmsArn treat differently, for both ARN configurations.
-  private static final List<String> ARNS = Arrays.asList(
-    KEY_ARN,
-    MRK_ARN,
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":alias/my-alias",
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":alias/mrk-alias",
-    KEY_ID,
-    "alias/my-alias",
-    "",
-    "arn:aws:kms:us-west-2:" + ACCOUNT,
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID + ":extra",
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":key",
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":key/",
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":key//",
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":key/a/b",
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":/" + KEY_ID,
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":KEY/" + KEY_ID,
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":keys/" + KEY_ID,
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":table/" + KEY_ID,
-    "arn:aws:s3:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
-    "arn:aws:KMS:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
-    "arn::kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
-    "arn:aws::us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
-    "arn:aws:kms::" + ACCOUNT + ":key/" + KEY_ID,
-    "arn:aws:kms:us-west-2::key/" + KEY_ID,
-    "ARN:aws:kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
-    "aws:aws:kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
-    ":aws:kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
-    "arn:aws-cn:kms:cn-north-1:" + ACCOUNT + ":key/" + KEY_ID,
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":key/" + repeat('k', 2048 - "arn:aws:kms:us-west-2:111122223333:key/".length()),
-    "arn:aws:kms:us-west-2:" + ACCOUNT + ":key/" + repeat('k', 2049 - "arn:aws:kms:us-west-2:111122223333:key/".length())
-  );
+  private static final List<String> ARNS =
+      Arrays.asList(
+          KEY_ARN,
+          MRK_ARN,
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":alias/my-alias",
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":alias/mrk-alias",
+          KEY_ID,
+          "alias/my-alias",
+          "",
+          "arn:aws:kms:us-west-2:" + ACCOUNT,
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID + ":extra",
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":key",
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":key/",
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":key//",
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":key/a/b",
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":/" + KEY_ID,
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":KEY/" + KEY_ID,
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":keys/" + KEY_ID,
+          "arn:aws:kms:us-west-2:" + ACCOUNT + ":table/" + KEY_ID,
+          "arn:aws:s3:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
+          "arn:aws:KMS:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
+          "arn::kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
+          "arn:aws::us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
+          "arn:aws:kms::" + ACCOUNT + ":key/" + KEY_ID,
+          "arn:aws:kms:us-west-2::key/" + KEY_ID,
+          "ARN:aws:kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
+          "aws:aws:kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
+          ":aws:kms:us-west-2:" + ACCOUNT + ":key/" + KEY_ID,
+          "arn:aws-cn:kms:cn-north-1:" + ACCOUNT + ":key/" + KEY_ID,
+          "arn:aws:kms:us-west-2:"
+              + ACCOUNT
+              + ":key/"
+              + repeat('k', 2048 - "arn:aws:kms:us-west-2:111122223333:key/".length()),
+          "arn:aws:kms:us-west-2:"
+              + ACCOUNT
+              + ":key/"
+              + repeat('k', 2049 - "arn:aws:kms:us-west-2:111122223333:key/".length()));
 
-  //= spec/framework/branch-key-store.md#aws-kms-configuration
-  //= type=test
-  //# This ARN MUST NOT be an Alias.
+  // = spec/framework/branch-key-store.md#aws-kms-configuration
+  // = type=test
+  // # This ARN MUST NOT be an Alias.
 
-  //= spec/framework/branch-key-store.md#aws-kms-configuration
-  //= type=test
-  //# This ARN MUST be a valid
-  //# [AWS KMS Key ARN](./aws-kms/aws-kms-key-arn.md#a-valid-aws-kms-arn).
+  // = spec/framework/branch-key-store.md#aws-kms-configuration
+  // = type=test
+  // # This ARN MUST be a valid
+  // # [AWS KMS Key ARN](./aws-kms/aws-kms-key-arn.md#a-valid-aws-kms-arn).
   @Test
   void kmsKeyArnConfigurations() {
     for (String arn : ARNS) {
@@ -116,10 +122,13 @@ class KeyStoreConfigTest {
     cases.add(tokens(11));
     cases.add(Arrays.asList("\uD800", "\uDC00x"));
     for (List<String> tokens : cases) {
-      assertSameInfo(config(keyArn(KEY_ARN), kms, ddb).grantTokens(tokens).build(), tokens.size() + " tokens " + tokens);
+      assertSameInfo(
+          config(keyArn(KEY_ARN), kms, ddb).grantTokens(tokens).build(),
+          tokens.size() + " tokens " + tokens);
     }
     // An invalid ARN fails before invalid grant tokens.
-    assertSameInfo(config(keyArn("not-an-arn"), kms, ddb).grantTokens(tokens(11)).build(), "ARN then tokens");
+    assertSameInfo(
+        config(keyArn("not-an-arn"), kms, ddb).grantTokens(tokens(11)).build(), "ARN then tokens");
   }
 
   @Test
@@ -133,16 +142,20 @@ class KeyStoreConfigTest {
     for (String id : Arrays.asList("", "my-key-store", "\uDFFF")) {
       assertSameInfo(config(keyArn(KEY_ARN), kms, ddb).id(id).build(), id);
     }
-    // An invalid ARN fails before an invalid table name; the model already rejects table names outside 3..255.
-    assertSameInfo(config(keyArn("not-an-arn"), kms, ddb).ddbTableName("abc").build(), "ARN then table");
+    // An invalid ARN fails before an invalid table name; the model already rejects table names
+    // outside 3..255.
+    assertSameInfo(
+        config(keyArn("not-an-arn"), kms, ddb).ddbTableName("abc").build(), "ARN then table");
   }
 
-  //= spec/framework/branch-key-store.md#keystore-id
-  //= type=test
-  //# If one is not supplied, then a [version 4 UUID](https://www.ietf.org/rfc/rfc4122.txt) MUST be used.
+  // = spec/framework/branch-key-store.md#keystore-id
+  // = type=test
+  // # If one is not supplied, then a [version 4 UUID](https://www.ietf.org/rfc/rfc4122.txt) MUST be
+  // used.
   @Test
   void defaultIdIsARandomUuid() {
-    KeyStoreHarness.Stores stores = KeyStoreHarness.stores(config(keyArn(KEY_ARN), kms, ddb).build());
+    KeyStoreHarness.Stores stores =
+        KeyStoreHarness.stores(config(keyArn(KEY_ARN), kms, ddb).build());
     String info = stores.same("GetKeyStoreInfo", null);
     assertTrue(info.contains("keyStoreId=\"<uuid>\""), info);
   }
@@ -153,9 +166,11 @@ class KeyStoreConfigTest {
     // Discovery stores create their clients in the SDK's default Region.
     System.setProperty("aws.region", EAST);
     try {
-      for (KMSConfiguration configuration : Arrays.asList(keyArn(KEY_ARN), mrKeyArn(MRK_ARN), discovery(), mrDiscovery(EAST))) {
+      for (KMSConfiguration configuration :
+          Arrays.asList(keyArn(KEY_ARN), mrKeyArn(MRK_ARN), discovery(), mrDiscovery(EAST))) {
         assertSameInfo(config(configuration, null, null).build(), "no clients " + configuration);
-        assertSameInfo(config(configuration, kms, null).build(), "no DynamoDB client " + configuration);
+        assertSameInfo(
+            config(configuration, kms, null).build(), "no DynamoDB client " + configuration);
         assertSameInfo(config(configuration, null, ddb).build(), "no KMS client " + configuration);
       }
     } finally {
@@ -185,8 +200,10 @@ class KeyStoreConfigTest {
     }
   }
 
-  // The model builders reject some values before the key store sees them; use a valid placeholder then.
-  private static KMSConfiguration outcomeOfModel(java.util.function.Supplier<KMSConfiguration> model) {
+  // The model builders reject some values before the key store sees them; use a valid placeholder
+  // then.
+  private static KMSConfiguration outcomeOfModel(
+      java.util.function.Supplier<KMSConfiguration> model) {
     try {
       return model.get();
     } catch (IllegalArgumentException e) {

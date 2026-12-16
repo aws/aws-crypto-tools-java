@@ -17,7 +17,9 @@ public final class MultiThreadedCache implements CryptographicMaterialsCache {
   private MultiThreadedCache(int entryCapacity, int entryPruningTailSize) {
     this.entryCapacity = entryCapacity;
     this.entryPruningTailSize = entryPruningTailSize;
-    this.cache = new BuiltInCache(Caches.multiThreaded(entryCapacity, entryPruningTailSize, CacheClock.SYSTEM));
+    this.cache =
+        new BuiltInCache(
+            Caches.multiThreaded(entryCapacity, entryPruningTailSize, CacheClock.SYSTEM));
   }
 
   public static Builder builder() {
@@ -49,10 +51,17 @@ public final class MultiThreadedCache implements CryptographicMaterialsCache {
 
   @Override
   public String toString() {
-    return "MultiThreadedCache[entryCapacity=" + entryCapacity + ", entryPruningTailSize=" + entryPruningTailSize + "]";
+    return "MultiThreadedCache[entryCapacity="
+        + entryCapacity
+        + ", entryPruningTailSize="
+        + entryPruningTailSize
+        + "]";
   }
 
-  /** Not thread-safe. Requires {@code entryCapacity}; {@code entryPruningTailSize} defaults to {@link StormTrackingCache#DEFAULT_ENTRY_PRUNING_TAIL_SIZE}. */
+  /**
+   * Not thread-safe. Requires {@code entryCapacity}; {@code entryPruningTailSize} defaults to
+   * {@link StormTrackingCache#DEFAULT_ENTRY_PRUNING_TAIL_SIZE}.
+   */
   public static final class Builder {
 
     private Integer entryCapacity;
@@ -72,7 +81,9 @@ public final class MultiThreadedCache implements CryptographicMaterialsCache {
       return this;
     }
 
-    /** @throws ValidationException if {@code entryCapacity} is missing, or either number is below 1 */
+    /**
+     * @throws ValidationException if {@code entryCapacity} is missing, or either number is below 1
+     */
     public MultiThreadedCache build() {
       Caches.checkLocal(entryCapacity, entryPruningTailSize);
       return new MultiThreadedCache(entryCapacity, entryPruningTailSize);

@@ -26,17 +26,22 @@ import software.amazon.cryptography.oldapi.keystore.model.MRDiscovery;
 import software.amazon.cryptography.oldapi.materialproviders.internal.Boundary;
 import software.amazon.cryptography.oldapi.materialproviders.internal.Errors;
 
-/** Test adapter: old key store models to and from the native key store, and native exceptions as the old API threw them. */
+/**
+ * Test adapter: old key store models to and from the native key store, and native exceptions as the
+ * old API threw them.
+ */
 public final class KeyStoreConvert {
 
   private KeyStoreConvert() {}
 
   /**
-   * Runs a native call and rethrows its failure as the Dafny-based key store did:
-   * a failed AWS call as the AWS SDK exception, any other failure as a {@link KeyStoreException} with the same message.
+   * Runs a native call and rethrows its failure as the Dafny-based key store did: a failed AWS call
+   * as the AWS SDK exception, any other failure as a {@link KeyStoreException} with the same
+   * message.
    *
-   * <p>The Dafny-based store rebuilt a modeled SDK exception from its message, which drops the request id
-   * and status code but keeps the class and {@code getMessage()}; the original exception carries both.
+   * <p>The Dafny-based store rebuilt a modeled SDK exception from its message, which drops the
+   * request id and status code but keeps the class and {@code getMessage()}; the original exception
+   * carries both.
    */
   public static <T> T call(Supplier<T> operation) {
     try {
@@ -48,7 +53,8 @@ public final class KeyStoreConvert {
 
   /** A native key store failure as the Dafny-based key store threw it; see {@link #call}. */
   public static RuntimeException toOld(MaterialProvidersException e) {
-    // The Dafny-based store reported a client it could not create as an internal error of that service.
+    // The Dafny-based store reported a client it could not create as an internal error of that
+    // service.
     if (Errors.message(e).startsWith("Could not create the key store's KMS client")) {
       return KmsInternalException.builder().message(e.getCause().getMessage()).build();
     }
@@ -61,14 +67,17 @@ public final class KeyStoreConvert {
     return KeyStoreException.builder().message(Errors.message(e)).build();
   }
 
-  /** A builder holding the config, in the order the Dafny-based store converted and then checked it. */
+  /**
+   * A builder holding the config, in the order the Dafny-based store converted and then checked it.
+   */
   public static DynamoDbKeyStore.Builder toNative(KeyStoreConfig config) {
-    DynamoDbKeyStore.Builder builder = DynamoDbKeyStore.builder()
-      .ddbTableName(config.ddbTableName())
-      .logicalKeyStoreName(config.logicalKeyStoreName())
-      .id(config.id())
-      .kmsClient(config.kmsClient())
-      .ddbClient(config.ddbClient());
+    DynamoDbKeyStore.Builder builder =
+        DynamoDbKeyStore.builder()
+            .ddbTableName(config.ddbTableName())
+            .logicalKeyStoreName(config.logicalKeyStoreName())
+            .id(config.id())
+            .kmsClient(config.kmsClient())
+            .ddbClient(config.ddbClient());
     List<String> grantTokens = Boundary.optional(config.grantTokens());
     if (grantTokens != null) {
       builder.grantTokens(grantTokens);
@@ -89,7 +98,10 @@ public final class KeyStoreConvert {
     return KmsConfiguration.mrDiscovery(configuration.mrDiscovery().region());
   }
 
-  /** The caller's encryption context as Dafny received it: UTF-8 strings, and an empty map meaning none. */
+  /**
+   * The caller's encryption context as Dafny received it: UTF-8 strings, and an empty map meaning
+   * none.
+   */
   public static EncryptionContext encryptionContext(Map<String, String> encryptionContext) {
     if (encryptionContext == null) {
       return null;
@@ -100,12 +112,12 @@ public final class KeyStoreConvert {
 
   public static GetKeyStoreInfoOutput toOld(GetKeyStoreInfoResponse info) {
     return GetKeyStoreInfoOutput.builder()
-      .keyStoreId(info.keyStoreId())
-      .keyStoreName(info.keyStoreName())
-      .logicalKeyStoreName(info.logicalKeyStoreName())
-      .grantTokens(info.grantTokens())
-      .kmsConfiguration(toOld(info.kmsConfiguration()))
-      .build();
+        .keyStoreId(info.keyStoreId())
+        .keyStoreName(info.keyStoreName())
+        .logicalKeyStoreName(info.logicalKeyStoreName())
+        .grantTokens(info.grantTokens())
+        .kmsConfiguration(toOld(info.kmsConfiguration()))
+        .build();
   }
 
   static KMSConfiguration toOld(KmsConfiguration configuration) {
@@ -118,28 +130,30 @@ public final class KeyStoreConvert {
         return KMSConfiguration.builder().discovery(Discovery.builder().build()).build();
       case MR_DISCOVERY:
         return KMSConfiguration.builder()
-          .mrDiscovery(MRDiscovery.builder().region(configuration.region().get()).build())
-          .build();
+            .mrDiscovery(MRDiscovery.builder().region(configuration.region().get()).build())
+            .build();
       default:
         throw new IllegalArgumentException(configuration.kind().name());
     }
   }
 
-  public static BranchKeyMaterials toOld(software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterials materials) {
+  public static BranchKeyMaterials toOld(
+      software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterials materials) {
     return BranchKeyMaterials.builder()
-      .branchKeyIdentifier(materials.branchKeyId())
-      .branchKeyVersion(materials.branchKeyVersion())
-      .encryptionContext(new HashMap<>(materials.encryptionContext()))
-      .branchKey(ByteBuffer.wrap(materials.branchKey().toByteArray()))
-      .build();
+        .branchKeyIdentifier(materials.branchKeyId())
+        .branchKeyVersion(materials.branchKeyVersion())
+        .encryptionContext(new HashMap<>(materials.encryptionContext()))
+        .branchKey(ByteBuffer.wrap(materials.branchKey().toByteArray()))
+        .build();
   }
 
   /** The key store derives no HMAC keys, so they stay unset, as in the Dafny-based store. */
-  public static BeaconKeyMaterials toOld(software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials materials) {
+  public static BeaconKeyMaterials toOld(
+      software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials materials) {
     return BeaconKeyMaterials.builder()
-      .beaconKeyIdentifier(materials.beaconKeyIdentifier())
-      .encryptionContext(new HashMap<>(materials.encryptionContext()))
-      .beaconKey(ByteBuffer.wrap(materials.beaconKey().get().toByteArray()))
-      .build();
+        .beaconKeyIdentifier(materials.beaconKeyIdentifier())
+        .encryptionContext(new HashMap<>(materials.encryptionContext()))
+        .beaconKey(ByteBuffer.wrap(materials.beaconKey().get().toByteArray()))
+        .build();
   }
 }

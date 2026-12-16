@@ -5,8 +5,8 @@ package software.amazon.cryptography.materialproviders;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
- * Output of {@link Keyring#onDecrypt}. Immutable.
- * Holds the materials, not a copy; whoever receives the response owns them.
+ * Output of {@link Keyring#onDecrypt}. Immutable. Holds the materials, not a copy; whoever receives
+ * the response owns them.
  */
 public final class OnDecryptResponse {
 

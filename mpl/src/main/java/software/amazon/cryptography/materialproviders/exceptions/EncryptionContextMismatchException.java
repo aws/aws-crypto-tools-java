@@ -23,7 +23,8 @@ public final class EncryptionContextMismatchException extends MaterialProvidersE
   }
 
   /** With the AWS service and the resource the failure is about; either may be null. */
-  public EncryptionContextMismatchException(String message, Throwable cause, Service service, Resource resource) {
+  public EncryptionContextMismatchException(
+      String message, Throwable cause, Service service, Resource resource) {
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
@@ -38,7 +39,8 @@ public final class EncryptionContextMismatchException extends MaterialProvidersE
   }
 
   /** Builds an {@link EncryptionContextMismatchException}. */
-  public static final class Builder extends AbstractBuilder<Builder, EncryptionContextMismatchException> {
+  public static final class Builder
+      extends AbstractBuilder<Builder, EncryptionContextMismatchException> {
 
     private boolean retryKindSet;
 
@@ -47,9 +49,9 @@ public final class EncryptionContextMismatchException extends MaterialProvidersE
     }
 
     /**
-     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception among
-     * {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry rules, or the class's
-     * default (none) when there is none.
+     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception
+     * among {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry
+     * rules, or the class's default (none) when there is none.
      */
     @Override
     public Builder cause(Throwable cause) {

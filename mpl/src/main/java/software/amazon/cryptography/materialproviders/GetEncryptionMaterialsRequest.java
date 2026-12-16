@@ -13,24 +13,24 @@ import java.util.OptionalLong;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.MaterialsRules;
 
-//= spec/framework/cmm-interface.md#encryption-materials-request
-//= type=implication
-//# The encryption materials request MUST include the following:
-//#
-//# - [Encryption Context](structures.md#encryption-context)
-//#   - The encryption context provided MAY be empty.
-//# - [Commitment Policy](./commitment-policy.md#supported-commitment-policy-enum)
+// = spec/framework/cmm-interface.md#encryption-materials-request
+// = type=implication
+// # The encryption materials request MUST include the following:
+// #
+// # - [Encryption Context](structures.md#encryption-context)
+// #   - The encryption context provided MAY be empty.
+// # - [Commitment Policy](./commitment-policy.md#supported-commitment-policy-enum)
 //
-//= spec/framework/cmm-interface.md#encryption-materials-request
-//= type=implication
-//# The encryption request MAY include the following:
-//#
-//# - [Algorithm Suite Id](algorithm-suites.md#algorithm-suite-id)
-//# - Required Encryption Context Keys - a set of strings.
-//# - Max Plaintext Length
-//#   - This value represents the maximum length of the plaintext to be encrypted
-//#     using the returned materials.
-//#     The length of the plaintext to be encrypted MUST not be larger than this value.
+// = spec/framework/cmm-interface.md#encryption-materials-request
+// = type=implication
+// # The encryption request MAY include the following:
+// #
+// # - [Algorithm Suite Id](algorithm-suites.md#algorithm-suite-id)
+// # - Required Encryption Context Keys - a set of strings.
+// # - Max Plaintext Length
+// #   - This value represents the maximum length of the plaintext to be encrypted
+// #     using the returned materials.
+// #     The length of the plaintext to be encrypted MUST not be larger than this value.
 /** Input to {@link CryptographicMaterialsManager#getEncryptionMaterials}. Immutable. */
 public final class GetEncryptionMaterialsRequest {
 
@@ -45,7 +45,8 @@ public final class GetEncryptionMaterialsRequest {
     this.commitmentPolicy = builder.commitmentPolicy;
     this.algorithmSuite = builder.algorithmSuite;
     this.maxPlaintextLength = builder.maxPlaintextLength;
-    this.requiredEncryptionContextKeys = Collections.unmodifiableList(new ArrayList<>(builder.requiredEncryptionContextKeys));
+    this.requiredEncryptionContextKeys =
+        Collections.unmodifiableList(new ArrayList<>(builder.requiredEncryptionContextKeys));
   }
 
   public static Builder builder() {
@@ -54,10 +55,11 @@ public final class GetEncryptionMaterialsRequest {
 
   /** A builder holding this request's values. */
   public Builder toBuilder() {
-    Builder builder = new Builder()
-      .encryptionContext(encryptionContext)
-      .commitmentPolicy(commitmentPolicy)
-      .requiredEncryptionContextKeys(requiredEncryptionContextKeys);
+    Builder builder =
+        new Builder()
+            .encryptionContext(encryptionContext)
+            .commitmentPolicy(commitmentPolicy)
+            .requiredEncryptionContextKeys(requiredEncryptionContextKeys);
     builder.algorithmSuite = algorithmSuite;
     builder.maxPlaintextLength = maxPlaintextLength;
     return builder;
@@ -77,8 +79,8 @@ public final class GetEncryptionMaterialsRequest {
   }
 
   /**
-   * An upper bound on the plaintext length; absent when the caller does not know it, for example when streaming.
-   * Not checked, and no built-in manager or keyring reads it.
+   * An upper bound on the plaintext length; absent when the caller does not know it, for example
+   * when streaming. Not checked, and no built-in manager or keyring reads it.
    */
   public OptionalLong maxPlaintextLength() {
     return maxPlaintextLength == null ? OptionalLong.empty() : OptionalLong.of(maxPlaintextLength);
@@ -90,10 +92,15 @@ public final class GetEncryptionMaterialsRequest {
 
   @Override
   public String toString() {
-    return (
-      "GetEncryptionMaterialsRequest[" + commitmentPolicy + ", " + algorithmSuite + ", context keys " +
-      encryptionContext.keySet() + ", required " + requiredEncryptionContextKeys + "]"
-    );
+    return ("GetEncryptionMaterialsRequest["
+        + commitmentPolicy
+        + ", "
+        + algorithmSuite
+        + ", context keys "
+        + encryptionContext.keySet()
+        + ", required "
+        + requiredEncryptionContextKeys
+        + "]");
   }
 
   /** Not thread-safe. Requires an encryption context and a commitment policy. */
@@ -107,9 +114,13 @@ public final class GetEncryptionMaterialsRequest {
 
     private Builder() {}
 
-    /** A plain map is copied into an {@link EncryptionContext}, which validates it; an {@code EncryptionContext} is used as is. */
+    /**
+     * A plain map is copied into an {@link EncryptionContext}, which validates it; an {@code
+     * EncryptionContext} is used as is.
+     */
     public Builder encryptionContext(Map<String, String> encryptionContext) {
-      this.encryptionContext = encryptionContext == null ? null : EncryptionContext.copyOf(encryptionContext);
+      this.encryptionContext =
+          encryptionContext == null ? null : EncryptionContext.copyOf(encryptionContext);
       return this;
     }
 
@@ -134,7 +145,10 @@ public final class GetEncryptionMaterialsRequest {
       return this;
     }
 
-    /** The same as {@link #requiredEncryptionContextKeys(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #requiredEncryptionContextKeys(Collection)} with these values; a null
+     * array is passed on as a null collection.
+     */
     public Builder requiredEncryptionContextKeys(String... keys) {
       return requiredEncryptionContextKeys(keys == null ? null : Arrays.asList(keys));
     }

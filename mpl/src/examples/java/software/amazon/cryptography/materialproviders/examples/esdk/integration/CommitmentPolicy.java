@@ -5,9 +5,9 @@ package software.amazon.cryptography.materialproviders.examples.esdk.integration
 import software.amazon.cryptography.materialproviders.EsdkCommitmentPolicy;
 
 /**
- * The ESDK's {@code com.amazonaws.encryptionsdk.CommitmentPolicy}, mapped onto the native {@link EsdkCommitmentPolicy}.
- * ESDK 3.x built the MPL's {@code CommitmentPolicy} union per constant and kept its own copy of the rules;
- * here the rules come from the MPL policy.
+ * The ESDK's {@code com.amazonaws.encryptionsdk.CommitmentPolicy}, mapped onto the native {@link
+ * EsdkCommitmentPolicy}. ESDK 3.x built the MPL's {@code CommitmentPolicy} union per constant and
+ * kept its own copy of the rules; here the rules come from the MPL policy.
  */
 public enum CommitmentPolicy {
   ForbidEncryptAllowDecrypt(EsdkCommitmentPolicy.FORBID_ENCRYPT_ALLOW_DECRYPT),

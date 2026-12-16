@@ -11,12 +11,13 @@ import java.util.Collections;
 import java.util.Map;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.EcdhCurveSpec;
-import software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyring;
 import software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyAgreementScheme;
+import software.amazon.cryptography.materialproviders.keyrings.RawEcdhKeyring;
 
 /**
- * Pattern (i): data keys wrapped under an ECDH-derived key. A sender with a static key pair, a sender with a new key pair
- * per message, and a recipient that decrypts both with its private key. No ESDK example yet; DB-ESDK has three.
+ * Pattern (i): data keys wrapped under an ECDH-derived key. A sender with a static key pair, a
+ * sender with a new key pair per message, and a recipient that decrypts both with its private key.
+ * No ESDK example yet; DB-ESDK has three.
  */
 public final class RawEcdhKeyringExample {
 
@@ -30,37 +31,43 @@ public final class RawEcdhKeyringExample {
     KeyPair sender = generator.generateKeyPair();
     KeyPair recipient = generator.generateKeyPair();
     EsdkLikeClient crypto = EsdkLikeClient.builder().build();
-    Map<String, String> encryptionContext = Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
+    Map<String, String> encryptionContext =
+        Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
 
-    Keyring staticSender = ecdh(
-      RawEcdhKeyAgreementScheme
-        .rawPrivateKeyToStaticPublicKey()
-        .senderStaticPrivateKey(sender.getPrivate())
-        .recipientPublicKey(recipient.getPublic())
-        .build()
-    );
-    Keyring ephemeralSender = ecdh(
-      RawEcdhKeyAgreementScheme
-        .ephemeralPrivateKeyToStaticPublicKey()
-        .recipientPublicKey(recipient.getPublic())
-        .build()
-    );
-    Keyring recipientDiscovery = ecdh(
-      RawEcdhKeyAgreementScheme
-        .publicKeyDiscovery()
-        .recipientStaticPrivateKey(recipient.getPrivate())
-        .build()
-    );
+    Keyring staticSender =
+        ecdh(
+            RawEcdhKeyAgreementScheme.rawPrivateKeyToStaticPublicKey()
+                .senderStaticPrivateKey(sender.getPrivate())
+                .recipientPublicKey(recipient.getPublic())
+                .build());
+    Keyring ephemeralSender =
+        ecdh(
+            RawEcdhKeyAgreementScheme.ephemeralPrivateKeyToStaticPublicKey()
+                .recipientPublicKey(recipient.getPublic())
+                .build());
+    Keyring recipientDiscovery =
+        ecdh(
+            RawEcdhKeyAgreementScheme.publicKeyDiscovery()
+                .recipientStaticPrivateKey(recipient.getPrivate())
+                .build());
 
     byte[] fromStatic = crypto.encryptData(staticSender, EXAMPLE_DATA, encryptionContext);
     byte[] fromEphemeral = crypto.encryptData(ephemeralSender, EXAMPLE_DATA, encryptionContext);
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(recipientDiscovery, fromStatic, encryptionContext).getResult());
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(recipientDiscovery, fromEphemeral, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA,
+        crypto.decryptData(recipientDiscovery, fromStatic, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA,
+        crypto.decryptData(recipientDiscovery, fromEphemeral, encryptionContext).getResult());
     // A static sender can read its own messages too.
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(staticSender, fromStatic, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(staticSender, fromStatic, encryptionContext).getResult());
   }
 
   private static Keyring ecdh(RawEcdhKeyAgreementScheme scheme) {
-    return RawEcdhKeyring.builder().curveSpec(EcdhCurveSpec.ECC_NIST_P256).keyAgreementScheme(scheme).build();
+    return RawEcdhKeyring.builder()
+        .curveSpec(EcdhCurveSpec.ECC_NIST_P256)
+        .keyAgreementScheme(scheme)
+        .build();
   }
 }

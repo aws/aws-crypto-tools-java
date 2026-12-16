@@ -7,9 +7,9 @@ import software.amazon.cryptography.materialproviders.DecryptionMaterials;
 import software.amazon.cryptography.materialproviders.EncryptionMaterials;
 
 /**
- * Builds and reads public materials from raw fields, without the public types' validation,
- * for library code that must handle any state (keyrings checking their input, the test adapter).
- * The public classes register these functions when they load.
+ * Builds and reads public materials from raw fields, without the public types' validation, for
+ * library code that must handle any state (keyrings checking their input, the test adapter). The
+ * public classes register these functions when they load.
  */
 public final class MaterialsAccess {
 
@@ -21,22 +21,23 @@ public final class MaterialsAccess {
   private MaterialsAccess() {}
 
   public static void registerEncryption(
-    Function<MaterialsRules.Encryption, EncryptionMaterials> create,
-    Function<EncryptionMaterials, MaterialsRules.Encryption> fields
-  ) {
+      Function<MaterialsRules.Encryption, EncryptionMaterials> create,
+      Function<EncryptionMaterials, MaterialsRules.Encryption> fields) {
     encryption = create;
     encryptionFields = fields;
   }
 
   public static void registerDecryption(
-    Function<MaterialsRules.Decryption, DecryptionMaterials> create,
-    Function<DecryptionMaterials, MaterialsRules.Decryption> fields
-  ) {
+      Function<MaterialsRules.Decryption, DecryptionMaterials> create,
+      Function<DecryptionMaterials, MaterialsRules.Decryption> fields) {
     decryption = create;
     decryptionFields = fields;
   }
 
-  /** Materials holding exactly {@code fields}, valid or not. The materials take ownership of the secrets. */
+  /**
+   * Materials holding exactly {@code fields}, valid or not. The materials take ownership of the
+   * secrets.
+   */
   public static EncryptionMaterials encryption(MaterialsRules.Encryption fields) {
     load(EncryptionMaterials.class);
     return encryption.apply(fields);

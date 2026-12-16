@@ -26,7 +26,10 @@ public final class ReferenceBridge {
     return ReferenceMpl.materialProviders();
   }
 
-  /** A reference model value; see {@link ReferenceMpl#build}. Reference-side values pass through unchanged. */
+  /**
+   * A reference model value; see {@link ReferenceMpl#build}. Reference-side values pass through
+   * unchanged.
+   */
   public static Object build(String relativeName, Object... setterAndValue) {
     return unwrapped(() -> ReferenceMpl.build(relativeName, setterAndValue));
   }
@@ -36,18 +39,27 @@ public final class ReferenceBridge {
     return unwrapped(() -> ReferenceMpl.call(target, method, args));
   }
 
-  /** A reference model value rebuilt as the test adapter's model value of the same class name under {@code oldapi}. */
+  /**
+   * A reference model value rebuilt as the test adapter's model value of the same class name under
+   * {@code oldapi}.
+   */
   public static Object fromReference(Object value) {
     return ReferenceMpl.fromReference(value);
   }
 
-  /** A reference {@code IKeyring} implemented by the given functions over the test adapter's models. */
-  public static Object keyring(Function<OnEncryptInput, OnEncryptOutput> onEncrypt, Function<OnDecryptInput, OnDecryptOutput> onDecrypt) {
+  /**
+   * A reference {@code IKeyring} implemented by the given functions over the test adapter's models.
+   */
+  public static Object keyring(
+      Function<OnEncryptInput, OnEncryptOutput> onEncrypt,
+      Function<OnDecryptInput, OnDecryptOutput> onDecrypt) {
     return ReferenceMpl.customer(
-      "materialproviders.IKeyring",
-      new ArrayList<>(),
-      argument -> argument instanceof OnEncryptInput ? onEncrypt.apply((OnEncryptInput) argument) : onDecrypt.apply((OnDecryptInput) argument)
-    );
+        "materialproviders.IKeyring",
+        new ArrayList<>(),
+        argument ->
+            argument instanceof OnEncryptInput
+                ? onEncrypt.apply((OnEncryptInput) argument)
+                : onDecrypt.apply((OnDecryptInput) argument));
   }
 
   /** A reference KMS client of {@code fake}, labeled {@link ReferenceAws#REFERENCE}. */
@@ -55,30 +67,37 @@ public final class ReferenceBridge {
     return fake.kmsClient(ReferenceMpl.loader(), ReferenceAws.REFERENCE, region);
   }
 
-  /** A reference {@code IClientSupplier} returning a reference client of {@code fake} for each Region. */
+  /**
+   * A reference {@code IClientSupplier} returning a reference client of {@code fake} for each
+   * Region.
+   */
   public static Object clientSupplier(FakeAws fake) {
     java.util.Map<String, Object> clients = new java.util.HashMap<>();
     return ReferenceMpl.customer(
-      "materialproviders.IClientSupplier",
-      new ArrayList<>(),
-      argument -> {
-        synchronized (clients) {
-          return clients.computeIfAbsent(((GetClientInput) argument).region(), region -> kmsClient(fake, region));
-        }
-      }
-    );
+        "materialproviders.IClientSupplier",
+        new ArrayList<>(),
+        argument -> {
+          synchronized (clients) {
+            return clients.computeIfAbsent(
+                ((GetClientInput) argument).region(), region -> kmsClient(fake, region));
+          }
+        });
   }
 
-  /** A reference key store over a table of {@code fake}, wrapping branch keys with {@code kmsKeyArn}. */
-  public static Object keyStore(FakeAws fake, String region, String tableName, String logicalKeyStoreName, String kmsKeyArn) {
-    KeyStoreConfig config = KeyStoreConfig
-      .builder()
-      .ddbTableName(tableName)
-      .kmsConfiguration(KMSConfiguration.builder().kmsKeyArn(kmsKeyArn).build())
-      .logicalKeyStoreName(logicalKeyStoreName)
-      .ddbClient(ReferenceAws.dynamoDb(fake, region))
-      .kmsClient(ReferenceAws.kms(fake, region))
-      .build();
+  /**
+   * A reference key store over a table of {@code fake}, wrapping branch keys with {@code
+   * kmsKeyArn}.
+   */
+  public static Object keyStore(
+      FakeAws fake, String region, String tableName, String logicalKeyStoreName, String kmsKeyArn) {
+    KeyStoreConfig config =
+        KeyStoreConfig.builder()
+            .ddbTableName(tableName)
+            .kmsConfiguration(KMSConfiguration.builder().kmsKeyArn(kmsKeyArn).build())
+            .logicalKeyStoreName(logicalKeyStoreName)
+            .ddbClient(ReferenceAws.dynamoDb(fake, region))
+            .kmsClient(ReferenceAws.kms(fake, region))
+            .build();
     return unwrapped(() -> ReferenceMpl.keyStore(config));
   }
 
@@ -86,7 +105,8 @@ public final class ReferenceBridge {
     try {
       return call.get();
     } catch (RuntimeException e) {
-      if (e.getClass().getEnclosingClass() == ReferenceMpl.class && e.getCause() instanceof RuntimeException) {
+      if (e.getClass().getEnclosingClass() == ReferenceMpl.class
+          && e.getCause() instanceof RuntimeException) {
         throw (RuntimeException) e.getCause();
       }
       throw e;

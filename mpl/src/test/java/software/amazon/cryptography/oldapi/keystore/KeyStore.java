@@ -41,34 +41,62 @@ public class KeyStore {
     return store;
   }
 
-  /** Create a new Branch Key in the Key Store. Additionally create a Beacon Key that is tied to this Branch Key. */
+  /**
+   * Create a new Branch Key in the Key Store. Additionally create a Beacon Key that is tied to this
+   * Branch Key.
+   */
   public CreateKeyOutput CreateKey(CreateKeyInput input) {
     String branchKeyIdentifier = input.branchKeyIdentifier();
-    EncryptionContext encryptionContext = KeyStoreConvert.encryptionContext(input.encryptionContext());
-    String created = call(() -> store.createKey(b -> b.branchKeyId(branchKeyIdentifier).encryptionContext(encryptionContext)).branchKeyId());
+    EncryptionContext encryptionContext =
+        KeyStoreConvert.encryptionContext(input.encryptionContext());
+    String created =
+        call(
+            () ->
+                store
+                    .createKey(
+                        b ->
+                            b.branchKeyId(branchKeyIdentifier).encryptionContext(encryptionContext))
+                    .branchKeyId());
     return CreateKeyOutput.builder().branchKeyIdentifier(created).build();
   }
 
-  /** Create the DynamoDB table that backs this Key Store; if it exists, validate it is configured as expected. */
+  /**
+   * Create the DynamoDB table that backs this Key Store; if it exists, validate it is configured as
+   * expected.
+   */
   public CreateKeyStoreOutput CreateKeyStore(CreateKeyStoreInput input) {
     Objects.requireNonNull(input);
-    return CreateKeyStoreOutput.builder().tableArn(call(() -> store.createKeyStore().tableArn())).build();
+    return CreateKeyStoreOutput.builder()
+        .tableArn(call(() -> store.createKeyStore().tableArn()))
+        .build();
   }
 
   /** Get the ACTIVE version for a particular Branch Key from the Key Store. */
   public GetActiveBranchKeyOutput GetActiveBranchKey(GetActiveBranchKeyInput input) {
     String branchKeyIdentifier = input.branchKeyIdentifier();
     return GetActiveBranchKeyOutput.builder()
-      .branchKeyMaterials(KeyStoreConvert.toOld(call(() -> store.getActiveBranchKey(b -> b.branchKeyId(branchKeyIdentifier)).branchKeyMaterials())))
-      .build();
+        .branchKeyMaterials(
+            KeyStoreConvert.toOld(
+                call(
+                    () ->
+                        store
+                            .getActiveBranchKey(b -> b.branchKeyId(branchKeyIdentifier))
+                            .branchKeyMaterials())))
+        .build();
   }
 
   /** Get a Beacon Key from the Key Store. */
   public GetBeaconKeyOutput GetBeaconKey(GetBeaconKeyInput input) {
     String branchKeyIdentifier = input.branchKeyIdentifier();
     return GetBeaconKeyOutput.builder()
-      .beaconKeyMaterials(KeyStoreConvert.toOld(call(() -> store.getBeaconKey(b -> b.branchKeyId(branchKeyIdentifier)).beaconKeyMaterials())))
-      .build();
+        .beaconKeyMaterials(
+            KeyStoreConvert.toOld(
+                call(
+                    () ->
+                        store
+                            .getBeaconKey(b -> b.branchKeyId(branchKeyIdentifier))
+                            .beaconKeyMaterials())))
+        .build();
   }
 
   /** Get a particular version of a Branch Key from the Key Store. */
@@ -76,8 +104,17 @@ public class KeyStore {
     String branchKeyIdentifier = input.branchKeyIdentifier();
     String branchKeyVersion = input.branchKeyVersion();
     return GetBranchKeyVersionOutput.builder()
-      .branchKeyMaterials(KeyStoreConvert.toOld(call(() -> store.getBranchKeyVersion(b -> b.branchKeyId(branchKeyIdentifier).branchKeyVersion(branchKeyVersion)).branchKeyMaterials())))
-      .build();
+        .branchKeyMaterials(
+            KeyStoreConvert.toOld(
+                call(
+                    () ->
+                        store
+                            .getBranchKeyVersion(
+                                b ->
+                                    b.branchKeyId(branchKeyIdentifier)
+                                        .branchKeyVersion(branchKeyVersion))
+                            .branchKeyMaterials())))
+        .build();
   }
 
   /** Returns the configuration information for a Key Store. */
@@ -85,13 +122,17 @@ public class KeyStore {
     return KeyStoreConvert.toOld(store.getKeyStoreInfo());
   }
 
-  /** Create a new ACTIVE version of an existing Branch Key, and set the previously ACTIVE version to DECRYPT_ONLY. */
+  /**
+   * Create a new ACTIVE version of an existing Branch Key, and set the previously ACTIVE version to
+   * DECRYPT_ONLY.
+   */
   public VersionKeyOutput VersionKey(VersionKeyInput input) {
     String branchKeyIdentifier = input.branchKeyIdentifier();
-    call(() -> {
-      store.versionKey(b -> b.branchKeyId(branchKeyIdentifier));
-      return null;
-    });
+    call(
+        () -> {
+          store.versionKey(b -> b.branchKeyId(branchKeyIdentifier));
+          return null;
+        });
     return VersionKeyOutput.builder().build();
   }
 

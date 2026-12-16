@@ -10,8 +10,8 @@ import software.amazon.cryptography.materialproviders.keyrings.ClientSupplier;
 import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
 
 /**
- * Customer example (MrkDiscoveryMultiKeyringExample): a reader that does not know which key encrypted an item
- * decrypts with whatever multi-Region key the item names, through its own Region,
+ * Customer example (MrkDiscoveryMultiKeyringExample): a reader that does not know which key
+ * encrypted an item decrypts with whatever multi-Region key the item names, through its own Region,
  * as long as the key is in an allowed account.
  */
 public final class MrkDiscoveryMultiKeyringExample {
@@ -25,34 +25,33 @@ public final class MrkDiscoveryMultiKeyringExample {
    * @return the decrypted item
    */
   public static Map<String, String> decrypt(
-    Map<String, String> encryptedItem,
-    String readerRegion,
-    List<String> allowedAccountIds,
-    ClientSupplier clientSupplier
-  ) {
-    // With real AWS: AwsKmsMrkDiscoveryMultiKeyring.builder().regions(...).discoveryFilter(...).build()
-    AwsKmsMrkDiscoveryMultiKeyring keyring = AwsKmsMrkDiscoveryMultiKeyring
-      .builder()
-      .regions(readerRegion)
-      .discoveryFilter(DiscoveryFilter.of(allowedAccountIds, "aws"))
-      .clientSupplier(clientSupplier)
-      .build();
+      Map<String, String> encryptedItem,
+      String readerRegion,
+      List<String> allowedAccountIds,
+      ClientSupplier clientSupplier) {
+    // With real AWS:
+    // AwsKmsMrkDiscoveryMultiKeyring.builder().regions(...).discoveryFilter(...).build()
+    AwsKmsMrkDiscoveryMultiKeyring keyring =
+        AwsKmsMrkDiscoveryMultiKeyring.builder()
+            .regions(readerRegion)
+            .discoveryFilter(DiscoveryFilter.of(allowedAccountIds, "aws"))
+            .clientSupplier(clientSupplier)
+            .build();
     return ExampleItems.encryptor(keyring).decryptItem(encryptedItem);
   }
 
   /**
-   * Error handling: when no keyring can decrypt any data key, for example because the filter excludes the key's
-   * account, the failure lists why each attempt failed. Dafny-based DB-ESDK customers read this list from
-   * {@code CollectionOfErrors.list()}.
+   * Error handling: when no keyring can decrypt any data key, for example because the filter
+   * excludes the key's account, the failure lists why each attempt failed. Dafny-based DB-ESDK
+   * customers read this list from {@code CollectionOfErrors.list()}.
    *
    * @return each attempt's failure, in order
    */
   public static List<Throwable> whyDecryptFailed(
-    Map<String, String> encryptedItem,
-    String readerRegion,
-    List<String> allowedAccountIds,
-    ClientSupplier clientSupplier
-  ) {
+      Map<String, String> encryptedItem,
+      String readerRegion,
+      List<String> allowedAccountIds,
+      ClientSupplier clientSupplier) {
     try {
       decrypt(encryptedItem, readerRegion, allowedAccountIds, clientSupplier);
     } catch (NoMatchingDataKeyException e) {

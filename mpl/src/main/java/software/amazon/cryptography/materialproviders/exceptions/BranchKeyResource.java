@@ -15,7 +15,9 @@ public final class BranchKeyResource extends Resource {
     this.id = id;
   }
 
-  /** The branch key with ID {@code branchKeyId}; throws {@link NullPointerException} if it is null. */
+  /**
+   * The branch key with ID {@code branchKeyId}; throws {@link NullPointerException} if it is null.
+   */
   public static BranchKeyResource of(String branchKeyId) {
     return new BranchKeyResource(Objects.requireNonNull(branchKeyId, "branchKeyId"));
   }

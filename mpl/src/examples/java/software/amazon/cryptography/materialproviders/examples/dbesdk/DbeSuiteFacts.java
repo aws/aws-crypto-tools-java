@@ -8,11 +8,11 @@ import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 /**
  * Integration example: the DB-ESDK header names its suite with one flavor byte.
  *
- * <p>The DB-ESDK's {@code structuredencryption.internal.AlgorithmSuite} record holds
- * {@code (flavor, hasEcdsaSignature, keyDerivationHmac, commitmentHmac, symmetricSignatureHmac, encryptionKeyLength,
- * commitmentKeyLength)}.
- * Every field but the flavor comes straight from {@link AlgorithmSuite}, the JCA names included:
- * {@code keyDerivation().hmacAlgorithm()}, {@code commitmentHmacAlgorithm()}, {@code symmetricSignatureHmacAlgorithm()}.
+ * <p>The DB-ESDK's {@code structuredencryption.internal.AlgorithmSuite} record holds {@code
+ * (flavor, hasEcdsaSignature, keyDerivationHmac, commitmentHmac, symmetricSignatureHmac,
+ * encryptionKeyLength, commitmentKeyLength)}. Every field but the flavor comes straight from {@link
+ * AlgorithmSuite}, the JCA names included: {@code keyDerivation().hmacAlgorithm()}, {@code
+ * commitmentHmacAlgorithm()}, {@code symmetricSignatureHmacAlgorithm()}.
  */
 public final class DbeSuiteFacts {
 
@@ -22,9 +22,11 @@ public final class DbeSuiteFacts {
   private DbeSuiteFacts() {}
 
   /**
-   * The suite a DB-ESDK header names with its flavor byte; replaces the test server's hand-written switch.
+   * The suite a DB-ESDK header names with its flavor byte; replaces the test server's hand-written
+   * switch.
    *
-   * @throws software.amazon.cryptography.materialproviders.exceptions.ValidationException for an unknown flavor
+   * @throws software.amazon.cryptography.materialproviders.exceptions.ValidationException for an
+   *     unknown flavor
    */
   public static DbeAlgorithmSuite fromFlavor(byte flavor) {
     return DbeAlgorithmSuite.fromBinaryId(DBE_ID_PREFIX | (flavor & 0xFF));

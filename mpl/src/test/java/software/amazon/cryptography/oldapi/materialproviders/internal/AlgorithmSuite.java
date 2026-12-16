@@ -24,72 +24,149 @@ import software.amazon.cryptography.oldapi.primitives.model.DigestAlgorithm;
 import software.amazon.cryptography.oldapi.primitives.model.ECDSASignatureAlgorithm;
 
 /**
- * The supported algorithm suites, per AlgorithmSuites.dfy.
- * Each constant is the single valid {@link AlgorithmSuiteInfo} for its id:
- * Dafny's LemmaAlgorithmSuiteIdImpliesEquality proves no other info satisfies AlgorithmSuite? for that id.
+ * The supported algorithm suites, per AlgorithmSuites.dfy. Each constant is the single valid {@link
+ * AlgorithmSuiteInfo} for its id: Dafny's LemmaAlgorithmSuiteIdImpliesEquality proves no other info
+ * satisfies AlgorithmSuite? for that id.
  */
 public enum AlgorithmSuite {
   ESDK_ALG_AES_128_GCM_IV12_TAG16_NO_KDF(
-    ESDKAlgorithmSuiteId.ALG_AES_128_GCM_IV12_TAG16_NO_KDF, 0x00, 0x14, 1, 16,
-    Kdf.IDENTITY, Kdf.NONE, null, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_128_GCM_IV12_TAG16_NO_KDF,
+      0x00,
+      0x14,
+      1,
+      16,
+      Kdf.IDENTITY,
+      Kdf.NONE,
+      null,
+      null),
   ESDK_ALG_AES_192_GCM_IV12_TAG16_NO_KDF(
-    ESDKAlgorithmSuiteId.ALG_AES_192_GCM_IV12_TAG16_NO_KDF, 0x00, 0x46, 1, 24,
-    Kdf.IDENTITY, Kdf.NONE, null, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_192_GCM_IV12_TAG16_NO_KDF,
+      0x00,
+      0x46,
+      1,
+      24,
+      Kdf.IDENTITY,
+      Kdf.NONE,
+      null,
+      null),
   ESDK_ALG_AES_256_GCM_IV12_TAG16_NO_KDF(
-    ESDKAlgorithmSuiteId.ALG_AES_256_GCM_IV12_TAG16_NO_KDF, 0x00, 0x78, 1, 32,
-    Kdf.IDENTITY, Kdf.NONE, null, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_256_GCM_IV12_TAG16_NO_KDF,
+      0x00,
+      0x78,
+      1,
+      32,
+      Kdf.IDENTITY,
+      Kdf.NONE,
+      null,
+      null),
   ESDK_ALG_AES_128_GCM_IV12_TAG16_HKDF_SHA256(
-    ESDKAlgorithmSuiteId.ALG_AES_128_GCM_IV12_TAG16_HKDF_SHA256, 0x01, 0x14, 1, 16,
-    Kdf.HKDF_SHA_256, Kdf.NONE, null, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_128_GCM_IV12_TAG16_HKDF_SHA256,
+      0x01,
+      0x14,
+      1,
+      16,
+      Kdf.HKDF_SHA_256,
+      Kdf.NONE,
+      null,
+      null),
   ESDK_ALG_AES_192_GCM_IV12_TAG16_HKDF_SHA256(
-    ESDKAlgorithmSuiteId.ALG_AES_192_GCM_IV12_TAG16_HKDF_SHA256, 0x01, 0x46, 1, 24,
-    Kdf.HKDF_SHA_256, Kdf.NONE, null, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_192_GCM_IV12_TAG16_HKDF_SHA256,
+      0x01,
+      0x46,
+      1,
+      24,
+      Kdf.HKDF_SHA_256,
+      Kdf.NONE,
+      null,
+      null),
   ESDK_ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA256(
-    ESDKAlgorithmSuiteId.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA256, 0x01, 0x78, 1, 32,
-    Kdf.HKDF_SHA_256, Kdf.NONE, null, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA256,
+      0x01,
+      0x78,
+      1,
+      32,
+      Kdf.HKDF_SHA_256,
+      Kdf.NONE,
+      null,
+      null),
   ESDK_ALG_AES_128_GCM_IV12_TAG16_HKDF_SHA256_ECDSA_P256(
-    ESDKAlgorithmSuiteId.ALG_AES_128_GCM_IV12_TAG16_HKDF_SHA256_ECDSA_P256, 0x02, 0x14, 1, 16,
-    Kdf.HKDF_SHA_256, Kdf.NONE, ECDSASignatureAlgorithm.ECDSA_P256, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_128_GCM_IV12_TAG16_HKDF_SHA256_ECDSA_P256,
+      0x02,
+      0x14,
+      1,
+      16,
+      Kdf.HKDF_SHA_256,
+      Kdf.NONE,
+      ECDSASignatureAlgorithm.ECDSA_P256,
+      null),
   ESDK_ALG_AES_192_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384(
-    ESDKAlgorithmSuiteId.ALG_AES_192_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384, 0x03, 0x46, 1, 24,
-    Kdf.HKDF_SHA_384, Kdf.NONE, ECDSASignatureAlgorithm.ECDSA_P384, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_192_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384,
+      0x03,
+      0x46,
+      1,
+      24,
+      Kdf.HKDF_SHA_384,
+      Kdf.NONE,
+      ECDSASignatureAlgorithm.ECDSA_P384,
+      null),
   ESDK_ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384(
-    ESDKAlgorithmSuiteId.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384, 0x03, 0x78, 1, 32,
-    Kdf.HKDF_SHA_384, Kdf.NONE, ECDSASignatureAlgorithm.ECDSA_P384, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384,
+      0x03,
+      0x78,
+      1,
+      32,
+      Kdf.HKDF_SHA_384,
+      Kdf.NONE,
+      ECDSASignatureAlgorithm.ECDSA_P384,
+      null),
   ESDK_ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY(
-    ESDKAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY, 0x04, 0x78, 2, 32,
-    Kdf.HKDF_SHA_512, Kdf.HKDF_SHA_512, null, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY,
+      0x04,
+      0x78,
+      2,
+      32,
+      Kdf.HKDF_SHA_512,
+      Kdf.HKDF_SHA_512,
+      null,
+      null),
   ESDK_ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384(
-    ESDKAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384, 0x05, 0x78, 2, 32,
-    Kdf.HKDF_SHA_512, Kdf.HKDF_SHA_512, ECDSASignatureAlgorithm.ECDSA_P384, null
-  ),
+      ESDKAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384,
+      0x05,
+      0x78,
+      2,
+      32,
+      Kdf.HKDF_SHA_512,
+      Kdf.HKDF_SHA_512,
+      ECDSASignatureAlgorithm.ECDSA_P384,
+      null),
   DBE_ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384(
-    DBEAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384, 0x67, 0x00, 1, 32,
-    Kdf.HKDF_SHA_512, Kdf.HKDF_SHA_512, null, DigestAlgorithm.SHA_384
-  ),
+      DBEAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384,
+      0x67,
+      0x00,
+      1,
+      32,
+      Kdf.HKDF_SHA_512,
+      Kdf.HKDF_SHA_512,
+      null,
+      DigestAlgorithm.SHA_384),
   DBE_ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384(
-    DBEAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384, 0x67, 0x01, 1, 32,
-    Kdf.HKDF_SHA_512, Kdf.HKDF_SHA_512, ECDSASignatureAlgorithm.ECDSA_P384, DigestAlgorithm.SHA_384
-  );
+      DBEAlgorithmSuiteId.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384,
+      0x67,
+      0x01,
+      1,
+      32,
+      Kdf.HKDF_SHA_512,
+      Kdf.HKDF_SHA_512,
+      ECDSASignatureAlgorithm.ECDSA_P384,
+      DigestAlgorithm.SHA_384);
 
   // Every suite encrypts with AES-GCM using a 12-byte IV and a 16-byte tag.
   private static final int IV_LENGTH = 12;
   private static final int TAG_LENGTH = 16;
 
   /**
-   * A key derivation choice.
-   * IDENTITY and NONE are distinct because the kdf field uses IDENTITY for "use the data key as is"
-   * while the commitment field uses NONE for "no commitment key".
+   * A key derivation choice. IDENTITY and NONE are distinct because the kdf field uses IDENTITY for
+   * "use the data key as is" while the commitment field uses NONE for "no commitment key".
    */
   enum Kdf {
     IDENTITY(null, 0),
@@ -109,25 +186,30 @@ public enum AlgorithmSuite {
     DerivationAlgorithm toModel(int keyLength) {
       switch (this) {
         case IDENTITY:
-          return DerivationAlgorithm
-            .builder()
-            .IDENTITY(software.amazon.cryptography.oldapi.materialproviders.model.IDENTITY.builder().build())
-            .build();
+          return DerivationAlgorithm.builder()
+              .IDENTITY(
+                  software
+                      .amazon
+                      .cryptography
+                      .oldapi
+                      .materialproviders
+                      .model
+                      .IDENTITY
+                      .builder()
+                      .build())
+              .build();
         case NONE:
           return DerivationAlgorithm.builder().None(None.builder().build()).build();
         default:
-          return DerivationAlgorithm
-            .builder()
-            .HKDF(
-              HKDF
-                .builder()
-                .hmac(hmac)
-                .saltLength(saltLength)
-                .inputKeyLength(keyLength)
-                .outputKeyLength(keyLength)
-                .build()
-            )
-            .build();
+          return DerivationAlgorithm.builder()
+              .HKDF(
+                  HKDF.builder()
+                      .hmac(hmac)
+                      .saltLength(saltLength)
+                      .inputKeyLength(keyLength)
+                      .outputKeyLength(keyLength)
+                      .build())
+              .build();
       }
     }
   }
@@ -143,48 +225,65 @@ public enum AlgorithmSuite {
   private final DigestAlgorithm symmetricSignature;
 
   AlgorithmSuite(
-    ESDKAlgorithmSuiteId id,
-    int binaryIdHigh,
-    int binaryIdLow,
-    int messageVersion,
-    int keyLength,
-    Kdf kdf,
-    Kdf commitment,
-    ECDSASignatureAlgorithm signature,
-    DigestAlgorithm symmetricSignature
-  ) {
-    this(id, null, binaryIdHigh, binaryIdLow, messageVersion, keyLength, kdf, commitment, signature, symmetricSignature);
+      ESDKAlgorithmSuiteId id,
+      int binaryIdHigh,
+      int binaryIdLow,
+      int messageVersion,
+      int keyLength,
+      Kdf kdf,
+      Kdf commitment,
+      ECDSASignatureAlgorithm signature,
+      DigestAlgorithm symmetricSignature) {
+    this(
+        id,
+        null,
+        binaryIdHigh,
+        binaryIdLow,
+        messageVersion,
+        keyLength,
+        kdf,
+        commitment,
+        signature,
+        symmetricSignature);
   }
 
   AlgorithmSuite(
-    DBEAlgorithmSuiteId id,
-    int binaryIdHigh,
-    int binaryIdLow,
-    int messageVersion,
-    int keyLength,
-    Kdf kdf,
-    Kdf commitment,
-    ECDSASignatureAlgorithm signature,
-    DigestAlgorithm symmetricSignature
-  ) {
-    this(null, id, binaryIdHigh, binaryIdLow, messageVersion, keyLength, kdf, commitment, signature, symmetricSignature);
+      DBEAlgorithmSuiteId id,
+      int binaryIdHigh,
+      int binaryIdLow,
+      int messageVersion,
+      int keyLength,
+      Kdf kdf,
+      Kdf commitment,
+      ECDSASignatureAlgorithm signature,
+      DigestAlgorithm symmetricSignature) {
+    this(
+        null,
+        id,
+        binaryIdHigh,
+        binaryIdLow,
+        messageVersion,
+        keyLength,
+        kdf,
+        commitment,
+        signature,
+        symmetricSignature);
   }
 
   AlgorithmSuite(
-    ESDKAlgorithmSuiteId esdkId,
-    DBEAlgorithmSuiteId dbeId,
-    int binaryIdHigh,
-    int binaryIdLow,
-    int messageVersion,
-    int keyLength,
-    Kdf kdf,
-    Kdf commitment,
-    ECDSASignatureAlgorithm signature,
-    DigestAlgorithm symmetricSignature
-  ) {
+      ESDKAlgorithmSuiteId esdkId,
+      DBEAlgorithmSuiteId dbeId,
+      int binaryIdHigh,
+      int binaryIdLow,
+      int messageVersion,
+      int keyLength,
+      Kdf kdf,
+      Kdf commitment,
+      ECDSASignatureAlgorithm signature,
+      DigestAlgorithm symmetricSignature) {
     this.esdkId = esdkId;
     this.dbeId = dbeId;
-    this.binaryId = new byte[] { (byte) binaryIdHigh, (byte) binaryIdLow };
+    this.binaryId = new byte[] {(byte) binaryIdHigh, (byte) binaryIdLow};
     this.messageVersion = messageVersion;
     this.keyLength = keyLength;
     this.kdf = kdf;
@@ -196,7 +295,8 @@ public enum AlgorithmSuite {
   /** The suite for a public id; every id names exactly one suite. */
   public static AlgorithmSuite of(AlgorithmSuiteId id) {
     for (AlgorithmSuite suite : values()) {
-      if (suite.esdkId != null && suite.esdkId == id.ESDK() || suite.dbeId != null && suite.dbeId == id.DBE()) {
+      if (suite.esdkId != null && suite.esdkId == id.ESDK()
+          || suite.dbeId != null && suite.dbeId == id.DBE()) {
         return suite;
       }
     }
@@ -237,8 +337,8 @@ public enum AlgorithmSuite {
 
   AlgorithmSuiteId id() {
     return esdkId != null
-      ? AlgorithmSuiteId.builder().ESDK(esdkId).build()
-      : AlgorithmSuiteId.builder().DBE(dbeId).build();
+        ? AlgorithmSuiteId.builder().ESDK(esdkId).build()
+        : AlgorithmSuiteId.builder().DBE(dbeId).build();
   }
 
   /** A new public description of this suite; each call returns a separate object graph. */
@@ -249,31 +349,30 @@ public enum AlgorithmSuite {
 
   /** The description from this test table, kept to check the native enum against. */
   AlgorithmSuiteInfo tableInfo() {
-    return AlgorithmSuiteInfo
-      .builder()
-      .id(id())
-      .binaryId(Buffers.toBuffer(binaryId))
-      .messageVersion(messageVersion)
-      .encrypt(aesGcm(keyLength))
-      .kdf(kdf.toModel(keyLength))
-      .commitment(commitment.toModel(keyLength))
-      .signature(
-        signature == null
-          ? SignatureAlgorithm.builder().None(None.builder().build()).build()
-          : SignatureAlgorithm.builder().ECDSA(ECDSA.builder().curve(signature).build()).build()
-      )
-      .symmetricSignature(
-        symmetricSignature == null
-          ? SymmetricSignatureAlgorithm.builder().None(None.builder().build()).build()
-          : SymmetricSignatureAlgorithm.builder().HMAC(symmetricSignature).build()
-      )
-      .edkWrapping(edkWrapping())
-      .build();
+    return AlgorithmSuiteInfo.builder()
+        .id(id())
+        .binaryId(Buffers.toBuffer(binaryId))
+        .messageVersion(messageVersion)
+        .encrypt(aesGcm(keyLength))
+        .kdf(kdf.toModel(keyLength))
+        .commitment(commitment.toModel(keyLength))
+        .signature(
+            signature == null
+                ? SignatureAlgorithm.builder().None(None.builder().build()).build()
+                : SignatureAlgorithm.builder()
+                    .ECDSA(ECDSA.builder().curve(signature).build())
+                    .build())
+        .symmetricSignature(
+            symmetricSignature == null
+                ? SymmetricSignatureAlgorithm.builder().None(None.builder().build()).build()
+                : SymmetricSignatureAlgorithm.builder().HMAC(symmetricSignature).build())
+        .edkWrapping(edkWrapping())
+        .build();
   }
 
   /**
-   * Whether {@code info} is exactly this library's description of the suite it names.
-   * Equivalent to Dafny's AlgorithmSuite? predicate; see the class comment.
+   * Whether {@code info} is exactly this library's description of the suite it names. Equivalent to
+   * Dafny's AlgorithmSuite? predicate; see the class comment.
    */
   public static boolean isValid(AlgorithmSuiteInfo info) {
     return Equality.same(info, of(info.id()).info());
@@ -282,26 +381,30 @@ public enum AlgorithmSuite {
   // Only the DBE suites use intermediate key wrapping.
   private EdkWrappingAlgorithm edkWrapping() {
     if (dbeId == null) {
-      return EdkWrappingAlgorithm.builder().DIRECT_KEY_WRAPPING(DIRECT_KEY_WRAPPING.builder().build()).build();
+      return EdkWrappingAlgorithm.builder()
+          .DIRECT_KEY_WRAPPING(DIRECT_KEY_WRAPPING.builder().build())
+          .build();
     }
-    return EdkWrappingAlgorithm
-      .builder()
-      .IntermediateKeyWrapping(
-        IntermediateKeyWrapping
-          .builder()
-          .keyEncryptionKeyKdf(kdf.toModel(keyLength))
-          .macKeyKdf(kdf.toModel(keyLength))
-          .pdkEncryptAlgorithm(aesGcm(keyLength))
-          .build()
-      )
-      .build();
+    return EdkWrappingAlgorithm.builder()
+        .IntermediateKeyWrapping(
+            IntermediateKeyWrapping.builder()
+                .keyEncryptionKeyKdf(kdf.toModel(keyLength))
+                .macKeyKdf(kdf.toModel(keyLength))
+                .pdkEncryptAlgorithm(aesGcm(keyLength))
+                .build())
+        .build();
   }
 
   private static Encrypt aesGcm(int keyLength) {
-    return Encrypt
-      .builder()
-      .AES_GCM(AES_GCM.builder().keyLength(keyLength).tagLength(TAG_LENGTH).ivLength(IV_LENGTH).build())
-      .build();
+    return Encrypt.builder()
+        .AES_GCM(
+            AES_GCM
+                .builder()
+                .keyLength(keyLength)
+                .tagLength(TAG_LENGTH)
+                .ivLength(IV_LENGTH)
+                .build())
+        .build();
   }
 
   /** Structural equality over the suite model classes, which define no equals. */
@@ -311,16 +414,14 @@ public enum AlgorithmSuite {
 
     // Ignores id: the only caller looks up the expected suite by the candidate's id.
     static boolean same(AlgorithmSuiteInfo a, AlgorithmSuiteInfo b) {
-      return (
-        Arrays.equals(Buffers.toArray(a.binaryId()), Buffers.toArray(b.binaryId())) &&
-        Objects.equals(a.messageVersion(), b.messageVersion()) &&
-        same(a.encrypt(), b.encrypt()) &&
-        same(a.kdf(), b.kdf()) &&
-        same(a.commitment(), b.commitment()) &&
-        same(a.signature(), b.signature()) &&
-        same(a.symmetricSignature(), b.symmetricSignature()) &&
-        same(a.edkWrapping(), b.edkWrapping())
-      );
+      return (Arrays.equals(Buffers.toArray(a.binaryId()), Buffers.toArray(b.binaryId()))
+          && Objects.equals(a.messageVersion(), b.messageVersion())
+          && same(a.encrypt(), b.encrypt())
+          && same(a.kdf(), b.kdf())
+          && same(a.commitment(), b.commitment())
+          && same(a.signature(), b.signature())
+          && same(a.symmetricSignature(), b.symmetricSignature())
+          && same(a.edkWrapping(), b.edkWrapping()));
     }
 
     static boolean same(Encrypt a, Encrypt b) {
@@ -328,23 +429,24 @@ public enum AlgorithmSuite {
     }
 
     static boolean same(AES_GCM a, AES_GCM b) {
-      return a.keyLength() == b.keyLength() && a.tagLength() == b.tagLength() && a.ivLength() == b.ivLength();
+      return a.keyLength() == b.keyLength()
+          && a.tagLength() == b.tagLength()
+          && a.ivLength() == b.ivLength();
     }
 
     static boolean same(DerivationAlgorithm a, DerivationAlgorithm b) {
       if (a.HKDF() != null || b.HKDF() != null) {
         return a.HKDF() != null && b.HKDF() != null && same(a.HKDF(), b.HKDF());
       }
-      return (a.IDENTITY() == null) == (b.IDENTITY() == null) && (a.None() == null) == (b.None() == null);
+      return (a.IDENTITY() == null) == (b.IDENTITY() == null)
+          && (a.None() == null) == (b.None() == null);
     }
 
     static boolean same(HKDF a, HKDF b) {
-      return (
-        a.hmac() == b.hmac() &&
-        a.saltLength() == b.saltLength() &&
-        a.inputKeyLength() == b.inputKeyLength() &&
-        a.outputKeyLength() == b.outputKeyLength()
-      );
+      return (a.hmac() == b.hmac()
+          && a.saltLength() == b.saltLength()
+          && a.inputKeyLength() == b.inputKeyLength()
+          && a.outputKeyLength() == b.outputKeyLength());
     }
 
     static boolean same(SignatureAlgorithm a, SignatureAlgorithm b) {
@@ -364,11 +466,9 @@ public enum AlgorithmSuite {
       if (x == null || y == null) {
         return x == y;
       }
-      return (
-        same(x.keyEncryptionKeyKdf(), y.keyEncryptionKeyKdf()) &&
-        same(x.macKeyKdf(), y.macKeyKdf()) &&
-        same(x.pdkEncryptAlgorithm(), y.pdkEncryptAlgorithm())
-      );
+      return (same(x.keyEncryptionKeyKdf(), y.keyEncryptionKeyKdf())
+          && same(x.macKeyKdf(), y.macKeyKdf())
+          && same(x.pdkEncryptAlgorithm(), y.pdkEncryptAlgorithm()));
     }
   }
 }

@@ -31,21 +31,23 @@ import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoRe
 import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 
 /**
- * Integration example: the DB-ESDK's beacon key source on the native MPL, per SearchInfo.dfy and ConfigToInfo.dfy
- * in the Dafny DB-ESDK.
- * It replaces "a beacon key retrieved elsewhere" in the native DB-ESDK's {@code BeaconKeyDerivation}.
+ * Integration example: the DB-ESDK's beacon key source on the native MPL, per SearchInfo.dfy and
+ * ConfigToInfo.dfy in the Dafny DB-ESDK. It replaces "a beacon key retrieved elsewhere" in the
+ * native DB-ESDK's {@code BeaconKeyDerivation}.
  *
- * <p>A single key store always uses one beacon key; a multi key store reads the beacon key id from an item attribute
- * (or a query value). Both read beacon keys with {@link KeyStore#getBeaconKey}, derive one HMAC key per configured
- * beacon, and cache the derived keys without the beacon key ({@link BeaconKeyMaterials#toHmacKeysOnly}).
- * The cache identifier is a SHA-384 that includes a partition id and the key store's logical name,
- * so a cache shared with hierarchical keyrings or other beacon key sources keeps their entries apart.
- * A cached entry is used only while it is at most {@code cacheTtlSeconds} old by this source's TTL,
- * even if another source sharing the cache put it with a longer one.
+ * <p>A single key store always uses one beacon key; a multi key store reads the beacon key id from
+ * an item attribute (or a query value). Both read beacon keys with {@link KeyStore#getBeaconKey},
+ * derive one HMAC key per configured beacon, and cache the derived keys without the beacon key
+ * ({@link BeaconKeyMaterials#toHmacKeysOnly}). The cache identifier is a SHA-384 that includes a
+ * partition id and the key store's logical name, so a cache shared with hierarchical keyrings or
+ * other beacon key sources keeps their entries apart. A cached entry is used only while it is at
+ * most {@code cacheTtlSeconds} old by this source's TTL, even if another source sharing the cache
+ * put it with a longer one.
  */
 public final class BeaconKeySource {
 
-  // CacheConstants.dfy: the hierarchical keyring's resource id, and the scope that separates searchable encryption.
+  // CacheConstants.dfy: the hierarchical keyring's resource id, and the scope that separates
+  // searchable encryption.
   private static final byte RESOURCE_ID_HIERARCHICAL_KEYRING = 0x02;
   private static final byte SCOPE_ID_SEARCHABLE_ENCRYPTION = 0x03;
   private static final String BEACON_INFO_PREFIX = "AWS_DBE_SCAN_BEACON";
@@ -68,8 +70,15 @@ public final class BeaconKeySource {
     this.keyFieldName = builder.keyFieldName;
     this.cacheTtlSeconds = builder.cacheTtlSeconds;
     this.cache = cache;
-    this.partitionIdBytes = builder.partitionId != null ? builder.partitionId.getBytes(StandardCharsets.UTF_8) : randomUuidBytes();
-    this.logicalKeyStoreNameBytes = keyStore.getKeyStoreInfo(GetKeyStoreInfoRequest.builder().build()).logicalKeyStoreName().getBytes(StandardCharsets.UTF_8);
+    this.partitionIdBytes =
+        builder.partitionId != null
+            ? builder.partitionId.getBytes(StandardCharsets.UTF_8)
+            : randomUuidBytes();
+    this.logicalKeyStoreNameBytes =
+        keyStore
+            .getKeyStoreInfo(GetKeyStoreInfoRequest.builder().build())
+            .logicalKeyStoreName()
+            .getBytes(StandardCharsets.UTF_8);
     this.epochSeconds = builder.epochSeconds;
   }
 
@@ -78,7 +87,10 @@ public final class BeaconKeySource {
     return new Builder(keyStore, Objects.requireNonNull(keyId, "keyId"), null);
   }
 
-  /** The DB-ESDK's {@code MultiKeyStore}: the beacon key id is in the item attribute {@code keyFieldName}. */
+  /**
+   * The DB-ESDK's {@code MultiKeyStore}: the beacon key id is in the item attribute {@code
+   * keyFieldName}.
+   */
   public static Builder multiKeyStore(KeyStore keyStore, String keyFieldName) {
     return new Builder(keyStore, null, Objects.requireNonNull(keyFieldName, "keyFieldName"));
   }
@@ -96,35 +108,48 @@ public final class BeaconKeySource {
   }
 
   /**
-   * One HMAC key per beacon name, derived from the beacon key {@code beaconKeyId}.
-   * The caller owns the returned keys and should destroy them.
+   * One HMAC key per beacon name, derived from the beacon key {@code beaconKeyId}. The caller owns
+   * the returned keys and should destroy them.
    */
   public Map<String, SecretBytes> hmacKeys(String beaconKeyId) {
-    // Per getKeysCache: a cache hit within this source's TTL, else the key store, then put with expiry now + TTL.
+    // Per getKeysCache: a cache hit within this source's TTL, else the key store, then put with
+    // expiry now + TTL.
     CacheKey key = CacheKey.of(cacheIdentifier(beaconKeyId));
-    Optional<CacheEntry> entry = cache.getCacheEntry(GetCacheEntryRequest.builder().key(key).build()).entry();
+    Optional<CacheEntry> entry =
+        cache.getCacheEntry(GetCacheEntryRequest.builder().key(key).build()).entry();
     long now = epochSeconds.getAsLong();
     if (entry.isPresent() && now - entry.get().creationTime().getEpochSecond() <= cacheTtlSeconds) {
-      BeaconKeyMaterials cached = entry
-        .get()
-        .beaconKeyMaterials()
-        .filter(materials -> materials.beaconKeyIdentifier().equals(beaconKeyId))
-        .orElseThrow(() -> new IllegalStateException("Invalid Material Type."));
+      BeaconKeyMaterials cached =
+          entry
+              .get()
+              .beaconKeyMaterials()
+              .filter(materials -> materials.beaconKeyIdentifier().equals(beaconKeyId))
+              .orElseThrow(() -> new IllegalStateException("Invalid Material Type."));
       return copies(cached.hmacKeys());
     }
-    BeaconKeyMaterials materials = keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials();
-    SecretBytes beaconKey = materials.beaconKey().orElseThrow(() -> new IllegalStateException("beacon key unexpectedly empty"));
+    BeaconKeyMaterials materials =
+        keyStore
+            .getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build())
+            .beaconKeyMaterials();
+    SecretBytes beaconKey =
+        materials
+            .beaconKey()
+            .orElseThrow(() -> new IllegalStateException("beacon key unexpectedly empty"));
     Map<String, SecretBytes> keys = new LinkedHashMap<>();
     try {
       for (String name : beaconNames) {
         keys.put(name, hmacKey(beaconKey, name));
       }
       cache.putCacheEntry(
-        PutCacheEntryRequest.builder()
-          .key(key)
-          .entry(CacheEntry.builder().beaconKeyMaterials(materials.toHmacKeysOnly(keys)).creationTime(Instant.ofEpochSecond(now)).expiryTime(Instant.ofEpochSecond(now + cacheTtlSeconds)).build())
-          .build()
-      );
+          PutCacheEntryRequest.builder()
+              .key(key)
+              .entry(
+                  CacheEntry.builder()
+                      .beaconKeyMaterials(materials.toHmacKeysOnly(keys))
+                      .creationTime(Instant.ofEpochSecond(now))
+                      .expiryTime(Instant.ofEpochSecond(now + cacheTtlSeconds))
+                      .build())
+              .build());
     } catch (RuntimeException e) {
       keys.values().forEach(SecretBytes::destroy);
       throw e;
@@ -132,7 +157,8 @@ public final class BeaconKeySource {
     return keys;
   }
 
-  // HKDF-SHA-512 with no salt and info "AWS_DBE_SCAN_BEACON" + beacon name, as SearchInfo.dfy GetBeaconKey.
+  // HKDF-SHA-512 with no salt and info "AWS_DBE_SCAN_BEACON" + beacon name, as SearchInfo.dfy
+  // GetBeaconKey.
   static SecretBytes hmacKey(SecretBytes beaconKey, String beaconName) {
     byte[] info = (BEACON_INFO_PREFIX + beaconName).getBytes(StandardCharsets.UTF_8);
     byte[] ikm = beaconKey.toByteArray();
@@ -160,10 +186,14 @@ public final class BeaconKeySource {
   // As SearchInfo.dfy GenerateUuidBytes: the 16 bytes of a random UUID.
   private static byte[] randomUuidBytes() {
     UUID uuid = UUID.randomUUID();
-    return ByteBuffer.allocate(16).putLong(uuid.getMostSignificantBits()).putLong(uuid.getLeastSignificantBits()).array();
+    return ByteBuffer.allocate(16)
+        .putLong(uuid.getMostSignificantBits())
+        .putLong(uuid.getLeastSignificantBits())
+        .array();
   }
 
-  // SHA-384 of: resource id, scope id, partition id, logical key store name, beacon key id; separated by 0x00.
+  // SHA-384 of: resource id, scope id, partition id, logical key store name, beacon key id;
+  // separated by 0x00.
   private byte[] cacheIdentifier(String beaconKeyId) {
     ByteArrayOutputStream identifier = new ByteArrayOutputStream();
     identifier.write(RESOURCE_ID_HIERARCHICAL_KEYRING);
@@ -185,7 +215,8 @@ public final class BeaconKeySource {
 
   /**
    * Not thread-safe. Requires {@code cacheTtlSeconds} from 1 to 2^32 - 1, the Dafny uint32 range.
-   * Default cache, per ConfigToInfo.dfy: a new {@link DefaultCache} of 1 entry for a single key store, 1000 entries for a multi key store.
+   * Default cache, per ConfigToInfo.dfy: a new {@link DefaultCache} of 1 entry for a single key
+   * store, 1000 entries for a multi key store.
    */
   public static final class Builder {
 
@@ -221,7 +252,10 @@ public final class BeaconKeySource {
       return this;
     }
 
-    /** Sources and keyrings sharing a cache share entries only with an equal partition id; default: a random id. */
+    /**
+     * Sources and keyrings sharing a cache share entries only with an equal partition id; default:
+     * a random id.
+     */
     public Builder partitionId(String partitionId) {
       this.partitionId = partitionId;
       return this;
@@ -240,7 +274,10 @@ public final class BeaconKeySource {
       if (cacheTtlSeconds > 0xFFFFFFFFL) {
         throw new IllegalArgumentException("Beacon Cache TTL must fit in 32 bits.");
       }
-      CryptographicMaterialsCache built = cache != null ? cache : DefaultCache.builder().entryCapacity(keyId != null ? 1 : 1000).build();
+      CryptographicMaterialsCache built =
+          cache != null
+              ? cache
+              : DefaultCache.builder().entryCapacity(keyId != null ? 1 : 1000).build();
       return new BeaconKeySource(this, built);
     }
   }

@@ -23,7 +23,8 @@ public final class InvalidMaterialsException extends MaterialProvidersException 
   }
 
   /** With the AWS service and the resource the failure is about; either may be null. */
-  public InvalidMaterialsException(String message, Throwable cause, Service service, Resource resource) {
+  public InvalidMaterialsException(
+      String message, Throwable cause, Service service, Resource resource) {
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
@@ -47,9 +48,9 @@ public final class InvalidMaterialsException extends MaterialProvidersException 
     }
 
     /**
-     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception among
-     * {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry rules, or the class's
-     * default (none) when there is none.
+     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception
+     * among {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry
+     * rules, or the class's default (none) when there is none.
      */
     @Override
     public Builder cause(Throwable cause) {

@@ -19,8 +19,8 @@ import software.amazon.cryptography.materialproviders.DbeCommitmentPolicy;
 import software.amazon.cryptography.materialproviders.EsdkCommitmentPolicy;
 
 /**
- * The encrypt and decrypt test vectors of TestVectors.dfy, read as ParseJsonManifests.dfy does and written as
- * WriteJsonManifests.dfy does.
+ * The encrypt and decrypt test vectors of TestVectors.dfy, read as ParseJsonManifests.dfy does and
+ * written as WriteJsonManifests.dfy does.
  */
 final class TestVectors {
 
@@ -63,18 +63,17 @@ final class TestVectors {
 
     static Edk parse(JsonNode json) {
       return new Edk(
-        Json.getString("keyProviderId", json),
-        Json.base64(Json.getString("keyProviderInfo", json)),
-        Json.base64(Json.getString("ciphertext", json))
-      );
+          Json.getString("keyProviderId", json),
+          Json.base64(Json.getString("keyProviderInfo", json)),
+          Json.base64(Json.getString("ciphertext", json)));
     }
 
     ObjectNode toJson() {
       return Json.NODES
-        .objectNode()
-        .put("keyProviderId", keyProviderId)
-        .put("keyProviderInfo", Json.base64(keyProviderInfo))
-        .put("ciphertext", Json.base64(ciphertext));
+          .objectNode()
+          .put("keyProviderId", keyProviderId)
+          .put("keyProviderInfo", Json.base64(keyProviderInfo))
+          .put("ciphertext", Json.base64(ciphertext));
     }
   }
 
@@ -87,42 +86,50 @@ final class TestVectors {
     final Map<String, String> encryptionContext;
     final AlgorithmSuite algorithmSuite;
     final OptionalLong maxPlaintextLength;
+
     /** Null when absent. */
     final List<String> requiredEncryptionContextKeys;
+
     /** Null when absent. */
     final Map<String, String> reproducedEncryptionContext;
-    /** The key description of POSITIVE and NEGATIVE_DECRYPT; NEGATIVE_ENCRYPT's single description. */
+
+    /**
+     * The key description of POSITIVE and NEGATIVE_DECRYPT; NEGATIVE_ENCRYPT's single description.
+     */
     final KeyDescription encryptDescription;
+
     /** Null for NEGATIVE_ENCRYPT. */
     final KeyDescription decryptDescription;
+
     /** errorDescription or decryptErrorDescription; null for POSITIVE. */
     final String errorDescription;
 
     EncryptVector(
-      EncryptKind kind,
-      String name,
-      Optional<String> description,
-      Map<String, String> encryptionContext,
-      AlgorithmSuite algorithmSuite,
-      OptionalLong maxPlaintextLength,
-      List<String> requiredEncryptionContextKeys,
-      Map<String, String> reproducedEncryptionContext,
-      KeyDescription encryptDescription,
-      KeyDescription decryptDescription,
-      String errorDescription
-    ) {
+        EncryptKind kind,
+        String name,
+        Optional<String> description,
+        Map<String, String> encryptionContext,
+        AlgorithmSuite algorithmSuite,
+        OptionalLong maxPlaintextLength,
+        List<String> requiredEncryptionContextKeys,
+        Map<String, String> reproducedEncryptionContext,
+        KeyDescription encryptDescription,
+        KeyDescription decryptDescription,
+        String errorDescription) {
       this.kind = kind;
       this.name = name;
       this.description = description;
       this.encryptionContext = Collections.unmodifiableMap(new LinkedHashMap<>(encryptionContext));
       this.algorithmSuite = algorithmSuite;
       this.maxPlaintextLength = maxPlaintextLength;
-      this.requiredEncryptionContextKeys = requiredEncryptionContextKeys == null
-        ? null
-        : Collections.unmodifiableList(new ArrayList<>(requiredEncryptionContextKeys));
-      this.reproducedEncryptionContext = reproducedEncryptionContext == null
-        ? null
-        : Collections.unmodifiableMap(new LinkedHashMap<>(reproducedEncryptionContext));
+      this.requiredEncryptionContextKeys =
+          requiredEncryptionContextKeys == null
+              ? null
+              : Collections.unmodifiableList(new ArrayList<>(requiredEncryptionContextKeys));
+      this.reproducedEncryptionContext =
+          reproducedEncryptionContext == null
+              ? null
+              : Collections.unmodifiableMap(new LinkedHashMap<>(reproducedEncryptionContext));
       this.encryptDescription = encryptDescription;
       this.decryptDescription = decryptDescription;
       this.errorDescription = errorDescription;
@@ -130,29 +137,27 @@ final class TestVectors {
 
     /** A generated vector, without a description (CompleteVectors). */
     static EncryptVector generated(
-      EncryptKind kind,
-      String name,
-      Map<String, String> encryptionContext,
-      AlgorithmSuite algorithmSuite,
-      List<String> requiredEncryptionContextKeys,
-      Map<String, String> reproducedEncryptionContext,
-      KeyDescription encryptDescription,
-      KeyDescription decryptDescription,
-      String errorDescription
-    ) {
+        EncryptKind kind,
+        String name,
+        Map<String, String> encryptionContext,
+        AlgorithmSuite algorithmSuite,
+        List<String> requiredEncryptionContextKeys,
+        Map<String, String> reproducedEncryptionContext,
+        KeyDescription encryptDescription,
+        KeyDescription decryptDescription,
+        String errorDescription) {
       return new EncryptVector(
-        kind,
-        name,
-        Optional.empty(),
-        encryptionContext,
-        algorithmSuite,
-        OptionalLong.empty(),
-        requiredEncryptionContextKeys,
-        reproducedEncryptionContext,
-        encryptDescription,
-        decryptDescription,
-        errorDescription
-      );
+          kind,
+          name,
+          Optional.empty(),
+          encryptionContext,
+          algorithmSuite,
+          OptionalLong.empty(),
+          requiredEncryptionContextKeys,
+          reproducedEncryptionContext,
+          encryptDescription,
+          decryptDescription,
+          errorDescription);
     }
 
     CommitmentPolicy commitmentPolicy() {
@@ -162,9 +167,12 @@ final class TestVectors {
     /** EncryptTestVectorToJson. */
     ObjectNode toJson() {
       String id = hex(algorithmSuite);
-      ObjectNode json = Json.NODES.objectNode().put("type", kind.type).put("description", name + " " + id);
+      ObjectNode json =
+          Json.NODES.objectNode().put("type", kind.type).put("description", name + " " + id);
       if (kind != EncryptKind.POSITIVE) {
-        json.put(kind == EncryptKind.NEGATIVE_ENCRYPT ? "errorDescription" : "decryptErrorDescription", errorDescription);
+        json.put(
+            kind == EncryptKind.NEGATIVE_ENCRYPT ? "errorDescription" : "decryptErrorDescription",
+            errorDescription);
       }
       json.put("algorithmSuiteId", id);
       if (kind == EncryptKind.NEGATIVE_ENCRYPT) {
@@ -194,7 +202,8 @@ final class TestVectors {
       Map<String, String> encryptionContext = Json.stringMap("encryptionContext", json);
       AlgorithmSuite suite = algorithmSuite(json);
       List<String> required = requiredEncryptionContextKeys(json);
-      Map<String, String> reproduced = Json.optionalStringMap("reproducedEncryptionContext", json).orElse(null);
+      Map<String, String> reproduced =
+          Json.optionalStringMap("reproducedEncryptionContext", json).orElse(null);
       // GetPositiveLong(...).ToOption(): a value that is not a positive int64 means none.
       OptionalLong maxPlaintextLength;
       try {
@@ -205,18 +214,17 @@ final class TestVectors {
       switch (type) {
         case "positive-keyring":
           return new EncryptVector(
-            EncryptKind.POSITIVE,
-            name,
-            description,
-            encryptionContext,
-            suite,
-            maxPlaintextLength,
-            required,
-            reproduced,
-            KeyDescription.parse(Json.get("encryptKeyDescription", json)),
-            KeyDescription.parse(Json.get("decryptKeyDescription", json)),
-            null
-          );
+              EncryptKind.POSITIVE,
+              name,
+              description,
+              encryptionContext,
+              suite,
+              maxPlaintextLength,
+              required,
+              reproduced,
+              KeyDescription.parse(Json.get("encryptKeyDescription", json)),
+              KeyDescription.parse(Json.get("decryptKeyDescription", json)),
+              null);
         case "negative-encrypt-keyring":
           {
             KeyDescription keyDescription = KeyDescription.parse(Json.get("keyDescription", json));
@@ -225,36 +233,34 @@ final class TestVectors {
               throw new VectorException("reproducedEncryptionContext not supported");
             }
             return new EncryptVector(
-              EncryptKind.NEGATIVE_ENCRYPT,
-              name,
-              description,
-              encryptionContext,
-              suite,
-              maxPlaintextLength,
-              required,
-              null,
-              keyDescription,
-              null,
-              error
-            );
+                EncryptKind.NEGATIVE_ENCRYPT,
+                name,
+                description,
+                encryptionContext,
+                suite,
+                maxPlaintextLength,
+                required,
+                null,
+                keyDescription,
+                null,
+                error);
           }
         case "negative-decrypt-keyring":
           {
             KeyDescription encrypt = KeyDescription.parse(Json.get("encryptKeyDescription", json));
             KeyDescription decrypt = KeyDescription.parse(Json.get("decryptKeyDescription", json));
             return new EncryptVector(
-              EncryptKind.NEGATIVE_DECRYPT,
-              name,
-              description,
-              encryptionContext,
-              suite,
-              maxPlaintextLength,
-              required,
-              reproduced,
-              encrypt,
-              decrypt,
-              Json.getString("decryptErrorDescription", json)
-            );
+                EncryptKind.NEGATIVE_DECRYPT,
+                name,
+                description,
+                encryptionContext,
+                suite,
+                maxPlaintextLength,
+                required,
+                reproduced,
+                encrypt,
+                decrypt,
+                Json.getString("decryptErrorDescription", json));
           }
         default:
           throw new VectorException("Unsupported EncryptTestVector type:" + type);
@@ -262,19 +268,37 @@ final class TestVectors {
     }
 
     /**
-     * EncryptTestToDecryptVector, for POSITIVE and NEGATIVE_DECRYPT. The required keys are removed from the stored
-     * context: the decrypting caller must reproduce them.
+     * EncryptTestToDecryptVector, for POSITIVE and NEGATIVE_DECRYPT. The required keys are removed
+     * from the stored context: the decrypting caller must reproduce them.
      */
     DecryptVector toDecryptVector(Side.Encrypted materials) {
-      List<String> keysToRemove = requiredEncryptionContextKeys == null ? Collections.emptyList() : requiredEncryptionContextKeys;
-      Map<String, String> source = kind == EncryptKind.POSITIVE ? materials.encryptionContext : encryptionContext;
+      List<String> keysToRemove =
+          requiredEncryptionContextKeys == null
+              ? Collections.emptyList()
+              : requiredEncryptionContextKeys;
+      Map<String, String> source =
+          kind == EncryptKind.POSITIVE ? materials.encryptionContext : encryptionContext;
       Map<String, String> stored = new LinkedHashMap<>(source);
       stored.keySet().removeAll(keysToRemove);
       Optional<String> text = description.map(d -> "Decryption for " + d);
       if (kind == EncryptKind.POSITIVE) {
-        byte[] symmetricSigningKey = materials.symmetricSigningKeys.isEmpty() ? null : materials.symmetricSigningKeys.get(0);
+        byte[] symmetricSigningKey =
+            materials.symmetricSigningKeys.isEmpty() ? null : materials.symmetricSigningKeys.get(0);
         return new DecryptVector(
-          DecryptKind.POSITIVE,
+            DecryptKind.POSITIVE,
+            name + "->Decryption",
+            text,
+            algorithmSuite,
+            materials.encryptedDataKeys,
+            stored,
+            reproducedEncryptionContext,
+            decryptDescription,
+            new DecryptVector.Expected(
+                materials.plaintextDataKey, symmetricSigningKey, keysToRemove),
+            null);
+      }
+      return new DecryptVector(
+          DecryptKind.NEGATIVE,
           name + "->Decryption",
           text,
           algorithmSuite,
@@ -282,22 +306,8 @@ final class TestVectors {
           stored,
           reproducedEncryptionContext,
           decryptDescription,
-          new DecryptVector.Expected(materials.plaintextDataKey, symmetricSigningKey, keysToRemove),
-          null
-        );
-      }
-      return new DecryptVector(
-        DecryptKind.NEGATIVE,
-        name + "->Decryption",
-        text,
-        algorithmSuite,
-        materials.encryptedDataKeys,
-        stored,
-        reproducedEncryptionContext,
-        decryptDescription,
-        null,
-        errorDescription
-      );
+          null,
+          errorDescription);
     }
   }
 
@@ -310,10 +320,14 @@ final class TestVectors {
       final byte[] symmetricSigningKey;
       final List<String> requiredEncryptionContextKeys;
 
-      Expected(byte[] plaintextDataKey, byte[] symmetricSigningKey, List<String> requiredEncryptionContextKeys) {
+      Expected(
+          byte[] plaintextDataKey,
+          byte[] symmetricSigningKey,
+          List<String> requiredEncryptionContextKeys) {
         this.plaintextDataKey = plaintextDataKey;
         this.symmetricSigningKey = symmetricSigningKey;
-        this.requiredEncryptionContextKeys = Collections.unmodifiableList(new ArrayList<>(requiredEncryptionContextKeys));
+        this.requiredEncryptionContextKeys =
+            Collections.unmodifiableList(new ArrayList<>(requiredEncryptionContextKeys));
       }
     }
 
@@ -323,35 +337,39 @@ final class TestVectors {
     final AlgorithmSuite algorithmSuite;
     final List<Edk> encryptedDataKeys;
     final Map<String, String> encryptionContext;
+
     /** Null when absent. */
     final Map<String, String> reproducedEncryptionContext;
+
     final KeyDescription keyDescription;
+
     /** Null for NEGATIVE. */
     final Expected expected;
+
     /** Null for POSITIVE. */
     final String errorDescription;
 
     DecryptVector(
-      DecryptKind kind,
-      String name,
-      Optional<String> description,
-      AlgorithmSuite algorithmSuite,
-      List<Edk> encryptedDataKeys,
-      Map<String, String> encryptionContext,
-      Map<String, String> reproducedEncryptionContext,
-      KeyDescription keyDescription,
-      Expected expected,
-      String errorDescription
-    ) {
+        DecryptKind kind,
+        String name,
+        Optional<String> description,
+        AlgorithmSuite algorithmSuite,
+        List<Edk> encryptedDataKeys,
+        Map<String, String> encryptionContext,
+        Map<String, String> reproducedEncryptionContext,
+        KeyDescription keyDescription,
+        Expected expected,
+        String errorDescription) {
       this.kind = kind;
       this.name = name;
       this.description = description;
       this.algorithmSuite = algorithmSuite;
       this.encryptedDataKeys = Collections.unmodifiableList(new ArrayList<>(encryptedDataKeys));
       this.encryptionContext = Collections.unmodifiableMap(new LinkedHashMap<>(encryptionContext));
-      this.reproducedEncryptionContext = reproducedEncryptionContext == null
-        ? null
-        : Collections.unmodifiableMap(new LinkedHashMap<>(reproducedEncryptionContext));
+      this.reproducedEncryptionContext =
+          reproducedEncryptionContext == null
+              ? null
+              : Collections.unmodifiableMap(new LinkedHashMap<>(reproducedEncryptionContext));
       this.keyDescription = keyDescription;
       this.expected = expected;
       this.errorDescription = errorDescription;
@@ -364,7 +382,8 @@ final class TestVectors {
     /** DecryptTestVectorToJson. */
     ObjectNode toJson() {
       String id = hex(algorithmSuite);
-      ObjectNode json = Json.NODES.objectNode().put("type", kind.type).put("description", name + " " + id);
+      ObjectNode json =
+          Json.NODES.objectNode().put("type", kind.type).put("description", name + " " + id);
       if (kind == DecryptKind.NEGATIVE) {
         json.put("errorDescription", errorDescription);
       }
@@ -380,7 +399,8 @@ final class TestVectors {
         if (expected.symmetricSigningKey != null) {
           result.put("symmetricSigningKey", Json.base64(expected.symmetricSigningKey));
         }
-        result.set("requiredEncryptionContextKeys", Json.strings(expected.requiredEncryptionContextKeys));
+        result.set(
+            "requiredEncryptionContextKeys", Json.strings(expected.requiredEncryptionContextKeys));
       }
       if (reproducedEncryptionContext != null) {
         json.set("reproducedEncryptionContext", Json.stringMap(reproducedEncryptionContext));
@@ -396,7 +416,8 @@ final class TestVectors {
       Optional<String> description = Json.getOptionalString("description", json);
       Map<String, String> encryptionContext = Json.stringMap("encryptionContext", json);
       AlgorithmSuite suite = algorithmSuite(json);
-      Map<String, String> reproduced = Json.optionalStringMap("reproducedEncryptionContext", json).orElse(null);
+      Map<String, String> reproduced =
+          Json.optionalStringMap("reproducedEncryptionContext", json).orElse(null);
       KeyDescription keyDescription = KeyDescription.parse(Json.get("keyDescription", json));
       List<Edk> edks = new ArrayList<>();
       for (JsonNode edk : Json.getArray("encryptedDataKeys", json)) {
@@ -409,11 +430,28 @@ final class TestVectors {
         case "positive-keyring":
           {
             JsonNode result = Json.getObject("result", json);
-            byte[] plaintextDataKey = Json.getOptionalString("plaintextDataKey", result).map(Json::base64).orElse(null);
-            byte[] symmetricSigningKey = Json.getOptionalString("symmetricSigningKey", result).map(Json::base64).orElse(null);
+            byte[] plaintextDataKey =
+                Json.getOptionalString("plaintextDataKey", result).map(Json::base64).orElse(null);
+            byte[] symmetricSigningKey =
+                Json.getOptionalString("symmetricSigningKey", result)
+                    .map(Json::base64)
+                    .orElse(null);
             List<String> required = Json.getArrayString("requiredEncryptionContextKeys", result);
             return new DecryptVector(
-              DecryptKind.POSITIVE,
+                DecryptKind.POSITIVE,
+                name,
+                description,
+                suite,
+                edks,
+                encryptionContext,
+                reproduced,
+                keyDescription,
+                new Expected(plaintextDataKey, symmetricSigningKey, required),
+                null);
+          }
+        case "negative-keyring":
+          return new DecryptVector(
+              DecryptKind.NEGATIVE,
               name,
               description,
               suite,
@@ -421,23 +459,8 @@ final class TestVectors {
               encryptionContext,
               reproduced,
               keyDescription,
-              new Expected(plaintextDataKey, symmetricSigningKey, required),
-              null
-            );
-          }
-        case "negative-keyring":
-          return new DecryptVector(
-            DecryptKind.NEGATIVE,
-            name,
-            description,
-            suite,
-            edks,
-            encryptionContext,
-            reproduced,
-            keyDescription,
-            null,
-            Json.getString("errorDescription", json)
-          );
+              null,
+              Json.getString("errorDescription", json));
         default:
           throw new VectorException("Unsupported DecryptTestVector type:" + type);
       }
@@ -447,7 +470,8 @@ final class TestVectors {
   /** GetAlgorithmSuiteInfo: the suite of a loose hex {@code algorithmSuiteId}. */
   static AlgorithmSuite algorithmSuite(JsonNode json) {
     String hex = Json.getString("algorithmSuiteId", json);
-    // IsLooseHexString: hex digits in either case; FromHexString pads an odd length with a leading zero.
+    // IsLooseHexString: hex digits in either case; FromHexString pads an odd length with a leading
+    // zero.
     if (!hex.matches("[0-9a-fA-F]*")) {
       throw new VectorException("Not hex encoded binary");
     }
@@ -477,7 +501,9 @@ final class TestVectors {
     if (suite.format() == AlgorithmSuite.Format.DBE) {
       return DbeCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT;
     }
-    return suite.isCommitting() ? EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT : EsdkCommitmentPolicy.FORBID_ENCRYPT_ALLOW_DECRYPT;
+    return suite.isCommitting()
+        ? EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT
+        : EsdkCommitmentPolicy.FORBID_ENCRYPT_ALLOW_DECRYPT;
   }
 
   static List<AlgorithmSuite> allSuites() {

@@ -21,10 +21,13 @@ public final class UnwrappedKey {
     return context.get(KeyStoreItems.BRANCH_KEY_IDENTIFIER_FIELD);
   }
 
-  /** The version this item stores, which branch key materials carry as UTF-8 (Structure.ToBranchKeyMaterials). */
-  //= spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
-  //= type=implication
-  //# The remaining string encoded as UTF8 bytes MUST be the Branch Key version.
+  /**
+   * The version this item stores, which branch key materials carry as UTF-8
+   * (Structure.ToBranchKeyMaterials).
+   */
+  // = spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
+  // = type=implication
+  // # The remaining string encoded as UTF8 bytes MUST be the Branch Key version.
   public String branchKeyVersion() {
     String version = KeyStoreItems.versionOf(context);
     if (!Utf8.isEncodable(version)) {
@@ -34,10 +37,11 @@ public final class UnwrappedKey {
   }
 
   /** The caller's encryption context stored with the key, which materials carry as UTF-8. */
-  //= spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
-  //= type=implication
-  //# - [Encryption Context](./structures.md#encryption-context-3) MUST be constructed by
-  //# [Custom Encryption Context From Authenticated Encryption Context](#custom-encryption-context-from-authenticated-encryption-context)
+  // = spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
+  // = type=implication
+  // # - [Encryption Context](./structures.md#encryption-context-3) MUST be constructed by
+  // # [Custom Encryption Context From Authenticated Encryption
+  // Context](#custom-encryption-context-from-authenticated-encryption-context)
   public Map<String, String> encryptionContext() {
     Map<String, String> custom = KeyStoreItems.customContext(context);
     for (Map.Entry<String, String> entry : custom.entrySet()) {

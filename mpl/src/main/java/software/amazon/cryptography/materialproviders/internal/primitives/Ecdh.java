@@ -34,17 +34,17 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 import software.amazon.cryptography.materialproviders.keyrings.EcdhCurveSpec;
 
 /**
- * ECDH key generation, key agreement, and public key encodings.
- * Private keys are PEM PKCS #8 ("PRIVATE KEY"); public keys are DER X.509 SubjectPublicKeyInfo,
- * or a SEC 1 compressed point where named.
+ * ECDH key generation, key agreement, and public key encodings. Private keys are PEM PKCS #8
+ * ("PRIVATE KEY"); public keys are DER X.509 SubjectPublicKeyInfo, or a SEC 1 compressed point
+ * where named.
  *
- * <p>BouncyCastle does the work through a provider instance this class holds; it is never registered
- * with {@link java.security.Security}. Private PEM keys are parsed, and compressed points decompressed,
- * by the default JCA providers instead, as the Dafny-based MPL did.
+ * <p>BouncyCastle does the work through a provider instance this class holds; it is never
+ * registered with {@link java.security.Security}. Private PEM keys are parsed, and compressed
+ * points decompressed, by the default JCA providers instead, as the Dafny-based MPL did.
  *
- * <p>Every failure is a {@link ValidationException} carrying the underlying exception's message (which may be null)
- * and that exception as the cause; the library's own checks have no cause.
- * SM2 is supported by {@link #generateKeyPair} only.
+ * <p>Every failure is a {@link ValidationException} carrying the underlying exception's message
+ * (which may be null) and that exception as the cause; the library's own checks have no cause. SM2
+ * is supported by {@link #generateKeyPair} only.
  */
 public final class Ecdh {
 
@@ -55,8 +55,8 @@ public final class Ecdh {
   private Ecdh() {}
 
   /**
-   * Returns {privateKey, publicKey}: a PEM private key and a DER public key.
-   * For SM2 they are instead the private scalar as {@link BigInteger#toByteArray()} and the uncompressed point.
+   * Returns {privateKey, publicKey}: a PEM private key and a DER public key. For SM2 they are
+   * instead the private scalar as {@link BigInteger#toByteArray()} and the uncompressed point.
    */
   public static byte[][] generateKeyPair(EcdhCurveSpec curve) {
     if (curve == EcdhCurveSpec.SM2) {
@@ -72,7 +72,9 @@ public final class Ecdh {
     }
     byte[] privateKeyInfo = pair.getPrivate().getEncoded();
     try {
-      return new byte[][] { Pem.encode("PRIVATE KEY", privateKeyInfo), pair.getPublic().getEncoded() };
+      return new byte[][] {
+        Pem.encode("PRIVATE KEY", privateKeyInfo), pair.getPublic().getEncoded()
+      };
     } finally {
       Bytes.zero(privateKeyInfo);
     }
@@ -89,20 +91,24 @@ public final class Ecdh {
     } catch (Exception e) {
       throw failure(e);
     }
-    // Comparing the group orders tells the curves apart: P-256, P-384, and P-521 have different orders.
+    // Comparing the group orders tells the curves apart: P-256, P-384, and P-521 have different
+    // orders.
     if (privateKey.getParams().getOrder().compareTo(spec.getG().getCurve().getOrder()) != 0) {
       throw new ValidationException("Private Key NOT on configured curve spec.");
     }
     try {
       ECPoint q = spec.getG().multiply(privateKey.getS());
-      return KeyFactory.getInstance("EC", BOUNCY_CASTLE).generatePublic(new ECPublicKeySpec(q, spec)).getEncoded();
+      return KeyFactory.getInstance("EC", BOUNCY_CASTLE)
+          .generatePublic(new ECPublicKeySpec(q, spec))
+          .getEncoded();
     } catch (Exception e) {
       throw failure(e);
     }
   }
 
   /**
-   * NIST SP 800-56A rev. 3 section 5.6.2.3.3 (ECC full public-key validation) of a DER public key on {@code curve}.
+   * NIST SP 800-56A rev. 3 section 5.6.2.3.3 (ECC full public-key validation) of a DER public key
+   * on {@code curve}.
    *
    * @return false only for a point on the curve with x = 0
    * @throws ValidationException if the key does not parse or its point is not on {@code curve}
@@ -110,12 +116,15 @@ public final class Ecdh {
   public static boolean validatePublicKey(EcdhCurveSpec curve, byte[] publicKeyDer) {
     requireNotSm2(curve);
     try {
-      org.bouncycastle.jce.interfaces.ECPublicKey key = (org.bouncycastle.jce.interfaces.ECPublicKey) parsePublicKeyDer(publicKeyDer);
+      org.bouncycastle.jce.interfaces.ECPublicKey key =
+          (org.bouncycastle.jce.interfaces.ECPublicKey) parsePublicKeyDer(publicKeyDer);
       ECCurve ecCurve = ECNamedCurveTable.getParameterSpec(curveName(curve)).getCurve();
       BigInteger x = key.getQ().getAffineXCoord().toBigInteger();
       ecCurve.validatePoint(x, key.getQ().getAffineYCoord().toBigInteger());
-      // The key factory accepts only a finite point with coordinates in [0, p), and validatePoint only one on this curve;
-      // these curves have prime order, so no point has y = 0. Of the routine's checks, only x > 0 is left.
+      // The key factory accepts only a finite point with coordinates in [0, p), and validatePoint
+      // only one on this curve;
+      // these curves have prime order, so no point has y = 0. Of the routine's checks, only x > 0
+      // is left.
       return x.signum() > 0;
     } catch (Exception e) {
       throw failure(e);
@@ -123,10 +132,11 @@ public final class Ecdh {
   }
 
   /**
-   * The ECDH shared secret: the x coordinate of the product, field-length big-endian.
-   * {@code curve} only excludes SM2; the keys' own curves are used, and the public key is not validated here.
+   * The ECDH shared secret: the x coordinate of the product, field-length big-endian. {@code curve}
+   * only excludes SM2; the keys' own curves are used, and the public key is not validated here.
    */
-  public static byte[] deriveSharedSecret(EcdhCurveSpec curve, byte[] privateKeyPem, byte[] publicKeyDer) {
+  public static byte[] deriveSharedSecret(
+      EcdhCurveSpec curve, byte[] privateKeyPem, byte[] publicKeyDer) {
     requireNotSm2(curve);
     try {
       KeyAgreement agreement = KeyAgreement.getInstance("ECDH", BOUNCY_CASTLE);
@@ -141,18 +151,25 @@ public final class Ecdh {
   /** The SEC 1 compressed point of a DER public key, on whatever curve the key names. */
   public static byte[] compressPublicKey(byte[] publicKeyDer) {
     try {
-      return ((org.bouncycastle.jce.interfaces.ECPublicKey) parsePublicKeyDer(publicKeyDer)).getQ().getEncoded(true);
+      return ((org.bouncycastle.jce.interfaces.ECPublicKey) parsePublicKeyDer(publicKeyDer))
+          .getQ()
+          .getEncoded(true);
     } catch (Exception e) {
       throw failure(e);
     }
   }
 
-  /** The DER public key of a compressed point on {@code curve}; decoded as {@link EcKeys#publicKey} decodes. */
+  /**
+   * The DER public key of a compressed point on {@code curve}; decoded as {@link EcKeys#publicKey}
+   * decodes.
+   */
   public static byte[] decompressPublicKey(byte[] compressed, EcdhCurveSpec curve) {
     try {
       java.security.spec.ECParameterSpec spec = EcKeys.parameters(curveName(curve));
       java.security.spec.ECPoint point = EcKeys.decodePoint(compressed, spec);
-      return KeyFactory.getInstance("EC").generatePublic(new java.security.spec.ECPublicKeySpec(point, spec)).getEncoded();
+      return KeyFactory.getInstance("EC")
+          .generatePublic(new java.security.spec.ECPublicKeySpec(point, spec))
+          .getEncoded();
     } catch (Exception e) {
       throw failure(e);
     }
@@ -172,8 +189,9 @@ public final class Ecdh {
     X9ECParameters sm2 = GMNamedCurves.getByName("sm2p256v1");
     ECKeyPairGenerator generator = new ECKeyPairGenerator();
     generator.init(
-      new ECKeyGenerationParameters(new ECDomainParameters(sm2.getCurve(), sm2.getG(), sm2.getN(), sm2.getH()), Randoms.secureRandom())
-    );
+        new ECKeyGenerationParameters(
+            new ECDomainParameters(sm2.getCurve(), sm2.getG(), sm2.getN(), sm2.getH()),
+            Randoms.secureRandom()));
     AsymmetricCipherKeyPair pair = generator.generateKeyPair();
     return new byte[][] {
       ((ECPrivateKeyParameters) pair.getPrivate()).getD().toByteArray(),

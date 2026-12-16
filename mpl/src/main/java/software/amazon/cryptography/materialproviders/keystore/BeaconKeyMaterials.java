@@ -12,17 +12,17 @@ import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.KeyMaterialsAccess;
 
-//= spec/framework/structures.md#structure-4
-//= type=implication
-//# This structure MUST include the following fields:
-//# - [Beacon Key Id](#beacon-key-id)
-//# - [Encryption Context](#encryption-context-4)
+// = spec/framework/structures.md#structure-4
+// = type=implication
+// # This structure MUST include the following fields:
+// # - [Beacon Key Id](#beacon-key-id)
+// # - [Encryption Context](#encryption-context-4)
 //
-//= spec/framework/structures.md#structure-4
-//= type=implication
-//# This structure MAY include the following fields:
-//# - [Beacon Key](#beacon-key)
-//# - [HMAC Keys](#hmac-keys)
+// = spec/framework/structures.md#structure-4
+// = type=implication
+// # This structure MAY include the following fields:
+// # - [Beacon Key](#beacon-key)
+// # - [HMAC Keys](#hmac-keys)
 /** The beacon key of a branch key, used by the AWS Database Encryption SDK. Immutable. */
 public final class BeaconKeyMaterials {
 
@@ -36,17 +36,18 @@ public final class BeaconKeyMaterials {
   private final Map<String, SecretBytes> hmacKeys;
 
   private BeaconKeyMaterials(
-    String beaconKeyIdentifier,
-    EncryptionContext encryptionContext,
-    SecretBytes beaconKey,
-    Map<String, SecretBytes> hmacKeys
-  ) {
+      String beaconKeyIdentifier,
+      EncryptionContext encryptionContext,
+      SecretBytes beaconKey,
+      Map<String, SecretBytes> hmacKeys) {
     this.beaconKeyIdentifier = Objects.requireNonNull(beaconKeyIdentifier, "beaconKeyIdentifier");
     this.encryptionContext = Objects.requireNonNull(encryptionContext, "encryptionContext");
     this.beaconKey = beaconKey;
     Map<String, SecretBytes> copy = new LinkedHashMap<>();
     for (Map.Entry<String, SecretBytes> entry : hmacKeys.entrySet()) {
-      copy.put(Objects.requireNonNull(entry.getKey(), "hmac key name"), Objects.requireNonNull(entry.getValue(), "hmac key"));
+      copy.put(
+          Objects.requireNonNull(entry.getKey(), "hmac key name"),
+          Objects.requireNonNull(entry.getValue(), "hmac key"));
     }
     this.hmacKeys = Collections.unmodifiableMap(copy);
   }
@@ -69,15 +70,18 @@ public final class BeaconKeyMaterials {
     return Optional.ofNullable(beaconKey);
   }
 
-  /** Per-beacon HMAC keys derived from the beacon key; empty when none were derived. Owned by these materials. */
+  /**
+   * Per-beacon HMAC keys derived from the beacon key; empty when none were derived. Owned by these
+   * materials.
+   */
   public Map<String, SecretBytes> hmacKeys() {
     return hmacKeys;
   }
 
   /**
-   * These materials with {@code hmacKeys} in place of the beacon key: the entry a beacon key cache holds,
-   * so the cache never holds the beacon key itself.
-   * The keys are copied, so the caller keeps ownership of its own.
+   * These materials with {@code hmacKeys} in place of the beacon key: the entry a beacon key cache
+   * holds, so the cache never holds the beacon key itself. The keys are copied, so the caller keeps
+   * ownership of its own.
    */
   public BeaconKeyMaterials toHmacKeysOnly(Map<String, SecretBytes> hmacKeys) {
     // Checked before copying, so a null leaves no copy behind undestroyed.
@@ -99,14 +103,14 @@ public final class BeaconKeyMaterials {
       return false;
     }
     BeaconKeyMaterials that = (BeaconKeyMaterials) other;
-    if (
-      !beaconKeyIdentifier.equals(that.beaconKeyIdentifier) ||
-      !encryptionContext.equals(that.encryptionContext) ||
-      !hmacKeys.keySet().equals(that.hmacKeys.keySet())
-    ) {
+    if (!beaconKeyIdentifier.equals(that.beaconKeyIdentifier)
+        || !encryptionContext.equals(that.encryptionContext)
+        || !hmacKeys.keySet().equals(that.hmacKeys.keySet())) {
       return false;
     }
-    if (beaconKey == null ? that.beaconKey != null : that.beaconKey == null || !beaconKey.contentEquals(that.beaconKey)) {
+    if (beaconKey == null
+        ? that.beaconKey != null
+        : that.beaconKey == null || !beaconKey.contentEquals(that.beaconKey)) {
       return false;
     }
     for (Map.Entry<String, SecretBytes> entry : hmacKeys.entrySet()) {
@@ -125,7 +129,11 @@ public final class BeaconKeyMaterials {
   /** Id and context keys; never keys. */
   @Override
   public String toString() {
-    return "BeaconKeyMaterials[" + beaconKeyIdentifier + ", context keys " + encryptionContext.keySet() + "]";
+    return "BeaconKeyMaterials["
+        + beaconKeyIdentifier
+        + ", context keys "
+        + encryptionContext.keySet()
+        + "]";
   }
 
   /** Not thread-safe. Requires every member. */
@@ -147,18 +155,27 @@ public final class BeaconKeyMaterials {
       return this;
     }
 
-    /** The decrypted beacon key. Copied by {@link #build()}, so the caller keeps ownership of its own. */
+    /**
+     * The decrypted beacon key. Copied by {@link #build()}, so the caller keeps ownership of its
+     * own.
+     */
     public Builder beaconKey(SecretBytes beaconKey) {
       this.beaconKey = beaconKey;
       return this;
     }
 
-    /** {@link #beaconKey(SecretBytes)} from an array, copied now; zero your own array when you no longer need it. */
+    /**
+     * {@link #beaconKey(SecretBytes)} from an array, copied now; zero your own array when you no
+     * longer need it.
+     */
     public Builder beaconKey(byte[] beaconKey) {
       return beaconKey(beaconKey == null ? null : SecretBytes.copyOf(beaconKey));
     }
 
-    /** Materials with the beacon key and no HMAC keys, as {@link DynamoDbKeyStore#getBeaconKey} returns them. */
+    /**
+     * Materials with the beacon key and no HMAC keys, as {@link DynamoDbKeyStore#getBeaconKey}
+     * returns them.
+     */
     public BeaconKeyMaterials build() {
       if (beaconKeyIdentifier == null) {
         throw new ValidationException("Missing value for required field `beaconKeyIdentifier`");
@@ -169,7 +186,11 @@ public final class BeaconKeyMaterials {
       if (beaconKey == null) {
         throw new ValidationException("Missing value for required field `beaconKey`");
       }
-      return new BeaconKeyMaterials(beaconKeyIdentifier, encryptionContext, beaconKey.copy(), Collections.<String, SecretBytes>emptyMap());
+      return new BeaconKeyMaterials(
+          beaconKeyIdentifier,
+          encryptionContext,
+          beaconKey.copy(),
+          Collections.<String, SecretBytes>emptyMap());
     }
   }
 }

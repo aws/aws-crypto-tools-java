@@ -15,17 +15,19 @@ import software.amazon.cryptography.materialproviders.EncryptedDataKey;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
-// EncryptionContext.fromUtf8 and EncryptedDataKey.Builder.keyProviderIdUtf8 accept exactly the bytes the reference's UTF8.Decode accepts,
-// and decode them to the same string. The Dafny DB-ESDK decodes header contexts and provider ids with UTF8.Decode.
+// EncryptionContext.fromUtf8 and EncryptedDataKey.Builder.keyProviderIdUtf8 accept exactly the
+// bytes the reference's UTF8.Decode accepts,
+// and decode them to the same string. The Dafny DB-ESDK decodes header contexts and provider ids
+// with UTF8.Decode.
 class Utf8DecodeDifferentialTest {
 
   @Test
   void everyOneAndTwoByteSequence() throws Exception {
     Decoder reference = new Decoder();
     for (int first = 0; first < 256; first++) {
-      assertSame(reference, new byte[] { (byte) first });
+      assertSame(reference, new byte[] {(byte) first});
       for (int second = 0; second < 256; second++) {
-        assertSame(reference, new byte[] { (byte) first, (byte) second });
+        assertSame(reference, new byte[] {(byte) first, (byte) second});
       }
     }
   }
@@ -34,13 +36,28 @@ class Utf8DecodeDifferentialTest {
   void edgesOfThreeAndFourByteSequences() throws Exception {
     Decoder reference = new Decoder();
     List<byte[]> cases = new ArrayList<>();
-    // Overlong forms, encoded surrogates, the largest code points, and just past them; truncations of each.
+    // Overlong forms, encoded surrogates, the largest code points, and just past them; truncations
+    // of each.
     int[][] sequences = {
-      { 0xE0, 0x80, 0x80 }, { 0xE0, 0x9F, 0xBF }, { 0xE0, 0xA0, 0x80 }, { 0xED, 0x9F, 0xBF }, { 0xED, 0xA0, 0x80 },
-      { 0xED, 0xBF, 0xBF }, { 0xEE, 0x80, 0x80 }, { 0xEF, 0xBF, 0xBF }, { 0xEF, 0xBB, 0xBF }, { 0xEF, 0xBF, 0xBD },
-      { 0xF0, 0x80, 0x80, 0x80 }, { 0xF0, 0x8F, 0xBF, 0xBF }, { 0xF0, 0x90, 0x80, 0x80 }, { 0xF0, 0x9F, 0x98, 0x80 },
-      { 0xF4, 0x8F, 0xBF, 0xBF }, { 0xF4, 0x90, 0x80, 0x80 }, { 0xF5, 0x80, 0x80, 0x80 }, { 0xF8, 0x88, 0x80, 0x80, 0x80 },
-      { 0xED, 0xA0, 0xBD, 0xED, 0xB8, 0x80 },
+      {0xE0, 0x80, 0x80},
+      {0xE0, 0x9F, 0xBF},
+      {0xE0, 0xA0, 0x80},
+      {0xED, 0x9F, 0xBF},
+      {0xED, 0xA0, 0x80},
+      {0xED, 0xBF, 0xBF},
+      {0xEE, 0x80, 0x80},
+      {0xEF, 0xBF, 0xBF},
+      {0xEF, 0xBB, 0xBF},
+      {0xEF, 0xBF, 0xBD},
+      {0xF0, 0x80, 0x80, 0x80},
+      {0xF0, 0x8F, 0xBF, 0xBF},
+      {0xF0, 0x90, 0x80, 0x80},
+      {0xF0, 0x9F, 0x98, 0x80},
+      {0xF4, 0x8F, 0xBF, 0xBF},
+      {0xF4, 0x90, 0x80, 0x80},
+      {0xF5, 0x80, 0x80, 0x80},
+      {0xF8, 0x88, 0x80, 0x80, 0x80},
+      {0xED, 0xA0, 0xBD, 0xED, 0xB8, 0x80},
     };
     for (int[] sequence : sequences) {
       for (int length = 1; length <= sequence.length; length++) {
@@ -64,18 +81,30 @@ class Utf8DecodeDifferentialTest {
     for (byte[] bytes : cases) {
       assertSame(reference, bytes);
     }
-    assertTrue(reference.accepted > 0 && reference.rejected > 0, reference.accepted + " accepted, " + reference.rejected + " rejected");
+    assertTrue(
+        reference.accepted > 0 && reference.rejected > 0,
+        reference.accepted + " accepted, " + reference.rejected + " rejected");
   }
 
   private static void assertSame(Decoder reference, byte[] bytes) throws Exception {
     String expected = reference.decode(bytes);
     String context = ReferenceMpl.describe(java.nio.ByteBuffer.wrap(bytes));
-    assertEquals(expected, nativeDecode(() -> EncryptionContext.fromUtf8(Collections.singletonMap("k", bytes)).get("k")), context);
-    assertEquals(expected, nativeDecode(() -> EncryptedDataKey.builder()
-        .keyProviderIdUtf8(bytes)
-        .keyProviderInfo(new byte[0])
-        .ciphertext(new byte[0])
-        .build().keyProviderId()), context);
+    assertEquals(
+        expected,
+        nativeDecode(
+            () -> EncryptionContext.fromUtf8(Collections.singletonMap("k", bytes)).get("k")),
+        context);
+    assertEquals(
+        expected,
+        nativeDecode(
+            () ->
+                EncryptedDataKey.builder()
+                    .keyProviderIdUtf8(bytes)
+                    .keyProviderInfo(new byte[0])
+                    .ciphertext(new byte[0])
+                    .build()
+                    .keyProviderId()),
+        context);
   }
 
   // The decoded string, or null when the bytes are rejected.

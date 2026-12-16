@@ -26,39 +26,44 @@ public final class RawAesKeyringExample {
     // Real code loads the key from an HSM or key management system; the keyring keeps its own copy,
     // so the caller's copy can be destroyed right away.
     try (SecretBytes aesKey = SecretBytes.random(32)) {
-      keyring = RawAesKeyring
-        .builder()
-        .keyNamespace("my-key-namespace")
-        .keyName("my-aes-key-name")
-        .wrappingKey(aesKey)
-        .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-        .build();
+      keyring =
+          RawAesKeyring.builder()
+              .keyNamespace("my-key-namespace")
+              .keyName("my-aes-key-name")
+              .wrappingKey(aesKey)
+              .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+              .build();
     }
     Map<String, String> encryptionContext = new HashMap<>();
     encryptionContext.put("encryption", "context");
     encryptionContext.put("is not", "secret");
 
     byte[] ciphertext = crypto.encryptData(keyring, EXAMPLE_DATA, encryptionContext);
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
   }
 
-  /** The same keyring from a JCA key, for code that already holds one; the keyring copies its RAW encoding. */
+  /**
+   * The same keyring from a JCA key, for code that already holds one; the keyring copies its RAW
+   * encoding.
+   */
   public static void encryptAndDecryptWithJcaKey() throws GeneralSecurityException {
     EsdkLikeClient crypto = EsdkLikeClient.builder().build();
     KeyGenerator generator = KeyGenerator.getInstance("AES");
     generator.init(256);
     SecretKey aesKey = generator.generateKey();
-    Keyring keyring = RawAesKeyring
-      .builder()
-      .keyNamespace("my-key-namespace")
-      .keyName("my-aes-key-name")
-      .wrappingKey(aesKey)
-      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-      .build();
+    Keyring keyring =
+        RawAesKeyring.builder()
+            .keyNamespace("my-key-namespace")
+            .keyName("my-aes-key-name")
+            .wrappingKey(aesKey)
+            .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+            .build();
     Map<String, String> encryptionContext = new HashMap<>();
     encryptionContext.put("encryption", "context");
 
     byte[] ciphertext = crypto.encryptData(keyring, EXAMPLE_DATA, encryptionContext);
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
   }
 }

@@ -29,41 +29,47 @@ public final class DiscoveryKeyringExample {
    * @param clientSupplier real code leaves it out of the discovery multi keyring
    */
   public static void encryptAndDecrypt(
-    String keyArn,
-    String region,
-    String partition,
-    String accountId,
-    KmsClient kmsClient,
-    ClientSupplier clientSupplier
-  ) {
+      String keyArn,
+      String region,
+      String partition,
+      String accountId,
+      KmsClient kmsClient,
+      ClientSupplier clientSupplier) {
     EsdkLikeClient crypto = EsdkLikeClient.builder().build();
-    Map<String, String> encryptionContext = Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
-    byte[] ciphertext = crypto.encryptData(
-      AwsKmsKeyring.builder().kmsKeyId(keyArn).kmsClient(kmsClient).build(),
-      EXAMPLE_DATA,
-      encryptionContext
-    );
+    Map<String, String> encryptionContext =
+        Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
+    byte[] ciphertext =
+        crypto.encryptData(
+            AwsKmsKeyring.builder().kmsKeyId(keyArn).kmsClient(kmsClient).build(),
+            EXAMPLE_DATA,
+            encryptionContext);
 
     DiscoveryFilter filter = DiscoveryFilter.of(Collections.singletonList(accountId), partition);
     // One Region, one client.
-    Keyring discovery = AwsKmsDiscoveryKeyring.builder().kmsClient(kmsClient).discoveryFilter(filter).build();
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(discovery, ciphertext, encryptionContext).getResult());
+    Keyring discovery =
+        AwsKmsDiscoveryKeyring.builder().kmsClient(kmsClient).discoveryFilter(filter).build();
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(discovery, ciphertext, encryptionContext).getResult());
 
     // Several Regions, a client each from the supplier.
-    AwsKmsDiscoveryMultiKeyring multiRegion = AwsKmsDiscoveryMultiKeyring
-      .builder()
-      .regions(region)
-      .discoveryFilter(filter)
-      .clientSupplier(clientSupplier)
-      .build();
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(multiRegion, ciphertext, encryptionContext).getResult());
+    AwsKmsDiscoveryMultiKeyring multiRegion =
+        AwsKmsDiscoveryMultiKeyring.builder()
+            .regions(region)
+            .discoveryFilter(filter)
+            .clientSupplier(clientSupplier)
+            .build();
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(multiRegion, ciphertext, encryptionContext).getResult());
 
     // A filter for another account skips the key, so nothing decrypts.
-    Keyring otherAccount = AwsKmsDiscoveryKeyring
-      .builder()
-      .kmsClient(kmsClient)
-      .discoveryFilter(DiscoveryFilter.of(Collections.singletonList("000000000000"), partition))
-      .build();
-    Expect.failure(NoMatchingDataKeyException.class, () -> crypto.decryptData(otherAccount, ciphertext, encryptionContext));
+    Keyring otherAccount =
+        AwsKmsDiscoveryKeyring.builder()
+            .kmsClient(kmsClient)
+            .discoveryFilter(
+                DiscoveryFilter.of(Collections.singletonList("000000000000"), partition))
+            .build();
+    Expect.failure(
+        NoMatchingDataKeyException.class,
+        () -> crypto.decryptData(otherAccount, ciphertext, encryptionContext));
   }
 }

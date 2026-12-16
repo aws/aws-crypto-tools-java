@@ -42,20 +42,21 @@ import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoRe
 import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
-// KeyStore implementations a customer writes, used by the hierarchical keyring through the interface only.
+// KeyStore implementations a customer writes, used by the hierarchical keyring through the
+// interface only.
 class CustomKeyStoreTest {
 
   private static final String REGION = "us-west-2";
 
   private final FakeAws aws = FakeAws.start();
-  private final DynamoDbKeyStore dynamoDb = DynamoDbKeyStore
-    .builder()
-    .ddbTableName("KeyStoreTable")
-    .logicalKeyStoreName("logical")
-    .kmsConfiguration(KmsConfiguration.kmsKeyArn(aws.kms().createSymmetricKey(REGION)))
-    .kmsClient(aws.kmsClient("native", REGION))
-    .ddbClient(aws.dynamoDbClient("native", REGION))
-    .build();
+  private final DynamoDbKeyStore dynamoDb =
+      DynamoDbKeyStore.builder()
+          .ddbTableName("KeyStoreTable")
+          .logicalKeyStoreName("logical")
+          .kmsConfiguration(KmsConfiguration.kmsKeyArn(aws.kms().createSymmetricKey(REGION)))
+          .kmsClient(aws.kmsClient("native", REGION))
+          .ddbClient(aws.dynamoDbClient("native", REGION))
+          .build();
   private final String branchKeyId;
 
   CustomKeyStoreTest() {
@@ -72,23 +73,33 @@ class CustomKeyStoreTest {
   @Test
   void theKeyringEncryptsAndDecryptsWithAnInMemoryKeyStore() {
     InMemoryKeyStore memory = new InMemoryKeyStore(dynamoDb.getKeyStoreInfo());
-    memory.putActive(dynamoDb.getActiveBranchKey(b -> b.branchKeyId(branchKeyId)).branchKeyMaterials());
+    memory.putActive(
+        dynamoDb.getActiveBranchKey(b -> b.branchKeyId(branchKeyId)).branchKeyMaterials());
     aws.clearRequests();
     AwsKmsHierarchicalKeyring keyring = keyring(memory);
     assertSame(memory, keyring.keyStore());
 
-    EncryptionMaterials encrypted = keyring.onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build()).materials();
-    assertTrue(decrypt(keyring, encrypted.encryptedDataKeys()).contentEquals(encrypted.plaintextDataKey().get()));
+    EncryptionMaterials encrypted =
+        keyring
+            .onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build())
+            .materials();
+    assertTrue(
+        decrypt(keyring, encrypted.encryptedDataKeys())
+            .contentEquals(encrypted.plaintextDataKey().get()));
     assertEquals(0, aws.requests("native").size());
-    // The same branch key from DynamoDB decrypts the message: the custom store changes where keys come from, not the format.
-    assertTrue(decrypt(keyring(dynamoDb), encrypted.encryptedDataKeys()).contentEquals(encrypted.plaintextDataKey().get()));
+    // The same branch key from DynamoDB decrypts the message: the custom store changes where keys
+    // come from, not the format.
+    assertTrue(
+        decrypt(keyring(dynamoDb), encrypted.encryptedDataKeys())
+            .contentEquals(encrypted.plaintextDataKey().get()));
     assertTrue(aws.requests("native").size() > 0);
   }
 
   // The DB-ESDK beacon key source reads beacon keys through the interface too.
   @Test
   void theBeaconKeySourceDerivesTheSameKeysFromAnInMemoryKeyStore() {
-    BeaconKeyMaterials fetched = dynamoDb.getBeaconKey(b -> b.branchKeyId(branchKeyId)).beaconKeyMaterials();
+    BeaconKeyMaterials fetched =
+        dynamoDb.getBeaconKey(b -> b.branchKeyId(branchKeyId)).beaconKeyMaterials();
     InMemoryKeyStore memory = new InMemoryKeyStore(dynamoDb.getKeyStoreInfo());
     memory.putBeacon(fetched);
     Map<String, SecretBytes> expected = beaconSource(dynamoDb).hmacKeys(branchKeyId);
@@ -102,56 +113,93 @@ class CustomKeyStoreTest {
   }
 
   private BeaconKeySource beaconSource(KeyStore store) {
-    return BeaconKeySource.singleKeyStore(store, branchKeyId).beaconNames(Collections.singletonList("b")).cacheTtlSeconds(60).build();
+    return BeaconKeySource.singleKeyStore(store, branchKeyId)
+        .beaconNames(Collections.singletonList("b"))
+        .cacheTtlSeconds(60)
+        .build();
   }
 
   @Test
   void aKeyStoresExceptionsPassThroughUnchanged() {
     CustomerException failure = new CustomerException();
-    KeyStore failing = new Delegating(dynamoDb) {
-      @Override
-      public GetActiveBranchKeyResponse getActiveBranchKey(GetActiveBranchKeyRequest request) {
-        throw failure;
-      }
+    KeyStore failing =
+        new Delegating(dynamoDb) {
+          @Override
+          public GetActiveBranchKeyResponse getActiveBranchKey(GetActiveBranchKeyRequest request) {
+            throw failure;
+          }
 
-      @Override
-      public GetBranchKeyVersionResponse getBranchKeyVersion(GetBranchKeyVersionRequest request) {
-        throw failure;
-      }
-    };
+          @Override
+          public GetBranchKeyVersionResponse getBranchKeyVersion(
+              GetBranchKeyVersionRequest request) {
+            throw failure;
+          }
+        };
     AwsKmsHierarchicalKeyring keyring = keyring(failing);
-    assertSame(failure, assertThrows(CustomerException.class, () -> keyring.onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build())));
+    assertSame(
+        failure,
+        assertThrows(
+            CustomerException.class,
+            () ->
+                keyring.onEncrypt(
+                    OnEncryptRequest.builder().materials(encryptionMaterials()).build())));
     // On decrypt the keyring collects one failure per encrypted data key, as for any other.
-    List<EncryptedDataKey> edks = keyring(dynamoDb).onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build()).materials().encryptedDataKeys();
-    NoMatchingDataKeyException none = assertThrows(NoMatchingDataKeyException.class, () -> decrypt(keyring, edks));
+    List<EncryptedDataKey> edks =
+        keyring(dynamoDb)
+            .onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build())
+            .materials()
+            .encryptedDataKeys();
+    NoMatchingDataKeyException none =
+        assertThrows(NoMatchingDataKeyException.class, () -> decrypt(keyring, edks));
     assertEquals(1, none.failures().size());
     assertSame(failure, none.failures().get(0));
 
-    KeyStore noInfo = new Delegating(dynamoDb) {
-      @Override
-      public GetKeyStoreInfoResponse getKeyStoreInfo(GetKeyStoreInfoRequest request) {
-        throw failure;
-      }
-    };
+    KeyStore noInfo =
+        new Delegating(dynamoDb) {
+          @Override
+          public GetKeyStoreInfoResponse getKeyStoreInfo(GetKeyStoreInfoRequest request) {
+            throw failure;
+          }
+        };
     assertSame(failure, assertThrows(CustomerException.class, () -> keyring(noInfo)));
   }
 
-  // The cache identifier binds the logical key store name the store reports, whatever the implementation.
+  // The cache identifier binds the logical key store name the store reports, whatever the
+  // implementation.
   @Test
   void cacheEntriesAreSharedByTheLogicalNameFromGetKeyStoreInfo() {
     CryptographicMaterialsCache shared = MultiThreadedCache.builder().entryCapacity(10).build();
     AtomicInteger reads = new AtomicInteger();
     Delegating sameName = new Delegating(dynamoDb, reads, dynamoDb.getKeyStoreInfo());
-    Delegating otherName = new Delegating(dynamoDb, reads, dynamoDb.getKeyStoreInfo().toBuilder().logicalKeyStoreName("other").build());
-    builder(dynamoDb).cache(shared).partitionId("p").build().onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build());
-    builder(sameName).cache(shared).partitionId("p").build().onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build());
+    Delegating otherName =
+        new Delegating(
+            dynamoDb,
+            reads,
+            dynamoDb.getKeyStoreInfo().toBuilder().logicalKeyStoreName("other").build());
+    builder(dynamoDb)
+        .cache(shared)
+        .partitionId("p")
+        .build()
+        .onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build());
+    builder(sameName)
+        .cache(shared)
+        .partitionId("p")
+        .build()
+        .onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build());
     assertEquals(0, reads.get());
-    builder(otherName).cache(shared).partitionId("p").build().onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build());
+    builder(otherName)
+        .cache(shared)
+        .partitionId("p")
+        .build()
+        .onEncrypt(OnEncryptRequest.builder().materials(encryptionMaterials()).build());
     assertEquals(1, reads.get());
   }
 
   private AwsKmsHierarchicalKeyring.Builder builder(KeyStore store) {
-    return AwsKmsHierarchicalKeyring.builder().keyStore(store).branchKeyId(branchKeyId).ttl(Duration.ofSeconds(600));
+    return AwsKmsHierarchicalKeyring.builder()
+        .keyStore(store)
+        .branchKeyId(branchKeyId)
+        .ttl(Duration.ofSeconds(600));
   }
 
   private AwsKmsHierarchicalKeyring keyring(KeyStore store) {
@@ -159,12 +207,22 @@ class CustomKeyStoreTest {
   }
 
   private static EncryptionMaterials encryptionMaterials() {
-    return EncryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF).encryptionContext(EncryptionContext.of("a", "b")).build();
+    return EncryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF)
+        .encryptionContext(EncryptionContext.of("a", "b"))
+        .build();
   }
 
-  private static SecretBytes decrypt(AwsKmsHierarchicalKeyring keyring, List<EncryptedDataKey> edks) {
-    DecryptionMaterials start = DecryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF).encryptionContext(EncryptionContext.of("a", "b")).build();
-    return keyring.onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(edks).build()).materials().plaintextDataKey().get();
+  private static SecretBytes decrypt(
+      AwsKmsHierarchicalKeyring keyring, List<EncryptedDataKey> edks) {
+    DecryptionMaterials start =
+        DecryptionMaterials.builder(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF)
+            .encryptionContext(EncryptionContext.of("a", "b"))
+            .build();
+    return keyring
+        .onDecrypt(OnDecryptRequest.builder().materials(start).encryptedDataKeys(edks).build())
+        .materials()
+        .plaintextDataKey()
+        .get();
   }
 
   private static final class CustomerException extends RuntimeException {
@@ -172,7 +230,8 @@ class CustomKeyStoreTest {
     private static final long serialVersionUID = 1L;
   }
 
-  // Branch keys held in memory, built from decrypted bytes as a store over any other storage would build them.
+  // Branch keys held in memory, built from decrypted bytes as a store over any other storage would
+  // build them.
   private static final class InMemoryKeyStore implements KeyStore {
 
     private final GetKeyStoreInfoResponse info;
@@ -185,13 +244,13 @@ class CustomKeyStoreTest {
     }
 
     void putActive(BranchKeyMaterials decrypted) {
-      BranchKeyMaterials copy = BranchKeyMaterials
-        .builder()
-        .branchKeyId(decrypted.branchKeyId())
-        .branchKeyVersion(decrypted.branchKeyVersion())
-        .encryptionContext(decrypted.encryptionContext())
-        .branchKey(decrypted.branchKey())
-        .build();
+      BranchKeyMaterials copy =
+          BranchKeyMaterials.builder()
+              .branchKeyId(decrypted.branchKeyId())
+              .branchKeyVersion(decrypted.branchKeyVersion())
+              .encryptionContext(decrypted.encryptionContext())
+              .branchKey(decrypted.branchKey())
+              .build();
       versions.put(copy.branchKeyId() + "/" + copy.branchKeyVersion(), copy);
       activeVersions.put(copy.branchKeyId(), copy.branchKeyVersion());
     }
@@ -199,21 +258,25 @@ class CustomKeyStoreTest {
     @Override
     public GetActiveBranchKeyResponse getActiveBranchKey(GetActiveBranchKeyRequest request) {
       String version = activeVersions.get(request.branchKeyId());
-      return GetActiveBranchKeyResponse.builder().branchKeyMaterials(find(request.branchKeyId(), version)).build();
+      return GetActiveBranchKeyResponse.builder()
+          .branchKeyMaterials(find(request.branchKeyId(), version))
+          .build();
     }
 
     @Override
     public GetBranchKeyVersionResponse getBranchKeyVersion(GetBranchKeyVersionRequest request) {
-      return GetBranchKeyVersionResponse.builder().branchKeyMaterials(find(request.branchKeyId(), request.branchKeyVersion())).build();
+      return GetBranchKeyVersionResponse.builder()
+          .branchKeyMaterials(find(request.branchKeyId(), request.branchKeyVersion()))
+          .build();
     }
 
     void putBeacon(BeaconKeyMaterials decrypted) {
-      BeaconKeyMaterials copy = BeaconKeyMaterials
-        .builder()
-        .beaconKeyIdentifier(decrypted.beaconKeyIdentifier())
-        .encryptionContext(decrypted.encryptionContext())
-        .beaconKey(decrypted.beaconKey().get())
-        .build();
+      BeaconKeyMaterials copy =
+          BeaconKeyMaterials.builder()
+              .beaconKeyIdentifier(decrypted.beaconKeyIdentifier())
+              .encryptionContext(decrypted.encryptionContext())
+              .beaconKey(decrypted.beaconKey().get())
+              .build();
       beaconKeys.put(copy.beaconKeyIdentifier(), copy);
     }
 

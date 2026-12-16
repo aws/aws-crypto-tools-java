@@ -8,14 +8,14 @@ import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.KeyMaterialsAccess;
 
-//= spec/framework/structures.md#structure-3
-//= type=implication
-//# This structure MUST include all of the following fields:
-//#
-//# - [Branch Key](#branch-key)
-//# - [Branch Key Id](#branch-key-id)
-//# - [Branch Key Version](#branch-key-version)
-//# - [Encryption Context](#encryption-context-3)
+// = spec/framework/structures.md#structure-3
+// = type=implication
+// # This structure MUST include all of the following fields:
+// #
+// # - [Branch Key](#branch-key)
+// # - [Branch Key Id](#branch-key-id)
+// # - [Branch Key Version](#branch-key-version)
+// # - [Encryption Context](#encryption-context-3)
 /** One version of a branch key. Immutable. */
 public final class BranchKeyMaterials {
 
@@ -29,11 +29,10 @@ public final class BranchKeyMaterials {
   private final SecretBytes branchKey;
 
   private BranchKeyMaterials(
-    String branchKeyId,
-    String branchKeyVersion,
-    EncryptionContext encryptionContext,
-    SecretBytes branchKey
-  ) {
+      String branchKeyId,
+      String branchKeyVersion,
+      EncryptionContext encryptionContext,
+      SecretBytes branchKey) {
     this.branchKeyId = Objects.requireNonNull(branchKeyId, "branchKeyId");
     this.branchKeyVersion = Objects.requireNonNull(branchKeyVersion, "branchKeyVersion");
     this.encryptionContext = Objects.requireNonNull(encryptionContext, "encryptionContext");
@@ -71,12 +70,10 @@ public final class BranchKeyMaterials {
       return false;
     }
     BranchKeyMaterials that = (BranchKeyMaterials) other;
-    return (
-      branchKeyId.equals(that.branchKeyId) &&
-      branchKeyVersion.equals(that.branchKeyVersion) &&
-      encryptionContext.equals(that.encryptionContext) &&
-      branchKey.contentEquals(that.branchKey)
-    );
+    return (branchKeyId.equals(that.branchKeyId)
+        && branchKeyVersion.equals(that.branchKeyVersion)
+        && encryptionContext.equals(that.encryptionContext)
+        && branchKey.contentEquals(that.branchKey));
   }
 
   @Override
@@ -87,10 +84,13 @@ public final class BranchKeyMaterials {
   /** Id, version, and context keys; never the key. */
   @Override
   public String toString() {
-    return (
-      "BranchKeyMaterials[" + branchKeyId + ", version " + branchKeyVersion +
-      ", context keys " + encryptionContext.keySet() + "]"
-    );
+    return ("BranchKeyMaterials["
+        + branchKeyId
+        + ", version "
+        + branchKeyVersion
+        + ", context keys "
+        + encryptionContext.keySet()
+        + "]");
   }
 
   /** Not thread-safe. Requires every member. */
@@ -120,13 +120,19 @@ public final class BranchKeyMaterials {
       return this;
     }
 
-    /** The decrypted branch key. Copied by {@link #build()}, so the caller keeps ownership of its own. */
+    /**
+     * The decrypted branch key. Copied by {@link #build()}, so the caller keeps ownership of its
+     * own.
+     */
     public Builder branchKey(SecretBytes branchKey) {
       this.branchKey = branchKey;
       return this;
     }
 
-    /** {@link #branchKey(SecretBytes)} from an array, copied now; zero your own array when you no longer need it. */
+    /**
+     * {@link #branchKey(SecretBytes)} from an array, copied now; zero your own array when you no
+     * longer need it.
+     */
     public Builder branchKey(byte[] branchKey) {
       return branchKey(branchKey == null ? null : SecretBytes.copyOf(branchKey));
     }
@@ -144,7 +150,8 @@ public final class BranchKeyMaterials {
       if (branchKey == null) {
         throw new ValidationException("Missing value for required field `branchKey`");
       }
-      return new BranchKeyMaterials(branchKeyId, branchKeyVersion, encryptionContext, branchKey.copy());
+      return new BranchKeyMaterials(
+          branchKeyId, branchKeyVersion, encryptionContext, branchKey.copy());
     }
   }
 }

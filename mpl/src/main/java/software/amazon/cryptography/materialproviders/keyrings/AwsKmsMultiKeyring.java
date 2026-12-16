@@ -19,12 +19,15 @@ import software.amazon.cryptography.materialproviders.internal.KmsMultiKeyrings;
  * Encrypts under a generator KMS key and additional KMS keys; decrypts with any of them.
  * Thread-safe.
  *
- * <p>Behaves as a {@link MultiKeyring} whose generator and children are {@link AwsKmsKeyring}s,
- * one per KMS key, each with the client the client supplier returned for the key's Region while building.
- * A key given as a key id or alias name (not an ARN) has no Region: its client is the one for {@code ""},
- * which {@link ClientSupplier#defaultSupplier()} creates for the SDK's default Region.
+ * <p>Behaves as a {@link MultiKeyring} whose generator and children are {@link AwsKmsKeyring}s, one
+ * per KMS key, each with the client the client supplier returned for the key's Region while
+ * building. A key given as a key id or alias name (not an ARN) has no Region: its client is the one
+ * for {@code ""}, which {@link ClientSupplier#defaultSupplier()} creates for the SDK's default
+ * Region.
  *
- * <p>Specification: <a href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/aws-kms/aws-kms-multi-keyrings.md">AWS KMS multi-keyrings</a>.
+ * <p>Specification: <a
+ * href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/aws-kms/aws-kms-multi-keyrings.md">AWS
+ * KMS multi-keyrings</a>.
  */
 public final class AwsKmsMultiKeyring implements Keyring, AutoCloseable {
 
@@ -39,31 +42,39 @@ public final class AwsKmsMultiKeyring implements Keyring, AutoCloseable {
     this.kmsKeyIds = KmsMultiKeyrings.copy(builder.kmsKeyIds);
     this.clientSupplier = builder.clientSupplier;
     this.grantTokens = grantTokens;
-    this.built = KmsMultiKeyrings.strict(
-      generator,
-      kmsKeyIds,
-      clientSupplier,
-      false,
-      //= spec/framework/aws-kms/aws-kms-multi-keyrings.md#aws-kms-multi-keyring
-      //= type=implication
-      //# If there is a generator input then the generator keyring MUST be a
-      //# [AWS KMS Keyring](aws-kms-keyring.md) initialized with
+    this.built =
+        KmsMultiKeyrings.strict(
+            generator,
+            kmsKeyIds,
+            clientSupplier,
+            false,
+            // = spec/framework/aws-kms/aws-kms-multi-keyrings.md#aws-kms-multi-keyring
+            // = type=implication
+            // # If there is a generator input then the generator keyring MUST be a
+            // # [AWS KMS Keyring](aws-kms-keyring.md) initialized with
 
-      //= spec/framework/aws-kms/aws-kms-multi-keyrings.md#aws-kms-multi-keyring
-      //= type=implication
-      //# If there is a set of child identifiers then a set of [AWS KMS Keyring]
-      //# (aws-kms-keyring.md) MUST be created for each AWS KMS key identifier
-      //# by initializing each keyring with
-      (client, keyId) -> AwsKmsKeyring.builder().kmsKeyId(keyId).kmsClient(client).grantTokens(grantTokens).build(),
-      "generatorKeyring or child Keryings needed to create a multi keyring"
-    );
+            // = spec/framework/aws-kms/aws-kms-multi-keyrings.md#aws-kms-multi-keyring
+            // = type=implication
+            // # If there is a set of child identifiers then a set of [AWS KMS Keyring]
+            // # (aws-kms-keyring.md) MUST be created for each AWS KMS key identifier
+            // # by initializing each keyring with
+            (client, keyId) ->
+                AwsKmsKeyring.builder()
+                    .kmsKeyId(keyId)
+                    .kmsClient(client)
+                    .grantTokens(grantTokens)
+                    .build(),
+            "generatorKeyring or child Keryings needed to create a multi keyring");
   }
 
   public static Builder builder() {
     return new Builder();
   }
 
-  /** The KMS key that generates the data key. Without it the keyring can only add encrypted copies and decrypt. */
+  /**
+   * The KMS key that generates the data key. Without it the keyring can only add encrypted copies
+   * and decrypt.
+   */
   public Optional<String> generator() {
     return Optional.ofNullable(generator);
   }
@@ -84,9 +95,9 @@ public final class AwsKmsMultiKeyring implements Keyring, AutoCloseable {
   }
 
   /**
-   * Closes the clients of the default client supplier, if this keyring created one; a supplied {@code clientSupplier} is not closed.
-   * Optional: it only releases those clients, so a keyring kept for the life of the application needs no close.
-   * Do not use the keyring after closing it.
+   * Closes the clients of the default client supplier, if this keyring created one; a supplied
+   * {@code clientSupplier} is not closed. Optional: it only releases those clients, so a keyring
+   * kept for the life of the application needs no close. Do not use the keyring after closing it.
    */
   @Override
   public void close() {
@@ -104,8 +115,9 @@ public final class AwsKmsMultiKeyring implements Keyring, AutoCloseable {
   }
 
   /**
-   * Not thread-safe.
-   * {@link #build()} throws {@link software.amazon.cryptography.materialproviders.exceptions.ValidationException} for invalid settings.
+   * Not thread-safe. {@link #build()} throws {@link
+   * software.amazon.cryptography.materialproviders.exceptions.ValidationException} for invalid
+   * settings.
    */
   public static final class Builder {
 
@@ -116,7 +128,10 @@ public final class AwsKmsMultiKeyring implements Keyring, AutoCloseable {
 
     private Builder() {}
 
-    /** The KMS key that generates the data key. Without it the keyring can only add encrypted copies and decrypt. */
+    /**
+     * The KMS key that generates the data key. Without it the keyring can only add encrypted copies
+     * and decrypt.
+     */
     public Builder generator(String generator) {
       this.generator = generator;
       return this;
@@ -128,7 +143,10 @@ public final class AwsKmsMultiKeyring implements Keyring, AutoCloseable {
       return this;
     }
 
-    /** The same as {@link #kmsKeyIds(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #kmsKeyIds(Collection)} with these values; a null array is passed on as a
+     * null collection.
+     */
     public Builder kmsKeyIds(String... kmsKeyIds) {
       return kmsKeyIds(kmsKeyIds == null ? null : Arrays.asList(kmsKeyIds));
     }
@@ -145,7 +163,10 @@ public final class AwsKmsMultiKeyring implements Keyring, AutoCloseable {
       return this;
     }
 
-    /** The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as
+     * a null collection.
+     */
     public Builder grantTokens(String... grantTokens) {
       return grantTokens(grantTokens == null ? null : Arrays.asList(grantTokens));
     }

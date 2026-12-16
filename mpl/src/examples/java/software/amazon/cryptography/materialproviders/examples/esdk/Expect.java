@@ -4,7 +4,10 @@ package software.amazon.cryptography.materialproviders.examples.esdk;
 
 import java.util.Arrays;
 
-/** The checks the examples make; the ESDK examples use {@code assert}, which is off unless the JVM runs with -ea. */
+/**
+ * The checks the examples make; the ESDK examples use {@code assert}, which is off unless the JVM
+ * runs with -ea.
+ */
 final class Expect {
 
   private Expect() {}
@@ -29,7 +32,8 @@ final class Expect {
       if (type.isInstance(thrown)) {
         return type.cast(thrown);
       }
-      throw new IllegalStateException("Expected " + type.getSimpleName() + " but got " + thrown, thrown);
+      throw new IllegalStateException(
+          "Expected " + type.getSimpleName() + " but got " + thrown, thrown);
     }
     throw new IllegalStateException("Expected " + type.getSimpleName() + " but nothing was thrown");
   }

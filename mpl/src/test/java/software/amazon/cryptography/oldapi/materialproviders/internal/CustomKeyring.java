@@ -16,9 +16,10 @@ import software.amazon.cryptography.oldapi.materialproviders.model.OnDecryptInpu
 import software.amazon.cryptography.oldapi.materialproviders.model.OnEncryptInput;
 
 /**
- * Test adapter: an old-interface keyring a caller implemented, as a native keyring.
- * Its results are taken as returned, valid or not, so the native checks see them; like the Dafny-based MPL's
- * boundary, a result that cannot be converted (a string that is not UTF-8) fails as an exception from the keyring.
+ * Test adapter: an old-interface keyring a caller implemented, as a native keyring. Its results are
+ * taken as returned, valid or not, so the native checks see them; like the Dafny-based MPL's
+ * boundary, a result that cannot be converted (a string that is not UTF-8) fails as an exception
+ * from the keyring.
  */
 public final class CustomKeyring implements Keyring {
 
@@ -41,11 +42,15 @@ public final class CustomKeyring implements Keyring {
 
   @Override
   public OnEncryptResponse onEncrypt(OnEncryptRequest request) {
-    OnEncryptInput input = OnEncryptInput.builder().materials(Convert.materials(request.materials())).build();
+    OnEncryptInput input =
+        OnEncryptInput.builder().materials(Convert.materials(request.materials())).build();
     try {
-      software.amazon.cryptography.oldapi.materialproviders.model.EncryptionMaterials output = keyring.OnEncrypt(input).materials();
+      software.amazon.cryptography.oldapi.materialproviders.model.EncryptionMaterials output =
+          keyring.OnEncrypt(input).materials();
       Boundary.encryptionMaterials(output);
-      return OnEncryptResponse.builder().materials(MaterialsAccess.encryption(Convert.fields(output))).build();
+      return OnEncryptResponse.builder()
+          .materials(MaterialsAccess.encryption(Convert.fields(output)))
+          .build();
     } catch (RuntimeException e) {
       throw Boundary.crossing(e);
     }
@@ -54,14 +59,22 @@ public final class CustomKeyring implements Keyring {
   @Override
   public OnDecryptResponse onDecrypt(OnDecryptRequest request) {
     List<EncryptedDataKey> edks = new ArrayList<>();
-    for (software.amazon.cryptography.materialproviders.EncryptedDataKey edk : request.encryptedDataKeys()) {
+    for (software.amazon.cryptography.materialproviders.EncryptedDataKey edk :
+        request.encryptedDataKeys()) {
       edks.add(Convert.edk(edk));
     }
-    OnDecryptInput input = OnDecryptInput.builder().materials(Convert.materials(request.materials())).encryptedDataKeys(edks).build();
+    OnDecryptInput input =
+        OnDecryptInput.builder()
+            .materials(Convert.materials(request.materials()))
+            .encryptedDataKeys(edks)
+            .build();
     try {
-      software.amazon.cryptography.oldapi.materialproviders.model.DecryptionMaterials output = keyring.OnDecrypt(input).materials();
+      software.amazon.cryptography.oldapi.materialproviders.model.DecryptionMaterials output =
+          keyring.OnDecrypt(input).materials();
       Boundary.decryptionMaterials(output);
-      return OnDecryptResponse.builder().materials(MaterialsAccess.decryption(Convert.fields(output))).build();
+      return OnDecryptResponse.builder()
+          .materials(MaterialsAccess.decryption(Convert.fields(output)))
+          .build();
     } catch (RuntimeException e) {
       throw Boundary.crossing(e);
     }

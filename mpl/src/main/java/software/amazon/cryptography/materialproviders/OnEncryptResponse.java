@@ -5,8 +5,8 @@ package software.amazon.cryptography.materialproviders;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
- * Output of {@link Keyring#onEncrypt}. Immutable.
- * Holds the materials, not a copy; whoever receives the response owns them.
+ * Output of {@link Keyring#onEncrypt}. Immutable. Holds the materials, not a copy; whoever receives
+ * the response owns them.
  */
 public final class OnEncryptResponse {
 
@@ -25,7 +25,10 @@ public final class OnEncryptResponse {
     return new Builder().materials(materials);
   }
 
-  /** The request's materials with a plaintext data key and this keyring's encrypted copy of it added. */
+  /**
+   * The request's materials with a plaintext data key and this keyring's encrypted copy of it
+   * added.
+   */
   public EncryptionMaterials materials() {
     return materials;
   }

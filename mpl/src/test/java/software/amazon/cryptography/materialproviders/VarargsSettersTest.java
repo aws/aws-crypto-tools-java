@@ -50,7 +50,8 @@ import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
 import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoResponse;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
-// Each varargs setter must behave as its Collection twin: the same values, and the same failure for a null array,
+// Each varargs setter must behave as its Collection twin: the same values, and the same failure for
+// a null array,
 // a null element, or a value the builder rejects.
 class VarargsSettersTest {
 
@@ -60,16 +61,22 @@ class VarargsSettersTest {
   private static final AlgorithmSuite SUITE = EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_NO_KDF;
 
   private static final String[][] TOKENS = {
-    { "t1", "t2" },
+    {"t1", "t2"},
     {},
     null,
-    { "t1", null },
-    { "" },
-    { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11" },
+    {"t1", null},
+    {""},
+    {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"},
   };
-  private static final String[][] KEY_IDS = { { KEY, OTHER_KEY }, {}, null, { KEY, null }, { "" }, { KEY, KEY } };
-  private static final String[][] REGIONS = { { "us-west-2", "us-east-1" }, {}, null, { "us-west-2", null }, { "" }, { "us-west-2", "us-west-2" } };
-  private static final String[][] CONTEXT_KEYS = { { "a" }, { "a", "a", "b" }, {}, null, { "a", null }, { "missing" } };
+  private static final String[][] KEY_IDS = {
+    {KEY, OTHER_KEY}, {}, null, {KEY, null}, {""}, {KEY, KEY}
+  };
+  private static final String[][] REGIONS = {
+    {"us-west-2", "us-east-1"}, {}, null, {"us-west-2", null}, {""}, {"us-west-2", "us-west-2"}
+  };
+  private static final String[][] CONTEXT_KEYS = {
+    {"a"}, {"a", "a", "b"}, {}, null, {"a", null}, {"missing"}
+  };
 
   private final FakeAws aws = FakeAws.start();
   private final KmsClient kms = aws.kmsClient("varargs", REGION);
@@ -85,210 +92,303 @@ class VarargsSettersTest {
   @Test
   void kmsKeyringGrantTokens() {
     matches(
-      TOKENS,
-      t -> AwsKmsKeyring.builder().kmsKeyId(KEY).kmsClient(kms).grantTokens(t).build(),
-      t -> AwsKmsKeyring.builder().kmsKeyId(KEY).kmsClient(kms).grantTokens(t).build(),
-      AwsKmsKeyring::grantTokens
-    );
+        TOKENS,
+        t -> AwsKmsKeyring.builder().kmsKeyId(KEY).kmsClient(kms).grantTokens(t).build(),
+        t -> AwsKmsKeyring.builder().kmsKeyId(KEY).kmsClient(kms).grantTokens(t).build(),
+        AwsKmsKeyring::grantTokens);
     matches(
-      TOKENS,
-      t -> AwsKmsMrkKeyring.builder().kmsKeyId(KEY).kmsClient(kms).grantTokens(t).build(),
-      t -> AwsKmsMrkKeyring.builder().kmsKeyId(KEY).kmsClient(kms).grantTokens(t).build(),
-      AwsKmsMrkKeyring::grantTokens
-    );
+        TOKENS,
+        t -> AwsKmsMrkKeyring.builder().kmsKeyId(KEY).kmsClient(kms).grantTokens(t).build(),
+        t -> AwsKmsMrkKeyring.builder().kmsKeyId(KEY).kmsClient(kms).grantTokens(t).build(),
+        AwsKmsMrkKeyring::grantTokens);
     matches(
-      TOKENS,
-      t -> AwsKmsDiscoveryKeyring.builder().kmsClient(kms).grantTokens(t).build(),
-      t -> AwsKmsDiscoveryKeyring.builder().kmsClient(kms).grantTokens(t).build(),
-      AwsKmsDiscoveryKeyring::grantTokens
-    );
+        TOKENS,
+        t -> AwsKmsDiscoveryKeyring.builder().kmsClient(kms).grantTokens(t).build(),
+        t -> AwsKmsDiscoveryKeyring.builder().kmsClient(kms).grantTokens(t).build(),
+        AwsKmsDiscoveryKeyring::grantTokens);
     matches(
-      TOKENS,
-      t -> AwsKmsMrkDiscoveryKeyring.builder().kmsClient(kms).region(REGION).grantTokens(t).build(),
-      t -> AwsKmsMrkDiscoveryKeyring.builder().kmsClient(kms).region(REGION).grantTokens(t).build(),
-      AwsKmsMrkDiscoveryKeyring::grantTokens
-    );
+        TOKENS,
+        t ->
+            AwsKmsMrkDiscoveryKeyring.builder()
+                .kmsClient(kms)
+                .region(REGION)
+                .grantTokens(t)
+                .build(),
+        t ->
+            AwsKmsMrkDiscoveryKeyring.builder()
+                .kmsClient(kms)
+                .region(REGION)
+                .grantTokens(t)
+                .build(),
+        AwsKmsMrkDiscoveryKeyring::grantTokens);
   }
 
   @Test
   void asymmetricKmsKeyringGrantTokens() {
     matches(
-      TOKENS,
-      t -> rsa().grantTokens(t).build(),
-      t -> rsa().grantTokens(t).build(),
-      AwsKmsRsaKeyring::grantTokens
-    );
+        TOKENS,
+        t -> rsa().grantTokens(t).build(),
+        t -> rsa().grantTokens(t).build(),
+        AwsKmsRsaKeyring::grantTokens);
     matches(
-      TOKENS,
-      t -> ecdh().grantTokens(t).build(),
-      t -> ecdh().grantTokens(t).build(),
-      AwsKmsEcdhKeyring::grantTokens
-    );
+        TOKENS,
+        t -> ecdh().grantTokens(t).build(),
+        t -> ecdh().grantTokens(t).build(),
+        AwsKmsEcdhKeyring::grantTokens);
   }
 
   @Test
   void multiKeyringKeyIdsAndGrantTokens() {
     matches(
-      KEY_IDS,
-      ids -> AwsKmsMultiKeyring.builder().clientSupplier(region -> kms).kmsKeyIds(ids).build(),
-      ids -> AwsKmsMultiKeyring.builder().clientSupplier(region -> kms).kmsKeyIds(ids).build(),
-      AwsKmsMultiKeyring::kmsKeyIds
-    );
+        KEY_IDS,
+        ids -> AwsKmsMultiKeyring.builder().clientSupplier(region -> kms).kmsKeyIds(ids).build(),
+        ids -> AwsKmsMultiKeyring.builder().clientSupplier(region -> kms).kmsKeyIds(ids).build(),
+        AwsKmsMultiKeyring::kmsKeyIds);
     matches(
-      TOKENS,
-      t -> AwsKmsMultiKeyring.builder().clientSupplier(region -> kms).generator(KEY).grantTokens(t).build(),
-      t -> AwsKmsMultiKeyring.builder().clientSupplier(region -> kms).generator(KEY).grantTokens(t).build(),
-      AwsKmsMultiKeyring::grantTokens
-    );
+        TOKENS,
+        t ->
+            AwsKmsMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .generator(KEY)
+                .grantTokens(t)
+                .build(),
+        t ->
+            AwsKmsMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .generator(KEY)
+                .grantTokens(t)
+                .build(),
+        AwsKmsMultiKeyring::grantTokens);
     matches(
-      KEY_IDS,
-      ids -> AwsKmsMrkMultiKeyring.builder().clientSupplier(region -> kms).kmsKeyIds(ids).build(),
-      ids -> AwsKmsMrkMultiKeyring.builder().clientSupplier(region -> kms).kmsKeyIds(ids).build(),
-      AwsKmsMrkMultiKeyring::kmsKeyIds
-    );
+        KEY_IDS,
+        ids -> AwsKmsMrkMultiKeyring.builder().clientSupplier(region -> kms).kmsKeyIds(ids).build(),
+        ids -> AwsKmsMrkMultiKeyring.builder().clientSupplier(region -> kms).kmsKeyIds(ids).build(),
+        AwsKmsMrkMultiKeyring::kmsKeyIds);
     matches(
-      TOKENS,
-      t -> AwsKmsMrkMultiKeyring.builder().clientSupplier(region -> kms).generator(KEY).grantTokens(t).build(),
-      t -> AwsKmsMrkMultiKeyring.builder().clientSupplier(region -> kms).generator(KEY).grantTokens(t).build(),
-      AwsKmsMrkMultiKeyring::grantTokens
-    );
+        TOKENS,
+        t ->
+            AwsKmsMrkMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .generator(KEY)
+                .grantTokens(t)
+                .build(),
+        t ->
+            AwsKmsMrkMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .generator(KEY)
+                .grantTokens(t)
+                .build(),
+        AwsKmsMrkMultiKeyring::grantTokens);
   }
 
   @Test
   void discoveryMultiKeyringRegionsAndGrantTokens() {
     matches(
-      REGIONS,
-      r -> AwsKmsDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(r).build(),
-      r -> AwsKmsDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(r).build(),
-      AwsKmsDiscoveryMultiKeyring::regions
-    );
+        REGIONS,
+        r -> AwsKmsDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(r).build(),
+        r -> AwsKmsDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(r).build(),
+        AwsKmsDiscoveryMultiKeyring::regions);
     matches(
-      TOKENS,
-      t -> AwsKmsDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(REGION).grantTokens(t).build(),
-      t -> AwsKmsDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(REGION).grantTokens(t).build(),
-      AwsKmsDiscoveryMultiKeyring::grantTokens
-    );
+        TOKENS,
+        t ->
+            AwsKmsDiscoveryMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .regions(REGION)
+                .grantTokens(t)
+                .build(),
+        t ->
+            AwsKmsDiscoveryMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .regions(REGION)
+                .grantTokens(t)
+                .build(),
+        AwsKmsDiscoveryMultiKeyring::grantTokens);
     matches(
-      REGIONS,
-      r -> AwsKmsMrkDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(r).build(),
-      r -> AwsKmsMrkDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(r).build(),
-      AwsKmsMrkDiscoveryMultiKeyring::regions
-    );
+        REGIONS,
+        r ->
+            AwsKmsMrkDiscoveryMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .regions(r)
+                .build(),
+        r ->
+            AwsKmsMrkDiscoveryMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .regions(r)
+                .build(),
+        AwsKmsMrkDiscoveryMultiKeyring::regions);
     matches(
-      TOKENS,
-      t -> AwsKmsMrkDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(REGION).grantTokens(t).build(),
-      t -> AwsKmsMrkDiscoveryMultiKeyring.builder().clientSupplier(region -> kms).regions(REGION).grantTokens(t).build(),
-      AwsKmsMrkDiscoveryMultiKeyring::grantTokens
-    );
+        TOKENS,
+        t ->
+            AwsKmsMrkDiscoveryMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .regions(REGION)
+                .grantTokens(t)
+                .build(),
+        t ->
+            AwsKmsMrkDiscoveryMultiKeyring.builder()
+                .clientSupplier(region -> kms)
+                .regions(REGION)
+                .grantTokens(t)
+                .build(),
+        AwsKmsMrkDiscoveryMultiKeyring::grantTokens);
   }
 
   @Test
   void multiKeyringChildKeyrings() {
     Keyring a = aes("a");
     Keyring b = aes("b");
-    Keyring[][] children = { { a, b }, {}, null, { a, null } };
+    Keyring[][] children = {{a, b}, {}, null, {a, null}};
     matches(
-      children,
-      c -> MultiKeyring.builder().generator(aes("g")).childKeyrings(c).build(),
-      c -> MultiKeyring.builder().generator(aes("g")).childKeyrings(c).build(),
-      MultiKeyring::childKeyrings
-    );
+        children,
+        c -> MultiKeyring.builder().generator(aes("g")).childKeyrings(c).build(),
+        c -> MultiKeyring.builder().generator(aes("g")).childKeyrings(c).build(),
+        MultiKeyring::childKeyrings);
     // With no generator, the children are what makes the keyring valid.
     matches(
-      children,
-      c -> MultiKeyring.builder().childKeyrings(c).build(),
-      c -> MultiKeyring.builder().childKeyrings(c).build(),
-      MultiKeyring::childKeyrings
-    );
+        children,
+        c -> MultiKeyring.builder().childKeyrings(c).build(),
+        c -> MultiKeyring.builder().childKeyrings(c).build(),
+        MultiKeyring::childKeyrings);
   }
 
   @Test
   void branchKeyStoreGrantTokens() {
-    matches(TOKENS, t -> store().grantTokens(t).build(), t -> store().grantTokens(t).build(), s -> {
-      try (DynamoDbKeyStore closing = s) {
-        return closing.getKeyStoreInfo().grantTokens();
-      }
-    });
+    matches(
+        TOKENS,
+        t -> store().grantTokens(t).build(),
+        t -> store().grantTokens(t).build(),
+        s -> {
+          try (DynamoDbKeyStore closing = s) {
+            return closing.getKeyStoreInfo().grantTokens();
+          }
+        });
   }
 
   @Test
   void keyStoreInfoGrantTokens() {
-    matches(TOKENS, t -> info().grantTokens(t).build(), t -> info().grantTokens(t).build(), GetKeyStoreInfoResponse::grantTokens);
+    matches(
+        TOKENS,
+        t -> info().grantTokens(t).build(),
+        t -> info().grantTokens(t).build(),
+        GetKeyStoreInfoResponse::grantTokens);
   }
 
   private static GetKeyStoreInfoResponse.Builder info() {
-    return GetKeyStoreInfoResponse.builder().keyStoreId("id").keyStoreName("table").logicalKeyStoreName("logical").kmsConfiguration(KmsConfiguration.discovery());
+    return GetKeyStoreInfoResponse.builder()
+        .keyStoreId("id")
+        .keyStoreName("table")
+        .logicalKeyStoreName("logical")
+        .kmsConfiguration(KmsConfiguration.discovery());
   }
 
   @Test
   void requiredEncryptionContextKeys() {
-    CryptographicMaterialsManager underlying = DefaultCryptographicMaterialsManager.create(aes("a"));
+    CryptographicMaterialsManager underlying =
+        DefaultCryptographicMaterialsManager.create(aes("a"));
     matches(
-      CONTEXT_KEYS,
-      k -> RequiredEncryptionContextCryptographicMaterialsManager.builder().underlyingCmm(underlying).requiredEncryptionContextKeys(k).build(),
-      k -> RequiredEncryptionContextCryptographicMaterialsManager.builder().underlyingCmm(underlying).requiredEncryptionContextKeys(k).build(),
-      RequiredEncryptionContextCryptographicMaterialsManager::requiredEncryptionContextKeys
-    );
+        CONTEXT_KEYS,
+        k ->
+            RequiredEncryptionContextCryptographicMaterialsManager.builder()
+                .underlyingCmm(underlying)
+                .requiredEncryptionContextKeys(k)
+                .build(),
+        k ->
+            RequiredEncryptionContextCryptographicMaterialsManager.builder()
+                .underlyingCmm(underlying)
+                .requiredEncryptionContextKeys(k)
+                .build(),
+        RequiredEncryptionContextCryptographicMaterialsManager::requiredEncryptionContextKeys);
     EncryptionContext context = EncryptionContext.of("a", "1", "b", "2");
     matches(
-      CONTEXT_KEYS,
-      k -> EncryptionMaterials.builder(SUITE).encryptionContext(context).requiredEncryptionContextKeys(k).build(),
-      k -> EncryptionMaterials.builder(SUITE).encryptionContext(context).requiredEncryptionContextKeys(k).build(),
-      EncryptionMaterials::requiredEncryptionContextKeys
-    );
+        CONTEXT_KEYS,
+        k ->
+            EncryptionMaterials.builder(SUITE)
+                .encryptionContext(context)
+                .requiredEncryptionContextKeys(k)
+                .build(),
+        k ->
+            EncryptionMaterials.builder(SUITE)
+                .encryptionContext(context)
+                .requiredEncryptionContextKeys(k)
+                .build(),
+        EncryptionMaterials::requiredEncryptionContextKeys);
     matches(
-      CONTEXT_KEYS,
-      k -> DecryptionMaterials.builder(SUITE).encryptionContext(context).requiredEncryptionContextKeys(k).build(),
-      k -> DecryptionMaterials.builder(SUITE).encryptionContext(context).requiredEncryptionContextKeys(k).build(),
-      DecryptionMaterials::requiredEncryptionContextKeys
-    );
+        CONTEXT_KEYS,
+        k ->
+            DecryptionMaterials.builder(SUITE)
+                .encryptionContext(context)
+                .requiredEncryptionContextKeys(k)
+                .build(),
+        k ->
+            DecryptionMaterials.builder(SUITE)
+                .encryptionContext(context)
+                .requiredEncryptionContextKeys(k)
+                .build(),
+        DecryptionMaterials::requiredEncryptionContextKeys);
     matches(
-      CONTEXT_KEYS,
-      k -> GetEncryptionMaterialsRequest.builder().encryptionContext(context).commitmentPolicy(EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT).requiredEncryptionContextKeys(k).build(),
-      k -> GetEncryptionMaterialsRequest.builder().encryptionContext(context).commitmentPolicy(EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT).requiredEncryptionContextKeys(k).build(),
-      GetEncryptionMaterialsRequest::requiredEncryptionContextKeys
-    );
+        CONTEXT_KEYS,
+        k ->
+            GetEncryptionMaterialsRequest.builder()
+                .encryptionContext(context)
+                .commitmentPolicy(EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
+                .requiredEncryptionContextKeys(k)
+                .build(),
+        k ->
+            GetEncryptionMaterialsRequest.builder()
+                .encryptionContext(context)
+                .commitmentPolicy(EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
+                .requiredEncryptionContextKeys(k)
+                .build(),
+        GetEncryptionMaterialsRequest::requiredEncryptionContextKeys);
   }
 
   @Test
   void encryptedDataKeys() {
-    EncryptedDataKey first = EncryptedDataKey.builder()
-        .keyProviderId("p")
-        .keyProviderInfo(new byte[] { 1 })
-        .ciphertext(new byte[] { 2 })
-        .build();
-    EncryptedDataKey second = EncryptedDataKey.builder()
-        .keyProviderId("q")
-        .keyProviderInfo(new byte[] { 3 })
-        .ciphertext(new byte[] { 4 })
-        .build();
-    EncryptedDataKey[][] keys = { { first, second }, {}, null, { first, null } };
+    EncryptedDataKey first =
+        EncryptedDataKey.builder()
+            .keyProviderId("p")
+            .keyProviderInfo(new byte[] {1})
+            .ciphertext(new byte[] {2})
+            .build();
+    EncryptedDataKey second =
+        EncryptedDataKey.builder()
+            .keyProviderId("q")
+            .keyProviderInfo(new byte[] {3})
+            .ciphertext(new byte[] {4})
+            .build();
+    EncryptedDataKey[][] keys = {{first, second}, {}, null, {first, null}};
     DecryptionMaterials materials = DecryptionMaterials.builder(SUITE).build();
     matches(
-      keys,
-      k -> OnDecryptRequest.builder().materials(materials).encryptedDataKeys(k).build(),
-      k -> OnDecryptRequest.builder().materials(materials).encryptedDataKeys(k).build(),
-      OnDecryptRequest::encryptedDataKeys
-    );
+        keys,
+        k -> OnDecryptRequest.builder().materials(materials).encryptedDataKeys(k).build(),
+        k -> OnDecryptRequest.builder().materials(materials).encryptedDataKeys(k).build(),
+        OnDecryptRequest::encryptedDataKeys);
     matches(
-      keys,
-      k -> decryptMaterials().encryptedDataKeys(k).build(),
-      k -> decryptMaterials().encryptedDataKeys(k).build(),
-      DecryptMaterialsRequest::encryptedDataKeys
-    );
+        keys,
+        k -> decryptMaterials().encryptedDataKeys(k).build(),
+        k -> decryptMaterials().encryptedDataKeys(k).build(),
+        DecryptMaterialsRequest::encryptedDataKeys);
   }
 
-  // Keeps the cases above complete: a new Collection setter changes the count, and one without a varargs twin fails.
+  // Keeps the cases above complete: a new Collection setter changes the count, and one without a
+  // varargs twin fails.
   @Test
-  void everyCollectionSetterHasAVarargsTwin() throws IOException, URISyntaxException, ClassNotFoundException {
-    Path classes = Paths.get(Keyring.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+  void everyCollectionSetterHasAVarargsTwin()
+      throws IOException, URISyntaxException, ClassNotFoundException {
+    Path classes =
+        Paths.get(Keyring.class.getProtectionDomain().getCodeSource().getLocation().toURI());
     List<String> builders;
     try (Stream<Path> files = Files.walk(classes)) {
-      builders = files
-        .map(file -> classes.relativize(file).toString())
-        .filter(name -> name.endsWith("$Builder.class") && !name.contains("internal"))
-        .map(name -> name.substring(0, name.length() - ".class".length()).replace('/', '.').replace('\\', '.'))
-        .collect(Collectors.toList());
+      builders =
+          files
+              .map(file -> classes.relativize(file).toString())
+              .filter(name -> name.endsWith("$Builder.class") && !name.contains("internal"))
+              .map(
+                  name ->
+                      name.substring(0, name.length() - ".class".length())
+                          .replace('/', '.')
+                          .replace('\\', '.'))
+              .collect(Collectors.toList());
     }
     List<String> setters = new ArrayList<>();
     List<String> missing = new ArrayList<>();
@@ -322,8 +422,13 @@ class VarargsSettersTest {
     return (Class<?>) argument;
   }
 
-  // For each case, the array overload and the Collection overload either produce equal views or fail alike.
-  private static <E, T> void matches(E[][] cases, Function<E[], T> withArray, Function<List<E>, T> withCollection, Function<T, ?> view) {
+  // For each case, the array overload and the Collection overload either produce equal views or
+  // fail alike.
+  private static <E, T> void matches(
+      E[][] cases,
+      Function<E[], T> withArray,
+      Function<List<E>, T> withCollection,
+      Function<T, ?> view) {
     boolean anyFailure = false;
     for (E[] values : cases) {
       List<E> collection = values == null ? null : Arrays.asList(values);
@@ -369,38 +474,44 @@ class VarargsSettersTest {
   }
 
   private AwsKmsRsaKeyring.Builder rsa() {
-    return AwsKmsRsaKeyring.builder().kmsKeyId(rsaKey).encryptionAlgorithm(EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256).kmsClient(kms);
+    return AwsKmsRsaKeyring.builder()
+        .kmsKeyId(rsaKey)
+        .encryptionAlgorithm(EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256)
+        .kmsClient(kms);
   }
 
   private AwsKmsEcdhKeyring.Builder ecdh() {
     return AwsKmsEcdhKeyring.builder()
-      .keyAgreementScheme(KmsEcdhKeyAgreementScheme.kmsPublicKeyDiscovery().recipientKmsIdentifier(eccKey).build())
-      .curveSpec(EcdhCurveSpec.ECC_NIST_P256)
-      .kmsClient(kms);
+        .keyAgreementScheme(
+            KmsEcdhKeyAgreementScheme.kmsPublicKeyDiscovery()
+                .recipientKmsIdentifier(eccKey)
+                .build())
+        .curveSpec(EcdhCurveSpec.ECC_NIST_P256)
+        .kmsClient(kms);
   }
 
   private DynamoDbKeyStore.Builder store() {
     return DynamoDbKeyStore.builder()
-      .ddbTableName("KeyStoreTable")
-      .logicalKeyStoreName("logical")
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(KEY))
-      .kmsClient(kms)
-      .ddbClient(aws.dynamoDbClient("varargs", REGION));
+        .ddbTableName("KeyStoreTable")
+        .logicalKeyStoreName("logical")
+        .kmsConfiguration(KmsConfiguration.kmsKeyArn(KEY))
+        .kmsClient(kms)
+        .ddbClient(aws.dynamoDbClient("varargs", REGION));
   }
 
   private static DecryptMaterialsRequest.Builder decryptMaterials() {
     return DecryptMaterialsRequest.builder()
-      .algorithmSuite(SUITE)
-      .commitmentPolicy(EsdkCommitmentPolicy.FORBID_ENCRYPT_ALLOW_DECRYPT)
-      .encryptionContext(EncryptionContext.empty());
+        .algorithmSuite(SUITE)
+        .commitmentPolicy(EsdkCommitmentPolicy.FORBID_ENCRYPT_ALLOW_DECRYPT)
+        .encryptionContext(EncryptionContext.empty());
   }
 
   private static RawAesKeyring aes(String name) {
     return RawAesKeyring.builder()
-      .keyNamespace("ns")
-      .keyName(name)
-      .wrappingKey(SecretBytes.copyOf(new byte[32]))
-      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-      .build();
+        .keyNamespace("ns")
+        .keyName(name)
+        .wrappingKey(SecretBytes.copyOf(new byte[32]))
+        .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+        .build();
   }
 }

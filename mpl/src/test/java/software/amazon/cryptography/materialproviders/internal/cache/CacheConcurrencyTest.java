@@ -43,38 +43,40 @@ class CacheConcurrencyTest {
     for (CacheEngine<String> cache : threadSafe(4)) {
       List<Callable<Integer>> tasks = new ArrayList<>();
       for (int t = 0; t < THREADS; t++) {
-        tasks.add(() -> {
-          int hits = 0;
-          ThreadLocalRandom random = ThreadLocalRandom.current();
-          for (int i = 0; i < 2000; i++) {
-            String id = "k" + random.nextInt(8);
-            switch (random.nextInt(4)) {
-              case 0:
-                cache.put(key(id), id + ":" + i, Long.MAX_VALUE);
-                break;
-              case 1:
-                cache.remove(key(id));
-                break;
-              case 2:
-                cache.retainIf(key(id), value -> value.startsWith(id + ":"));
-                break;
-              default:
-                Lookup<String> lookup;
-                try {
-                  lookup = cache.get(key(id));
-                } catch (ThrottlingException e) {
-                  // Another caller refetched the key while this one waited, so the wait outlived inFlightTtl.
-                  continue;
+        tasks.add(
+            () -> {
+              int hits = 0;
+              ThreadLocalRandom random = ThreadLocalRandom.current();
+              for (int i = 0; i < 2000; i++) {
+                String id = "k" + random.nextInt(8);
+                switch (random.nextInt(4)) {
+                  case 0:
+                    cache.put(key(id), id + ":" + i, Long.MAX_VALUE);
+                    break;
+                  case 1:
+                    cache.remove(key(id));
+                    break;
+                  case 2:
+                    cache.retainIf(key(id), value -> value.startsWith(id + ":"));
+                    break;
+                  default:
+                    Lookup<String> lookup;
+                    try {
+                      lookup = cache.get(key(id));
+                    } catch (ThrottlingException e) {
+                      // Another caller refetched the key while this one waited, so the wait
+                      // outlived inFlightTtl.
+                      continue;
+                    }
+                    if (lookup.isHit()) {
+                      // Never another key's value.
+                      assertTrue(lookup.value().startsWith(id + ":"), lookup.value());
+                      hits++;
+                    }
                 }
-                if (lookup.isHit()) {
-                  // Never another key's value.
-                  assertTrue(lookup.value().startsWith(id + ":"), lookup.value());
-                  hits++;
-                }
-            }
-          }
-          return hits;
-        });
+              }
+              return hits;
+            });
       }
       int hits = 0;
       for (Future<Integer> result : pool.invokeAll(tasks)) {
@@ -96,16 +98,18 @@ class CacheConcurrencyTest {
   void oneCallerFetchesAMissingEntry() throws Exception {
     StormTracker<String> st = new StormTracker<>(StormSettings.of(settings().build()), clock);
     AtomicInteger fetches = new AtomicInteger();
-    List<Future<String>> results = everyone(() -> {
-      Lookup<String> lookup = st.get(key("k"));
-      if (lookup.isHit()) {
-        return lookup.value();
-      }
-      fetches.incrementAndGet();
-      TimeUnit.MILLISECONDS.sleep(50);
-      st.put(key("k"), "fetched", 1000);
-      return "fetched";
-    });
+    List<Future<String>> results =
+        everyone(
+            () -> {
+              Lookup<String> lookup = st.get(key("k"));
+              if (lookup.isHit()) {
+                return lookup.value();
+              }
+              fetches.incrementAndGet();
+              TimeUnit.MILLISECONDS.sleep(50);
+              st.put(key("k"), "fetched", 1000);
+              return "fetched";
+            });
     for (Future<String> result : results) {
       assertEquals("fetched", result.get(30, TimeUnit.SECONDS));
     }
@@ -119,15 +123,17 @@ class CacheConcurrencyTest {
     st.put(key("k"), "old", 10 + 5);
     AtomicInteger refreshes = new AtomicInteger();
     AtomicInteger olds = new AtomicInteger();
-    List<Future<String>> results = everyone(() -> {
-      Lookup<String> lookup = st.get(key("k"));
-      if (lookup.isHit()) {
-        olds.incrementAndGet();
-        return lookup.value();
-      }
-      refreshes.incrementAndGet();
-      return "refresh";
-    });
+    List<Future<String>> results =
+        everyone(
+            () -> {
+              Lookup<String> lookup = st.get(key("k"));
+              if (lookup.isHit()) {
+                olds.incrementAndGet();
+                return lookup.value();
+              }
+              refreshes.incrementAndGet();
+              return "refresh";
+            });
     for (Future<String> result : results) {
       result.get(30, TimeUnit.SECONDS);
     }
@@ -139,27 +145,30 @@ class CacheConcurrencyTest {
   @Test
   void fetchesStayWithinFanOut() throws Exception {
     int fanOut = 3;
-    StormTracker<String> st = new StormTracker<>(StormSettings.of(settings().fanOut(fanOut).build()), clock);
+    StormTracker<String> st =
+        new StormTracker<>(StormSettings.of(settings().fanOut(fanOut).build()), clock);
     AtomicInteger running = new AtomicInteger();
     AtomicInteger maxRunning = new AtomicInteger();
     AtomicInteger fetches = new AtomicInteger();
     AtomicInteger next = new AtomicInteger();
-    List<Future<String>> results = everyone(() -> {
-      String id = "k" + (next.getAndIncrement() % 12);
-      while (true) {
-        Lookup<String> lookup = st.get(key(id));
-        if (lookup.isHit()) {
-          return lookup.value();
-        }
-        fetches.incrementAndGet();
-        int now = running.incrementAndGet();
-        maxRunning.accumulateAndGet(now, Math::max);
-        TimeUnit.MILLISECONDS.sleep(20);
-        // Count the fetch as finished before the put frees its slot.
-        running.decrementAndGet();
-        st.put(key(id), id, 1000);
-      }
-    });
+    List<Future<String>> results =
+        everyone(
+            () -> {
+              String id = "k" + (next.getAndIncrement() % 12);
+              while (true) {
+                Lookup<String> lookup = st.get(key(id));
+                if (lookup.isHit()) {
+                  return lookup.value();
+                }
+                fetches.incrementAndGet();
+                int now = running.incrementAndGet();
+                maxRunning.accumulateAndGet(now, Math::max);
+                TimeUnit.MILLISECONDS.sleep(20);
+                // Count the fetch as finished before the put frees its slot.
+                running.decrementAndGet();
+                st.put(key(id), id, 1000);
+              }
+            });
     for (Future<String> result : results) {
       assertTrue(result.get(60, TimeUnit.SECONDS).startsWith("k"));
     }
@@ -173,11 +182,11 @@ class CacheConcurrencyTest {
     List<Future<T>> results = new ArrayList<>();
     for (int t = 0; t < THREADS; t++) {
       results.add(
-        pool.submit(() -> {
-          start.await();
-          return task.call();
-        })
-      );
+          pool.submit(
+              () -> {
+                start.await();
+                return task.call();
+              }));
     }
     start.countDown();
     return results;
@@ -186,27 +195,28 @@ class CacheConcurrencyTest {
   private List<CacheEngine<String>> threadSafe(int entryCapacity) {
     List<CacheEngine<String>> caches = new ArrayList<>();
     caches.add(Caches.multiThreaded(entryCapacity, 1, clock));
-    // On the system clock with 5 ms windows: a caller for a key nobody puts again waits at most 5 ms.
-    StormTrackingCache shortWindows = settings()
-      .entryCapacity(entryCapacity)
-      .gracePeriod(Duration.ofMillis(5))
-      .graceInterval(Duration.ofMillis(5))
-      .inFlightTtl(Duration.ofMillis(5))
-      .sleep(Duration.ofMillis(1))
-      .build();
+    // On the system clock with 5 ms windows: a caller for a key nobody puts again waits at most 5
+    // ms.
+    StormTrackingCache shortWindows =
+        settings()
+            .entryCapacity(entryCapacity)
+            .gracePeriod(Duration.ofMillis(5))
+            .graceInterval(Duration.ofMillis(5))
+            .inFlightTtl(Duration.ofMillis(5))
+            .sleep(Duration.ofMillis(1))
+            .build();
     caches.add(new StormTracker<>(StormSettings.of(shortWindows), CacheClock.SYSTEM));
     return caches;
   }
 
   // Wide grace and in-flight windows, so the frozen clock never ends a flight.
   private static StormTrackingCache.Builder settings() {
-    return StormTrackingCache
-      .builder()
-      .entryCapacity(100)
-      .gracePeriod(Duration.ofMillis(10_000))
-      .graceInterval(Duration.ofMillis(10_000))
-      .inFlightTtl(Duration.ofMillis(10_000))
-      .fanOut(20)
-      .sleep(Duration.ofMillis(5));
+    return StormTrackingCache.builder()
+        .entryCapacity(100)
+        .gracePeriod(Duration.ofMillis(10_000))
+        .graceInterval(Duration.ofMillis(10_000))
+        .inFlightTtl(Duration.ofMillis(10_000))
+        .fanOut(20)
+        .sleep(Duration.ofMillis(5));
   }
 }

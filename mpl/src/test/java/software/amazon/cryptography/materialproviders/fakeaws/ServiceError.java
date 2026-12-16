@@ -6,9 +6,9 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
- * An AWS JSON protocol error response: HTTP 400 with {@code __type} and a message.
- * The fakes throw it to reject a request; tests pass one to {@code fail(...)} to inject a failure.
- * The AWS SDK maps {@code type} to its modeled exception class, or to the service's base exception.
+ * An AWS JSON protocol error response: HTTP 400 with {@code __type} and a message. The fakes throw
+ * it to reject a request; tests pass one to {@code fail(...)} to inject a failure. The AWS SDK maps
+ * {@code type} to its modeled exception class, or to the service's base exception.
  */
 public final class ServiceError extends RuntimeException {
 
@@ -44,7 +44,9 @@ public final class ServiceError extends RuntimeException {
     return of("AccessDeniedException", message);
   }
 
-  /** {@code ThrottlingException}; the fake's clients have retries disabled, so the caller sees it. */
+  /**
+   * {@code ThrottlingException}; the fake's clients have retries disabled, so the caller sees it.
+   */
   public static ServiceError throttling(String message) {
     return of("ThrottlingException", message);
   }

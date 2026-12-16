@@ -13,6 +13,8 @@ public final class UserAgent {
   private UserAgent() {}
 
   public static ClientOverrideConfiguration overrideConfiguration() {
-    return ClientOverrideConfiguration.builder().putAdvancedOption(SdkAdvancedClientOption.USER_AGENT_SUFFIX, SUFFIX).build();
+    return ClientOverrideConfiguration.builder()
+        .putAdvancedOption(SdkAdvancedClientOption.USER_AGENT_SUFFIX, SUFFIX)
+        .build();
   }
 }

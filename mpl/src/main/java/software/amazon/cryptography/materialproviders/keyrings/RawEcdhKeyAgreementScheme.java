@@ -10,16 +10,19 @@ import software.amazon.cryptography.materialproviders.internal.KeyringNames;
 import software.amazon.cryptography.materialproviders.internal.primitives.Pem;
 
 /**
- * Which keys a {@link RawEcdhKeyring} holds. Build one with the builder each static method returns; there are no other kinds.
- * Private keys are UTF-8 PEM (PKCS #8); public keys are DER (X.509 SubjectPublicKeyInfo); both are copied.
- * The setters that take JCA keys encode them that way, so a keyring behaves as with those bytes;
- * they throw {@link ValidationException} for a key with no encoding.
- * {@code build()} throws {@link ValidationException} for a missing key; {@link RawEcdhKeyring.Builder#build()} checks the keys themselves.
- * Immutable.
+ * Which keys a {@link RawEcdhKeyring} holds. Build one with the builder each static method returns;
+ * there are no other kinds. Private keys are UTF-8 PEM (PKCS #8); public keys are DER (X.509
+ * SubjectPublicKeyInfo); both are copied. The setters that take JCA keys encode them that way, so a
+ * keyring behaves as with those bytes; they throw {@link ValidationException} for a key with no
+ * encoding. {@code build()} throws {@link ValidationException} for a missing key; {@link
+ * RawEcdhKeyring.Builder#build()} checks the keys themselves. Immutable.
  */
 public abstract class RawEcdhKeyAgreementScheme {
 
-  /** The kinds, for {@code switch}. More constants may be added; a {@code switch} needs a {@code default} branch. */
+  /**
+   * The kinds, for {@code switch}. More constants may be added; a {@code switch} needs a {@code
+   * default} branch.
+   */
   public enum Kind {
     RAW_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY,
     EPHEMERAL_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY,
@@ -34,7 +37,9 @@ public abstract class RawEcdhKeyAgreementScheme {
     this.recipientPublicKey = recipientPublicKey;
   }
 
-  /** A fixed sender key pair and recipient public key; encrypts and decrypts. Requires both keys. */
+  /**
+   * A fixed sender key pair and recipient public key; encrypts and decrypts. Requires both keys.
+   */
   public static RawPrivateKeyToStaticPublicKeyBuilder rawPrivateKeyToStaticPublicKey() {
     return new RawPrivateKeyToStaticPublicKeyBuilder();
   }
@@ -44,14 +49,20 @@ public abstract class RawEcdhKeyAgreementScheme {
     return new EphemeralPrivateKeyToStaticPublicKeyBuilder();
   }
 
-  /** The recipient's private key; decrypts any message addressed to it, encrypts nothing. Requires the private key. */
+  /**
+   * The recipient's private key; decrypts any message addressed to it, encrypts nothing. Requires
+   * the private key.
+   */
   public static PublicKeyDiscoveryBuilder publicKeyDiscovery() {
     return new PublicKeyDiscoveryBuilder();
   }
 
   public abstract Kind kind();
 
-  /** The sender's static private key, or for discovery the recipient's; null for ephemeral. Not a copy. */
+  /**
+   * The sender's static private key, or for discovery the recipient's; null for ephemeral. Not a
+   * copy.
+   */
   SecretBytes privateKey() {
     return privateKey;
   }
@@ -61,8 +72,10 @@ public abstract class RawEcdhKeyAgreementScheme {
     return recipientPublicKey;
   }
 
-  // A builder's private key. The caller owns a SecretBytes it sets; the builder owns the copy it makes of a byte[] or JCA key,
-  // and destroys that copy when the key is replaced. Null is a missing key; build() copies whichever is set.
+  // A builder's private key. The caller owns a SecretBytes it sets; the builder owns the copy it
+  // makes of a byte[] or JCA key,
+  // and destroys that copy when the key is replaced. Null is a missing key; build() copies
+  // whichever is set.
   private static final class PrivateKeySetting {
 
     private SecretBytes key;
@@ -98,8 +111,8 @@ public abstract class RawEcdhKeyAgreementScheme {
   }
 
   /**
-   * Not thread-safe. A key set as {@code byte[]} or {@code PrivateKey} is copied into the builder, which keeps that copy
-   * until the key is set again or the builder is garbage collected.
+   * Not thread-safe. A key set as {@code byte[]} or {@code PrivateKey} is copied into the builder,
+   * which keeps that copy until the key is set again or the builder is garbage collected.
    */
   public static final class RawPrivateKeyToStaticPublicKeyBuilder {
 
@@ -109,19 +122,25 @@ public abstract class RawEcdhKeyAgreementScheme {
     private RawPrivateKeyToStaticPublicKeyBuilder() {}
 
     /** The sender's private key; {@link #build()} copies it. */
-    public RawPrivateKeyToStaticPublicKeyBuilder senderStaticPrivateKey(SecretBytes senderStaticPrivateKey) {
+    public RawPrivateKeyToStaticPublicKeyBuilder senderStaticPrivateKey(
+        SecretBytes senderStaticPrivateKey) {
       this.senderStaticPrivateKey.caller(senderStaticPrivateKey);
       return this;
     }
 
-    /** {@link #senderStaticPrivateKey(SecretBytes)} from an array, copied now; zero your own array when you no longer need it. */
-    public RawPrivateKeyToStaticPublicKeyBuilder senderStaticPrivateKey(byte[] senderStaticPrivateKey) {
+    /**
+     * {@link #senderStaticPrivateKey(SecretBytes)} from an array, copied now; zero your own array
+     * when you no longer need it.
+     */
+    public RawPrivateKeyToStaticPublicKeyBuilder senderStaticPrivateKey(
+        byte[] senderStaticPrivateKey) {
       this.senderStaticPrivateKey.copyOf(senderStaticPrivateKey);
       return this;
     }
 
     /** {@link #senderStaticPrivateKey(SecretBytes)} with a JCA key, encoded now. */
-    public RawPrivateKeyToStaticPublicKeyBuilder senderStaticPrivateKey(PrivateKey senderStaticPrivateKey) {
+    public RawPrivateKeyToStaticPublicKeyBuilder senderStaticPrivateKey(
+        PrivateKey senderStaticPrivateKey) {
       this.senderStaticPrivateKey.encode(senderStaticPrivateKey, "senderStaticPrivateKey");
       return this;
     }
@@ -136,11 +155,16 @@ public abstract class RawEcdhKeyAgreementScheme {
       return this;
     }
 
-    /** @throws ValidationException if a key is missing */
+    /**
+     * @throws ValidationException if a key is missing
+     */
     public RawEcdhKeyAgreementScheme build() {
       KeyringNames.requireSet(senderStaticPrivateKey.key, "senderStaticPrivateKey");
       KeyringNames.requireSet(recipientPublicKey, "recipientPublicKey");
-      return new Of(Kind.RAW_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY, senderStaticPrivateKey.key.copy(), recipientPublicKey.clone());
+      return new Of(
+          Kind.RAW_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY,
+          senderStaticPrivateKey.key.copy(),
+          recipientPublicKey.clone());
     }
   }
 
@@ -151,24 +175,32 @@ public abstract class RawEcdhKeyAgreementScheme {
 
     private EphemeralPrivateKeyToStaticPublicKeyBuilder() {}
 
-    public EphemeralPrivateKeyToStaticPublicKeyBuilder recipientPublicKey(byte[] recipientPublicKey) {
+    public EphemeralPrivateKeyToStaticPublicKeyBuilder recipientPublicKey(
+        byte[] recipientPublicKey) {
       this.recipientPublicKey = publicKey(recipientPublicKey);
       return this;
     }
 
-    public EphemeralPrivateKeyToStaticPublicKeyBuilder recipientPublicKey(PublicKey recipientPublicKey) {
+    public EphemeralPrivateKeyToStaticPublicKeyBuilder recipientPublicKey(
+        PublicKey recipientPublicKey) {
       this.recipientPublicKey = publicKey(recipientPublicKey, "recipientPublicKey");
       return this;
     }
 
-    /** @throws ValidationException if the key is missing */
+    /**
+     * @throws ValidationException if the key is missing
+     */
     public RawEcdhKeyAgreementScheme build() {
       KeyringNames.requireSet(recipientPublicKey, "recipientPublicKey");
-      return new Of(Kind.EPHEMERAL_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY, null, recipientPublicKey.clone());
+      return new Of(
+          Kind.EPHEMERAL_PRIVATE_KEY_TO_STATIC_PUBLIC_KEY, null, recipientPublicKey.clone());
     }
   }
 
-  /** Not thread-safe. Keeps its copy of a key set as {@code byte[]} or {@code PrivateKey}, as the static key builder does. */
+  /**
+   * Not thread-safe. Keeps its copy of a key set as {@code byte[]} or {@code PrivateKey}, as the
+   * static key builder does.
+   */
   public static final class PublicKeyDiscoveryBuilder {
 
     private final PrivateKeySetting recipientStaticPrivateKey = new PrivateKeySetting();
@@ -176,24 +208,31 @@ public abstract class RawEcdhKeyAgreementScheme {
     private PublicKeyDiscoveryBuilder() {}
 
     /** The recipient's private key; {@link #build()} copies it. */
-    public PublicKeyDiscoveryBuilder recipientStaticPrivateKey(SecretBytes recipientStaticPrivateKey) {
+    public PublicKeyDiscoveryBuilder recipientStaticPrivateKey(
+        SecretBytes recipientStaticPrivateKey) {
       this.recipientStaticPrivateKey.caller(recipientStaticPrivateKey);
       return this;
     }
 
-    /** {@link #recipientStaticPrivateKey(SecretBytes)} from an array, copied now; zero your own array when you no longer need it. */
+    /**
+     * {@link #recipientStaticPrivateKey(SecretBytes)} from an array, copied now; zero your own
+     * array when you no longer need it.
+     */
     public PublicKeyDiscoveryBuilder recipientStaticPrivateKey(byte[] recipientStaticPrivateKey) {
       this.recipientStaticPrivateKey.copyOf(recipientStaticPrivateKey);
       return this;
     }
 
     /** {@link #recipientStaticPrivateKey(SecretBytes)} with a JCA key, encoded now. */
-    public PublicKeyDiscoveryBuilder recipientStaticPrivateKey(PrivateKey recipientStaticPrivateKey) {
+    public PublicKeyDiscoveryBuilder recipientStaticPrivateKey(
+        PrivateKey recipientStaticPrivateKey) {
       this.recipientStaticPrivateKey.encode(recipientStaticPrivateKey, "recipientStaticPrivateKey");
       return this;
     }
 
-    /** @throws ValidationException if the key is missing */
+    /**
+     * @throws ValidationException if the key is missing
+     */
     public RawEcdhKeyAgreementScheme build() {
       KeyringNames.requireSet(recipientStaticPrivateKey.key, "recipientStaticPrivateKey");
       return new Of(Kind.PUBLIC_KEY_DISCOVERY, recipientStaticPrivateKey.key.copy(), null);

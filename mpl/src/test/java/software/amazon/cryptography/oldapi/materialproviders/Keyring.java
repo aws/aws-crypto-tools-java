@@ -9,8 +9,8 @@ import software.amazon.cryptography.oldapi.materialproviders.model.OnEncryptInpu
 import software.amazon.cryptography.oldapi.materialproviders.model.OnEncryptOutput;
 
 /**
- * Test adapter: the old wrapper type, delegating to the wrapped implementation.
- * Written for this module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
+ * Test adapter: the old wrapper type, delegating to the wrapped implementation. Written for this
+ * module; the generated old-API model (the oldApiModel task in build.gradle.kts) takes it.
  */
 public final class Keyring implements IKeyring {
 
@@ -21,10 +21,7 @@ public final class Keyring implements IKeyring {
   }
 
   public static <I extends IKeyring> Keyring wrap(I iKeyring) {
-    Objects.requireNonNull(
-      iKeyring,
-      "Missing value for required argument `iKeyring`"
-    );
+    Objects.requireNonNull(iKeyring, "Missing value for required argument `iKeyring`");
     if (iKeyring instanceof Keyring) {
       return ((Keyring) iKeyring);
     }

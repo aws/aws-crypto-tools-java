@@ -8,14 +8,18 @@ import java.util.Collections;
 import java.util.List;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
-/** Test helper: both formats' suites, for vectors and old-API calls that name a suite of either format. */
+/**
+ * Test helper: both formats' suites, for vectors and old-API calls that name a suite of either
+ * format.
+ */
 public final class AllSuites {
 
   private AllSuites() {}
 
   /** The ESDK suites, then the DBE suites. */
   public static List<AlgorithmSuite> all() {
-    List<AlgorithmSuite> all = new ArrayList<>(Arrays.<AlgorithmSuite>asList(EsdkAlgorithmSuite.values()));
+    List<AlgorithmSuite> all =
+        new ArrayList<>(Arrays.<AlgorithmSuite>asList(EsdkAlgorithmSuite.values()));
     all.addAll(Arrays.asList(DbeAlgorithmSuite.values()));
     return Collections.unmodifiableList(all);
   }

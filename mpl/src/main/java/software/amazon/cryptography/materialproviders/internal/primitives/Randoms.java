@@ -8,12 +8,14 @@ import java.security.SecureRandom;
 public final class Randoms {
 
   // SecureRandom is costly to create and synchronizes internally; one per thread avoids both costs.
-  private static final ThreadLocal<SecureRandom> LOCAL = ThreadLocal.withInitial(() -> {
-    SecureRandom random = new SecureRandom();
-    // Draw once so seeding happens here, not on a caller's first request.
-    random.nextBoolean();
-    return random;
-  });
+  private static final ThreadLocal<SecureRandom> LOCAL =
+      ThreadLocal.withInitial(
+          () -> {
+            SecureRandom random = new SecureRandom();
+            // Draw once so seeding happens here, not on a caller's first request.
+            random.nextBoolean();
+            return random;
+          });
 
   private Randoms() {}
 

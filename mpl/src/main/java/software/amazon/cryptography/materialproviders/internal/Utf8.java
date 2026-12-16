@@ -9,10 +9,15 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 
-/** Strict UTF-8 for strings the message format stores as bytes (encryption context, provider ids). */
+/**
+ * Strict UTF-8 for strings the message format stores as bytes (encryption context, provider ids).
+ */
 public final class Utf8 {
 
-  /** Orders strings by their UTF-8 bytes, unsigned, shorter prefix first: the order the message format serializes in. */
+  /**
+   * Orders strings by their UTF-8 bytes, unsigned, shorter prefix first: the order the message
+   * format serializes in.
+   */
   public static final Comparator<String> BYTE_ORDER = (a, b) -> compare(encode(a), encode(b));
 
   private Utf8() {}
@@ -30,11 +35,12 @@ public final class Utf8 {
   /** The UTF-8 bytes of a well-formed string. */
   public static byte[] encode(String value) {
     try {
-      ByteBuffer encoded = StandardCharsets.UTF_8
-        .newEncoder()
-        .onMalformedInput(CodingErrorAction.REPORT)
-        .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .encode(CharBuffer.wrap(value));
+      ByteBuffer encoded =
+          StandardCharsets.UTF_8
+              .newEncoder()
+              .onMalformedInput(CodingErrorAction.REPORT)
+              .onUnmappableCharacter(CodingErrorAction.REPORT)
+              .encode(CharBuffer.wrap(value));
       byte[] bytes = new byte[encoded.remaining()];
       encoded.get(bytes);
       return bytes;
@@ -44,17 +50,17 @@ public final class Utf8 {
   }
 
   /**
-   * The string {@code bytes} encode, or null if they are not well-formed UTF-8
-   * (for example a truncated sequence, an overlong form, or an encoded surrogate).
+   * The string {@code bytes} encode, or null if they are not well-formed UTF-8 (for example a
+   * truncated sequence, an overlong form, or an encoded surrogate).
    */
   public static String decode(byte[] bytes) {
     try {
       return StandardCharsets.UTF_8
-        .newDecoder()
-        .onMalformedInput(CodingErrorAction.REPORT)
-        .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .decode(ByteBuffer.wrap(bytes))
-        .toString();
+          .newDecoder()
+          .onMalformedInput(CodingErrorAction.REPORT)
+          .onUnmappableCharacter(CodingErrorAction.REPORT)
+          .decode(ByteBuffer.wrap(bytes))
+          .toString();
     } catch (CharacterCodingException e) {
       return null;
     }

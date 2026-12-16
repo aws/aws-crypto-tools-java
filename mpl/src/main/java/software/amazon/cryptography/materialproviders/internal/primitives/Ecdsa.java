@@ -23,12 +23,13 @@ import software.amazon.cryptography.materialproviders.exceptions.CryptographicEx
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
- * ECDSA over SHA-256 (P-256) or SHA-384 (P-384) with the installed JCA providers ("NONEwithECDSA" on the digest).
- * Without a provider for EC keys or that signature, operations throw {@link CryptographicException}.
- * Keys use the {@link EcKeys} encodings; signatures are DER, always 71 bytes for P-256 and 103 for P-384.
+ * ECDSA over SHA-256 (P-256) or SHA-384 (P-384) with the installed JCA providers ("NONEwithECDSA"
+ * on the digest). Without a provider for EC keys or that signature, operations throw {@link
+ * CryptographicException}. Keys use the {@link EcKeys} encodings; signatures are DER, always 71
+ * bytes for P-256 and 103 for P-384.
  *
- * <p>A failure inside the provider is reported with the provider's message and its exception as the cause;
- * the library's own messages differ from their cause's.
+ * <p>A failure inside the provider is reported with the provider's message and its exception as the
+ * cause; the library's own messages differ from their cause's.
  */
 public final class Ecdsa {
 
@@ -64,9 +65,9 @@ public final class Ecdsa {
       signer.initSign(key, Randoms.secureRandom());
     } catch (InvalidKeyException e) {
       throw new ValidationException(
-        String.format("Signature Cipher does not support provided key.Signature %sKey %s", signer, key),
-        e
-      );
+          String.format(
+              "Signature Cipher does not support provided key.Signature %sKey %s", signer, key),
+          e);
     }
     try {
       return fixedLengthSignature(signer, digest, key, signatureLength(algorithm));
@@ -78,18 +79,23 @@ public final class Ecdsa {
   /**
    * Whether {@code signature} is a valid signature of {@code message}.
    *
-   * @throws ValidationException if the key is empty or does not decode, or the provider cannot parse the signature
+   * @throws ValidationException if the key is empty or does not decode, or the provider cannot
+   *     parse the signature
    */
-  public static boolean verify(AlgorithmSuite.Signature algorithm, byte[] verificationKey, byte[] message, byte[] signature) {
+  public static boolean verify(
+      AlgorithmSuite.Signature algorithm,
+      byte[] verificationKey,
+      byte[] message,
+      byte[] signature) {
     PublicKey key = EcKeys.publicKey(algorithm, verificationKey);
     Signature verifier = rawSignature();
     try {
       verifier.initVerify(key);
     } catch (InvalidKeyException e) {
       throw new ValidationException(
-        String.format("Signature does not support provided key.Signature %sKey %s", verifier, key),
-        e
-      );
+          String.format(
+              "Signature does not support provided key.Signature %sKey %s", verifier, key),
+          e);
     }
     try {
       verifier.update(Digests.digest(digestAlgorithm(algorithm), message));
@@ -100,19 +106,19 @@ public final class Ecdsa {
       return verifier.verify(signature);
     } catch (SignatureException e) {
       throw new ValidationException(
-        String.format("Signature Cipher does not support provided key.Signature %sKey %s", verifier, key),
-        e
-      );
+          String.format(
+              "Signature Cipher does not support provided key.Signature %sKey %s", verifier, key),
+          e);
     }
   }
 
   /**
-   * A DER signature of exactly {@code length} bytes; the ESDK needs a fixed-length footer.
-   * A DER signature's length varies with r and s. Replacing s with n - s gives another valid signature,
+   * A DER signature of exactly {@code length} bytes; the ESDK needs a fixed-length footer. A DER
+   * signature's length varies with r and s. Replacing s with n - s gives another valid signature,
    * which usually has the length; otherwise sign again.
    */
   static byte[] fixedLengthSignature(Signature signer, byte[] digest, ECPrivateKey key, int length)
-    throws SignatureException {
+      throws SignatureException {
     byte[] signature;
     do {
       signer.update(digest);
@@ -121,9 +127,10 @@ public final class Ecdsa {
         ASN1Sequence sequence = ASN1Sequence.getInstance(signature);
         ASN1Integer r = (ASN1Integer) sequence.getObjectAt(0);
         ASN1Integer s = (ASN1Integer) sequence.getObjectAt(1);
-        ASN1Integer negated = new ASN1Integer(key.getParams().getOrder().subtract(s.getPositiveValue()));
+        ASN1Integer negated =
+            new ASN1Integer(key.getParams().getOrder().subtract(s.getPositiveValue()));
         try {
-          signature = new DERSequence(new ASN1Encodable[] { r, negated }).getEncoded();
+          signature = new DERSequence(new ASN1Encodable[] {r, negated}).getEncoded();
         } catch (IOException e) {
           throw new SignatureException(e);
         }
@@ -137,14 +144,14 @@ public final class Ecdsa {
       return Signature.getInstance(RAW_SIGNATURE);
     } catch (NoSuchAlgorithmException e) {
       throw new CryptographicException(
-        "Requested Signature Algorithm is not supported. Requested " + RAW_SIGNATURE + ".",
-        e
-      );
+          "Requested Signature Algorithm is not supported. Requested " + RAW_SIGNATURE + ".", e);
     }
   }
 
   private static DigestAlgorithm digestAlgorithm(AlgorithmSuite.Signature algorithm) {
-    return algorithm == AlgorithmSuite.Signature.ECDSA_P256 ? DigestAlgorithm.SHA_256 : DigestAlgorithm.SHA_384;
+    return algorithm == AlgorithmSuite.Signature.ECDSA_P256
+        ? DigestAlgorithm.SHA_256
+        : DigestAlgorithm.SHA_384;
   }
 
   private static int signatureLength(AlgorithmSuite.Signature algorithm) {

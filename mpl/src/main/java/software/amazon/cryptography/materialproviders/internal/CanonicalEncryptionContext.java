@@ -8,9 +8,9 @@ import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
- * The encryption context serialization of structures.md, per CanonicalEncryptionContext.dfy:
- * empty for an empty context, otherwise uint16 count, then for each pair in UTF-8 byte order
- * uint16 key length, key, uint16 value length, value. Used as AAD by the raw keyrings.
+ * The encryption context serialization of structures.md, per CanonicalEncryptionContext.dfy: empty
+ * for an empty context, otherwise uint16 count, then for each pair in UTF-8 byte order uint16 key
+ * length, key, uint16 value length, value. Used as AAD by the raw keyrings.
  */
 public final class CanonicalEncryptionContext {
 

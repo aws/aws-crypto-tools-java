@@ -12,8 +12,8 @@ import org.bouncycastle.crypto.util.SubjectPublicKeyInfoFactory;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
- * RSA key generation as the Dafny-based MPL's GenerateRSAKeyPair did it. Only the old-API test adapter offers
- * key generation; the native library does not.
+ * RSA key generation as the Dafny-based MPL's GenerateRSAKeyPair did it. Only the old-API test
+ * adapter offers key generation; the native library does not.
  */
 public final class RsaKeyGeneration {
 
@@ -28,8 +28,8 @@ public final class RsaKeyGeneration {
   /**
    * Returns {publicKeyPem, privateKeyPem}.
    *
-   * @throws ValidationException if {@code lengthBits} is outside [81, 4096] or BouncyCastle cannot generate it;
-   *   it cannot generate odd lengths
+   * @throws ValidationException if {@code lengthBits} is outside [81, 4096] or BouncyCastle cannot
+   *     generate it; it cannot generate odd lengths
    */
   public static byte[][] generateKeyPair(int lengthBits) {
     if (lengthBits < MIN_LENGTH_BITS || lengthBits > MAX_GENERATED_LENGTH_BITS) {
@@ -38,16 +38,22 @@ public final class RsaKeyGeneration {
     AsymmetricCipherKeyPair pair;
     try {
       RSAKeyPairGenerator generator = new RSAKeyPairGenerator();
-      generator.init(new RSAKeyGenerationParameters(PUBLIC_EXPONENT, Randoms.secureRandom(), lengthBits, PRIME_CERTAINTY));
+      generator.init(
+          new RSAKeyGenerationParameters(
+              PUBLIC_EXPONENT, Randoms.secureRandom(), lengthBits, PRIME_CERTAINTY));
       pair = generator.generateKeyPair();
     } catch (RuntimeException e) {
       throw new ValidationException(KEY_GENERATION_FAILED, e);
     }
     try {
-      byte[] privateKeyInfo = PrivateKeyInfoFactory.createPrivateKeyInfo(pair.getPrivate()).getEncoded();
+      byte[] privateKeyInfo =
+          PrivateKeyInfoFactory.createPrivateKeyInfo(pair.getPrivate()).getEncoded();
       try {
         return new byte[][] {
-          Pem.encode("PUBLIC KEY", SubjectPublicKeyInfoFactory.createSubjectPublicKeyInfo(pair.getPublic()).getEncoded()),
+          Pem.encode(
+              "PUBLIC KEY",
+              SubjectPublicKeyInfoFactory.createSubjectPublicKeyInfo(pair.getPublic())
+                  .getEncoded()),
           Pem.encode("PRIVATE KEY", privateKeyInfo),
         };
       } finally {
@@ -57,5 +63,4 @@ public final class RsaKeyGeneration {
       throw new IllegalStateException("encoding a generated RSA key failed", e);
     }
   }
-
 }

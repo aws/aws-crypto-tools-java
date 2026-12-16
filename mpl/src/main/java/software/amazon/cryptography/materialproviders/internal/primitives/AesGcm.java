@@ -12,10 +12,10 @@ import software.amazon.cryptography.materialproviders.exceptions.MaterialProvide
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
 
 /**
- * AES-GCM through the default JCE provider ("AES/GCM/NoPadding").
- * Each call gets its own Cipher: a Cipher is not thread-safe,
- * and JCE refuses to re-initialize one for GCM encryption with the same key and IV.
- * The JCE keeps its own copies of the key (SecretKeySpec clones it); those are not zeroed.
+ * AES-GCM through the default JCE provider ("AES/GCM/NoPadding"). Each call gets its own Cipher: a
+ * Cipher is not thread-safe, and JCE refuses to re-initialize one for GCM encryption with the same
+ * key and IV. The JCE keeps its own copies of the key (SecretKeySpec clones it); those are not
+ * zeroed.
  */
 public final class AesGcm {
 
@@ -23,35 +23,49 @@ public final class AesGcm {
 
   /** Returns {ciphertext, tag}. */
   public static byte[][] encrypt(int tagLength, byte[] key, byte[] iv, byte[] plaintext, byte[] aad)
-    throws GeneralSecurityException {
+      throws GeneralSecurityException {
     Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-    cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(tagLength * 8, iv));
+    cipher.init(
+        Cipher.ENCRYPT_MODE,
+        new SecretKeySpec(key, "AES"),
+        new GCMParameterSpec(tagLength * 8, iv));
     cipher.updateAAD(aad);
     byte[] output = cipher.doFinal(plaintext);
     int split = output.length - tagLength;
-    return new byte[][] { Arrays.copyOfRange(output, 0, split), Arrays.copyOfRange(output, split, output.length) };
+    return new byte[][] {
+      Arrays.copyOfRange(output, 0, split), Arrays.copyOfRange(output, split, output.length)
+    };
   }
 
   /**
-   * The exception for {@code failure}, thrown by {@link #decrypt}: a rejected tag (wrong key, or changed ciphertext or
-   * AAD) and a provider that could not run AES-GCM are both cryptographic failures, told apart by the cause.
+   * The exception for {@code failure}, thrown by {@link #decrypt}: a rejected tag (wrong key, or
+   * changed ciphertext or AAD) and a provider that could not run AES-GCM are both cryptographic
+   * failures, told apart by the cause.
    */
   public static MaterialProvidersException decryptFailure(GeneralSecurityException failure) {
     return decryptFailure(failure, null);
   }
 
-  /** As {@link #decryptFailure(GeneralSecurityException)}, about {@code resource}, which may be null. */
-  public static MaterialProvidersException decryptFailure(GeneralSecurityException failure, Resource resource) {
+  /**
+   * As {@link #decryptFailure(GeneralSecurityException)}, about {@code resource}, which may be
+   * null.
+   */
+  public static MaterialProvidersException decryptFailure(
+      GeneralSecurityException failure, Resource resource) {
     return new CryptographicException(failure.getMessage(), failure, null, resource);
   }
 
-  public static byte[] decrypt(int tagLength, byte[] key, byte[] iv, byte[] ciphertext, byte[] tag, byte[] aad)
-    throws GeneralSecurityException {
+  public static byte[] decrypt(
+      int tagLength, byte[] key, byte[] iv, byte[] ciphertext, byte[] tag, byte[] aad)
+      throws GeneralSecurityException {
     byte[] input = new byte[ciphertext.length + tag.length];
     System.arraycopy(ciphertext, 0, input, 0, ciphertext.length);
     System.arraycopy(tag, 0, input, ciphertext.length, tag.length);
     Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-    cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(tagLength * 8, iv));
+    cipher.init(
+        Cipher.DECRYPT_MODE,
+        new SecretKeySpec(key, "AES"),
+        new GCMParameterSpec(tagLength * 8, iv));
     cipher.updateAAD(aad);
     return cipher.doFinal(input);
   }

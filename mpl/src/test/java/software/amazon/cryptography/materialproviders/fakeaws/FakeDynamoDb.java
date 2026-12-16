@@ -24,28 +24,31 @@ import java.util.regex.Pattern;
  *
  * <p>Supported: CreateTable, DescribeTable, GetItem, PutItem, and TransactWriteItems of Put items.
  * Condition expressions are {@code attribute_exists(path)} and {@code attribute_not_exists(path)},
- * where the path is an attribute name or an {@code ExpressionAttributeNames} placeholder.
- * A request field outside that subset fails with ValidationException naming the field,
- * so a caller that starts to depend on more of DynamoDB fails loudly instead of being served wrongly.
+ * where the path is an attribute name or an {@code ExpressionAttributeNames} placeholder. A request
+ * field outside that subset fails with ValidationException naming the field, so a caller that
+ * starts to depend on more of DynamoDB fails loudly instead of being served wrongly.
  *
- * <p>Tables are per region. Attribute values are stored as the JSON the client sent,
- * so every attribute type round-trips; key attributes must be S, N, or B as the table defines.
- * Writes are immediately visible, so consistent and eventually consistent reads see the same items.
+ * <p>Tables are per region. Attribute values are stored as the JSON the client sent, so every
+ * attribute type round-trips; key attributes must be S, N, or B as the table defines. Writes are
+ * immediately visible, so consistent and eventually consistent reads see the same items.
  */
 public final class FakeDynamoDb {
 
   private static final String ERROR_PREFIX = "com.amazonaws.dynamodb.v20120810#";
   private static final Pattern TABLE_NAME = Pattern.compile("[a-zA-Z0-9_.-]{3,255}");
-  private static final Pattern CONDITION = Pattern.compile(
-    "\\s*(attribute_exists|attribute_not_exists)\\s*\\(\\s*(#?[A-Za-z0-9_-]+)\\s*\\)\\s*"
-  );
+  private static final Pattern CONDITION =
+      Pattern.compile(
+          "\\s*(attribute_exists|attribute_not_exists)\\s*\\(\\s*(#?[A-Za-z0-9_-]+)\\s*\\)\\s*");
 
   private final Map<String, Table> tables = new HashMap<>();
   private final Map<String, ServiceError> failures = new HashMap<>();
 
   FakeDynamoDb() {}
 
-  /** Makes every later {@code operation} request fail with {@code error}, until {@link #clearFailures}. */
+  /**
+   * Makes every later {@code operation} request fail with {@code error}, until {@link
+   * #clearFailures}.
+   */
   public synchronized void fail(String operation, ServiceError error) {
     failures.put(operation, error);
   }
@@ -71,7 +74,9 @@ public final class FakeDynamoDb {
       case "TransactWriteItems":
         return transactWriteItems(region, request);
       default:
-        throw ServiceError.of(ERROR_PREFIX + "UnknownOperationException", "the fake DynamoDB does not implement " + operation);
+        throw ServiceError.of(
+            ERROR_PREFIX + "UnknownOperationException",
+            "the fake DynamoDB does not implement " + operation);
     }
   }
 
@@ -83,13 +88,16 @@ public final class FakeDynamoDb {
       throw validation("the fake DynamoDB supports only BillingMode PAY_PER_REQUEST");
     }
     if (tables.containsKey(region + "/" + name)) {
-      throw ServiceError.of(ERROR_PREFIX + "ResourceInUseException", "Table already exists: " + name);
+      throw ServiceError.of(
+          ERROR_PREFIX + "ResourceInUseException", "Table already exists: " + name);
     }
     JsonNode keySchema = required(request, "KeySchema");
     JsonNode definitions = required(request, "AttributeDefinitions");
     Map<String, String> types = new LinkedHashMap<>();
     for (JsonNode definition : definitions) {
-      types.put(required(definition, "AttributeName").asText(), required(definition, "AttributeType").asText());
+      types.put(
+          required(definition, "AttributeName").asText(),
+          required(definition, "AttributeType").asText());
     }
     List<String> keyNames = new ArrayList<>();
     for (JsonNode element : keySchema) {
@@ -104,11 +112,17 @@ public final class FakeDynamoDb {
     }
     if (!types.keySet().equals(new HashSet<>(keyNames))) {
       throw validation(
-        "One or more parameter values were invalid: Number of attributes in KeySchema does not exactly match " +
-          "number of attributes defined in AttributeDefinitions"
-      );
+          "One or more parameter values were invalid: Number of attributes in KeySchema does not exactly match "
+              + "number of attributes defined in AttributeDefinitions");
     }
-    Table table = new Table(name, "arn:aws:dynamodb:" + region + ":" + FakeKms.ACCOUNT + ":table/" + name, keyNames, types, keySchema, definitions);
+    Table table =
+        new Table(
+            name,
+            "arn:aws:dynamodb:" + region + ":" + FakeKms.ACCOUNT + ":table/" + name,
+            keyNames,
+            types,
+            keySchema,
+            definitions);
     tables.put(region + "/" + name, table);
     ObjectNode response = JsonNodeFactory.instance.objectNode();
     response.set("TableDescription", table.description("CREATING"));
@@ -134,7 +148,8 @@ public final class FakeDynamoDb {
     if (key.size() != table.keyNames.size()) {
       throw validation("The provided key element does not match the schema");
     }
-    ObjectNode item = table.items.get(table.keyOf(key, "The provided key element does not match the schema"));
+    ObjectNode item =
+        table.items.get(table.keyOf(key, "The provided key element does not match the schema"));
     ObjectNode response = JsonNodeFactory.instance.objectNode();
     if (item != null) {
       response.set("Item", item);
@@ -146,7 +161,8 @@ public final class FakeDynamoDb {
     allowOnly(request, "TableName", "Item", "ConditionExpression", "ExpressionAttributeNames");
     Write write = write(region, request);
     if (!write.conditionHolds()) {
-      throw ServiceError.of(ERROR_PREFIX + "ConditionalCheckFailedException", "The conditional request failed");
+      throw ServiceError.of(
+          ERROR_PREFIX + "ConditionalCheckFailedException", "The conditional request failed");
     }
     write.apply();
     return JsonNodeFactory.instance.objectNode();
@@ -154,18 +170,21 @@ public final class FakeDynamoDb {
 
   // All conditions are checked before any write, so a failed transaction changes nothing.
   private JsonNode transactWriteItems(String region, ObjectNode request) {
-    // The SDK fills ClientRequestToken with a random idempotency token; every call is new, so it has no effect here.
+    // The SDK fills ClientRequestToken with a random idempotency token; every call is new, so it
+    // has no effect here.
     allowOnly(request, "TransactItems", "ClientRequestToken");
     JsonNode items = required(request, "TransactItems");
     if (items.size() < 1 || items.size() > 100) {
-      throw validation("Member must have length less than or equal to 100 and greater than or equal to 1: TransactItems");
+      throw validation(
+          "Member must have length less than or equal to 100 and greater than or equal to 1: TransactItems");
     }
     List<Write> writes = new ArrayList<>();
     Set<String> targets = new HashSet<>();
     for (JsonNode element : items) {
       allowOnly((ObjectNode) element, "Put");
       JsonNode put = required(element, "Put");
-      allowOnly((ObjectNode) put, "TableName", "Item", "ConditionExpression", "ExpressionAttributeNames");
+      allowOnly(
+          (ObjectNode) put, "TableName", "Item", "ConditionExpression", "ExpressionAttributeNames");
       Write write = write(region, (ObjectNode) put);
       if (!targets.add(write.table.arn + " " + write.key)) {
         throw validation("Transaction request cannot include multiple operations on one item");
@@ -191,10 +210,9 @@ public final class FakeDynamoDb {
       ObjectNode extra = JsonNodeFactory.instance.objectNode();
       extra.set("CancellationReasons", reasons);
       throw ServiceError.withFields(
-        ERROR_PREFIX + "TransactionCanceledException",
-        "Transaction cancelled, please refer cancellation reasons for specific reasons " + codes,
-        extra
-      );
+          ERROR_PREFIX + "TransactionCanceledException",
+          "Transaction cancelled, please refer cancellation reasons for specific reasons " + codes,
+          extra);
     }
     for (Write write : writes) {
       write.apply();
@@ -225,7 +243,9 @@ public final class FakeDynamoDb {
   private static Condition condition(String expression, JsonNode names) {
     Matcher matcher = CONDITION.matcher(expression);
     if (!matcher.matches()) {
-      throw validation("the fake DynamoDB supports only attribute_exists(path) and attribute_not_exists(path): " + expression);
+      throw validation(
+          "the fake DynamoDB supports only attribute_exists(path) and attribute_not_exists(path): "
+              + expression);
     }
     String path = matcher.group(2);
     String attribute = path;
@@ -233,8 +253,8 @@ public final class FakeDynamoDb {
       JsonNode name = names == null ? null : names.get(path);
       if (name == null) {
         throw validation(
-          "Invalid ConditionExpression: An expression attribute name used in the document path is not defined; attribute name: " + path
-        );
+            "Invalid ConditionExpression: An expression attribute name used in the document path is not defined; attribute name: "
+                + path);
       }
       attribute = name.asText();
     }
@@ -248,7 +268,10 @@ public final class FakeDynamoDb {
         }
       }
       if (!unused.isEmpty()) {
-        throw validation("Value provided in ExpressionAttributeNames unused in expressions: keys: {" + String.join(", ", unused) + "}");
+        throw validation(
+            "Value provided in ExpressionAttributeNames unused in expressions: keys: {"
+                + String.join(", ", unused)
+                + "}");
       }
     }
     return new Condition(matcher.group(1).equals("attribute_exists"), attribute);
@@ -265,7 +288,10 @@ public final class FakeDynamoDb {
   private static String tableName(JsonNode request) {
     String name = required(request, "TableName").asText();
     if (!TABLE_NAME.matcher(name).matches()) {
-      throw validation("1 validation error detected: Value '" + name + "' at 'tableName' failed to satisfy constraint");
+      throw validation(
+          "1 validation error detected: Value '"
+              + name
+              + "' at 'tableName' failed to satisfy constraint");
     }
     return name;
   }
@@ -284,7 +310,10 @@ public final class FakeDynamoDb {
   private static JsonNode required(JsonNode request, String field) {
     JsonNode value = request.get(field);
     if (value == null || value.isNull()) {
-      throw validation("1 validation error detected: Value null at '" + field + "' failed to satisfy constraint: Member must not be null");
+      throw validation(
+          "1 validation error detected: Value null at '"
+              + field
+              + "' failed to satisfy constraint: Member must not be null");
     }
     return value;
   }
@@ -307,7 +336,13 @@ public final class FakeDynamoDb {
     final JsonNode attributeDefinitions;
     final Map<String, ObjectNode> items = new LinkedHashMap<>();
 
-    Table(String name, String arn, List<String> keyNames, Map<String, String> keyTypes, JsonNode keySchema, JsonNode attributeDefinitions) {
+    Table(
+        String name,
+        String arn,
+        List<String> keyNames,
+        Map<String, String> keyTypes,
+        JsonNode keySchema,
+        JsonNode attributeDefinitions) {
       this.name = name;
       this.arn = arn;
       this.keyNames = keyNames;
@@ -328,21 +363,29 @@ public final class FakeDynamoDb {
     }
 
     // The key attribute values in schema order, rendered as JSON.
-    // keyMismatch is the message for a key that does not fit the schema; null means "item" messages.
+    // keyMismatch is the message for a key that does not fit the schema; null means "item"
+    // messages.
     String keyOf(JsonNode attributes, String keyMismatch) {
       ArrayNode key = JsonNodeFactory.instance.arrayNode();
       for (String keyName : keyNames) {
         JsonNode value = attributes.get(keyName);
         String type = keyTypes.get(keyName);
         if (value == null) {
-          throw validation(keyMismatch != null ? keyMismatch : "One or more parameter values were invalid: Missing the key " + keyName + " in the item");
+          throw validation(
+              keyMismatch != null
+                  ? keyMismatch
+                  : "One or more parameter values were invalid: Missing the key "
+                      + keyName
+                      + " in the item");
         }
         if (value.size() != 1 || !value.has(type)) {
           throw validation(
-            keyMismatch != null
-              ? keyMismatch
-              : "One or more parameter values were invalid: Type mismatch for key " + keyName + " expected: " + type
-          );
+              keyMismatch != null
+                  ? keyMismatch
+                  : "One or more parameter values were invalid: Type mismatch for key "
+                      + keyName
+                      + " expected: "
+                      + type);
         }
         key.add(value);
       }

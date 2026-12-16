@@ -6,7 +6,10 @@ import software.amazon.cryptography.materialproviders.internal.cache.BuiltInCach
 import software.amazon.cryptography.materialproviders.internal.cache.CacheClock;
 import software.amazon.cryptography.materialproviders.internal.cache.Caches;
 
-/** Caches nothing: a hierarchical keyring given this cache reads the key store for every operation. Thread-safe. */
+/**
+ * Caches nothing: a hierarchical keyring given this cache reads the key store for every operation.
+ * Thread-safe.
+ */
 public final class NoCache implements CryptographicMaterialsCache {
 
   private final BuiltInCache cache = new BuiltInCache(Caches.noCache(CacheClock.SYSTEM));

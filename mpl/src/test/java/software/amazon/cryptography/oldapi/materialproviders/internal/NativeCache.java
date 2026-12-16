@@ -25,7 +25,8 @@ import software.amazon.cryptography.oldapi.materialproviders.model.UpdateUsageMe
  */
 public final class NativeCache implements ICryptographicMaterialsCache {
 
-  // LocalCMC.dfy's limit (bug B6: not the int maximum). The counters exist only in this adapter (R4),
+  // LocalCMC.dfy's limit (bug B6: not the int maximum). The counters exist only in this adapter
+  // (R4),
   // so it keeps the Dafny value: an entry whose counters would pass it is removed.
   private static final int INT32_MAX_VALUE = 0x7999_9999;
 
@@ -49,14 +50,13 @@ public final class NativeCache implements ICryptographicMaterialsCache {
     }
     Entry entry = lookup.value();
     synchronized (entry) {
-      return GetCacheEntryOutput
-        .builder()
-        .materials(entry.materials())
-        .creationTime(entry.creationTime)
-        .expiryTime(entry.expiryTime)
-        .messagesUsed(entry.messagesUsed)
-        .bytesUsed(entry.bytesUsed)
-        .build();
+      return GetCacheEntryOutput.builder()
+          .materials(entry.materials())
+          .creationTime(entry.creationTime)
+          .expiryTime(entry.expiryTime)
+          .messagesUsed(entry.messagesUsed)
+          .bytesUsed(entry.bytesUsed)
+          .build();
     }
   }
 
@@ -69,18 +69,18 @@ public final class NativeCache implements ICryptographicMaterialsCache {
   public void UpdateUsageMetadata(UpdateUsageMetadataInput input) {
     int bytesUsed = input.bytesUsed();
     engine.retainIf(
-      key(input.identifier()),
-      entry -> {
-        synchronized (entry) {
-          if (entry.messagesUsed <= INT32_MAX_VALUE - 1 && entry.bytesUsed <= INT32_MAX_VALUE - bytesUsed) {
-            entry.messagesUsed += 1;
-            entry.bytesUsed += bytesUsed;
-            return true;
+        key(input.identifier()),
+        entry -> {
+          synchronized (entry) {
+            if (entry.messagesUsed <= INT32_MAX_VALUE - 1
+                && entry.bytesUsed <= INT32_MAX_VALUE - bytesUsed) {
+              entry.messagesUsed += 1;
+              entry.bytesUsed += bytesUsed;
+              return true;
+            }
+            return false;
           }
-          return false;
-        }
-      }
-    );
+        });
   }
 
   private Lookup<Entry> lookup(CacheKey key) {
@@ -101,8 +101,10 @@ public final class NativeCache implements ICryptographicMaterialsCache {
   /** A cached old-shape entry; the counters change under the entry's lock. */
   public static final class Entry {
 
-    private final software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterials branchKey;
-    private final software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials beaconKey;
+    private final software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterials
+        branchKey;
+    private final software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials
+        beaconKey;
     private final Materials encryptionOrDecryption;
     final long creationTime;
     final long expiryTime;
@@ -113,10 +115,12 @@ public final class NativeCache implements ICryptographicMaterialsCache {
       Materials m = input.materials();
       if (m.Encryption() != null) {
         Boundary.encryptionMaterials(m.Encryption());
-        this.encryptionOrDecryption = Materials.builder().Encryption(CacheAdapter.copy(m.Encryption())).build();
+        this.encryptionOrDecryption =
+            Materials.builder().Encryption(CacheAdapter.copy(m.Encryption())).build();
       } else if (m.Decryption() != null) {
         Boundary.decryptionMaterials(m.Decryption());
-        this.encryptionOrDecryption = Materials.builder().Decryption(CacheAdapter.copy(m.Decryption())).build();
+        this.encryptionOrDecryption =
+            Materials.builder().Decryption(CacheAdapter.copy(m.Decryption())).build();
       } else {
         this.encryptionOrDecryption = null;
       }
@@ -136,9 +140,13 @@ public final class NativeCache implements ICryptographicMaterialsCache {
         return Materials.builder().BeaconKey(CacheAdapter.toOld(beaconKey)).build();
       }
       if (encryptionOrDecryption.Encryption() != null) {
-        return Materials.builder().Encryption(CacheAdapter.copy(encryptionOrDecryption.Encryption())).build();
+        return Materials.builder()
+            .Encryption(CacheAdapter.copy(encryptionOrDecryption.Encryption()))
+            .build();
       }
-      return Materials.builder().Decryption(CacheAdapter.copy(encryptionOrDecryption.Decryption())).build();
+      return Materials.builder()
+          .Decryption(CacheAdapter.copy(encryptionOrDecryption.Decryption()))
+          .build();
     }
   }
 }

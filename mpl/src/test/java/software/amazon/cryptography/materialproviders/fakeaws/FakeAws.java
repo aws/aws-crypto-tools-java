@@ -28,15 +28,14 @@ import software.amazon.awssdk.services.kms.KmsClient;
 /**
  * An in-process KMS and DynamoDB endpoint for differential tests.
  *
- * <p>The native MPL and the reference MPL each have their own copy of the AWS SDK,
- * so they cannot share a client; they share this endpoint instead.
- * A data key one side encrypts through its client decrypts through the other side's client,
- * and both sides' requests are recorded for comparison.
+ * <p>The native MPL and the reference MPL each have their own copy of the AWS SDK, so they cannot
+ * share a client; they share this endpoint instead. A data key one side encrypts through its client
+ * decrypts through the other side's client, and both sides' requests are recorded for comparison.
  *
  * <p>Each client sends to {@link #endpoint}{@code (label)}; the label tags its recorded requests.
- * {@link #kmsClient(String, String)} and {@link #dynamoDbClient(String, String)} build clients
- * from this module's SDK; the {@code ClassLoader} overloads build them from another SDK copy,
- * such as the reference MPL's. The region a request is signed for is the region it is served in.
+ * {@link #kmsClient(String, String)} and {@link #dynamoDbClient(String, String)} build clients from
+ * this module's SDK; the {@code ClassLoader} overloads build them from another SDK copy, such as
+ * the reference MPL's. The region a request is signed for is the region it is served in.
  *
  * <pre>{@code
  * try (FakeAws aws = FakeAws.start()) {
@@ -54,7 +53,8 @@ public final class FakeAws implements AutoCloseable {
   static final ObjectMapper JSON = new ObjectMapper();
 
   private static final Pattern LABEL = Pattern.compile("[A-Za-z0-9-]+");
-  private static final Pattern CREDENTIAL_SCOPE = Pattern.compile("Credential=[^/,]+/[0-9]+/([^/,]+)/([^/,]+)/aws4_request");
+  private static final Pattern CREDENTIAL_SCOPE =
+      Pattern.compile("Credential=[^/,]+/[0-9]+/([^/,]+)/([^/,]+)/aws4_request");
   private static final String KMS_TARGET_PREFIX = "TrentService.";
   private static final String DYNAMODB_TARGET_PREFIX = "DynamoDB_20120810.";
 
@@ -92,12 +92,21 @@ public final class FakeAws implements AutoCloseable {
     return dynamoDb;
   }
 
-  /** The endpoint URI for a client whose requests are recorded under {@code label} (letters, digits, '-'). */
+  /**
+   * The endpoint URI for a client whose requests are recorded under {@code label} (letters, digits,
+   * '-').
+   */
   public URI endpoint(String label) {
     if (!LABEL.matcher(label).matches()) {
       throw new IllegalArgumentException("client label must match " + LABEL + ": " + label);
     }
-    return URI.create("http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort() + "/" + label);
+    return URI.create(
+        "http://"
+            + server.getAddress().getHostString()
+            + ":"
+            + server.getAddress().getPort()
+            + "/"
+            + label);
   }
 
   /** Every recorded request, in arrival order. */
@@ -140,7 +149,9 @@ public final class FakeAws implements AutoCloseable {
     return client(loader, "software.amazon.awssdk.services.kms.KmsClient", label, region);
   }
 
-  /** A {@code DynamoDbClient} of the AWS SDK that {@code loader} loads; {@link #close} closes it. */
+  /**
+   * A {@code DynamoDbClient} of the AWS SDK that {@code loader} loads; {@link #close} closes it.
+   */
   public Object dynamoDbClient(ClassLoader loader, String label, String region) {
     return client(loader, "software.amazon.awssdk.services.dynamodb.DynamoDbClient", label, region);
   }
@@ -162,59 +173,68 @@ public final class FakeAws implements AutoCloseable {
   // Built by reflection so one code path configures both SDK copies the same way.
   private Object client(ClassLoader loader, String clientInterface, String label, String region) {
     URI endpoint = endpoint(label);
-    Object credentials = reflect(
-      null,
-      load(loader, "software.amazon.awssdk.auth.credentials.AwsBasicCredentials"),
-      "create",
-      new Class<?>[] { String.class, String.class },
-      "AKIAFAKEAWS000000000",
-      "fake-secret-access-key"
-    );
-    Object credentialsProvider = reflect(
-      null,
-      load(loader, "software.amazon.awssdk.auth.credentials.StaticCredentialsProvider"),
-      "create",
-      new Class<?>[] { load(loader, "software.amazon.awssdk.auth.credentials.AwsCredentials") },
-      credentials
-    );
-    Object noRetries = reflect(
-      null,
-      load(loader, "software.amazon.awssdk.awscore.retry.AwsRetryStrategy"),
-      "doNotRetry",
-      new Class<?>[0]
-    );
-    Class<?> overrideType = load(loader, "software.amazon.awssdk.core.client.config.ClientOverrideConfiguration");
+    Object credentials =
+        reflect(
+            null,
+            load(loader, "software.amazon.awssdk.auth.credentials.AwsBasicCredentials"),
+            "create",
+            new Class<?>[] {String.class, String.class},
+            "AKIAFAKEAWS000000000",
+            "fake-secret-access-key");
+    Object credentialsProvider =
+        reflect(
+            null,
+            load(loader, "software.amazon.awssdk.auth.credentials.StaticCredentialsProvider"),
+            "create",
+            new Class<?>[] {load(loader, "software.amazon.awssdk.auth.credentials.AwsCredentials")},
+            credentials);
+    Object noRetries =
+        reflect(
+            null,
+            load(loader, "software.amazon.awssdk.awscore.retry.AwsRetryStrategy"),
+            "doNotRetry",
+            new Class<?>[0]);
+    Class<?> overrideType =
+        load(loader, "software.amazon.awssdk.core.client.config.ClientOverrideConfiguration");
     Object overrideBuilder = reflect(null, overrideType, "builder", new Class<?>[0]);
     reflect(
-      overrideBuilder,
-      load(loader, "software.amazon.awssdk.core.client.config.ClientOverrideConfiguration$Builder"),
-      "retryStrategy",
-      new Class<?>[] { load(loader, "software.amazon.awssdk.retries.api.RetryStrategy") },
-      noRetries
-    );
+        overrideBuilder,
+        load(
+            loader,
+            "software.amazon.awssdk.core.client.config.ClientOverrideConfiguration$Builder"),
+        "retryStrategy",
+        new Class<?>[] {load(loader, "software.amazon.awssdk.retries.api.RetryStrategy")},
+        noRetries);
     Object override = reflect(overrideBuilder, "build", new Class<?>[0]);
 
     Object builder = reflect(null, load(loader, clientInterface), "builder", new Class<?>[0]);
-    Class<?> sdkBuilder = load(loader, "software.amazon.awssdk.core.client.builder.SdkClientBuilder");
-    Class<?> awsBuilder = load(loader, "software.amazon.awssdk.awscore.client.builder.AwsClientBuilder");
+    Class<?> sdkBuilder =
+        load(loader, "software.amazon.awssdk.core.client.builder.SdkClientBuilder");
+    Class<?> awsBuilder =
+        load(loader, "software.amazon.awssdk.awscore.client.builder.AwsClientBuilder");
     Class<?> regionType = load(loader, "software.amazon.awssdk.regions.Region");
-    reflect(builder, sdkBuilder, "endpointOverride", new Class<?>[] { URI.class }, endpoint);
-    reflect(builder, sdkBuilder, "overrideConfiguration", new Class<?>[] { overrideType }, override);
+    reflect(builder, sdkBuilder, "endpointOverride", new Class<?>[] {URI.class}, endpoint);
+    reflect(builder, sdkBuilder, "overrideConfiguration", new Class<?>[] {overrideType}, override);
     reflect(
-      builder,
-      awsBuilder,
-      "region",
-      new Class<?>[] { regionType },
-      reflect(null, regionType, "of", new Class<?>[] { String.class }, region)
-    );
+        builder,
+        awsBuilder,
+        "region",
+        new Class<?>[] {regionType},
+        reflect(null, regionType, "of", new Class<?>[] {String.class}, region));
     reflect(
-      builder,
-      awsBuilder,
-      "credentialsProvider",
-      new Class<?>[] { load(loader, "software.amazon.awssdk.auth.credentials.AwsCredentialsProvider") },
-      credentialsProvider
-    );
-    Object client = reflect(builder, load(loader, "software.amazon.awssdk.utils.builder.SdkBuilder"), "build", new Class<?>[0]);
+        builder,
+        awsBuilder,
+        "credentialsProvider",
+        new Class<?>[] {
+          load(loader, "software.amazon.awssdk.auth.credentials.AwsCredentialsProvider")
+        },
+        credentialsProvider);
+    Object client =
+        reflect(
+            builder,
+            load(loader, "software.amazon.awssdk.utils.builder.SdkBuilder"),
+            "build",
+            new Class<?>[0]);
     synchronized (this) {
       clients.add(client);
     }
@@ -233,7 +253,8 @@ public final class FakeAws implements AutoCloseable {
     return reflect(target, target.getClass(), name, types, args);
   }
 
-  private static Object reflect(Object target, Class<?> type, String name, Class<?>[] types, Object... args) {
+  private static Object reflect(
+      Object target, Class<?> type, String name, Class<?>[] types, Object... args) {
     try {
       Method method = type.getMethod(name, types);
       method.setAccessible(true);
@@ -251,7 +272,8 @@ public final class FakeAws implements AutoCloseable {
       String target = exchange.getRequestHeaders().getFirst("X-Amz-Target");
       boolean isKms = target != null && target.startsWith(KMS_TARGET_PREFIX);
       synchronized (this) {
-        userAgents.add((isKms ? "kms: " : "dynamodb: ") + exchange.getRequestHeaders().getFirst("User-Agent"));
+        userAgents.add(
+            (isKms ? "kms: " : "dynamodb: ") + exchange.getRequestHeaders().getFirst("User-Agent"));
       }
       String contentType = isKms ? "application/x-amz-json-1.1" : "application/x-amz-json-1.0";
       JsonNode response;
@@ -285,10 +307,13 @@ public final class FakeAws implements AutoCloseable {
     return String.format("00000000-0000-0000-0000-%012d", ++requestIds);
   }
 
-  private synchronized JsonNode handle(HttpExchange exchange, String target, boolean isKms, byte[] requestBody) {
+  private synchronized JsonNode handle(
+      HttpExchange exchange, String target, boolean isKms, byte[] requestBody) {
     String[] segments = exchange.getRequestURI().getPath().split("/");
     if (segments.length < 2 || !LABEL.matcher(segments[1]).matches()) {
-      throw ServiceError.of("UnrecognizedClientException", "request path has no client label: " + exchange.getRequestURI());
+      throw ServiceError.of(
+          "UnrecognizedClientException",
+          "request path has no client label: " + exchange.getRequestURI());
     }
     String label = segments[1];
     String authorization = exchange.getRequestHeaders().getFirst("Authorization");
@@ -309,21 +334,26 @@ public final class FakeAws implements AutoCloseable {
       throw ServiceError.of("UnknownOperationException", "unknown X-Amz-Target: " + target);
     }
     if (!scope.group(2).equals(service)) {
-      throw ServiceError.of("InvalidSignatureException", "signed for " + scope.group(2) + ", sent to " + service);
+      throw ServiceError.of(
+          "InvalidSignatureException", "signed for " + scope.group(2) + ", sent to " + service);
     }
     JsonNode body;
     try {
-      body = requestBody.length == 0
-        ? JsonNodeFactory.instance.objectNode()
-        : JSON.readTree(new String(requestBody, StandardCharsets.UTF_8));
+      body =
+          requestBody.length == 0
+              ? JsonNodeFactory.instance.objectNode()
+              : JSON.readTree(new String(requestBody, StandardCharsets.UTF_8));
     } catch (IOException e) {
-      throw ServiceError.of("SerializationException", "request body is not JSON: " + e.getMessage());
+      throw ServiceError.of(
+          "SerializationException", "request body is not JSON: " + e.getMessage());
     }
     if (!body.isObject()) {
       throw ServiceError.of("SerializationException", "request body is not a JSON object");
     }
     requests.add(new RecordedRequest(label, service, operation, region, body));
-    return isKms ? kms.handle(operation, region, (ObjectNode) body) : dynamoDb.handle(operation, region, (ObjectNode) body);
+    return isKms
+        ? kms.handle(operation, region, (ObjectNode) body)
+        : dynamoDb.handle(operation, region, (ObjectNode) body);
   }
 
   private static byte[] readAll(InputStream in) throws IOException {

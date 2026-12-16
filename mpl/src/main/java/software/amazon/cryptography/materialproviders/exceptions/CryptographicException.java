@@ -5,9 +5,9 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
- * See {@link ErrorKind#CRYPTOGRAPHIC}. The cause tells a failed check (no cause, a rejected AES-GCM tag, or an RSA
- * ciphertext the key does not produce) from a provider that could not run the operation (another JCA or Bouncy Castle
- * exception).
+ * See {@link ErrorKind#CRYPTOGRAPHIC}. The cause tells a failed check (no cause, a rejected AES-GCM
+ * tag, or an RSA ciphertext the key does not produce) from a provider that could not run the
+ * operation (another JCA or Bouncy Castle exception).
  */
 public final class CryptographicException extends MaterialProvidersException {
 
@@ -27,7 +27,8 @@ public final class CryptographicException extends MaterialProvidersException {
   }
 
   /** With the AWS service and the resource the failure is about; either may be null. */
-  public CryptographicException(String message, Throwable cause, Service service, Resource resource) {
+  public CryptographicException(
+      String message, Throwable cause, Service service, Resource resource) {
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
@@ -51,9 +52,9 @@ public final class CryptographicException extends MaterialProvidersException {
     }
 
     /**
-     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception among
-     * {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry rules, or the class's
-     * default (none) when there is none.
+     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception
+     * among {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry
+     * rules, or the class's default (none) when there is none.
      */
     @Override
     public Builder cause(Throwable cause) {

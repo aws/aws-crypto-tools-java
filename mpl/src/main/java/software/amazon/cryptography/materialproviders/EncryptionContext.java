@@ -12,34 +12,40 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 import software.amazon.cryptography.materialproviders.internal.CanonicalEncryptionContext;
 import software.amazon.cryptography.materialproviders.internal.Utf8;
 
-//= spec/framework/structures.md#structure-1
-//= type=implication
-//# The encryption context is a key-value mapping of arbitrary, non-secret, UTF-8 encoded strings.
-//# It is used during [encryption](../client-apis/encrypt.md) and [decryption](../client-apis/decrypt.md) to provide additional authenticated data (AAD).
+// = spec/framework/structures.md#structure-1
+// = type=implication
+// # The encryption context is a key-value mapping of arbitrary, non-secret, UTF-8 encoded strings.
+// # It is used during [encryption](../client-apis/encrypt.md) and
+// [decryption](../client-apis/decrypt.md) to provide additional authenticated data (AAD).
 //
-//= spec/framework/structures.md#structure-1
-//= type=exception
-//= reason=This is guidance on what callers store; the library cannot check it.
-//# Users SHOULD use the encryption context to store:
-//#
-//# - Non-secret data that MUST remain associated with the [message](../data-format/message.md) ciphertext.
-//# - Data that is useful in logging and tracking, such as data about the file type, purpose, or ownership.
-//#
-//# Users MUST NOT use the encryption context to store secret data.
+// = spec/framework/structures.md#structure-1
+// = type=exception
+// = reason=This is guidance on what callers store; the library cannot check it.
+// # Users SHOULD use the encryption context to store:
+// #
+// # - Non-secret data that MUST remain associated with the [message](../data-format/message.md)
+// ciphertext.
+// # - Data that is useful in logging and tracking, such as data about the file type, purpose, or
+// ownership.
+// #
+// # Users MUST NOT use the encryption context to store secret data.
 /**
- * An encryption context: non-secret key-value pairs bound to a message as additional authenticated data.
+ * An encryption context: non-secret key-value pairs bound to a message as additional authenticated
+ * data.
  *
- * <p>Immutable, and usable anywhere a read-only {@code Map<String, String>} is accepted;
- * the {@code Map} mutators throw {@link UnsupportedOperationException}.
- * Iteration follows the order the message format serializes in: keys sorted by their UTF-8 bytes,
- * which can differ from {@code String} order (a {@code TreeMap}) for characters outside the Basic Multilingual Plane.
+ * <p>Immutable, and usable anywhere a read-only {@code Map<String, String>} is accepted; the {@code
+ * Map} mutators throw {@link UnsupportedOperationException}. Iteration follows the order the
+ * message format serializes in: keys sorted by their UTF-8 bytes, which can differ from {@code
+ * String} order (a {@code TreeMap}) for characters outside the Basic Multilingual Plane.
  *
- * <p>Every key and value must be a well-formed UTF-16 string (no lone surrogates);
- * building a context from an invalid one throws {@link ValidationException}. Null keys or values throw NullPointerException.
+ * <p>Every key and value must be a well-formed UTF-16 string (no lone surrogates); building a
+ * context from an invalid one throws {@link ValidationException}. Null keys or values throw
+ * NullPointerException.
  */
 public final class EncryptionContext extends AbstractMap<String, String> {
 
-  private static final EncryptionContext EMPTY = new EncryptionContext(new TreeMap<>(Utf8.BYTE_ORDER));
+  private static final EncryptionContext EMPTY =
+      new EncryptionContext(new TreeMap<>(Utf8.BYTE_ORDER));
 
   private final Map<String, String> pairs;
 
@@ -75,15 +81,17 @@ public final class EncryptionContext extends AbstractMap<String, String> {
   }
 
   /**
-   * A context from values held as UTF-8 bytes, as a message header stores them.
-   * The keys are strings already; a caller that reads them from bytes decodes them as strictly.
+   * A context from values held as UTF-8 bytes, as a message header stores them. The keys are
+   * strings already; a caller that reads them from bytes decodes them as strictly.
    *
-   * @throws ValidationException if a value is not well-formed UTF-8 or a key is not well-formed UTF-16
+   * @throws ValidationException if a value is not well-formed UTF-8 or a key is not well-formed
+   *     UTF-16
    */
   public static EncryptionContext fromUtf8(Map<String, byte[]> pairs) {
     TreeMap<String, String> sorted = new TreeMap<>(Utf8.BYTE_ORDER);
     for (Map.Entry<String, byte[]> entry : pairs.entrySet()) {
-      String value = Utf8.decode(Objects.requireNonNull(entry.getValue(), "encryption context value"));
+      String value =
+          Utf8.decode(Objects.requireNonNull(entry.getValue(), "encryption context value"));
       if (value == null) {
         throw new ValidationException("Encryption context values must be well-formed UTF-8");
       }
@@ -93,11 +101,13 @@ public final class EncryptionContext extends AbstractMap<String, String> {
   }
 
   /**
-   * The canonical serialization the raw keyrings bind wrapped keys to as AAD (structures.md, encryption context):
-   * the uint16 pair count, then each pair in iteration order as uint16 length and UTF-8 bytes of the key, then of the value.
-   * An empty context serializes to no bytes. A new array on every call.
+   * The canonical serialization the raw keyrings bind wrapped keys to as AAD (structures.md,
+   * encryption context): the uint16 pair count, then each pair in iteration order as uint16 length
+   * and UTF-8 bytes of the key, then of the value. An empty context serializes to no bytes. A new
+   * array on every call.
    *
-   * @throws ValidationException if the context has 2^16 or more pairs, or a key or value of 2^16 or more bytes
+   * @throws ValidationException if the context has 2^16 or more pairs, or a key or value of 2^16 or
+   *     more bytes
    */
   public byte[] canonicalBytes() {
     return CanonicalEncryptionContext.serialize(this);
@@ -130,7 +140,8 @@ public final class EncryptionContext extends AbstractMap<String, String> {
     Objects.requireNonNull(key, "encryption context key");
     Objects.requireNonNull(value, "encryption context value");
     if (!Utf8.isEncodable(key) || !Utf8.isEncodable(value)) {
-      throw new ValidationException("Encryption context keys and values must be well-formed UTF-16");
+      throw new ValidationException(
+          "Encryption context keys and values must be well-formed UTF-16");
     }
     sorted.put(key, value);
   }

@@ -17,17 +17,20 @@ public final class KeyMaterialsAccess {
 
   /** Constructor of {@link BranchKeyMaterials}. */
   public interface BranchKeyFactory {
-    BranchKeyMaterials create(String branchKeyId, String branchKeyVersion, EncryptionContext encryptionContext, SecretBytes branchKey);
+    BranchKeyMaterials create(
+        String branchKeyId,
+        String branchKeyVersion,
+        EncryptionContext encryptionContext,
+        SecretBytes branchKey);
   }
 
   /** Constructor of {@link BeaconKeyMaterials}; {@code beaconKey} may be null. */
   public interface BeaconKeyFactory {
     BeaconKeyMaterials create(
-      String beaconKeyIdentifier,
-      EncryptionContext encryptionContext,
-      SecretBytes beaconKey,
-      Map<String, SecretBytes> hmacKeys
-    );
+        String beaconKeyIdentifier,
+        EncryptionContext encryptionContext,
+        SecretBytes beaconKey,
+        Map<String, SecretBytes> hmacKeys);
   }
 
   private static volatile BranchKeyFactory branchKey;
@@ -44,22 +47,20 @@ public final class KeyMaterialsAccess {
   }
 
   public static BranchKeyMaterials branchKey(
-    String branchKeyId,
-    String branchKeyVersion,
-    EncryptionContext encryptionContext,
-    SecretBytes key
-  ) {
+      String branchKeyId,
+      String branchKeyVersion,
+      EncryptionContext encryptionContext,
+      SecretBytes key) {
     load(BranchKeyMaterials.class);
     return branchKey.create(branchKeyId, branchKeyVersion, encryptionContext, key);
   }
 
   /** {@code key} may be null; an empty {@code hmacKeys} means none were derived. */
   public static BeaconKeyMaterials beaconKey(
-    String beaconKeyIdentifier,
-    EncryptionContext encryptionContext,
-    SecretBytes key,
-    Map<String, SecretBytes> hmacKeys
-  ) {
+      String beaconKeyIdentifier,
+      EncryptionContext encryptionContext,
+      SecretBytes key,
+      Map<String, SecretBytes> hmacKeys) {
     load(BeaconKeyMaterials.class);
     return beaconKey.create(beaconKeyIdentifier, encryptionContext, key, hmacKeys);
   }

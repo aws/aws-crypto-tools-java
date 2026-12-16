@@ -22,14 +22,17 @@ import org.bouncycastle.asn1.DERSequence;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
 
-// The provider picks the signature's length; the differential tests cannot choose it, so a scripted Signature does.
+// The provider picks the signature's length; the differential tests cannot choose it, so a scripted
+// Signature does.
 class EcdsaFixedLengthTest {
 
-  private static final ECPrivateKey KEY = (ECPrivateKey) EcKeys.privateKey(AlgorithmSuite.Signature.ECDSA_P256, new byte[] { 5 });
+  private static final ECPrivateKey KEY =
+      (ECPrivateKey) EcKeys.privateKey(AlgorithmSuite.Signature.ECDSA_P256, new byte[] {5});
   private static final BigInteger N = KEY.getParams().getOrder();
-  private static final byte[] DIGEST = { 1, 2, 3 };
+  private static final byte[] DIGEST = {1, 2, 3};
 
-  // Both r and s have their top bit set, so the DER is 72 bytes; n - s is shorter, which makes it 71.
+  // Both r and s have their top bit set, so the DER is 72 bytes; n - s is shorter, which makes it
+  // 71.
   @Test
   void aLongSignatureIsShortenedByNegatingS() throws Exception {
     BigInteger r = BigInteger.ONE.shiftLeft(255).add(BigInteger.valueOf(7));
@@ -47,7 +50,8 @@ class EcdsaFixedLengthTest {
   @Test
   void aSignatureNegationCannotFixIsReplaced() throws Exception {
     byte[] tooShort = der(BigInteger.valueOf(3), BigInteger.ONE.shiftLeft(250));
-    byte[] right = der(BigInteger.ONE.shiftLeft(255).add(BigInteger.ONE), BigInteger.ONE.shiftLeft(254));
+    byte[] right =
+        der(BigInteger.ONE.shiftLeft(255).add(BigInteger.ONE), BigInteger.ONE.shiftLeft(254));
     ScriptedSignature signer = new ScriptedSignature(tooShort, right);
     assertEquals(71, right.length);
     assertArrayEquals(right, Ecdsa.fixedLengthSignature(signer, DIGEST, KEY, 71));
@@ -59,7 +63,10 @@ class EcdsaFixedLengthTest {
 
   @Test
   void aSignatureOfTheRightLengthIsKept() throws Exception {
-    byte[] right = der(BigInteger.ONE.shiftLeft(255).add(BigInteger.ONE), BigInteger.ONE.shiftLeft(255).add(BigInteger.ONE));
+    byte[] right =
+        der(
+            BigInteger.ONE.shiftLeft(255).add(BigInteger.ONE),
+            BigInteger.ONE.shiftLeft(255).add(BigInteger.ONE));
     assertEquals(72, right.length);
     ScriptedSignature signer = new ScriptedSignature(right);
     assertArrayEquals(right, Ecdsa.fixedLengthSignature(signer, DIGEST, KEY, 72));
@@ -67,7 +74,8 @@ class EcdsaFixedLengthTest {
   }
 
   private static byte[] der(BigInteger r, BigInteger s) throws IOException {
-    return new DERSequence(new ASN1Encodable[] { new ASN1Integer(r), new ASN1Integer(s) }).getEncoded();
+    return new DERSequence(new ASN1Encodable[] {new ASN1Integer(r), new ASN1Integer(s)})
+        .getEncoded();
   }
 
   /** Returns the given signatures in order and records what it was asked to sign. */

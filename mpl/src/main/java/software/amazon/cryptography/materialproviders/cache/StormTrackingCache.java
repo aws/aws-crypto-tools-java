@@ -11,14 +11,16 @@ import software.amazon.cryptography.materialproviders.internal.cache.Caches;
 import software.amazon.cryptography.materialproviders.internal.cache.StormSettings;
 
 /**
- * A storm-tracking cache: as an entry nears expiry, one caller at a time refreshes it while others keep using it.
- * Thread-safe.
+ * A storm-tracking cache: as an entry nears expiry, one caller at a time refreshes it while others
+ * keep using it. Thread-safe.
  *
- * <p>The cache counts the grace period, grace interval, and in-flight TTL in milliseconds,
- * and entry expiry in whole seconds.
- * A hierarchical keyring given this cache requires its TTL to exceed the grace period.
+ * <p>The cache counts the grace period, grace interval, and in-flight TTL in milliseconds, and
+ * entry expiry in whole seconds. A hierarchical keyring given this cache requires its TTL to exceed
+ * the grace period.
  *
- * <p>Specification: <a href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/storm-tracking-cryptographic-materials-cache.md">storm tracking cryptographic materials cache</a>.
+ * <p>Specification: <a
+ * href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/storm-tracking-cryptographic-materials-cache.md">storm
+ * tracking cryptographic materials cache</a>.
  */
 public final class StormTrackingCache implements CryptographicMaterialsCache {
 
@@ -29,7 +31,8 @@ public final class StormTrackingCache implements CryptographicMaterialsCache {
   public static final Duration DEFAULT_IN_FLIGHT_TTL = Duration.ofSeconds(10);
   public static final Duration DEFAULT_SLEEP = Duration.ofMillis(20);
 
-  // The largest count the Dafny-based settings hold (a CountingNumber), as seconds and as milliseconds.
+  // The largest count the Dafny-based settings hold (a CountingNumber), as seconds and as
+  // milliseconds.
   private static final Duration MAX_IN_SECONDS = Duration.ofSeconds(Integer.MAX_VALUE);
   private static final Duration MAX_IN_MILLIS = Duration.ofMillis(Integer.MAX_VALUE);
 
@@ -94,27 +97,41 @@ public final class StormTrackingCache implements CryptographicMaterialsCache {
 
   @Override
   public String toString() {
-    return (
-      "StormTrackingCache[entryCapacity=" + entryCapacity() + ", entryPruningTailSize=" + entryPruningTailSize() +
-      ", gracePeriod=" + gracePeriod() + ", graceInterval=" + graceInterval() + ", fanOut=" + fanOut() +
-      ", inFlightTtl=" + inFlightTtl() + ", sleep=" + sleep() + "]"
-    );
+    return ("StormTrackingCache[entryCapacity="
+        + entryCapacity()
+        + ", entryPruningTailSize="
+        + entryPruningTailSize()
+        + ", gracePeriod="
+        + gracePeriod()
+        + ", graceInterval="
+        + graceInterval()
+        + ", fanOut="
+        + fanOut()
+        + ", inFlightTtl="
+        + inFlightTtl()
+        + ", sleep="
+        + sleep()
+        + "]");
   }
 
   /**
-   * Not thread-safe. Requires {@code entryCapacity}; the rest default to the {@code DEFAULT_} constants.
+   * Not thread-safe. Requires {@code entryCapacity}; the rest default to the {@code DEFAULT_}
+   * constants.
    *
    * <p>{@link #build()} throws {@link ValidationException} unless:
+   *
    * <ul>
    *   <li>every count is at least 1, and every time is positive and a whole number of milliseconds;
-   *   <li>graceInterval &lt;= gracePeriod, inFlightTtl &lt;= gracePeriod, and graceInterval &lt;= inFlightTtl;
+   *   <li>graceInterval &lt;= gracePeriod, inFlightTtl &lt;= gracePeriod, and graceInterval &lt;=
+   *       inFlightTtl;
    *   <li>gracePeriod, graceInterval, and inFlightTtl are either all whole seconds of at most
    *       {@link Integer#MAX_VALUE} seconds, or all at most {@link Integer#MAX_VALUE} milliseconds;
    *   <li>sleep is at most {@link Integer#MAX_VALUE} milliseconds.
    * </ul>
-   * These are the values the Dafny-based MPL's {@code StormTrackingCache} can hold.
-   * Times that are all whole seconds are held as its {@code Seconds} time unit, any others as {@code Milliseconds};
-   * the cache behaves the same either way.
+   *
+   * These are the values the Dafny-based MPL's {@code StormTrackingCache} can hold. Times that are
+   * all whole seconds are held as its {@code Seconds} time unit, any others as {@code
+   * Milliseconds}; the cache behaves the same either way.
    */
   public static final class Builder {
 
@@ -169,7 +186,9 @@ public final class StormTrackingCache implements CryptographicMaterialsCache {
       return this;
     }
 
-    /** @throws ValidationException for the settings listed on {@link Builder} */
+    /**
+     * @throws ValidationException for the settings listed on {@link Builder}
+     */
     public StormTrackingCache build() {
       if (entryCapacity == null) {
         throw new ValidationException("Missing value for required field `entryCapacity`");
@@ -183,39 +202,56 @@ public final class StormTrackingCache implements CryptographicMaterialsCache {
       long sleepMillis = millis("sleep", sleep);
       boolean intervalWithinPeriod = graceInterval.compareTo(gracePeriod) <= 0;
       boolean inFlightWithinPeriod = inFlightTtl.compareTo(gracePeriod) <= 0;
-      if (!(intervalWithinPeriod && inFlightWithinPeriod && graceInterval.compareTo(inFlightTtl) <= 0)) {
+      if (!(intervalWithinPeriod
+          && inFlightWithinPeriod
+          && graceInterval.compareTo(inFlightTtl) <= 0)) {
         throw new ValidationException(
-          StormSettings.inconsistentMessage(intervalWithinPeriod, inFlightWithinPeriod, gracePeriod.toString(), graceInterval.toString(), inFlightTtl.toString())
-        );
+            StormSettings.inconsistentMessage(
+                intervalWithinPeriod,
+                inFlightWithinPeriod,
+                gracePeriod.toString(),
+                graceInterval.toString(),
+                inFlightTtl.toString()));
       }
       if (sleep.compareTo(MAX_IN_MILLIS) > 0) {
-        throw new ValidationException("`sleep` must be at most " + Integer.MAX_VALUE + " milliseconds");
-      }
-      boolean seconds = gracePeriodMillis % 1000 == 0 && graceIntervalMillis % 1000 == 0 && inFlightTtlMillis % 1000 == 0;
-      Duration max = seconds ? MAX_IN_SECONDS : MAX_IN_MILLIS;
-      if (gracePeriod.compareTo(max) > 0 || graceInterval.compareTo(max) > 0 || inFlightTtl.compareTo(max) > 0) {
         throw new ValidationException(
-          "gracePeriod, graceInterval, and inFlightTtl must be whole seconds of at most " + Integer.MAX_VALUE +
-          " seconds, or at most " + Integer.MAX_VALUE + " milliseconds; they are " + gracePeriod + ", " + graceInterval +
-          ", and " + inFlightTtl
-        );
+            "`sleep` must be at most " + Integer.MAX_VALUE + " milliseconds");
+      }
+      boolean seconds =
+          gracePeriodMillis % 1000 == 0
+              && graceIntervalMillis % 1000 == 0
+              && inFlightTtlMillis % 1000 == 0;
+      Duration max = seconds ? MAX_IN_SECONDS : MAX_IN_MILLIS;
+      if (gracePeriod.compareTo(max) > 0
+          || graceInterval.compareTo(max) > 0
+          || inFlightTtl.compareTo(max) > 0) {
+        throw new ValidationException(
+            "gracePeriod, graceInterval, and inFlightTtl must be whole seconds of at most "
+                + Integer.MAX_VALUE
+                + " seconds, or at most "
+                + Integer.MAX_VALUE
+                + " milliseconds; they are "
+                + gracePeriod
+                + ", "
+                + graceInterval
+                + ", and "
+                + inFlightTtl);
       }
       long unit = seconds ? 1000 : 1;
       return new StormTrackingCache(
-        StormSettings.create(
-          entryCapacity,
-          entryPruningTailSize,
-          (int) (gracePeriodMillis / unit),
-          (int) (graceIntervalMillis / unit),
-          fanOut,
-          (int) (inFlightTtlMillis / unit),
-          (int) sleepMillis,
-          seconds
-        )
-      );
+          StormSettings.create(
+              entryCapacity,
+              entryPruningTailSize,
+              (int) (gracePeriodMillis / unit),
+              (int) (graceIntervalMillis / unit),
+              fanOut,
+              (int) (inFlightTtlMillis / unit),
+              (int) sleepMillis,
+              seconds));
     }
 
-    // Positive whole milliseconds. A time too long for either unit, which Duration.toMillis may not convert,
+    // Positive whole milliseconds. A time too long for either unit, which Duration.toMillis may not
+    // convert,
     // is Long.MAX_VALUE: not whole seconds, and the range checks in build() reject it.
     private static long millis(String field, Duration time) {
       if (time.isNegative() || time.isZero()) {

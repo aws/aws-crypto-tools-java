@@ -7,34 +7,41 @@ import java.util.Objects;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.Utf8;
 
-//= spec/framework/structures.md#structure
-//= type=implication
-//# An encrypted data key is comprised of the following fields:
-//#
-//# - [Key Provider ID](#key-provider-id)
-//# - [Key Provider Information](#key-provider-information)
-//# - [Ciphertext](#ciphertext)
-//#
-//# Note: "Encrypted" is a misnomer here, as the process by which a key provider may obtain the plaintext data key
-//# from the ciphertext and vice versa does not have to be an encryption and decryption cipher.
-//# This specification uses the terms "encrypt" and "decrypt" for simplicity,
-//# but the actual process by which a key provider obtains the plaintext data key from the ciphertext
-//# and vice versa MAY be any reversible operation, though we expect that most will use encryption.
+// = spec/framework/structures.md#structure
+// = type=implication
+// # An encrypted data key is comprised of the following fields:
+// #
+// # - [Key Provider ID](#key-provider-id)
+// # - [Key Provider Information](#key-provider-information)
+// # - [Ciphertext](#ciphertext)
+// #
+// # Note: "Encrypted" is a misnomer here, as the process by which a key provider may obtain the
+// plaintext data key
+// # from the ciphertext and vice versa does not have to be an encryption and decryption cipher.
+// # This specification uses the terms "encrypt" and "decrypt" for simplicity,
+// # but the actual process by which a key provider obtains the plaintext data key from the
+// ciphertext
+// # and vice versa MAY be any reversible operation, though we expect that most will use encryption.
 //
-//= spec/framework/structures.md#structure
-//= type=exception
-//= reason=How the ciphertext relates to the data key is the keyring's choice; this type does not constrain it.
-//# This specification uses the terms "encrypt" and "decrypt" for simplicity,
-//# but the actual process by which a key provider obtains the plaintext data key from the ciphertext
-//# and vice versa MAY be any reversible operation, though we expect that most will use encryption.
+// = spec/framework/structures.md#structure
+// = type=exception
+// = reason=How the ciphertext relates to the data key is the keyring's choice; this type does not
+// constrain it.
+// # This specification uses the terms "encrypt" and "decrypt" for simplicity,
+// # but the actual process by which a key provider obtains the plaintext data key from the
+// ciphertext
+// # and vice versa MAY be any reversible operation, though we expect that most will use encryption.
 //
-//= spec/framework/structures.md#ciphertext
-//= type=exception
-//= reason=Only the built-in keyrings can be held to this; a custom keyring may produce any ciphertext.
-//# Some key provider MUST be capable of deterministically obtaining the plaintext key from the ciphertext.
+// = spec/framework/structures.md#ciphertext
+// = type=exception
+// = reason=Only the built-in keyrings can be held to this; a custom keyring may produce any
+// ciphertext.
+// # Some key provider MUST be capable of deterministically obtaining the plaintext key from the
+// ciphertext.
 /**
  * A data key encrypted by one keyring, as stored in a message. Build one with {@link #builder()}.
- * Immutable; {@code equals} compares all three fields; {@code toString} shows the provider id and field lengths.
+ * Immutable; {@code equals} compares all three fields; {@code toString} shows the provider id and
+ * field lengths.
  */
 public final class EncryptedDataKey {
 
@@ -54,7 +61,10 @@ public final class EncryptedDataKey {
 
   /** A builder holding this key's values. */
   public Builder toBuilder() {
-    return new Builder().keyProviderId(keyProviderId).keyProviderInfo(keyProviderInfo).ciphertext(ciphertext);
+    return new Builder()
+        .keyProviderId(keyProviderId)
+        .keyProviderInfo(keyProviderInfo)
+        .ciphertext(ciphertext);
   }
 
   public String keyProviderId() {
@@ -82,26 +92,32 @@ public final class EncryptedDataKey {
       return false;
     }
     EncryptedDataKey that = (EncryptedDataKey) other;
-    return (
-      keyProviderId.equals(that.keyProviderId) &&
-      Arrays.equals(keyProviderInfo, that.keyProviderInfo) &&
-      Arrays.equals(ciphertext, that.ciphertext)
-    );
+    return (keyProviderId.equals(that.keyProviderId)
+        && Arrays.equals(keyProviderInfo, that.keyProviderInfo)
+        && Arrays.equals(ciphertext, that.ciphertext));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(keyProviderId, Arrays.hashCode(keyProviderInfo), Arrays.hashCode(ciphertext));
+    return Objects.hash(
+        keyProviderId, Arrays.hashCode(keyProviderInfo), Arrays.hashCode(ciphertext));
   }
 
   @Override
   public String toString() {
-    return (
-      "EncryptedDataKey[" + keyProviderId + ", info " + keyProviderInfo.length + " bytes, ciphertext " + ciphertext.length + " bytes]"
-    );
+    return ("EncryptedDataKey["
+        + keyProviderId
+        + ", info "
+        + keyProviderInfo.length
+        + " bytes, ciphertext "
+        + ciphertext.length
+        + " bytes]");
   }
 
-  /** Not thread-safe. Requires a key provider id, key provider info and ciphertext; arrays are copied in. */
+  /**
+   * Not thread-safe. Requires a key provider id, key provider info and ciphertext; arrays are
+   * copied in.
+   */
   public static final class Builder {
 
     private String keyProviderId;
@@ -111,14 +127,18 @@ public final class EncryptedDataKey {
 
     private Builder() {}
 
-    /** Text identifying the keyring kind, for example {@code aws-kms}; a message stores it as UTF-8. */
+    /**
+     * Text identifying the keyring kind, for example {@code aws-kms}; a message stores it as UTF-8.
+     */
     public Builder keyProviderId(String keyProviderId) {
       this.keyProviderId = keyProviderId;
       this.keyProviderIdUtf8 = null;
       return this;
     }
 
-    /** The provider id as the UTF-8 bytes a message stores; replaces {@link #keyProviderId(String)}. */
+    /**
+     * The provider id as the UTF-8 bytes a message stores; replaces {@link #keyProviderId(String)}.
+     */
     public Builder keyProviderIdUtf8(byte[] keyProviderIdUtf8) {
       this.keyProviderIdUtf8 = keyProviderIdUtf8 == null ? null : keyProviderIdUtf8.clone();
       this.keyProviderId = null;
@@ -136,8 +156,9 @@ public final class EncryptedDataKey {
     }
 
     /**
-     * @throws ValidationException if a member is missing, if the provider id is not well-formed UTF-16 (a lone
-     *     surrogate, so it has no UTF-8 form), or if the bytes given to {@link #keyProviderIdUtf8(byte[])} are not UTF-8
+     * @throws ValidationException if a member is missing, if the provider id is not well-formed
+     *     UTF-16 (a lone surrogate, so it has no UTF-8 form), or if the bytes given to {@link
+     *     #keyProviderIdUtf8(byte[])} are not UTF-8
      */
     public EncryptedDataKey build() {
       String id = keyProviderId;

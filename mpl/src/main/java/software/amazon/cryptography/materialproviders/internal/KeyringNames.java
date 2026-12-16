@@ -15,14 +15,20 @@ import software.amazon.cryptography.materialproviders.exceptions.ValidationExcep
 public final class KeyringNames {
 
   /** How ErrorMessages.IncorrectDataKeys starts. */
-  public static final String INCORRECT_DATA_KEYS = "Unable to decrypt data key: No Encrypted Data Keys found to match. \n Expected: \n";
+  public static final String INCORRECT_DATA_KEYS =
+      "Unable to decrypt data key: No Encrypted Data Keys found to match. \n Expected: \n";
 
   private static final int UINT16_LIMIT = 65536;
   private static final String HIERARCHY_PROVIDER_ID = "aws-kms-hierarchy";
-  // Where a hierarchical keyring's wrapped material holds the branch key version: after a 16-byte salt and a 12-byte IV.
+  // Where a hierarchical keyring's wrapped material holds the branch key version: after a 16-byte
+  // salt and a 12-byte IV.
   private static final int BRANCH_KEY_VERSION_INDEX = 28;
   private static final int BRANCH_KEY_VERSION_LENGTH = 16;
-  /** The message of the Dafny runtime's UTF-8 encoder and decoder; ParseKeyNamespaceAndName appends it. */
+
+  /**
+   * The message of the Dafny runtime's UTF-8 encoder and decoder; ParseKeyNamespaceAndName appends
+   * it.
+   */
   public static final String UTF8_FAILURE = "Could not encode input to Dafny Bytes.";
 
   private KeyringNames() {}
@@ -45,33 +51,49 @@ public final class KeyringNames {
 
   /** ErrorMessages.IncorrectRawDataKeys. */
   public static String incorrectRawDataKeys(int index, String keyringName, String keyProviderId) {
-    return "EncryptedDataKey " + index + " did not match " + keyringName + ". Expected: keyProviderId: " + keyProviderId + ".\n";
+    return "EncryptedDataKey "
+        + index
+        + " did not match "
+        + keyringName
+        + ". Expected: keyProviderId: "
+        + keyProviderId
+        + ".\n";
   }
 
   /**
-   * ErrorMessages.IncorrectDataKeys: each key's provider id and provider info (as UTF-8),
-   * and for a hierarchical keyring's key its branch key version.
+   * ErrorMessages.IncorrectDataKeys: each key's provider id and provider info (as UTF-8), and for a
+   * hierarchical keyring's key its branch key version.
    *
-   * @throws ValidationException if a provider info is not UTF-8 or a hierarchical keyring's key is too short
+   * @throws ValidationException if a provider info is not UTF-8 or a hierarchical keyring's key is
+   *     too short
    */
-  public static String incorrectDataKeys(List<EncryptedDataKey> encryptedDataKeys, AlgorithmSuite suite) {
+  public static String incorrectDataKeys(
+      List<EncryptedDataKey> encryptedDataKeys, AlgorithmSuite suite) {
     StringBuilder message = new StringBuilder(INCORRECT_DATA_KEYS);
     for (EncryptedDataKey edk : encryptedDataKeys) {
-      message.append("KeyProviderId: ").append(edk.keyProviderId()).append(", KeyProviderInfo: ").append(decode(edk.keyProviderInfo()));
+      message
+          .append("KeyProviderId: ")
+          .append(edk.keyProviderId())
+          .append(", KeyProviderInfo: ")
+          .append(decode(edk.keyProviderInfo()));
       if (edk.keyProviderId().equals(HIERARCHY_PROVIDER_ID)) {
         byte[] wrapped = EdkWrapping.providerWrappedMaterial(edk.ciphertext(), suite);
         if (wrapped.length < BRANCH_KEY_VERSION_INDEX + BRANCH_KEY_VERSION_LENGTH) {
           throw new ValidationException("Incorrect ciphertext structure.");
         }
-        ByteBuffer version = ByteBuffer.wrap(wrapped, BRANCH_KEY_VERSION_INDEX, BRANCH_KEY_VERSION_LENGTH);
-        message.append(", BranchKeyVersion: ").append(new UUID(version.getLong(), version.getLong()));
+        ByteBuffer version =
+            ByteBuffer.wrap(wrapped, BRANCH_KEY_VERSION_INDEX, BRANCH_KEY_VERSION_LENGTH);
+        message
+            .append(", BranchKeyVersion: ")
+            .append(new UUID(version.getLong(), version.getLong()));
       }
       message.append("\n");
     }
     return message.toString();
   }
 
-  // Provider info as text when it is UTF-8, else as hex: a key from another keyring (Raw AES info is binary)
+  // Provider info as text when it is UTF-8, else as hex: a key from another keyring (Raw AES info
+  // is binary)
   // must not turn "no matching key" into a decoding failure.
   private static String decode(byte[] bytes) {
     try {

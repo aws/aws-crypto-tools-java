@@ -34,11 +34,11 @@ public final class GetKeyStoreInfoResponse {
   /** A builder holding this response's values. */
   public Builder toBuilder() {
     return new Builder()
-      .keyStoreId(keyStoreId)
-      .keyStoreName(keyStoreName)
-      .logicalKeyStoreName(logicalKeyStoreName)
-      .grantTokens(grantTokens)
-      .kmsConfiguration(kmsConfiguration);
+        .keyStoreId(keyStoreId)
+        .keyStoreName(keyStoreName)
+        .logicalKeyStoreName(logicalKeyStoreName)
+        .grantTokens(grantTokens)
+        .kmsConfiguration(kmsConfiguration);
   }
 
   public String keyStoreId() {
@@ -69,27 +69,33 @@ public final class GetKeyStoreInfoResponse {
       return false;
     }
     GetKeyStoreInfoResponse that = (GetKeyStoreInfoResponse) other;
-    return (
-      keyStoreId.equals(that.keyStoreId) &&
-      keyStoreName.equals(that.keyStoreName) &&
-      logicalKeyStoreName.equals(that.logicalKeyStoreName) &&
-      grantTokens.equals(that.grantTokens) &&
-      kmsConfiguration.equals(that.kmsConfiguration)
-    );
+    return (keyStoreId.equals(that.keyStoreId)
+        && keyStoreName.equals(that.keyStoreName)
+        && logicalKeyStoreName.equals(that.logicalKeyStoreName)
+        && grantTokens.equals(that.grantTokens)
+        && kmsConfiguration.equals(that.kmsConfiguration));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(keyStoreId, keyStoreName, logicalKeyStoreName, grantTokens, kmsConfiguration);
+    return Objects.hash(
+        keyStoreId, keyStoreName, logicalKeyStoreName, grantTokens, kmsConfiguration);
   }
 
   /** Grant tokens are not shown. */
   @Override
   public String toString() {
-    return (
-      "GetKeyStoreInfoResponse[" + keyStoreId + ", table " + keyStoreName + ", logical name " + logicalKeyStoreName + ", " +
-      kmsConfiguration + ", " + grantTokens.size() + " grant tokens]"
-    );
+    return ("GetKeyStoreInfoResponse["
+        + keyStoreId
+        + ", table "
+        + keyStoreName
+        + ", logical name "
+        + logicalKeyStoreName
+        + ", "
+        + kmsConfiguration
+        + ", "
+        + grantTokens.size()
+        + " grant tokens]");
   }
 
   /** Not thread-safe. Requires every member except {@code grantTokens}, which defaults to none. */
@@ -128,7 +134,10 @@ public final class GetKeyStoreInfoResponse {
       return this;
     }
 
-    /** The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as
+     * a null collection.
+     */
     public Builder grantTokens(String... grantTokens) {
       return grantTokens(grantTokens == null ? null : Arrays.asList(grantTokens));
     }

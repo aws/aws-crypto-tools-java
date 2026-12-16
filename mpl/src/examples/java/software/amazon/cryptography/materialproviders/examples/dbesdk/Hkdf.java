@@ -17,7 +17,8 @@ final class Hkdf {
     byte[] prk = null;
     try {
       Mac mac = Mac.getInstance(hmacAlgorithm);
-      mac.init(new SecretKeySpec(salt.length == 0 ? new byte[mac.getMacLength()] : salt, hmacAlgorithm));
+      mac.init(
+          new SecretKeySpec(salt.length == 0 ? new byte[mac.getMacLength()] : salt, hmacAlgorithm));
       prk = mac.doFinal(ikm);
       mac.init(new SecretKeySpec(prk, hmacAlgorithm));
       byte[] okm = new byte[length];

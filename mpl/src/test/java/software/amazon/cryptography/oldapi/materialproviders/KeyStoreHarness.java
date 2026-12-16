@@ -31,10 +31,11 @@ import software.amazon.cryptography.oldapi.keystore.model.KeyStoreConfig;
 /**
  * Runs the native key store (through the test adapter) and the reference key store side by side.
  *
- * <p>Each side has its own {@link FakeAws}: {@link #nativeAws} and {@link #referenceAws}.
- * {@link #shared()} makes them the same endpoint, so both sides read the same items;
- * {@link #paired()} makes two endpoints that tests seed identically, so both sides can write the same items.
- * Native clients from {@link #kms}/{@link #ddb} talk to {@code nativeAws}; their reference twins to {@code referenceAws}.
+ * <p>Each side has its own {@link FakeAws}: {@link #nativeAws} and {@link #referenceAws}. {@link
+ * #shared()} makes them the same endpoint, so both sides read the same items; {@link #paired()}
+ * makes two endpoints that tests seed identically, so both sides can write the same items. Native
+ * clients from {@link #kms}/{@link #ddb} talk to {@code nativeAws}; their reference twins to {@code
+ * referenceAws}.
  */
 final class KeyStoreHarness implements AutoCloseable {
 
@@ -45,11 +46,12 @@ final class KeyStoreHarness implements AutoCloseable {
   static final List<String> GRANT_TOKENS = Arrays.asList("grant-token-a", "grant-token-b");
 
   // Random version 4 UUIDs, not the fake's deterministic key ids (00000000-0000-4000-8000-...).
-  private static final Pattern RANDOM_UUID = Pattern.compile(
-    "(?!00000000-0000-4000-8000-)[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
-  );
+  private static final Pattern RANDOM_UUID =
+      Pattern.compile(
+          "(?!00000000-0000-4000-8000-)[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}");
   // The key store's timestamp format: milliseconds padded to six digits.
-  private static final Pattern TIMESTAMP = Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.0\\d{5}Z");
+  private static final Pattern TIMESTAMP =
+      Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.0\\d{5}Z");
   private static final Pattern BYTES = Pattern.compile("0x[0-9a-f]+");
   // Identity hash codes in SDK messages, such as the region providers a failed lookup lists.
   private static final Pattern IDENTITY_HASH = Pattern.compile("([A-Za-z])@[0-9a-f]{1,8}\\b");
@@ -102,13 +104,15 @@ final class KeyStoreHarness implements AutoCloseable {
 
   KmsClient kms(String region) {
     KmsClient client = nativeAws.kmsClient(ReferenceAws.NATIVE, region);
-    ReferenceMpl.registerTwin(client, referenceAws.kmsClient(ReferenceMpl.loader(), ReferenceAws.REFERENCE, region));
+    ReferenceMpl.registerTwin(
+        client, referenceAws.kmsClient(ReferenceMpl.loader(), ReferenceAws.REFERENCE, region));
     return client;
   }
 
   DynamoDbClient ddb(String region) {
     DynamoDbClient client = nativeAws.dynamoDbClient(ReferenceAws.NATIVE, region);
-    ReferenceMpl.registerTwin(client, referenceAws.dynamoDbClient(ReferenceMpl.loader(), ReferenceAws.REFERENCE, region));
+    ReferenceMpl.registerTwin(
+        client, referenceAws.dynamoDbClient(ReferenceMpl.loader(), ReferenceAws.REFERENCE, region));
     return client;
   }
 
@@ -124,8 +128,8 @@ final class KeyStoreHarness implements AutoCloseable {
   }
 
   /**
-   * A KMS client whose calls of {@code method} go through {@code hook}; its twin goes through the same hook.
-   * The hook receives and returns each side's own SDK objects.
+   * A KMS client whose calls of {@code method} go through {@code hook}; its twin goes through the
+   * same hook. The hook receives and returns each side's own SDK objects.
    */
   KmsClient kms(String region, String method, Hook hook) {
     return (KmsClient) intercepted(kms(region), KmsClient.class.getName(), method, hook);
@@ -153,37 +157,38 @@ final class KeyStoreHarness implements AutoCloseable {
     }
     AtomicInteger calls = new AtomicInteger();
     return Proxy.newProxyInstance(
-      loader,
-      new Class<?>[] { type },
-      (proxy, invoked, args) -> {
-        if (!invoked.getName().equals(method)) {
-          return invoke(invoked, client, args);
-        }
-        Object request = args[0];
-        Method requestMethod = invoked;
-        // A Consumer overload builds the request and calls the request overload; build it here so both count once.
-        if (request instanceof Consumer) {
-          requestMethod = requestOverload(type, method);
-          Object builder = invoke(requestMethod.getParameterTypes()[0].getMethod("builder"), null, new Object[0]);
-          @SuppressWarnings("unchecked")
-          Consumer<Object> consumer = (Consumer<Object>) request;
-          consumer.accept(builder);
-          request = invoke(publicMethod(builder.getClass(), "build"), builder, new Object[0]);
-        }
-        Method target = requestMethod;
-        Object[] targetArgs = { request };
-        return hook.call(calls.incrementAndGet(), request, () -> invoke(target, client, targetArgs));
-      }
-    );
+        loader,
+        new Class<?>[] {type},
+        (proxy, invoked, args) -> {
+          if (!invoked.getName().equals(method)) {
+            return invoke(invoked, client, args);
+          }
+          Object request = args[0];
+          Method requestMethod = invoked;
+          // A Consumer overload builds the request and calls the request overload; build it here so
+          // both count once.
+          if (request instanceof Consumer) {
+            requestMethod = requestOverload(type, method);
+            Object builder =
+                invoke(
+                    requestMethod.getParameterTypes()[0].getMethod("builder"), null, new Object[0]);
+            @SuppressWarnings("unchecked")
+            Consumer<Object> consumer = (Consumer<Object>) request;
+            consumer.accept(builder);
+            request = invoke(publicMethod(builder.getClass(), "build"), builder, new Object[0]);
+          }
+          Method target = requestMethod;
+          Object[] targetArgs = {request};
+          return hook.call(
+              calls.incrementAndGet(), request, () -> invoke(target, client, targetArgs));
+        });
   }
 
   private static Method requestOverload(Class<?> type, String name) {
     for (Method candidate : type.getMethods()) {
-      if (
-        candidate.getName().equals(name) &&
-        candidate.getParameterCount() == 1 &&
-        !Consumer.class.isAssignableFrom(candidate.getParameterTypes()[0])
-      ) {
+      if (candidate.getName().equals(name)
+          && candidate.getParameterCount() == 1
+          && !Consumer.class.isAssignableFrom(candidate.getParameterTypes()[0])) {
         return candidate;
       }
     }
@@ -215,7 +220,9 @@ final class KeyStoreHarness implements AutoCloseable {
     try {
       Object builder = model.getClass().getMethod("toBuilder").invoke(model);
       for (Method method : builder.getClass().getMethods()) {
-        if (method.getName().equals(field) && method.getParameterCount() == 1 && accepts(method, value)) {
+        if (method.getName().equals(field)
+            && method.getParameterCount() == 1
+            && accepts(method, value)) {
           method.setAccessible(true);
           method.invoke(builder, value);
           Method build = builder.getClass().getMethod("build");
@@ -223,7 +230,8 @@ final class KeyStoreHarness implements AutoCloseable {
           return build.invoke(builder);
         }
       }
-      throw new IllegalArgumentException("no setter " + field + " on " + builder.getClass().getName());
+      throw new IllegalArgumentException(
+          "no setter " + field + " on " + builder.getClass().getName());
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException(e);
     }
@@ -231,20 +239,26 @@ final class KeyStoreHarness implements AutoCloseable {
 
   private static boolean accepts(Method method, Object value) {
     Class<?> parameter = method.getParameterTypes()[0];
-    return value == null ? !parameter.isPrimitive() && !parameter.getName().startsWith("java.util.function") : parameter.isInstance(value);
+    return value == null
+        ? !parameter.isPrimitive() && !parameter.getName().startsWith("java.util.function")
+        : parameter.isInstance(value);
   }
 
   /** {@code SdkBytes.fromByteArray(bytes)} from the SDK copy that loaded {@code model}. */
   static Object sdkBytes(Object model, byte[] bytes) {
     try {
-      Class<?> type = Class.forName(SdkBytes.class.getName(), true, model.getClass().getClassLoader());
+      Class<?> type =
+          Class.forName(SdkBytes.class.getName(), true, model.getClass().getClassLoader());
       return type.getMethod("fromByteArray", byte[].class).invoke(null, (Object) bytes);
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException(e);
     }
   }
 
-  /** {@code item} rebuilt with the DynamoDB SDK copy that loaded {@code model}. Supports S, N, B, BOOL, NULL, and SS. */
+  /**
+   * {@code item} rebuilt with the DynamoDB SDK copy that loaded {@code model}. Supports S, N, B,
+   * BOOL, NULL, and SS.
+   */
   static Object attributeMap(Object model, Map<String, AttributeValue> item) {
     ClassLoader loader = model.getClass().getClassLoader();
     if (loader == AttributeValue.class.getClassLoader()) {
@@ -264,7 +278,11 @@ final class KeyStoreHarness implements AutoCloseable {
             set(builder, "n", String.class, value.n());
             break;
           case B:
-            set(builder, "b", sdkBytes(model, new byte[0]).getClass(), sdkBytes(model, value.b().asByteArray()));
+            set(
+                builder,
+                "b",
+                sdkBytes(model, new byte[0]).getClass(),
+                sdkBytes(model, value.b().asByteArray()));
             break;
           case BOOL:
             set(builder, "bool", Boolean.class, value.bool());
@@ -286,7 +304,8 @@ final class KeyStoreHarness implements AutoCloseable {
     }
   }
 
-  private static void set(Object builder, String name, Class<?> parameter, Object value) throws ReflectiveOperationException {
+  private static void set(Object builder, String name, Class<?> parameter, Object value)
+      throws ReflectiveOperationException {
     Method method = builder.getClass().getMethod(name, parameter);
     method.setAccessible(true);
     method.invoke(builder, value);
@@ -303,14 +322,15 @@ final class KeyStoreHarness implements AutoCloseable {
     }
   }
 
-  static KeyStoreConfig.Builder config(KMSConfiguration kmsConfiguration, KmsClient kms, DynamoDbClient ddb) {
+  static KeyStoreConfig.Builder config(
+      KMSConfiguration kmsConfiguration, KmsClient kms, DynamoDbClient ddb) {
     return KeyStoreConfig.builder()
-      .ddbTableName(TABLE)
-      .logicalKeyStoreName(LOGICAL_NAME)
-      .kmsConfiguration(kmsConfiguration)
-      .grantTokens(GRANT_TOKENS)
-      .kmsClient(kms)
-      .ddbClient(ddb);
+        .ddbTableName(TABLE)
+        .logicalKeyStoreName(LOGICAL_NAME)
+        .kmsConfiguration(kmsConfiguration)
+        .grantTokens(GRANT_TOKENS)
+        .kmsClient(kms)
+        .ddbClient(ddb);
   }
 
   static KMSConfiguration keyArn(String arn) {
@@ -322,13 +342,18 @@ final class KeyStoreHarness implements AutoCloseable {
   }
 
   static KMSConfiguration discovery() {
-    return KMSConfiguration.builder().discovery(software.amazon.cryptography.oldapi.keystore.model.Discovery.builder().build()).build();
+    return KMSConfiguration.builder()
+        .discovery(software.amazon.cryptography.oldapi.keystore.model.Discovery.builder().build())
+        .build();
   }
 
   static KMSConfiguration mrDiscovery(String region) {
     return KMSConfiguration.builder()
-      .mrDiscovery(software.amazon.cryptography.oldapi.keystore.model.MRDiscovery.builder().region(region).build())
-      .build();
+        .mrDiscovery(
+            software.amazon.cryptography.oldapi.keystore.model.MRDiscovery.builder()
+                .region(region)
+                .build())
+        .build();
   }
 
   static KeyStore nativeStore(KeyStoreConfig config) {
@@ -344,7 +369,10 @@ final class KeyStoreHarness implements AutoCloseable {
     return new Stores(config, false);
   }
 
-  /** As {@link #stores}, for paired endpoints: each side's keys are its own, so outcomes are compared with key bytes masked. */
+  /**
+   * As {@link #stores}, for paired endpoints: each side's keys are its own, so outcomes are
+   * compared with key bytes masked.
+   */
   static Stores pairedStores(KeyStoreConfig config) {
     return new Stores(config, true);
   }
@@ -362,14 +390,18 @@ final class KeyStoreHarness implements AutoCloseable {
       this.maskKeys = maskKeys;
       KeyStore[] built = new KeyStore[1];
       Object[] reference = new Object[1];
-      nativeBuild = outcome(() -> {
-        built[0] = nativeStore(config);
-        return null;
-      });
-      referenceBuild = outcome(() -> {
-        reference[0] = referenceStore(config);
-        return null;
-      });
+      nativeBuild =
+          outcome(
+              () -> {
+                built[0] = nativeStore(config);
+                return null;
+              });
+      referenceBuild =
+          outcome(
+              () -> {
+                reference[0] = referenceStore(config);
+                return null;
+              });
       assertEquals(referenceBuild, nativeBuild, "building the key store");
       nativeStore = built[0];
       referenceStore = reference[0];
@@ -380,12 +412,18 @@ final class KeyStoreHarness implements AutoCloseable {
       return same(operation, input, input);
     }
 
-    /** As {@link #same(String, Object)}, with each side's own input, such as a version only that side created. */
+    /**
+     * As {@link #same(String, Object)}, with each side's own input, such as a version only that
+     * side created.
+     */
     String same(String operation, Object nativeInput, Object referenceInput) {
       String nativeOutcome = outcome(() -> nativeCall(nativeStore, operation, nativeInput));
-      String referenceOutcome = outcome(() ->
-        referenceInput == null ? ReferenceMpl.call(referenceStore, operation) : ReferenceMpl.call(referenceStore, operation, referenceInput)
-      );
+      String referenceOutcome =
+          outcome(
+              () ->
+                  referenceInput == null
+                      ? ReferenceMpl.call(referenceStore, operation)
+                      : ReferenceMpl.call(referenceStore, operation, referenceInput));
       if (maskKeys) {
         nativeOutcome = BYTES.matcher(nativeOutcome).replaceAll("0x<bytes>");
         referenceOutcome = BYTES.matcher(referenceOutcome).replaceAll("0x<bytes>");
@@ -398,13 +436,15 @@ final class KeyStoreHarness implements AutoCloseable {
   static Object nativeCall(KeyStore store, String operation, Object input) {
     for (Method method : KeyStore.class.getMethods()) {
       if (method.getName().equals(operation)) {
-        return invoke(method, store, input == null ? new Object[0] : new Object[] { input });
+        return invoke(method, store, input == null ? new Object[0] : new Object[] {input});
       }
     }
     throw new IllegalArgumentException(operation);
   }
 
-  /** {@link ReferenceMpl#outcome} with the random values masked: UUIDs, timestamps, and request ids. */
+  /**
+   * {@link ReferenceMpl#outcome} with the random values masked: UUIDs, timestamps, and request ids.
+   */
   static String outcome(Supplier<Object> call) {
     return mask(ReferenceMpl.outcome(call));
   }
@@ -416,7 +456,9 @@ final class KeyStoreHarness implements AutoCloseable {
     return REQUEST_ID.matcher(masked).replaceAll("Request ID: <id>");
   }
 
-  /** The requests one side sent, described with the random values masked and wrapped keys dropped. */
+  /**
+   * The requests one side sent, described with the random values masked and wrapped keys dropped.
+   */
   List<String> requests(String label) {
     FakeAws aws = label.equals(ReferenceAws.NATIVE) ? nativeAws : referenceAws;
     List<String> described = new ArrayList<>();
@@ -437,22 +479,32 @@ final class KeyStoreHarness implements AutoCloseable {
     }
   }
 
-  /** Creates the key store table on each endpoint, with a setup client whose requests are not compared. */
+  /**
+   * Creates the key store table on each endpoint, with a setup client whose requests are not
+   * compared.
+   */
   void createTable(String region) {
     for (FakeAws aws : endpoints()) {
-      aws.dynamoDbClient("setup", region).createTable(r ->
-        r
-          .tableName(TABLE)
-          .billingMode("PAY_PER_REQUEST")
-          .keySchema(
-            KeySchemaElement.builder().attributeName("branch-key-id").keyType("HASH").build(),
-            KeySchemaElement.builder().attributeName("type").keyType("RANGE").build()
-          )
-          .attributeDefinitions(
-            AttributeDefinition.builder().attributeName("branch-key-id").attributeType("S").build(),
-            AttributeDefinition.builder().attributeName("type").attributeType("S").build()
-          )
-      );
+      aws.dynamoDbClient("setup", region)
+          .createTable(
+              r ->
+                  r.tableName(TABLE)
+                      .billingMode("PAY_PER_REQUEST")
+                      .keySchema(
+                          KeySchemaElement.builder()
+                              .attributeName("branch-key-id")
+                              .keyType("HASH")
+                              .build(),
+                          KeySchemaElement.builder().attributeName("type").keyType("RANGE").build())
+                      .attributeDefinitions(
+                          AttributeDefinition.builder()
+                              .attributeName("branch-key-id")
+                              .attributeType("S")
+                              .build(),
+                          AttributeDefinition.builder()
+                              .attributeName("type")
+                              .attributeType("S")
+                              .build()));
     }
   }
 
@@ -468,7 +520,10 @@ final class KeyStoreHarness implements AutoCloseable {
     Map<String, AttributeValue> key = new HashMap<>();
     key.put("branch-key-id", AttributeValue.builder().s(branchKeyIdentifier).build());
     key.put("type", AttributeValue.builder().s(type).build());
-    return nativeAws.dynamoDbClient("setup", region).getItem(r -> r.tableName(TABLE).key(key)).item();
+    return nativeAws
+        .dynamoDbClient("setup", region)
+        .getItem(r -> r.tableName(TABLE).key(key))
+        .item();
   }
 
   @Override

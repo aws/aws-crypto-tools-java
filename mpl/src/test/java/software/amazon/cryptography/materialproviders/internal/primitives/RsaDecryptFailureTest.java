@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
 
-// A ciphertext the key and padding don't produce is a failed check, whether its padding is wrong or it is longer
+// A ciphertext the key and padding don't produce is a failed check, whether its padding is wrong or
+// it is longer
 // than the modulus.
 class RsaDecryptFailureTest {
 
@@ -21,15 +22,15 @@ class RsaDecryptFailureTest {
   void aCiphertextTheKeyDidNotProduceFailsVerification() {
     byte[] wrongPadding = new byte[256];
     wrongPadding[1] = 1;
-    CryptographicException padding = assertThrowsExactly(
-      CryptographicException.class,
-      () -> Rsa.decrypt(PaddingScheme.OAEP_SHA256_MGF1, KEYS[1], wrongPadding)
-    );
+    CryptographicException padding =
+        assertThrowsExactly(
+            CryptographicException.class,
+            () -> Rsa.decrypt(PaddingScheme.OAEP_SHA256_MGF1, KEYS[1], wrongPadding));
     assertInstanceOf(InvalidCipherTextException.class, padding.getCause());
-    CryptographicException tooLong = assertThrowsExactly(
-      CryptographicException.class,
-      () -> Rsa.decrypt(PaddingScheme.OAEP_SHA256_MGF1, KEYS[1], new byte[300])
-    );
+    CryptographicException tooLong =
+        assertThrowsExactly(
+            CryptographicException.class,
+            () -> Rsa.decrypt(PaddingScheme.OAEP_SHA256_MGF1, KEYS[1], new byte[300]));
     assertInstanceOf(DataLengthException.class, tooLong.getCause());
   }
 }

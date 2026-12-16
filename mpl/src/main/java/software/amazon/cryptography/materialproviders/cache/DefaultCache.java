@@ -8,12 +8,14 @@ import software.amazon.cryptography.materialproviders.internal.cache.CacheClock;
 import software.amazon.cryptography.materialproviders.internal.cache.Caches;
 
 /**
- * A storm-tracking cache with the default tuning: a 10-second grace period, 1-second grace interval, fan-out 20,
- * 10-second in-flight TTL, and 20-millisecond sleep, the same as {@link StormTrackingCache.Builder}'s defaults.
- * A hierarchical keyring with no cache set builds one of these with 1000 entries. Thread-safe.
+ * A storm-tracking cache with the default tuning: a 10-second grace period, 1-second grace
+ * interval, fan-out 20, 10-second in-flight TTL, and 20-millisecond sleep, the same as {@link
+ * StormTrackingCache.Builder}'s defaults. A hierarchical keyring with no cache set builds one of
+ * these with 1000 entries. Thread-safe.
  *
- * <p>Unlike with a {@link StormTrackingCache}, a keyring given this cache does not check its TTL against the cache's grace period;
- * see {@link software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring.Builder#cache}.
+ * <p>Unlike with a {@link StormTrackingCache}, a keyring given this cache does not check its TTL
+ * against the cache's grace period; see {@link
+ * software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring.Builder#cache}.
  */
 public final class DefaultCache implements CryptographicMaterialsCache {
 
@@ -22,7 +24,9 @@ public final class DefaultCache implements CryptographicMaterialsCache {
 
   private DefaultCache(int entryCapacity) {
     this.entryCapacity = entryCapacity;
-    this.cache = new BuiltInCache(Caches.stormTracking(Caches.defaultSettings(entryCapacity), CacheClock.SYSTEM));
+    this.cache =
+        new BuiltInCache(
+            Caches.stormTracking(Caches.defaultSettings(entryCapacity), CacheClock.SYSTEM));
   }
 
   public static Builder builder() {
@@ -66,7 +70,9 @@ public final class DefaultCache implements CryptographicMaterialsCache {
       return this;
     }
 
-    /** @throws ValidationException if {@code entryCapacity} is missing or below 1 */
+    /**
+     * @throws ValidationException if {@code entryCapacity} is missing or below 1
+     */
     public DefaultCache build() {
       if (entryCapacity == null) {
         throw new ValidationException("Missing value for required field `entryCapacity`");

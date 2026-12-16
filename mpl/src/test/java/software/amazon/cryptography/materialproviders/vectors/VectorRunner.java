@@ -18,15 +18,17 @@ import software.amazon.cryptography.materialproviders.vectors.TestVectors.Encryp
 import software.amazon.cryptography.materialproviders.vectors.TestVectors.EncryptVector;
 
 /**
- * TestManifests.dfy for any number of sides: each side runs every encrypt vector (TestEncrypts), and then every side
- * runs the decrypt vectors each side produced (TestDecrypts), so the native MPL decrypts what the Dafny-based MPL
- * encrypted and the other way round. Positive and negative outcomes are checked as TestVectors.dfy checks them;
- * in addition a failing vector must fail with the same message on both sides, given the same input.
+ * TestManifests.dfy for any number of sides: each side runs every encrypt vector (TestEncrypts),
+ * and then every side runs the decrypt vectors each side produced (TestDecrypts), so the native MPL
+ * decrypts what the Dafny-based MPL encrypted and the other way round. Positive and negative
+ * outcomes are checked as TestVectors.dfy checks them; in addition a failing vector must fail with
+ * the same message on both sides, given the same input.
  */
 final class VectorRunner {
 
   /** Counts per row: run, passed, skipped. */
   final Map<String, int[]> counts = new TreeMap<>();
+
   final Map<String, Integer> skipReasons = new TreeMap<>();
   final List<String> failures = new ArrayList<>();
   private final List<Side> sides;
@@ -41,14 +43,17 @@ final class VectorRunner {
   void runEncryptManifest(String manifest, JsonNode tests) {
     List<EncryptVector> vectors = new ArrayList<>();
     tests
-      .fields()
-      .forEachRemaining(test -> {
-        try {
-          vectors.add(EncryptVector.parse(test.getKey(), test.getValue()));
-        } catch (VectorException e) {
-          skip(manifest + " encrypt " + rawType(test.getValue()), "the Dafny runner rejects this vector: " + e.getMessage());
-        }
-      });
+        .fields()
+        .forEachRemaining(
+            test -> {
+              try {
+                vectors.add(EncryptVector.parse(test.getKey(), test.getValue()));
+              } catch (VectorException e) {
+                skip(
+                    manifest + " encrypt " + rawType(test.getValue()),
+                    "the Dafny runner rejects this vector: " + e.getMessage());
+              }
+            });
     runEncryptVectors(manifest, vectors);
   }
 
@@ -68,7 +73,11 @@ final class VectorRunner {
     for (Map.Entry<Side, List<DecryptVector>> entry : produced.entrySet()) {
       for (Side side : sides) {
         for (DecryptVector vector : entry.getValue()) {
-          decrypt(manifest + " decrypt " + entry.getKey().name() + "->" + side.name(), entry.getKey().name(), side, vector);
+          decrypt(
+              manifest + " decrypt " + entry.getKey().name() + "->" + side.name(),
+              entry.getKey().name(),
+              side,
+              vector);
         }
       }
     }
@@ -79,14 +88,17 @@ final class VectorRunner {
   void runDecryptManifest(String manifest, JsonNode tests) {
     List<DecryptVector> vectors = new ArrayList<>();
     tests
-      .fields()
-      .forEachRemaining(test -> {
-        try {
-          vectors.add(DecryptVector.parse(test.getKey(), test.getValue()));
-        } catch (VectorException e) {
-          skip(manifest + " decrypt " + rawType(test.getValue()), "the Dafny runner rejects this vector: " + e.getMessage());
-        }
-      });
+        .fields()
+        .forEachRemaining(
+            test -> {
+              try {
+                vectors.add(DecryptVector.parse(test.getKey(), test.getValue()));
+              } catch (VectorException e) {
+                skip(
+                    manifest + " decrypt " + rawType(test.getValue()),
+                    "the Dafny runner rejects this vector: " + e.getMessage());
+              }
+            });
     for (Side side : sides) {
       for (DecryptVector vector : vectors) {
         decrypt(manifest + " decrypt " + side.name(), "manifest", side, vector);
@@ -95,9 +107,17 @@ final class VectorRunner {
     compareFailureMessages();
   }
 
-  // TestGetEncryptionMaterials; returns the decrypt vector of a successful encrypt, as ToDecryptTestVectors makes it.
+  // TestGetEncryptionMaterials; returns the decrypt vector of a successful encrypt, as
+  // ToDecryptTestVectors makes it.
   private DecryptVector encrypt(String manifest, Side side, EncryptVector vector) {
-    String row = manifest + " encrypt " + side.name() + " " + vector.kind.type + " " + label(vector.encryptDescription);
+    String row =
+        manifest
+            + " encrypt "
+            + side.name()
+            + " "
+            + vector.kind.type
+            + " "
+            + label(vector.encryptDescription);
     Side.Cmm cmm;
     try {
       cmm = side.cmm(vector.encryptDescription);
@@ -114,14 +134,19 @@ final class VectorRunner {
     } catch (RuntimeException e) {
       if (vector.kind == EncryptKind.NEGATIVE_ENCRYPT && isLibraryFailure(side, e)) {
         pass(row);
-        failureMessages.computeIfAbsent("encrypt " + vector.name + " " + vector.toJson(), k -> new TreeMap<>()).put(side.name(), message(e));
+        failureMessages
+            .computeIfAbsent("encrypt " + vector.name + " " + vector.toJson(), k -> new TreeMap<>())
+            .put(side.name(), message(e));
       } else {
         fail(row, vector.name, "GetEncryptionMaterials failed: " + e);
       }
       return null;
     }
     if (vector.kind == EncryptKind.NEGATIVE_ENCRYPT) {
-      fail(row, vector.name, "GetEncryptionMaterials succeeded; expected: " + vector.errorDescription);
+      fail(
+          row,
+          vector.name,
+          "GetEncryptionMaterials succeeded; expected: " + vector.errorDescription);
       return null;
     }
     pass(row);
@@ -148,8 +173,10 @@ final class VectorRunner {
       if (vector.kind == DecryptKind.NEGATIVE && isLibraryFailure(side, e)) {
         pass(row);
         failureMessages
-          .computeIfAbsent("decrypt " + producer + " " + vector.name + " " + vector.toJson(), k -> new TreeMap<>())
-          .put(side.name(), message(e));
+            .computeIfAbsent(
+                "decrypt " + producer + " " + vector.name + " " + vector.toJson(),
+                k -> new TreeMap<>())
+            .put(side.name(), message(e));
       } else {
         fail(row, vector.name, "DecryptMaterials failed: " + e);
       }
@@ -166,11 +193,13 @@ final class VectorRunner {
     if (!Arrays.equals(vector.expected.symmetricSigningKey, result.symmetricSigningKey)) {
       mismatches.add("symmetricSigningKey does not match");
     }
-    if (!sorted(vector.expected.requiredEncryptionContextKeys).equals(sorted(result.requiredEncryptionContextKeys))) {
+    if (!sorted(vector.expected.requiredEncryptionContextKeys)
+        .equals(sorted(result.requiredEncryptionContextKeys))) {
       mismatches.add(
-        "requiredEncryptionContextKeys does not match: expected " + vector.expected.requiredEncryptionContextKeys + ", got " +
-        result.requiredEncryptionContextKeys
-      );
+          "requiredEncryptionContextKeys does not match: expected "
+              + vector.expected.requiredEncryptionContextKeys
+              + ", got "
+              + result.requiredEncryptionContextKeys);
     }
     if (mismatches.isEmpty()) {
       pass(row);
@@ -180,14 +209,15 @@ final class VectorRunner {
   }
 
   /**
-   * Native and reference messages that differ by design. The static keyring for "no-plaintext-data-key" returns
-   * encrypted data keys without a plaintext data key: the reference CMM rejects that result, while the native
-   * materials API cannot hold such materials, so the keyring's own attempt to add the key fails first.
+   * Native and reference messages that differ by design. The static keyring for
+   * "no-plaintext-data-key" returns encrypted data keys without a plaintext data key: the reference
+   * CMM rejects that result, while the native materials API cannot hold such materials, so the
+   * keyring's own attempt to add the key fails first.
    */
-  private static final Map<String, String> KNOWN_DIFFERENCES = Collections.singletonMap(
-    "Adding encrypted data keys without a plaintext data key is not allowed.",
-    "Could not retrieve materials required for encryption"
-  );
+  private static final Map<String, String> KNOWN_DIFFERENCES =
+      Collections.singletonMap(
+          "Adding encrypted data keys without a plaintext data key is not allowed.",
+          "Could not retrieve materials required for encryption");
 
   /** How often each known difference was seen, by native message. */
   final Map<String, Integer> knownDifferences = new TreeMap<>();
@@ -200,7 +230,9 @@ final class VectorRunner {
         continue;
       }
       String nativeMessage = messages.get("native");
-      if (nativeMessage != null && messages.size() == 2 && messages.get("reference").equals(KNOWN_DIFFERENCES.get(nativeMessage))) {
+      if (nativeMessage != null
+          && messages.size() == 2
+          && messages.get("reference").equals(KNOWN_DIFFERENCES.get(nativeMessage))) {
         knownDifferences.merge(nativeMessage, 1, Integer::sum);
       } else {
         failures.add("failure messages differ for " + entry.getKey() + ": " + messages);
@@ -209,7 +241,8 @@ final class VectorRunner {
     failureMessages.clear();
   }
 
-  // Native failures must be the library's exceptions; the reference reports every failure as its own error types.
+  // Native failures must be the library's exceptions; the reference reports every failure as its
+  // own error types.
   private static boolean isLibraryFailure(Side side, RuntimeException e) {
     return !(side instanceof NativeSide) || e instanceof MaterialProvidersException;
   }
@@ -217,8 +250,9 @@ final class VectorRunner {
   private static final String LIST_MARKER = " String representation of Exceptions in list.";
 
   /**
-   * A failure's message and, for a list of failures, each one's message, in order. The Dafny Java boundary appends
-   * the list to a CollectionOfErrors message; the native exception keeps it in {@code failures()}.
+   * A failure's message and, for a list of failures, each one's message, in order. The Dafny Java
+   * boundary appends the list to a CollectionOfErrors message; the native exception keeps it in
+   * {@code failures()}.
    */
   static String message(Throwable e) {
     String message = String.valueOf(e.getMessage());
@@ -242,13 +276,19 @@ final class VectorRunner {
   /** The row label of a description: its kind, with a CMM's underlying kind. */
   static String label(KeyDescription description) {
     if (description instanceof KeyDescription.RequiredEncryptionContext) {
-      return description.kind() + "(" + label(((KeyDescription.RequiredEncryptionContext) description).underlying) + ")";
+      return description.kind()
+          + "("
+          + label(((KeyDescription.RequiredEncryptionContext) description).underlying)
+          + ")";
     }
     return description.kind();
   }
 
   private static String rawType(JsonNode test) {
-    JsonNode description = test.has("encryptKeyDescription") ? test.get("encryptKeyDescription") : test.get("keyDescription");
+    JsonNode description =
+        test.has("encryptKeyDescription")
+            ? test.get("encryptKeyDescription")
+            : test.get("keyDescription");
     String type = test.path("type").asText("?");
     return type + " " + (description == null ? "?" : description.path("type").asText("?"));
   }
@@ -281,7 +321,9 @@ final class VectorRunner {
 
   /** The counts as a table: row, run, passed, skipped. */
   String report() {
-    StringBuilder report = new StringBuilder(String.format("%-110s %6s %6s %7s%n", "vectors", "run", "passed", "skipped"));
+    StringBuilder report =
+        new StringBuilder(
+            String.format("%-110s %6s %6s %7s%n", "vectors", "run", "passed", "skipped"));
     int[] total = new int[3];
     for (Map.Entry<String, int[]> entry : counts.entrySet()) {
       int[] c = entry.getValue();
@@ -292,9 +334,11 @@ final class VectorRunner {
     }
     report.append(String.format("%-110s %6d %6d %7d%n", "total", total[0], total[1], total[2]));
     report.append("skip reasons:\n");
-    skipReasons.forEach((reason, n) -> report.append("  ").append(n).append(" x ").append(reason).append('\n'));
+    skipReasons.forEach(
+        (reason, n) -> report.append("  ").append(n).append(" x ").append(reason).append('\n'));
     report.append("known message differences:\n");
-    knownDifferences.forEach((message, n) -> report.append("  ").append(n).append(" x ").append(message).append('\n'));
+    knownDifferences.forEach(
+        (message, n) -> report.append("  ").append(n).append(" x ").append(message).append('\n'));
     report.append("failures: ").append(failures.size()).append('\n');
     failures.forEach(f -> report.append("  ").append(f).append('\n'));
     return report.toString();

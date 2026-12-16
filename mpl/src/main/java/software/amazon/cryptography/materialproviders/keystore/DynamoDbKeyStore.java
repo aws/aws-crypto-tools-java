@@ -21,33 +21,35 @@ import software.amazon.cryptography.materialproviders.internal.keystore.Unwrappe
 import software.amazon.cryptography.materialproviders.internal.primitives.Bytes;
 
 /**
- * The provided {@link KeyStore}: branch keys, the versioned keys the hierarchical keyring wraps data keys with,
- * stored in a DynamoDB table and protected by a KMS key. Thread-safe.
- * Creating and versioning keys are operations of this class, not of {@code KeyStore}.
- * Clients passed to the builder are not closed; clients the store creates are closed by {@link #close()}.
+ * The provided {@link KeyStore}: branch keys, the versioned keys the hierarchical keyring wraps
+ * data keys with, stored in a DynamoDB table and protected by a KMS key. Thread-safe. Creating and
+ * versioning keys are operations of this class, not of {@code KeyStore}. Clients passed to the
+ * builder are not closed; clients the store creates are closed by {@link #close()}.
  *
- * <p>Each operation takes a request object and returns a response object.
- * Every operation also accepts a {@code Consumer} of the request's builder, as the AWS SDK for Java 2.x does:
- * {@code store.createKey(b -> b.branchKeyId(id).encryptionContext(context))}.
+ * <p>Each operation takes a request object and returns a response object. Every operation also
+ * accepts a {@code Consumer} of the request's builder, as the AWS SDK for Java 2.x does: {@code
+ * store.createKey(b -> b.branchKeyId(id).encryptionContext(context))}.
  *
- * <p>Reads are eventually consistent, and {@link #versionKey} does not detect a concurrent {@code versionKey}:
- * the last write of the ACTIVE item wins.
- * Failed AWS calls throw the {@link software.amazon.cryptography.materialproviders.exceptions.ErrorKind} subclass that matches
- * the service's error code, with the AWS SDK exception as the cause.
+ * <p>Reads are eventually consistent, and {@link #versionKey} does not detect a concurrent {@code
+ * versionKey}: the last write of the ACTIVE item wins. Failed AWS calls throw the {@link
+ * software.amazon.cryptography.materialproviders.exceptions.ErrorKind} subclass that matches the
+ * service's error code, with the AWS SDK exception as the cause.
  *
- * <p>Specification: <a href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/branch-key-store.md">branch key store</a>.
+ * <p>Specification: <a
+ * href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/branch-key-store.md">branch
+ * key store</a>.
  */
-//= spec/framework/branch-key-store.md#operations
-//= type=implication
-//# The Keystore MUST support the following operations:
-//#
-//#- [GetKeyStoreInfo](#getkeystoreinfo)
-//#- [CreateKeyStore](#createkeystore)
-//#- [CreateKey](#createkey)
-//#- [VersionKey](#versionkey)
-//#- [GetActiveBranchKey](#getactivebranchkey)
-//#- [GetBranchKeyVersion](#getbranchkeyversion)
-//#- [GetBeaconKey](#getbeaconkey)
+// = spec/framework/branch-key-store.md#operations
+// = type=implication
+// # The Keystore MUST support the following operations:
+// #
+// #- [GetKeyStoreInfo](#getkeystoreinfo)
+// #- [CreateKeyStore](#createkeystore)
+// #- [CreateKey](#createkey)
+// #- [VersionKey](#versionkey)
+// #- [GetActiveBranchKey](#getactivebranchkey)
+// #- [GetBranchKeyVersion](#getbranchkeyversion)
+// #- [GetBeaconKey](#getbeaconkey)
 public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
 
   private final GetKeyStoreInfoResponse info;
@@ -63,13 +65,13 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
   }
 
   /**
-   * Creates the table if it does not exist and returns its ARN.
-   * Does not wait for a new table to become active; {@link #createKey} can fail until it is.
-   * To wait, give the builder a {@code ddbClient} and call its {@code waiter().waitUntilTableExists};
-   * a client the store creates is not exposed.
+   * Creates the table if it does not exist and returns its ARN. Does not wait for a new table to
+   * become active; {@link #createKey} can fail until it is. To wait, give the builder a {@code
+   * ddbClient} and call its {@code waiter().waitUntilTableExists}; a client the store creates is
+   * not exposed.
    *
-   * @throws software.amazon.cryptography.materialproviders.exceptions.ValidationException
-   *   if the table exists without the key store's key schema
+   * @throws software.amazon.cryptography.materialproviders.exceptions.ValidationException if the
+   *     table exists without the key store's key schema
    */
   public CreateKeyStoreResponse createKeyStore(CreateKeyStoreRequest request) {
     Objects.requireNonNull(request, "request");
@@ -89,22 +91,25 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
   }
 
   /**
-   * Creates a branch key and returns its id: the request's id, or a random one.
-   * The request's encryption context, if any, is bound into the key.
+   * Creates a branch key and returns its id: the request's id, or a random one. The request's
+   * encryption context, if any, is bound into the key.
    *
-   * @throws software.amazon.cryptography.materialproviders.exceptions.ValidationException
-   *   if the request has an id without a non-empty encryption context, or an empty id
-   * @throws software.amazon.cryptography.materialproviders.exceptions.ConflictException if the id already exists
+   * @throws software.amazon.cryptography.materialproviders.exceptions.ValidationException if the
+   *     request has an id without a non-empty encryption context, or an empty id
+   * @throws software.amazon.cryptography.materialproviders.exceptions.ConflictException if the id
+   *     already exists
    */
-  //= spec/framework/branch-key-store.md#createkey
-  //= type=implication
-  //# The CreateKey caller MUST provide:
-  //# - An optional branch key id
-  //# - An optional encryption context
+  // = spec/framework/branch-key-store.md#createkey
+  // = type=implication
+  // # The CreateKey caller MUST provide:
+  // # - An optional branch key id
+  // # - An optional encryption context
   public CreateKeyResponse createKey(CreateKeyRequest request) {
     String id = request.branchKeyId().orElse(null);
     EncryptionContext encryptionContext = request.encryptionContext().orElse(null);
-    return CreateKeyResponse.builder().branchKeyId(operations.createKey(id, encryptionContext)).build();
+    return CreateKeyResponse.builder()
+        .branchKeyId(operations.createKey(id, encryptionContext))
+        .build();
   }
 
   /** Creates a branch key with a random id and no encryption context of the caller's. */
@@ -119,10 +124,12 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
     return createKey(builder.build());
   }
 
-  /** Makes a new version of the branch key active; earlier versions stay available for decryption. */
-  //= spec/framework/branch-key-store.md#versionkey
-  //= type=implication
-  //# - MUST supply a `branch-key-id`
+  /**
+   * Makes a new version of the branch key active; earlier versions stay available for decryption.
+   */
+  // = spec/framework/branch-key-store.md#versionkey
+  // = type=implication
+  // # - MUST supply a `branch-key-id`
   public VersionKeyResponse versionKey(VersionKeyRequest request) {
     operations.versionKey(request.branchKeyId());
     return VersionKeyResponse.builder().build();
@@ -135,73 +142,89 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
     return versionKey(builder.build());
   }
 
-  //= spec/framework/branch-key-store.md#getactivebranchkey
-  //= type=implication
-  //# - MUST supply a `branch-key-id`
+  // = spec/framework/branch-key-store.md#getactivebranchkey
+  // = type=implication
+  // # - MUST supply a `branch-key-id`
   @Override
   public GetActiveBranchKeyResponse getActiveBranchKey(GetActiveBranchKeyRequest request) {
-    //= spec/framework/branch-key-store.md#getactivebranchkey
-    //= type=implication
-    //# This GetActiveBranchKey MUST construct [branch key materials](./structures.md#branch-key-materials)
-    //# according to [Branch Key Materials From Authenticated Encryption Context](#branch-key-materials-from-authenticated-encryption-context).
+    // = spec/framework/branch-key-store.md#getactivebranchkey
+    // = type=implication
+    // # This GetActiveBranchKey MUST construct [branch key
+    // materials](./structures.md#branch-key-materials)
+    // # according to [Branch Key Materials From Authenticated Encryption
+    // Context](#branch-key-materials-from-authenticated-encryption-context).
 
-    //= spec/framework/branch-key-store.md#getactivebranchkey
-    //= type=implication
-    //# This operation MUST return the constructed [branch key materials](./structures.md#branch-key-materials).
+    // = spec/framework/branch-key-store.md#getactivebranchkey
+    // = type=implication
+    // # This operation MUST return the constructed [branch key
+    // materials](./structures.md#branch-key-materials).
     return GetActiveBranchKeyResponse.builder()
-      .branchKeyMaterials(branchKeyMaterials(operations.getActiveBranchKey(request.branchKeyId())))
-      .build();
+        .branchKeyMaterials(
+            branchKeyMaterials(operations.getActiveBranchKey(request.branchKeyId())))
+        .build();
   }
 
-  //= spec/framework/branch-key-store.md#getbranchkeyversion
-  //= type=implication
-  //# - MUST supply a `branch-key-id`
+  // = spec/framework/branch-key-store.md#getbranchkeyversion
+  // = type=implication
+  // # - MUST supply a `branch-key-id`
 
-  //= spec/framework/branch-key-store.md#getbranchkeyversion
-  //= type=implication
-  //# - MUST supply a `branchKeyVersion`
+  // = spec/framework/branch-key-store.md#getbranchkeyversion
+  // = type=implication
+  // # - MUST supply a `branchKeyVersion`
   @Override
   public GetBranchKeyVersionResponse getBranchKeyVersion(GetBranchKeyVersionRequest request) {
-    //= spec/framework/branch-key-store.md#getbranchkeyversion
-    //= type=implication
-    //# This GetBranchKeyVersion MUST construct [branch key materials](./structures.md#branch-key-materials)
-    //# according to [Branch Key Materials From Authenticated Encryption Context](#branch-key-materials-from-authenticated-encryption-context).
+    // = spec/framework/branch-key-store.md#getbranchkeyversion
+    // = type=implication
+    // # This GetBranchKeyVersion MUST construct [branch key
+    // materials](./structures.md#branch-key-materials)
+    // # according to [Branch Key Materials From Authenticated Encryption
+    // Context](#branch-key-materials-from-authenticated-encryption-context).
 
-    //= spec/framework/branch-key-store.md#getbranchkeyversion
-    //= type=implication
-    //# This operation MUST return the constructed [branch key materials](./structures.md#branch-key-materials).
+    // = spec/framework/branch-key-store.md#getbranchkeyversion
+    // = type=implication
+    // # This operation MUST return the constructed [branch key
+    // materials](./structures.md#branch-key-materials).
     return GetBranchKeyVersionResponse.builder()
-      .branchKeyMaterials(branchKeyMaterials(operations.getBranchKeyVersion(request.branchKeyId(), request.branchKeyVersion())))
-      .build();
+        .branchKeyMaterials(
+            branchKeyMaterials(
+                operations.getBranchKeyVersion(request.branchKeyId(), request.branchKeyVersion())))
+        .build();
   }
 
-  //= spec/framework/branch-key-store.md#getbeaconkey
-  //= type=implication
-  //# - MUST supply a `branch-key-id`
+  // = spec/framework/branch-key-store.md#getbeaconkey
+  // = type=implication
+  // # - MUST supply a `branch-key-id`
   @Override
   public GetBeaconKeyResponse getBeaconKey(GetBeaconKeyRequest request) {
     UnwrappedKey unwrapped = operations.getBeaconKey(request.branchKeyId());
     try {
       EncryptionContext context = EncryptionContext.copyOf(unwrapped.encryptionContext());
-      //= spec/framework/branch-key-store.md#getbeaconkey
-      //= type=implication
-      //# This GetBeaconKey MUST construct [beacon key materials](./structures.md#beacon-key-materials) from the decrypted branch key material
-      //# and the `branchKeyId` from the returned `branch-key-id` field.
+      // = spec/framework/branch-key-store.md#getbeaconkey
+      // = type=implication
+      // # This GetBeaconKey MUST construct [beacon key
+      // materials](./structures.md#beacon-key-materials) from the decrypted branch key material
+      // # and the `branchKeyId` from the returned `branch-key-id` field.
 
-      //= spec/framework/branch-key-store.md#getbeaconkey
-      //= type=implication
-      //# This operation MUST return the constructed [beacon key materials](./structures.md#beacon-key-materials).
+      // = spec/framework/branch-key-store.md#getbeaconkey
+      // = type=implication
+      // # This operation MUST return the constructed [beacon key
+      // materials](./structures.md#beacon-key-materials).
       return GetBeaconKeyResponse.builder()
-        .beaconKeyMaterials(KeyMaterialsAccess.beaconKey(unwrapped.branchKeyId(), context, SecretBytes.copyOf(unwrapped.key()), Collections.emptyMap()))
-        .build();
+          .beaconKeyMaterials(
+              KeyMaterialsAccess.beaconKey(
+                  unwrapped.branchKeyId(),
+                  context,
+                  SecretBytes.copyOf(unwrapped.key()),
+                  Collections.emptyMap()))
+          .build();
     } finally {
       Bytes.zero(unwrapped.key());
     }
   }
 
-  //= spec/framework/branch-key-store.md#getkeystoreinfo
-  //= type=implication
-  //# This operation MUST return the keystore information in this keystore configuration.
+  // = spec/framework/branch-key-store.md#getkeystoreinfo
+  // = type=implication
+  // # This operation MUST return the keystore information in this keystore configuration.
   @Override
   public GetKeyStoreInfoResponse getKeyStoreInfo(GetKeyStoreInfoRequest request) {
     Objects.requireNonNull(request, "request");
@@ -217,36 +240,42 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
     try {
       String version = unwrapped.branchKeyVersion();
       EncryptionContext context = EncryptionContext.copyOf(unwrapped.encryptionContext());
-      //= spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
-      //= type=implication
-      //# - [Branch Key](./structures.md#branch-key) MUST be the [decrypted branch key material](#aws-kms-branch-key-decryption)
+      // =
+      // spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
+      // = type=implication
+      // # - [Branch Key](./structures.md#branch-key) MUST be the [decrypted branch key
+      // material](#aws-kms-branch-key-decryption)
 
-      //= spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
-      //= type=implication
-      //# - [Branch Key Id](./structures.md#branch-key-id) MUST be the `branch-key-id`
-      return KeyMaterialsAccess.branchKey(unwrapped.branchKeyId(), version, context, SecretBytes.copyOf(unwrapped.key()));
+      // =
+      // spec/framework/branch-key-store.md#branch-key-materials-from-authenticated-encryption-context
+      // = type=implication
+      // # - [Branch Key Id](./structures.md#branch-key-id) MUST be the `branch-key-id`
+      return KeyMaterialsAccess.branchKey(
+          unwrapped.branchKeyId(), version, context, SecretBytes.copyOf(unwrapped.key()));
     } finally {
       Bytes.zero(unwrapped.key());
     }
   }
 
   /**
-   * Not thread-safe. Requires {@code ddbTableName}, {@code logicalKeyStoreName}, and {@code kmsConfiguration}.
-   * {@link #build()} throws {@link software.amazon.cryptography.materialproviders.exceptions.ValidationException} for invalid settings.
+   * Not thread-safe. Requires {@code ddbTableName}, {@code logicalKeyStoreName}, and {@code
+   * kmsConfiguration}. {@link #build()} throws {@link
+   * software.amazon.cryptography.materialproviders.exceptions.ValidationException} for invalid
+   * settings.
    */
   public static final class Builder {
 
     private String ddbTableName;
     private KmsConfiguration kmsConfiguration;
     private String logicalKeyStoreName;
-    //= spec/framework/branch-key-store.md#initialization
-    //= type=implication
-    //# The following inputs MAY be specified to create a KeyStore:
-    //#
-    //# - [ID](#keystore-id)
-    //# - [AWS KMS Grant Tokens](#aws-kms-grant-tokens)
-    //# - [DynamoDb Client](#dynamodb-client)
-    //# - [KMS Client](#kms-client)
+    // = spec/framework/branch-key-store.md#initialization
+    // = type=implication
+    // # The following inputs MAY be specified to create a KeyStore:
+    // #
+    // # - [ID](#keystore-id)
+    // # - [AWS KMS Grant Tokens](#aws-kms-grant-tokens)
+    // # - [DynamoDb Client](#dynamodb-client)
+    // # - [KMS Client](#kms-client)
     private String id;
     private List<String> grantTokens = Collections.emptyList();
     private DynamoDbClient ddbClient;
@@ -265,7 +294,10 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
       return this;
     }
 
-    /** Bound into every branch key's KMS encryption context; must stay the same for the life of the table. */
+    /**
+     * Bound into every branch key's KMS encryption context; must stay the same for the life of the
+     * table.
+     */
     public Builder logicalKeyStoreName(String logicalKeyStoreName) {
       this.logicalKeyStoreName = logicalKeyStoreName;
       return this;
@@ -287,14 +319,17 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
       return this;
     }
 
-    /** The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as
+     * a null collection.
+     */
     public Builder grantTokens(String... grantTokens) {
       return grantTokens(grantTokens == null ? null : Arrays.asList(grantTokens));
     }
 
     /**
-     * Default: a client the store creates and owns, in the Region of the KMS key ARN or the MR-discovery Region;
-     * for discovery, a default-configured client.
+     * Default: a client the store creates and owns, in the Region of the KMS key ARN or the
+     * MR-discovery Region; for discovery, a default-configured client.
      */
     public Builder ddbClient(DynamoDbClient ddbClient) {
       this.ddbClient = ddbClient;
@@ -308,38 +343,39 @@ public final class DynamoDbKeyStore implements KeyStore, AutoCloseable {
     }
 
     public DynamoDbKeyStore build() {
-      //= spec/framework/branch-key-store.md#initialization
-      //= type=implication
-      //# The following inputs MUST be specified to create a KeyStore:
-      //#
-      //# - [Table Name](#table-name)
-      //# - [AWS KMS Configuration](#aws-kms-configuration)
-      //# - [Logical KeyStore Name](#logical-keystore-name)
+      // = spec/framework/branch-key-store.md#initialization
+      // = type=implication
+      // # The following inputs MUST be specified to create a KeyStore:
+      // #
+      // # - [Table Name](#table-name)
+      // # - [AWS KMS Configuration](#aws-kms-configuration)
+      // # - [Logical KeyStore Name](#logical-keystore-name)
       KeyringNames.requireSet(ddbTableName, "ddbTableName");
       KeyringNames.requireSet(kmsConfiguration, "kmsConfiguration");
       KeyringNames.requireSet(logicalKeyStoreName, "logicalKeyStoreName");
-      KeyStoreOperations operations = KeyStoreOperations.create(
-        ddbTableName,
-        logicalKeyStoreName,
-        kmsConfiguration,
-        grantTokens,
-        kmsClient,
-        ddbClient
-      );
-      //= spec/framework/branch-key-store.md#keystore-id
-      //# If one is not supplied, then a [version 4 UUID](https://www.ietf.org/rfc/rfc4122.txt) MUST be used.
+      KeyStoreOperations operations =
+          KeyStoreOperations.create(
+              ddbTableName,
+              logicalKeyStoreName,
+              kmsConfiguration,
+              grantTokens,
+              kmsClient,
+              ddbClient);
+      // = spec/framework/branch-key-store.md#keystore-id
+      // # If one is not supplied, then a [version 4 UUID](https://www.ietf.org/rfc/rfc4122.txt)
+      // MUST be used.
       String keyStoreId = id == null ? UUID.randomUUID().toString() : id;
-      //= spec/framework/branch-key-store.md#getkeystoreinfo
-      //= type=implication
-      //# This MUST include:
-      GetKeyStoreInfoResponse info = GetKeyStoreInfoResponse
-        .builder()
-        .keyStoreId(keyStoreId)
-        .keyStoreName(ddbTableName)
-        .logicalKeyStoreName(logicalKeyStoreName)
-        .grantTokens(grantTokens)
-        .kmsConfiguration(kmsConfiguration)
-        .build();
+      // = spec/framework/branch-key-store.md#getkeystoreinfo
+      // = type=implication
+      // # This MUST include:
+      GetKeyStoreInfoResponse info =
+          GetKeyStoreInfoResponse.builder()
+              .keyStoreId(keyStoreId)
+              .keyStoreName(ddbTableName)
+              .logicalKeyStoreName(logicalKeyStoreName)
+              .grantTokens(grantTokens)
+              .kmsConfiguration(kmsConfiguration)
+              .build();
       return new DynamoDbKeyStore(info, operations);
     }
   }

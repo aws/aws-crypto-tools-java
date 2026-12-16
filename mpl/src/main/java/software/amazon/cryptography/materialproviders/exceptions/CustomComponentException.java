@@ -5,9 +5,9 @@ package software.amazon.cryptography.materialproviders.exceptions;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
 
 /**
- * See {@link ErrorKind#CUSTOM_COMPONENT}. A component the customer implemented, such as a keyring, throws it to report
- * its own failure, with whatever caused it as the cause. The library does not create it: it passes a component's other
- * exceptions through unchanged.
+ * See {@link ErrorKind#CUSTOM_COMPONENT}. A component the customer implemented, such as a keyring,
+ * throws it to report its own failure, with whatever caused it as the cause. The library does not
+ * create it: it passes a component's other exceptions through unchanged.
  */
 public final class CustomComponentException extends MaterialProvidersException {
 
@@ -27,7 +27,8 @@ public final class CustomComponentException extends MaterialProvidersException {
   }
 
   /** With the AWS service and the resource the failure is about; either may be null. */
-  public CustomComponentException(String message, Throwable cause, Service service, Resource resource) {
+  public CustomComponentException(
+      String message, Throwable cause, Service service, Resource resource) {
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
@@ -51,9 +52,9 @@ public final class CustomComponentException extends MaterialProvidersException {
     }
 
     /**
-     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception among
-     * {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry rules, or the class's
-     * default (none) when there is none.
+     * Unless {@link #retryKind} set one, the retry kind becomes that of the first AWS SDK exception
+     * among {@code cause}, its causes and its suppressed exceptions, by the AWS SDK's default retry
+     * rules, or the class's default (none) when there is none.
      */
     @Override
     public Builder cause(Throwable cause) {

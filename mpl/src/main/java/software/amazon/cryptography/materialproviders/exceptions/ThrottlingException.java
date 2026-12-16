@@ -3,8 +3,8 @@
 package software.amazon.cryptography.materialproviders.exceptions;
 
 /**
- * See {@link ErrorKind#THROTTLING}. Retryable with {@link RetryKind#THROTTLING} whatever the cause, unless the builder
- * sets another retry kind.
+ * See {@link ErrorKind#THROTTLING}. Retryable with {@link RetryKind#THROTTLING} whatever the cause,
+ * unless the builder sets another retry kind.
  */
 public final class ThrottlingException extends MaterialProvidersException {
 

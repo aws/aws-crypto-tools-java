@@ -33,8 +33,8 @@ import software.amazon.cryptography.oldapi.keystore.model.KMSConfiguration;
 import software.amazon.cryptography.oldapi.keystore.model.KeyStoreConfig;
 
 /**
- * Stores that create their own clients: the Region they pick, and closing them.
- * The SDK's {@code aws.endpointUrl} system property points those clients at the fake endpoint.
+ * Stores that create their own clients: the Region they pick, and closing them. The SDK's {@code
+ * aws.endpointUrl} system property points those clients at the fake endpoint.
  */
 class KeyStoreDefaultClientsTest {
 
@@ -73,19 +73,19 @@ class KeyStoreDefaultClientsTest {
     harness.close();
   }
 
-  //= spec/framework/branch-key-store.md#kms-client
-  //= type=test
-  //# If the AWS KMS Configuration is KMS Key ARN or KMS MRKey ARN,
-  //# and no KMS Client is provided,
-  //# a new KMS Client MUST be created
-  //# with the region of the supplied KMS ARN.
+  // = spec/framework/branch-key-store.md#kms-client
+  // = type=test
+  // # If the AWS KMS Configuration is KMS Key ARN or KMS MRKey ARN,
+  // # and no KMS Client is provided,
+  // # a new KMS Client MUST be created
+  // # with the region of the supplied KMS ARN.
 
-  //= spec/framework/branch-key-store.md#dynamodb-client
-  //= type=test
-  //# If the AWS KMS Configuration is KMS Key ARN or KMS MRKey ARN,
-  //# and no DynamoDb Client is provided,
-  //# a new DynamoDb Client MUST be created
-  //# with the region of the supplied KMS ARN.
+  // = spec/framework/branch-key-store.md#dynamodb-client
+  // = type=test
+  // # If the AWS KMS Configuration is KMS Key ARN or KMS MRKey ARN,
+  // # and no DynamoDb Client is provided,
+  // # a new DynamoDb Client MUST be created
+  // # with the region of the supplied KMS ARN.
   @Test
   void keyArnConfigurationsUseTheKeysRegion() {
     String key = harness.symmetricKey(KEY_REGION);
@@ -95,37 +95,37 @@ class KeyStoreDefaultClientsTest {
     run(mrKeyArn(mrk.get(0)), true);
   }
 
-  //= spec/framework/branch-key-store.md#kms-client
-  //= type=test
-  //# If the AWS KMS Configuration is MRDiscovery,
-  //# and no KMS Client is provided,
-  //# a new KMS Client MUST be created
-  //# with the region configured in the MRDiscovery.
+  // = spec/framework/branch-key-store.md#kms-client
+  // = type=test
+  // # If the AWS KMS Configuration is MRDiscovery,
+  // # and no KMS Client is provided,
+  // # a new KMS Client MUST be created
+  // # with the region configured in the MRDiscovery.
 
-  //= spec/framework/branch-key-store.md#dynamodb-client
-  //= type=test
-  //# If the AWS KMS Configuration is MRDiscovery,
-  //# and no DynamoDb Client is provided,
-  //# a new DynamoDb Client MUST be created
-  //# with the region configured in the MRDiscovery.
+  // = spec/framework/branch-key-store.md#dynamodb-client
+  // = type=test
+  // # If the AWS KMS Configuration is MRDiscovery,
+  // # and no DynamoDb Client is provided,
+  // # a new DynamoDb Client MUST be created
+  // # with the region configured in the MRDiscovery.
   @Test
   void mrDiscoveryUsesItsRegion() {
     run(mrDiscovery(KEY_REGION), false);
   }
 
-  //= spec/framework/branch-key-store.md#kms-client
-  //= type=test
-  //# If the AWS KMS Configuration is Discovery,
-  //# and no KMS Client is provided,
-  //# a new KMS Client MUST be created
-  //# with the default configuration.
+  // = spec/framework/branch-key-store.md#kms-client
+  // = type=test
+  // # If the AWS KMS Configuration is Discovery,
+  // # and no KMS Client is provided,
+  // # a new KMS Client MUST be created
+  // # with the default configuration.
 
-  //= spec/framework/branch-key-store.md#dynamodb-client
-  //= type=test
-  //# If the AWS KMS Configuration is Discovery,
-  //# and no DynamoDb Client is provided,
-  //# a new DynamoDb Client MUST be created
-  //# with the default configuration.
+  // = spec/framework/branch-key-store.md#dynamodb-client
+  // = type=test
+  // # If the AWS KMS Configuration is Discovery,
+  // # and no DynamoDb Client is provided,
+  // # a new DynamoDb Client MUST be created
+  // # with the default configuration.
   @Test
   void discoveryUsesTheDefaultRegion() {
     run(discovery(), false);
@@ -134,16 +134,18 @@ class KeyStoreDefaultClientsTest {
   // Index.dfy reports the client it cannot create; the KMS client is created first.
   @Test
   void discoveryWithoutADefaultRegion() {
-    Assumptions.assumeTrue(System.getenv("AWS_REGION") == null && System.getenv("AWS_DEFAULT_REGION") == null, "needs no Region in the environment");
+    Assumptions.assumeTrue(
+        System.getenv("AWS_REGION") == null && System.getenv("AWS_DEFAULT_REGION") == null,
+        "needs no Region in the environment");
     System.clearProperty("aws.region");
     System.setProperty("aws.configFile", "/nonexistent/aws-config");
     System.setProperty("aws.disableEc2Metadata", "true");
     KmsClient kms = harness.kms(KEY_REGION);
-    for (KeyStoreConfig config : java.util.Arrays.asList(
-      config(discovery(), null, null).build(),
-      config(discovery(), kms, null).build(),
-      config(discovery(), null, harness.ddb(KEY_REGION)).build()
-    )) {
+    for (KeyStoreConfig config :
+        java.util.Arrays.asList(
+            config(discovery(), null, null).build(),
+            config(discovery(), kms, null).build(),
+            config(discovery(), null, harness.ddb(KEY_REGION)).build())) {
       KeyStoreHarness.Stores stores = KeyStoreHarness.stores(config);
       assertTrue(stores.nativeBuild.contains("Unable to load region"), stores.nativeBuild);
     }
@@ -152,47 +154,56 @@ class KeyStoreDefaultClientsTest {
   @Test
   void closeClosesOnlyTheClientsTheStoreCreated() {
     String key = harness.symmetricKey(KEY_REGION);
-    System.setProperty("aws.endpointUrl", harness.nativeAws.endpoint(ReferenceAws.NATIVE).toString());
-    DynamoDbKeyStore owning = DynamoDbKeyStore.builder()
-      .ddbTableName(KeyStoreHarness.TABLE)
-      .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
-      .build();
+    System.setProperty(
+        "aws.endpointUrl", harness.nativeAws.endpoint(ReferenceAws.NATIVE).toString());
+    DynamoDbKeyStore owning =
+        DynamoDbKeyStore.builder()
+            .ddbTableName(KeyStoreHarness.TABLE)
+            .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
+            .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
+            .build();
     owning.createKeyStore();
     String id = owning.createKey().branchKeyId();
     assertNotNull(owning.getActiveBranchKey(b -> b.branchKeyId(id)).branchKeyMaterials());
     owning.close();
-    assertThrows(IllegalStateException.class, () -> owning.getActiveBranchKey(b -> b.branchKeyId(id)));
+    assertThrows(
+        IllegalStateException.class, () -> owning.getActiveBranchKey(b -> b.branchKeyId(id)));
     assertThrows(IllegalStateException.class, () -> owning.createKey());
 
     KmsClient kms = harness.nativeAws.kmsClient(ReferenceAws.NATIVE, KEY_REGION);
     DynamoDbClient ddb = harness.nativeAws.dynamoDbClient(ReferenceAws.NATIVE, KEY_REGION);
-    DynamoDbKeyStore borrowing = DynamoDbKeyStore.builder()
-      .ddbTableName(KeyStoreHarness.TABLE)
-      .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
-      .kmsClient(kms)
-      .ddbClient(ddb)
-      .build();
+    DynamoDbKeyStore borrowing =
+        DynamoDbKeyStore.builder()
+            .ddbTableName(KeyStoreHarness.TABLE)
+            .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
+            .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
+            .kmsClient(kms)
+            .ddbClient(ddb)
+            .build();
     borrowing.close();
     assertNotNull(borrowing.getActiveBranchKey(b -> b.branchKeyId(id)).branchKeyMaterials());
     // A store with only one client passed in closes the other.
-    DynamoDbKeyStore half = DynamoDbKeyStore.builder()
-      .ddbTableName(KeyStoreHarness.TABLE)
-      .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
-      .kmsClient(kms)
-      .build();
+    DynamoDbKeyStore half =
+        DynamoDbKeyStore.builder()
+            .ddbTableName(KeyStoreHarness.TABLE)
+            .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
+            .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
+            .kmsClient(kms)
+            .build();
     half.close();
-    assertThrows(IllegalStateException.class, () -> half.getActiveBranchKey(b -> b.branchKeyId(id)));
+    assertThrows(
+        IllegalStateException.class, () -> half.getActiveBranchKey(b -> b.branchKeyId(id)));
   }
 
-  // Builds each side's store without clients, aimed at its own endpoint, and runs the same operations on both.
+  // Builds each side's store without clients, aimed at its own endpoint, and runs the same
+  // operations on both.
   private void run(KMSConfiguration configuration, boolean createsKeys) {
     KeyStoreConfig config = config(configuration, null, null).build();
-    System.setProperty("aws.endpointUrl", harness.nativeAws.endpoint(ReferenceAws.NATIVE).toString());
+    System.setProperty(
+        "aws.endpointUrl", harness.nativeAws.endpoint(ReferenceAws.NATIVE).toString());
     KeyStore nativeStore = KeyStoreHarness.nativeStore(config);
-    System.setProperty("aws.endpointUrl", harness.referenceAws.endpoint(ReferenceAws.REFERENCE).toString());
+    System.setProperty(
+        "aws.endpointUrl", harness.referenceAws.endpoint(ReferenceAws.REFERENCE).toString());
     Object referenceStore = KeyStoreHarness.referenceStore(config);
     System.clearProperty("aws.endpointUrl");
 
@@ -200,27 +211,40 @@ class KeyStoreDefaultClientsTest {
     if (createsKeys) {
       same(nativeStore, referenceStore, "CreateKey", CreateKeyInput.builder().build());
     }
-    same(nativeStore, referenceStore, "GetActiveBranchKey", GetActiveBranchKeyInput.builder().branchKeyIdentifier("missing").build());
+    same(
+        nativeStore,
+        referenceStore,
+        "GetActiveBranchKey",
+        GetActiveBranchKeyInput.builder().branchKeyIdentifier("missing").build());
     harness.assertSameRequests();
     for (FakeAws aws : harness.endpoints()) {
       assertFalse(aws.requests().isEmpty());
     }
-    // Store-created KMS clients carry the library's user-agent suffix (R7), as the reference's carry its own; DynamoDB's do not.
+    // Store-created KMS clients carry the library's user-agent suffix (R7), as the reference's
+    // carry its own; DynamoDB's do not.
     for (String userAgent : harness.nativeAws.userAgents()) {
       assertEquals(userAgent.startsWith("kms: "), userAgent.contains(UserAgent.SUFFIX), userAgent);
     }
     for (String userAgent : harness.referenceAws.userAgents()) {
-      assertEquals(userAgent.startsWith("kms: "), userAgent.contains("AwsCryptographicMPL/Java/"), userAgent);
+      assertEquals(
+          userAgent.startsWith("kms: "),
+          userAgent.contains("AwsCryptographicMPL/Java/"),
+          userAgent);
     }
   }
 
-  // A blank Region cannot make a client; Dafny reported it as a client creation failure, not a raw exception.
+  // A blank Region cannot make a client; Dafny reported it as a client creation failure, not a raw
+  // exception.
   @Test
   void aBlankRegionFailsAsAClientCreationFailure() {
-    for (KeyStoreConfig config : java.util.Arrays.asList(
-      config(mrDiscovery(" "), null, null).build(),
-      config(keyArn("arn:aws:kms: :111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"), null, null).build()
-    )) {
+    for (KeyStoreConfig config :
+        java.util.Arrays.asList(
+            config(mrDiscovery(" "), null, null).build(),
+            config(
+                    keyArn("arn:aws:kms: :111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"),
+                    null,
+                    null)
+                .build())) {
       KeyStoreHarness.Stores stores = KeyStoreHarness.stores(config);
       assertEquals(stores.referenceBuild, stores.nativeBuild);
     }
@@ -230,31 +254,35 @@ class KeyStoreDefaultClientsTest {
   @Test
   void closeClosesACreatedKmsClient() {
     String key = harness.symmetricKey(KEY_REGION);
-    System.setProperty("aws.endpointUrl", harness.nativeAws.endpoint(ReferenceAws.NATIVE).toString());
-    DynamoDbKeyStore setup = DynamoDbKeyStore.builder()
-      .ddbTableName(KeyStoreHarness.TABLE)
-      .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
-      .build();
+    System.setProperty(
+        "aws.endpointUrl", harness.nativeAws.endpoint(ReferenceAws.NATIVE).toString());
+    DynamoDbKeyStore setup =
+        DynamoDbKeyStore.builder()
+            .ddbTableName(KeyStoreHarness.TABLE)
+            .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
+            .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
+            .build();
     setup.createKeyStore();
     String id = setup.createKey().branchKeyId();
     setup.close();
-    DynamoDbKeyStore half = DynamoDbKeyStore.builder()
-      .ddbTableName(KeyStoreHarness.TABLE)
-      .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
-      .ddbClient(harness.nativeAws.dynamoDbClient(ReferenceAws.NATIVE, KEY_REGION))
-      .build();
+    DynamoDbKeyStore half =
+        DynamoDbKeyStore.builder()
+            .ddbTableName(KeyStoreHarness.TABLE)
+            .logicalKeyStoreName(KeyStoreHarness.LOGICAL_NAME)
+            .kmsConfiguration(KmsConfiguration.kmsKeyArn(key))
+            .ddbClient(harness.nativeAws.dynamoDbClient(ReferenceAws.NATIVE, KEY_REGION))
+            .build();
     assertNotNull(half.getActiveBranchKey(b -> b.branchKeyId(id)).branchKeyMaterials());
     half.close();
-    assertThrows(IllegalStateException.class, () -> half.getActiveBranchKey(b -> b.branchKeyId(id)));
+    assertThrows(
+        IllegalStateException.class, () -> half.getActiveBranchKey(b -> b.branchKeyId(id)));
   }
 
-  private static void same(KeyStore nativeStore, Object referenceStore, String operation, Object input) {
+  private static void same(
+      KeyStore nativeStore, Object referenceStore, String operation, Object input) {
     assertEquals(
-      KeyStoreHarness.outcome(() -> ReferenceMpl.call(referenceStore, operation, input)),
-      KeyStoreHarness.outcome(() -> KeyStoreHarness.nativeCall(nativeStore, operation, input)),
-      operation
-    );
+        KeyStoreHarness.outcome(() -> ReferenceMpl.call(referenceStore, operation, input)),
+        KeyStoreHarness.outcome(() -> KeyStoreHarness.nativeCall(nativeStore, operation, input)),
+        operation);
   }
 }

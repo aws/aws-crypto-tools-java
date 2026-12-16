@@ -20,7 +20,10 @@ public final class SecretBytesAccess {
 
   private SecretBytesAccess() {}
 
-  /** @throws IllegalStateException if a reader is already registered, so no other code can replace it */
+  /**
+   * @throws IllegalStateException if a reader is already registered, so no other code can replace
+   *     it
+   */
   public static synchronized void register(Reader secretReader) {
     if (reader != null) {
       throw new IllegalStateException("SecretBytes reader already registered");

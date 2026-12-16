@@ -16,17 +16,17 @@ import software.amazon.cryptography.materialproviders.AlgorithmSuite;
 abstract class KeyMaterial {
 
   // KeyMaterialString?.
-  private static final List<String> TYPES = Arrays.asList(
-    "static-material",
-    "aws-kms",
-    "symmetric",
-    "private",
-    "public",
-    "static-branch-key",
-    "aws-kms-rsa",
-    "ecc-private",
-    "aws-kms-ecdh"
-  );
+  private static final List<String> TYPES =
+      Arrays.asList(
+          "static-material",
+          "aws-kms",
+          "symmetric",
+          "private",
+          "public",
+          "static-branch-key",
+          "aws-kms-rsa",
+          "ecc-private",
+          "aws-kms-ecdh");
 
   final String name;
 
@@ -60,11 +60,10 @@ abstract class KeyMaterial {
     }
     if (type.equals("static-branch-key")) {
       return new StaticBranchKey(
-        name,
-        Json.getString("key-id", json),
-        Json.getString("branchKeyVersion", json),
-        Json.base64(Json.getString("branchKey", json))
-      );
+          name,
+          Json.getString("key-id", json),
+          Json.getString("branchKeyVersion", json),
+          Json.base64(Json.getString("branchKey", json)));
     }
     boolean encrypt = Json.getBool("encrypt", json);
     boolean decrypt = Json.getBool("decrypt", json);
@@ -76,25 +75,23 @@ abstract class KeyMaterial {
         Json.getString("algorithm", json);
         Json.getString("encoding", json);
         return new KmsEcdh(
-          name,
-          keyIdentifier,
-          Json.getString("sender-material", json),
-          Json.getString("recipient-material", json),
-          Json.getString("sender-material-public-key", json),
-          Json.getString("recipient-material-public-key", json)
-        );
+            name,
+            keyIdentifier,
+            Json.getString("sender-material", json),
+            Json.getString("recipient-material", json),
+            Json.getString("sender-material-public-key", json),
+            Json.getString("recipient-material-public-key", json));
       case "ecc-private":
         Json.getString("algorithm", json);
         Json.getNat("bits", json);
         Json.getString("encoding", json);
         return new PrivateEcdh(
-          name,
-          keyIdentifier,
-          Json.getString("sender-material", json),
-          Json.getString("recipient-material", json),
-          Json.getString("sender-material-public-key", json),
-          Json.getString("recipient-material-public-key", json)
-        );
+            name,
+            keyIdentifier,
+            Json.getString("sender-material", json),
+            Json.getString("recipient-material", json),
+            Json.getString("sender-material-public-key", json),
+            Json.getString("recipient-material-public-key", json));
       default:
         break;
     }
@@ -182,7 +179,13 @@ abstract class KeyMaterial {
     final String senderPublicKey;
     final String recipientPublicKey;
 
-    PrivateEcdh(String name, String keyIdentifier, String senderPem, String recipientPem, String senderPublicKey, String recipientPublicKey) {
+    PrivateEcdh(
+        String name,
+        String keyIdentifier,
+        String senderPem,
+        String recipientPem,
+        String senderPublicKey,
+        String recipientPublicKey) {
       super(name);
       this.keyIdentifier = keyIdentifier;
       this.senderPem = senderPem;
@@ -222,7 +225,13 @@ abstract class KeyMaterial {
     final String senderPublicKey;
     final String recipientPublicKey;
 
-    KmsEcdh(String name, String keyIdentifier, String senderKeyArn, String recipientKeyArn, String senderPublicKey, String recipientPublicKey) {
+    KmsEcdh(
+        String name,
+        String keyIdentifier,
+        String senderKeyArn,
+        String recipientKeyArn,
+        String senderPublicKey,
+        String recipientPublicKey) {
       super(name);
       this.keyIdentifier = keyIdentifier;
       this.senderKeyArn = senderKeyArn;
@@ -247,28 +256,31 @@ abstract class KeyMaterial {
     }
   }
 
-  /** The materials a static-material keyring returns for every request (CreateStaticKeyrings.dfy). */
+  /**
+   * The materials a static-material keyring returns for every request (CreateStaticKeyrings.dfy).
+   */
   static final class StaticMaterial extends KeyMaterial {
 
     final AlgorithmSuite algorithmSuite;
     final Map<String, String> encryptionContext;
     final List<String> requiredEncryptionContextKeys;
     final List<TestVectors.Edk> encryptedDataKeys;
+
     /** Null when absent. */
     final byte[] plaintextDataKey;
 
     private StaticMaterial(
-      String name,
-      AlgorithmSuite algorithmSuite,
-      Map<String, String> encryptionContext,
-      List<String> requiredEncryptionContextKeys,
-      List<TestVectors.Edk> encryptedDataKeys,
-      byte[] plaintextDataKey
-    ) {
+        String name,
+        AlgorithmSuite algorithmSuite,
+        Map<String, String> encryptionContext,
+        List<String> requiredEncryptionContextKeys,
+        List<TestVectors.Edk> encryptedDataKeys,
+        byte[] plaintextDataKey) {
       super(name);
       this.algorithmSuite = algorithmSuite;
       this.encryptionContext = Collections.unmodifiableMap(encryptionContext);
-      this.requiredEncryptionContextKeys = Collections.unmodifiableList(requiredEncryptionContextKeys);
+      this.requiredEncryptionContextKeys =
+          Collections.unmodifiableList(requiredEncryptionContextKeys);
       this.encryptedDataKeys = Collections.unmodifiableList(encryptedDataKeys);
       this.plaintextDataKey = plaintextDataKey;
     }
@@ -285,7 +297,8 @@ abstract class KeyMaterial {
         }
         edks.add(TestVectors.Edk.parse(edk));
       }
-      byte[] plaintextDataKey = Json.getOptionalString("plaintextDataKey", json).map(Json::base64).orElse(null);
+      byte[] plaintextDataKey =
+          Json.getOptionalString("plaintextDataKey", json).map(Json::base64).orElse(null);
       return new StaticMaterial(name, suite, encryptionContext, required, edks, plaintextDataKey);
     }
   }

@@ -7,7 +7,10 @@ import java.util.Map;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.examples.dbesdk.DbEsdkLikeItemEncryptor.CryptoAction;
 
-/** The table and item the DB-ESDK examples share: partition_key and sort_key are signed, sensitive_data is encrypted. */
+/**
+ * The table and item the DB-ESDK examples share: partition_key and sort_key are signed,
+ * sensitive_data is encrypted.
+ */
 final class ExampleItems {
 
   static final String TABLE = "ExampleTable";
@@ -35,18 +38,18 @@ final class ExampleItems {
 
   /** The example table's configuration with {@code keyring}. */
   static DbEsdkLikeItemEncryptor encryptor(Keyring keyring) {
-    return DbEsdkLikeItemEncryptor
-      .builder()
-      .logicalTableName(TABLE)
-      .partitionKeyName(PARTITION_KEY)
-      .sortKeyName(SORT_KEY)
-      .attributeActionsOnEncrypt(actions())
-      .keyring(keyring)
-      .build();
+    return DbEsdkLikeItemEncryptor.builder()
+        .logicalTableName(TABLE)
+        .partitionKeyName(PARTITION_KEY)
+        .sortKeyName(SORT_KEY)
+        .attributeActionsOnEncrypt(actions())
+        .keyring(keyring)
+        .build();
   }
 
   /** Encrypts {@code item}, checks that it decrypts to itself, and returns the encrypted item. */
-  static Map<String, String> roundTrip(DbEsdkLikeItemEncryptor encryptor, Map<String, String> item) {
+  static Map<String, String> roundTrip(
+      DbEsdkLikeItemEncryptor encryptor, Map<String, String> item) {
     Map<String, String> encrypted = encryptor.encryptItem(item);
     requireEqual(item, encryptor.decryptItem(encrypted));
     return encrypted;

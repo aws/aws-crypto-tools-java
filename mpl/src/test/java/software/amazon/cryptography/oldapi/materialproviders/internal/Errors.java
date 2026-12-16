@@ -29,21 +29,30 @@ import software.amazon.cryptography.oldapi.primitives.model.OpaqueError;
 public final class Errors {
 
   // KeyringNames.incorrectRawDataKeys.
-  private static final Pattern RAW_KEY_MISMATCH = Pattern.compile("EncryptedDataKey \\d+ did not match \\w+\\. Expected: keyProviderId: .*\\.\n", Pattern.DOTALL);
+  private static final Pattern RAW_KEY_MISMATCH =
+      Pattern.compile(
+          "EncryptedDataKey \\d+ did not match \\w+\\. Expected: keyProviderId: .*\\.\n",
+          Pattern.DOTALL);
 
-  private static final String KEY_STORE_INTERNALS = KeyStoreOperations.class.getPackage().getName() + ".";
+  private static final String KEY_STORE_INTERNALS =
+      KeyStoreOperations.class.getPackage().getName() + ".";
 
   private Errors() {}
 
   public static RuntimeException toOld(RuntimeException e) {
-    // The old API surfaced the AWS SDK exception itself. A keyring's only attempt is the cause of its
+    // The old API surfaced the AWS SDK exception itself. A keyring's only attempt is the cause of
+    // its
     // NoMatchingDataKeyException, which the old API still reported as a collection, below.
-    if (e instanceof MaterialProvidersException && !(e instanceof NoMatchingDataKeyException) && e.getCause() instanceof SdkException) {
+    if (e instanceof MaterialProvidersException
+        && !(e instanceof NoMatchingDataKeyException)
+        && e.getCause() instanceof SdkException) {
       return (SdkException) e.getCause();
     }
     // ErrorMessages.IncorrectDataKeys was a plain error, not a collection.
     // So was a raw keyring's "EncryptedDataKey i did not match" attempt, which tried nothing.
-    if (e instanceof NoMatchingDataKeyException && (message(e).startsWith(KeyringNames.INCORRECT_DATA_KEYS) || isRawKeyMismatch((NoMatchingDataKeyException) e))) {
+    if (e instanceof NoMatchingDataKeyException
+        && (message(e).startsWith(KeyringNames.INCORRECT_DATA_KEYS)
+            || isRawKeyMismatch((NoMatchingDataKeyException) e))) {
       return AwsCryptographicMaterialProvidersException.builder().message(message(e)).build();
     }
     if (e instanceof NoMatchingDataKeyException) {
@@ -53,8 +62,10 @@ public final class Errors {
       }
       return CollectionOfErrors.builder().message(message(e)).list(list).build();
     }
-    // A failure inside an asymmetric primitive surfaced as the primitives library's error, as AtomicPrimitives reports it.
-    // Classified by the primitives class that threw it; any other class there fails the test instead of guessing.
+    // A failure inside an asymmetric primitive surfaced as the primitives library's error, as
+    // AtomicPrimitives reports it.
+    // Classified by the primitives class that threw it; any other class there fails the test
+    // instead of guessing.
     if (e instanceof MaterialProvidersException && e.getStackTrace().length > 0) {
       String origin = e.getStackTrace()[0].getClassName();
       if (origin.startsWith(Rsa.class.getPackage().getName() + ".")) {
@@ -65,17 +76,24 @@ public final class Errors {
           return AtomicPrimitives.ecdhError((MaterialProvidersException) e);
         }
         if (!(isCryptographic(e) && e.getCause() instanceof GeneralSecurityException)) {
-          throw new IllegalStateException("no old-API mapping for a failure thrown in " + origin, e);
+          throw new IllegalStateException(
+              "no old-API mapping for a failure thrown in " + origin, e);
         }
       }
-      // ECDH unwrapping checks the tag length where the Dafny-based MPL left it to AESDecrypt's input check.
-      // Likewise the KDF's input check, which only a shared secret of the wrong length from KMS fails.
-      boolean primitivesCheck = message(e).equals("Request does not match algorithm.") || message(e).equals(EcdhEdkWrapping.KDF_INPUT_INVALID);
+      // ECDH unwrapping checks the tag length where the Dafny-based MPL left it to AESDecrypt's
+      // input check.
+      // Likewise the KDF's input check, which only a shared secret of the wrong length from KMS
+      // fails.
+      boolean primitivesCheck =
+          message(e).equals("Request does not match algorithm.")
+              || message(e).equals(EcdhEdkWrapping.KDF_INPUT_INVALID);
       if (origin.equals(EcdhEdkWrapping.class.getName()) && primitivesCheck) {
         return AwsCryptographicPrimitivesError.builder().message(message(e)).build();
       }
-      // The hierarchical keyring checks the branch key length where the Dafny-based MPL left it to KdfCounterMode's input check.
-      if (origin.equals(AwsKmsHierarchicalKeyring.class.getName()) && message(e).equals("Kdf in Counter Mode input is invalid.")) {
+      // The hierarchical keyring checks the branch key length where the Dafny-based MPL left it to
+      // KdfCounterMode's input check.
+      if (origin.equals(AwsKmsHierarchicalKeyring.class.getName())
+          && message(e).equals("Kdf in Counter Mode input is invalid.")) {
         return AwsCryptographicPrimitivesError.builder().message(message(e)).build();
       }
       // A key store failure inside a keyring surfaced as the key store's own error.
@@ -102,8 +120,9 @@ public final class Errors {
   }
 
   /**
-   * The message {@code e} was built with. A library exception's {@code getMessage()} appends its service, resource,
-   * AWS error code and request ID, which the old API's messages don't have, so this removes them again.
+   * The message {@code e} was built with. A library exception's {@code getMessage()} appends its
+   * service, resource, AWS error code and request ID, which the old API's messages don't have, so
+   * this removes them again.
    */
   public static String message(Throwable e) {
     String message = e.getMessage();

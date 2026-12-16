@@ -11,8 +11,9 @@ import software.amazon.cryptography.materialproviders.keyrings.ClientSupplier;
 import software.amazon.cryptography.materialproviders.keyrings.DiscoveryFilter;
 
 /**
- * Encrypt with a multi-Region key in one Region; decrypt in another Region with a multi-Region-aware discovery keyring.
- * ESDK example: DiscoveryMultiRegionDecryptionKeyringExample (which encrypts with a master key provider instead).
+ * Encrypt with a multi-Region key in one Region; decrypt in another Region with a
+ * multi-Region-aware discovery keyring. ESDK example: DiscoveryMultiRegionDecryptionKeyringExample
+ * (which encrypts with a master key provider instead).
  */
 public final class MrkDiscoveryKeyringExample {
 
@@ -20,26 +21,30 @@ public final class MrkDiscoveryKeyringExample {
 
   private MrkDiscoveryKeyringExample() {}
 
-  /** @param clientSupplier real code leaves it out of both keyrings */
+  /**
+   * @param clientSupplier real code leaves it out of both keyrings
+   */
   public static void encryptAndDecrypt(
-    String mrkArn,
-    String decryptRegion,
-    String partition,
-    String accountId,
-    ClientSupplier clientSupplier
-  ) {
+      String mrkArn,
+      String decryptRegion,
+      String partition,
+      String accountId,
+      ClientSupplier clientSupplier) {
     EsdkLikeClient crypto = EsdkLikeClient.builder().build();
-    Map<String, String> encryptionContext = Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
+    Map<String, String> encryptionContext =
+        Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
 
-    AwsKmsMrkMultiKeyring encrypting = AwsKmsMrkMultiKeyring.builder().generator(mrkArn).clientSupplier(clientSupplier).build();
+    AwsKmsMrkMultiKeyring encrypting =
+        AwsKmsMrkMultiKeyring.builder().generator(mrkArn).clientSupplier(clientSupplier).build();
     byte[] ciphertext = crypto.encryptData(encrypting, EXAMPLE_DATA, encryptionContext);
 
-    AwsKmsMrkDiscoveryMultiKeyring decrypting = AwsKmsMrkDiscoveryMultiKeyring
-      .builder()
-      .regions(decryptRegion)
-      .discoveryFilter(DiscoveryFilter.of(Collections.singletonList(accountId), partition))
-      .clientSupplier(clientSupplier)
-      .build();
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(decrypting, ciphertext, encryptionContext).getResult());
+    AwsKmsMrkDiscoveryMultiKeyring decrypting =
+        AwsKmsMrkDiscoveryMultiKeyring.builder()
+            .regions(decryptRegion)
+            .discoveryFilter(DiscoveryFilter.of(Collections.singletonList(accountId), partition))
+            .clientSupplier(clientSupplier)
+            .build();
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(decrypting, ciphertext, encryptionContext).getResult());
   }
 }

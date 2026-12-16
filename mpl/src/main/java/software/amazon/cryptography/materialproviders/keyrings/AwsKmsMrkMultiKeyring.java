@@ -16,16 +16,18 @@ import software.amazon.cryptography.materialproviders.internal.KmsDataKeys;
 import software.amazon.cryptography.materialproviders.internal.KmsMultiKeyrings;
 
 /**
- * {@link AwsKmsMultiKeyring} whose keys treat multi-Region replicas as the same key when decrypting.
- * Two identifiers of the same multi-Region key are not allowed.
- * Thread-safe.
+ * {@link AwsKmsMultiKeyring} whose keys treat multi-Region replicas as the same key when
+ * decrypting. Two identifiers of the same multi-Region key are not allowed. Thread-safe.
  *
  * <p>Behaves as a {@link MultiKeyring} whose generator and children are {@link AwsKmsMrkKeyring}s,
- * one per KMS key, each with the client the client supplier returned for the key's Region while building.
- * A key given as a key id or alias name (not an ARN) has no Region: its client is the one for {@code ""},
- * which {@link ClientSupplier#defaultSupplier()} creates for the SDK's default Region.
+ * one per KMS key, each with the client the client supplier returned for the key's Region while
+ * building. A key given as a key id or alias name (not an ARN) has no Region: its client is the one
+ * for {@code ""}, which {@link ClientSupplier#defaultSupplier()} creates for the SDK's default
+ * Region.
  *
- * <p>Specification: <a href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/aws-kms/aws-kms-mrk-multi-keyrings.md">AWS KMS MRK multi-keyrings</a>.
+ * <p>Specification: <a
+ * href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/aws-kms/aws-kms-mrk-multi-keyrings.md">AWS
+ * KMS MRK multi-keyrings</a>.
  */
 public final class AwsKmsMrkMultiKeyring implements Keyring, AutoCloseable {
 
@@ -40,24 +42,29 @@ public final class AwsKmsMrkMultiKeyring implements Keyring, AutoCloseable {
     this.kmsKeyIds = KmsMultiKeyrings.copy(builder.kmsKeyIds);
     this.clientSupplier = builder.clientSupplier;
     this.grantTokens = grantTokens;
-    this.built = KmsMultiKeyrings.strict(
-      generator,
-      kmsKeyIds,
-      clientSupplier,
-      true,
-      //= spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-multi-keyring
-      //= type=implication
-      //# If there is a generator input then the generator keyring MUST be a
-      //# [AWS KMS MRK Keyring](aws-kms-mrk-keyring.md) initialized with
+    this.built =
+        KmsMultiKeyrings.strict(
+            generator,
+            kmsKeyIds,
+            clientSupplier,
+            true,
+            // = spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-multi-keyring
+            // = type=implication
+            // # If there is a generator input then the generator keyring MUST be a
+            // # [AWS KMS MRK Keyring](aws-kms-mrk-keyring.md) initialized with
 
-      //= spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-multi-keyring
-      //= type=implication
-      //# If there is a set of child identifiers then a set of [AWS KMS MRK
-      //# Keyring](aws-kms-mrk-keyring.md) MUST be created for each AWS KMS key
-      //# identifier by initialized each keyring with
-      (client, keyId) -> AwsKmsMrkKeyring.builder().kmsKeyId(keyId).kmsClient(client).grantTokens(grantTokens).build(),
-      "generatorKeyring or child Keyrings needed to create a multi keyring"
-    );
+            // = spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-multi-keyring
+            // = type=implication
+            // # If there is a set of child identifiers then a set of [AWS KMS MRK
+            // # Keyring](aws-kms-mrk-keyring.md) MUST be created for each AWS KMS key
+            // # identifier by initialized each keyring with
+            (client, keyId) ->
+                AwsKmsMrkKeyring.builder()
+                    .kmsKeyId(keyId)
+                    .kmsClient(client)
+                    .grantTokens(grantTokens)
+                    .build(),
+            "generatorKeyring or child Keyrings needed to create a multi keyring");
   }
 
   public static Builder builder() {
@@ -85,9 +92,9 @@ public final class AwsKmsMrkMultiKeyring implements Keyring, AutoCloseable {
   }
 
   /**
-   * Closes the clients of the default client supplier, if this keyring created one; a supplied {@code clientSupplier} is not closed.
-   * Optional: it only releases those clients, so a keyring kept for the life of the application needs no close.
-   * Do not use the keyring after closing it.
+   * Closes the clients of the default client supplier, if this keyring created one; a supplied
+   * {@code clientSupplier} is not closed. Optional: it only releases those clients, so a keyring
+   * kept for the life of the application needs no close. Do not use the keyring after closing it.
    */
   @Override
   public void close() {
@@ -105,8 +112,9 @@ public final class AwsKmsMrkMultiKeyring implements Keyring, AutoCloseable {
   }
 
   /**
-   * Not thread-safe.
-   * {@link #build()} throws {@link software.amazon.cryptography.materialproviders.exceptions.ValidationException} for invalid settings.
+   * Not thread-safe. {@link #build()} throws {@link
+   * software.amazon.cryptography.materialproviders.exceptions.ValidationException} for invalid
+   * settings.
    */
   public static final class Builder {
 
@@ -129,7 +137,10 @@ public final class AwsKmsMrkMultiKeyring implements Keyring, AutoCloseable {
       return this;
     }
 
-    /** The same as {@link #kmsKeyIds(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #kmsKeyIds(Collection)} with these values; a null array is passed on as a
+     * null collection.
+     */
     public Builder kmsKeyIds(String... kmsKeyIds) {
       return kmsKeyIds(kmsKeyIds == null ? null : Arrays.asList(kmsKeyIds));
     }
@@ -146,7 +157,10 @@ public final class AwsKmsMrkMultiKeyring implements Keyring, AutoCloseable {
       return this;
     }
 
-    /** The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as
+     * a null collection.
+     */
     public Builder grantTokens(String... grantTokens) {
       return grantTokens(grantTokens == null ? null : Arrays.asList(grantTokens));
     }

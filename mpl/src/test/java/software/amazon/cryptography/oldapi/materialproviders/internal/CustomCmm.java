@@ -11,8 +11,8 @@ import software.amazon.cryptography.materialproviders.internal.MaterialsAccess;
 import software.amazon.cryptography.oldapi.materialproviders.ICryptographicMaterialsManager;
 
 /**
- * Test adapter: an old-interface materials manager a caller implemented, as a native one.
- * Its results are taken as returned, valid or not, so the native checks see them.
+ * Test adapter: an old-interface materials manager a caller implemented, as a native one. Its
+ * results are taken as returned, valid or not, so the native checks see them.
  */
 public final class CustomCmm implements CryptographicMaterialsManager {
 
@@ -24,8 +24,13 @@ public final class CustomCmm implements CryptographicMaterialsManager {
 
   /** The native manager behind an old-interface manager. */
   public static CryptographicMaterialsManager of(ICryptographicMaterialsManager cmm) {
-    if (cmm instanceof software.amazon.cryptography.oldapi.materialproviders.CryptographicMaterialsManager) {
-      return of(((software.amazon.cryptography.oldapi.materialproviders.CryptographicMaterialsManager) cmm).impl());
+    if (cmm
+        instanceof
+        software.amazon.cryptography.oldapi.materialproviders.CryptographicMaterialsManager) {
+      return of(
+          ((software.amazon.cryptography.oldapi.materialproviders.CryptographicMaterialsManager)
+                  cmm)
+              .impl());
     }
     if (cmm instanceof NativeCmm) {
       return ((NativeCmm) cmm).cmm();
@@ -34,13 +39,15 @@ public final class CustomCmm implements CryptographicMaterialsManager {
   }
 
   @Override
-  public GetEncryptionMaterialsResponse getEncryptionMaterials(GetEncryptionMaterialsRequest request) {
+  public GetEncryptionMaterialsResponse getEncryptionMaterials(
+      GetEncryptionMaterialsRequest request) {
     try {
-      software.amazon.cryptography.oldapi.materialproviders.model.EncryptionMaterials output = cmm
-        .GetEncryptionMaterials(Requests.input(request))
-        .encryptionMaterials();
+      software.amazon.cryptography.oldapi.materialproviders.model.EncryptionMaterials output =
+          cmm.GetEncryptionMaterials(Requests.input(request)).encryptionMaterials();
       Boundary.encryptionMaterials(output);
-      return GetEncryptionMaterialsResponse.builder().encryptionMaterials(MaterialsAccess.encryption(Convert.fields(output))).build();
+      return GetEncryptionMaterialsResponse.builder()
+          .encryptionMaterials(MaterialsAccess.encryption(Convert.fields(output)))
+          .build();
     } catch (RuntimeException e) {
       throw Boundary.crossing(e);
     }
@@ -49,11 +56,12 @@ public final class CustomCmm implements CryptographicMaterialsManager {
   @Override
   public DecryptMaterialsResponse decryptMaterials(DecryptMaterialsRequest request) {
     try {
-      software.amazon.cryptography.oldapi.materialproviders.model.DecryptionMaterials output = cmm
-        .DecryptMaterials(Requests.input(request))
-        .decryptionMaterials();
+      software.amazon.cryptography.oldapi.materialproviders.model.DecryptionMaterials output =
+          cmm.DecryptMaterials(Requests.input(request)).decryptionMaterials();
       Boundary.decryptionMaterials(output);
-      return DecryptMaterialsResponse.builder().decryptionMaterials(MaterialsAccess.decryption(Convert.fields(output))).build();
+      return DecryptMaterialsResponse.builder()
+          .decryptionMaterials(MaterialsAccess.decryption(Convert.fields(output)))
+          .build();
     } catch (RuntimeException e) {
       throw Boundary.crossing(e);
     }

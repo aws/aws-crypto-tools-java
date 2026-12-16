@@ -16,24 +16,28 @@ import org.bouncycastle.util.io.pem.PemWriter;
 import software.amazon.cryptography.materialproviders.SecretBytes;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
-/** PEM reading and writing for RSA and ECDH keys, through BouncyCastle's PemReader and PemWriter. */
+/**
+ * PEM reading and writing for RSA and ECDH keys, through BouncyCastle's PemReader and PemWriter.
+ */
 public final class Pem {
 
   private Pem() {}
 
   /**
-   * The DER content of the first PEM object.
-   * The bytes are decoded with the platform charset, as the Dafny-based MPL decoded them.
-   * Input with no PEM header throws NullPointerException: readPemObject returns null,
-   * and the Dafny-based MPL reported that NullPointerException as the failure.
+   * The DER content of the first PEM object. The bytes are decoded with the platform charset, as
+   * the Dafny-based MPL decoded them. Input with no PEM header throws NullPointerException:
+   * readPemObject returns null, and the Dafny-based MPL reported that NullPointerException as the
+   * failure.
    */
   static byte[] content(byte[] pem) throws IOException {
-    PemObject object = new PemReader(new InputStreamReader(new ByteArrayInputStream(pem))).readPemObject();
+    PemObject object =
+        new PemReader(new InputStreamReader(new ByteArrayInputStream(pem))).readPemObject();
     return object.getContent();
   }
 
   /**
-   * The PEM the keyrings take for a public key: its {@link Key#getEncoded()} (X.509 SubjectPublicKeyInfo) as a {@code PUBLIC KEY}.
+   * The PEM the keyrings take for a public key: its {@link Key#getEncoded()} (X.509
+   * SubjectPublicKeyInfo) as a {@code PUBLIC KEY}.
    *
    * @throws ValidationException if the key has no encoding
    */
@@ -42,13 +46,15 @@ public final class Pem {
   }
 
   /**
-   * The PEM the keyrings take for a private key: its {@link Key#getEncoded()} (PKCS #8) as a {@code PRIVATE KEY}.
-   * The caller owns the result.
+   * The PEM the keyrings take for a private key: its {@link Key#getEncoded()} (PKCS #8) as a {@code
+   * PRIVATE KEY}. The caller owns the result.
    *
-   * @throws ValidationException if the key has no encoding, for example a key held in a hardware module
+   * @throws ValidationException if the key has no encoding, for example a key held in a hardware
+   *     module
    */
   public static SecretBytes privateKey(PrivateKey key, String name) {
-    // The Base64 text also passes through a String, which cannot be cleared; SecretBytes documents such copies.
+    // The Base64 text also passes through a String, which cannot be cleared; SecretBytes documents
+    // such copies.
     byte[] der = encoded(key, name);
     byte[] pem = encode("PRIVATE KEY", der);
     try {
@@ -72,7 +78,10 @@ public final class Pem {
     return encoded;
   }
 
-  /** {@code der} as a PEM object of {@code type}, as UTF-8 bytes. Lines end with the platform line separator. */
+  /**
+   * {@code der} as a PEM object of {@code type}, as UTF-8 bytes. Lines end with the platform line
+   * separator.
+   */
   static byte[] encode(String type, byte[] der) {
     StringWriter text = new StringWriter();
     try (PemWriter writer = new PemWriter(text)) {

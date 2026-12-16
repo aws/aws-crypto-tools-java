@@ -33,8 +33,8 @@ import software.amazon.cryptography.oldapi.keystore.model.VersionKeyInput;
 
 /**
  * GetActiveBranchKey, GetBranchKeyVersion, GetBeaconKey, and the read that starts VersionKey,
- * native (through the adapter) against the reference, both reading the same item.
- * The item comes from a DynamoDB client that answers GetItem with it, so it can break any rule of Structure.dfy.
+ * native (through the adapter) against the reference, both reading the same item. The item comes
+ * from a DynamoDB client that answers GetItem with it, so it can break any rule of Structure.dfy.
  */
 class KeyStoreGetKeysTest {
 
@@ -60,10 +60,17 @@ class KeyStoreGetKeysTest {
   private final KmsClient kms = harness.kms(WEST);
   private final DynamoDbClient ddb = harness.ddb(WEST);
   private Map<String, AttributeValue> served;
-  private final DynamoDbClient serving = harness.ddb(WEST, "getItem", (call, request, proceed) -> {
-    Object response = proceed.get();
-    return with(response, "item", served == null ? null : KeyStoreHarness.attributeMap(response, served));
-  });
+  private final DynamoDbClient serving =
+      harness.ddb(
+          WEST,
+          "getItem",
+          (call, request, proceed) -> {
+            Object response = proceed.get();
+            return with(
+                response,
+                "item",
+                served == null ? null : KeyStoreHarness.attributeMap(response, served));
+          });
 
   KeyStoreGetKeysTest() {
     harness.createTable(WEST);
@@ -89,26 +96,39 @@ class KeyStoreGetKeysTest {
     }
   }
 
-  //= spec/framework/branch-key-store.md#getactivebranchkey
-  //= type=test
-  //# If the record does not contain the defined fields, this operation MUST fail.
+  // = spec/framework/branch-key-store.md#getactivebranchkey
+  // = type=test
+  // # If the record does not contain the defined fields, this operation MUST fail.
 
-  //= spec/framework/branch-key-store.md#getbranchkeyversion
-  //= type=test
-  //# If the record does not contain the defined fields, this operation MUST fail.
+  // = spec/framework/branch-key-store.md#getbranchkeyversion
+  // = type=test
+  // # If the record does not contain the defined fields, this operation MUST fail.
 
-  //= spec/framework/branch-key-store.md#getbeaconkey
-  //= type=test
-  //# If the record does not contain the defined fields, this operation MUST fail.
+  // = spec/framework/branch-key-store.md#getbeaconkey
+  // = type=test
+  // # If the record does not contain the defined fields, this operation MUST fail.
   @Test
   void attributesMissingOrOfTheWrongType() {
-    List<String> required = Arrays.asList("branch-key-id", "type", "create-time", "hierarchy-version", "kms-arn", "enc", "version");
+    List<String> required =
+        Arrays.asList(
+            "branch-key-id",
+            "type",
+            "create-time",
+            "hierarchy-version",
+            "kms-arn",
+            "enc",
+            "version");
     for (Kind kind : Kind.values()) {
       for (String name : required) {
         Map<String, AttributeValue> item = sealed(base(kind, kmsKey), kmsKey);
         item.remove(name);
         read(keyArn(kmsKey), kind, item);
-        for (AttributeValue wrongType : Arrays.asList(n("1"), s("text"), b(new byte[] { 1 }), AttributeValue.builder().bool(true).build())) {
+        for (AttributeValue wrongType :
+            Arrays.asList(
+                n("1"),
+                s("text"),
+                b(new byte[] {1}),
+                AttributeValue.builder().bool(true).build())) {
           Map<String, AttributeValue> changed = sealed(base(kind, kmsKey), kmsKey);
           changed.put(name, wrongType);
           read(keyArn(kmsKey), kind, changed);
@@ -120,36 +140,36 @@ class KeyStoreGetKeysTest {
   @Test
   void attributeValues() {
     for (Kind kind : Kind.values()) {
-      List<Consumer<Map<String, AttributeValue>>> changes = Arrays.asList(
-        item -> item.put("branch-key-id", s("")),
-        item -> item.put("branch-key-id", s("another-branch-key")),
-        item -> item.put("type", s("")),
-        item -> item.put("type", s("branch:ACTIVE")),
-        item -> item.put("type", s("beacon:ACTIVE")),
-        item -> item.put("type", s("branch:version:")),
-        item -> item.put("type", s("branch:version:x")),
-        item -> item.put("type", s("branch:version")),
-        item -> item.put("type", s("branch:versions:" + VERSION)),
-        item -> item.put("type", s("Branch:ACTIVE")),
-        item -> item.put("version", s("branch:version:" + VERSION)),
-        item -> item.put("version", s("branch:version:")),
-        item -> item.put("version", s("branch:version:x")),
-        item -> item.put("version", s(VERSION)),
-        item -> item.remove("version"),
-        item -> item.put("tablename", s(LOGICAL_NAME)),
-        item -> item.put("hierarchy-version", n("2")),
-        item -> item.put("create-time", s("")),
-        item -> item.put("extra", s("an unknown string attribute")),
-        item -> item.put("aws-crypto-ec:", s("empty key")),
-        item -> item.put("aws-crypto-ec:aws-crypto-ec:", s("double prefix")),
-        item -> item.put("AWS-CRYPTO-EC:upper", s("not custom")),
-        item -> item.put("x-aws-crypto-ec:inside", s("not custom")),
-        item -> item.put("extra", n("1")),
-        item -> item.put("extra", b(new byte[] { 1 })),
-        item -> item.put("extra", AttributeValue.builder().bool(false).build()),
-        item -> item.put("extra", AttributeValue.builder().nul(true).build()),
-        item -> item.put("extra", AttributeValue.builder().ss("a", "b").build())
-      );
+      List<Consumer<Map<String, AttributeValue>>> changes =
+          Arrays.asList(
+              item -> item.put("branch-key-id", s("")),
+              item -> item.put("branch-key-id", s("another-branch-key")),
+              item -> item.put("type", s("")),
+              item -> item.put("type", s("branch:ACTIVE")),
+              item -> item.put("type", s("beacon:ACTIVE")),
+              item -> item.put("type", s("branch:version:")),
+              item -> item.put("type", s("branch:version:x")),
+              item -> item.put("type", s("branch:version")),
+              item -> item.put("type", s("branch:versions:" + VERSION)),
+              item -> item.put("type", s("Branch:ACTIVE")),
+              item -> item.put("version", s("branch:version:" + VERSION)),
+              item -> item.put("version", s("branch:version:")),
+              item -> item.put("version", s("branch:version:x")),
+              item -> item.put("version", s(VERSION)),
+              item -> item.remove("version"),
+              item -> item.put("tablename", s(LOGICAL_NAME)),
+              item -> item.put("hierarchy-version", n("2")),
+              item -> item.put("create-time", s("")),
+              item -> item.put("extra", s("an unknown string attribute")),
+              item -> item.put("aws-crypto-ec:", s("empty key")),
+              item -> item.put("aws-crypto-ec:aws-crypto-ec:", s("double prefix")),
+              item -> item.put("AWS-CRYPTO-EC:upper", s("not custom")),
+              item -> item.put("x-aws-crypto-ec:inside", s("not custom")),
+              item -> item.put("extra", n("1")),
+              item -> item.put("extra", b(new byte[] {1})),
+              item -> item.put("extra", AttributeValue.builder().bool(false).build()),
+              item -> item.put("extra", AttributeValue.builder().nul(true).build()),
+              item -> item.put("extra", AttributeValue.builder().ss("a", "b").build()));
       for (Consumer<Map<String, AttributeValue>> change : changes) {
         Map<String, AttributeValue> item = base(kind, kmsKey);
         change.accept(item);
@@ -158,75 +178,80 @@ class KeyStoreGetKeysTest {
     }
   }
 
-  //= spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
-  //= type=test
-  //# If the Keystore's [AWS KMS Configuration](#aws-kms-configuration) is `KMS Key ARN` or `KMS MRKey ARN`,
-  //# the `kms-arn` field of the DDB response item MUST be
-  //# [compatible with](#aws-key-arn-compatibility) the configured KMS Key in
-  //# the [AWS KMS Configuration](#aws-kms-configuration) for this keystore,
-  //# or the operation MUST fail.
+  // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
+  // = type=test
+  // # If the Keystore's [AWS KMS Configuration](#aws-kms-configuration) is `KMS Key ARN` or `KMS
+  // MRKey ARN`,
+  // # the `kms-arn` field of the DDB response item MUST be
+  // # [compatible with](#aws-key-arn-compatibility) the configured KMS Key in
+  // # the [AWS KMS Configuration](#aws-kms-configuration) for this keystore,
+  // # or the operation MUST fail.
 
-  //= spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
-  //= type=test
-  //# If the Keystore's [AWS KMS Configuration](#aws-kms-configuration) is `Discovery` or `MRDiscovery`,
-  //# the `kms-arn` field of DDB response item MUST NOT be an Alias
-  //# or the operation MUST fail.
+  // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
+  // = type=test
+  // # If the Keystore's [AWS KMS Configuration](#aws-kms-configuration) is `Discovery` or
+  // `MRDiscovery`,
+  // # the `kms-arn` field of DDB response item MUST NOT be an Alias
+  // # or the operation MUST fail.
 
-  //= spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
-  //= type=test
-  //# If the KMS Configuration is MRDiscovery, `KeyId` MUST be the `kms-arn` attribute value of the AWS DDB response item, with the region replaced by the configured region.
+  // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
+  // = type=test
+  // # If the KMS Configuration is MRDiscovery, `KeyId` MUST be the `kms-arn` attribute value of the
+  // AWS DDB response item, with the region replaced by the configured region.
   @Test
   void storedKmsKeyArns() {
-    List<String> arns = Arrays.asList(
-      "",
-      repeat('a', 2048),
-      repeat('a', 2049),
-      "arn:aws:kms:us-west-2:111122223333:alias/my-alias",
-      "arn:aws:kms:us-west-2:111122223333:key/",
-      "arn:aws:kms:us-west-2:111122223333:key/" + repeat('k', 2048 - 39),
-      "arn:aws:kms:us-west-2:111122223333:key/" + repeat('k', 2049 - 39),
-      "not-an-arn",
-      kmsKey,
-      otherKey,
-      eastKey,
-      mrk.get(0),
-      mrk.get(1),
-      otherMrk.get(1),
-      // The us-east-1 replica's ARN changed in one part at a time.
-      mrk.get(1).replace("111122223333", "444455556666"),
-      mrk.get(1).replace("arn:aws:", "arn:aws-cn:"),
-      mrk.get(1).replace(":key/", ":alias/"),
-      "arn:aws:kms:us-east-1:111122223333:key/mrkabc",
-      // A multi-Region key ARN that a longer Region would push past 2048 characters.
-      "arn:aws:kms:us-west-2:111122223333:key/mrk-" + repeat('m', 2048 - 43)
-    );
-    List<KMSConfiguration> configurations = Arrays.asList(
-      keyArn(kmsKey),
-      mrKeyArn(kmsKey),
-      keyArn(mrk.get(0)),
-      mrKeyArn(mrk.get(0)),
-      mrKeyArn(mrk.get(1)),
-      mrKeyArn("arn:aws:kms:us-west-2:111122223333:key/mrkabc"),
-      discovery(),
-      mrDiscovery(WEST),
-      mrDiscovery(EAST),
-      mrDiscovery(repeat('r', 32))
-    );
+    List<String> arns =
+        Arrays.asList(
+            "",
+            repeat('a', 2048),
+            repeat('a', 2049),
+            "arn:aws:kms:us-west-2:111122223333:alias/my-alias",
+            "arn:aws:kms:us-west-2:111122223333:key/",
+            "arn:aws:kms:us-west-2:111122223333:key/" + repeat('k', 2048 - 39),
+            "arn:aws:kms:us-west-2:111122223333:key/" + repeat('k', 2049 - 39),
+            "not-an-arn",
+            kmsKey,
+            otherKey,
+            eastKey,
+            mrk.get(0),
+            mrk.get(1),
+            otherMrk.get(1),
+            // The us-east-1 replica's ARN changed in one part at a time.
+            mrk.get(1).replace("111122223333", "444455556666"),
+            mrk.get(1).replace("arn:aws:", "arn:aws-cn:"),
+            mrk.get(1).replace(":key/", ":alias/"),
+            "arn:aws:kms:us-east-1:111122223333:key/mrkabc",
+            // A multi-Region key ARN that a longer Region would push past 2048 characters.
+            "arn:aws:kms:us-west-2:111122223333:key/mrk-" + repeat('m', 2048 - 43));
+    List<KMSConfiguration> configurations =
+        Arrays.asList(
+            keyArn(kmsKey),
+            mrKeyArn(kmsKey),
+            keyArn(mrk.get(0)),
+            mrKeyArn(mrk.get(0)),
+            mrKeyArn(mrk.get(1)),
+            mrKeyArn("arn:aws:kms:us-west-2:111122223333:key/mrkabc"),
+            discovery(),
+            mrDiscovery(WEST),
+            mrDiscovery(EAST),
+            mrDiscovery(repeat('r', 32)));
     for (KMSConfiguration configuration : configurations) {
       for (String arn : arns) {
         for (Kind kind : Kind.values()) {
-          // Sealed under the key the item names where it exists, so a read that reaches KMS can succeed.
-          String sealingKey = Arrays.asList(otherKey, eastKey, mrk.get(0), mrk.get(1)).contains(arn) ? arn : kmsKey;
+          // Sealed under the key the item names where it exists, so a read that reaches KMS can
+          // succeed.
+          String sealingKey =
+              Arrays.asList(otherKey, eastKey, mrk.get(0), mrk.get(1)).contains(arn) ? arn : kmsKey;
           read(configuration, kind, sealed(base(kind, arn), sealingKey));
         }
       }
     }
   }
 
-  //= spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
-  //= type=test
-  //# Every attribute except for `enc` on the AWS DDB response item
-  //# MUST be authenticated in the decryption of `enc`
+  // = spec/framework/branch-key-store.md#aws-kms-branch-key-decryption
+  // = type=test
+  // # Every attribute except for `enc` on the AWS DDB response item
+  // # MUST be authenticated in the decryption of `enc`
   @Test
   void wrappedKeys() {
     for (Kind kind : Kind.values()) {
@@ -236,12 +261,13 @@ class KeyStoreGetKeysTest {
         read(keyArn(kmsKey), kind, item);
       }
       // Not 32 bytes once decrypted.
-      for (int length : new int[] { 16, 31, 33, 64 }) {
+      for (int length : new int[] {16, 31, 33, 64}) {
         read(keyArn(kmsKey), kind, sealed(base(kind, kmsKey), kmsKey, length));
       }
       // TestLyingBranchKey.dfy: the item names one key, another key wrapped it.
       read(keyArn(kmsKey), kind, sealed(base(kind, kmsKey), otherKey));
-      // A context other than the item's: an attribute added after wrapping, or another logical name.
+      // A context other than the item's: an attribute added after wrapping, or another logical
+      // name.
       Map<String, AttributeValue> item = sealed(base(kind, kmsKey), kmsKey);
       item.put("added", s("after wrapping"));
       read(keyArn(kmsKey), kind, item);
@@ -249,27 +275,35 @@ class KeyStoreGetKeysTest {
     }
   }
 
-  //= spec/framework/branch-key-store.md#getactivebranchkey
-  //= type=test
-  //# If the branch key fails to decrypt, GetActiveBranchKey MUST fail.
+  // = spec/framework/branch-key-store.md#getactivebranchkey
+  // = type=test
+  // # If the branch key fails to decrypt, GetActiveBranchKey MUST fail.
 
-  //= spec/framework/branch-key-store.md#getbranchkeyversion
-  //= type=test
-  //# If the branch key fails to decrypt, this operation MUST fail.
+  // = spec/framework/branch-key-store.md#getbranchkeyversion
+  // = type=test
+  // # If the branch key fails to decrypt, this operation MUST fail.
 
-  //= spec/framework/branch-key-store.md#getbeaconkey
-  //= type=test
-  //# If the beacon key fails to decrypt, this operation MUST fail.
+  // = spec/framework/branch-key-store.md#getbeaconkey
+  // = type=test
+  // # If the beacon key fails to decrypt, this operation MUST fail.
   @Test
   void serviceFailures() {
     for (Kind kind : Kind.values()) {
       harness.nativeAws.kms().fail("Decrypt", null, ServiceError.accessDenied("no Decrypt"));
       read(keyArn(kmsKey), kind, sealed(base(kind, kmsKey), kmsKey));
       harness.nativeAws.kms().clearFailures();
-      harness.nativeAws.kms().fail("Decrypt", kmsKey, ServiceError.of("KMSInvalidStateException", "pending deletion"));
+      harness
+          .nativeAws
+          .kms()
+          .fail("Decrypt", kmsKey, ServiceError.of("KMSInvalidStateException", "pending deletion"));
       read(keyArn(kmsKey), kind, sealed(base(kind, kmsKey), kmsKey));
       harness.nativeAws.kms().clearFailures();
-      harness.nativeAws.dynamoDb().fail("GetItem", ServiceError.of("com.amazonaws.dynamodb.v20120810#RequestLimitExceeded", "limit"));
+      harness
+          .nativeAws
+          .dynamoDb()
+          .fail(
+              "GetItem",
+              ServiceError.of("com.amazonaws.dynamodb.v20120810#RequestLimitExceeded", "limit"));
       read(keyArn(kmsKey), kind, sealed(base(kind, kmsKey), kmsKey));
       harness.nativeAws.dynamoDb().clearFailures();
     }
@@ -286,8 +320,9 @@ class KeyStoreGetKeysTest {
     for (String version : Arrays.asList("", "x", "branch:version:" + VERSION)) {
       readAs(keyArn(kmsKey), Kind.VERSION, ID, version, null, false);
     }
-    // The empty version asks for type "branch:version:", which no valid item has, with or without a version attribute.
-    for (boolean withVersion : new boolean[] { false, true }) {
+    // The empty version asks for type "branch:version:", which no valid item has, with or without a
+    // version attribute.
+    for (boolean withVersion : new boolean[] {false, true}) {
       Map<String, AttributeValue> item = base(Kind.VERSION, kmsKey);
       item.put("type", s("branch:version:"));
       if (withVersion) {
@@ -303,7 +338,8 @@ class KeyStoreGetKeysTest {
     }
   }
 
-  // The SDK sends a lone surrogate to KMS as '?', so these items decrypt; the materials then fail, as UTF-8 cannot hold them.
+  // The SDK sends a lone surrogate to KMS as '?', so these items decrypt; the materials then fail,
+  // as UTF-8 cannot hold them.
   @Test
   void loneSurrogatesInStoredStrings() {
     Map<String, AttributeValue> version = base(Kind.VERSION, kmsKey);
@@ -326,21 +362,37 @@ class KeyStoreGetKeysTest {
     readAs(configuration, kind, ID, VERSION, item, true);
   }
 
-  // Answers GetItem with {@code item} (null: no item) when {@code replace}, else with what the table holds.
-  private void readAs(KMSConfiguration configuration, Kind kind, String id, String version, Map<String, AttributeValue> item, boolean replace) {
+  // Answers GetItem with {@code item} (null: no item) when {@code replace}, else with what the
+  // table holds.
+  private void readAs(
+      KMSConfiguration configuration,
+      Kind kind,
+      String id,
+      String version,
+      Map<String, AttributeValue> item,
+      boolean replace) {
     served = item;
-    KeyStoreHarness.Stores stores = KeyStoreHarness.stores(config(configuration, kms, replace ? serving : ddb).build());
+    KeyStoreHarness.Stores stores =
+        KeyStoreHarness.stores(config(configuration, kms, replace ? serving : ddb).build());
     harness.clearRequests();
     switch (kind) {
       case ACTIVE:
-        stores.same("GetActiveBranchKey", GetActiveBranchKeyInput.builder().branchKeyIdentifier(id).build());
+        stores.same(
+            "GetActiveBranchKey",
+            GetActiveBranchKeyInput.builder().branchKeyIdentifier(id).build());
         if (configuration.kmsKeyArn() != null || configuration.kmsMRKeyArn() != null) {
-          // VersionKey starts with the same read of the ACTIVE item, then authenticates it with ReEncrypt.
+          // VersionKey starts with the same read of the ACTIVE item, then authenticates it with
+          // ReEncrypt.
           stores.same("VersionKey", VersionKeyInput.builder().branchKeyIdentifier(id).build());
         }
         break;
       case VERSION:
-        stores.same("GetBranchKeyVersion", GetBranchKeyVersionInput.builder().branchKeyIdentifier(id).branchKeyVersion(version).build());
+        stores.same(
+            "GetBranchKeyVersion",
+            GetBranchKeyVersionInput.builder()
+                .branchKeyIdentifier(id)
+                .branchKeyVersion(version)
+                .build());
         break;
       default:
         stores.same("GetBeaconKey", GetBeaconKeyInput.builder().branchKeyIdentifier(id).build());
@@ -374,13 +426,16 @@ class KeyStoreGetKeysTest {
     return sealed(item, kmsArn, 32);
   }
 
-  private Map<String, AttributeValue> sealed(Map<String, AttributeValue> item, String kmsArn, int length) {
+  private Map<String, AttributeValue> sealed(
+      Map<String, AttributeValue> item, String kmsArn, int length) {
     return sealed(item, kmsArn, length, LOGICAL_NAME);
   }
 
-  // The item with "enc" set to a fresh key wrapped under the context the key store builds from the item.
+  // The item with "enc" set to a fresh key wrapped under the context the key store builds from the
+  // item.
   // Items that no context can describe get a placeholder.
-  private Map<String, AttributeValue> sealed(Map<String, AttributeValue> item, String kmsArn, int length, String logicalName) {
+  private Map<String, AttributeValue> sealed(
+      Map<String, AttributeValue> item, String kmsArn, int length, String logicalName) {
     Map<String, String> context = new HashMap<>();
     for (Map.Entry<String, AttributeValue> entry : item.entrySet()) {
       AttributeValue value = entry.getValue();
@@ -394,11 +449,13 @@ class KeyStoreGetKeysTest {
     Map<String, AttributeValue> result = new LinkedHashMap<>(item);
     SdkBytes wrapped;
     try {
-      wrapped = setupKms
-        .generateDataKeyWithoutPlaintext(r -> r.keyId(kmsArn).numberOfBytes(length).encryptionContext(context))
-        .ciphertextBlob();
+      wrapped =
+          setupKms
+              .generateDataKeyWithoutPlaintext(
+                  r -> r.keyId(kmsArn).numberOfBytes(length).encryptionContext(context))
+              .ciphertextBlob();
     } catch (RuntimeException e) {
-      wrapped = SdkBytes.fromByteArray(new byte[] { 1, 2, 3 });
+      wrapped = SdkBytes.fromByteArray(new byte[] {1, 2, 3});
     }
     result.put("enc", AttributeValue.builder().b(wrapped).build());
     return result;

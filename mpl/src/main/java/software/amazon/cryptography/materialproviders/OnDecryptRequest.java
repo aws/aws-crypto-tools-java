@@ -10,8 +10,8 @@ import java.util.List;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
 /**
- * Input to {@link Keyring#onDecrypt}. Immutable.
- * Holds the caller's materials, not a copy; they stay with the caller.
+ * Input to {@link Keyring#onDecrypt}. Immutable. Holds the caller's materials, not a copy; they
+ * stay with the caller.
  */
 public final class OnDecryptRequest {
 
@@ -44,7 +44,11 @@ public final class OnDecryptRequest {
 
   @Override
   public String toString() {
-    return "OnDecryptRequest[" + materials + ", " + encryptedDataKeys.size() + " encrypted data keys]";
+    return "OnDecryptRequest["
+        + materials
+        + ", "
+        + encryptedDataKeys.size()
+        + " encrypted data keys]";
   }
 
   /** Not thread-safe. Requires materials and encrypted data keys. */
@@ -66,7 +70,10 @@ public final class OnDecryptRequest {
       return this;
     }
 
-    /** The same as {@link #encryptedDataKeys(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #encryptedDataKeys(Collection)} with these values; a null array is passed
+     * on as a null collection.
+     */
     public Builder encryptedDataKeys(EncryptedDataKey... encryptedDataKeys) {
       return encryptedDataKeys(encryptedDataKeys == null ? null : Arrays.asList(encryptedDataKeys));
     }

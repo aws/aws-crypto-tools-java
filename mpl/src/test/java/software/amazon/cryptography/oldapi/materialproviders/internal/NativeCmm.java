@@ -16,7 +16,6 @@ import software.amazon.cryptography.oldapi.materialproviders.model.InvalidAlgori
 /** Test adapter: a native materials manager behind the old interface. */
 public final class NativeCmm implements ICryptographicMaterialsManager {
 
-
   private final CryptographicMaterialsManager cmm;
 
   public NativeCmm(CryptographicMaterialsManager cmm) {
@@ -30,10 +29,11 @@ public final class NativeCmm implements ICryptographicMaterialsManager {
   @Override
   public GetEncryptionMaterialsOutput GetEncryptionMaterials(GetEncryptionMaterialsInput input) {
     try {
-      return GetEncryptionMaterialsOutput
-        .builder()
-        .encryptionMaterials(Convert.materials(cmm.getEncryptionMaterials(Requests.request(input)).encryptionMaterials()))
-        .build();
+      return GetEncryptionMaterialsOutput.builder()
+          .encryptionMaterials(
+              Convert.materials(
+                  cmm.getEncryptionMaterials(Requests.request(input)).encryptionMaterials()))
+          .build();
     } catch (ValidationException e) {
       if (fromCommitmentCheck(e)) {
         throw InvalidAlgorithmSuiteInfoOnEncrypt.builder().message(Errors.message(e)).build();
@@ -47,10 +47,11 @@ public final class NativeCmm implements ICryptographicMaterialsManager {
   @Override
   public DecryptMaterialsOutput DecryptMaterials(DecryptMaterialsInput input) {
     try {
-      return DecryptMaterialsOutput
-        .builder()
-        .decryptionMaterials(Convert.materials(cmm.decryptMaterials(Requests.request(input)).decryptionMaterials()))
-        .build();
+      return DecryptMaterialsOutput.builder()
+          .decryptionMaterials(
+              Convert.materials(
+                  cmm.decryptMaterials(Requests.request(input)).decryptionMaterials()))
+          .build();
     } catch (ValidationException e) {
       if (fromCommitmentCheck(e)) {
         throw InvalidAlgorithmSuiteInfoOnDecrypt.builder().message(Errors.message(e)).build();

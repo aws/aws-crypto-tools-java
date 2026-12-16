@@ -12,8 +12,8 @@ import software.amazon.cryptography.materialproviders.keyrings.MultiKeyring;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 
 /**
- * Customer example (MultiKeyringExample): a KMS key generates the data key and a local AES key wraps a second copy,
- * so the item can be read without KMS, for example during a KMS outage.
+ * Customer example (MultiKeyringExample): a KMS key generates the data key and a local AES key
+ * wraps a second copy, so the item can be read without KMS, for example during a KMS outage.
  */
 public final class MultiKeyringExample {
 
@@ -23,15 +23,16 @@ public final class MultiKeyringExample {
    * @param kms a client in the key's Region; with real AWS, {@code KmsClient.create()}
    * @return the encrypted item, readable with either keyring
    */
-  public static Map<String, String> encryptAndDecryptWithEitherKey(KmsClient kms, String kmsKeyArn, SecretBytes aesKey) {
+  public static Map<String, String> encryptAndDecryptWithEitherKey(
+      KmsClient kms, String kmsKeyArn, SecretBytes aesKey) {
     Keyring kmsKeyring = AwsKmsKeyring.builder().kmsKeyId(kmsKeyArn).kmsClient(kms).build();
-    Keyring aesKeyring = RawAesKeyring
-      .builder()
-      .keyNamespace("my-key-namespace")
-      .keyName("my-aes-key-name")
-      .wrappingKey(aesKey)
-      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-      .build();
+    Keyring aesKeyring =
+        RawAesKeyring.builder()
+            .keyNamespace("my-key-namespace")
+            .keyName("my-aes-key-name")
+            .wrappingKey(aesKey)
+            .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+            .build();
     Keyring multi = MultiKeyring.builder().generator(kmsKeyring).childKeyrings(aesKeyring).build();
 
     Map<String, String> item = ExampleItems.item("multiKeyringItem");

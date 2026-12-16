@@ -9,23 +9,28 @@ import software.amazon.cryptography.materialproviders.cache.CacheKey;
 import software.amazon.cryptography.materialproviders.exceptions.ThrottlingException;
 
 /**
- * A thread-safe {@link LocalCache} that limits concurrent refreshes, per StormTracker.dfy and StormTrackingCMC.java.
+ * A thread-safe {@link LocalCache} that limits concurrent refreshes, per StormTracker.dfy and
+ * StormTrackingCMC.java.
  *
  * <p>A read either returns the entry, tells the caller to fetch (a miss), or makes it wait:
+ *
  * <ul>
  *   <li>Entry present, outside the grace period before expiry: returned.
- *   <li>Entry present, inside the grace period: a miss for one caller per grace interval, which refreshes it;
- *       everyone else gets the entry.
+ *   <li>Entry present, inside the grace period: a miss for one caller per grace interval, which
+ *       refreshes it; everyone else gets the entry.
  *   <li>Entry absent: a miss for one caller per grace interval; everyone else waits.
  *   <li>{@code fanOut} keys already in flight: present entries are returned, absent ones wait.
  * </ul>
- * A key stops being in flight when it is put or removed, or, once fanOut is reached, after inFlightTtl.
- * A waiting caller re-checks every {@code sleepMilli}, or sooner when an entry is put or removed,
- * and fails with {@link ThrottlingException} once it has waited longer than inFlightTtl.
+ *
+ * A key stops being in flight when it is put or removed, or, once fanOut is reached, after
+ * inFlightTtl. A waiting caller re-checks every {@code sleepMilli}, or sooner when an entry is put
+ * or removed, and fails with {@link ThrottlingException} once it has waited longer than
+ * inFlightTtl.
  */
 public final class StormTracker<V> implements CacheEngine<V> {
 
-  // The largest expiry, in seconds, whose value in milliseconds fits in a long (StormTracker.dfy GracePeriod?).
+  // The largest expiry, in seconds, whose value in milliseconds fits in a long (StormTracker.dfy
+  // GracePeriod?).
   private static final long MAX_EXPIRY_SECONDS = 0x20C49BA5E353F7L;
   private static final String WAIT_EXCEEDED = "Storm cache inFlightTTL exceeded.";
 
@@ -63,7 +68,9 @@ public final class StormTracker<V> implements CacheEngine<V> {
         long now = clock.monotonicMillis();
         Lookup<V> cached = wrapped.get(key, wallNow / 1000);
         if (cached.isHit()) {
-          return refreshDue(key, cached.expirySeconds(), wallNow, now) ? Lookup.miss(Lookup.MISSING) : cached;
+          return refreshDue(key, cached.expirySeconds(), wallNow, now)
+              ? Lookup.miss(Lookup.MISSING)
+              : cached;
         }
         if (fetchDue(key, now)) {
           return Lookup.miss(Lookup.MISSING);
@@ -141,7 +148,8 @@ public final class StormTracker<V> implements CacheEngine<V> {
     return fanOut <= inFlight.size();
   }
 
-  // Forgets keys in flight longer than inFlightTtl; only when fanOut is reached, and at most once a second.
+  // Forgets keys in flight longer than inFlightTtl; only when fanOut is reached, and at most once a
+  // second.
   private void pruneInFlight(long now) {
     if (inFlight.size() < fanOut || now - 1000 < lastPrune) {
       return;

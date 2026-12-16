@@ -16,14 +16,14 @@ import software.amazon.cryptography.materialproviders.internal.primitives.Random
  * Secret key material: plaintext data keys, signing keys, wrapping keys, branch keys.
  *
  * <p>Holds its own copy of the bytes. {@link #destroy()} overwrites them; any later access throws
- * {@link IllegalStateException}. Destroying is optional: it narrows how long a secret stays in memory,
- * but the JVM can still hold copies (JCA keys made by {@link #toSecretKey}, garbage-collected arrays),
- * so treat it as defense in depth, not a guarantee.
+ * {@link IllegalStateException}. Destroying is optional: it narrows how long a secret stays in
+ * memory, but the JVM can still hold copies (JCA keys made by {@link #toSecretKey},
+ * garbage-collected arrays), so treat it as defense in depth, not a guarantee.
  *
- * <p>Ownership: whatever creates a {@code SecretBytes} owns it and may destroy it.
- * Builders and {@code with...} methods that take one copy it, so the caller keeps ownership of its own.
- * Accessors such as {@code EncryptionMaterials.plaintextDataKey()} return the object's own instance:
- * read it, but do not destroy it; destroy the owning object instead.
+ * <p>Ownership: whatever creates a {@code SecretBytes} owns it and may destroy it. Builders and
+ * {@code with...} methods that take one copy it, so the caller keeps ownership of its own.
+ * Accessors such as {@code EncryptionMaterials.plaintextDataKey()} return the object's own
+ * instance: read it, but do not destroy it; destroy the owning object instead.
  *
  * <p>{@link #toString()} never shows the bytes. {@link #equals} is identity; compare contents with
  * {@link #contentEquals}, which runs in constant time. Thread-safe.
@@ -32,14 +32,13 @@ public final class SecretBytes implements Destroyable, AutoCloseable {
 
   static {
     SecretBytesAccess.register(
-      new SecretBytesAccess.Reader() {
-        @Override
-        public <R> R apply(SecretBytes secret, Function<byte[], R> use) {
-          secret.checkLive();
-          return use.apply(secret.bytes);
-        }
-      }
-    );
+        new SecretBytesAccess.Reader() {
+          @Override
+          public <R> R apply(SecretBytes secret, Function<byte[], R> use) {
+            secret.checkLive();
+            return use.apply(secret.bytes);
+          }
+        });
   }
 
   private final byte[] bytes;
@@ -76,7 +75,9 @@ public final class SecretBytes implements Destroyable, AutoCloseable {
     return bytes.clone();
   }
 
-  /** The bytes as a JCA key, for example {@code toSecretKey("AES")}. The JCA key is a separate copy. */
+  /**
+   * The bytes as a JCA key, for example {@code toSecretKey("AES")}. The JCA key is a separate copy.
+   */
   public SecretKey toSecretKey(String algorithm) {
     checkLive();
     return new SecretKeySpec(bytes, algorithm);

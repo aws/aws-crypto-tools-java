@@ -28,17 +28,17 @@ public abstract class KmsConfiguration {
    *
    * @throws ValidationException if {@code kmsKeyArn} is not a KMS key ARN
    */
-  //= spec/framework/branch-key-store.md#aws-kms-configuration
-  //= type=implication
-  //# `KMS Key ARN` and `KMS MRKey ARN` MUST take an additional argument
-  //# that is a KMS ARN.
+  // = spec/framework/branch-key-store.md#aws-kms-configuration
+  // = type=implication
+  // # `KMS Key ARN` and `KMS MRKey ARN` MUST take an additional argument
+  // # that is a KMS ARN.
   public static KmsConfiguration kmsKeyArn(String kmsKeyArn) {
     return new Configured(Kind.KMS_KEY_ARN, checkKeyArn(kmsKeyArn), null);
   }
 
   /**
-   * This multi-Region key or any replica of it.
-   * A key that is not multi-Region behaves as with {@link #kmsKeyArn}.
+   * This multi-Region key or any replica of it. A key that is not multi-Region behaves as with
+   * {@link #kmsKeyArn}.
    *
    * @throws ValidationException if {@code kmsMrKeyArn} is not a KMS key ARN
    */
@@ -56,9 +56,9 @@ public abstract class KmsConfiguration {
    *
    * @throws ValidationException if {@code region} is empty or longer than 32 characters
    */
-  //= spec/framework/branch-key-store.md#aws-kms-configuration
-  //= type=implication
-  //# `MRDiscovery` MUST take an additional argument, which is a region.
+  // = spec/framework/branch-key-store.md#aws-kms-configuration
+  // = type=implication
+  // # `MRDiscovery` MUST take an additional argument, which is a region.
   public static KmsConfiguration mrDiscovery(String region) {
     Objects.requireNonNull(region, "region");
     if (region.isEmpty()) {
@@ -72,7 +72,10 @@ public abstract class KmsConfiguration {
 
   public abstract Kind kind();
 
-  /** The KMS key ARN of a {@code KMS_KEY_ARN} or {@code KMS_MR_KEY_ARN} configuration; empty for the discovery kinds. */
+  /**
+   * The KMS key ARN of a {@code KMS_KEY_ARN} or {@code KMS_MR_KEY_ARN} configuration; empty for the
+   * discovery kinds.
+   */
   public abstract Optional<String> arn();
 
   /** The Region of an {@code MR_DISCOVERY} configuration; empty for the other kinds. */
@@ -80,10 +83,10 @@ public abstract class KmsConfiguration {
 
   private static String checkKeyArn(String arn) {
     Objects.requireNonNull(arn, "KMS key ARN");
-    //= spec/framework/branch-key-store.md#aws-kms-configuration
-    //= type=implication
-    //# This ARN MUST be a valid
-    //# [AWS KMS Key ARN](./aws-kms/aws-kms-key-arn.md#a-valid-aws-kms-arn).
+    // = spec/framework/branch-key-store.md#aws-kms-configuration
+    // = type=implication
+    // # This ARN MUST be a valid
+    // # [AWS KMS Key ARN](./aws-kms/aws-kms-key-arn.md#a-valid-aws-kms-arn).
     String failure = Arns.keyArnFailure(arn);
     if (failure != null) {
       throw new ValidationException(failure);
@@ -124,7 +127,9 @@ public abstract class KmsConfiguration {
         return false;
       }
       Configured that = (Configured) other;
-      return kind == that.kind && Objects.equals(arn, that.arn) && Objects.equals(region, that.region);
+      return kind == that.kind
+          && Objects.equals(arn, that.arn)
+          && Objects.equals(region, that.region);
     }
 
     @Override

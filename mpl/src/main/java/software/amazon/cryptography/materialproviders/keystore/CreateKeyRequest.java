@@ -58,9 +58,13 @@ public final class CreateKeyRequest {
       return this;
     }
 
-    /** A plain map is copied into an {@link EncryptionContext}, which validates it; an {@code EncryptionContext} is used as is. */
+    /**
+     * A plain map is copied into an {@link EncryptionContext}, which validates it; an {@code
+     * EncryptionContext} is used as is.
+     */
     public Builder encryptionContext(Map<String, String> encryptionContext) {
-      this.encryptionContext = encryptionContext == null ? null : EncryptionContext.copyOf(encryptionContext);
+      this.encryptionContext =
+          encryptionContext == null ? null : EncryptionContext.copyOf(encryptionContext);
       return this;
     }
 

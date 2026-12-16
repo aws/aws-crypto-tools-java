@@ -16,8 +16,9 @@ import software.amazon.cryptography.materialproviders.keyrings.PaddingScheme;
 import software.amazon.cryptography.materialproviders.keyrings.RawRsaKeyring;
 
 /**
- * Pattern (d): a multi keyring that encrypts under KMS and an escrow RSA public key, so the escrow private key
- * can decrypt without KMS. ESDK examples: EscrowedEncryptKeyringExample, MultiKeyringExample.
+ * Pattern (d): a multi keyring that encrypts under KMS and an escrow RSA public key, so the escrow
+ * private key can decrypt without KMS. ESDK examples: EscrowedEncryptKeyringExample,
+ * MultiKeyringExample.
  */
 public final class EscrowMultiKeyringExample {
 
@@ -25,13 +26,17 @@ public final class EscrowMultiKeyringExample {
 
   private EscrowMultiKeyringExample() {}
 
-  /** @param kmsClient real AWS: {@code KmsClient.create()} */
-  public static void encryptAndDecrypt(String kmsKeyArn, KmsClient kmsClient) throws GeneralSecurityException {
+  /**
+   * @param kmsClient real AWS: {@code KmsClient.create()}
+   */
+  public static void encryptAndDecrypt(String kmsKeyArn, KmsClient kmsClient)
+      throws GeneralSecurityException {
     KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
     generator.initialize(4096);
     KeyPair escrow = generator.generateKeyPair();
     EsdkLikeClient crypto = EsdkLikeClient.builder().build();
-    Map<String, String> encryptionContext = Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
+    Map<String, String> encryptionContext =
+        Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
 
     Keyring kms = AwsKmsKeyring.builder().kmsKeyId(kmsKeyArn).kmsClient(kmsClient).build();
     Keyring escrowPublic = escrowKeyring().publicKey(escrow.getPublic()).build();
@@ -39,13 +44,18 @@ public final class EscrowMultiKeyringExample {
     byte[] ciphertext = crypto.encryptData(multi, EXAMPLE_DATA, encryptionContext);
 
     // The usual path: the multi keyring decrypts with KMS.
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(multi, ciphertext, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(multi, ciphertext, encryptionContext).getResult());
     // The escrow path: the private key alone, no KMS.
     Keyring escrowPrivate = escrowKeyring().privateKey(escrow.getPrivate()).build();
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(escrowPrivate, ciphertext, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(escrowPrivate, ciphertext, encryptionContext).getResult());
   }
 
   private static RawRsaKeyring.Builder escrowKeyring() {
-    return RawRsaKeyring.builder().keyNamespace("Escrow").keyName("Escrow").paddingScheme(PaddingScheme.OAEP_SHA512_MGF1);
+    return RawRsaKeyring.builder()
+        .keyNamespace("Escrow")
+        .keyName("Escrow")
+        .paddingScheme(PaddingScheme.OAEP_SHA512_MGF1);
   }
 }

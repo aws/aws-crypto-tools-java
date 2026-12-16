@@ -24,19 +24,20 @@ import java.util.function.Supplier;
 /**
  * The published Dafny-based MPL, loaded in an isolated class loader, as a differential-test oracle.
  *
- * <p>The test adapter's copy of the old API lives under {@code software.amazon.cryptography.oldapi};
- * the reference declares the same classes under {@code software.amazon.cryptography}, and this module's
- * main classes share some of those names too. Reference objects are therefore reached only by reflection,
- * and a model class maps to the class of the same name with the {@code oldapi} segment added or dropped.
- * {@link #toReference} rebuilds a native model object in the reference class loader through its builder;
- * {@link #describe} renders a model object from either side as a canonical string;
- * {@link #outcome} turns a call into the described result or the thrown exception's class and message,
- * so native and reference calls compare with one assertEquals.
+ * <p>The test adapter's copy of the old API lives under {@code
+ * software.amazon.cryptography.oldapi}; the reference declares the same classes under {@code
+ * software.amazon.cryptography}, and this module's main classes share some of those names too.
+ * Reference objects are therefore reached only by reflection, and a model class maps to the class
+ * of the same name with the {@code oldapi} segment added or dropped. {@link #toReference} rebuilds
+ * a native model object in the reference class loader through its builder; {@link #describe}
+ * renders a model object from either side as a canonical string; {@link #outcome} turns a call into
+ * the described result or the thrown exception's class and message, so native and reference calls
+ * compare with one assertEquals.
  *
- * <p>Values from the bootstrap class loader (ByteBuffer, String, boxed numbers) pass between the sides as is.
- * AWS SDK clients do not: each side has its own copy of the SDK classes.
- * {@link #registerTwin} names the reference-side client that {@link #toReference} substitutes for a native one;
- * see {@code ReferenceAws}.
+ * <p>Values from the bootstrap class loader (ByteBuffer, String, boxed numbers) pass between the
+ * sides as is. AWS SDK clients do not: each side has its own copy of the SDK classes. {@link
+ * #registerTwin} names the reference-side client that {@link #toReference} substitutes for a native
+ * one; see {@code ReferenceAws}.
  */
 final class ReferenceMpl {
 
@@ -47,7 +48,8 @@ final class ReferenceMpl {
 
   private static File jar;
   private static URLClassLoader loader;
-  // Weak keys: a twin lives as long as the test holds its native value. SDK clients compare by identity.
+  // Weak keys: a twin lives as long as the test holds its native value. SDK clients compare by
+  // identity.
   private static final Map<Object, Object> twins = Collections.synchronizedMap(new WeakHashMap<>());
 
   private ReferenceMpl() {}
@@ -79,7 +81,8 @@ final class ReferenceMpl {
       }
     }
     Objects.requireNonNull(jar, "reference MPL jar is not on mpl.reference.classpath");
-    // A null parent keeps this module's classes, some of which share the reference's names, out of the lookup.
+    // A null parent keeps this module's classes, some of which share the reference's names, out of
+    // the lookup.
     loader = new URLClassLoader(urls.toArray(new URL[0]), null);
   }
 
@@ -92,8 +95,9 @@ final class ReferenceMpl {
   }
 
   /**
-   * A reference model object built from {@code setterAndValue} pairs, for values {@link #toReference} cannot rebuild,
-   * such as a union holding a reference cache. Values are converted with {@link #toReference}.
+   * A reference model object built from {@code setterAndValue} pairs, for values {@link
+   * #toReference} cannot rebuild, such as a union holding a reference cache. Values are converted
+   * with {@link #toReference}.
    */
   static Object build(String relativeName, Object... setterAndValue) {
     Object builder = builder(relativeName);
@@ -111,7 +115,10 @@ final class ReferenceMpl {
     return invoke(builder, "build");
   }
 
-  /** A reference {@code KeyStore} client built from a native {@code KeyStoreConfig}; its clients become their twins. */
+  /**
+   * A reference {@code KeyStore} client built from a native {@code KeyStoreConfig}; its clients
+   * become their twins.
+   */
   static Object keyStore(Object nativeConfig) {
     Object builder = invoke(null, referenceClass("keystore.KeyStore"), "builder");
     invoke(builder, "KeyStoreConfig", toReference(nativeConfig));
@@ -119,34 +126,39 @@ final class ReferenceMpl {
   }
 
   /**
-   * A reference-side implementation of a customer interface, such as {@code materialproviders.IKeyring}.
-   * Each call records the method and the argument it received, described, then runs {@code behavior}:
-   * its native result or exception is rebuilt in the reference class loader and returned or thrown.
+   * A reference-side implementation of a customer interface, such as {@code
+   * materialproviders.IKeyring}. Each call records the method and the argument it received,
+   * described, then runs {@code behavior}: its native result or exception is rebuilt in the
+   * reference class loader and returned or thrown.
    */
-  static Object customer(String relativeInterfaceName, List<String> received, Supplier<Object> behavior) {
+  static Object customer(
+      String relativeInterfaceName, List<String> received, Supplier<Object> behavior) {
     return customer(relativeInterfaceName, received, argument -> behavior.get());
   }
 
-  /** As {@link #customer(String, List, Supplier)}, with {@code behavior} given the argument rebuilt as a native model value. */
-  static Object customer(String relativeInterfaceName, List<String> received, Function<Object, Object> behavior) {
+  /**
+   * As {@link #customer(String, List, Supplier)}, with {@code behavior} given the argument rebuilt
+   * as a native model value.
+   */
+  static Object customer(
+      String relativeInterfaceName, List<String> received, Function<Object, Object> behavior) {
     Class<?> type = referenceClass(relativeInterfaceName);
     return java.lang.reflect.Proxy.newProxyInstance(
-      loader(),
-      new Class<?>[] { type },
-      (proxy, method, args) -> {
-        if (method.getDeclaringClass() == Object.class) {
-          return method.invoke(behavior, args);
-        }
-        received.add(method.getName() + " " + describe(args == null ? null : args[0]));
-        Object result;
-        try {
-          result = behavior.apply(args == null ? null : fromReference(args[0]));
-        } catch (RuntimeException e) {
-          throw (Throwable) toReference(e);
-        }
-        return toReference(result);
-      }
-    );
+        loader(),
+        new Class<?>[] {type},
+        (proxy, method, args) -> {
+          if (method.getDeclaringClass() == Object.class) {
+            return method.invoke(behavior, args);
+          }
+          received.add(method.getName() + " " + describe(args == null ? null : args[0]));
+          Object result;
+          try {
+            result = behavior.apply(args == null ? null : fromReference(args[0]));
+          } catch (RuntimeException e) {
+            throw (Throwable) toReference(e);
+          }
+          return toReference(result);
+        });
   }
 
   /** Calls {@code method} on a reference object, converting native model arguments first. */
@@ -159,8 +171,8 @@ final class ReferenceMpl {
   }
 
   /**
-   * The described return value, "void", or "throws <class>: <message>".
-   * An OpaqueError also names the class of the object it wraps.
+   * The described return value, "void", or "throws <class>: <message>". An OpaqueError also names
+   * the class of the object it wraps.
    */
   static String outcome(Supplier<Object> call) {
     try {
@@ -176,9 +188,11 @@ final class ReferenceMpl {
       if (thrown.getClass().getSimpleName().equals("CollectionOfErrors")) {
         List<String> list = new ArrayList<>();
         for (Object element : (List<?>) invoke(thrown, "list")) {
-          list.add(outcome(() -> {
-            throw (RuntimeException) element;
-          }));
+          list.add(
+              outcome(
+                  () -> {
+                    throw (RuntimeException) element;
+                  }));
         }
         outcome += " " + list;
       }
@@ -189,20 +203,24 @@ final class ReferenceMpl {
   /** Makes {@link #toReference} return {@code referenceValue} for {@code nativeValue}. */
   static void registerTwin(Object nativeValue, Object referenceValue) {
     if (referenceValue.getClass().getClassLoader() != loader()) {
-      throw new IllegalArgumentException("not a reference-side value: " + referenceValue.getClass().getName());
+      throw new IllegalArgumentException(
+          "not a reference-side value: " + referenceValue.getClass().getName());
     }
     twins.put(nativeValue, referenceValue);
   }
 
   /**
-   * Rebuilds a native model value in the reference class loader.
-   * A value with a registered twin becomes the twin; a value already in the reference class loader stays as is.
+   * Rebuilds a native model value in the reference class loader. A value with a registered twin
+   * becomes the twin; a value already in the reference class loader stays as is.
    */
   static Object toReference(Object value) {
     return rebuild(value, loader());
   }
 
-  /** Rebuilds a reference model value as the test adapter's model value of the same class name under {@code oldapi}. */
+  /**
+   * Rebuilds a reference model value as the test adapter's model value of the same class name under
+   * {@code oldapi}.
+   */
   static Object fromReference(Object value) {
     return rebuild(value, ReferenceMpl.class.getClassLoader());
   }
@@ -214,7 +232,8 @@ final class ReferenceMpl {
     if (value instanceof Keyring && ((Keyring) value).impl() instanceof Paired) {
       return rebuild(((Keyring) value).impl(), target);
     }
-    if (value instanceof CryptographicMaterialsManager && ((CryptographicMaterialsManager) value).impl() instanceof Paired) {
+    if (value instanceof CryptographicMaterialsManager
+        && ((CryptographicMaterialsManager) value).impl() instanceof Paired) {
       return rebuild(((CryptographicMaterialsManager) value).impl(), target);
     }
     if (value instanceof ClientSupplier && ((ClientSupplier) value).impl() instanceof Paired) {
@@ -247,7 +266,8 @@ final class ReferenceMpl {
       return converted;
     }
     Class<?> type = value.getClass();
-    // Each side has its own copy of the AWS SDK; its enums, such as KMS's EncryptionAlgorithmSpec, map by name.
+    // Each side has its own copy of the AWS SDK; its enums, such as KMS's EncryptionAlgorithmSpec,
+    // map by name.
     if (type.isEnum() && type.getName().startsWith(SDK_ROOT)) {
       return enumConstant(load(type.getName(), target), ((Enum<?>) value).name());
     }
@@ -256,7 +276,8 @@ final class ReferenceMpl {
       return enumConstant(targetType, ((Enum<?>) value).name());
     }
     Object builder = invoke(null, targetType, "builder");
-    // A collection's builder appends the list's description to the message; set the list afterwards so it is not appended twice.
+    // A collection's builder appends the list's description to the message; set the list afterwards
+    // so it is not appended twice.
     boolean collection = type.getSimpleName().equals("CollectionOfErrors");
     Object list = null;
     for (Method accessor : accessors(type)) {
@@ -280,7 +301,8 @@ final class ReferenceMpl {
       return "null";
     }
     if (value instanceof ByteBuffer) {
-      // Bytes [0, limit), plus every property in which the buffer differs from a freshly wrapped array.
+      // Bytes [0, limit), plus every property in which the buffer differs from a freshly wrapped
+      // array.
       ByteBuffer buffer = (ByteBuffer) value;
       StringBuilder hex = new StringBuilder("0x");
       for (int i = 0; i < buffer.limit(); i++) {
@@ -333,7 +355,8 @@ final class ReferenceMpl {
     return value.getClass().getSimpleName() + fields;
   }
 
-  // Only the old-API copy maps to the reference, so a main class that shares a reference name is not rebuilt as it.
+  // Only the old-API copy maps to the reference, so a main class that shares a reference name is
+  // not rebuilt as it.
   private static String targetName(Class<?> type, ClassLoader target) {
     String name = type.getName();
     if (target == loader()) {
@@ -346,20 +369,25 @@ final class ReferenceMpl {
     throw new IllegalArgumentException("cannot rebuild " + name);
   }
 
-  /** The class name with the {@code oldapi} segment dropped, so a native outcome reads as the reference's. */
+  /**
+   * The class name with the {@code oldapi} segment dropped, so a native outcome reads as the
+   * reference's.
+   */
   static String apiName(Class<?> type) {
     String name = type.getName();
-    return name.startsWith(OLD_API_ROOT) ? MODEL_ROOT + name.substring(OLD_API_ROOT.length()) : name;
+    return name.startsWith(OLD_API_ROOT)
+        ? MODEL_ROOT + name.substring(OLD_API_ROOT.length())
+        : name;
   }
 
   private static boolean isShared(Object value) {
-    return (
-      (value instanceof Throwable && (value.getClass().getName().startsWith("java.") || value.getClass().getName().startsWith("javax."))) ||
-      value instanceof ByteBuffer ||
-      value instanceof String ||
-      value instanceof Number ||
-      value instanceof Boolean
-    );
+    return ((value instanceof Throwable
+            && (value.getClass().getName().startsWith("java.")
+                || value.getClass().getName().startsWith("javax.")))
+        || value instanceof ByteBuffer
+        || value instanceof String
+        || value instanceof Number
+        || value instanceof Boolean);
   }
 
   // Model accessors: public, non-static, no parameters, and not the builder plumbing.
@@ -367,13 +395,11 @@ final class ReferenceMpl {
     List<Method> accessors = new ArrayList<>();
     for (Method method : type.getDeclaredMethods()) {
       int modifiers = method.getModifiers();
-      if (
-        Modifier.isPublic(modifiers) &&
-        !Modifier.isStatic(modifiers) &&
-        method.getParameterCount() == 0 &&
-        method.getReturnType() != void.class &&
-        !method.getName().equals("toBuilder")
-      ) {
+      if (Modifier.isPublic(modifiers)
+          && !Modifier.isStatic(modifiers)
+          && method.getParameterCount() == 0
+          && method.getReturnType() != void.class
+          && !method.getName().equals("toBuilder")) {
         accessors.add(method);
       }
     }
@@ -400,7 +426,7 @@ final class ReferenceMpl {
     }
   }
 
-  @SuppressWarnings({ "unchecked", "rawtypes" })
+  @SuppressWarnings({"unchecked", "rawtypes"})
   private static Object enumConstant(Class<?> type, String name) {
     return Enum.valueOf((Class) type, name);
   }
@@ -417,7 +443,8 @@ final class ReferenceMpl {
         return invokeMethod(method, target, args);
       }
     }
-    throw new IllegalArgumentException("no method " + name + "/" + args.length + " on " + type.getName());
+    throw new IllegalArgumentException(
+        "no method " + name + "/" + args.length + " on " + type.getName());
   }
 
   private static Object invokeMethod(Method method, Object target, Object... args) {
@@ -441,7 +468,10 @@ final class ReferenceMpl {
     }
   }
 
-  /** A native value that stands for a reference object, such as a keyring built on both sides; rebuilt as that object. */
+  /**
+   * A native value that stands for a reference object, such as a keyring built on both sides;
+   * rebuilt as that object.
+   */
   interface Paired {
     Object reference();
   }

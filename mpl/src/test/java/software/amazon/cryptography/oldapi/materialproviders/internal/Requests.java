@@ -16,7 +16,10 @@ import software.amazon.cryptography.oldapi.materialproviders.model.ESDKCommitmen
 import software.amazon.cryptography.oldapi.materialproviders.model.EncryptedDataKey;
 import software.amazon.cryptography.oldapi.materialproviders.model.GetEncryptionMaterialsInput;
 
-/** Test adapter: materials manager requests between the old models and the native core, after the boundary checks. */
+/**
+ * Test adapter: materials manager requests between the old models and the native core, after the
+ * boundary checks.
+ */
 public final class Requests {
 
   private Requests() {}
@@ -27,10 +30,10 @@ public final class Requests {
     if (required != null) {
       Boundary.utf8List(required);
     }
-    GetEncryptionMaterialsRequest.Builder builder = GetEncryptionMaterialsRequest
-      .builder()
-      .encryptionContext(EncryptionContext.copyOf(input.encryptionContext()))
-      .commitmentPolicy(Convert.policy(input.commitmentPolicy()));
+    GetEncryptionMaterialsRequest.Builder builder =
+        GetEncryptionMaterialsRequest.builder()
+            .encryptionContext(EncryptionContext.copyOf(input.encryptionContext()))
+            .commitmentPolicy(Convert.policy(input.commitmentPolicy()));
     if (input.algorithmSuiteId() != null) {
       builder.algorithmSuite(Convert.suite(input.algorithmSuiteId()));
     }
@@ -49,25 +52,27 @@ public final class Requests {
     for (EncryptedDataKey edk : input.encryptedDataKeys()) {
       edks.add(Convert.edk(Boundary.encryptedDataKey(edk)));
     }
-    DecryptMaterialsRequest.Builder builder = DecryptMaterialsRequest
-      .builder()
-      .algorithmSuite(Convert.suite(input.algorithmSuiteId()))
-      .commitmentPolicy(Convert.policy(input.commitmentPolicy()))
-      .encryptedDataKeys(edks)
-      .encryptionContext(EncryptionContext.copyOf(input.encryptionContext()));
+    DecryptMaterialsRequest.Builder builder =
+        DecryptMaterialsRequest.builder()
+            .algorithmSuite(Convert.suite(input.algorithmSuiteId()))
+            .commitmentPolicy(Convert.policy(input.commitmentPolicy()))
+            .encryptedDataKeys(edks)
+            .encryptionContext(EncryptionContext.copyOf(input.encryptionContext()));
     if (Boundary.optional(input.reproducedEncryptionContext()) != null) {
       Boundary.encryptionContext(input.reproducedEncryptionContext());
-      builder.reproducedEncryptionContext(EncryptionContext.copyOf(input.reproducedEncryptionContext()));
+      builder.reproducedEncryptionContext(
+          EncryptionContext.copyOf(input.reproducedEncryptionContext()));
     }
     return builder.build();
   }
 
   public static GetEncryptionMaterialsInput input(GetEncryptionMaterialsRequest request) {
-    GetEncryptionMaterialsInput.Builder builder = GetEncryptionMaterialsInput
-      .builder()
-      .encryptionContext(new HashMap<>(request.encryptionContext()))
-      .commitmentPolicy(policy(request.commitmentPolicy()))
-      .requiredEncryptionContextKeys(new ArrayList<>(request.requiredEncryptionContextKeys()));
+    GetEncryptionMaterialsInput.Builder builder =
+        GetEncryptionMaterialsInput.builder()
+            .encryptionContext(new HashMap<>(request.encryptionContext()))
+            .commitmentPolicy(policy(request.commitmentPolicy()))
+            .requiredEncryptionContextKeys(
+                new ArrayList<>(request.requiredEncryptionContextKeys()));
     request.algorithmSuite().ifPresent(suite -> builder.algorithmSuiteId(Convert.id(suite)));
     if (request.maxPlaintextLength().isPresent()) {
       builder.maxPlaintextLength(request.maxPlaintextLength().getAsLong());
@@ -77,22 +82,28 @@ public final class Requests {
 
   public static DecryptMaterialsInput input(DecryptMaterialsRequest request) {
     List<EncryptedDataKey> edks = new ArrayList<>();
-    for (software.amazon.cryptography.materialproviders.EncryptedDataKey edk : request.encryptedDataKeys()) {
+    for (software.amazon.cryptography.materialproviders.EncryptedDataKey edk :
+        request.encryptedDataKeys()) {
       edks.add(Convert.edk(edk));
     }
-    return DecryptMaterialsInput
-      .builder()
-      .algorithmSuiteId(Convert.id(request.algorithmSuite()))
-      .commitmentPolicy(policy(request.commitmentPolicy()))
-      .encryptedDataKeys(edks)
-      .encryptionContext(new HashMap<>(request.encryptionContext()))
-      .reproducedEncryptionContext(request.reproducedEncryptionContext().map(HashMap::new).orElse(null))
-      .build();
+    return DecryptMaterialsInput.builder()
+        .algorithmSuiteId(Convert.id(request.algorithmSuite()))
+        .commitmentPolicy(policy(request.commitmentPolicy()))
+        .encryptedDataKeys(edks)
+        .encryptionContext(new HashMap<>(request.encryptionContext()))
+        .reproducedEncryptionContext(
+            request.reproducedEncryptionContext().map(HashMap::new).orElse(null))
+        .build();
   }
 
-  private static CommitmentPolicy policy(software.amazon.cryptography.materialproviders.CommitmentPolicy policy) {
+  private static CommitmentPolicy policy(
+      software.amazon.cryptography.materialproviders.CommitmentPolicy policy) {
     return policy instanceof EsdkCommitmentPolicy
-      ? CommitmentPolicy.builder().ESDK(ESDKCommitmentPolicy.valueOf(((EsdkCommitmentPolicy) policy).name())).build()
-      : CommitmentPolicy.builder().DBE(DBECommitmentPolicy.valueOf(((Enum<?>) policy).name())).build();
+        ? CommitmentPolicy.builder()
+            .ESDK(ESDKCommitmentPolicy.valueOf(((EsdkCommitmentPolicy) policy).name()))
+            .build()
+        : CommitmentPolicy.builder()
+            .DBE(DBECommitmentPolicy.valueOf(((Enum<?>) policy).name()))
+            .build();
   }
 }

@@ -52,7 +52,8 @@ import software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterial
 import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
 import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
-// Runs every DB-ESDK example against the in-process fake AWS endpoint, and checks what each example claims.
+// Runs every DB-ESDK example against the in-process fake AWS endpoint, and checks what each example
+// claims.
 class DbEsdkExamplesTest {
 
   private static final String WEST = "us-west-2";
@@ -71,10 +72,14 @@ class DbEsdkExamplesTest {
   @Test
   void mrkMultiKeyringDecryptsWithTheReplicaInAnotherRegion() {
     List<String> mrk = aws.kms().createMultiRegionKey(WEST, EAST);
-    Map<String, String> encrypted = MrkMultiKeyringExample.encryptAndDecryptInAnotherRegion(mrk.get(0), mrk.get(1), fakeClients);
+    Map<String, String> encrypted =
+        MrkMultiKeyringExample.encryptAndDecryptInAnotherRegion(
+            mrk.get(0), mrk.get(1), fakeClients);
 
     ParsedHeader header = DbEsdkLikeItemEncryptor.parseHeader(encrypted);
-    assertEquals(DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384, header.algorithmSuite());
+    assertEquals(
+        DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384,
+        header.algorithmSuite());
     EncryptedDataKey edk = header.encryptedDataKeys().get(0);
     assertEquals("aws-kms", edk.keyProviderId());
     assertEquals(mrk.get(0), new String(edk.keyProviderInfo(), StandardCharsets.UTF_8));
@@ -85,15 +90,17 @@ class DbEsdkExamplesTest {
   @Test
   void hierarchicalKeyringUsesEachTenantsBranchKey() {
     String kmsKey = aws.kms().createSymmetricKey(WEST);
-    List<Map<String, String>> encrypted = HierarchicalKeyringExample.encryptAndDecryptForTwoTenants(
-      aws.dynamoDbClient("native", WEST),
-      aws.kmsClient("native", WEST),
-      "KeyStoreTable",
-      "logical",
-      kmsKey
-    );
-    EncryptedDataKey tenant1 = DbEsdkLikeItemEncryptor.parseHeader(encrypted.get(0)).encryptedDataKeys().get(0);
-    EncryptedDataKey tenant2 = DbEsdkLikeItemEncryptor.parseHeader(encrypted.get(1)).encryptedDataKeys().get(0);
+    List<Map<String, String>> encrypted =
+        HierarchicalKeyringExample.encryptAndDecryptForTwoTenants(
+            aws.dynamoDbClient("native", WEST),
+            aws.kmsClient("native", WEST),
+            "KeyStoreTable",
+            "logical",
+            kmsKey);
+    EncryptedDataKey tenant1 =
+        DbEsdkLikeItemEncryptor.parseHeader(encrypted.get(0)).encryptedDataKeys().get(0);
+    EncryptedDataKey tenant2 =
+        DbEsdkLikeItemEncryptor.parseHeader(encrypted.get(1)).encryptedDataKeys().get(0);
     assertEquals("aws-kms-hierarchy", tenant1.keyProviderId());
     assertFalse(Arrays.equals(tenant1.keyProviderInfo(), tenant2.keyProviderInfo()));
   }
@@ -105,19 +112,27 @@ class DbEsdkExamplesTest {
     String second = store.createKey().branchKeyId();
     String beacon = SearchableEncryptionExample.singleKeyStoreBeacon(store, first, "4321");
     assertEquals(beacon, SearchableEncryptionExample.singleKeyStoreBeacon(store, first, "4321"));
-    Map<String, String> perTenant = SearchableEncryptionExample.multiKeyStoreBeacons(store, first, second, "4321");
+    Map<String, String> perTenant =
+        SearchableEncryptionExample.multiKeyStoreBeacons(store, first, second, "4321");
     assertEquals(beacon, perTenant.get(first));
     assertEquals(3, perTenant.get(second).length());
     // The 10-bit beacons of two keys can collide; their 64-byte HMAC keys cannot.
-    BeaconKeySource source = BeaconKeySource.multiKeyStore(store, "k").beaconNames(Collections.singletonList("b")).cacheTtlSeconds(60).build();
+    BeaconKeySource source =
+        BeaconKeySource.multiKeyStore(store, "k")
+            .beaconNames(Collections.singletonList("b"))
+            .cacheTtlSeconds(60)
+            .build();
     assertFalse(source.hmacKeys(first).get("b").contentEquals(source.hmacKeys(second).get("b")));
   }
 
   @Test
   void rawEcdhStaticAndEphemeralSendersReachTheRecipient() throws Exception {
-    List<Map<String, String>> encrypted = RawEcdhKeyringExample.encryptAndDecrypt(ecKeyPair(), ecKeyPair());
+    List<Map<String, String>> encrypted =
+        RawEcdhKeyringExample.encryptAndDecrypt(ecKeyPair(), ecKeyPair());
     for (Map<String, String> item : encrypted) {
-      assertEquals("raw-ecdh", DbEsdkLikeItemEncryptor.parseHeader(item).encryptedDataKeys().get(0).keyProviderId());
+      assertEquals(
+          "raw-ecdh",
+          DbEsdkLikeItemEncryptor.parseHeader(item).encryptedDataKeys().get(0).keyProviderId());
     }
   }
 
@@ -125,43 +140,60 @@ class DbEsdkExamplesTest {
   void kmsEcdhRecipientDecryptsWithItsOwnKey() {
     String sender = aws.kms().createEccKeyAgreementKey(WEST, "ECC_NIST_P256");
     String recipient = aws.kms().createEccKeyAgreementKey(WEST, "ECC_NIST_P256");
-    Map<String, String> encrypted = KmsEcdhKeyringExample.encryptAndDecrypt(aws.kmsClient("native", WEST), sender, recipient);
-    assertEquals("aws-kms-ecdh", DbEsdkLikeItemEncryptor.parseHeader(encrypted).encryptedDataKeys().get(0).keyProviderId());
+    Map<String, String> encrypted =
+        KmsEcdhKeyringExample.encryptAndDecrypt(aws.kmsClient("native", WEST), sender, recipient);
+    assertEquals(
+        "aws-kms-ecdh",
+        DbEsdkLikeItemEncryptor.parseHeader(encrypted).encryptedDataKeys().get(0).keyProviderId());
   }
 
   @Test
   void rawAesStoresNamespaceAndName() {
     Map<String, String> encrypted = RawAesKeyringExample.encryptAndDecrypt(SecretBytes.random(32));
-    EncryptedDataKey edk = DbEsdkLikeItemEncryptor.parseHeader(encrypted).encryptedDataKeys().get(0);
+    EncryptedDataKey edk =
+        DbEsdkLikeItemEncryptor.parseHeader(encrypted).encryptedDataKeys().get(0);
     assertEquals("my-key-namespace", edk.keyProviderId());
-    assertTrue(new String(edk.keyProviderInfo(), StandardCharsets.ISO_8859_1).startsWith("my-aes-key-name"));
+    assertTrue(
+        new String(edk.keyProviderInfo(), StandardCharsets.ISO_8859_1)
+            .startsWith("my-aes-key-name"));
   }
 
   @Test
   void rawRsaPublicKeyOnlyEncrypts() throws Exception {
     KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
     generator.initialize(2048);
-    Map<String, String> encrypted = RawRsaKeyringExample.encryptAndDecrypt(generator.generateKeyPair());
-    assertEquals("my-key-namespace", DbEsdkLikeItemEncryptor.parseHeader(encrypted).encryptedDataKeys().get(0).keyProviderId());
+    Map<String, String> encrypted =
+        RawRsaKeyringExample.encryptAndDecrypt(generator.generateKeyPair());
+    assertEquals(
+        "my-key-namespace",
+        DbEsdkLikeItemEncryptor.parseHeader(encrypted).encryptedDataKeys().get(0).keyProviderId());
   }
 
   @Test
   void kmsRsaUsesTheSuiteWithoutEcdsa() throws Exception {
     String rsaKey = aws.kms().createRsaKey(WEST, "RSA_2048");
-    Map<String, String> encrypted = KmsRsaKeyringExample.encryptAndDecrypt(aws.kmsClient("native", WEST), rsaKey);
+    Map<String, String> encrypted =
+        KmsRsaKeyringExample.encryptAndDecrypt(aws.kmsClient("native", WEST), rsaKey);
     ParsedHeader header = DbEsdkLikeItemEncryptor.parseHeader(encrypted);
-    assertEquals(DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384, header.algorithmSuite());
+    assertEquals(
+        DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384,
+        header.algorithmSuite());
     assertEquals("aws-kms-rsa", header.encryptedDataKeys().get(0).keyProviderId());
     // One HMAC-SHA-384 recipient tag and no signature.
-    assertEquals(48, java.util.Base64.getDecoder().decode(encrypted.get(DbEsdkLikeItemEncryptor.FOOTER)).length);
+    assertEquals(
+        48,
+        java.util.Base64.getDecoder().decode(encrypted.get(DbEsdkLikeItemEncryptor.FOOTER)).length);
   }
 
   @Test
   void multiKeyringWritesOneDataKeyPerKeyring() {
     String kmsKey = aws.kms().createSymmetricKey(WEST);
-    Map<String, String> encrypted = MultiKeyringExample.encryptAndDecryptWithEitherKey(aws.kmsClient("native", WEST), kmsKey, SecretBytes.random(32));
+    Map<String, String> encrypted =
+        MultiKeyringExample.encryptAndDecryptWithEitherKey(
+            aws.kmsClient("native", WEST), kmsKey, SecretBytes.random(32));
     List<String> providers = new ArrayList<>();
-    for (EncryptedDataKey edk : DbEsdkLikeItemEncryptor.parseHeader(encrypted).encryptedDataKeys()) {
+    for (EncryptedDataKey edk :
+        DbEsdkLikeItemEncryptor.parseHeader(encrypted).encryptedDataKeys()) {
       providers.add(edk.keyProviderId());
     }
     assertEquals(Arrays.asList("aws-kms", "my-key-namespace"), providers);
@@ -170,20 +202,21 @@ class DbEsdkExamplesTest {
   @Test
   void mrkDiscoveryDecryptsInItsRegionAndReportsFilteredKeys() {
     List<String> mrk = aws.kms().createMultiRegionKey(WEST, EAST);
-    Map<String, String> encrypted = MrkMultiKeyringExample.encryptAndDecryptInAnotherRegion(mrk.get(0), mrk.get(1), fakeClients);
+    Map<String, String> encrypted =
+        MrkMultiKeyringExample.encryptAndDecryptInAnotherRegion(
+            mrk.get(0), mrk.get(1), fakeClients);
     aws.clearRequests();
 
-    Map<String, String> decrypted = MrkDiscoveryMultiKeyringExample.decrypt(encrypted, EAST, Collections.singletonList(FakeKms.ACCOUNT), fakeClients);
+    Map<String, String> decrypted =
+        MrkDiscoveryMultiKeyringExample.decrypt(
+            encrypted, EAST, Collections.singletonList(FakeKms.ACCOUNT), fakeClients);
     assertEquals(ExampleItems.item("mrkMultiKeyringItem"), decrypted);
     assertEquals(Collections.singletonList(EAST), regions(operations("Decrypt")));
 
     aws.clearRequests();
-    List<Throwable> failures = MrkDiscoveryMultiKeyringExample.whyDecryptFailed(
-      encrypted,
-      EAST,
-      Collections.singletonList("000000000000"),
-      fakeClients
-    );
+    List<Throwable> failures =
+        MrkDiscoveryMultiKeyringExample.whyDecryptFailed(
+            encrypted, EAST, Collections.singletonList("000000000000"), fakeClients);
     assertEquals(1, failures.size());
     assertInstanceOf(NoMatchingDataKeyException.class, failures.get(0));
     assertTrue(operations("Decrypt").isEmpty());
@@ -195,20 +228,24 @@ class DbEsdkExamplesTest {
     Map<String, String> roles = new HashMap<>();
     roles.put(WEST, "role-west");
     roles.put(EAST, "role-east");
-    ClientSupplier supplier = new ClientSupplierExample.RegionalRoleClientSupplier(roles, (role, region) -> aws.kmsClient(role, region));
+    ClientSupplier supplier =
+        new ClientSupplierExample.RegionalRoleClientSupplier(
+            roles, (role, region) -> aws.kmsClient(role, region));
 
     ClientSupplierExample.encryptAndDecrypt(mrk.get(0), EAST, FakeKms.ACCOUNT, supplier);
     assertEquals(Collections.singletonList("GenerateDataKey"), operationsOf("role-west"));
     assertEquals(Collections.singletonList("Decrypt"), operationsOf("role-east"));
 
-    ClientSupplier westOnly = new ClientSupplierExample.RegionalRoleClientSupplier(
-      Collections.singletonMap(WEST, "role-west"),
-      (role, region) -> aws.kmsClient(role, region)
-    );
-    IllegalArgumentException e = assertThrows(
-      IllegalArgumentException.class,
-      () -> ClientSupplierExample.encryptAndDecrypt(mrk.get(0), EAST, FakeKms.ACCOUNT, westOnly)
-    );
+    ClientSupplier westOnly =
+        new ClientSupplierExample.RegionalRoleClientSupplier(
+            Collections.singletonMap(WEST, "role-west"),
+            (role, region) -> aws.kmsClient(role, region));
+    IllegalArgumentException e =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                ClientSupplierExample.encryptAndDecrypt(
+                    mrk.get(0), EAST, FakeKms.ACCOUNT, westOnly));
     assertEquals("Missing region " + EAST, e.getMessage());
   }
 
@@ -216,16 +253,23 @@ class DbEsdkExamplesTest {
   void headersStoreNoBaseOrSignAndIncludeEntries() {
     DynamoDbKeyStore store = keyStore();
     Map<String, String> encrypted = RequiredEncryptionContextExample.encryptAndDecrypt(store);
-    Map<String, String> stored = DbEsdkLikeItemEncryptor.parseHeader(encrypted).storedEncryptionContext();
+    Map<String, String> stored =
+        DbEsdkLikeItemEncryptor.parseHeader(encrypted).storedEncryptionContext();
     // As in the Dafny item encryptor, every base context and version-2 entry is required,
     // so the header stores only the signing suite's public key.
     assertEquals(Collections.singleton("aws-crypto-public-key"), stored.keySet());
-    // Version 1 (SIGN_ONLY key attributes): the base context also holds the key values, and they are required too.
-    Map<String, String> version1 = ExampleItems.roundTrip(ExampleItems.encryptor(aesKeyring()), ExampleItems.item("tenant"));
-    assertEquals(Collections.singleton("aws-crypto-public-key"), DbEsdkLikeItemEncryptor.parseHeader(version1).storedEncryptionContext().keySet());
+    // Version 1 (SIGN_ONLY key attributes): the base context also holds the key values, and they
+    // are required too.
+    Map<String, String> version1 =
+        ExampleItems.roundTrip(ExampleItems.encryptor(aesKeyring()), ExampleItems.item("tenant"));
+    assertEquals(
+        Collections.singleton("aws-crypto-public-key"),
+        DbEsdkLikeItemEncryptor.parseHeader(version1).storedEncryptionContext().keySet());
 
     // The failure comes from the context alone: the branch key is the same.
-    assertInstanceOf(NoMatchingDataKeyException.class, RequiredEncryptionContextExample.decryptAfterChangingSortKey(store));
+    assertInstanceOf(
+        NoMatchingDataKeyException.class,
+        RequiredEncryptionContextExample.decryptAfterChangingSortKey(store));
   }
 
   @Test
@@ -234,7 +278,8 @@ class DbEsdkExamplesTest {
     String branchKey = store.createKey().branchKeyId();
     aws.clearRequests();
     String beacon = SharedCacheExample.shareOneCache(store, branchKey);
-    // Active branch key, the version on the writer's decrypt, the beacon key; the reader's decrypt hits the cache.
+    // Active branch key, the version on the writer's decrypt, the beacon key; the reader's decrypt
+    // hits the cache.
     assertEquals(3, operations("Decrypt").size());
     assertEquals(3, beacon.length());
   }
@@ -252,56 +297,74 @@ class DbEsdkExamplesTest {
     v2.put("aws-crypto-attr.a", bytes("2"));
 
     EncryptionMaterials encryption = resolver.forEncrypt(base, v2, null, 10);
-    assertEquals(DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384, encryption.algorithmSuite());
-    // StructuredEncryption's version-2 keys, then the item encryptor's base keys, as the nested managers add them.
     assertEquals(
-      Arrays.asList("aws-crypto-attr.a", "aws-crypto-attr.b", "aws-crypto-legend", "aws-crypto-table-name"),
-      encryption.requiredEncryptionContextKeys()
-    );
+        DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384,
+        encryption.algorithmSuite());
+    // StructuredEncryption's version-2 keys, then the item encryptor's base keys, as the nested
+    // managers add them.
+    assertEquals(
+        Arrays.asList(
+            "aws-crypto-attr.a", "aws-crypto-attr.b", "aws-crypto-legend", "aws-crypto-table-name"),
+        encryption.requiredEncryptionContextKeys());
     assertEquals(encryption.encryptedDataKeys().size(), encryption.symmetricSigningKeys().size());
-    assertEquals(384, ((ECPrivateKey) encryption.signingPrivateKey().get()).getParams().getCurve().getField().getFieldSize());
+    assertEquals(
+        384,
+        ((ECPrivateKey) encryption.signingPrivateKey().get())
+            .getParams()
+            .getCurve()
+            .getField()
+            .getFieldSize());
 
     DbeAlgorithmSuite suite = (DbeAlgorithmSuite) encryption.algorithmSuite();
-    DecryptionMaterials decryption = resolver.forDecrypt(
-      suite,
-      encryption.encryptedDataKeys(),
-      NativeMplMaterialResolver.toByteContext(withoutRequired(encryption)),
-      base,
-      v2
-    );
-    assertTrue(decryption.plaintextDataKey().get().contentEquals(encryption.plaintextDataKey().get()));
-    assertTrue(decryption.symmetricSigningKey().get().contentEquals(encryption.symmetricSigningKeys().get(0)));
+    DecryptionMaterials decryption =
+        resolver.forDecrypt(
+            suite,
+            encryption.encryptedDataKeys(),
+            NativeMplMaterialResolver.toByteContext(withoutRequired(encryption)),
+            base,
+            v2);
+    assertTrue(
+        decryption.plaintextDataKey().get().contentEquals(encryption.plaintextDataKey().get()));
+    assertTrue(
+        decryption
+            .symmetricSigningKey()
+            .get()
+            .contentEquals(encryption.symmetricSigningKeys().get(0)));
     assertTrue(decryption.verificationPublicKey().isPresent());
 
     Map<String, byte[]> wrongV2 = new LinkedHashMap<>(v2);
     wrongV2.put("aws-crypto-attr.a", bytes("3"));
     assertThrows(
-      NoMatchingDataKeyException.class,
-      () -> resolver.forDecrypt(
-        suite,
-        encryption.encryptedDataKeys(),
-        NativeMplMaterialResolver.toByteContext(withoutRequired(encryption)),
-        base,
-        wrongV2
-      )
-    );
+        NoMatchingDataKeyException.class,
+        () ->
+            resolver.forDecrypt(
+                suite,
+                encryption.encryptedDataKeys(),
+                NativeMplMaterialResolver.toByteContext(withoutRequired(encryption)),
+                base,
+                wrongV2));
   }
 
   @Test
   void resolverRejectsBytesThatAreNotUtf8() {
-    byte[] notUtf8 = { (byte) 0xC3 };
-    assertThrows(ValidationException.class, () -> EncryptionContext.fromUtf8(Collections.singletonMap("k", notUtf8)));
-    assertThrows(ValidationException.class, () -> EncryptedDataKey.builder()
-        .keyProviderIdUtf8(notUtf8)
-        .keyProviderInfo(new byte[0])
-        .ciphertext(new byte[0])
-        .build());
+    byte[] notUtf8 = {(byte) 0xC3};
+    assertThrows(
+        ValidationException.class,
+        () -> EncryptionContext.fromUtf8(Collections.singletonMap("k", notUtf8)));
+    assertThrows(
+        ValidationException.class,
+        () ->
+            EncryptedDataKey.builder()
+                .keyProviderIdUtf8(notUtf8)
+                .keyProviderInfo(new byte[0])
+                .ciphertext(new byte[0])
+                .build());
   }
 
   // The values the native DB-ESDK's test server hard-codes for both DBE suites.
   @Test
   void suiteCatalogueMatchesTheDbEsdkConstants() {
-    for (byte flavor : new byte[] { 0x00, 0x01 }) {
+    for (byte flavor : new byte[] {0x00, 0x01}) {
       DbeAlgorithmSuite suite = DbeSuiteFacts.fromFlavor(flavor);
       assertEquals(flavor, DbeSuiteFacts.flavor(suite));
       assertEquals(flavor == 0x01, suite.isSigning());
@@ -314,13 +377,23 @@ class DbEsdkExamplesTest {
     assertThrows(ValidationException.class, () -> DbeSuiteFacts.fromFlavor((byte) 0x02));
   }
 
-  // Golden vectors from the Dafny DB-ESDK test/Beacon.dfy TestOneBeaconValue, base key [1, 2, 3, 4, 5].
+  // Golden vectors from the Dafny DB-ESDK test/Beacon.dfy TestOneBeaconValue, base key [1, 2, 3, 4,
+  // 5].
   @Test
   void beaconDerivationMatchesTheDafnyDbEsdk() {
-    SecretBytes base = SecretBytes.copyOf(new byte[] { 1, 2, 3, 4, 5 });
-    assertEquals("7d9bfa40", SearchableEncryptionExample.standardBeacon(BeaconKeySource.hmacKey(base, "Name"), "MyName", 32));
-    assertEquals("0e9064", SearchableEncryptionExample.standardBeacon(BeaconKeySource.hmacKey(base, "std4"), "abc", 24));
-    assertEquals("2d99222", SearchableEncryptionExample.standardBeacon(BeaconKeySource.hmacKey(base, "std6"), "666", 26));
+    SecretBytes base = SecretBytes.copyOf(new byte[] {1, 2, 3, 4, 5});
+    assertEquals(
+        "7d9bfa40",
+        SearchableEncryptionExample.standardBeacon(
+            BeaconKeySource.hmacKey(base, "Name"), "MyName", 32));
+    assertEquals(
+        "0e9064",
+        SearchableEncryptionExample.standardBeacon(
+            BeaconKeySource.hmacKey(base, "std4"), "abc", 24));
+    assertEquals(
+        "2d99222",
+        SearchableEncryptionExample.standardBeacon(
+            BeaconKeySource.hmacKey(base, "std6"), "666", 26));
   }
 
   @Test
@@ -329,23 +402,24 @@ class DbEsdkExamplesTest {
     String key = store.createKey().branchKeyId();
     CryptographicMaterialsCache backing = MultiThreadedCache.builder().entryCapacity(10).build();
     List<CacheEntry> puts = new ArrayList<>();
-    CryptographicMaterialsCache cache = new CryptographicMaterialsCache() {
-      @Override
-      public GetCacheEntryResponse getCacheEntry(GetCacheEntryRequest request) {
-        return backing.getCacheEntry(request);
-      }
+    CryptographicMaterialsCache cache =
+        new CryptographicMaterialsCache() {
+          @Override
+          public GetCacheEntryResponse getCacheEntry(GetCacheEntryRequest request) {
+            return backing.getCacheEntry(request);
+          }
 
-      @Override
-      public PutCacheEntryResponse putCacheEntry(PutCacheEntryRequest request) {
-        puts.add(request.entry());
-        return backing.putCacheEntry(request);
-      }
+          @Override
+          public PutCacheEntryResponse putCacheEntry(PutCacheEntryRequest request) {
+            puts.add(request.entry());
+            return backing.putCacheEntry(request);
+          }
 
-      @Override
-      public DeleteCacheEntryResponse deleteCacheEntry(DeleteCacheEntryRequest request) {
-        return backing.deleteCacheEntry(request);
-      }
-    };
+          @Override
+          public DeleteCacheEntryResponse deleteCacheEntry(DeleteCacheEntryRequest request) {
+            return backing.deleteCacheEntry(request);
+          }
+        };
     // The built-in cache expires entries by the system clock, so the source's clock starts there.
     AtomicLong now = new AtomicLong(System.currentTimeMillis() / 1000);
     BeaconKeySource source = beaconSource(store, key, cache, "p", now);
@@ -376,18 +450,23 @@ class DbEsdkExamplesTest {
     assertEquals(3, operations("Decrypt").size());
   }
 
-  private static BeaconKeySource beaconSource(DynamoDbKeyStore store, String key, CryptographicMaterialsCache cache, String partitionId, AtomicLong now) {
-    return BeaconKeySource
-      .singleKeyStore(store, key)
-      .beaconNames(Collections.singletonList("b"))
-      .cacheTtlSeconds(60)
-      .cache(cache)
-      .partitionId(partitionId)
-      .clock(now::get)
-      .build();
+  private static BeaconKeySource beaconSource(
+      DynamoDbKeyStore store,
+      String key,
+      CryptographicMaterialsCache cache,
+      String partitionId,
+      AtomicLong now) {
+    return BeaconKeySource.singleKeyStore(store, key)
+        .beaconNames(Collections.singletonList("b"))
+        .cacheTtlSeconds(60)
+        .cache(cache)
+        .partitionId(partitionId)
+        .clock(now::get)
+        .build();
   }
 
-  // The stand-in must actually check what it authenticates, or the round trips above would prove nothing.
+  // The stand-in must actually check what it authenticates, or the round trips above would prove
+  // nothing.
   @Test
   void standInRejectsTamperedItems() {
     DbEsdkLikeItemEncryptor encryptor = ExampleItems.encryptor(aesKeyring());
@@ -395,47 +474,61 @@ class DbEsdkExamplesTest {
     assertEquals(ExampleItems.item("tamper"), encryptor.decryptItem(encrypted));
 
     Map<String, String> otherCiphertext = new LinkedHashMap<>(encrypted);
-    otherCiphertext.put(ExampleItems.SENSITIVE, encryptor.encryptItem(ExampleItems.item("tamper")).get(ExampleItems.SENSITIVE));
-    assertThrows(DbEsdkLikeItemEncryptor.TamperedItemException.class, () -> encryptor.decryptItem(otherCiphertext));
+    otherCiphertext.put(
+        ExampleItems.SENSITIVE,
+        encryptor.encryptItem(ExampleItems.item("tamper")).get(ExampleItems.SENSITIVE));
+    assertThrows(
+        DbEsdkLikeItemEncryptor.TamperedItemException.class,
+        () -> encryptor.decryptItem(otherCiphertext));
 
     // Without ECDSA, only the recipient tag protects the signed attributes.
-    DbEsdkLikeItemEncryptor unsigned = DbEsdkLikeItemEncryptor
-      .builder()
-      .logicalTableName(ExampleItems.TABLE)
-      .partitionKeyName(ExampleItems.PARTITION_KEY)
-      .sortKeyName(ExampleItems.SORT_KEY)
-      .attributeActionsOnEncrypt(ExampleItems.actions())
-      .keyring(aesKeyring())
-      .algorithmSuite(DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384)
-      .build();
+    DbEsdkLikeItemEncryptor unsigned =
+        DbEsdkLikeItemEncryptor.builder()
+            .logicalTableName(ExampleItems.TABLE)
+            .partitionKeyName(ExampleItems.PARTITION_KEY)
+            .sortKeyName(ExampleItems.SORT_KEY)
+            .attributeActionsOnEncrypt(ExampleItems.actions())
+            .keyring(aesKeyring())
+            .algorithmSuite(
+                DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384)
+            .build();
     Map<String, String> unsignedItem = unsigned.encryptItem(ExampleItems.item("tamper"));
-    byte[] footer = java.util.Base64.getDecoder().decode(unsignedItem.get(DbEsdkLikeItemEncryptor.FOOTER));
+    byte[] footer =
+        java.util.Base64.getDecoder().decode(unsignedItem.get(DbEsdkLikeItemEncryptor.FOOTER));
     footer[0] ^= 1;
     Map<String, String> otherTag = new LinkedHashMap<>(unsignedItem);
-    otherTag.put(DbEsdkLikeItemEncryptor.FOOTER, java.util.Base64.getEncoder().encodeToString(footer));
-    assertThrows(DbEsdkLikeItemEncryptor.TamperedItemException.class, () -> unsigned.decryptItem(otherTag));
+    otherTag.put(
+        DbEsdkLikeItemEncryptor.FOOTER, java.util.Base64.getEncoder().encodeToString(footer));
+    assertThrows(
+        DbEsdkLikeItemEncryptor.TamperedItemException.class, () -> unsigned.decryptItem(otherTag));
 
-    // A changed key value changes the required context the data key was wrapped with: the item was edited or moved.
+    // A changed key value changes the required context the data key was wrapped with: the item was
+    // edited or moved.
     Map<String, String> otherSortKey = new LinkedHashMap<>(encrypted);
     otherSortKey.put(ExampleItems.SORT_KEY, "1");
     assertThrows(NoMatchingDataKeyException.class, () -> encryptor.decryptItem(otherSortKey));
   }
 
   private DynamoDbKeyStore keyStore() {
-    DynamoDbKeyStore store = DynamoDbKeyStore
-      .builder()
-      .ddbTableName("KeyStoreTable")
-      .logicalKeyStoreName("logical")
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn(aws.kms().createSymmetricKey(WEST)))
-      .kmsClient(aws.kmsClient("native", WEST))
-      .ddbClient(aws.dynamoDbClient("native", WEST))
-      .build();
+    DynamoDbKeyStore store =
+        DynamoDbKeyStore.builder()
+            .ddbTableName("KeyStoreTable")
+            .logicalKeyStoreName("logical")
+            .kmsConfiguration(KmsConfiguration.kmsKeyArn(aws.kms().createSymmetricKey(WEST)))
+            .kmsClient(aws.kmsClient("native", WEST))
+            .ddbClient(aws.dynamoDbClient("native", WEST))
+            .build();
     store.createKeyStore();
     return store;
   }
 
   private static RawAesKeyring aesKeyring() {
-    return RawAesKeyring.builder().keyNamespace("ns").keyName("name").wrappingKey(SecretBytes.random(32)).wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16).build();
+    return RawAesKeyring.builder()
+        .keyNamespace("ns")
+        .keyName("name")
+        .wrappingKey(SecretBytes.random(32))
+        .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+        .build();
   }
 
   private static Map<String, String> withoutRequired(EncryptionMaterials materials) {

@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.cache;
 
-/** Output of {@link CryptographicMaterialsCache#deleteCacheEntry}; it has no members yet. Immutable. */
+/**
+ * Output of {@link CryptographicMaterialsCache#deleteCacheEntry}; it has no members yet. Immutable.
+ */
 public final class DeleteCacheEntryResponse {
 
   private DeleteCacheEntryResponse(Builder builder) {}

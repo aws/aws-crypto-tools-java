@@ -15,7 +15,10 @@ public final class Hkdf {
     return Digests.hmac(algorithm, key, ikm);
   }
 
-  /** OKM = first {@code length} bytes of T(1) | T(2) | ..., where T(i) = HMAC(prk, T(i-1) | info | i). */
+  /**
+   * OKM = first {@code length} bytes of T(1) | T(2) | ..., where T(i) = HMAC(prk, T(i-1) | info |
+   * i).
+   */
   public static byte[] expand(DigestAlgorithm algorithm, byte[] prk, byte[] info, int length) {
     int hashLength = Digests.length(algorithm);
     int blocks = (length + hashLength - 1) / hashLength;
@@ -35,7 +38,8 @@ public final class Hkdf {
     return okm;
   }
 
-  public static byte[] hkdf(DigestAlgorithm algorithm, byte[] salt, byte[] ikm, byte[] info, int length) {
+  public static byte[] hkdf(
+      DigestAlgorithm algorithm, byte[] salt, byte[] ikm, byte[] info, int length) {
     byte[] prk = extract(algorithm, salt, ikm);
     try {
       return expand(algorithm, prk, info, length);

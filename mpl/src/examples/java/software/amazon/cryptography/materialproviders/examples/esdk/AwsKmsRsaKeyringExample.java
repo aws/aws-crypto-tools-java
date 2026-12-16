@@ -13,8 +13,9 @@ import software.amazon.cryptography.materialproviders.examples.esdk.integration.
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsRsaKeyring;
 
 /**
- * Encrypt locally with the public key of an asymmetric KMS key; decrypt through KMS. The keyring rejects signing suites,
- * so the client names a suite without a signature. ESDK example: AwsKmsRsaKeyringExample.
+ * Encrypt locally with the public key of an asymmetric KMS key; decrypt through KMS. The keyring
+ * rejects signing suites, so the client names a suite without a signature. ESDK example:
+ * AwsKmsRsaKeyringExample.
  */
 public final class AwsKmsRsaKeyringExample {
 
@@ -23,25 +24,28 @@ public final class AwsKmsRsaKeyringExample {
   private AwsKmsRsaKeyringExample() {}
 
   /**
-   * @param publicKeyPem the key's public key as UTF-8 PEM; real code writes it from {@code KmsClient.getPublicKey}
+   * @param publicKeyPem the key's public key as UTF-8 PEM; real code writes it from {@code
+   *     KmsClient.getPublicKey}
    * @param kmsClient real AWS: {@code KmsClient.create()}
    */
   public static void encryptAndDecrypt(String rsaKeyArn, byte[] publicKeyPem, KmsClient kmsClient) {
-    EsdkLikeClient crypto = EsdkLikeClient
-      .builder()
-      .withEncryptionAlgorithm(CryptoAlgorithm.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA256)
-      .withCommitmentPolicy(CommitmentPolicy.ForbidEncryptAllowDecrypt)
-      .build();
-    Keyring keyring = AwsKmsRsaKeyring
-      .builder()
-      .kmsKeyId(rsaKeyArn)
-      .publicKey(publicKeyPem)
-      .encryptionAlgorithm(EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256)
-      .kmsClient(kmsClient)
-      .build();
-    Map<String, String> encryptionContext = Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
+    EsdkLikeClient crypto =
+        EsdkLikeClient.builder()
+            .withEncryptionAlgorithm(CryptoAlgorithm.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA256)
+            .withCommitmentPolicy(CommitmentPolicy.ForbidEncryptAllowDecrypt)
+            .build();
+    Keyring keyring =
+        AwsKmsRsaKeyring.builder()
+            .kmsKeyId(rsaKeyArn)
+            .publicKey(publicKeyPem)
+            .encryptionAlgorithm(EncryptionAlgorithmSpec.RSAES_OAEP_SHA_256)
+            .kmsClient(kmsClient)
+            .build();
+    Map<String, String> encryptionContext =
+        Collections.singletonMap("ExampleContextKey", "ExampleContextValue");
 
     byte[] ciphertext = crypto.encryptData(keyring, EXAMPLE_DATA, encryptionContext);
-    Expect.equal(EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
+    Expect.equal(
+        EXAMPLE_DATA, crypto.decryptData(keyring, ciphertext, encryptionContext).getResult());
   }
 }

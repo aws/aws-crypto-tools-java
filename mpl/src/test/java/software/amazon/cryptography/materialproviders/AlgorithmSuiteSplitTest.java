@@ -12,7 +12,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
-// Each format's enum holds its own suites, finds only its own ids, and the materials and requests accept only the two enums.
+// Each format's enum holds its own suites, finds only its own ids, and the materials and requests
+// accept only the two enums.
 class AlgorithmSuiteSplitTest {
 
   @Test
@@ -41,8 +42,9 @@ class AlgorithmSuiteSplitTest {
       assertSame(suite, DbeAlgorithmSuite.fromBinaryId(suite.binaryId()));
       assertMessage("Invalid BinaryId", () -> EsdkAlgorithmSuite.fromBinaryId(suite.binaryId()));
     }
-    assertMessage("Invalid BinaryId", () -> EsdkAlgorithmSuite.fromBinaryId(new byte[] { 0x04 }));
-    assertMessage("Invalid BinaryId", () -> DbeAlgorithmSuite.fromBinaryId(new byte[] { 0x67, 0x00, 0x00 }));
+    assertMessage("Invalid BinaryId", () -> EsdkAlgorithmSuite.fromBinaryId(new byte[] {0x04}));
+    assertMessage(
+        "Invalid BinaryId", () -> DbeAlgorithmSuite.fromBinaryId(new byte[] {0x67, 0x00, 0x00}));
   }
 
   @Test
@@ -50,8 +52,12 @@ class AlgorithmSuiteSplitTest {
     EsdkAlgorithmSuite esdk = EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT.defaultSuite();
     DbeAlgorithmSuite dbe = DbeCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT.defaultSuite();
     assertSame(EsdkAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384, esdk);
-    assertSame(EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384, EsdkCommitmentPolicy.FORBID_ENCRYPT_ALLOW_DECRYPT.defaultSuite());
-    assertSame(DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384, dbe);
+    assertSame(
+        EsdkAlgorithmSuite.ALG_AES_256_GCM_IV12_TAG16_HKDF_SHA384_ECDSA_P384,
+        EsdkCommitmentPolicy.FORBID_ENCRYPT_ALLOW_DECRYPT.defaultSuite());
+    assertSame(
+        DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384,
+        dbe);
   }
 
   @Test
@@ -61,24 +67,22 @@ class AlgorithmSuiteSplitTest {
     assertMessage(message, () -> EncryptionMaterials.builder(foreign));
     assertMessage(message, () -> DecryptionMaterials.builder(foreign));
     assertMessage(
-      message,
-      () -> GetEncryptionMaterialsRequest
-        .builder()
-        .encryptionContext(EncryptionContext.empty())
-        .commitmentPolicy(EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
-        .algorithmSuite(foreign)
-        .build()
-    );
+        message,
+        () ->
+            GetEncryptionMaterialsRequest.builder()
+                .encryptionContext(EncryptionContext.empty())
+                .commitmentPolicy(EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
+                .algorithmSuite(foreign)
+                .build());
     assertMessage(
-      message,
-      () -> DecryptMaterialsRequest
-        .builder()
-        .algorithmSuite(foreign)
-        .commitmentPolicy(EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
-        .encryptedDataKeys()
-        .encryptionContext(EncryptionContext.empty())
-        .build()
-    );
+        message,
+        () ->
+            DecryptMaterialsRequest.builder()
+                .algorithmSuite(foreign)
+                .commitmentPolicy(EsdkCommitmentPolicy.REQUIRE_ENCRYPT_REQUIRE_DECRYPT)
+                .encryptedDataKeys()
+                .encryptionContext(EncryptionContext.empty())
+                .build());
   }
 
   private static void assertMessage(String message, Runnable call) {
@@ -100,7 +104,7 @@ class AlgorithmSuiteSplitTest {
 
     @Override
     public byte[] binaryId() {
-      return new byte[] { 0x04, 0x78 };
+      return new byte[] {0x04, 0x78};
     }
 
     @Override

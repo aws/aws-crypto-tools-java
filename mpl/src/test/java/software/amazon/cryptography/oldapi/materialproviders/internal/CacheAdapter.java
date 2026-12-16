@@ -34,37 +34,39 @@ import software.amazon.cryptography.oldapi.materialproviders.model.StormTracking
 import software.amazon.cryptography.oldapi.materialproviders.model.TimeUnits;
 
 /**
- * Test adapter: converts the old cache model to the native one,
- * and copies cache entries the way the Dafny-based MPL's Java conversion did.
+ * Test adapter: converts the old cache model to the native one, and copies cache entries the way
+ * the Dafny-based MPL's Java conversion did.
  */
 public final class CacheAdapter {
 
   /**
-   * Stands for a cached encryption or decryption materials entry, which a native cache entry cannot hold.
-   * The hierarchical keyring only tells branch keys from everything else, so any non-branch-key entry serves.
+   * Stands for a cached encryption or decryption materials entry, which a native cache entry cannot
+   * hold. The hierarchical keyring only tells branch keys from everything else, so any
+   * non-branch-key entry serves.
    */
-  static final software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials NOT_A_KEY = KeyMaterialsAccess.beaconKey(
-    "",
-    EncryptionContext.empty(),
-    null,
-    new HashMap<>()
-  );
+  static final software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials
+      NOT_A_KEY =
+          KeyMaterialsAccess.beaconKey("", EncryptionContext.empty(), null, new HashMap<>());
 
   private CacheAdapter() {}
 
-  /** Seconds since the epoch as an instant; past {@link Instant#MAX} as {@code Instant.MAX}, the native keyring's expiry limit. */
+  /**
+   * Seconds since the epoch as an instant; past {@link Instant#MAX} as {@code Instant.MAX}, the
+   * native keyring's expiry limit.
+   */
   static Instant instant(long epochSecond) {
-    return epochSecond > Instant.MAX.getEpochSecond() ? Instant.MAX : Instant.ofEpochSecond(epochSecond);
+    return epochSecond > Instant.MAX.getEpochSecond()
+        ? Instant.MAX
+        : Instant.ofEpochSecond(epochSecond);
   }
 
   /**
-   * The native cache. A {@code Shared} cache is a customer object in the old API;
-   * {@code sharedCache} turns it into a native one.
+   * The native cache. A {@code Shared} cache is a customer object in the old API; {@code
+   * sharedCache} turns it into a native one.
    */
   public static CryptographicMaterialsCache cache(
-    CacheType old,
-    Function<ICryptographicMaterialsCache, CryptographicMaterialsCache> sharedCache
-  ) {
+      CacheType old,
+      Function<ICryptographicMaterialsCache, CryptographicMaterialsCache> sharedCache) {
     if (old.Default() != null) {
       return DefaultCache.builder().entryCapacity(old.Default().entryCapacity()).build();
     }
@@ -73,19 +75,17 @@ public final class CacheAdapter {
     }
     if (old.SingleThreaded() != null) {
       SingleThreadedCache c = old.SingleThreaded();
-      return software.amazon.cryptography.materialproviders.cache.SingleThreadedCache
-        .builder()
-        .entryCapacity(c.entryCapacity())
-        .entryPruningTailSize(tailSize(c.entryPruningTailSize()))
-        .build();
+      return software.amazon.cryptography.materialproviders.cache.SingleThreadedCache.builder()
+          .entryCapacity(c.entryCapacity())
+          .entryPruningTailSize(tailSize(c.entryPruningTailSize()))
+          .build();
     }
     if (old.MultiThreaded() != null) {
       MultiThreadedCache c = old.MultiThreaded();
-      return software.amazon.cryptography.materialproviders.cache.MultiThreadedCache
-        .builder()
-        .entryCapacity(c.entryCapacity())
-        .entryPruningTailSize(tailSize(c.entryPruningTailSize()))
-        .build();
+      return software.amazon.cryptography.materialproviders.cache.MultiThreadedCache.builder()
+          .entryCapacity(c.entryCapacity())
+          .entryPruningTailSize(tailSize(c.entryPruningTailSize()))
+          .build();
     }
     if (old.StormTracking() != null) {
       return stormSettings(old.StormTracking()).toPublic();
@@ -96,7 +96,8 @@ public final class CacheAdapter {
   /**
    * The engine of a built-in cache on {@code clock}, for {@code CreateCryptographicMaterialsCache}.
    *
-   * @throws ValidationException for invalid settings or a {@code Shared} cache, which the Dafny-based MPL rejected here
+   * @throws ValidationException for invalid settings or a {@code Shared} cache, which the
+   *     Dafny-based MPL rejected here
    */
   public static <V> CacheEngine<V> engine(CacheType old, CacheClock clock) {
     if (old.Default() != null) {
@@ -118,50 +119,52 @@ public final class CacheAdapter {
     if (old.StormTracking() != null) {
       return Caches.stormTracking(stormSettings(old.StormTracking()), clock);
     }
-    throw new ValidationException("CreateCryptographicMaterialsCache should never be called with Shared CacheType.");
+    throw new ValidationException(
+        "CreateCryptographicMaterialsCache should never be called with Shared CacheType.");
   }
 
   // Through the internal settings, which hold any old configuration, its time unit included.
   private static StormSettings stormSettings(StormTrackingCache c) {
     return StormSettings.create(
-      c.entryCapacity(),
-      tailSize(c.entryPruningTailSize()),
-      c.gracePeriod(),
-      c.graceInterval(),
-      c.fanOut(),
-      c.inFlightTTL(),
-      c.sleepMilli(),
-      c.timeUnits() != TimeUnits.Milliseconds
-    );
+        c.entryCapacity(),
+        tailSize(c.entryPruningTailSize()),
+        c.gracePeriod(),
+        c.graceInterval(),
+        c.fanOut(),
+        c.inFlightTTL(),
+        c.sleepMilli(),
+        c.timeUnits() != TimeUnits.Milliseconds);
   }
 
-  // An unset optional int reads as 0, which the Dafny-based MPL took as absent (OptionalCountingNumber).
+  // An unset optional int reads as 0, which the Dafny-based MPL took as absent
+  // (OptionalCountingNumber).
   private static int tailSize(int entryPruningTailSize) {
     return entryPruningTailSize <= 0 ? 1 : entryPruningTailSize;
   }
 
-  public static software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterials toNative(BranchKeyMaterials old) {
+  public static software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterials toNative(
+      BranchKeyMaterials old) {
     Boundary.utf8(old.branchKeyVersion());
     Boundary.encryptionContext(old.encryptionContext());
     return KeyMaterialsAccess.branchKey(
-      old.branchKeyIdentifier(),
-      old.branchKeyVersion(),
-      EncryptionContext.copyOf(old.encryptionContext()),
-      SecretBytes.copyOf(Buffers.toArray(old.branchKey()))
-    );
+        old.branchKeyIdentifier(),
+        old.branchKeyVersion(),
+        EncryptionContext.copyOf(old.encryptionContext()),
+        SecretBytes.copyOf(Buffers.toArray(old.branchKey())));
   }
 
-  public static BranchKeyMaterials toOld(software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterials materials) {
-    return BranchKeyMaterials
-      .builder()
-      .branchKeyIdentifier(materials.branchKeyId())
-      .branchKeyVersion(materials.branchKeyVersion())
-      .encryptionContext(new HashMap<>(materials.encryptionContext()))
-      .branchKey(ByteBuffer.wrap(materials.branchKey().toByteArray()))
-      .build();
+  public static BranchKeyMaterials toOld(
+      software.amazon.cryptography.materialproviders.keystore.BranchKeyMaterials materials) {
+    return BranchKeyMaterials.builder()
+        .branchKeyIdentifier(materials.branchKeyId())
+        .branchKeyVersion(materials.branchKeyVersion())
+        .encryptionContext(new HashMap<>(materials.encryptionContext()))
+        .branchKey(ByteBuffer.wrap(materials.branchKey().toByteArray()))
+        .build();
   }
 
-  public static software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials toNative(BeaconKeyMaterials old) {
+  public static software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials toNative(
+      BeaconKeyMaterials old) {
     Boundary.encryptionContext(old.encryptionContext());
     Map<String, SecretBytes> hmacKeys = new LinkedHashMap<>();
     if (old.hmacKeys() != null) {
@@ -170,15 +173,15 @@ public final class CacheAdapter {
       }
     }
     return KeyMaterialsAccess.beaconKey(
-      old.beaconKeyIdentifier(),
-      EncryptionContext.copyOf(old.encryptionContext()),
-      old.beaconKey() == null ? null : SecretBytes.copyOf(Buffers.toArray(old.beaconKey())),
-      hmacKeys
-    );
+        old.beaconKeyIdentifier(),
+        EncryptionContext.copyOf(old.encryptionContext()),
+        old.beaconKey() == null ? null : SecretBytes.copyOf(Buffers.toArray(old.beaconKey())),
+        hmacKeys);
   }
 
   /** An empty map of HMAC keys is absent, as the Dafny-based MPL returned it. */
-  public static BeaconKeyMaterials toOld(software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials materials) {
+  public static BeaconKeyMaterials toOld(
+      software.amazon.cryptography.materialproviders.keystore.BeaconKeyMaterials materials) {
     Map<String, ByteBuffer> hmacKeys = null;
     if (!materials.hmacKeys().isEmpty()) {
       hmacKeys = new HashMap<>();
@@ -186,31 +189,29 @@ public final class CacheAdapter {
         hmacKeys.put(entry.getKey(), ByteBuffer.wrap(entry.getValue().toByteArray()));
       }
     }
-    return BeaconKeyMaterials
-      .builder()
-      .beaconKeyIdentifier(materials.beaconKeyIdentifier())
-      .encryptionContext(new HashMap<>(materials.encryptionContext()))
-      .beaconKey(materials.beaconKey().map(k -> ByteBuffer.wrap(k.toByteArray())).orElse(null))
-      .hmacKeys(hmacKeys)
-      .build();
+    return BeaconKeyMaterials.builder()
+        .beaconKeyIdentifier(materials.beaconKeyIdentifier())
+        .encryptionContext(new HashMap<>(materials.encryptionContext()))
+        .beaconKey(materials.beaconKey().map(k -> ByteBuffer.wrap(k.toByteArray())).orElse(null))
+        .hmacKeys(hmacKeys)
+        .build();
   }
 
   /**
-   * A deep copy, as a round trip through the Dafny-based MPL's conversion produced:
-   * fresh buffers holding bytes {@code [0, limit)}, copied collections, an empty symmetric signing key list absent.
-   * The native cache has no encryption or decryption entries, so these stay in the old shape.
+   * A deep copy, as a round trip through the Dafny-based MPL's conversion produced: fresh buffers
+   * holding bytes {@code [0, limit)}, copied collections, an empty symmetric signing key list
+   * absent. The native cache has no encryption or decryption entries, so these stay in the old
+   * shape.
    */
   public static EncryptionMaterials copy(EncryptionMaterials m) {
     List<EncryptedDataKey> edks = new ArrayList<>();
     for (EncryptedDataKey edk : m.encryptedDataKeys()) {
       edks.add(
-        EncryptedDataKey
-          .builder()
-          .keyProviderId(edk.keyProviderId())
-          .keyProviderInfo(copy(edk.keyProviderInfo()))
-          .ciphertext(copy(edk.ciphertext()))
-          .build()
-      );
+          EncryptedDataKey.builder()
+              .keyProviderId(edk.keyProviderId())
+              .keyProviderInfo(copy(edk.keyProviderInfo()))
+              .ciphertext(copy(edk.ciphertext()))
+              .build());
     }
     List<ByteBuffer> symmetric = null;
     if (Boundary.optional(m.symmetricSigningKeys()) != null) {
@@ -219,28 +220,28 @@ public final class CacheAdapter {
         symmetric.add(copy(key));
       }
     }
-    return m
-      .toBuilder()
-      .algorithmSuite(m.algorithmSuite().toBuilder().binaryId(copy(m.algorithmSuite().binaryId())).build())
-      .encryptionContext(new HashMap<>(m.encryptionContext()))
-      .encryptedDataKeys(edks)
-      .requiredEncryptionContextKeys(new ArrayList<>(m.requiredEncryptionContextKeys()))
-      .plaintextDataKey(copy(m.plaintextDataKey()))
-      .signingKey(copy(m.signingKey()))
-      .symmetricSigningKeys(symmetric)
-      .build();
+    return m.toBuilder()
+        .algorithmSuite(
+            m.algorithmSuite().toBuilder().binaryId(copy(m.algorithmSuite().binaryId())).build())
+        .encryptionContext(new HashMap<>(m.encryptionContext()))
+        .encryptedDataKeys(edks)
+        .requiredEncryptionContextKeys(new ArrayList<>(m.requiredEncryptionContextKeys()))
+        .plaintextDataKey(copy(m.plaintextDataKey()))
+        .signingKey(copy(m.signingKey()))
+        .symmetricSigningKeys(symmetric)
+        .build();
   }
 
   public static DecryptionMaterials copy(DecryptionMaterials m) {
-    return m
-      .toBuilder()
-      .algorithmSuite(m.algorithmSuite().toBuilder().binaryId(copy(m.algorithmSuite().binaryId())).build())
-      .encryptionContext(new HashMap<>(m.encryptionContext()))
-      .requiredEncryptionContextKeys(new ArrayList<>(m.requiredEncryptionContextKeys()))
-      .plaintextDataKey(copy(m.plaintextDataKey()))
-      .verificationKey(copy(m.verificationKey()))
-      .symmetricSigningKey(copy(m.symmetricSigningKey()))
-      .build();
+    return m.toBuilder()
+        .algorithmSuite(
+            m.algorithmSuite().toBuilder().binaryId(copy(m.algorithmSuite().binaryId())).build())
+        .encryptionContext(new HashMap<>(m.encryptionContext()))
+        .requiredEncryptionContextKeys(new ArrayList<>(m.requiredEncryptionContextKeys()))
+        .plaintextDataKey(copy(m.plaintextDataKey()))
+        .verificationKey(copy(m.verificationKey()))
+        .symmetricSigningKey(copy(m.symmetricSigningKey()))
+        .build();
   }
 
   private static ByteBuffer copy(ByteBuffer buffer) {

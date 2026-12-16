@@ -18,10 +18,10 @@ import software.amazon.cryptography.oldapi.materialproviders.model.EncryptionMat
 import software.amazon.cryptography.oldapi.materialproviders.model.OpaqueError;
 
 /**
- * Input checks the Dafny-based MPL performed while converting public inputs, before any operation logic:
- * a null where the model allows a value throws NullPointerException,
- * and a string that is not valid UTF-16 (a lone surrogate) throws RuntimeException.
- * Operations call these first so they fail in the same cases, with the same exceptions.
+ * Input checks the Dafny-based MPL performed while converting public inputs, before any operation
+ * logic: a null where the model allows a value throws NullPointerException, and a string that is
+ * not valid UTF-16 (a lone surrogate) throws RuntimeException. Operations call these first so they
+ * fail in the same cases, with the same exceptions.
  *
  * <p>The conversion also treated an empty optional list or map as absent; see {@link #optional}.
  */
@@ -41,8 +41,8 @@ public final class Boundary {
   }
 
   /**
-   * The KMS SDK's encryption algorithms the Dafny-based MPL could convert; for any other (SM2PKE, an unknown value)
-   * its conversion threw this RuntimeException.
+   * The KMS SDK's encryption algorithms the Dafny-based MPL could convert; for any other (SM2PKE,
+   * an unknown value) its conversion threw this RuntimeException.
    */
   public static void kmsEncryptionAlgorithm(EncryptionAlgorithmSpec algorithm) {
     switch (algorithm) {
@@ -52,8 +52,9 @@ public final class Boundary {
         return;
       default:
         throw new RuntimeException(
-          "Cannot convert " + algorithm + " to software.amazon.cryptography.services.kms.internaldafny.types.EncryptionAlgorithmSpec."
-        );
+            "Cannot convert "
+                + algorithm
+                + " to software.amazon.cryptography.services.kms.internaldafny.types.EncryptionAlgorithmSpec.");
     }
   }
 
@@ -104,8 +105,8 @@ public final class Boundary {
   }
 
   /**
-   * An exception from a caller's keyring or CMM after the round trip through Dafny's error type:
-   * a collection's message gains the list's description again, and an exception the model does not
+   * An exception from a caller's keyring or CMM after the round trip through Dafny's error type: a
+   * collection's message gains the list's description again, and an exception the model does not
    * declare becomes an {@link OpaqueError} holding it.
    */
   public static RuntimeException crossing(RuntimeException e) {

@@ -19,10 +19,13 @@ import software.amazon.cryptography.materialproviders.internal.KmsMultiKeyrings;
  * Multi-Region-aware discovery keyrings in several Regions, tried in order; cannot encrypt.
  * Thread-safe.
  *
- * <p>Behaves as a {@link MultiKeyring} without a generator whose children are {@link AwsKmsMrkDiscoveryKeyring}s, one per Region,
- * each with the client the client supplier returned for its Region while building.
+ * <p>Behaves as a {@link MultiKeyring} without a generator whose children are {@link
+ * AwsKmsMrkDiscoveryKeyring}s, one per Region, each with the client the client supplier returned
+ * for its Region while building.
  *
- * <p>Specification: <a href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/aws-kms/aws-kms-mrk-multi-keyrings.md">AWS KMS MRK multi-keyrings</a>.
+ * <p>Specification: <a
+ * href="https://github.com/awslabs/aws-encryption-sdk-specification/blob/HEAD/framework/aws-kms/aws-kms-mrk-multi-keyrings.md">AWS
+ * KMS MRK multi-keyrings</a>.
  */
 public final class AwsKmsMrkDiscoveryMultiKeyring implements Keyring, AutoCloseable {
 
@@ -37,19 +40,26 @@ public final class AwsKmsMrkDiscoveryMultiKeyring implements Keyring, AutoClosea
     this.discoveryFilter = builder.discoveryFilter;
     this.clientSupplier = builder.clientSupplier;
     this.grantTokens = grantTokens;
-    this.built = KmsMultiKeyrings.discovery(
-      regions,
-      clientSupplier,
-      //= spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
-      //= type=implication
-      //# Then a set of [AWS KMS MRK Discovery Keyring](aws-kms-mrk-discovery-
-      //# keyring.md) MUST be created for each AWS KMS client by initializing
-      //# each keyring with
-      //# - The AWS KMS client
-      //# - The input discovery filter
-      //# - The input AWS KMS grant tokens
-      (client, region) -> AwsKmsMrkDiscoveryKeyring.builder().kmsClient(client).discoveryFilter(discoveryFilter).grantTokens(grantTokens).region(region).build()
-    );
+    this.built =
+        KmsMultiKeyrings.discovery(
+            regions,
+            clientSupplier,
+            // =
+            // spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
+            // = type=implication
+            // # Then a set of [AWS KMS MRK Discovery Keyring](aws-kms-mrk-discovery-
+            // # keyring.md) MUST be created for each AWS KMS client by initializing
+            // # each keyring with
+            // # - The AWS KMS client
+            // # - The input discovery filter
+            // # - The input AWS KMS grant tokens
+            (client, region) ->
+                AwsKmsMrkDiscoveryKeyring.builder()
+                    .kmsClient(client)
+                    .discoveryFilter(discoveryFilter)
+                    .grantTokens(grantTokens)
+                    .region(region)
+                    .build());
   }
 
   public static Builder builder() {
@@ -77,9 +87,9 @@ public final class AwsKmsMrkDiscoveryMultiKeyring implements Keyring, AutoClosea
   }
 
   /**
-   * Closes the clients of the default client supplier, if this keyring created one; a supplied {@code clientSupplier} is not closed.
-   * Optional: it only releases those clients, so a keyring kept for the life of the application needs no close.
-   * Do not use the keyring after closing it.
+   * Closes the clients of the default client supplier, if this keyring created one; a supplied
+   * {@code clientSupplier} is not closed. Optional: it only releases those clients, so a keyring
+   * kept for the life of the application needs no close. Do not use the keyring after closing it.
    */
   @Override
   public void close() {
@@ -98,18 +108,19 @@ public final class AwsKmsMrkDiscoveryMultiKeyring implements Keyring, AutoClosea
   }
 
   /**
-   * Not thread-safe.
-   * {@link #build()} throws {@link software.amazon.cryptography.materialproviders.exceptions.ValidationException} for invalid settings.
+   * Not thread-safe. {@link #build()} throws {@link
+   * software.amazon.cryptography.materialproviders.exceptions.ValidationException} for invalid
+   * settings.
    */
-  //= spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
-  //= type=implication
-  //# The caller MUST provide:
-  //# - A set of Region strings
-  //# - An optional discovery filter that is an AWS partition and a set of
-  //#   AWS accounts
-  //# - An optional method that can take a region string and return an AWS
-  //#   KMS client e.g. a regional client supplier
-  //# - An optional list of AWS KMS grant tokens
+  // = spec/framework/aws-kms/aws-kms-mrk-multi-keyrings.md#aws-kms-mrk-discovery-multi-keyring
+  // = type=implication
+  // # The caller MUST provide:
+  // # - A set of Region strings
+  // # - An optional discovery filter that is an AWS partition and a set of
+  // #   AWS accounts
+  // # - An optional method that can take a region string and return an AWS
+  // #   KMS client e.g. a regional client supplier
+  // # - An optional list of AWS KMS grant tokens
   public static final class Builder {
 
     private Collection<String> regions;
@@ -125,7 +136,10 @@ public final class AwsKmsMrkDiscoveryMultiKeyring implements Keyring, AutoClosea
       return this;
     }
 
-    /** The same as {@link #regions(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #regions(Collection)} with these values; a null array is passed on as a
+     * null collection.
+     */
     public Builder regions(String... regions) {
       return regions(regions == null ? null : Arrays.asList(regions));
     }
@@ -148,7 +162,10 @@ public final class AwsKmsMrkDiscoveryMultiKeyring implements Keyring, AutoClosea
       return this;
     }
 
-    /** The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as a null collection. */
+    /**
+     * The same as {@link #grantTokens(Collection)} with these values; a null array is passed on as
+     * a null collection.
+     */
     public Builder grantTokens(String... grantTokens) {
       return grantTokens(grantTokens == null ? null : Arrays.asList(grantTokens));
     }

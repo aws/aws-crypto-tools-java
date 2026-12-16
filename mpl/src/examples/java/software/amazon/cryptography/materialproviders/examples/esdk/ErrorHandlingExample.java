@@ -9,8 +9,8 @@ import software.amazon.cryptography.materialproviders.exceptions.MaterialProvide
 import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException;
 
 /**
- * What a caller writes to act on MPL failures. The ESDK passes MPL exceptions through unchanged (as ESDK 3.x does),
- * so this is customer code.
+ * What a caller writes to act on MPL failures. The ESDK passes MPL exceptions through unchanged (as
+ * ESDK 3.x does), so this is customer code.
  */
 public final class ErrorHandlingExample {
 
@@ -25,12 +25,17 @@ public final class ErrorHandlingExample {
 
   private ErrorHandlingExample() {}
 
-  public static Outcome decrypt(EsdkLikeClient crypto, Keyring keyring, byte[] ciphertext, Map<String, String> encryptionContext) {
+  public static Outcome decrypt(
+      EsdkLikeClient crypto,
+      Keyring keyring,
+      byte[] ciphertext,
+      Map<String, String> encryptionContext) {
     try {
       crypto.decryptData(keyring, ciphertext, encryptionContext);
       return Outcome.DECRYPTED;
     } catch (NoMatchingDataKeyException e) {
-      // Every keyring that tried a key left its failure in e.failures(); findCause searches them, nested ones included.
+      // Every keyring that tried a key left its failure in e.failures(); findCause searches them,
+      // nested ones included.
       if (e.retryable()) {
         return Outcome.RETRY_LATER;
       }
