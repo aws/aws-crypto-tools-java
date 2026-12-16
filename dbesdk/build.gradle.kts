@@ -41,36 +41,12 @@ val structuredEncryptionVersion: String by project
 // The usage examples in examples/, which define the public API. This source set
 // compiles them against the library, and `test` depends on it, so an API change that breaks one
 // fails the local checks. They are compiled only; running them needs AWS resources.
-// The examples come from origin/main, plus PR #16's ManipulationUtils.java; no
-// examples branch is merged into this one, so there is no errorhandling/ folder here. Each run
-// compiles PR #16's errorhandling/ examples in a scratch copy outside the repository instead.
-// Excluded files, each for a recorded reason:
-//   GetEncryptedDataKeyDescriptionExample.java: it compiles, but two assertions compare an Optional
-//     accessor with a String and can never hold; it is compiled again once origin/main's copy is fixed,
-//     so this build does not vouch for an example that is wrong.
-// examplesNotYet: examples that call public API the library doesn't have. Remove each entry when
-// the example or the API changes; the list must be empty before this work is reviewed.
-//   Basic: calls DynamoDbEncryptionTransforms.partitionQueries; the library has
-//     DynamoDbTableEncryptionConfig.partitionQueries instead, and origin/main's copy is to be
-//     changed to call it.
-val examplesNotYet = listOf(
-    "**/examples/searchableencryption/BasicSearchableEncryptionExample.java",
-)
 val examples: SourceSet by sourceSets.creating {
     java {
         setSrcDirs(listOf("examples/src/main/java"))
-        exclude(
-            "**/examples/GetEncryptedDataKeyDescriptionExample.java",
-        )
-        exclude(examplesNotYet)
     }
     compileClasspath += sourceSets.main.get().output + configurations.compileClasspath.get()
     runtimeClasspath += output + compileClasspath
-}
-// The library is Java 8; the examples are not held to it, so they compile with JDK 17, which
-// dbesdk-native-java.yml installs alongside 8, against the library's Java 8 classes.
-tasks.named<JavaCompile>(examples.compileJavaTaskName) {
-    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(17)) })
 }
 
 dependencies {
@@ -153,4 +129,13 @@ tasks.withType<Test>().configureEach {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.compilerArgs.addAll(listOf("-Xlint:all,-serial", "-Werror"))
+}
+
+// The library is Java 8; the examples are not held to it, so they compile with JDK 17, which
+// dbesdk-native-java.yml installs alongside 8, against the library's Java 8 classes. Lombok is
+// their only annotation processor and leaves the SDK's and this library's annotations unclaimed,
+// which -Xlint:processing reports; this follows the -Xlint:all above.
+tasks.named<JavaCompile>(examples.compileJavaTaskName) {
+    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+    options.compilerArgs.add("-Xlint:-processing")
 }
