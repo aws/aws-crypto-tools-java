@@ -6612,6 +6612,34 @@
       "component": "MainMergePort",
       "status": "TRUSTED",
       "probe": "UnsignedBytes.compare returning 0 for a proper prefix: failed"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/exceptions/StructuredEncryptionExceptionTest.java",
+      "test": "theErrorCodeComesFromTheFirstMplExceptionInTheChain",
+      "component": "SeOptionalDetails",
+      "status": "TRUSTED",
+      "probe": "errorCode() always empty failed; deepest MPL exception instead of first failed"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/exceptions/StructuredEncryptionExceptionTest.java",
+      "test": "aChainWithNoMplExceptionHasNoErrorCode",
+      "component": "SeOptionalDetails",
+      "status": "TRUSTED",
+      "probe": "errorCode() from the first AwsServiceException in the chain (skipping the MPL) failed; Optional.of(\"x\") failed"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "materialsManagerFailuresBecomeTheSameKind",
+      "component": "SeOptionalDetails",
+      "status": "TRUSTED",
+      "probe": "service(), resource(), requestId(), errorCode() each forced empty: each failed (run 2026-12-16-3)"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/ArchitectureTest.java",
+      "test": "the_base_exception_reads_only_the_mpl_exception",
+      "component": "SeOptionalDetails",
+      "status": "TRUSTED",
+      "probe": "the base exception also named the MPL ThrottlingException in its chain walk; failed"
     }
   ]
 }

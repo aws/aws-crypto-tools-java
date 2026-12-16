@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06, MPL e22395add (fetched 2026-12-16, run 2026-12-16-3).
+- [x] 2. Smithy models: `StructuredEncryption.smithy` has one error shape with a message only.
+- [x] 3. .dfy files: no service details in StructuredEncryption; nothing to port.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: `StructuredEncryptionExceptionTest` (chain error code, no details), `CmmMaterialResolverRoundTripTest`; probes in the trust ledger.
+- [x] 6. Spec prose: none on service details.
+- [x] 7. Non-obvious: the error code value is unchanged for every exception the resolver builds (§1).
+- [x] 8. Non-goals: §3.
+- [x] 9. Spec written: SeOptionalDetails.md.
+- [x] 10. Source pointers: `sel/.../exceptions/StructuredEncryptionException.java`, `sel/.../internal/mpl/CmmMaterialResolver.java`, `dbesdk/.../internal/mpl/MplFailures.java`.
+- [x] 11. Decisions: D-131, D-132 approved; none new.
