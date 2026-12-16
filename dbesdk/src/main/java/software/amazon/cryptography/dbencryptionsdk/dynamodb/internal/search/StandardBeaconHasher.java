@@ -62,7 +62,7 @@ public final class StandardBeaconHasher {
   // `other` beacon's name when this is a shared beacon (Beacon.dfy keyName(), lines 179-182).
   private final String keyName;
   // PartOnly beacons participate in compound beacons but are never written to the item
-  // (Beacon spec; GenerateBeacons2 skips them).
+  // (SearchInfo.dfy GenerateBeacons2 skips them).
   private final boolean partOnly;
   private final boolean shared;
 
@@ -364,7 +364,7 @@ public final class StandardBeaconHasher {
     return location.terminalToAttribute(item).map(value -> valueToSet(value, key, partition));
   }
 
-  // Beaconize each element of a Set attribute (Beacon.dfy {@code getHashSet}). An asSet beacon over a
+  // Beaconize each element of a Set attribute (Beacon.dfy {@code ValueToSet}). An asSet beacon over a
   // non-Set value fails as the item's value. The result is always an "SS", even for a
   // number or binary source set.
   private AttributeValue valueToSet(
@@ -431,7 +431,7 @@ public final class StandardBeaconHasher {
     return basicHash(value, key, lengthBits, constrainedPartition(partition));
   }
 
-  // The partition bytes appended to the value before hashing (Beacon.dfy {@code hash}). An
+  // The partition bytes appended to the value before hashing (Beacon.dfy {@code constrained_partition}). An
   // unconstrained beacon (numberOfPartitions == 0) or partition 0 encodes the partition
   // as-is; otherwise the partition is reduced modulo the partition count.
   byte[] constrainedPartition(int partition) {

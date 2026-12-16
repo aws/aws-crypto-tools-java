@@ -117,20 +117,20 @@ public final class DynamoToStruct {
    * {@code aws_dbe_*} one such as the beacon version tag {@code aws_dbe_v_1}
    * (DynamoToStruct.dfy StructuredToItemEncrypt, DB-ESDK main 2c5c6d2e); the
    * attributes the structured-encryption client added (header/footer, present
-   * in {@code s} but not in {@code original}) are serialized in.
+   * in {@code structured} but not in {@code original}) are serialized in.
    */
   public static Map<String, AttributeValue> structuredToItemEncrypt(
-    Map<String, Terminal> s,
+    Map<String, Terminal> structured,
     Map<String, AttributeValue> original,
     Map<String, CryptoAction> actions
   ) {
     Map<String, AttributeValue> item = convertOriginalAttributes(
-      s,
+      structured,
       original,
       actions,
       true
     );
-    for (Map.Entry<String, Terminal> entry : s.entrySet()) {
+    for (Map.Entry<String, Terminal> entry : structured.entrySet()) {
       if (!original.containsKey(entry.getKey())) {
         item.put(entry.getKey(), structuredToAttribute(entry.getValue()));
       }
@@ -146,11 +146,11 @@ public final class DynamoToStruct {
    * {@code original}, and any structured entry absent from {@code original} is ignored).
    */
   public static Map<String, AttributeValue> structuredToItemDecrypt(
-    Map<String, Terminal> s,
+    Map<String, Terminal> structured,
     Map<String, AttributeValue> original,
     Map<String, CryptoAction> actions
   ) {
-    return convertOriginalAttributes(s, original, actions, false);
+    return convertOriginalAttributes(structured, original, actions, false);
   }
 
   // For each original attribute: the decrypted/re-serialized terminal when it is
@@ -158,7 +158,7 @@ public final class DynamoToStruct {
   // Encrypt keeps reserved originals and decrypt drops them, as Dafny's
   // StructuredToItemEncrypt and StructuredToItemDecrypt do.
   private static Map<String, AttributeValue> convertOriginalAttributes(
-    Map<String, Terminal> s,
+    Map<String, Terminal> structured,
     Map<String, AttributeValue> original,
     Map<String, CryptoAction> actions,
     boolean keepReserved
@@ -170,10 +170,10 @@ public final class DynamoToStruct {
         continue;
       }
       if (
-        s.containsKey(name) &&
+        structured.containsKey(name) &&
         actions.get(name) == CryptoAction.ENCRYPT_AND_SIGN
       ) {
-        item.put(name, structuredToAttribute(s.get(name)));
+        item.put(name, structuredToAttribute(structured.get(name)));
       } else {
         item.put(name, entry.getValue());
       }

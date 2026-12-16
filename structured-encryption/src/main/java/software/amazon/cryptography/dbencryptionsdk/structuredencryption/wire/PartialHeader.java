@@ -7,8 +7,9 @@ import java.util.Map;
 import software.amazon.cryptography.dbencryptionsdk.structuredencryption.internal.EncryptedDataKey;
 
 /**
- * The header without its trailing commitment (Header.dfy {@code PartialHeader}): format version, flavor, message id, the encrypt legend, the
- * stored encryption context, and the encrypted data keys.
+ * The header without its trailing commitment (Header.dfy {@code PartialHeader}): format
+ * version, flavor, message id, the encrypt legend, the stored encryption context, and the
+ * encrypted data keys.
  *
  * <p>Encryption-context keys are the logical UTF-8 strings; ordering on the
  * wire is by the keys' UTF-8 bytes, not Java string order (see {@link Header}).

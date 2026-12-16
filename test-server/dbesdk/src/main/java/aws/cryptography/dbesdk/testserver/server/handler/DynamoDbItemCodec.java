@@ -88,11 +88,11 @@ public final class DynamoDbItemCodec {
       return sdkAttributeBuilder().ns(attributeValue.getNs()).build();
     }
     if (attributeValue.hasBs()) {
-      List<SdkBytes> bs = new ArrayList<>(attributeValue.getBs().size());
+      List<SdkBytes> binarySet = new ArrayList<>(attributeValue.getBs().size());
       for (ByteBuffer buffer : attributeValue.getBs()) {
-        bs.add(toSdkBytes(buffer));
+        binarySet.add(toSdkBytes(buffer));
       }
-      return sdkAttributeBuilder().bs(bs).build();
+      return sdkAttributeBuilder().bs(binarySet).build();
     }
     if (attributeValue.hasL()) {
       List<software.amazon.awssdk.services.dynamodb.model.AttributeValue> list =
@@ -106,11 +106,11 @@ public final class DynamoDbItemCodec {
       Map<
         String,
         software.amazon.awssdk.services.dynamodb.model.AttributeValue
-      > mm = new LinkedHashMap<>(attributeValue.getM().size());
+      > map = new LinkedHashMap<>(attributeValue.getM().size());
       for (Map.Entry<String, AttributeValue> e : attributeValue.getM().entrySet()) {
-        mm.put(e.getKey(), toDynamoDbAttribute(e.getKey(), e.getValue()));
+        map.put(e.getKey(), toDynamoDbAttribute(e.getKey(), e.getValue()));
       }
-      return sdkAttributeBuilder().m(mm).build();
+      return sdkAttributeBuilder().m(map).build();
     }
     throw new IllegalArgumentException(
       "Attribute '" +
@@ -149,11 +149,11 @@ public final class DynamoDbItemCodec {
       return AttributeValue.builder().ns(sdkValue.ns()).build();
     }
     if (sdkValue.hasBs()) {
-      List<ByteBuffer> bs = new ArrayList<>(sdkValue.bs().size());
+      List<ByteBuffer> binarySet = new ArrayList<>(sdkValue.bs().size());
       for (SdkBytes element : sdkValue.bs()) {
-        bs.add(ByteBuffer.wrap(element.asByteArray()));
+        binarySet.add(ByteBuffer.wrap(element.asByteArray()));
       }
-      return AttributeValue.builder().bs(bs).build();
+      return AttributeValue.builder().bs(binarySet).build();
     }
     if (sdkValue.hasL()) {
       List<AttributeValue> list = new ArrayList<>(sdkValue.l().size());
@@ -163,14 +163,14 @@ public final class DynamoDbItemCodec {
       return AttributeValue.builder().l(list).build();
     }
     if (sdkValue.hasM()) {
-      Map<String, AttributeValue> mm = new LinkedHashMap<>(sdkValue.m().size());
+      Map<String, AttributeValue> map = new LinkedHashMap<>(sdkValue.m().size());
       for (Map.Entry<
         String,
         software.amazon.awssdk.services.dynamodb.model.AttributeValue
       > e : sdkValue.m().entrySet()) {
-        mm.put(e.getKey(), toModelAttribute(e.getKey(), e.getValue()));
+        map.put(e.getKey(), toModelAttribute(e.getKey(), e.getValue()));
       }
-      return AttributeValue.builder().m(mm).build();
+      return AttributeValue.builder().m(map).build();
     }
     throw new IllegalStateException(
       "DBE returned attribute '" +
