@@ -18,7 +18,7 @@ on:
     paths:
       - "test-server/dbesdk/**"
       - "dbesdk/**"
-      - "structured-encryption/**"
+      - "sel/**"
       - "mpl/**"
       - "gradlew"
       - "gradle/wrapper/**"
@@ -27,7 +27,7 @@ on:
     paths:
       - "test-server/dbesdk/**"
       - "dbesdk/**"
-      - "structured-encryption/**"
+      - "sel/**"
       - "mpl/**"
       - "gradlew"
       - "gradle/wrapper/**"

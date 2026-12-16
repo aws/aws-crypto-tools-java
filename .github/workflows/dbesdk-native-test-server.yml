@@ -1,5 +1,5 @@
 # CI for the native (non-Dafny) DB-ESDK Java library and its test server.
-# Runs the unit tests of the StructuredEncryption library (structured-encryption/)
+# Runs the unit tests of the Structured Encryption Library (sel/)
 # and the DB-ESDK library (dbesdk/), then builds the test server and runs its
 # unit tests (the jqwik property tests + the registry concurrency integration
 # test). The library tests need their own steps: the server build pulls both
@@ -22,7 +22,7 @@ on:
     paths:
       - "test-server/dbesdk/**"
       - "dbesdk/**"
-      - "structured-encryption/**"
+      - "sel/**"
       - "mpl/**"
       # The library step runs the repository's root Gradle wrapper.
       - "gradlew"
@@ -35,7 +35,7 @@ on:
     paths:
       - "test-server/dbesdk/**"
       - "dbesdk/**"
-      - "structured-encryption/**"
+      - "sel/**"
       - "mpl/**"
       # The library step runs the repository's root Gradle wrapper.
       - "gradlew"
@@ -85,7 +85,7 @@ jobs:
           cache: gradle
 
       - name: Unit test the StructuredEncryption library
-        run: ./gradlew -p structured-encryption test
+        run: ./gradlew -p sel test
 
       - name: Unit test the native library
         run: ./gradlew -p dbesdk test
@@ -100,8 +100,8 @@ jobs:
         with:
           name: dbesdk-native-test-server-reports
           path: |
-            structured-encryption/build/reports/tests
-            structured-encryption/build/test-results
+            sel/build/reports/tests
+            sel/build/test-results
             dbesdk/build/reports/tests
             dbesdk/build/test-results
             test-server/dbesdk/build/reports/tests

@@ -7,7 +7,7 @@ repositories {
     mavenCentral()
 }
 
-val referenceMplVersion: String by project
+val referenceMplVersion = libs.versions.reference.mpl.get()
 
 val referenceMpl: Configuration by configurations.creating {
     resolutionStrategy.useGlobalDependencySubstitutionRules.set(false)

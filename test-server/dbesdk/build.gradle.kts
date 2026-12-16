@@ -69,7 +69,7 @@ dependencies {
     // StructuredEncryption and the native MPL it brings in. No Dafny-compiled
     // library is on this server's classpath; an operation the
     // native code can't serve fails as not implemented.
-    implementation("software.amazon.cryptography.dbesdk:dbesdk-native-java:0.1.0-SNAPSHOT")
+    implementation("software.amazon.cryptography:aws-database-encryption-sdk-dynamodb:5.0.0-SNAPSHOT")
 
     // AWS SDK v2 for the AttributeValue type (DDB item shape) and the KMS
     // client (KMS keyring variants). The BOM aligns their versions.
