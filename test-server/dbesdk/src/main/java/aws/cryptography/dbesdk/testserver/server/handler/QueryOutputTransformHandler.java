@@ -27,12 +27,12 @@ public final class QueryOutputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public QueryOutputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -65,7 +65,7 @@ public final class QueryOutputTransformHandler
             >
           > sdkItems = new ArrayList<>(wireOutput.getItems().size());
           for (Map<String, AttributeValue> item : wireOutput.getItems()) {
-            sdkItems.add(itemCodec.toDdb(item));
+            sdkItems.add(itemCodec.toDynamoDb(item));
           }
           sdkOutput.items(sdkItems);
         }

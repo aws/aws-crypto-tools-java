@@ -19,9 +19,9 @@ import java.util.Map;
  */
 public final class WriteRequestCodec {
 
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
-  public WriteRequestCodec(DdbItemCodec itemCodec) {
+  public WriteRequestCodec(DynamoDbItemCodec itemCodec) {
     this.itemCodec = itemCodec;
   }
 
@@ -75,7 +75,7 @@ public final class WriteRequestCodec {
         .putRequest(
           software.amazon.awssdk.services.dynamodb.model.PutRequest
             .builder()
-            .item(itemCodec.toDdb(wr.getPutRequest().getItem()))
+            .item(itemCodec.toDynamoDb(wr.getPutRequest().getItem()))
             .build()
         )
         .build();
@@ -86,7 +86,7 @@ public final class WriteRequestCodec {
         .deleteRequest(
           software.amazon.awssdk.services.dynamodb.model.DeleteRequest
             .builder()
-            .key(itemCodec.toDdb(wr.getDeleteRequest().getKey()))
+            .key(itemCodec.toDynamoDb(wr.getDeleteRequest().getKey()))
             .build()
         )
         .build();

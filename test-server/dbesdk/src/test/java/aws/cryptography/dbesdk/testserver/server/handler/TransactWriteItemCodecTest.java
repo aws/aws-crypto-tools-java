@@ -27,7 +27,7 @@ class TransactWriteItemCodecTest {
   );
   private static final Map<String, String> NAMES = Map.of("#a", "attr");
 
-  private final TransactWriteItemCodec codec = new TransactWriteItemCodec(new DdbItemCodec());
+  private final TransactWriteItemCodec codec = new TransactWriteItemCodec(new DynamoDbItemCodec());
 
   @Test
   void everyActionRoundTripsWithItsFields() {

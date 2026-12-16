@@ -44,7 +44,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  */
 class RegistryConcurrencyIntegrationTest {
 
-  private static final DdbItemCodec ITEM_CODEC = new DdbItemCodec();
+  private static final DynamoDbItemCodec ITEM_CODEC = new DynamoDbItemCodec();
   private static final Map<String, AttributeValue> PLAINTEXT_ITEM = Map.of(
     "pk",
     AttributeValue.fromS("concurrency-partition-key"),

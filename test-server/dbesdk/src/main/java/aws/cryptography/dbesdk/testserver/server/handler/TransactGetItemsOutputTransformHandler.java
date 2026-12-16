@@ -27,12 +27,12 @@ public final class TransactGetItemsOutputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public TransactGetItemsOutputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -63,7 +63,7 @@ public final class TransactGetItemsOutputTransformHandler
                 software.amazon.awssdk.services.dynamodb.model.Get
                   .builder()
                   .tableName(get.getTableName())
-                  .key(itemCodec.toDdb(get.getKey()))
+                  .key(itemCodec.toDynamoDb(get.getKey()))
                   .build()
               )
               .build()
@@ -108,7 +108,7 @@ public final class TransactGetItemsOutputTransformHandler
       software.amazon.awssdk.services.dynamodb.model.ItemResponse.Builder builder =
         software.amazon.awssdk.services.dynamodb.model.ItemResponse.builder();
       if (response.hasItem()) {
-        builder.item(itemCodec.toDdb(response.getItem()));
+        builder.item(itemCodec.toDynamoDb(response.getItem()));
       }
       out.add(builder.build());
     }

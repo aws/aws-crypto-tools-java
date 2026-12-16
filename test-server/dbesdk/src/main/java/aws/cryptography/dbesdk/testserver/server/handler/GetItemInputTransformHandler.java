@@ -20,12 +20,12 @@ public final class GetItemInputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public GetItemInputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -46,7 +46,7 @@ public final class GetItemInputTransformHandler
         GetItemRequest sdkInput = GetItemRequest
           .builder()
           .tableName(wireInput.getTableName())
-          .key(itemCodec.toDdb(wireInput.getKey()))
+          .key(itemCodec.toDynamoDb(wireInput.getKey()))
           .build();
 
         GetItemRequest transformed = client.getItemInputTransform(sdkInput);

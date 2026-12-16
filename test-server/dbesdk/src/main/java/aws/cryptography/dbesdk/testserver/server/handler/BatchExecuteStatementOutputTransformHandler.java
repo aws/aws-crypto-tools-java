@@ -25,12 +25,12 @@ public final class BatchExecuteStatementOutputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public BatchExecuteStatementOutputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -103,7 +103,7 @@ public final class BatchExecuteStatementOutputTransformHandler
           .builder()
           .tableName(response.getTableName());
       if (response.getItem() != null) {
-        builder.item(itemCodec.toDdb(response.getItem()));
+        builder.item(itemCodec.toDynamoDb(response.getItem()));
       }
       out.add(builder.build());
     }

@@ -24,12 +24,12 @@ public final class UpdateItemOutputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public UpdateItemOutputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -51,7 +51,7 @@ public final class UpdateItemOutputTransformHandler
         UpdateItemRequest.Builder sdk = UpdateItemRequest
           .builder()
           .tableName(wire.getTableName())
-          .key(itemCodec.toDdb(wire.getKey()));
+          .key(itemCodec.toDynamoDb(wire.getKey()));
         if (wire.getUpdateExpression() != null) {
           sdk.updateExpression(wire.getUpdateExpression());
         }
@@ -69,14 +69,14 @@ public final class UpdateItemOutputTransformHandler
           !wire.getExpressionAttributeValues().isEmpty()
         ) {
           sdk.expressionAttributeValues(
-            itemCodec.toDdb(wire.getExpressionAttributeValues())
+            itemCodec.toDynamoDb(wire.getExpressionAttributeValues())
           );
         }
         UpdateItemRequest originalInput = sdk.build();
 
         UpdateItemResponse.Builder sdkOutput = UpdateItemResponse.builder();
         if (wireOutput.hasAttributes()) {
-          sdkOutput.attributes(itemCodec.toDdb(wireOutput.getAttributes()));
+          sdkOutput.attributes(itemCodec.toDynamoDb(wireOutput.getAttributes()));
         }
 
         UpdateItemResponse transformed = client.updateItemOutputTransform(

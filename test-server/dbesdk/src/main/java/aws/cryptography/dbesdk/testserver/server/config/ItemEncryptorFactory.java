@@ -270,7 +270,7 @@ public final class ItemEncryptorFactory {
     CryptographicMaterialsManager cmm
   ) {
     DefaultCmmConfig defaultCmm = cmm.getDefault();
-    RequiredEncryptionContextCmmConfig requiredEc =
+    RequiredEncryptionContextCmmConfig requiredEncryptionContext =
       cmm.getRequiredEncryptionContext();
     CachingCmmConfig caching = cmm.getCaching();
 
@@ -279,11 +279,11 @@ public final class ItemEncryptorFactory {
         buildKeyring(defaultCmm.getKeyring())
       );
     }
-    if (requiredEc != null) {
+    if (requiredEncryptionContext != null) {
       return RequiredEncryptionContextCryptographicMaterialsManager
         .builder()
-        .underlyingCmm(buildCmm(requiredEc.getUnderlyingCMM()))
-        .requiredEncryptionContextKeys(requiredEc.getRequiredEncryptionContextKeys())
+        .underlyingCmm(buildCmm(requiredEncryptionContext.getUnderlyingCMM()))
+        .requiredEncryptionContextKeys(requiredEncryptionContext.getRequiredEncryptionContextKeys())
         .build();
     }
     if (caching != null) {

@@ -81,7 +81,7 @@ public final class DbesdkTestServerHandlers {
     TransformsClientGuard transformsGuard = new TransformsClientGuard(
       transformsRegistry
     );
-    DdbItemCodec itemCodec = new DdbItemCodec();
+    DynamoDbItemCodec itemCodec = new DynamoDbItemCodec();
     WriteRequestCodec writeRequestCodec = new WriteRequestCodec(itemCodec);
     this.getEncryptedDataKeyDescription =
       new GetEncryptedDataKeyDescriptionHandler(wrapper, itemCodec);

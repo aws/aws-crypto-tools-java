@@ -21,12 +21,12 @@ public final class ScanInputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public ScanInputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -61,7 +61,7 @@ public final class ScanInputTransformHandler
           !wire.getExpressionAttributeValues().isEmpty()
         ) {
           sdk.expressionAttributeValues(
-            itemCodec.toDdb(wire.getExpressionAttributeValues())
+            itemCodec.toDynamoDb(wire.getExpressionAttributeValues())
           );
         }
 

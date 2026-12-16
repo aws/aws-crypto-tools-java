@@ -26,12 +26,12 @@ public final class BatchGetItemInputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public BatchGetItemInputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -63,7 +63,7 @@ public final class BatchGetItemInputTransformHandler
             >
           > keys = new ArrayList<>(table.getValue().getKeys().size());
           for (Map<String, AttributeValue> key : table.getValue().getKeys()) {
-            keys.add(itemCodec.toDdb(key));
+            keys.add(itemCodec.toDynamoDb(key));
           }
           sdkRequestItems.put(
             table.getKey(),

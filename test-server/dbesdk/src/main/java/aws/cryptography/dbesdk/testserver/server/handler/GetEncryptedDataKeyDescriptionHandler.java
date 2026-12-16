@@ -23,11 +23,11 @@ public final class GetEncryptedDataKeyDescriptionHandler
   implements GetEncryptedDataKeyDescriptionOperation {
 
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public GetEncryptedDataKeyDescriptionHandler(
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.wrapper = wrapper;
     this.itemCodec = itemCodec;
@@ -73,7 +73,7 @@ public final class GetEncryptedDataKeyDescriptionHandler
           bytes(header.header())
         );
         case EncryptedDataKeyDescriptionSource.ItemMember item -> EncryptedDataKeyDescription.fromItem(
-          itemCodec.toDdb(item.item())
+          itemCodec.toDynamoDb(item.item())
         );
         // An unknown member is a malformed request, so the caller gets a GenericServerError.
         default -> throw new IllegalArgumentException(

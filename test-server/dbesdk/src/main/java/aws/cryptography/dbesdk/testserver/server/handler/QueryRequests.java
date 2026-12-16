@@ -12,7 +12,7 @@ final class QueryRequests {
    * The table, key condition and filter expressions, and the name and value maps when they are
    * not empty.
    */
-  static QueryRequest toSdk(QueryInput wire, DdbItemCodec itemCodec) {
+  static QueryRequest toSdk(QueryInput wire, DynamoDbItemCodec itemCodec) {
     QueryRequest.Builder sdk = QueryRequest.builder().tableName(wire.getTableName());
     if (wire.getKeyConditionExpression() != null) {
       sdk.keyConditionExpression(wire.getKeyConditionExpression());
@@ -24,7 +24,7 @@ final class QueryRequests {
       sdk.expressionAttributeNames(wire.getExpressionAttributeNames());
     }
     if (wire.getExpressionAttributeValues() != null && !wire.getExpressionAttributeValues().isEmpty()) {
-      sdk.expressionAttributeValues(itemCodec.toDdb(wire.getExpressionAttributeValues()));
+      sdk.expressionAttributeValues(itemCodec.toDynamoDb(wire.getExpressionAttributeValues()));
     }
     return sdk.build();
   }

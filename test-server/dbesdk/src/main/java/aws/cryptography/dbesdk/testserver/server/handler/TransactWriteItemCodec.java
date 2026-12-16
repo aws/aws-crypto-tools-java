@@ -14,9 +14,9 @@ import aws.cryptography.dbesdk.testserver.server.model.Update;
  */
 final class TransactWriteItemCodec {
 
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
-  TransactWriteItemCodec(DdbItemCodec itemCodec) {
+  TransactWriteItemCodec(DynamoDbItemCodec itemCodec) {
     this.itemCodec = itemCodec;
   }
 
@@ -59,7 +59,7 @@ final class TransactWriteItemCodec {
     return software.amazon.awssdk.services.dynamodb.model.Put
       .builder()
       .tableName(put.getTableName())
-      .item(itemCodec.toDdb(put.getItem()))
+      .item(itemCodec.toDynamoDb(put.getItem()))
       .build();
   }
 
@@ -72,13 +72,13 @@ final class TransactWriteItemCodec {
       software.amazon.awssdk.services.dynamodb.model.Delete
         .builder()
         .tableName(delete.getTableName())
-        .key(itemCodec.toDdb(delete.getKey()))
+        .key(itemCodec.toDynamoDb(delete.getKey()))
         .conditionExpression(delete.getConditionExpression());
     if (delete.hasExpressionAttributeNames()) {
       sdk.expressionAttributeNames(delete.getExpressionAttributeNames());
     }
     if (delete.hasExpressionAttributeValues()) {
-      sdk.expressionAttributeValues(itemCodec.toDdb(delete.getExpressionAttributeValues()));
+      sdk.expressionAttributeValues(itemCodec.toDynamoDb(delete.getExpressionAttributeValues()));
     }
     return sdk.build();
   }
@@ -103,14 +103,14 @@ final class TransactWriteItemCodec {
       software.amazon.awssdk.services.dynamodb.model.Update
         .builder()
         .tableName(update.getTableName())
-        .key(itemCodec.toDdb(update.getKey()))
+        .key(itemCodec.toDynamoDb(update.getKey()))
         .updateExpression(update.getUpdateExpression())
         .conditionExpression(update.getConditionExpression());
     if (update.hasExpressionAttributeNames()) {
       sdk.expressionAttributeNames(update.getExpressionAttributeNames());
     }
     if (update.hasExpressionAttributeValues()) {
-      sdk.expressionAttributeValues(itemCodec.toDdb(update.getExpressionAttributeValues()));
+      sdk.expressionAttributeValues(itemCodec.toDynamoDb(update.getExpressionAttributeValues()));
     }
     return sdk.build();
   }
@@ -136,13 +136,13 @@ final class TransactWriteItemCodec {
       software.amazon.awssdk.services.dynamodb.model.ConditionCheck
         .builder()
         .tableName(check.getTableName())
-        .key(itemCodec.toDdb(check.getKey()))
+        .key(itemCodec.toDynamoDb(check.getKey()))
         .conditionExpression(check.getConditionExpression());
     if (check.hasExpressionAttributeNames()) {
       sdk.expressionAttributeNames(check.getExpressionAttributeNames());
     }
     if (check.hasExpressionAttributeValues()) {
-      sdk.expressionAttributeValues(itemCodec.toDdb(check.getExpressionAttributeValues()));
+      sdk.expressionAttributeValues(itemCodec.toDynamoDb(check.getExpressionAttributeValues()));
     }
     return sdk.build();
   }

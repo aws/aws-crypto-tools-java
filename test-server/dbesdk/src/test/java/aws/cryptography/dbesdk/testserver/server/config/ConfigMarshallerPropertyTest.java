@@ -95,7 +95,7 @@ class ConfigMarshallerPropertyTest {
           )
           .build()
       );
-    Arbitrary<CryptographicMaterialsManager> requiredEc = Combinators
+    Arbitrary<CryptographicMaterialsManager> requiredEncryptionContext = Combinators
       .combine(
         cmmAtDepth(depth - 1),
         Arbitraries.strings().alpha().ofMaxLength(8).list().ofMaxSize(3)
@@ -112,7 +112,7 @@ class ConfigMarshallerPropertyTest {
           )
           .build()
       );
-    return Arbitraries.oneOf(leaf, caching, requiredEc);
+    return Arbitraries.oneOf(leaf, caching, requiredEncryptionContext);
   }
 
   /** A keyring nested up to {@code depth} levels deep. */

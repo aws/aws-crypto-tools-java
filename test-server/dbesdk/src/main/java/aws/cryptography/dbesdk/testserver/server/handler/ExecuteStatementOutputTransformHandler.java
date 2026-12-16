@@ -26,12 +26,12 @@ public final class ExecuteStatementOutputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public ExecuteStatementOutputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -87,7 +87,7 @@ public final class ExecuteStatementOutputTransformHandler
       Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue>
     > out = new ArrayList<>(wire.size());
     for (Map<String, AttributeValue> item : wire) {
-      out.add(itemCodec.toDdb(item));
+      out.add(itemCodec.toDynamoDb(item));
     }
     return out;
   }

@@ -36,7 +36,7 @@ class GetEncryptedDataKeyDescriptionHandlerTest {
 
   private final GetEncryptedDataKeyDescriptionHandler handler = new GetEncryptedDataKeyDescriptionHandler(
     new OperationWrapper(),
-    new DdbItemCodec()
+    new DynamoDbItemCodec()
   );
 
   @Test

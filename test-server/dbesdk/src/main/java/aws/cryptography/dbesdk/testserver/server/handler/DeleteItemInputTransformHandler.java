@@ -22,12 +22,12 @@ public final class DeleteItemInputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public DeleteItemInputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -48,7 +48,7 @@ public final class DeleteItemInputTransformHandler
         DeleteItemRequest.Builder sdk = DeleteItemRequest
           .builder()
           .tableName(wire.getTableName())
-          .key(itemCodec.toDdb(wire.getKey()));
+          .key(itemCodec.toDynamoDb(wire.getKey()));
         if (wire.getConditionExpression() != null) {
           sdk.conditionExpression(wire.getConditionExpression());
         }
@@ -63,7 +63,7 @@ public final class DeleteItemInputTransformHandler
           !wire.getExpressionAttributeValues().isEmpty()
         ) {
           sdk.expressionAttributeValues(
-            itemCodec.toDdb(wire.getExpressionAttributeValues())
+            itemCodec.toDynamoDb(wire.getExpressionAttributeValues())
           );
         }
 

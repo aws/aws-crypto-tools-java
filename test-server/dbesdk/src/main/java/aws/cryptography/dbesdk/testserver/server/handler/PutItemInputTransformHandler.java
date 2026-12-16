@@ -22,12 +22,12 @@ public final class PutItemInputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public PutItemInputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -48,7 +48,7 @@ public final class PutItemInputTransformHandler
         PutItemRequest sdkInput = PutItemRequest
           .builder()
           .tableName(wireInput.getTableName())
-          .item(itemCodec.toDdb(wireInput.getItem()))
+          .item(itemCodec.toDynamoDb(wireInput.getItem()))
           .build();
 
         PutItemRequest transformed = client.putItemInputTransform(sdkInput);

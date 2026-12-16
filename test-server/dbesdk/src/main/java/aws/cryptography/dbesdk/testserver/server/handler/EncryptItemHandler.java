@@ -18,12 +18,12 @@ public final class EncryptItemHandler implements EncryptItemOperation {
 
   private final ClientIdGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public EncryptItemHandler(
     ClientIdGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -43,7 +43,7 @@ public final class EncryptItemHandler implements EncryptItemOperation {
           .builder()
           .encryptedItem(
             itemCodec.toModel(
-              client.encryptItem(itemCodec.toDdb(input.getPlaintextItem()))
+              client.encryptItem(itemCodec.toDynamoDb(input.getPlaintextItem()))
             )
           )
           .build();

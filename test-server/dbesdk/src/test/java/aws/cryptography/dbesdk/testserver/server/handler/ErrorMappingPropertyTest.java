@@ -87,7 +87,7 @@ class ErrorMappingPropertyTest {
     OperationWrapper wrapper,
     String clientId
   ) {
-    DdbItemCodec itemCodec = new DdbItemCodec();
+    DynamoDbItemCodec itemCodec = new DynamoDbItemCodec();
     Map<String, AttributeValue> item = Map.of(
       "k",
       AttributeValue.fromS("payload")

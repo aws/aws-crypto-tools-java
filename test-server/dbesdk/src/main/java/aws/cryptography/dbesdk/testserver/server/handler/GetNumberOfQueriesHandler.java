@@ -17,9 +17,9 @@ public final class GetNumberOfQueriesHandler implements GetNumberOfQueriesOperat
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
-  public GetNumberOfQueriesHandler(TransformsClientGuard guard, OperationWrapper wrapper, DdbItemCodec itemCodec) {
+  public GetNumberOfQueriesHandler(TransformsClientGuard guard, OperationWrapper wrapper, DynamoDbItemCodec itemCodec) {
     this.guard = guard;
     this.wrapper = wrapper;
     this.itemCodec = itemCodec;

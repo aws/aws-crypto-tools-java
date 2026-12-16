@@ -39,7 +39,7 @@ class ClientIdGuardPropertyTest {
     ClientRegistry registry = new ClientRegistry();
     OperationWrapper wrapper = new OperationWrapper();
     ClientIdGuard guard = new ClientIdGuard(registry);
-    DdbItemCodec itemCodec = new DdbItemCodec();
+    DynamoDbItemCodec itemCodec = new DynamoDbItemCodec();
 
     // A canary client that must never be touched by an unknown-id request.
     ControllableDbesdkClient canary = ControllableDbesdkClient.succeeding();
@@ -80,7 +80,7 @@ class ClientIdGuardPropertyTest {
     Op operation,
     ClientIdGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec,
+    DynamoDbItemCodec itemCodec,
     String id
   ) {
     Map<String, AttributeValue> item = Map.of("k", AttributeValue.fromS("v"));

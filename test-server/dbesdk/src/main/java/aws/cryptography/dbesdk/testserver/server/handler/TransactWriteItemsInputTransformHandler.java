@@ -29,7 +29,7 @@ public final class TransactWriteItemsInputTransformHandler
   public TransactWriteItemsInputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;

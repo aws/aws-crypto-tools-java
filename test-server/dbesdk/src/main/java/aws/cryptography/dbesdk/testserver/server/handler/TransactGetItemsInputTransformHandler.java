@@ -24,12 +24,12 @@ public final class TransactGetItemsInputTransformHandler
 
   private final TransformsClientGuard guard;
   private final OperationWrapper wrapper;
-  private final DdbItemCodec itemCodec;
+  private final DynamoDbItemCodec itemCodec;
 
   public TransactGetItemsInputTransformHandler(
     TransformsClientGuard guard,
     OperationWrapper wrapper,
-    DdbItemCodec itemCodec
+    DynamoDbItemCodec itemCodec
   ) {
     this.guard = guard;
     this.wrapper = wrapper;
@@ -94,7 +94,7 @@ public final class TransactGetItemsInputTransformHandler
         software.amazon.awssdk.services.dynamodb.model.Get
           .builder()
           .tableName(get.getTableName())
-          .key(itemCodec.toDdb(get.getKey()))
+          .key(itemCodec.toDynamoDb(get.getKey()))
           .build()
       )
       .build();

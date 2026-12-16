@@ -37,7 +37,7 @@ class GetNumberOfQueriesHandlerTest {
   private final GetNumberOfQueriesHandler handler = new GetNumberOfQueriesHandler(
     new TransformsClientGuard(registry),
     new OperationWrapper(),
-    new DdbItemCodec()
+    new DynamoDbItemCodec()
   );
 
   private String client(int partitions, int maximum) {

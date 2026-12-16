@@ -75,14 +75,14 @@ public final class ConfigValidator {
       );
     }
     DefaultCmmConfig def = cmm.getDefault();
-    RequiredEncryptionContextCmmConfig req = cmm.getRequiredEncryptionContext();
+    RequiredEncryptionContextCmmConfig requiredContext = cmm.getRequiredEncryptionContext();
     CachingCmmConfig caching = cmm.getCaching();
 
     int set = 0;
     if (def != null) {
       set++;
     }
-    if (req != null) {
+    if (requiredContext != null) {
       set++;
     }
     if (caching != null) {
@@ -98,8 +98,8 @@ public final class ConfigValidator {
 
     if (def != null) {
       validateKeyring(def.getKeyring());
-    } else if (req != null) {
-      validateCmm(req.getUnderlyingCMM());
+    } else if (requiredContext != null) {
+      validateCmm(requiredContext.getUnderlyingCMM());
     } else {
       validateCmm(caching.getUnderlyingCMM());
     }
