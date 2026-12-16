@@ -6416,6 +6416,97 @@
       "component": "D117-D121-D122-Followups",
       "status": "TRUSTED",
       "probe": "Z3 null ignored; failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "theMessageIsTheServicesTextWithoutTheSdksDiagnostics",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P1 (getMessage()) and P3 (raw message first): failed both"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "withoutTheServicesTextTheMessageIsTheSdksRawMessage",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P1 and P2 (fallback getMessage()): failed both"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "withoutAnyTextTheMessageIsTheSuffixAlone",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P1 and P2: failed both"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "errorCodes",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P1 (getMessage()): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/KmsKeyringsNativeApiTest.java",
+      "test": "kmsFailuresHaveAKindAndTheSdkCause",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P1 (getMessage()): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keystore/DynamoDbKeyStoreTest.java",
+      "test": "failureKinds",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P1 (getMessage()): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "aBlankServiceTextIsReplacedByTheSdksRawMessage",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P4 (blank check dropped), P1, P5: failed each"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "withoutErrorDetailsTheMessageIsTheSdksRawMessage",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P5 (no raw-message fallback): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "clientFailuresWithoutATransportCause",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P6 (client-failure message null): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "aBlankServiceTextIsReplacedByTheSdksRawMessage",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P8 (blank as trim(), U+3000 kept): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/internal/AwsErrorsTest.java",
+      "test": "withoutErrorDetailsTheMessageIsTheSdksRawMessage",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P7 (getMessage() fallback, attempt count appended): failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/materialproviders/keystore/DynamoDbKeyStoreTest.java",
+      "test": "failureKinds",
+      "component": "D108-UndecoratedAwsMessage",
+      "status": "TRUSTED",
+      "probe": "D108 P9 (wrong text for TransactionCanceledException): failed; expected text is the fake literal"
+    },
+    {
+      "path": "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "materialsManagerFailuresBecomeTheSameKind",
+      "component": "D109-StructuredEncryptionErrorCode",
+      "status": "TRUSTED",
+      "probe": "D109 Q1, Q2 (code not copied), Q3: failed each"
     }
   ]
 }

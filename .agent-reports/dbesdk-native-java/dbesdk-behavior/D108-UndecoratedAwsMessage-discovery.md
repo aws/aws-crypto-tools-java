@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: MPL origin/main 9a450ab61 (no .dfy or .smithy change since dab800a2); the Dafny-era Java copies the KMS SDK exception's `getMessage()` (`ComAmazonawsKms/.../internaldafny/ToDafny.java` 3989-3992).
+- [x] 2. Smithy model: no error-message member changes; message text is not a parity requirement (dbesdk-java-api-conventions §5).
+- [x] 3. .dfy read: no Dafny code changes behavior here; message composition is native-only.
+- [x] 4. Contracts: kind, cause, service, resource, error code, request ID unchanged.
+- [x] 5. Tests: AwsErrorsTest (five new message tests, two changed), KmsKeyringsNativeApiTest, DynamoDbKeyStoreTest.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: a blank service text falls back to `rawMessage()` (JSON unmarshaller sets "Service returned error code <code>"); blank as the SDK's `StringUtils.isBlank`.
+- [x] 8. Non-goals: client-side and transport failures keep `getMessage()`; the old-API adapter keeps the SDK's decorated text.
+- [x] 9. Spec written: D108-UndecoratedAwsMessage.md.
+- [x] 10. Source pointers: in the spec.
+- [x] 11. Decisions: D-108 approved; the blank fallback goes beyond its literal wording (reported to the operator); none new.

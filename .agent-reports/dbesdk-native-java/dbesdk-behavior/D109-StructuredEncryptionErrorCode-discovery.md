@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main b2ae6f06 (no .dfy or .smithy change since 2c5c6d2e); `StructuredEncryption.smithy` error is message-only.
+- [x] 2. Smithy model: no error-code member; native-only accessor.
+- [x] 3. .dfy read: no Dafny behavior involved.
+- [x] 4. Contracts: kind, message, cause, service, resource, request ID, retryable unchanged.
+- [x] 5. Tests: CmmMaterialResolverRoundTripTest (the only reader; covers present and empty codes across every MPL kind).
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: the builder setter is renamed with the accessor.
+- [x] 8. Non-goals: service(), resource(), requestId() stay nullable (not part of D-109; listed for the operator).
+- [x] 9. Spec written: D109-StructuredEncryptionErrorCode.md.
+- [x] 10. Source pointers: in the spec.
+- [x] 11. Decisions: D-109 approved; one new question (the other three accessors) listed, not built.
