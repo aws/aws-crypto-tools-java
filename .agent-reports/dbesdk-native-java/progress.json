@@ -631,8 +631,8 @@
         "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
         "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconKeyDerivationTest.java"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-16T00:40:09Z"
+      "status": "done",
+      "updated": "2026-12-16T00:59:28Z"
     },
     "NativeMplKinds": {
       "attempts": {},
