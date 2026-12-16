@@ -249,6 +249,18 @@
       "status": "done",
       "updated": "2026-12-01T20:02:05Z"
     },
+    "ConverterRename": {
+      "attempts": {},
+      "base": "34f010f50f1888f537dea8b224a6d554ebd2d8f6",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "dbesdk/src/test/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-16T21:32:43Z"
+    },
     "CustomComponentErrors": {
       "attempts": {},
       "base": "b218a4cd9442e99086d77641ffb7b9b3f5449778",

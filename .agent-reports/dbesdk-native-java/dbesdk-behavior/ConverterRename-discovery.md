@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06 (fetched 2026-12-16, run 2026-12-16-3).
+- [x] 2. Smithy models: the converter is not a Smithy shape.
+- [x] 3. .dfy files: `DynamoToStruct.dfy`, cited by name; no behavior ported.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: renamed with the class; the ledger entries follow the new paths.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: Dafny file citations keep the old name (§1).
+- [x] 8. Non-goals: method names unchanged.
+- [x] 9. Spec written: ConverterRename.md.
+- [x] 10. Source pointers: `dbesdk/.../dynamodb/DynamoDbStructuredConverter.java`.
+- [x] 11. Decisions: D-136 approved; none new.
