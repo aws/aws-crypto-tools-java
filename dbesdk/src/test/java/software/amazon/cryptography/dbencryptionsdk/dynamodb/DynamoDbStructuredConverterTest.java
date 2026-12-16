@@ -313,7 +313,8 @@ class DynamoDbStructuredConverterTest {
   void valueNestedToTheDepthLimitRoundTripsAndOneDeeperIsRejected() {
     AttributeValue atLimit = alternatingNesting(31);
     AttributeValue overLimit = alternatingNesting(32);
-    assertEquals(atLimit, DynamoDbStructuredConverter.structuredToAttribute(DynamoDbStructuredConverter.attributeToStructured(atLimit)));
+    Terminal encoded = DynamoDbStructuredConverter.attributeToStructured(atLimit);
+    assertEquals(atLimit, DynamoDbStructuredConverter.structuredToAttribute(encoded));
     InvalidItemException thrown = assertThrowsExactly(
       InvalidItemException.class,
       () -> DynamoDbStructuredConverter.attributeToStructured(overLimit)

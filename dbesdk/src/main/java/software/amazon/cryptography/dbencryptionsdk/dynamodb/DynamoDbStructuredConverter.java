@@ -23,9 +23,9 @@ import software.amazon.cryptography.structuredencryption.internal.Terminal;
 import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
 
 /**
- * DynamoDB attribute serialization (DynamoToStruct.dfy): converts a
- * DynamoDB {@link AttributeValue} to/from a StructuredEncryption {@link Terminal}
- * (value bytes + a 2-byte type id).
+ * Converts DynamoDB items and attributes to and from StructuredEncryption's structured data
+ * (DynamoToStruct.dfy): an item becomes a map of {@link Terminal}s, and each {@link AttributeValue}
+ * becomes one terminal (value bytes + a 2-byte type id).
  *
  * <p>Top-level values carry no length/type prefix (the type id travels on the
  * terminal); every nested element inside a set, list, or map is prefixed with

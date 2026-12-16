@@ -96,7 +96,8 @@ class DynamoDbStructuredConverterItemLayerTest {
     Map<String, Terminal> s = new LinkedHashMap<>();
     s.put("enc", DynamoDbStructuredConverter.attributeToStructured(bin(1, 2, 3))); // stands in for ciphertext
     s.put("sign", DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromN("7")));
-    s.put("aws_dbe_head", DynamoDbStructuredConverter.attributeToStructured(bin(9, 9))); // added by SE, not in original
+    // Added by StructuredEncryption, not in the original item.
+    s.put("aws_dbe_head", DynamoDbStructuredConverter.attributeToStructured(bin(9, 9)));
 
     Map<String, AttributeValue> item = DynamoDbStructuredConverter.structuredToItemEncrypt(
       s,
