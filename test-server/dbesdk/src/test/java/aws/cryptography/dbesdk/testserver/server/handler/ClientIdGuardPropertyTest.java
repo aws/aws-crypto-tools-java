@@ -25,7 +25,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  */
 class ClientIdGuardPropertyTest {
 
-  private enum Op {
+  private enum Operation {
     ENCRYPT,
     DECRYPT,
   }
@@ -33,7 +33,7 @@ class ClientIdGuardPropertyTest {
   // Feature: dbesdk-test-server, Property 5: Missing or unknown ClientId is rejected without side effects
   @Property(tries = 200, generation = GenerationMode.RANDOMIZED)
   void missingOrUnknownClientIdIsRejectedWithoutSideEffects(
-    @ForAll("ops") Op operation,
+    @ForAll("operations") Operation operation,
     @ForAll("unknownIds") String unknownId
   ) {
     ClientRegistry registry = new ClientRegistry();
@@ -77,7 +77,7 @@ class ClientIdGuardPropertyTest {
   }
 
   private static Throwable runExpectingThrow(
-    Op operation,
+    Operation operation,
     ClientIdGuard guard,
     OperationWrapper wrapper,
     DynamoDbItemCodec itemCodec,
@@ -115,8 +115,8 @@ class ClientIdGuardPropertyTest {
   }
 
   @Provide
-  Arbitrary<Op> ops() {
-    return Arbitraries.of(Op.class);
+  Arbitrary<Operation> operations() {
+    return Arbitraries.of(Operation.class);
   }
 
   @Provide

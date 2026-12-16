@@ -30,7 +30,7 @@ class QueryBeaconizerTest {
   }
 
   @Test
-  void equalityRewritesAttrToBeaconNameAndBeaconizesValue() {
+  void equalityRewritesAttributeToBeaconNameAndBeaconizesValue() {
     StandardBeaconHasher foo = StandardBeaconHasher.create("foo", 24, "foo", false, 0);
     BeaconVersion version = BeaconVersion.of(List.of(foo));
     MaybeKeyMap keys = keysFor(version);

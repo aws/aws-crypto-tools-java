@@ -18,7 +18,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Exp
 
 class ExpressionEvaluatorTest {
 
-  private static boolean eval(
+  private static boolean evaluate(
     String expression,
     Map<String, AttributeValue> item,
     Map<String, String> names,
@@ -67,10 +67,10 @@ class ExpressionEvaluatorTest {
   void equalityMatchesAndMismatches() {
     Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromS("red"));
     assertTrue(
-      eval("a = :x", item, null, Map.of(":x", AttributeValue.fromS("red")))
+      evaluate("a = :x", item, null, Map.of(":x", AttributeValue.fromS("red")))
     );
     assertFalse(
-      eval("a = :x", item, null, Map.of(":x", AttributeValue.fromS("blue")))
+      evaluate("a = :x", item, null, Map.of(":x", AttributeValue.fromS("blue")))
     );
   }
 
@@ -79,10 +79,10 @@ class ExpressionEvaluatorTest {
     // "10" > "9" numerically; a lexical compare would make "10" < "9" (since '1' < '9').
     Map<String, AttributeValue> item = Map.of("n", AttributeValue.fromN("10"));
     assertTrue(
-      eval("n > :v", item, null, Map.of(":v", AttributeValue.fromN("9")))
+      evaluate("n > :v", item, null, Map.of(":v", AttributeValue.fromN("9")))
     );
     assertFalse(
-      eval("n < :v", item, null, Map.of(":v", AttributeValue.fromN("9")))
+      evaluate("n < :v", item, null, Map.of(":v", AttributeValue.fromN("9")))
     );
   }
 
@@ -100,8 +100,8 @@ class ExpressionEvaluatorTest {
       ":z",
       AttributeValue.fromS("z")
     );
-    assertFalse(eval("a = :x AND b = :z", item, null, values));
-    assertTrue(eval("a = :x OR b = :z", item, null, values));
+    assertFalse(evaluate("a = :x AND b = :z", item, null, values));
+    assertTrue(evaluate("a = :x OR b = :z", item, null, values));
   }
 
   @Test
@@ -111,7 +111,7 @@ class ExpressionEvaluatorTest {
       AttributeValue.fromS("hello")
     );
     assertTrue(
-      eval(
+      evaluate(
         "begins_with(a, :p)",
         item,
         null,
@@ -119,7 +119,7 @@ class ExpressionEvaluatorTest {
       )
     );
     assertFalse(
-      eval(
+      evaluate(
         "begins_with(a, :p)",
         item,
         null,
@@ -137,9 +137,9 @@ class ExpressionEvaluatorTest {
       ":hi",
       AttributeValue.fromN("10")
     );
-    assertTrue(eval("n BETWEEN :lo AND :hi", item, null, values));
+    assertTrue(evaluate("n BETWEEN :lo AND :hi", item, null, values));
     assertFalse(
-      eval(
+      evaluate(
         "n BETWEEN :lo AND :hi",
         Map.of("n", AttributeValue.fromN("11")),
         null,
@@ -157,9 +157,9 @@ class ExpressionEvaluatorTest {
       ":y",
       AttributeValue.fromS("g")
     );
-    assertTrue(eval("a IN (:x, :y)", item, null, values));
+    assertTrue(evaluate("a IN (:x, :y)", item, null, values));
     assertFalse(
-      eval(
+      evaluate(
         "a IN (:x, :y)",
         Map.of("a", AttributeValue.fromS("z")),
         null,
@@ -171,10 +171,10 @@ class ExpressionEvaluatorTest {
   @Test
   void attributeExistsAndNotExistsReflectPresence() {
     Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromS("x"));
-    assertTrue(eval("attribute_exists(a)", item, null, Map.of()));
-    assertFalse(eval("attribute_exists(b)", item, null, Map.of()));
-    assertTrue(eval("attribute_not_exists(b)", item, null, Map.of()));
-    assertFalse(eval("attribute_not_exists(a)", item, null, Map.of()));
+    assertTrue(evaluate("attribute_exists(a)", item, null, Map.of()));
+    assertFalse(evaluate("attribute_exists(b)", item, null, Map.of()));
+    assertTrue(evaluate("attribute_not_exists(b)", item, null, Map.of()));
+    assertFalse(evaluate("attribute_not_exists(a)", item, null, Map.of()));
   }
 
   @Test
@@ -184,7 +184,7 @@ class ExpressionEvaluatorTest {
       AttributeValue.fromS("v")
     );
     assertTrue(
-      eval(
+      evaluate(
         "#n = :x",
         item,
         Map.of("#n", "realField"),
@@ -215,16 +215,16 @@ class ExpressionEvaluatorTest {
       ":z",
       AttributeValue.fromS("z")
     );
-    assertTrue(eval("(a = :x OR b = :y) AND c = :z", item, null, values));
+    assertTrue(evaluate("(a = :x OR b = :y) AND c = :z", item, null, values));
   }
 
   @Test
   void anInvalidNumberInTheFilterValuesIsAnUnsupportedRequest() {
     Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromN("1"));
-    assertTrue(eval("a < :v", item, null, Map.of(":v", AttributeValue.fromN("2"))));
+    assertTrue(evaluate("a < :v", item, null, Map.of(":v", AttributeValue.fromN("2"))));
     UnsupportedRequestException thrown = assertThrowsExactly(
       UnsupportedRequestException.class,
-      () -> eval("a < :v", item, null, Map.of(":v", AttributeValue.fromN("1x")))
+      () -> evaluate("a < :v", item, null, Map.of(":v", AttributeValue.fromN("1x")))
     );
     assertEquals("Invalid character in number.", thrown.getMessage());
     assertInstanceOf(InvalidItemException.class, thrown.getCause());
@@ -235,7 +235,7 @@ class ExpressionEvaluatorTest {
     // A dangling operator leaves the stack malformed.
     assertThrows(
       UnsupportedRequestException.class,
-      () -> eval("a = ", Map.of("a", AttributeValue.fromS("x")), null, Map.of())
+      () -> evaluate("a = ", Map.of("a", AttributeValue.fromS("x")), null, Map.of())
     );
   }
 }

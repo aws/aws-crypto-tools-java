@@ -777,20 +777,20 @@ class DynamoDbEncryptionTransformsTest {
 
   @Test
   void conditionExtractorSkipsAttributeExistsOperand() {
-    List<String> attrs = ConditionExpressionParser.extractAttributes(
+    List<String> attributes = ConditionExpressionParser.extractAttributes(
       "attribute_exists(#a) AND #b = :v",
       Map.of("#a", "aa", "#b", "bb")
     );
-    assertEquals(List.of("bb"), attrs);
+    assertEquals(List.of("bb"), attributes);
   }
 
   @Test
   void updateExtractorChopsToRootAndResolvesName() {
-    List<String> attrs = UpdateExpressionParser.extractAttributes(
+    List<String> attributes = UpdateExpressionParser.extractAttributes(
       "SET #a.b = :v",
       Map.of("#a", "root")
     );
-    assertEquals(List.of("root"), attrs);
+    assertEquals(List.of("root"), attributes);
   }
 
   private static DynamoDbEncryptionTransforms clientWithSearch(

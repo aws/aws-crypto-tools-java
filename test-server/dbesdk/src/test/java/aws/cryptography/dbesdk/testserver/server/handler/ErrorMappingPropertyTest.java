@@ -25,7 +25,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  */
 class ErrorMappingPropertyTest {
 
-  private enum Op {
+  private enum Operation {
     ENCRYPT,
     DECRYPT,
   }
@@ -33,7 +33,7 @@ class ErrorMappingPropertyTest {
   // Feature: dbesdk-test-server, Property 8: Errors are mapped by origin
   @Property(tries = 200, generation = GenerationMode.RANDOMIZED)
   void errorsAreMappedByOrigin(
-    @ForAll("ops") Op operation,
+    @ForAll("operations") Operation operation,
     @ForAll boolean dbeOrigin,
     @ForAll("messages") String message
   ) {
@@ -82,7 +82,7 @@ class ErrorMappingPropertyTest {
   }
 
   private static Throwable runExpectingThrow(
-    Op operation,
+    Operation operation,
     ClientIdGuard guard,
     OperationWrapper wrapper,
     String clientId
@@ -121,8 +121,8 @@ class ErrorMappingPropertyTest {
   }
 
   @Provide
-  Arbitrary<Op> ops() {
-    return Arbitraries.of(Op.class);
+  Arbitrary<Operation> operations() {
+    return Arbitraries.of(Operation.class);
   }
 
   @Provide

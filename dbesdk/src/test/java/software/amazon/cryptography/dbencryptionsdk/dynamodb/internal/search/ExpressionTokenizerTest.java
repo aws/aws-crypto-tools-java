@@ -14,7 +14,7 @@ class ExpressionTokenizerTest {
   }
 
   @Test
-  void classifiesAttrsValuesAndOperators() {
+  void classifiesAttributesValuesAndOperators() {
     List<Token> tokens = ExpressionTokenizer.parse("#a = :v AND b < :w");
 
     assertEquals(

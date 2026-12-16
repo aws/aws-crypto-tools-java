@@ -224,7 +224,7 @@ class BeaconVersionTest {
     // A compound beacon with only signed parts is not encrypted: it is signed into the
     // item before encryption as <name> (no aws_dbe_b_ prefix), from plaintext part
     // values, and is excluded from the encrypted pass.
-    CompoundBeaconAssembler sigComp = CompoundBeaconAssembler.create(
+    CompoundBeaconAssembler signedCompoundBeacon = CompoundBeaconAssembler.create(
       "sigComp",
       '.',
       List.of(
@@ -234,7 +234,7 @@ class BeaconVersionTest {
       List.of()
     );
     BeaconVersion version = BeaconVersion.create(
-      List.of(new Beacon.Compound(sigComp)),
+      List.of(new Beacon.Compound(signedCompoundBeacon)),
       Map.of()
     );
     Map<String, AttributeValue> item = Map.of(
