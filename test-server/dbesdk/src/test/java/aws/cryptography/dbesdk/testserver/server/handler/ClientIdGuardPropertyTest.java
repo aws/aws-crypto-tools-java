@@ -4,6 +4,7 @@ package aws.cryptography.dbesdk.testserver.server.handler;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import aws.cryptography.dbesdk.testserver.server.error.OperationWrapper;
@@ -58,11 +59,18 @@ class ClientIdGuardPropertyTest {
       unknownId
     );
 
-    // (3.9, P5) absent/empty/unknown ClientId -> GenericServerError.
+    // (3.9, P5) absent/empty/unknown ClientId -> GenericServerError. The wrapper turns any
+    // failure into a GenericServerError, so the guard itself must throw it: a guard that
+    // returned null would fail later with another exception and still pass the first check.
     assertInstanceOf(
       GenericServerError.class,
       thrown,
       "a missing or unknown ClientId must yield a GenericServerError"
+    );
+    assertThrows(
+      GenericServerError.class,
+      () -> guard.resolve(unknownId),
+      "the guard must reject a missing or unknown ClientId itself"
     );
     // No DBE operation is performed ...
     assertEquals(
