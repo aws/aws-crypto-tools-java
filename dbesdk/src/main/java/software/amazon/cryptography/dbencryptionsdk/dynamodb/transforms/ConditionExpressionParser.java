@@ -21,19 +21,19 @@ final class ConditionExpressionParser {
   private ConditionExpressionParser() {}
 
   static List<String> extractAttributes(
-    String expr,
+    String expression,
     Map<String, String> names
   ) {
-    List<Token> tokens = ExpressionTokenizer.parse(expr);
+    List<Token> tokens = ExpressionTokenizer.parse(expression);
     List<String> out = new ArrayList<>();
     int tokensUntilSkip = -1;
     for (Token t : tokens) {
       if (isSpecial(t)) {
         tokensUntilSkip = 1;
-      } else if (t instanceof Token.Attr && tokensUntilSkip == 0) {
+      } else if (t instanceof Token.Attribute && tokensUntilSkip == 0) {
         tokensUntilSkip = -1;
-      } else if (t instanceof Token.Attr attr) {
-        out.add(resolve(attr.s(), names));
+      } else if (t instanceof Token.Attribute attribute) {
+        out.add(resolve(attribute.s(), names));
         tokensUntilSkip = -1;
       } else {
         tokensUntilSkip = tokensUntilSkip - 1;

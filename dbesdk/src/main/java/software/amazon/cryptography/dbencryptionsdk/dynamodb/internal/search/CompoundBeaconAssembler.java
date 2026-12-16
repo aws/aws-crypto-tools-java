@@ -204,7 +204,7 @@ public final class CompoundBeaconAssembler {
     Map<String, byte[]> hmacKeys,
     int partition
   ) {
-    StringBuilder acc = new StringBuilder();
+    StringBuilder accumulator = new StringBuilder();
     boolean any = false;
     for (ConstructorPart constructorPart : constructor) {
       BeaconPart part = constructorPart.part();
@@ -227,9 +227,9 @@ public final class CompoundBeaconAssembler {
           ? part.prefix() + value
           : part.partValue(value, hmacKeys, partition);
         if (any) {
-          acc.append(split);
+          accumulator.append(split);
         }
-        acc.append(partValue);
+        accumulator.append(partValue);
         any = true;
       } else if (constructorPart.required()) {
         return Optional.empty();
@@ -241,7 +241,7 @@ public final class CompoundBeaconAssembler {
         .message("Internal Error : Empty beacon created.")
         .build();
     }
-    return Optional.of(acc.toString());
+    return Optional.of(accumulator.toString());
   }
 
   // A value's prefix must identify exactly one part, so no prefix may be a prefix of
@@ -416,7 +416,7 @@ public final class CompoundBeaconAssembler {
       if (
         part instanceof
         BeaconPart.Signed signed &&
-        signed.loc().rootKey().equals(keyIdField)
+        signed.location().rootKey().equals(keyIdField)
       ) {
         if (keyPart != null) {
           return Optional.empty();

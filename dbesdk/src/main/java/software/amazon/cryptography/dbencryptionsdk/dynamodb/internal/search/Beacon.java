@@ -37,7 +37,7 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
    * @param hmacKeys per-beacon HMAC keys, or {@code null} for the keyless plaintext value
    *                 (the form signed into the item before encryption)
    */
-  Optional<AttributeValue> attrHash(
+  Optional<AttributeValue> attributeHash(
     Map<String, AttributeValue> item,
     Map<String, VirtualFieldEvaluator> virtualFields,
     Map<String, byte[]> hmacKeys,
@@ -101,7 +101,7 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
     }
 
     @Override
-    public Optional<AttributeValue> attrHash(
+    public Optional<AttributeValue> attributeHash(
       Map<String, AttributeValue> item,
       Map<String, VirtualFieldEvaluator> virtualFields,
       Map<String, byte[]> hmacKeys,
@@ -186,7 +186,7 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
     }
 
     @Override
-    public Optional<AttributeValue> attrHash(
+    public Optional<AttributeValue> attributeHash(
       Map<String, AttributeValue> item,
       Map<String, VirtualFieldEvaluator> virtualFields,
       Map<String, byte[]> hmacKeys,

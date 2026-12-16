@@ -19,12 +19,12 @@ public final class ExpressionTokenizer {
   private ExpressionTokenizer() {}
 
   /** One parsed token (Dafny {@code Token}). */
-  public sealed interface Token permits Token.Attr, Token.Value, Token.Symbol {
+  public sealed interface Token permits Token.Attribute, Token.Value, Token.Symbol {
     /** The token's source text (Dafny {@code TokenToString}). */
     String text();
 
     /** An attribute reference: a bare name, a {@code #name} placeholder, or a document path. */
-    record Attr(String s, TermLoc loc) implements Token {
+    record Attribute(String s, TerminalLocation location) implements Token {
       @Override
       public String text() {
         return s;
@@ -76,16 +76,16 @@ public final class ExpressionTokenizer {
   }
 
   /** Tokenize an expression (Dafny {@code ParseExpr}); an unrecognized character ends parsing. */
-  public static List<Token> parse(String expr) {
+  public static List<Token> parse(String expression) {
     List<Token> tokens = new ArrayList<>();
-    int pos = 0;
-    while (pos < expr.length()) {
-      Lexed lexed = findIndexToken(expr, pos);
-      if (lexed.len <= 0) {
+    int position = 0;
+    while (position < expression.length()) {
+      Lexed lexed = findIndexToken(expression, position);
+      if (lexed.length <= 0) {
         break;
       }
       tokens.add(lexed.token);
-      pos += lexed.len;
+      position += lexed.length;
     }
     return tokens;
   }
@@ -102,41 +102,41 @@ public final class ExpressionTokenizer {
     return out.toString();
   }
 
-  private record Lexed(int len, Token token) {}
+  private record Lexed(int length, Token token) {}
 
   // The next token and the characters it consumes (Dafny FindIndexToken). A zero length
   // means "stop" (end of input or an unrecognized character).
   // Leading spaces count toward the token that follows them. They are skipped in a loop, not one
   // call per space, so a long run of spaces can't overflow the stack.
-  private static Lexed findIndexToken(String s, int pos) {
+  private static Lexed findIndexToken(String s, int position) {
     int n = s.length();
     int spaces = 0;
-    while (pos + spaces < n && s.charAt(pos + spaces) == ' ') {
+    while (position + spaces < n && s.charAt(position + spaces) == ' ') {
       spaces++;
     }
     if (spaces > 0) {
-      Lexed next = pos + spaces < n ? findIndexToken(s, pos + spaces) : stop();
-      return next.len == 0 ? next : new Lexed(next.len + spaces, next.token);
+      Lexed next = position + spaces < n ? findIndexToken(s, position + spaces) : stop();
+      return next.length == 0 ? next : new Lexed(next.length + spaces, next.token);
     }
-    char ch = s.charAt(pos);
-    int remaining = n - pos;
-    if (ch == '(') {
+    char character = s.charAt(position);
+    int remaining = n - position;
+    if (character == '(') {
       return new Lexed(1, Token.Symbol.OPEN);
     }
-    if (ch == ')') {
+    if (character == ')') {
       return new Lexed(1, Token.Symbol.CLOSE);
     }
-    if (ch == ',') {
+    if (character == ',') {
       return new Lexed(1, Token.Symbol.COMMA);
     }
-    if (ch == '=') {
+    if (character == '=') {
       return new Lexed(1, Token.Symbol.EQ);
     }
-    if (ch == '<') {
+    if (character == '<') {
       if (remaining == 1) {
         return new Lexed(1, Token.Symbol.LT);
       }
-      char next = s.charAt(pos + 1);
+      char next = s.charAt(position + 1);
       if (next == '=') {
         return new Lexed(2, Token.Symbol.LE);
       }
@@ -144,60 +144,60 @@ public final class ExpressionTokenizer {
         ? new Lexed(2, Token.Symbol.NE)
         : new Lexed(1, Token.Symbol.LT);
     }
-    if (ch == '>') {
+    if (character == '>') {
       if (remaining == 1) {
         return new Lexed(1, Token.Symbol.GT);
       }
-      return s.charAt(pos + 1) == '='
+      return s.charAt(position + 1) == '='
         ? new Lexed(2, Token.Symbol.GE)
         : new Lexed(1, Token.Symbol.GT);
     }
-    if (prefixLower("in", s, pos)) {
+    if (prefixLower("in", s, position)) {
       return new Lexed(2, Token.Symbol.IN);
     }
-    if (prefixLower("between", s, pos)) {
+    if (prefixLower("between", s, position)) {
       return new Lexed(7, Token.Symbol.BETWEEN);
     }
-    if (prefixLower("and", s, pos)) {
+    if (prefixLower("and", s, position)) {
       return new Lexed(3, Token.Symbol.AND);
     }
-    if (prefixLower("or", s, pos)) {
+    if (prefixLower("or", s, position)) {
       return new Lexed(2, Token.Symbol.OR);
     }
-    if (prefixLower("not", s, pos)) {
+    if (prefixLower("not", s, position)) {
       return new Lexed(3, Token.Symbol.NOT);
     }
-    if (prefixLower("attribute_not_exists", s, pos)) {
+    if (prefixLower("attribute_not_exists", s, position)) {
       return new Lexed(20, Token.Symbol.ATTRIBUTE_NOT_EXISTS);
     }
-    if (prefixLower("attribute_type", s, pos)) {
+    if (prefixLower("attribute_type", s, position)) {
       return new Lexed(14, Token.Symbol.ATTRIBUTE_TYPE);
     }
-    if (prefixLower("begins_with", s, pos)) {
+    if (prefixLower("begins_with", s, position)) {
       return new Lexed(11, Token.Symbol.BEGINS_WITH);
     }
-    if (prefixLower("attribute_exists", s, pos)) {
+    if (prefixLower("attribute_exists", s, position)) {
       return new Lexed(16, Token.Symbol.ATTRIBUTE_EXISTS);
     }
-    if (prefixLower("contains", s, pos)) {
+    if (prefixLower("contains", s, position)) {
       return new Lexed(8, Token.Symbol.CONTAINS);
     }
-    if (prefixLower("size", s, pos)) {
+    if (prefixLower("size", s, position)) {
       return new Lexed(4, Token.Symbol.SIZE);
     }
-    if (ch == ':') {
-      int len = valueLen(s, pos + 1) + 1;
-      return new Lexed(len, new Token.Value(s.substring(pos, pos + len)));
+    if (character == ':') {
+      int length = valueLength(s, position + 1) + 1;
+      return new Lexed(length, new Token.Value(s.substring(position, position + length)));
     }
-    if (ch == '#') {
-      int len = valueLen(s, pos + 1) + 1;
-      return new Lexed(len, makeAttr(s.substring(pos, pos + len)));
+    if (character == '#') {
+      int length = valueLength(s, position + 1) + 1;
+      return new Lexed(length, makeAttribute(s.substring(position, position + length)));
     }
-    int len = attributeLen(s, pos);
-    if (len == 0) {
+    int length = attributeLength(s, position);
+    if (length == 0) {
       return stop();
     }
-    return new Lexed(len, makeAttr(s.substring(pos, pos + len)));
+    return new Lexed(length, makeAttribute(s.substring(position, position + length)));
   }
 
   private static Lexed stop() {
@@ -206,65 +206,65 @@ public final class ExpressionTokenizer {
 
   // An attribute token's location (Dafny MakeAttr): the parsed document path, or a single
   // map key when the text is not a parseable path (e.g. a #name placeholder).
-  private static Token makeAttr(String s) {
+  private static Token makeAttribute(String s) {
     try {
-      return new Token.Attr(s, TermLoc.make(s));
+      return new Token.Attribute(s, TerminalLocation.make(s));
     } catch (InvalidConfigurationException notAPath) {
-      return new Token.Attr(s, TermLoc.ofKey(s));
+      return new Token.Attribute(s, TerminalLocation.ofKey(s));
     }
   }
 
-  // Matches the fixed, already-lowercase keyword against s[pos..], lowercasing only ASCII
+  // Matches the fixed, already-lowercase keyword against s[position..], lowercasing only ASCII
   // A-Z (Dafny CharLower), with no trailing word boundary.
-  private static boolean prefixLower(String keyword, String s, int pos) {
-    if (pos + keyword.length() > s.length()) {
+  private static boolean prefixLower(String keyword, String s, int position) {
+    if (position + keyword.length() > s.length()) {
       return false;
     }
     for (int i = 0; i < keyword.length(); i++) {
-      if (keyword.charAt(i) != asciiLower(s.charAt(pos + i))) {
+      if (keyword.charAt(i) != asciiLower(s.charAt(position + i))) {
         return false;
       }
     }
     return true;
   }
 
-  private static char asciiLower(char ch) {
-    return (ch >= 'A' && ch <= 'Z') ? (char) (ch - 'A' + 'a') : ch;
+  private static char asciiLower(char character) {
+    return (character >= 'A' && character <= 'Z') ? (char) (character - 'A' + 'a') : character;
   }
 
-  public static boolean valueChar(char ch) {
+  public static boolean valueChar(char character) {
     return (
-      (ch >= 'a' && ch <= 'z') ||
-      (ch >= 'A' && ch <= 'Z') ||
-      (ch >= '0' && ch <= '9') ||
-      ch == '_'
+      (character >= 'a' && character <= 'z') ||
+      (character >= 'A' && character <= 'Z') ||
+      (character >= '0' && character <= '9') ||
+      character == '_'
     );
   }
 
-  private static boolean attributeChar(char ch) {
+  private static boolean attributeChar(char character) {
     return (
-      valueChar(ch) ||
-      ch == ':' ||
-      ch == '[' ||
-      ch == ']' ||
-      ch == '.' ||
-      ch == '#'
+      valueChar(character) ||
+      character == ':' ||
+      character == '[' ||
+      character == ']' ||
+      character == '.' ||
+      character == '#'
     );
   }
 
-  private static int valueLen(String s, int pos) {
-    int len = 0;
-    while (pos + len < s.length() && valueChar(s.charAt(pos + len))) {
-      len++;
+  private static int valueLength(String s, int position) {
+    int length = 0;
+    while (position + length < s.length() && valueChar(s.charAt(position + length))) {
+      length++;
     }
-    return len;
+    return length;
   }
 
-  private static int attributeLen(String s, int pos) {
-    int len = 0;
-    while (pos + len < s.length() && attributeChar(s.charAt(pos + len))) {
-      len++;
+  private static int attributeLength(String s, int position) {
+    int length = 0;
+    while (position + length < s.length() && attributeChar(s.charAt(position + length))) {
+      length++;
     }
-    return len;
+    return length;
   }
 }

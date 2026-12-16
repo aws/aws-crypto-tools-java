@@ -20,14 +20,14 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidI
  * alias resolution (the {@code names} argument in Dafny) is a query-rewrite concern; the
  * write-time path never supplies aliases, so it is not ported here (spec §7).
  */
-public final class TermLoc {
+public final class TerminalLocation {
 
   /** One navigation step: into a map by key, or into a list by index. */
   sealed interface Selector permits MapKey, ListIndex {}
 
   record MapKey(String key) implements Selector {}
 
-  record ListIndex(long pos) implements Selector {}
+  record ListIndex(long position) implements Selector {}
 
   // Largest value GetNumber accepts for a list index (Dafny TermLoc.dfy GetNumber);
   // a larger index fails parsing rather than silently wrapping.
@@ -35,7 +35,7 @@ public final class TermLoc {
 
   private final List<Selector> selectors;
 
-  private TermLoc(List<Selector> selectors) {
+  private TerminalLocation(List<Selector> selectors) {
     this.selectors = selectors;
   }
 
@@ -48,21 +48,21 @@ public final class TermLoc {
    * @throws InvalidConfigurationException if the string is empty, a {@code [} segment is
    *     unterminated, or a list index is non-numeric or exceeds the maximum
    */
-  public static TermLoc make(String loc) {
-    if (loc.isEmpty()) {
+  public static TerminalLocation make(String location) {
+    if (location.isEmpty()) {
       throw InvalidConfigurationException
         .builder()
         .message("Path specification must not be empty.")
         .build();
     }
-    int pos = findStartOfNext(loc);
-    if (pos < 0) {
-      return new TermLoc(List.of(new MapKey(loc)));
+    int position = findStartOfNext(location);
+    if (position < 0) {
+      return new TerminalLocation(List.of(new MapKey(location)));
     }
     List<Selector> selectors = new ArrayList<>();
-    selectors.add(new MapKey(loc.substring(0, pos)));
-    selectors.addAll(parseSelectors(loc.substring(pos)));
-    return new TermLoc(selectors);
+    selectors.add(new MapKey(location.substring(0, position)));
+    selectors.addAll(parseSelectors(location.substring(position)));
+    return new TerminalLocation(selectors);
   }
 
   /**
@@ -70,8 +70,8 @@ public final class TermLoc {
    * it for a rewritten {@code aws_dbe_b_<name>} attribute, and the tokenizer uses it as the
    * fallback for an attribute token that is not a parseable path.
    */
-  public static TermLoc ofKey(String key) {
-    return new TermLoc(List.of(new MapKey(key)));
+  public static TerminalLocation ofKey(String key) {
+    return new TerminalLocation(List.of(new MapKey(key)));
   }
 
   /**
@@ -80,7 +80,7 @@ public final class TermLoc {
    * shape — is reported as absent, not an error (BeaconValueLocation spec §3): a beacon
    * is simply not written for an item that lacks the field.
    */
-  public Optional<AttributeValue> termToAttr(Map<String, AttributeValue> item) {
+  public Optional<AttributeValue> terminalToAttribute(Map<String, AttributeValue> item) {
     AttributeValue current = item.get(firstKey());
     for (int i = 1; current != null && i < selectors.size(); i++) {
       current = step(current, selectors.get(i));
@@ -93,16 +93,16 @@ public final class TermLoc {
    * {@link DynamoToStruct}), or empty if the attribute is absent. A value that can't be
    * serialized throws {@link InvalidItemException} instead of returning empty.
    */
-  public Optional<byte[]> termToBytes(Map<String, AttributeValue> item) {
-    return termToAttr(item)
-      .map(attr -> DynamoToStruct.attrToStructured(attr).value());
+  public Optional<byte[]> terminalToBytes(Map<String, AttributeValue> item) {
+    return terminalToAttribute(item)
+      .map(attribute -> DynamoToStruct.attributeToStructured(attribute).value());
   }
 
   private String firstKey() {
     return ((MapKey) selectors.get(0)).key();
   }
 
-  // The root map key of this location (loc[0].key): the stored attribute a beacon or
+  // The root map key of this location (location[0].key): the stored attribute a beacon or
   // virtual-field part reads from.
   String rootKey() {
     return firstKey();
@@ -117,7 +117,7 @@ public final class TermLoc {
    *     member set
    */
   Optional<String> termToString(Map<String, AttributeValue> item) {
-    return termToAttr(item).map(TermLoc::attributeToString);
+    return terminalToAttribute(item).map(TerminalLocation::attributeToString);
   }
 
   // TermLoc.dfy AttrValueToString.
@@ -154,7 +154,7 @@ public final class TermLoc {
   // Two locations are equal when they select the same path; configuration checks compare them.
   @Override
   public boolean equals(Object other) {
-    return other instanceof TermLoc loc && selectors.equals(loc.selectors);
+    return other instanceof TerminalLocation location && selectors.equals(location.selectors);
   }
 
   @Override
@@ -172,8 +172,8 @@ public final class TermLoc {
     return switch (value.type()) {
       case L -> selector instanceof
         ListIndex index &&
-        index.pos() < value.l().size()
-        ? value.l().get((int) index.pos())
+        index.position() < value.l().size()
+        ? value.l().get((int) index.position())
         : null;
       case M -> selector instanceof MapKey key
         ? value.m().get(key.key())
@@ -196,13 +196,13 @@ public final class TermLoc {
   // Parse the selectors following the field name. The input starts with '.' or '['; each
   // segment runs up to the next '.' or '['.
   private static List<Selector> parseSelectors(String s) {
-    List<Selector> acc = new ArrayList<>();
+    List<Selector> accumulator = new ArrayList<>();
     while (true) {
       int next = findStartOfNext(s.substring(1));
       int end = next < 0 ? s.length() : next + 1;
-      acc.add(parseSelector(s.substring(0, end)));
+      accumulator.add(parseSelector(s.substring(0, end)));
       if (next < 0) {
-        return acc;
+        return accumulator;
       }
       s = s.substring(end);
     }
@@ -223,7 +223,7 @@ public final class TermLoc {
   }
 
   private static long parseIndex(String s) {
-    long acc = 0;
+    long accumulator = 0;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (c < '0' || c > '9') {
@@ -234,14 +234,14 @@ public final class TermLoc {
       }
       // Dafny accumulates in uint64; compare unsigned so a value past the signed
       // long range is still bounded by MAX_LIST_INDEX rather than wrapping negative.
-      if (Long.compareUnsigned(acc, MAX_LIST_INDEX) >= 0) {
+      if (Long.compareUnsigned(accumulator, MAX_LIST_INDEX) >= 0) {
         throw InvalidConfigurationException
           .builder()
           .message("Number is too big for list index : " + s)
           .build();
       }
-      acc = acc * 10 + (c - '0');
+      accumulator = accumulator * 10 + (c - '0');
     }
-    return acc;
+    return accumulator;
   }
 }

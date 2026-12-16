@@ -66,11 +66,11 @@ class DynamoToStructItemLayerTest {
     assertEquals(Set.of("enc", "plain", "aws_dbe_head"), structured.keySet());
     assertEquals(
       AttributeValue.fromS("secret"),
-      DynamoToStruct.structuredToAttr(structured.get("enc"))
+      DynamoToStruct.structuredToAttribute(structured.get("enc"))
     );
     assertEquals(
       AttributeValue.fromN("5"),
-      DynamoToStruct.structuredToAttr(structured.get("plain"))
+      DynamoToStruct.structuredToAttribute(structured.get("plain"))
     );
   }
 
@@ -90,9 +90,9 @@ class DynamoToStructItemLayerTest {
     );
 
     Map<String, Terminal> s = new LinkedHashMap<>();
-    s.put("enc", DynamoToStruct.attrToStructured(bin(1, 2, 3))); // stands in for ciphertext
-    s.put("sign", DynamoToStruct.attrToStructured(AttributeValue.fromN("7")));
-    s.put("aws_dbe_head", DynamoToStruct.attrToStructured(bin(9, 9))); // added by SE, not in orig
+    s.put("enc", DynamoToStruct.attributeToStructured(bin(1, 2, 3))); // stands in for ciphertext
+    s.put("sign", DynamoToStruct.attributeToStructured(AttributeValue.fromN("7")));
+    s.put("aws_dbe_head", DynamoToStruct.attributeToStructured(bin(9, 9))); // added by SE, not in orig
 
     Map<String, AttributeValue> item = DynamoToStruct.structuredToItemEncrypt(
       s,
@@ -127,9 +127,9 @@ class DynamoToStructItemLayerTest {
     Map<String, Terminal> s = new LinkedHashMap<>();
     s.put(
       "enc",
-      DynamoToStruct.attrToStructured(AttributeValue.fromS("secret"))
+      DynamoToStruct.attributeToStructured(AttributeValue.fromS("secret"))
     ); // decrypted value
-    s.put("sign", DynamoToStruct.attrToStructured(AttributeValue.fromN("7")));
+    s.put("sign", DynamoToStruct.attributeToStructured(AttributeValue.fromN("7")));
 
     Map<String, AttributeValue> item = DynamoToStruct.structuredToItemDecrypt(
       s,

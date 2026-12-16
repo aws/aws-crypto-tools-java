@@ -32,7 +32,7 @@ class BeaconVersionTest {
   void generatesBeaconAttributesMatchingDafnyGoldenVectors() {
     // Compose config->beacons + GenerateEncryptedBeacons over the already-pinned
     // derivation+primitive: the aws_dbe_b_ values must equal the test/Beacon.dfy goldens
-    // (base key [1,2,3,4,5]); loc defaults to the beacon name, so each reads its own attr.
+    // (base key [1,2,3,4,5]); loc defaults to the beacon name, so each reads its own attribute.
     BeaconVersion version = BeaconVersion.of(
       List.of(
         StandardBeaconHasher.create("std2", 24, "std2", false, 0),
@@ -181,7 +181,7 @@ class BeaconVersionTest {
       "comp",
       '.',
       List.of(
-        new BeaconPart.Signed("S_", "sig", TermLoc.make("s")),
+        new BeaconPart.Signed("S_", "sig", TerminalLocation.make("s")),
         new BeaconPart.Encrypted("E_", encBeacon)
       ),
       List.of()
@@ -228,8 +228,8 @@ class BeaconVersionTest {
       "sigComp",
       '.',
       List.of(
-        new BeaconPart.Signed("F_", "fn", TermLoc.make("fn")),
-        new BeaconPart.Signed("L_", "ln", TermLoc.make("ln"))
+        new BeaconPart.Signed("F_", "fn", TerminalLocation.make("fn")),
+        new BeaconPart.Signed("L_", "ln", TerminalLocation.make("ln"))
       ),
       List.of()
     );
@@ -265,8 +265,8 @@ class BeaconVersionTest {
     VirtualFieldEvaluator full = VirtualFieldEvaluator.create(
       "full",
       List.of(
-        new VirtualFieldEvaluator.Part(TermLoc.make("first"), List.of()),
-        new VirtualFieldEvaluator.Part(TermLoc.make("last"), List.of())
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("first"), List.of()),
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("last"), List.of())
       )
     );
     StandardBeaconHasher beacon = StandardBeaconHasher.create("full", 24, "full", false, 0);
@@ -319,7 +319,7 @@ class BeaconVersionTest {
       "comp",
       '.',
       List.of(
-        new BeaconPart.Signed("S_", "sg", TermLoc.make("sg")),
+        new BeaconPart.Signed("S_", "sg", TerminalLocation.make("sg")),
         new BeaconPart.Encrypted("E_", encPart)
       ),
       List.of()
@@ -370,8 +370,8 @@ class BeaconVersionTest {
       "sig",
       '.',
       List.of(
-        new BeaconPart.Signed("F_", "fn", TermLoc.make("fn")),
-        new BeaconPart.Signed("L_", "ln", TermLoc.make("ln"))
+        new BeaconPart.Signed("F_", "fn", TerminalLocation.make("fn")),
+        new BeaconPart.Signed("L_", "ln", TerminalLocation.make("ln"))
       ),
       List.of()
     );
@@ -379,7 +379,7 @@ class BeaconVersionTest {
       "enc",
       '.',
       List.of(
-        new BeaconPart.Signed("S_", "sg", TermLoc.make("sg")),
+        new BeaconPart.Signed("S_", "sg", TerminalLocation.make("sg")),
         new BeaconPart.Encrypted("E_", partBeacon)
       ),
       List.of()

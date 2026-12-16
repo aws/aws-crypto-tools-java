@@ -25,13 +25,13 @@ public final class ParsedHeaders {
     Map<String, AttributeValue> selectorContext
   ) {
     List<EncryptedDataKey> encryptedDataKeys = new ArrayList<>(header.encryptedDataKeys().size());
-    for (var edk : header.encryptedDataKeys()) {
+    for (var encryptedDataKey : header.encryptedDataKeys()) {
       encryptedDataKeys.add(
         EncryptedDataKey
           .builder()
-          .keyProviderIdUtf8(edk.keyProviderId())
-          .keyProviderInfo(edk.keyProviderInfo())
-          .ciphertext(edk.ciphertext())
+          .keyProviderIdUtf8(encryptedDataKey.keyProviderId())
+          .keyProviderInfo(encryptedDataKey.keyProviderInfo())
+          .ciphertext(encryptedDataKey.ciphertext())
           .build()
       );
     }

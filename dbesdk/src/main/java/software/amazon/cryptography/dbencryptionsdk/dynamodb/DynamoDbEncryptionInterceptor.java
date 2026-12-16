@@ -58,7 +58,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDb
 public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor {
 
   // The SDK's DynamoDB service name; DefaultDynamoDbBaseClientBuilder keeps its constant protected.
-  private static final String DDB_NAME = "DynamoDb";
+  private static final String DYNAMODB_SERVICE_NAME = "DynamoDb";
 
   private static final ExecutionAttribute<SdkRequest> ORIGINAL_REQUEST =
     new ExecutionAttribute<>("DynamoDbEncryptionOriginalRequest");
@@ -197,7 +197,7 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
   // Both hooks check, as the Dafny-era interceptor does: the response check can't fail after the
   // request check passed, but it keeps the interceptor closed if the SDK ever calls one alone.
   private static String checkedOperation(ExecutionAttributes attributes) {
-    if (!DDB_NAME.equals(attributes.getAttribute(SdkExecutionAttribute.SERVICE_NAME))) {
+    if (!DYNAMODB_SERVICE_NAME.equals(attributes.getAttribute(SdkExecutionAttribute.SERVICE_NAME))) {
       throw InvalidConfigurationException
         .builder()
         .message(

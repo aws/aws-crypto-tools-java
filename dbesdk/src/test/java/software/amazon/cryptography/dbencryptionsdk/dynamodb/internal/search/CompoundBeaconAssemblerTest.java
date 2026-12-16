@@ -17,7 +17,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Unsuppor
 class CompoundBeaconAssemblerTest {
 
   private static BeaconPart.Signed signed(String prefix, String name) {
-    return new BeaconPart.Signed(prefix, name, TermLoc.make(name));
+    return new BeaconPart.Signed(prefix, name, TerminalLocation.make(name));
   }
 
   @Test
@@ -204,8 +204,8 @@ class CompoundBeaconAssemblerTest {
     VirtualFieldEvaluator vf = VirtualFieldEvaluator.create(
       "v",
       List.of(
-        new VirtualFieldEvaluator.Part(TermLoc.make("x"), List.of()),
-        new VirtualFieldEvaluator.Part(TermLoc.make("y"), List.of())
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("x"), List.of()),
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("y"), List.of())
       )
     );
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(

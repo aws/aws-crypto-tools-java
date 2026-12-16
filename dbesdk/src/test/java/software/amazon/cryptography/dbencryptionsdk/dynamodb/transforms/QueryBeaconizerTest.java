@@ -17,7 +17,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Bea
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.CompoundBeaconAssembler;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyMap;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.StandardBeaconHasher;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.TermLoc;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.TerminalLocation;
 
 class QueryBeaconizerTest {
 
@@ -34,16 +34,16 @@ class QueryBeaconizerTest {
     StandardBeaconHasher foo = StandardBeaconHasher.create("foo", 24, "foo", false, 0);
     BeaconVersion version = BeaconVersion.of(List.of(foo));
     MaybeKeyMap keys = keysFor(version);
-    ExprContext in = new ExprContext(
+    ExpressionContext in = new ExpressionContext(
       "foo = :v",
       null,
       Map.of(":v", AttributeValue.fromS("hello")),
       null
     );
 
-    ExprContext out = QueryBeaconizer.beaconize(version, in, keys, 0);
+    ExpressionContext out = QueryBeaconizer.beaconize(version, in, keys, 0);
 
-    assertEquals("aws_dbe_b_foo = :v", out.keyExpr());
+    assertEquals("aws_dbe_b_foo = :v", out.keyExpression());
     AttributeValue expected = foo.getBeaconValue(
       AttributeValue.fromS("hello"),
       ((MaybeKeyMap.Keys) keys).keys().get("foo"),
@@ -58,16 +58,16 @@ class QueryBeaconizerTest {
     BeaconVersion version = BeaconVersion.of(
       List.of(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
     );
-    ExprContext in = new ExprContext("attribute_exists(foo)", null, null, null);
+    ExpressionContext in = new ExpressionContext("attribute_exists(foo)", null, null, null);
 
-    ExprContext out = QueryBeaconizer.beaconize(
+    ExpressionContext out = QueryBeaconizer.beaconize(
       version,
       in,
       keysFor(version),
       0
     );
 
-    assertEquals("attribute_exists ( foo )", out.keyExpr());
+    assertEquals("attribute_exists ( foo )", out.keyExpression());
   }
 
   @Test
@@ -75,21 +75,21 @@ class QueryBeaconizerTest {
     BeaconVersion version = BeaconVersion.of(
       List.of(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
     );
-    ExprContext in = new ExprContext(
+    ExpressionContext in = new ExpressionContext(
       "plain = :v",
       null,
       Map.of(":v", AttributeValue.fromS("x")),
       null
     );
 
-    ExprContext out = QueryBeaconizer.beaconize(
+    ExpressionContext out = QueryBeaconizer.beaconize(
       version,
       in,
       keysFor(version),
       0
     );
 
-    assertEquals("plain = :v", out.keyExpr());
+    assertEquals("plain = :v", out.keyExpression());
     assertEquals(AttributeValue.fromS("x"), out.values().get(":v"));
   }
 
@@ -98,16 +98,16 @@ class QueryBeaconizerTest {
     StandardBeaconHasher foo = StandardBeaconHasher.create("foo", 24, "foo", false, 0);
     BeaconVersion version = BeaconVersion.of(List.of(foo));
     MaybeKeyMap keys = keysFor(version);
-    ExprContext in = new ExprContext(
+    ExpressionContext in = new ExpressionContext(
       "#a = :v",
       null,
       Map.of(":v", AttributeValue.fromS("hello")),
       Map.of("#a", "foo")
     );
 
-    ExprContext out = QueryBeaconizer.beaconize(version, in, keys, 0);
+    ExpressionContext out = QueryBeaconizer.beaconize(version, in, keys, 0);
 
-    assertEquals("#a = :v", out.keyExpr());
+    assertEquals("#a = :v", out.keyExpression());
     assertEquals("aws_dbe_b_foo", out.names().get("#a"));
     AttributeValue expected = foo.getBeaconValue(
       AttributeValue.fromS("hello"),
@@ -123,7 +123,7 @@ class QueryBeaconizerTest {
     BeaconVersion version = BeaconVersion.of(
       List.of(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
     );
-    ExprContext in = new ExprContext(
+    ExpressionContext in = new ExpressionContext(
       "size(foo) > :v",
       null,
       Map.of(":v", AttributeValue.fromN("5")),
@@ -142,7 +142,7 @@ class QueryBeaconizerTest {
     BeaconVersion version = BeaconVersion.of(
       List.of(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
     );
-    ExprContext in = new ExprContext(
+    ExpressionContext in = new ExpressionContext(
       "foo < :v",
       null,
       Map.of(":v", AttributeValue.fromN("5")),
@@ -166,7 +166,7 @@ class QueryBeaconizerTest {
         StandardBeaconHasher.create("bar", 24, "bar", false, 0)
       )
     );
-    ExprContext in = new ExprContext(
+    ExpressionContext in = new ExpressionContext(
       "foo = :v OR bar = :v",
       null,
       Map.of(":v", AttributeValue.fromS("x")),
@@ -189,7 +189,7 @@ class QueryBeaconizerTest {
       Map.of(),
       Set.of("secret")
     );
-    ExprContext in = new ExprContext(
+    ExpressionContext in = new ExpressionContext(
       "secret = :v",
       null,
       Map.of(":v", AttributeValue.fromS("x")),
@@ -221,7 +221,7 @@ class QueryBeaconizerTest {
       "comp",
       '.',
       List.of(
-        new BeaconPart.Signed("S_", "sig", TermLoc.make("s")),
+        new BeaconPart.Signed("S_", "sig", TerminalLocation.make("s")),
         new BeaconPart.Encrypted("E_", encBeacon)
       ),
       List.of()
@@ -231,16 +231,16 @@ class QueryBeaconizerTest {
       Map.of()
     );
     MaybeKeyMap keys = keysFor(version);
-    ExprContext in = new ExprContext(
+    ExpressionContext in = new ExpressionContext(
       "comp = :c",
       null,
       Map.of(":c", AttributeValue.fromS("S_foo.E_bar")),
       null
     );
 
-    ExprContext out = QueryBeaconizer.beaconize(version, in, keys, 0);
+    ExpressionContext out = QueryBeaconizer.beaconize(version, in, keys, 0);
 
-    assertEquals("aws_dbe_b_comp = :c", out.keyExpr());
+    assertEquals("aws_dbe_b_comp = :c", out.keyExpression());
     AttributeValue expected = comp.getBeaconValue(
       AttributeValue.fromS("S_foo.E_bar"),
       keys,

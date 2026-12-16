@@ -35,22 +35,22 @@ final class ResultFilter {
   static List<Map<String, AttributeValue>> filterResults(
     BeaconVersion beaconVersion,
     List<Map<String, AttributeValue>> items,
-    String keyExpr,
-    String filterExpr,
+    String keyExpression,
+    String filterExpression,
     Map<String, String> names,
     Map<String, AttributeValue> values,
     int partition
   ) {
-    if (items.isEmpty() || (keyExpr == null && filterExpr == null)) {
+    if (items.isEmpty() || (keyExpression == null && filterExpression == null)) {
       return items;
     }
-    List<Map<String, AttributeValue>> afterKeys = keyExpr != null
-      ? filterItems(beaconVersion, keyExpr, items, names, values, partition)
+    List<Map<String, AttributeValue>> afterKeys = keyExpression != null
+      ? filterItems(beaconVersion, keyExpression, items, names, values, partition)
       : items;
-    return filterExpr != null
+    return filterExpression != null
       ? filterItems(
         beaconVersion,
-        filterExpr,
+        filterExpression,
         afterKeys,
         names,
         values,
@@ -70,7 +70,7 @@ final class ResultFilter {
     int partition
   ) {
     QueryBeaconizer.ParsedContext rewritten =
-      QueryBeaconizer.beaconizeParsedExpr(
+      QueryBeaconizer.beaconizeParsedExpression(
         beaconVersion,
         ExpressionTokenizer.parse(expression),
         values != null ? values : Map.of(),
@@ -80,7 +80,7 @@ final class ResultFilter {
         partition
       );
     List<Token> rpn = ExpressionEvaluator.convertToRpn(
-      ExpressionEvaluator.convertToPrefix(rewritten.expr())
+      ExpressionEvaluator.convertToPrefix(rewritten.expression())
     );
 
     List<Map<String, AttributeValue>> kept = new ArrayList<>(items.size());
@@ -88,7 +88,7 @@ final class ResultFilter {
       Map<String, AttributeValue> augmented = new LinkedHashMap<>(item);
       augmented.putAll(beaconVersion.generatePlainBeacons(item, partition));
       if (
-        ExpressionEvaluator.evalExpr(
+        ExpressionEvaluator.evaluateExpression(
           rpn,
           augmented,
           rewritten.names(),

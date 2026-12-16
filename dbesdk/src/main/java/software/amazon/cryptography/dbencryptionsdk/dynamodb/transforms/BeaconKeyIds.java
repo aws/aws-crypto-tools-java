@@ -34,8 +34,8 @@ final class BeaconKeyIds {
   static MaybeKeyId forQuery(
     BeaconVersion beacons,
     String beaconKeyField,
-    String keyExpr,
-    String filterExpr,
+    String keyExpression,
+    String filterExpression,
     Map<String, AttributeValue> values,
     Map<String, String> names
   ) {
@@ -43,8 +43,8 @@ final class BeaconKeyIds {
       return new MaybeKeyId.ShouldHave();
     }
     List<String> found = new ArrayList<>(1);
-    collect(beacons, beaconKeyField, keyExpr, values, names, found);
-    collect(beacons, beaconKeyField, filterExpr, values, names, found);
+    collect(beacons, beaconKeyField, keyExpression, values, names, found);
+    collect(beacons, beaconKeyField, filterExpression, values, names, found);
     if (found.isEmpty()) {
       return new MaybeKeyId.ShouldHave();
     }
@@ -62,17 +62,17 @@ final class BeaconKeyIds {
   private static void collect(
     BeaconVersion beacons,
     String beaconKeyField,
-    String expr,
+    String expression,
     Map<String, AttributeValue> values,
     Map<String, String> names,
     List<String> found
   ) {
-    if (expr == null) {
+    if (expression == null) {
       return;
     }
-    List<Token> tokens = ExpressionTokenizer.parse(expr);
-    for (int pos = 0; pos < tokens.size(); pos++) {
-      if (!(tokens.get(pos) instanceof Token.Value value)) {
+    List<Token> tokens = ExpressionTokenizer.parse(expression);
+    for (int position = 0; position < tokens.size(); position++) {
+      if (!(tokens.get(position) instanceof Token.Value value)) {
         continue;
       }
       AttributeValue compared = values.get(value.s());
@@ -85,7 +85,7 @@ final class BeaconKeyIds {
       if (compared.type() != AttributeValue.Type.S) {
         continue;
       }
-      Token.Attr attribute = QueryCount.attributeForValue(tokens, pos);
+      Token.Attribute attribute = QueryCount.attributeForValue(tokens, position);
       if (attribute == null) {
         continue;
       }

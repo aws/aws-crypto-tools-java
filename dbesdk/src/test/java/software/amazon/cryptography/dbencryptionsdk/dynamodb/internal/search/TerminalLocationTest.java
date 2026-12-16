@@ -13,13 +13,13 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
-class TermLocTest {
+class TerminalLocationTest {
 
   @Test
   void parsesBareFieldNameAsSingleMapSelector() {
     assertEquals(
-      List.of(new TermLoc.MapKey("foo")),
-      TermLoc.make("foo").selectors()
+      List.of(new TerminalLocation.MapKey("foo")),
+      TerminalLocation.make("foo").selectors()
     );
   }
 
@@ -27,35 +27,35 @@ class TermLocTest {
   void parsesMapAndListSegments() {
     assertEquals(
       List.of(
-        new TermLoc.MapKey("a"),
-        new TermLoc.MapKey("b"),
-        new TermLoc.ListIndex(3),
-        new TermLoc.MapKey("c")
+        new TerminalLocation.MapKey("a"),
+        new TerminalLocation.MapKey("b"),
+        new TerminalLocation.ListIndex(3),
+        new TerminalLocation.MapKey("c")
       ),
-      TermLoc.make("a.b[3].c").selectors()
+      TerminalLocation.make("a.b[3].c").selectors()
     );
   }
 
   @Test
   void rejectsEmptyLocation() {
-    assertThrows(InvalidConfigurationException.class, () -> TermLoc.make(""));
+    assertThrows(InvalidConfigurationException.class, () -> TerminalLocation.make(""));
   }
 
   @Test
   void rejectsNonNumericListIndex() {
-    assertThrows(InvalidConfigurationException.class, () -> TermLoc.make("a[x]"));
+    assertThrows(InvalidConfigurationException.class, () -> TerminalLocation.make("a[x]"));
   }
 
   @Test
   void rejectsUnterminatedListIndex() {
-    assertThrows(InvalidConfigurationException.class, () -> TermLoc.make("a[3"));
+    assertThrows(InvalidConfigurationException.class, () -> TerminalLocation.make("a[3"));
   }
 
   @Test
   void rejectsListIndexTooLarge() {
     assertThrows(
       InvalidConfigurationException.class,
-      () -> TermLoc.make("a[99999999999999999999]")
+      () -> TerminalLocation.make("a[99999999999999999999]")
     );
   }
 
@@ -67,13 +67,13 @@ class TermLocTest {
     );
     assertEquals(
       Optional.of(AttributeValue.fromS("bar")),
-      TermLoc.make("foo").termToAttr(item)
+      TerminalLocation.make("foo").terminalToAttribute(item)
     );
   }
 
   @Test
   void absentTopLevelAttributeIsEmpty() {
-    assertEquals(Optional.empty(), TermLoc.make("foo").termToAttr(Map.of()));
+    assertEquals(Optional.empty(), TerminalLocation.make("foo").terminalToAttribute(Map.of()));
   }
 
   @Test
@@ -84,7 +84,7 @@ class TermLocTest {
     );
     assertEquals(
       Optional.of(AttributeValue.fromS("x")),
-      TermLoc.make("a.b").termToAttr(item)
+      TerminalLocation.make("a.b").terminalToAttribute(item)
     );
   }
 
@@ -98,7 +98,7 @@ class TermLocTest {
     );
     assertEquals(
       Optional.of(AttributeValue.fromS("y")),
-      TermLoc.make("a[1]").termToAttr(item)
+      TerminalLocation.make("a[1]").terminalToAttribute(item)
     );
   }
 
@@ -108,7 +108,7 @@ class TermLocTest {
       "a",
       AttributeValue.fromM(Map.of("b", AttributeValue.fromS("x")))
     );
-    assertEquals(Optional.empty(), TermLoc.make("a.c").termToAttr(item));
+    assertEquals(Optional.empty(), TerminalLocation.make("a.c").terminalToAttribute(item));
   }
 
   @Test
@@ -117,7 +117,7 @@ class TermLocTest {
       "a",
       AttributeValue.fromL(List.of(AttributeValue.fromS("x")))
     );
-    assertEquals(Optional.empty(), TermLoc.make("a[5]").termToAttr(item));
+    assertEquals(Optional.empty(), TerminalLocation.make("a[5]").terminalToAttribute(item));
   }
 
   @Test
@@ -126,7 +126,7 @@ class TermLocTest {
       "a",
       AttributeValue.fromL(List.of(AttributeValue.fromS("x")))
     );
-    assertEquals(Optional.empty(), TermLoc.make("a.b").termToAttr(item));
+    assertEquals(Optional.empty(), TerminalLocation.make("a.b").terminalToAttribute(item));
   }
 
   @Test
@@ -135,13 +135,13 @@ class TermLocTest {
       "a",
       AttributeValue.fromM(Map.of("b", AttributeValue.fromS("x")))
     );
-    assertEquals(Optional.empty(), TermLoc.make("a[0]").termToAttr(item));
+    assertEquals(Optional.empty(), TerminalLocation.make("a[0]").terminalToAttribute(item));
   }
 
   @Test
   void selectorPastScalarIsEmpty() {
     Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromS("x"));
-    assertEquals(Optional.empty(), TermLoc.make("a.b").termToAttr(item));
+    assertEquals(Optional.empty(), TerminalLocation.make("a.b").terminalToAttribute(item));
   }
 
   @Test
@@ -150,11 +150,11 @@ class TermLocTest {
       "a",
       AttributeValue.fromN("1.23")
     );
-    assertEquals(Optional.empty(), TermLoc.make("missing").termToBytes(item));
-    Optional<byte[]> located = TermLoc.make("a").termToBytes(item);
+    assertEquals(Optional.empty(), TerminalLocation.make("missing").terminalToBytes(item));
+    Optional<byte[]> located = TerminalLocation.make("a").terminalToBytes(item);
     assertTrue(located.isPresent());
     assertArrayEquals(
-      DynamoToStruct.attrToStructured(AttributeValue.fromN("1.23")).value(),
+      DynamoToStruct.attributeToStructured(AttributeValue.fromN("1.23")).value(),
       located.get()
     );
   }

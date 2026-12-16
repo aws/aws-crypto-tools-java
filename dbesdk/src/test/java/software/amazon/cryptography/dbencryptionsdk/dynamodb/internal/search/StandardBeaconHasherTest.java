@@ -188,12 +188,12 @@ class StandardBeaconHasherTest {
     // The two elements beacon to distinct 32-bit values, computed via the primitive on
     // each single-element serialization — the set path must reproduce them, in order.
     String first = beacon.hash(
-      DynamoToStruct.attrToStructured(AttributeValue.fromS("abc")).value(),
+      DynamoToStruct.attributeToStructured(AttributeValue.fromS("abc")).value(),
       key,
       0
     );
     String second = beacon.hash(
-      DynamoToStruct.attrToStructured(AttributeValue.fromS("xyz")).value(),
+      DynamoToStruct.attributeToStructured(AttributeValue.fromS("xyz")).value(),
       key,
       0
     );

@@ -18,7 +18,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Exp
  *
  * <p>Evaluation is three steps: {@link #convertToPrefix} rewrites {@code A IN (X,Y)} and
  * {@code A BETWEEN X AND Y} into prefix function form, {@link #convertToRpn} converts the
- * infix tokens to reverse Polish notation with a shunting-yard pass, and {@link #evalExpr}
+ * infix tokens to reverse Polish notation with a shunting-yard pass, and {@link #evaluateExpression}
  * runs the RPN on a value stack.
  *
  * <p>Faithful-parity note: the Dafny shunting-yard does not push an open paren and pops a
@@ -34,11 +34,11 @@ final class ExpressionEvaluator {
   private ExpressionEvaluator() {}
 
   /** The evaluation stack holds a boolean, a located value, or the "attribute absent" marker. */
-  private sealed interface StackValue permits BoolValue, StrValue, Absent {}
+  private sealed interface StackValue permits BoolValue, AttributeStackValue, Absent {}
 
   private record BoolValue(boolean value) implements StackValue {}
 
-  private record StrValue(AttributeValue value) implements StackValue {}
+  private record AttributeStackValue(AttributeValue value) implements StackValue {}
 
   private enum Absent implements StackValue {
     ABSENT,
@@ -51,94 +51,94 @@ final class ExpressionEvaluator {
    */
   static List<Token> convertToPrefix(List<Token> input) {
     List<Token> out = new ArrayList<>(input.size());
-    int pos = 0;
+    int position = 0;
     int n = input.size();
-    while (pos < n) {
-      if (n - pos < 5) {
-        out.addAll(input.subList(pos, n));
+    while (position < n) {
+      if (n - position < 5) {
+        out.addAll(input.subList(position, n));
         break;
       }
-      if (isIn(input, pos)) {
-        out.add(input.get(pos + 1)); // IN
-        out.add(input.get(pos + 2)); // (
-        out.add(input.get(pos)); // the attribute
+      if (isIn(input, position)) {
+        out.add(input.get(position + 1)); // IN
+        out.add(input.get(position + 2)); // (
+        out.add(input.get(position)); // the attribute
         out.add(Token.Symbol.COMMA);
-        pos += 3;
+        position += 3;
         continue;
       }
-      int[] between = isBetween(input, pos);
+      int[] between = isBetween(input, position);
       if (between != null) {
         int p1 = between[0];
         int p2 = between[1];
         int p3 = between[2];
         out.add(Token.Symbol.BETWEEN);
         out.add(Token.Symbol.OPEN);
-        out.addAll(input.subList(pos, pos + p1)); // the attribute
+        out.addAll(input.subList(position, position + p1)); // the attribute
         out.add(Token.Symbol.COMMA);
-        out.addAll(input.subList(pos + p1 + 1, pos + p1 + p2 + 1)); // lower bound
+        out.addAll(input.subList(position + p1 + 1, position + p1 + p2 + 1)); // lower bound
         out.add(Token.Symbol.COMMA);
-        out.addAll(input.subList(pos + p1 + p2 + 2, pos + p1 + p2 + p3 + 2)); // upper bound
+        out.addAll(input.subList(position + p1 + p2 + 2, position + p1 + p2 + p3 + 2)); // upper bound
         out.add(Token.Symbol.CLOSE);
-        pos += p1 + p2 + p3 + 2;
+        position += p1 + p2 + p3 + 2;
         continue;
       }
-      out.add(input.get(pos));
-      pos++;
+      out.add(input.get(position));
+      position++;
     }
     return out;
   }
 
   // "A IN (" — a variable, then IN, then an open paren.
-  private static boolean isIn(List<Token> input, int pos) {
+  private static boolean isIn(List<Token> input, int position) {
     return (
-      pos + 2 < input.size() &&
-      isVar(input.get(pos)) &&
-      input.get(pos + 1) == Token.Symbol.IN &&
-      input.get(pos + 2) == Token.Symbol.OPEN
+      position + 2 < input.size() &&
+      isVar(input.get(position)) &&
+      input.get(position + 1) == Token.Symbol.IN &&
+      input.get(position + 2) == Token.Symbol.OPEN
     );
   }
 
-  // "VAR_OR_SIZE BETWEEN VAR_OR_SIZE AND VAR_OR_SIZE" starting at pos; returns the three
+  // "VAR_OR_SIZE BETWEEN VAR_OR_SIZE AND VAR_OR_SIZE" starting at position; returns the three
   // operand token-lengths {p1, p2, p3} or null if the shape does not match (Dafny IsBetween).
-  private static int[] isBetween(List<Token> input, int pos) {
+  private static int[] isBetween(List<Token> input, int position) {
     int n = input.size();
-    if (n < pos + 5) {
+    if (n < position + 5) {
       return null;
     }
-    int p1 = varOrSize(input, pos);
+    int p1 = varOrSize(input, position);
     if (
       p1 <= 0 ||
-      pos + p1 + 1 >= n ||
-      input.get(pos + p1) != Token.Symbol.BETWEEN
+      position + p1 + 1 >= n ||
+      input.get(position + p1) != Token.Symbol.BETWEEN
     ) {
       return null;
     }
-    int p2 = varOrSize(input, pos + p1 + 1);
+    int p2 = varOrSize(input, position + p1 + 1);
     if (
       p2 <= 0 ||
-      pos + p1 + p2 + 2 >= n ||
-      input.get(pos + p1 + p2 + 1) != Token.Symbol.AND
+      position + p1 + p2 + 2 >= n ||
+      input.get(position + p1 + p2 + 1) != Token.Symbol.AND
     ) {
       return null;
     }
-    int p3 = varOrSize(input, pos + p1 + p2 + 2);
+    int p3 = varOrSize(input, position + p1 + p2 + 2);
     return p3 > 0 ? new int[] { p1, p2, p3 } : null;
   }
 
   // Token-length of an operand: 1 for a value/attribute, 4 for size(var), else 0 (VarOrSize).
-  private static int varOrSize(List<Token> input, int pos) {
-    if (pos >= input.size()) {
+  private static int varOrSize(List<Token> input, int position) {
+    if (position >= input.size()) {
       return 0;
     }
-    if (isVar(input.get(pos))) {
+    if (isVar(input.get(position))) {
       return 1;
     }
     if (
-      pos + 3 < input.size() &&
-      input.get(pos) == Token.Symbol.SIZE &&
-      input.get(pos + 1) == Token.Symbol.OPEN &&
-      isVar(input.get(pos + 2)) &&
-      input.get(pos + 3) == Token.Symbol.CLOSE
+      position + 3 < input.size() &&
+      input.get(position) == Token.Symbol.SIZE &&
+      input.get(position + 1) == Token.Symbol.OPEN &&
+      isVar(input.get(position + 2)) &&
+      input.get(position + 3) == Token.Symbol.CLOSE
     ) {
       return 4;
     }
@@ -153,21 +153,21 @@ final class ExpressionEvaluator {
   static List<Token> convertToRpn(List<Token> input) {
     List<Token> out = new ArrayList<>(input.size());
     List<Token> stack = new ArrayList<>();
-    int pos = 0;
+    int position = 0;
     int n = input.size();
-    while (pos < n) {
-      Token t = input.get(pos);
-      if (t instanceof Token.Attr || t instanceof Token.Value) {
+    while (position < n) {
+      Token t = input.get(position);
+      if (t instanceof Token.Attribute || t instanceof Token.Value) {
         out.add(t);
-        pos++;
+        position++;
       } else if (isFunction(t)) {
         stack.add(t);
-        pos++;
+        position++;
       } else if (t == Token.Symbol.COMMA) {
         if (!stack.isEmpty() && !isFunction(top(stack))) {
           out.add(pop(stack));
         }
-        pos++;
+        position++;
       } else if (t == Token.Symbol.CLOSE) {
         if (!stack.isEmpty()) {
           if (top(stack) == Token.Symbol.OPEN) {
@@ -176,17 +176,17 @@ final class ExpressionEvaluator {
             out.add(pop(stack));
           }
         }
-        pos++;
-      } else if (isComp(t) || t == Token.Symbol.AND || t == Token.Symbol.OR) {
+        position++;
+      } else if (isComparison(t) || t == Token.Symbol.AND || t == Token.Symbol.OR) {
         if (!stack.isEmpty() && precedence(top(stack)) >= precedence(t)) {
           out.add(pop(stack)); // keep popping against this same token
         } else {
           stack.add(t);
-          pos++;
+          position++;
         }
       } else {
         // Open (never stacked) and any stray token: skip.
-        pos++;
+        position++;
       }
     }
     while (!stack.isEmpty()) {
@@ -211,7 +211,7 @@ final class ExpressionEvaluator {
    * @throws UnsupportedRequestException if the expression is malformed (bad stack,
    *     wrong operand types) or references a value name absent from {@code values}
    */
-  static boolean evalExpr(
+  static boolean evaluateExpression(
     List<Token> rpn,
     Map<String, AttributeValue> item,
     Map<String, String> names,
@@ -221,8 +221,8 @@ final class ExpressionEvaluator {
     for (Token t : rpn) {
       if (t instanceof Token.Value value) {
         stack.add(stackValueFromValue(value.s(), values));
-      } else if (t instanceof Token.Attr attr) {
-        stack.add(stackValueFromAttr(attr, item, names));
+      } else if (t instanceof Token.Attribute attribute) {
+        stack.add(stackValueFromAttribute(attribute, item, names));
       } else if (t == Token.Symbol.NOT) {
         if (stack.isEmpty()) {
           throw error("Empty stack for unary op");
@@ -236,12 +236,12 @@ final class ExpressionEvaluator {
         StackValue x = stack.remove(stack.size() - 1);
         stack.add(applyBinary(t, x, y));
       } else if (isFunction(t)) {
-        int numArgs = numArgs(t, stack);
-        if (stack.size() < numArgs) {
+        int argumentCount = argumentCount(t, stack);
+        if (stack.size() < argumentCount) {
           throw error("Empty stack for function call");
         }
-        StackValue result = applyFunction(t, stack, numArgs);
-        stack.subList(stack.size() - numArgs, stack.size()).clear();
+        StackValue result = applyFunction(t, stack, argumentCount);
+        stack.subList(stack.size() - argumentCount, stack.size()).clear();
         stack.add(result);
       } else {
         // Dafny returns true on any other token (Open/Close/Comma never reach here in
@@ -260,24 +260,24 @@ final class ExpressionEvaluator {
     Map<String, AttributeValue> values
   ) {
     AttributeValue value = values == null ? null : values.get(name);
-    return value == null ? Absent.ABSENT : new StrValue(value);
+    return value == null ? Absent.ABSENT : new AttributeStackValue(value);
   }
 
   // #name -> the real attribute looked up flatly in the item; otherwise the located path
   // value (Dafny StackValueFromAttr / StackValueFromItem / TermToAttr).
-  private static StackValue stackValueFromAttr(
-    Token.Attr attr,
+  private static StackValue stackValueFromAttribute(
+    Token.Attribute attribute,
     Map<String, AttributeValue> item,
     Map<String, String> names
   ) {
-    if (names != null && names.containsKey(attr.s())) {
-      AttributeValue value = item.get(names.get(attr.s()));
-      return value == null ? Absent.ABSENT : new StrValue(value);
+    if (names != null && names.containsKey(attribute.s())) {
+      AttributeValue value = item.get(names.get(attribute.s()));
+      return value == null ? Absent.ABSENT : new AttributeStackValue(value);
     }
-    return attr
-      .loc()
-      .termToAttr(item)
-      .<StackValue>map(StrValue::new)
+    return attribute
+      .location()
+      .terminalToAttribute(item)
+      .<StackValue>map(AttributeStackValue::new)
       .orElse(Absent.ABSENT);
   }
 
@@ -288,16 +288,16 @@ final class ExpressionEvaluator {
     throw error("wrong type for Not");
   }
 
-  private static StackValue applyBinary(Token op, StackValue x, StackValue y) {
-    if (isComp(op)) {
-      if (x instanceof StrValue sx && y instanceof StrValue sy) {
-        return new BoolValue(compare(op, sx.value(), sy.value()));
+  private static StackValue applyBinary(Token operation, StackValue x, StackValue y) {
+    if (isComparison(operation)) {
+      if (x instanceof AttributeStackValue sx && y instanceof AttributeStackValue sy) {
+        return new BoolValue(compare(operation, sx.value(), sy.value()));
       }
       throw error("wrong types for comparison");
     }
     if (x instanceof BoolValue bx && y instanceof BoolValue by) {
       return new BoolValue(
-        op == Token.Symbol.AND
+        operation == Token.Symbol.AND
           ? bx.value() && by.value()
           : bx.value() || by.value()
       );
@@ -305,22 +305,22 @@ final class ExpressionEvaluator {
     throw error("wrong types for boolean binary");
   }
 
-  // Reads the top numArgs stack entries (the caller removes them). Returns a boolean for a
+  // Reads the top argumentCount stack entries (the caller removes them). Returns a boolean for a
   // predicate function, or a numeric string for size() (Dafny apply_function).
   private static StackValue applyFunction(
-    Token fn,
+    Token function,
     List<StackValue> stack,
-    int numArgs
+    int argumentCount
   ) {
     int topIndex = stack.size() - 1;
-    if (fn == Token.Symbol.BETWEEN) {
+    if (function == Token.Symbol.BETWEEN) {
       StackValue middle = stack.get(stack.size() - 3);
       StackValue low = stack.get(stack.size() - 2);
       StackValue high = stack.get(topIndex);
       if (
         middle instanceof
-        StrValue m &&
-        low instanceof StrValue l && high instanceof StrValue h
+        AttributeStackValue m &&
+        low instanceof AttributeStackValue l && high instanceof AttributeStackValue h
       ) {
         return new BoolValue(
           attributeLe(l.value(), m.value()) && attributeLe(m.value(), h.value())
@@ -328,53 +328,53 @@ final class ExpressionEvaluator {
       }
       throw error("Wrong Types for Between");
     }
-    if (fn == Token.Symbol.IN) {
-      if (numArgs == 0) {
+    if (function == Token.Symbol.IN) {
+      if (argumentCount == 0) {
         throw error("In has no args");
       }
-      AttributeValue target = getStr(stack.get(stack.size() - numArgs));
-      for (int i = stack.size() - numArgs + 1; i < stack.size(); i++) {
-        if (getStr(stack.get(i)).equals(target)) {
+      AttributeValue target = attributeValueOf(stack.get(stack.size() - argumentCount));
+      for (int i = stack.size() - argumentCount + 1; i < stack.size(); i++) {
+        if (attributeValueOf(stack.get(i)).equals(target)) {
           return new BoolValue(true);
         }
       }
       return new BoolValue(false);
     }
-    if (fn == Token.Symbol.ATTRIBUTE_EXISTS) {
+    if (function == Token.Symbol.ATTRIBUTE_EXISTS) {
       return new BoolValue(!(stack.get(topIndex) instanceof Absent));
     }
-    if (fn == Token.Symbol.ATTRIBUTE_NOT_EXISTS) {
+    if (function == Token.Symbol.ATTRIBUTE_NOT_EXISTS) {
       return new BoolValue(stack.get(topIndex) instanceof Absent);
     }
-    if (fn == Token.Symbol.ATTRIBUTE_TYPE) {
+    if (function == Token.Symbol.ATTRIBUTE_TYPE) {
       return new BoolValue(
-        attrTypeToStr(getStr(stack.get(stack.size() - 2)))
-          .equals(attrToStr(getStr(stack.get(topIndex))))
+        attributeTypeToString(attributeValueOf(stack.get(stack.size() - 2)))
+          .equals(attributeToString(attributeValueOf(stack.get(topIndex))))
       );
     }
-    if (fn == Token.Symbol.BEGINS_WITH) {
+    if (function == Token.Symbol.BEGINS_WITH) {
       if (
         stack.get(stack.size() - 2) instanceof
-        StrValue h &&
-        stack.get(topIndex) instanceof StrValue n
+        AttributeStackValue h &&
+        stack.get(topIndex) instanceof AttributeStackValue n
       ) {
         return new BoolValue(beginsWith(h.value(), n.value()));
       }
       throw error("Wrong Types for BeginsWith");
     }
-    if (fn == Token.Symbol.CONTAINS) {
+    if (function == Token.Symbol.CONTAINS) {
       if (
         stack.get(stack.size() - 2) instanceof
-        StrValue h &&
-        stack.get(topIndex) instanceof StrValue n
+        AttributeStackValue h &&
+        stack.get(topIndex) instanceof AttributeStackValue n
       ) {
         return new BoolValue(doesContain(h.value(), n.value()));
       }
       throw error("Wrong Types for contains");
     }
-    if (fn == Token.Symbol.SIZE) {
-      if (stack.get(topIndex) instanceof StrValue s) {
-        return new StrValue(
+    if (function == Token.Symbol.SIZE) {
+      if (stack.get(topIndex) instanceof AttributeStackValue s) {
+        return new AttributeStackValue(
           AttributeValue.fromN(Integer.toString(getSize(s.value())))
         );
       }
@@ -385,29 +385,29 @@ final class ExpressionEvaluator {
 
   // Number of arguments a function pops: In takes every string currently atop the stack
   // (Dafny NumArgs / StringsFollowing); the rest are fixed-arity.
-  private static int numArgs(Token fn, List<StackValue> stack) {
-    if (fn == Token.Symbol.BETWEEN) {
+  private static int argumentCount(Token function, List<StackValue> stack) {
+    if (function == Token.Symbol.BETWEEN) {
       return 3;
     }
     if (
-      fn == Token.Symbol.ATTRIBUTE_TYPE ||
-      fn == Token.Symbol.BEGINS_WITH ||
-      fn == Token.Symbol.CONTAINS
+      function == Token.Symbol.ATTRIBUTE_TYPE ||
+      function == Token.Symbol.BEGINS_WITH ||
+      function == Token.Symbol.CONTAINS
     ) {
       return 2;
     }
     if (
-      fn == Token.Symbol.ATTRIBUTE_EXISTS ||
-      fn == Token.Symbol.ATTRIBUTE_NOT_EXISTS ||
-      fn == Token.Symbol.SIZE
+      function == Token.Symbol.ATTRIBUTE_EXISTS ||
+      function == Token.Symbol.ATTRIBUTE_NOT_EXISTS ||
+      function == Token.Symbol.SIZE
     ) {
       return 1;
     }
-    if (fn == Token.Symbol.IN) {
+    if (function == Token.Symbol.IN) {
       int count = 0;
       for (
         int i = stack.size() - 1;
-        i >= 0 && stack.get(i) instanceof StrValue;
+        i >= 0 && stack.get(i) instanceof AttributeStackValue;
         i--
       ) {
         count++;
@@ -419,8 +419,8 @@ final class ExpressionEvaluator {
 
   // --- comparison --------------------------------------------------------
 
-  private static boolean compare(Token op, AttributeValue x, AttributeValue y) {
-    return switch ((Token.Symbol) op) {
+  private static boolean compare(Token operation, AttributeValue x, AttributeValue y) {
+    return switch ((Token.Symbol) operation) {
       case EQ -> attributeEq(x, y);
       case NE -> !attributeEq(x, y);
       case LE -> attributeLe(x, y);
@@ -488,24 +488,24 @@ final class ExpressionEvaluator {
       if (ca == cb) {
         continue;
       }
-      boolean aHigh = isHighSurrogate(ca);
-      boolean bHigh = isHighSurrogate(cb);
-      return aHigh == bHigh ? ca < cb : bHigh;
+      boolean firstIsHighSurrogate = isHighSurrogate(ca);
+      boolean secondIsHighSurrogate = isHighSurrogate(cb);
+      return firstIsHighSurrogate == secondIsHighSurrogate ? ca < cb : secondIsHighSurrogate;
     }
     return a.length() < b.length();
   }
 
-  private static boolean isHighSurrogate(char ch) {
-    return ch >= '\ud800' && ch <= '\udbff';
+  private static boolean isHighSurrogate(char character) {
+    return character >= '\ud800' && character <= '\udbff';
   }
 
   // Unsigned lexicographic byte comparison; a shorter prefix sorts first.
   private static int byteCompare(byte[] a, byte[] b) {
     int n = Math.min(a.length, b.length);
     for (int i = 0; i < n; i++) {
-      int cmp = Integer.compare(a[i] & 0xff, b[i] & 0xff);
-      if (cmp != 0) {
-        return cmp;
+      int comparison = Integer.compare(a[i] & 0xff, b[i] & 0xff);
+      if (comparison != 0) {
+        return comparison;
       }
     }
     return Integer.compare(a.length, b.length);
@@ -623,14 +623,14 @@ final class ExpressionEvaluator {
   }
 
   // A located value as the attribute it is, or NULL for a boolean/absent entry (Dafny GetStr).
-  private static AttributeValue getStr(StackValue sv) {
-    return sv instanceof StrValue str
-      ? str.value()
+  private static AttributeValue attributeValueOf(StackValue stackValue) {
+    return stackValue instanceof AttributeStackValue string
+      ? string.value()
       : AttributeValue.fromNul(true);
   }
 
   // The DynamoDB type code of a value (Dafny AttrTypeToStr); for attribute_type's left arg.
-  private static String attrTypeToStr(AttributeValue value) {
+  private static String attributeTypeToString(AttributeValue value) {
     return switch (value.type()) {
       case S -> "S";
       case N -> "N";
@@ -647,7 +647,7 @@ final class ExpressionEvaluator {
   }
 
   // The string carried by a value, else "" (Dafny AttrToStr); for attribute_type's type arg.
-  private static String attrToStr(AttributeValue value) {
+  private static String attributeToString(AttributeValue value) {
     return switch (value.type()) {
       case S -> value.s();
       case N -> value.n();
@@ -658,7 +658,7 @@ final class ExpressionEvaluator {
   // --- token classification (Dafny Precedence / Is*) --------------------
 
   private static int precedence(Token t) {
-    if (t instanceof Token.Attr || t instanceof Token.Value) {
+    if (t instanceof Token.Attribute || t instanceof Token.Value) {
       return 10;
     }
     return switch ((Token.Symbol) t) {
@@ -678,7 +678,7 @@ final class ExpressionEvaluator {
     };
   }
 
-  private static boolean isComp(Token t) {
+  private static boolean isComparison(Token t) {
     return (
       t == Token.Symbol.EQ ||
       t == Token.Symbol.NE ||
@@ -690,11 +690,11 @@ final class ExpressionEvaluator {
   }
 
   private static boolean isBinary(Token t) {
-    return isComp(t) || t == Token.Symbol.AND || t == Token.Symbol.OR;
+    return isComparison(t) || t == Token.Symbol.AND || t == Token.Symbol.OR;
   }
 
   private static boolean isVar(Token t) {
-    return t instanceof Token.Attr || t instanceof Token.Value;
+    return t instanceof Token.Attribute || t instanceof Token.Value;
   }
 
   private static boolean isFunction(Token t) {

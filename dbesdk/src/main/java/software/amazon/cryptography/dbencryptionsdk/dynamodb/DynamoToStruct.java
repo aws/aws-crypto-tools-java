@@ -48,9 +48,9 @@ public final class DynamoToStruct {
   static final byte[] LIST = { 0x03, 0x00 };
 
   private static final int MAX_STRUCTURE_DEPTH = 32;
-  private static final int TYPEID_LEN = 2;
-  private static final int LENGTH_LEN = 4;
-  private static final int MAX_ATTR_NAME_LEN = 65535;
+  private static final int TYPE_ID_LENGTH = 2;
+  private static final int LENGTH_FIELD_LENGTH = 4;
+  private static final int MAX_ATTRIBUTE_NAME_LENGTH = 65535;
 
   // Attribute names beginning with this prefix (e.g. aws_dbe_head, aws_dbe_foot)
   // are reserved by the encryption client and never configured as signed/encrypted.
@@ -59,13 +59,13 @@ public final class DynamoToStruct {
   private DynamoToStruct() {}
 
   /** Serialize a DynamoDB attribute to a terminal (top-level: no length/type prefix). */
-  public static Terminal attrToStructured(AttributeValue attr) {
-    return new Terminal(attrToBytes(attr, false, 1), attrToTypeId(attr));
+  public static Terminal attributeToStructured(AttributeValue attribute) {
+    return new Terminal(attributeToBytes(attribute, false, 1), attributeToTypeId(attribute));
   }
 
   /** Deserialize a terminal back to a DynamoDB attribute. Rejects trailing bytes. */
-  public static AttributeValue structuredToAttr(Terminal terminal) {
-    if (terminal.typeId().length != TYPEID_LEN) {
+  public static AttributeValue structuredToAttribute(Terminal terminal) {
+    if (terminal.typeId().length != TYPE_ID_LENGTH) {
       throw InvalidItemException
         .builder()
         .message("Type ID must be two bytes")
@@ -102,7 +102,7 @@ public final class DynamoToStruct {
       ) {
         continue;
       }
-      structured.put(name, attrToStructured(entry.getValue()));
+      structured.put(name, attributeToStructured(entry.getValue()));
     }
     return structured;
   }
@@ -130,7 +130,7 @@ public final class DynamoToStruct {
     );
     for (Map.Entry<String, Terminal> entry : s.entrySet()) {
       if (!orig.containsKey(entry.getKey())) {
-        item.put(entry.getKey(), structuredToAttr(entry.getValue()));
+        item.put(entry.getKey(), structuredToAttribute(entry.getValue()));
       }
     }
     return item;
@@ -171,7 +171,7 @@ public final class DynamoToStruct {
         s.containsKey(name) &&
         actions.get(name) == CryptoAction.ENCRYPT_AND_SIGN
       ) {
-        item.put(name, structuredToAttr(s.get(name)));
+        item.put(name, structuredToAttribute(s.get(name)));
       } else {
         item.put(name, entry.getValue());
       }
@@ -179,8 +179,8 @@ public final class DynamoToStruct {
     return item;
   }
 
-  static byte[] attrToTypeId(AttributeValue attr) {
-    return switch (attr.type()) {
+  static byte[] attributeToTypeId(AttributeValue attribute) {
+    return switch (attribute.type()) {
       case S -> STRING;
       case N -> NUMBER;
       case B -> BINARY;
@@ -193,13 +193,13 @@ public final class DynamoToStruct {
       case BOOL -> BOOLEAN;
       default -> throw InvalidItemException
         .builder()
-        .message("Unsupported attribute type: " + attr.type())
+        .message("Unsupported attribute type: " + attribute.type())
         .build();
     };
   }
 
-  private static byte[] attrToBytes(
-    AttributeValue attr,
+  private static byte[] attributeToBytes(
+    AttributeValue attribute,
     boolean prefix,
     int depth
   ) {
@@ -213,29 +213,29 @@ public final class DynamoToStruct {
         .build();
     }
     byte[] base =
-      switch (attr.type()) {
-        case S -> utf8(attr.s());
-        case N -> utf8(NumberNormalizer.normalizeNumber(attr.n()));
-        case B -> attr.b().asByteArray();
-        case SS -> stringSetToBytes(attr.ss());
-        case NS -> numberSetToBytes(attr.ns());
-        case BS -> binarySetToBytes(attr.bs());
-        case M -> mapToBytes(attr.m(), depth);
-        case L -> listToBytes(attr.l(), depth);
+      switch (attribute.type()) {
+        case S -> utf8(attribute.s());
+        case N -> utf8(NumberNormalizer.normalizeNumber(attribute.n()));
+        case B -> attribute.b().asByteArray();
+        case SS -> stringSetToBytes(attribute.ss());
+        case NS -> numberSetToBytes(attribute.ns());
+        case BS -> binarySetToBytes(attribute.bs());
+        case M -> mapToBytes(attribute.m(), depth);
+        case L -> listToBytes(attribute.l(), depth);
         case NUL -> new byte[0];
-        case BOOL -> new byte[] { (byte) (attr.bool() ? 1 : 0) };
+        case BOOL -> new byte[] { (byte) (attribute.bool() ? 1 : 0) };
         default -> throw InvalidItemException
           .builder()
-          .message("Unsupported attribute type: " + attr.type())
+          .message("Unsupported attribute type: " + attribute.type())
           .build();
       };
     if (!prefix) {
       return base;
     }
     ByteArrayOutputStream out = new ByteArrayOutputStream(
-      TYPEID_LEN + LENGTH_LEN + base.length
+      TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH + base.length
     );
-    out.writeBytes(attrToTypeId(attr));
+    out.writeBytes(attributeToTypeId(attribute));
     writeU32(out, base.length);
     out.writeBytes(base);
     return out.toByteArray();
@@ -298,7 +298,7 @@ public final class DynamoToStruct {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     writeU32(out, list.size());
     for (AttributeValue entry : list) {
-      out.writeBytes(attrToBytes(entry, true, depth + 1));
+      out.writeBytes(attributeToBytes(entry, true, depth + 1));
     }
     return out.toByteArray();
   }
@@ -310,7 +310,7 @@ public final class DynamoToStruct {
     writeU32(out, keys.size());
     for (String key : keys) {
       byte[] keyBytes = utf8(key);
-      if (keyBytes.length < 1 || keyBytes.length > MAX_ATTR_NAME_LEN) {
+      if (keyBytes.length < 1 || keyBytes.length > MAX_ATTRIBUTE_NAME_LENGTH) {
         throw InvalidItemException
           .builder()
           .message("Attribute name must be between 1 and 65535 UTF-8 bytes")
@@ -319,7 +319,7 @@ public final class DynamoToStruct {
       out.writeBytes(STRING);
       writeU32(out, keyBytes.length);
       out.writeBytes(keyBytes);
-      out.writeBytes(attrToBytes(map.get(key), true, depth + 1));
+      out.writeBytes(attributeToBytes(map.get(key), true, depth + 1));
     }
     return out.toByteArray();
   }
@@ -328,9 +328,9 @@ public final class DynamoToStruct {
 
   private static Decoded decodeValue(
     byte[] data,
-    int pos,
+    int position,
     byte[] typeId,
-    int valueLen,
+    int valueLength,
     int depth
   ) {
     if (depth > MAX_STRUCTURE_DEPTH) {
@@ -342,14 +342,14 @@ public final class DynamoToStruct {
         )
         .build();
     }
-    if (valueLen < 0 || pos + valueLen > data.length) {
+    if (valueLength < 0 || position + valueLength > data.length) {
       throw InvalidItemException
         .builder()
         .message("Structured Data has too few bytes")
         .build();
     }
     if (Arrays.equals(typeId, NULL)) {
-      if (valueLen != 0) {
+      if (valueLength != 0) {
         throw InvalidItemException
           .builder()
           .message("NULL type did not have length zero")
@@ -359,32 +359,32 @@ public final class DynamoToStruct {
     }
     if (Arrays.equals(typeId, STRING)) {
       return new Decoded(
-        AttributeValue.fromS(utf8Decode(data, pos, valueLen)),
-        valueLen
+        AttributeValue.fromS(utf8Decode(data, position, valueLength)),
+        valueLength
       );
     }
     if (Arrays.equals(typeId, NUMBER)) {
       return new Decoded(
-        AttributeValue.fromN(utf8Decode(data, pos, valueLen)),
-        valueLen
+        AttributeValue.fromN(utf8Decode(data, position, valueLength)),
+        valueLength
       );
     }
     if (Arrays.equals(typeId, BINARY)) {
       return new Decoded(
         AttributeValue.fromB(
-          SdkBytes.fromByteArray(slice(data, pos, valueLen))
+          SdkBytes.fromByteArray(slice(data, position, valueLength))
         ),
-        valueLen
+        valueLength
       );
     }
     if (Arrays.equals(typeId, BOOLEAN)) {
-      if (valueLen != 1) {
+      if (valueLength != 1) {
         throw InvalidItemException
           .builder()
           .message("Boolean Structured Data has more than one byte")
           .build();
       }
-      byte b = data[pos];
+      byte b = data[position];
       if (b == 0x00) {
         return new Decoded(AttributeValue.fromBool(false), 1);
       }
@@ -401,19 +401,19 @@ public final class DynamoToStruct {
     ) {
       return decodeStringSet(
         data,
-        pos,
-        valueLen,
+        position,
+        valueLength,
         Arrays.equals(typeId, NUMBER_SET)
       );
     }
     if (Arrays.equals(typeId, BINARY_SET)) {
-      return decodeBinarySet(data, pos, valueLen);
+      return decodeBinarySet(data, position, valueLength);
     }
     if (Arrays.equals(typeId, LIST)) {
-      return decodeList(data, pos, valueLen, depth);
+      return decodeList(data, position, valueLength, depth);
     }
     if (Arrays.equals(typeId, MAP)) {
-      return decodeMap(data, pos, valueLen, depth);
+      return decodeMap(data, position, valueLength, depth);
     }
     throw InvalidItemException
       .builder()
@@ -423,133 +423,133 @@ public final class DynamoToStruct {
 
   private static Decoded decodeStringSet(
     byte[] data,
-    int pos,
-    int valueLen,
+    int position,
+    int valueLength,
     boolean number
   ) {
-    int end = pos + valueLen;
-    int count = readCount(data, pos, valueLen, "Set");
-    int p = pos + LENGTH_LEN;
+    int end = position + valueLength;
+    int count = readCount(data, position, valueLength, "Set");
+    int p = position + LENGTH_FIELD_LENGTH;
     List<String> entries = new ArrayList<>(count);
     for (int i = 0; i < count; i++) {
-      int entryLen = readEntryLength(data, p, end);
-      p += LENGTH_LEN;
-      requireBytes(p, entryLen, end);
-      entries.add(utf8Decode(data, p, entryLen));
-      p += entryLen;
+      int entryLength = readEntryLength(data, p, end);
+      p += LENGTH_FIELD_LENGTH;
+      requireBytes(p, entryLength, end);
+      entries.add(utf8Decode(data, p, entryLength));
+      p += entryLength;
     }
     AttributeValue value = number
       ? AttributeValue.fromNs(entries)
       : AttributeValue.fromSs(entries);
-    return new Decoded(value, p - pos);
+    return new Decoded(value, p - position);
   }
 
-  private static Decoded decodeBinarySet(byte[] data, int pos, int valueLen) {
-    int end = pos + valueLen;
-    int count = readCount(data, pos, valueLen, "Binary Set");
-    int p = pos + LENGTH_LEN;
+  private static Decoded decodeBinarySet(byte[] data, int position, int valueLength) {
+    int end = position + valueLength;
+    int count = readCount(data, position, valueLength, "Binary Set");
+    int p = position + LENGTH_FIELD_LENGTH;
     List<SdkBytes> entries = new ArrayList<>(count);
     for (int i = 0; i < count; i++) {
-      int entryLen = readEntryLength(data, p, end);
-      p += LENGTH_LEN;
-      requireBytes(p, entryLen, end);
-      entries.add(SdkBytes.fromByteArray(slice(data, p, entryLen)));
-      p += entryLen;
+      int entryLength = readEntryLength(data, p, end);
+      p += LENGTH_FIELD_LENGTH;
+      requireBytes(p, entryLength, end);
+      entries.add(SdkBytes.fromByteArray(slice(data, p, entryLength)));
+      p += entryLength;
     }
-    return new Decoded(AttributeValue.fromBs(entries), p - pos);
+    return new Decoded(AttributeValue.fromBs(entries), p - position);
   }
 
   private static Decoded decodeList(
     byte[] data,
-    int pos,
-    int valueLen,
+    int position,
+    int valueLength,
     int depth
   ) {
-    int end = pos + valueLen;
-    int count = readCount(data, pos, valueLen, "List");
-    int p = pos + LENGTH_LEN;
+    int end = position + valueLength;
+    int count = readCount(data, position, valueLength, "List");
+    int p = position + LENGTH_FIELD_LENGTH;
     List<AttributeValue> entries = new ArrayList<>(count);
     for (int i = 0; i < count; i++) {
-      requireBytes(p, TYPEID_LEN + LENGTH_LEN, end);
-      byte[] entryTypeId = slice(data, p, TYPEID_LEN);
-      int entryLen = readU32(data, p + TYPEID_LEN);
-      int valuePos = p + TYPEID_LEN + LENGTH_LEN;
+      requireBytes(p, TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH, end);
+      byte[] entryTypeId = slice(data, p, TYPE_ID_LENGTH);
+      int entryLength = readU32(data, p + TYPE_ID_LENGTH);
+      int valuePosition = p + TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH;
       Decoded entry = decodeValue(
         data,
-        valuePos,
+        valuePosition,
         entryTypeId,
-        entryLen,
+        entryLength,
         depth + 1
       );
       entries.add(entry.value());
-      p = valuePos + entryLen;
+      p = valuePosition + entryLength;
     }
-    return new Decoded(AttributeValue.fromL(entries), p - pos);
+    return new Decoded(AttributeValue.fromL(entries), p - position);
   }
 
   private static Decoded decodeMap(
     byte[] data,
-    int pos,
-    int valueLen,
+    int position,
+    int valueLength,
     int depth
   ) {
-    int end = pos + valueLen;
-    int count = readCount(data, pos, valueLen, "Map");
-    int p = pos + LENGTH_LEN;
+    int end = position + valueLength;
+    int count = readCount(data, position, valueLength, "Map");
+    int p = position + LENGTH_FIELD_LENGTH;
     Map<String, AttributeValue> map = new LinkedHashMap<>();
     for (int i = 0; i < count; i++) {
-      requireBytes(p, TYPEID_LEN + LENGTH_LEN, end);
-      byte[] keyType = slice(data, p, TYPEID_LEN);
+      requireBytes(p, TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH, end);
+      byte[] keyType = slice(data, p, TYPE_ID_LENGTH);
       if (!Arrays.equals(keyType, STRING)) {
         throw InvalidItemException
           .builder()
           .message("Key of Map is not String")
           .build();
       }
-      int keyLen = readU32(data, p + TYPEID_LEN);
-      int keyPos = p + TYPEID_LEN + LENGTH_LEN;
-      requireBytes(keyPos, keyLen, end);
-      String key = utf8Decode(data, keyPos, keyLen);
-      int valTypePos = keyPos + keyLen;
-      requireBytes(valTypePos, TYPEID_LEN + LENGTH_LEN, end);
-      byte[] valueType = slice(data, valTypePos, TYPEID_LEN);
-      int valueLenField = readU32(data, valTypePos + TYPEID_LEN);
-      int valuePos = valTypePos + TYPEID_LEN + LENGTH_LEN;
+      int keyLength = readU32(data, p + TYPE_ID_LENGTH);
+      int keyPosition = p + TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH;
+      requireBytes(keyPosition, keyLength, end);
+      String key = utf8Decode(data, keyPosition, keyLength);
+      int valueTypePosition = keyPosition + keyLength;
+      requireBytes(valueTypePosition, TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH, end);
+      byte[] valueType = slice(data, valueTypePosition, TYPE_ID_LENGTH);
+      int valueLengthField = readU32(data, valueTypePosition + TYPE_ID_LENGTH);
+      int valuePosition = valueTypePosition + TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH;
       Decoded value = decodeValue(
         data,
-        valuePos,
+        valuePosition,
         valueType,
-        valueLenField,
+        valueLengthField,
         depth + 1
       );
       map.put(key, value.value());
-      p = valuePos + valueLenField;
+      p = valuePosition + valueLengthField;
     }
-    return new Decoded(AttributeValue.fromM(map), p - pos);
+    return new Decoded(AttributeValue.fromM(map), p - position);
   }
 
   private static int readCount(
     byte[] data,
-    int pos,
-    int valueLen,
+    int position,
+    int valueLength,
     String what
   ) {
-    if (valueLen < LENGTH_LEN) {
+    if (valueLength < LENGTH_FIELD_LENGTH) {
       throw InvalidItemException
         .builder()
         .message(what + " Structured Data has less than 4 bytes")
         .build();
     }
-    return readU32(data, pos);
+    return readU32(data, position);
   }
 
-  private static int readEntryLength(byte[] data, int pos, int end) {
-    requireBytes(pos, LENGTH_LEN, end);
-    return readU32(data, pos);
+  private static int readEntryLength(byte[] data, int position, int end) {
+    requireBytes(position, LENGTH_FIELD_LENGTH, end);
+    return readU32(data, position);
   }
 
-  private static void requireBytes(int pos, int len, int end) {
-    if (len < 0 || pos + len > end) {
+  private static void requireBytes(int position, int length, int end) {
+    if (length < 0 || position + length > end) {
       throw InvalidItemException
         .builder()
         .message("Structured Data has too few bytes")
@@ -557,12 +557,12 @@ public final class DynamoToStruct {
     }
   }
 
-  private static int readU32(byte[] data, int pos) {
+  private static int readU32(byte[] data, int position) {
     int value =
-      ((data[pos] & 0xFF) << 24) |
-      ((data[pos + 1] & 0xFF) << 16) |
-      ((data[pos + 2] & 0xFF) << 8) |
-      (data[pos + 3] & 0xFF);
+      ((data[position] & 0xFF) << 24) |
+      ((data[position + 1] & 0xFF) << 16) |
+      ((data[position + 2] & 0xFF) << 8) |
+      (data[position + 3] & 0xFF);
     if (value < 0) {
       throw InvalidItemException
         .builder()
@@ -610,13 +610,13 @@ public final class DynamoToStruct {
     return s.getBytes(StandardCharsets.UTF_8);
   }
 
-  private static String utf8Decode(byte[] data, int pos, int len) {
+  private static String utf8Decode(byte[] data, int position, int length) {
     try {
       return StandardCharsets.UTF_8
         .newDecoder()
         .onMalformedInput(CodingErrorAction.REPORT)
         .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .decode(ByteBuffer.wrap(data, pos, len))
+        .decode(ByteBuffer.wrap(data, position, length))
         .toString();
     } catch (CharacterCodingException e) {
       throw InvalidItemException
@@ -626,7 +626,7 @@ public final class DynamoToStruct {
     }
   }
 
-  private static byte[] slice(byte[] data, int pos, int len) {
-    return Arrays.copyOfRange(data, pos, pos + len);
+  private static byte[] slice(byte[] data, int position, int length) {
+    return Arrays.copyOfRange(data, position, position + length);
   }
 }

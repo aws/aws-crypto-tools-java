@@ -67,14 +67,14 @@ final class VirtualTransforms {
 
   // Dafny GetPos: a non-negative position is clamped to limit - 1; a negative one counts from the
   // end and is clamped to 0.
-  static int position(int pos, int limit) {
+  static int position(int position, int limit) {
     if (limit == 0) {
       return 0;
     }
-    if (pos >= 0) {
-      return Math.min(pos, limit - 1);
+    if (position >= 0) {
+      return Math.min(position, limit - 1);
     }
-    return limit + pos < 0 ? 0 : limit + pos;
+    return limit + position < 0 ? 0 : limit + position;
   }
 
   // Dafny StandardLibrary Split: every delimiter splits, empty pieces kept, so N delimiters give

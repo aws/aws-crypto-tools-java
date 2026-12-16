@@ -637,7 +637,7 @@ public final class DynamoDbEncryptionTransforms {
       refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
       return sdkInput;
     }
-    ExprContext context = new ExprContext(
+    ExpressionContext context = new ExpressionContext(
       sdkInput.keyConditionExpression(),
       sdkInput.filterExpression(),
       sdkInput.hasExpressionAttributeValues()
@@ -647,11 +647,11 @@ public final class DynamoDbEncryptionTransforms {
         ? sdkInput.expressionAttributeNames()
         : null
     );
-    ExprContext rewritten = search.get().beaconizeQuery(context);
+    ExpressionContext rewritten = search.get().beaconizeQuery(context);
     return sdkInput
       .toBuilder()
-      .keyConditionExpression(rewritten.keyExpr())
-      .filterExpression(rewritten.filterExpr())
+      .keyConditionExpression(rewritten.keyExpression())
+      .filterExpression(rewritten.filterExpression())
       .expressionAttributeNames(rewritten.names())
       .expressionAttributeValues(rewritten.values())
       .build();
@@ -704,7 +704,7 @@ public final class DynamoDbEncryptionTransforms {
       );
       return sdkOutput.toBuilder().items(items).build();
     }
-    ExprContext context = new ExprContext(
+    ExpressionContext context = new ExpressionContext(
       originalInput.keyConditionExpression(),
       originalInput.filterExpression(),
       originalInput.hasExpressionAttributeValues()
@@ -745,7 +745,7 @@ public final class DynamoDbEncryptionTransforms {
       refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
       return sdkInput;
     }
-    ExprContext context = new ExprContext(
+    ExpressionContext context = new ExpressionContext(
       null,
       sdkInput.filterExpression(),
       sdkInput.hasExpressionAttributeValues()
@@ -755,10 +755,10 @@ public final class DynamoDbEncryptionTransforms {
         ? sdkInput.expressionAttributeNames()
         : null
     );
-    ExprContext rewritten = search.get().beaconizeScan(context);
+    ExpressionContext rewritten = search.get().beaconizeScan(context);
     return sdkInput
       .toBuilder()
-      .filterExpression(rewritten.filterExpr())
+      .filterExpression(rewritten.filterExpression())
       .expressionAttributeNames(rewritten.names())
       .expressionAttributeValues(rewritten.values())
       .build();
@@ -778,7 +778,7 @@ public final class DynamoDbEncryptionTransforms {
       requireExpressionLengths(null, originalInput.filterExpression());
       return sdkOutput.toBuilder().items(items).build();
     }
-    ExprContext context = new ExprContext(
+    ExpressionContext context = new ExpressionContext(
       null,
       originalInput.filterExpression(),
       originalInput.hasExpressionAttributeValues()
@@ -901,19 +901,19 @@ public final class DynamoDbEncryptionTransforms {
   // Dafny TestConditionExpression. A null expression trivially passes.
   private void testConditionExpression(
     TableConfig table,
-    String expr,
+    String expression,
     Map<String, String> names
   ) {
-    if (expr == null) {
+    if (expression == null) {
       return;
     }
     List<String> encrypted = new ArrayList<>();
-    for (String attr : ConditionExpressionParser.extractAttributes(
-      expr,
+    for (String attribute : ConditionExpressionParser.extractAttributes(
+      expression,
       names
     )) {
-      if (isEncrypted(table, attr)) {
-        encrypted.add(attr);
+      if (isEncrypted(table, attribute)) {
+        encrypted.add(attribute);
       }
     }
     if (!encrypted.isEmpty()) {
@@ -931,12 +931,12 @@ public final class DynamoDbEncryptionTransforms {
   // ENCRYPT_AND_SIGN attribute, so an expression that reads one can't match. An attribute token is
   // looked up in names when it is a key there; a document path is one token and is not an
   // attribute name. A null expression passes.
-  private static void refuseEncryptedAttribute(TableConfig table, String expr, Map<String, String> names) {
-    if (expr == null) {
+  private static void refuseEncryptedAttribute(TableConfig table, String expression, Map<String, String> names) {
+    if (expression == null) {
       return;
     }
-    for (ExpressionTokenizer.Token token : ExpressionTokenizer.parse(expr)) {
-      if (token instanceof ExpressionTokenizer.Token.Attr attribute) {
+    for (ExpressionTokenizer.Token token : ExpressionTokenizer.parse(expression)) {
+      if (token instanceof ExpressionTokenizer.Token.Attribute attribute) {
         String name = names.getOrDefault(attribute.s(), attribute.s());
         if (isEncrypted(table, name)) {
           throw UnsupportedRequestException.builder().message("Query is using encrypted field : " + name + ".").build();
@@ -949,16 +949,16 @@ public final class DynamoDbEncryptionTransforms {
   // TestUpdateExpression. A null expression trivially passes.
   private void testUpdateExpression(
     TableConfig table,
-    String expr,
+    String expression,
     Map<String, String> names
   ) {
-    if (expr == null) {
+    if (expression == null) {
       return;
     }
     List<String> signed = new ArrayList<>();
-    for (String attr : UpdateExpressionParser.extractAttributes(expr, names)) {
-      if (isSigned(table, attr)) {
-        signed.add(attr);
+    for (String attribute : UpdateExpressionParser.extractAttributes(expression, names)) {
+      if (isSigned(table, attribute)) {
+        signed.add(attribute);
       }
     }
     if (!signed.isEmpty()) {
@@ -972,15 +972,15 @@ public final class DynamoDbEncryptionTransforms {
     }
   }
 
-  private static boolean isEncrypted(TableConfig table, String attr) {
+  private static boolean isEncrypted(TableConfig table, String attribute) {
     return (
-      table.attributeActionsOnEncrypt().get(attr) ==
+      table.attributeActionsOnEncrypt().get(attribute) ==
       CryptoAction.ENCRYPT_AND_SIGN
     );
   }
 
-  private static boolean isSigned(TableConfig table, String attr) {
-    CryptoAction action = table.attributeActionsOnEncrypt().get(attr);
+  private static boolean isSigned(TableConfig table, String attribute) {
+    CryptoAction action = table.attributeActionsOnEncrypt().get(attribute);
     return action != null && action != CryptoAction.DO_NOTHING;
   }
 
@@ -1062,7 +1062,7 @@ public final class DynamoDbEncryptionTransforms {
     TableConfig table,
     SearchInfo search,
     List<Map<String, AttributeValue>> encrypted,
-    ExprContext originalContext,
+    ExpressionContext originalContext,
     String operation
   ) {
     Optional<byte[]> tenant = search.resultBeaconKeyId(originalContext).map(id -> id.getBytes(StandardCharsets.UTF_8));
@@ -1075,7 +1075,7 @@ public final class DynamoDbEncryptionTransforms {
         decrypted.add(result.item());
       }
     }
-    requireExpressionLengths(originalContext.keyExpr(), originalContext.filterExpr());
+    requireExpressionLengths(originalContext.keyExpression(), originalContext.filterExpression());
     List<Map<String, AttributeValue>> filtered = search.filterResults(
       originalContext,
       decrypted

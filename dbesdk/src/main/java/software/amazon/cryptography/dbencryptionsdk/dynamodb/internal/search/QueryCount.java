@@ -40,10 +40,10 @@ public final class QueryCount {
     if (keyCondition == null || values == null) {
       return 1;
     }
-    List<Token> expr = ExpressionTokenizer.parse(keyCondition);
+    List<Token> expression = ExpressionTokenizer.parse(keyCondition);
     int queries = 1;
-    for (int pos = 0; pos < expr.size(); pos++) {
-      if (!(expr.get(pos) instanceof Token.Value value)) {
+    for (int position = 0; position < expression.size(); position++) {
+      if (!(expression.get(position) instanceof Token.Value value)) {
         continue;
       }
       AttributeValue compared = values.get(value.s());
@@ -53,7 +53,7 @@ public final class QueryCount {
           .message(value.s() + " not found in ExpressionAttributeValueMap")
           .build();
       }
-      Token.Attr attribute = attributeForValue(expr, pos);
+      Token.Attribute attribute = attributeForValue(expression, position);
       if (attribute != null && beacons.isBeacon(attribute.s())) {
         String text = compared.type() == AttributeValue.Type.S ? compared.s() : "";
         int count = beacons.getBeacon(attribute.s()).numberOfQueries(maximum, text);
@@ -81,55 +81,55 @@ public final class QueryCount {
 
   /**
    * The attribute the value at {@code expr[pos]} is compared against, or null (FilterExpr.dfy
-   * {@code AttrForValue}): {@code value <cmp> A}, {@code A <cmp> value}, {@code contains(A, value)},
+   * {@code AttrForValue}): {@code value <comparison> A}, {@code A <comparison> value}, {@code contains(A, value)},
    * {@code begins_with(A, value)}, {@code A BETWEEN value}, {@code A BETWEEN x AND value} and
    * {@code A IN (..., value, ...)}.
    */
-  public static Token.Attr attributeForValue(List<Token> expr, int pos) {
-    if (pos + 2 < expr.size() && isComparison(expr.get(pos + 1)) && expr.get(pos + 2) instanceof Token.Attr a) {
+  public static Token.Attribute attributeForValue(List<Token> expression, int position) {
+    if (position + 2 < expression.size() && isComparison(expression.get(position + 1)) && expression.get(position + 2) instanceof Token.Attribute a) {
       return a;
     }
-    if (pos >= 2 && isComparison(expr.get(pos - 1)) && expr.get(pos - 2) instanceof Token.Attr a) {
-      return a;
-    }
-    if (
-      pos >= 4 &&
-      (expr.get(pos - 4) == Token.Symbol.CONTAINS || expr.get(pos - 4) == Token.Symbol.BEGINS_WITH) &&
-      expr.get(pos - 3) == Token.Symbol.OPEN &&
-      expr.get(pos - 2) instanceof Token.Attr a &&
-      expr.get(pos - 1) == Token.Symbol.COMMA
-    ) {
-      return a;
-    }
-    if (pos >= 2 && expr.get(pos - 1) == Token.Symbol.BETWEEN && expr.get(pos - 2) instanceof Token.Attr a) {
+    if (position >= 2 && isComparison(expression.get(position - 1)) && expression.get(position - 2) instanceof Token.Attribute a) {
       return a;
     }
     if (
-      pos >= 4 &&
-      expr.get(pos - 1) == Token.Symbol.AND &&
-      expr.get(pos - 3) == Token.Symbol.BETWEEN &&
-      expr.get(pos - 4) instanceof Token.Attr a
+      position >= 4 &&
+      (expression.get(position - 4) == Token.Symbol.CONTAINS || expression.get(position - 4) == Token.Symbol.BEGINS_WITH) &&
+      expression.get(position - 3) == Token.Symbol.OPEN &&
+      expression.get(position - 2) instanceof Token.Attribute a &&
+      expression.get(position - 1) == Token.Symbol.COMMA
     ) {
       return a;
     }
-    int in = inPosition(expr, pos);
-    if (in >= 1 && expr.get(in - 1) instanceof Token.Attr a) {
+    if (position >= 2 && expression.get(position - 1) == Token.Symbol.BETWEEN && expression.get(position - 2) instanceof Token.Attribute a) {
+      return a;
+    }
+    if (
+      position >= 4 &&
+      expression.get(position - 1) == Token.Symbol.AND &&
+      expression.get(position - 3) == Token.Symbol.BETWEEN &&
+      expression.get(position - 4) instanceof Token.Attribute a
+    ) {
+      return a;
+    }
+    int in = inPosition(expression, position);
+    if (in >= 1 && expression.get(in - 1) instanceof Token.Attribute a) {
       return a;
     }
     return null;
   }
 
   /**
-   * The index of {@code IN} when {@code expr} is {@code A IN (value, value, ...)} and {@code
+   * The index of {@code IN} when {@code expression} is {@code A IN (value, value, ...)} and {@code
    * expr[pos]} is one of the values; else -1 (FilterExpr.dfy {@code GetInPos}).
    */
-  public static int inPosition(List<Token> expr, int pos) {
-    while (pos >= 3) {
-      if (is(expr, pos - 1, Token.Symbol.OPEN) && is(expr, pos - 2, Token.Symbol.IN)) {
-        return pos - 2;
+  public static int inPosition(List<Token> expression, int position) {
+    while (position >= 3) {
+      if (is(expression, position - 1, Token.Symbol.OPEN) && is(expression, position - 2, Token.Symbol.IN)) {
+        return position - 2;
       }
-      if (is(expr, pos - 1, Token.Symbol.COMMA) && expr.get(pos - 2) instanceof Token.Value) {
-        pos -= 2;
+      if (is(expression, position - 1, Token.Symbol.COMMA) && expression.get(position - 2) instanceof Token.Value) {
+        position -= 2;
         continue;
       }
       return -1;
@@ -137,8 +137,8 @@ public final class QueryCount {
     return -1;
   }
 
-  private static boolean is(List<Token> expr, int pos, Token.Symbol symbol) {
-    return pos >= 0 && pos < expr.size() && expr.get(pos) == symbol;
+  private static boolean is(List<Token> expression, int position, Token.Symbol symbol) {
+    return position >= 0 && position < expression.size() && expression.get(position) == symbol;
   }
 
   private static boolean isComparison(Token token) {

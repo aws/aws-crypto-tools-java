@@ -88,18 +88,18 @@ final class SearchInfo {
    * @throws UnsupportedRequestException if the query names more than one tenant, the partition is
    *     missing, malformed or out of range, or the expressions can't be rewritten
    */
-  ExprContext beaconizeQuery(ExprContext context) {
+  ExpressionContext beaconizeQuery(ExpressionContext context) {
     MaybeKeyId keyId = keyIdFor(context);
     int maximum = writePartitions.numberOfPartitions();
     QueryPartitions.Extracted extracted = QueryPartitions.extractPartition(
       maximum,
-      context.keyExpr(),
-      context.filterExpr(),
+      context.keyExpression(),
+      context.filterExpression(),
       context.names(),
       context.values(),
       beaconVersion
     );
-    int queries = numberOfQueries(context.keyExpr(), context.values());
+    int queries = numberOfQueries(context.keyExpression(), context.values());
     if (queries <= extracted.partition()) {
       throw UnsupportedRequestException
         .builder()
@@ -109,13 +109,13 @@ final class SearchInfo {
         )
         .build();
     }
-    ExprContext withoutPartition = new ExprContext(
-      context.keyExpr(),
-      context.filterExpr(),
+    ExpressionContext withoutPartition = new ExpressionContext(
+      context.keyExpression(),
+      context.filterExpression(),
       extracted.values(),
       context.names()
     );
-    if (withoutPartition.keyExpr() == null && withoutPartition.filterExpr() == null) {
+    if (withoutPartition.keyExpression() == null && withoutPartition.filterExpression() == null) {
       return withoutPartition;
     }
     MaybeKeyMap keys = keySource.getKeyMap(keyId);
@@ -130,10 +130,10 @@ final class SearchInfo {
    * @throws UnsupportedRequestException if the scan names more than one tenant, the values hold
    *     {@code :aws_dbe_partition}, or the expression can't be rewritten
    */
-  ExprContext beaconizeScan(ExprContext context) {
+  ExpressionContext beaconizeScan(ExpressionContext context) {
     MaybeKeyId keyId = keyIdFor(context);
     QueryPartitions.rejectPartitionForScan(context.values());
-    if (context.filterExpr() == null) {
+    if (context.filterExpression() == null) {
       return context;
     }
     MaybeKeyMap keys = keySource.getKeyMap(keyId);
@@ -146,20 +146,20 @@ final class SearchInfo {
    *
    * @throws UnsupportedRequestException if the request names more than one tenant
    */
-  Optional<String> resultBeaconKeyId(ExprContext context) {
+  Optional<String> resultBeaconKeyId(ExpressionContext context) {
     return keyIdFor(context) instanceof MaybeKeyId.Explicit explicit ? Optional.of(explicit.id()) : Optional.empty();
   }
 
   // FilterExpr.dfy GetBeaconKeyId: no key ID on a single-key table.
-  private MaybeKeyId keyIdFor(ExprContext context) {
+  private MaybeKeyId keyIdFor(ExpressionContext context) {
     if (beaconKeyField.isEmpty()) {
       return new MaybeKeyId.DontUse();
     }
     return BeaconKeyIds.forQuery(
       beaconVersion,
       beaconKeyField.get().name(),
-      context.keyExpr(),
-      context.filterExpr(),
+      context.keyExpression(),
+      context.filterExpression(),
       context.values(),
       context.names()
     );
@@ -173,14 +173,14 @@ final class SearchInfo {
    * from each item, so no key source is consulted (write partition 0).
    */
   List<Map<String, AttributeValue>> filterResults(
-    ExprContext context,
+    ExpressionContext context,
     List<Map<String, AttributeValue>> items
   ) {
     return ResultFilter.filterResults(
       beaconVersion,
       items,
-      context.keyExpr(),
-      context.filterExpr(),
+      context.keyExpression(),
+      context.filterExpression(),
       context.names(),
       context.values(),
       0

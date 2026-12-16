@@ -53,13 +53,13 @@ class VirtualFieldEvaluatorTest {
       "v",
       List.of(
         new VirtualFieldEvaluator.Part(
-          TermLoc.make("a"),
+          TerminalLocation.make("a"),
           List.of(
             new VirtualTransform.Upper(),
             new VirtualTransform.Insert("-")
           )
         ),
-        new VirtualFieldEvaluator.Part(TermLoc.make("b"), List.of())
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("b"), List.of())
       )
     );
     Map<String, AttributeValue> item = Map.of(
@@ -76,8 +76,8 @@ class VirtualFieldEvaluatorTest {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
       List.of(
-        new VirtualFieldEvaluator.Part(TermLoc.make("a"), List.of()),
-        new VirtualFieldEvaluator.Part(TermLoc.make("b"), List.of())
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), List.of()),
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("b"), List.of())
       )
     );
     assertTrue(
@@ -90,7 +90,7 @@ class VirtualFieldEvaluatorTest {
   void getValueReadsANumberAsItsTextAndRejectsABinary() {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
-      List.of(new VirtualFieldEvaluator.Part(TermLoc.make("a"), List.of()))
+      List.of(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), List.of()))
     );
     assertEquals(Optional.of("5"), field.getValue(Map.of("a", AttributeValue.fromN("5"))));
     assertThrowsExactly(
@@ -105,7 +105,7 @@ class VirtualFieldEvaluatorTest {
   void getValueRejectsAnAttributeValueWithNoMemberSet() {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
-      List.of(new VirtualFieldEvaluator.Part(TermLoc.make("a"), List.of()))
+      List.of(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), List.of()))
     );
     InvalidItemException thrown = assertThrowsExactly(
       InvalidItemException.class,
@@ -119,7 +119,7 @@ class VirtualFieldEvaluatorTest {
   void getValueRejectsSetsAndMaps() {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
-      List.of(new VirtualFieldEvaluator.Part(TermLoc.make("a"), List.of()))
+      List.of(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), List.of()))
     );
     List<AttributeValue> unconvertible = List.of(
       AttributeValue.fromSs(List.of("x")),

@@ -33,7 +33,7 @@ class ClientIdGuardPropertyTest {
   // Feature: dbesdk-test-server, Property 5: Missing or unknown ClientId is rejected without side effects
   @Property(tries = 200, generation = GenerationMode.RANDOMIZED)
   void missingOrUnknownClientIdIsRejectedWithoutSideEffects(
-    @ForAll("ops") Op op,
+    @ForAll("ops") Op operation,
     @ForAll("unknownIds") String unknownId
   ) {
     ClientRegistry registry = new ClientRegistry();
@@ -49,7 +49,7 @@ class ClientIdGuardPropertyTest {
     int sizeBefore = registry.size();
 
     Throwable thrown = runExpectingThrow(
-      op,
+      operation,
       guard,
       wrapper,
       itemCodec,
@@ -77,7 +77,7 @@ class ClientIdGuardPropertyTest {
   }
 
   private static Throwable runExpectingThrow(
-    Op op,
+    Op operation,
     ClientIdGuard guard,
     OperationWrapper wrapper,
     DdbItemCodec itemCodec,
@@ -85,7 +85,7 @@ class ClientIdGuardPropertyTest {
   ) {
     Map<String, AttributeValue> item = Map.of("k", AttributeValue.fromS("v"));
     try {
-      switch (op) {
+      switch (operation) {
         case ENCRYPT -> new EncryptItemHandler(guard, wrapper, itemCodec)
           .encryptItem(
             EncryptItemInput

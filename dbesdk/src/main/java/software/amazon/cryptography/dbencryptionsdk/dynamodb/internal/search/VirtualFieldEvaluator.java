@@ -19,7 +19,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidI
 public final class VirtualFieldEvaluator {
 
   /** One part: a source location and the transforms applied to its string value, in order. */
-  public record Part(TermLoc loc, List<VirtualTransform> transforms) {
+  public record Part(TerminalLocation location, List<VirtualTransform> transforms) {
     public Part {
       transforms = List.copyOf(transforms);
     }
@@ -53,7 +53,7 @@ public final class VirtualFieldEvaluator {
   public List<String> getFields() {
     List<String> fields = new ArrayList<>(parts.size());
     for (Part part : parts) {
-      fields.add(part.loc().rootKey());
+      fields.add(part.location().rootKey());
     }
     return List.copyOf(fields);
   }
@@ -66,9 +66,9 @@ public final class VirtualFieldEvaluator {
    * @throws InvalidItemException if a part's location holds a binary, a set, a list or a map
    */
   public Optional<String> getValue(Map<String, AttributeValue> item) {
-    StringBuilder acc = new StringBuilder();
+    StringBuilder accumulator = new StringBuilder();
     for (Part part : parts) {
-      Optional<String> located = part.loc().termToString(item);
+      Optional<String> located = part.location().termToString(item);
       if (located.isEmpty()) {
         return Optional.empty();
       }
@@ -76,8 +76,8 @@ public final class VirtualFieldEvaluator {
       for (VirtualTransform transform : part.transforms()) {
         value = VirtualTransforms.apply(transform, value);
       }
-      acc.append(value);
+      accumulator.append(value);
     }
-    return Optional.of(acc.toString());
+    return Optional.of(accumulator.toString());
   }
 }

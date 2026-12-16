@@ -57,21 +57,21 @@ public final class NumberNormalizer {
       : normalized;
   }
 
-  // Parsed form of AAA.BBBeCCC: digits = "AAABBB", pointPos = index of the decimal
-  // point within digits, exp = CCC.
-  private record Parsed(String digits, int pointPos, BigInteger exp) {}
+  // Parsed form of AAA.BBBeCCC: digits = "AAABBB", pointPosition = index of the decimal
+  // point within digits, exponent = CCC.
+  private record Parsed(String digits, int pointPosition, BigInteger exponent) {}
 
   private static String normalizePositive(String n) {
     Parsed parsed = parseNumber(n);
     String value = parsed.digits();
-    int pos = parsed.pointPos();
+    int position = parsed.pointPosition();
     // Strip leading zeros before the point and trailing zeros after it.
     while (!value.isEmpty()) {
-      if (value.charAt(0) == '0' && pos > 0) {
+      if (value.charAt(0) == '0' && position > 0) {
         value = value.substring(1);
-        pos--;
+        position--;
       } else if (
-        value.charAt(value.length() - 1) == '0' && pos < value.length()
+        value.charAt(value.length() - 1) == '0' && position < value.length()
       ) {
         value = value.substring(0, value.length() - 1);
       } else {
@@ -90,26 +90,26 @@ public final class NumberNormalizer {
       return "0";
     }
 
-    BigInteger newPos = BigInteger.valueOf(pos).add(parsed.exp());
+    BigInteger newPosition = BigInteger.valueOf(position).add(parsed.exponent());
     BigInteger leadingZeros = BigInteger.valueOf(countZeros(value));
-    if (newPos.signum() <= 0) {
-      if (newPos.subtract(leadingZeros).compareTo(MIN_EXPONENT_MAGNITUDE) < 0) {
+    if (newPosition.signum() <= 0) {
+      if (newPosition.subtract(leadingZeros).compareTo(MIN_EXPONENT_MAGNITUDE) < 0) {
         throw InvalidItemException
           .builder()
           .message("Attempting to store a number with magnitude smaller than supported range.")
           .build();
       }
-      return "0." + zeros(newPos.negate().intValueExact()) + value;
-    } else if (newPos.compareTo(BigInteger.valueOf(value.length())) >= 0) {
-      if (newPos.subtract(leadingZeros).compareTo(MAX_EXPONENT_MAGNITUDE) > 0) {
+      return "0." + zeros(newPosition.negate().intValueExact()) + value;
+    } else if (newPosition.compareTo(BigInteger.valueOf(value.length())) >= 0) {
+      if (newPosition.subtract(leadingZeros).compareTo(MAX_EXPONENT_MAGNITUDE) > 0) {
         throw InvalidItemException
           .builder()
           .message("Attempting to store a number with magnitude larger than supported range.")
           .build();
       }
-      return value + zeros(newPos.intValueExact() - value.length());
+      return value + zeros(newPosition.intValueExact() - value.length());
     } else {
-      int p = newPos.intValueExact();
+      int p = newPosition.intValueExact();
       return value.substring(0, p) + "." + value.substring(p);
     }
   }
@@ -127,13 +127,13 @@ public final class NumberNormalizer {
           .message("Number needs digits either before or after the decimal point.")
           .build();
       }
-      int len = preDot + postDot + 1;
-      String digits = n.substring(0, preDot) + n.substring(preDot + 1, len);
-      if (len == n.length()) {
+      int length = preDot + postDot + 1;
+      String digits = n.substring(0, preDot) + n.substring(preDot + 1, length);
+      if (length == n.length()) {
         return new Parsed(digits, preDot, BigInteger.ZERO);
       }
-      if (isExponent(n.charAt(len))) {
-        return new Parsed(digits, preDot, strToInt(n.substring(len + 1)));
+      if (isExponent(n.charAt(length))) {
+        return new Parsed(digits, preDot, stringToInt(n.substring(length + 1)));
       }
       throw InvalidItemException
         .builder()
@@ -150,7 +150,7 @@ public final class NumberNormalizer {
       return new Parsed(
         n.substring(0, preDot),
         preDot,
-        strToInt(n.substring(preDot + 1))
+        stringToInt(n.substring(preDot + 1))
       );
     }
     throw InvalidItemException
@@ -209,7 +209,7 @@ public final class NumberNormalizer {
     return i;
   }
 
-  private static BigInteger strToInt(String s) {
+  private static BigInteger stringToInt(String s) {
     if (s.isEmpty()) {
       throw InvalidItemException
         .builder()
@@ -224,14 +224,14 @@ public final class NumberNormalizer {
           .message("An empty string is not a valid number.")
           .build();
       }
-      BigInteger magnitude = strToIntInner(s.substring(1));
+      BigInteger magnitude = stringToIntInner(s.substring(1));
       return first == '-' ? magnitude.negate() : magnitude;
     }
-    return strToIntInner(s);
+    return stringToIntInner(s);
   }
 
-  private static BigInteger strToIntInner(String s) {
-    BigInteger acc = BigInteger.ZERO;
+  private static BigInteger stringToIntInner(String s) {
+    BigInteger accumulator = BigInteger.ZERO;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (!isDecimalDigit(c)) {
@@ -240,9 +240,9 @@ public final class NumberNormalizer {
           .message("The exponent has a character that is not a decimal digit.")
           .build();
       }
-      acc = acc.multiply(BigInteger.TEN).add(BigInteger.valueOf(c - '0'));
+      accumulator = accumulator.multiply(BigInteger.TEN).add(BigInteger.valueOf(c - '0'));
     }
-    return acc;
+    return accumulator;
   }
 
   private static String zeros(int n) {

@@ -30,7 +30,7 @@ public final class ItemEncryptorOperations {
   private static final String TABLE_NAME_KEY = "aws-crypto-table-name";
   private static final String PARTITION_NAME_KEY = "aws-crypto-partition-name";
   private static final String SORT_NAME_KEY = "aws-crypto-sort-name";
-  private static final String ATTR_PREFIX = "aws-crypto-attr.";
+  private static final String ATTRIBUTE_PREFIX = "aws-crypto-attr.";
   private static final String HEADER_FIELD = "aws_dbe_head";
   private static final String FOOTER_FIELD = "aws_dbe_foot";
 
@@ -80,7 +80,7 @@ public final class ItemEncryptorOperations {
     context.put(TABLE_NAME_KEY, utf8(config.logicalTableName()));
     context.put(PARTITION_NAME_KEY, utf8(config.partitionKeyName()));
     context.put(
-      ATTR_PREFIX + config.partitionKeyName(),
+      ATTRIBUTE_PREFIX + config.partitionKeyName(),
       encodeTerminal(
         requireKey(item, config.partitionKeyName(), "Partition key")
       )
@@ -88,7 +88,7 @@ public final class ItemEncryptorOperations {
     if (config.sortKeyName() != null) {
       context.put(SORT_NAME_KEY, utf8(config.sortKeyName()));
       context.put(
-        ATTR_PREFIX + config.sortKeyName(),
+        ATTRIBUTE_PREFIX + config.sortKeyName(),
         encodeTerminal(requireKey(item, config.sortKeyName(), "Sort key"))
       );
     }

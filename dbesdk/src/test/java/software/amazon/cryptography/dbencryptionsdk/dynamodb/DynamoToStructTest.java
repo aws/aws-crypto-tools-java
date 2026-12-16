@@ -36,14 +36,14 @@ class DynamoToStructTest {
   // Each case: an attribute and its exact top-level encoding (value + typeId), from
   // test/DynamoToStruct.dfy. Asserts encode matches and decode round-trips.
   private static void assertGolden(
-    AttributeValue attr,
+    AttributeValue attribute,
     byte[] expectedValue,
     byte[] expectedTypeId
   ) {
-    Terminal terminal = DynamoToStruct.attrToStructured(attr);
+    Terminal terminal = DynamoToStruct.attributeToStructured(attribute);
     assertArrayEquals(expectedValue, terminal.value());
     assertArrayEquals(expectedTypeId, terminal.typeId());
-    assertEquals(attr, DynamoToStruct.structuredToAttr(terminal));
+    assertEquals(attribute, DynamoToStruct.structuredToAttribute(terminal));
   }
 
   @Test
@@ -63,13 +63,13 @@ class DynamoToStructTest {
   @Test
   void numberIsNormalizedOnEncode() {
     // 000123.000 normalizes to 123; decode yields the normalized N("123").
-    Terminal terminal = DynamoToStruct.attrToStructured(
+    Terminal terminal = DynamoToStruct.attributeToStructured(
       AttributeValue.fromN("000123.000")
     );
     assertArrayEquals(b(49, 50, 51), terminal.value());
     assertEquals(
       AttributeValue.fromN("123"),
-      DynamoToStruct.structuredToAttr(terminal)
+      DynamoToStruct.structuredToAttribute(terminal)
     );
   }
 
@@ -270,7 +270,7 @@ class DynamoToStructTest {
     InvalidItemException thrown = assertThrows(
       InvalidItemException.class,
       () ->
-        DynamoToStruct.attrToStructured(
+        DynamoToStruct.attributeToStructured(
           AttributeValue.fromSs(List.of("a", "a"))
         )
     );
@@ -282,7 +282,7 @@ class DynamoToStructTest {
   void rejectsAnAttributeValueWithNoMemberSet() {
     InvalidItemException thrown = assertThrowsExactly(
       InvalidItemException.class,
-      () -> DynamoToStruct.attrToStructured(AttributeValue.builder().build())
+      () -> DynamoToStruct.attributeToStructured(AttributeValue.builder().build())
     );
     assertEquals("Unsupported attribute type: UNKNOWN_TO_SDK_VERSION", thrown.getMessage());
   }
@@ -291,7 +291,7 @@ class DynamoToStructTest {
   void rejectsNullTerminalWithNonZeroLength() {
     InvalidItemException thrown = assertThrows(
       InvalidItemException.class,
-      () -> DynamoToStruct.structuredToAttr(new Terminal(b(0), b(0, 0)))
+      () -> DynamoToStruct.structuredToAttribute(new Terminal(b(0), b(0, 0)))
     );
     assertEquals("NULL type did not have length zero", thrown.getMessage());
   }
@@ -310,10 +310,10 @@ class DynamoToStructTest {
   void valueNestedToTheDepthLimitRoundTripsAndOneDeeperIsRejected() {
     AttributeValue atLimit = alternatingNesting(31);
     AttributeValue overLimit = alternatingNesting(32);
-    assertEquals(atLimit, DynamoToStruct.structuredToAttr(DynamoToStruct.attrToStructured(atLimit)));
+    assertEquals(atLimit, DynamoToStruct.structuredToAttribute(DynamoToStruct.attributeToStructured(atLimit)));
     InvalidItemException thrown = assertThrowsExactly(
       InvalidItemException.class,
-      () -> DynamoToStruct.attrToStructured(overLimit)
+      () -> DynamoToStruct.attributeToStructured(overLimit)
     );
     assertEquals("Depth of attribute structure to serialize exceeds limit of 32", thrown.getMessage());
   }
@@ -323,7 +323,7 @@ class DynamoToStructTest {
   // value length, value.
   @Test
   void decodingAValueNestedPastTheDepthLimitIsRejected() {
-    Terminal inner = DynamoToStruct.attrToStructured(alternatingNesting(31));
+    Terminal inner = DynamoToStruct.attributeToStructured(alternatingNesting(31));
     byte[] value = inner.value();
     byte[] wrapped = new byte[4 + 2 + 4 + 3 + 2 + 4 + value.length];
     ByteBuffer.wrap(wrapped)
@@ -336,7 +336,7 @@ class DynamoToStructTest {
       .put(value);
     InvalidItemException thrown = assertThrowsExactly(
       InvalidItemException.class,
-      () -> DynamoToStruct.structuredToAttr(new Terminal(wrapped, b(2, 0)))
+      () -> DynamoToStruct.structuredToAttribute(new Terminal(wrapped, b(2, 0)))
     );
     assertEquals("Depth of attribute structure to deserialize exceeds limit of 32", thrown.getMessage());
   }

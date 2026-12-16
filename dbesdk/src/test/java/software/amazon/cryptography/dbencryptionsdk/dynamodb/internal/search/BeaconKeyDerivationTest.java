@@ -88,7 +88,7 @@ class BeaconKeyDerivationTest {
     int lengthBits
   ) {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, name);
-    byte[] valueBytes = DynamoToStruct.attrToStructured(value).value();
+    byte[] valueBytes = DynamoToStruct.attributeToStructured(value).value();
     return StandardBeaconHasher
       .create(name, lengthBits, name, false, 0)
       .hash(valueBytes, key, 0);

@@ -270,7 +270,7 @@ public final class BeaconConfigConverter {
   // AddVirtualFields
   private Map<String, VirtualFieldEvaluator> virtualFields(List<VirtualField> configured) {
     Map<String, VirtualFieldEvaluator> fields = new LinkedHashMap<>();
-    Map<String, Set<TermLoc>> locations = new LinkedHashMap<>();
+    Map<String, Set<TerminalLocation>> locations = new LinkedHashMap<>();
     for (VirtualField field : configured) {
       String name = field.name();
       if (fields.containsKey(name)) {
@@ -278,14 +278,14 @@ public final class BeaconConfigConverter {
       }
       checkVirtualFieldName(name);
       List<VirtualFieldEvaluator.Part> parts = new ArrayList<>();
-      Set<TermLoc> fieldLocations = new LinkedHashSet<>();
+      Set<TerminalLocation> fieldLocations = new LinkedHashSet<>();
       for (VirtualPart part : field.parts()) {
-        TermLoc loc = TermLoc.make(part.location());
-        parts.add(new VirtualFieldEvaluator.Part(loc, part.transformations()));
-        fieldLocations.add(loc);
+        TerminalLocation location = TerminalLocation.make(part.location());
+        parts.add(new VirtualFieldEvaluator.Part(location, part.transformations()));
+        fieldLocations.add(location);
       }
-      for (TermLoc loc : fieldLocations) {
-        if (!isSigned(loc)) {
+      for (TerminalLocation location : fieldLocations) {
+        if (!isSigned(location)) {
           throw invalid("VirtualField " + name + " must be defined on signed fields.");
         }
       }
@@ -309,7 +309,7 @@ public final class BeaconConfigConverter {
   ) {
     int maximumPartitions = config.maximumNumberOfPartitions();
     int defaultPartitions = config.defaultNumberOfPartitions();
-    Map<String, Set<TermLoc>> virtualLocations = virtualFieldLocations(virtualFields);
+    Map<String, Set<TerminalLocation>> virtualLocations = virtualFieldLocations(virtualFields);
     Map<String, StandardBeaconHasher> standard = new LinkedHashMap<>();
     for (StandardBeacon beacon : config.standardBeacons()) {
       String name = beacon.name();
@@ -328,18 +328,18 @@ public final class BeaconConfigConverter {
         style.flatMap(BeaconStyle::sharedWith).map(StandardBeacon::name).orElse(null),
         style.map(BeaconStyle::isPartOnly).orElse(false)
       );
-      if (!isEncrypted(hasher.loc(), virtualFields)) {
+      if (!isEncrypted(hasher.location(), virtualFields)) {
         throw invalid("StandardBeacon " + name + " not defined on an encrypted field.");
       }
       for (StandardBeaconHasher other : standard.values()) {
-        if (other.loc().equals(hasher.loc())) {
+        if (other.location().equals(hasher.location())) {
           throw invalid(
             "Beacon " + name + " is defined on location " + beacon.location() + ", but beacon " + other.name() +
             " is already defined on that location."
           );
         }
       }
-      Optional<String> field = fieldWithLocations(virtualLocations, Set.of(hasher.loc()));
+      Optional<String> field = fieldWithLocations(virtualLocations, Set.of(hasher.location()));
       if (field.isPresent()) {
         throw invalid(
           "Beacon " + name + " is defined on location " + beacon.location() + ", but virtual field " + field.get() +
@@ -374,14 +374,14 @@ public final class BeaconConfigConverter {
     for (SignedPart part : configured) {
       // Without a location the part reads the attribute of its name, which is not parsed as a
       // path (ConfigToInfo GetLoc).
-      TermLoc loc = part.location().map(TermLoc::make).orElseGet(() -> TermLoc.ofKey(part.name()));
-      if (!isSignOnly(loc)) {
+      TerminalLocation location = part.location().map(TerminalLocation::make).orElseGet(() -> TerminalLocation.ofKey(part.name()));
+      if (!isSignOnly(location)) {
         throw invalid(
           "Signed Part " + part.name() + " is built from " + part.location().orElse(part.name()) +
           " which is not SIGN_ONLY."
         );
       }
-      parts.add(new BeaconPart.Signed(part.prefix(), part.name(), loc), listName);
+      parts.add(new BeaconPart.Signed(part.prefix(), part.name(), location), listName);
     }
     return parts;
   }
@@ -641,50 +641,50 @@ public final class BeaconConfigConverter {
     }
   }
 
-  private boolean isSigned(TermLoc loc) {
-    CryptoAction action = actions.get(loc.rootKey());
+  private boolean isSigned(TerminalLocation location) {
+    CryptoAction action = actions.get(location.rootKey());
     return action != null && action != CryptoAction.DO_NOTHING;
   }
 
-  private boolean isSignOnly(TermLoc loc) {
-    CryptoAction action = actions.get(loc.rootKey());
+  private boolean isSignOnly(TerminalLocation location) {
+    CryptoAction action = actions.get(location.rootKey());
     return action == CryptoAction.SIGN_ONLY || action == CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT;
   }
 
   // IsEncryptedV: the location is encrypted, or names a virtual field over an encrypted location.
-  private boolean isEncrypted(TermLoc loc, Map<String, VirtualFieldEvaluator> virtualFields) {
-    if (actions.get(loc.rootKey()) == CryptoAction.ENCRYPT_AND_SIGN) {
+  private boolean isEncrypted(TerminalLocation location, Map<String, VirtualFieldEvaluator> virtualFields) {
+    if (actions.get(location.rootKey()) == CryptoAction.ENCRYPT_AND_SIGN) {
       return true;
     }
-    VirtualFieldEvaluator field = virtualFields.get(loc.rootKey());
+    VirtualFieldEvaluator field = virtualFields.get(location.rootKey());
     if (field == null) {
       return false;
     }
     for (VirtualFieldEvaluator.Part part : field.parts()) {
-      if (actions.get(part.loc().rootKey()) == CryptoAction.ENCRYPT_AND_SIGN) {
+      if (actions.get(part.location().rootKey()) == CryptoAction.ENCRYPT_AND_SIGN) {
         return true;
       }
     }
     return false;
   }
 
-  private static Map<String, Set<TermLoc>> virtualFieldLocations(Map<String, VirtualFieldEvaluator> virtualFields) {
-    Map<String, Set<TermLoc>> locations = new LinkedHashMap<>();
+  private static Map<String, Set<TerminalLocation>> virtualFieldLocations(Map<String, VirtualFieldEvaluator> virtualFields) {
+    Map<String, Set<TerminalLocation>> locations = new LinkedHashMap<>();
     virtualFields.forEach((name, field) -> {
-      Set<TermLoc> locs = new HashSet<>();
+      Set<TerminalLocation> fieldLocations = new HashSet<>();
       for (VirtualFieldEvaluator.Part part : field.parts()) {
-        locs.add(part.loc());
+        fieldLocations.add(part.location());
       }
-      locations.put(name, locs);
+      locations.put(name, fieldLocations);
     });
     return locations;
   }
 
   // FindVirtualFieldWithThisLocation: of several matches, Dafny reports the first in sorted order.
-  private static Optional<String> fieldWithLocations(Map<String, Set<TermLoc>> fields, Set<TermLoc> locations) {
+  private static Optional<String> fieldWithLocations(Map<String, Set<TerminalLocation>> fields, Set<TerminalLocation> locations) {
     TreeSet<String> matches = new TreeSet<>();
-    fields.forEach((name, locs) -> {
-      if (locs.equals(locations)) {
+    fields.forEach((name, fieldLocations) -> {
+      if (fieldLocations.equals(locations)) {
         matches.add(name);
       }
     });

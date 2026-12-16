@@ -19,15 +19,15 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Exp
 class ExpressionEvaluatorTest {
 
   private static boolean eval(
-    String expr,
+    String expression,
     Map<String, AttributeValue> item,
     Map<String, String> names,
     Map<String, AttributeValue> values
   ) {
     List<Token> rpn = ExpressionEvaluator.convertToRpn(
-      ExpressionEvaluator.convertToPrefix(ExpressionTokenizer.parse(expr))
+      ExpressionEvaluator.convertToPrefix(ExpressionTokenizer.parse(expression))
     );
-    return ExpressionEvaluator.evalExpr(rpn, item, names, values);
+    return ExpressionEvaluator.evaluateExpression(rpn, item, names, values);
   }
 
   @Test

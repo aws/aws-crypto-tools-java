@@ -34,18 +34,18 @@ public final class FloatCompare {
 
   // Compare two non-negative numbers by magnitude.
   private static int compareFloatInner(String x, String y) {
-    Split xParts = splitExp(x);
-    Split yParts = splitExp(y);
-    Split xNum = splitDot(xParts.head);
-    Split yNum = splitDot(yParts.head);
-    String xDigits = skipLeadingZeros(xNum.head + xNum.tail);
-    String yDigits = skipLeadingZeros(yNum.head + yNum.tail);
+    Split xParts = splitExponent(x);
+    Split yParts = splitExponent(y);
+    Split xNumber = splitDot(xParts.head);
+    Split yNumber = splitDot(yParts.head);
+    String xDigits = skipLeadingZeros(xNumber.head + xNumber.tail);
+    String yDigits = skipLeadingZeros(yNumber.head + yNumber.tail);
     // The value's exponent once the fractional digits are folded into it, so two numbers
     // written with different point placement still compare by true magnitude.
-    int xExp = xParts.exp - xNum.tail.length();
-    int yExp = yParts.exp - yNum.tail.length();
-    int logX = xExp + xDigits.length();
-    int logY = yExp + yDigits.length();
+    int xExponent = xParts.exponent - xNumber.tail.length();
+    int yExponent = yParts.exponent - yNumber.tail.length();
+    int logX = xExponent + xDigits.length();
+    int logY = yExponent + yDigits.length();
     if (logX > logY) {
       return GREATER;
     }
@@ -54,20 +54,20 @@ public final class FloatCompare {
     }
     // Same order of magnitude: compare the digit strings, zero-padding the shorter.
     if (xDigits.length() < yDigits.length()) {
-      return strCmp(appendZeros(xDigits, yDigits.length()), yDigits);
+      return compareStrings(appendZeros(xDigits, yDigits.length()), yDigits);
     }
     if (yDigits.length() < xDigits.length()) {
-      return strCmp(xDigits, appendZeros(yDigits, xDigits.length()));
+      return compareStrings(xDigits, appendZeros(yDigits, xDigits.length()));
     }
-    return strCmp(xDigits, yDigits);
+    return compareStrings(xDigits, yDigits);
   }
 
   // A string split into a leading part and either a trailing fraction (splitDot) or a
-  // parsed exponent (splitExp).
-  private record Split(String head, String tail, int exp) {}
+  // parsed exponent (splitExponent).
+  private record Split(String head, String tail, int exponent) {}
 
   // Split off an e/E exponent; absent exponent is 0.
-  private static Split splitExp(String x) {
+  private static Split splitExponent(String x) {
     int e = x.indexOf('e');
     if (e < 0) {
       e = x.indexOf('E');
@@ -75,7 +75,7 @@ public final class FloatCompare {
     if (e < 0) {
       return new Split(x, "", 0);
     }
-    return new Split(x.substring(0, e), "", strToInt(x.substring(e + 1)));
+    return new Split(x.substring(0, e), "", stringToInt(x.substring(e + 1)));
   }
 
   // Split on the decimal point into integer and fractional digit strings, dropping leading
@@ -93,7 +93,7 @@ public final class FloatCompare {
   }
 
   // Lexicographic compare by UTF-16 code unit; a shorter prefix sorts first.
-  private static int strCmp(String x, String y) {
+  private static int compareStrings(String x, String y) {
     int n = Math.min(x.length(), y.length());
     for (int i = 0; i < n; i++) {
       if (x.charAt(i) < y.charAt(i)) {
@@ -112,24 +112,24 @@ public final class FloatCompare {
 
   // Base-10 parse, skipping leading whitespace (code units <= ' ') and honoring a leading
   // '-'; non-digits contribute nothing (Dafny StrToInt/StrToIntInner).
-  private static int strToInt(String s) {
+  private static int stringToInt(String s) {
     String trimmed = skipLeadingSpace(s);
     if (trimmed.isEmpty()) {
       return 0;
     }
-    int magnitude = strToIntInner(s);
+    int magnitude = stringToIntInner(s);
     return trimmed.charAt(0) == '-' ? -magnitude : magnitude;
   }
 
-  private static int strToIntInner(String s) {
-    int acc = 0;
+  private static int stringToIntInner(String s) {
+    int accumulator = 0;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (c >= '0' && c <= '9') {
-        acc = acc * 10 + (c - '0');
+        accumulator = accumulator * 10 + (c - '0');
       }
     }
-    return acc;
+    return accumulator;
   }
 
   private static String skipLeadingSpace(String s) {

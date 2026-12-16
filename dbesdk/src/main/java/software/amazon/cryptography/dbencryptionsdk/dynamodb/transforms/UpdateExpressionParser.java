@@ -28,10 +28,10 @@ final class UpdateExpressionParser {
   private UpdateExpressionParser() {}
 
   static List<String> extractAttributes(
-    String expr,
+    String expression,
     Map<String, String> names
   ) {
-    List<String> raw = extractAttrs(expr);
+    List<String> raw = extractAttributes(expression);
     if (names == null) {
       return raw;
     }
@@ -42,46 +42,46 @@ final class UpdateExpressionParser {
     return resolved;
   }
 
-  private static List<String> extractAttrs(String s) {
+  private static List<String> extractAttributes(String s) {
     List<String> out = new ArrayList<>();
-    int pos = 0;
-    while (pos < s.length()) {
-      Token token = findToken(s, pos);
-      if (token.len == 0) {
+    int position = 0;
+    while (position < s.length()) {
+      Token token = findToken(s, position);
+      if (token.length == 0) {
         break;
       }
       if (token.name != null && !IGNORED.contains(token.name)) {
         out.add(chop(token.name));
       }
-      pos += token.len;
+      position += token.length;
     }
     return out;
   }
 
   private static final class Token {
 
-    final int len;
+    final int length;
     final String name; // null when the token is not an attribute candidate
 
-    Token(int len, String name) {
-      this.len = len;
+    Token(int length, String name) {
+      this.length = length;
       this.name = name;
     }
   }
 
-  private static Token findToken(String s, int pos) {
-    char ch = s.charAt(pos);
-    if (ch == '#') {
-      int x = attrLen(s, pos + 1) + 1;
-      return new Token(x, s.substring(pos, pos + x));
+  private static Token findToken(String s, int position) {
+    char character = s.charAt(position);
+    if (character == '#') {
+      int x = attributeLength(s, position + 1) + 1;
+      return new Token(x, s.substring(position, position + x));
     }
-    if (badStart(ch)) {
-      int x = attrLen(s, pos + 1) + 1;
+    if (badStart(character)) {
+      int x = attributeLength(s, position + 1) + 1;
       return new Token(x, null);
     }
-    if (attrStart(ch)) {
-      int x = attrLen(s, pos + 1) + 1;
-      return new Token(x, s.substring(pos, pos + x));
+    if (attributeStart(character)) {
+      int x = attributeLength(s, position + 1) + 1;
+      return new Token(x, s.substring(position, position + x));
     }
     return new Token(1, null);
   }
@@ -91,39 +91,39 @@ final class UpdateExpressionParser {
     return chopOne(chopOne(s, '.'), '[');
   }
 
-  private static String chopOne(String s, char ch) {
-    int idx = s.indexOf(ch);
-    return idx < 0 ? s : s.substring(0, idx);
+  private static String chopOne(String s, char character) {
+    int index = s.indexOf(character);
+    return index < 0 ? s : s.substring(0, index);
   }
 
-  private static boolean badStart(char ch) {
-    return ch == ':' || (ch >= '0' && ch <= '9');
+  private static boolean badStart(char character) {
+    return character == ':' || (character >= '0' && character <= '9');
   }
 
-  private static boolean attrStart(char ch) {
+  private static boolean attributeStart(char character) {
     return (
-      (ch >= 'a' && ch <= 'z') ||
-      (ch >= 'A' && ch <= 'Z') ||
-      ch == '#' ||
-      ch == '_'
+      (character >= 'a' && character <= 'z') ||
+      (character >= 'A' && character <= 'Z') ||
+      character == '#' ||
+      character == '_'
     );
   }
 
-  private static boolean attrChar(char ch) {
+  private static boolean attributeCharacter(char character) {
     return (
-      attrStart(ch) ||
-      (ch >= '0' && ch <= '9') ||
-      ch == '[' ||
-      ch == ']' ||
-      ch == '.'
+      attributeStart(character) ||
+      (character >= '0' && character <= '9') ||
+      character == '[' ||
+      character == ']' ||
+      character == '.'
     );
   }
 
-  private static int attrLen(String s, int pos) {
-    int len = 0;
-    while (pos + len < s.length() && attrChar(s.charAt(pos + len))) {
-      len++;
+  private static int attributeLength(String s, int position) {
+    int length = 0;
+    while (position + length < s.length() && attributeCharacter(s.charAt(position + length))) {
+      length++;
     }
-    return len;
+    return length;
   }
 }

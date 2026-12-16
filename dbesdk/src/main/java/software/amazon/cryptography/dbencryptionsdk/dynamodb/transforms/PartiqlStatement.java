@@ -23,9 +23,9 @@ final class PartiqlStatement {
     if (s.length() > 6 && asciiLower(s.substring(0, 6)).equals("exists")) {
       return tableFromExists(s.substring(6));
     }
-    int len = findTokenLen(s);
-    String cmd = asciiLower(s.substring(0, len));
-    String rest = s.substring(len);
+    int length = findTokenLength(s);
+    String cmd = asciiLower(s.substring(0, length));
+    String rest = s.substring(length);
     switch (cmd) {
       case "select":
         return tableFromSelect(rest);
@@ -46,11 +46,11 @@ final class PartiqlStatement {
       return null;
     }
     s = stripLeadingWhitespace(s.substring(1));
-    int len = findTokenLen(s);
-    if (!asciiLower(s.substring(0, len)).equals("select")) {
+    int length = findTokenLength(s);
+    if (!asciiLower(s.substring(0, length)).equals("select")) {
       return null;
     }
-    return tableFromSelect(s.substring(len));
+    return tableFromSelect(s.substring(length));
   }
 
   // SELECT target is "Table" or "Table.Index"; keep only the table.
@@ -71,44 +71,44 @@ final class PartiqlStatement {
         return null;
       }
       String t = stripLeadingWhitespace(s);
-      int len = findTokenLen(t);
-      if (asciiLower(t.substring(0, len)).equals("from")) {
-        String after = stripLeadingWhitespace(t.substring(len));
-        return after.substring(0, findTokenLen(after));
+      int length = findTokenLength(t);
+      if (asciiLower(t.substring(0, length)).equals("from")) {
+        String after = stripLeadingWhitespace(t.substring(length));
+        return after.substring(0, findTokenLength(after));
       }
-      if (len == 0) {
+      if (length == 0) {
         return null;
       }
-      s = t.substring(len);
+      s = t.substring(length);
     }
   }
 
   private static String tableFromUpdate(String statement) {
     String s = stripLeadingWhitespace(statement);
-    int len = findTokenLen(s);
-    return len == 0 ? null : getTableName(s.substring(0, len));
+    int length = findTokenLength(s);
+    return length == 0 ? null : getTableName(s.substring(0, length));
   }
 
   private static String tableFromDelete(String statement) {
     String s = stripLeadingWhitespace(statement);
-    int len = findTokenLen(s);
-    if (!asciiLower(s.substring(0, len)).equals("from")) {
+    int length = findTokenLength(s);
+    if (!asciiLower(s.substring(0, length)).equals("from")) {
       return null;
     }
-    s = stripLeadingWhitespace(s.substring(len));
-    len = findTokenLen(s);
-    return len == 0 ? null : getTableName(s.substring(0, len));
+    s = stripLeadingWhitespace(s.substring(length));
+    length = findTokenLength(s);
+    return length == 0 ? null : getTableName(s.substring(0, length));
   }
 
   private static String tableFromInsert(String statement) {
     String s = stripLeadingWhitespace(statement);
-    int len = findTokenLen(s);
-    if (!asciiLower(s.substring(0, len)).equals("into")) {
+    int length = findTokenLength(s);
+    if (!asciiLower(s.substring(0, length)).equals("into")) {
       return null;
     }
-    s = stripLeadingWhitespace(s.substring(len));
-    len = findTokenLen(s);
-    return len == 0 ? null : getTableName(s.substring(0, len));
+    s = stripLeadingWhitespace(s.substring(length));
+    length = findTokenLength(s);
+    return length == 0 ? null : getTableName(s.substring(0, length));
   }
 
   private static String getTableName(String token) {
@@ -132,14 +132,14 @@ final class PartiqlStatement {
       return false;
     }
     for (int i = 0; i < s.length(); i++) {
-      char ch = s.charAt(i);
+      char character = s.charAt(i);
       boolean ok =
-        (ch >= 'a' && ch <= 'z') ||
-        (ch >= 'A' && ch <= 'Z') ||
-        (ch >= '0' && ch <= '9') ||
-        ch == '_' ||
-        ch == '.' ||
-        ch == '-';
+        (character >= 'a' && character <= 'z') ||
+        (character >= 'A' && character <= 'Z') ||
+        (character >= '0' && character <= '9') ||
+        character == '_' ||
+        character == '.' ||
+        character == '-';
       if (!ok) {
         return false;
       }
@@ -147,8 +147,8 @@ final class PartiqlStatement {
     return true;
   }
 
-  private static boolean isWhitespace(char ch) {
-    return ch <= ' ';
+  private static boolean isWhitespace(char character) {
+    return character <= ' ';
   }
 
   private static String stripLeadingWhitespace(String s) {
@@ -161,21 +161,21 @@ final class PartiqlStatement {
 
   // Token length: a quoted token runs to its closing quote (or end); otherwise
   // to the next whitespace. Zero if the string starts empty or with whitespace.
-  private static int findTokenLen(String s) {
+  private static int findTokenLength(String s) {
     if (s.isEmpty() || isWhitespace(s.charAt(0))) {
       return 0;
     }
     if (s.charAt(0) == '"') {
-      return 1 + findTokenLenQuoted(s.substring(1));
+      return 1 + findTokenLengthQuoted(s.substring(1));
     }
-    int len = 0;
-    while (len < s.length() && !isWhitespace(s.charAt(len))) {
-      len++;
+    int length = 0;
+    while (length < s.length() && !isWhitespace(s.charAt(length))) {
+      length++;
     }
-    return len;
+    return length;
   }
 
-  private static int findTokenLenQuoted(String s) {
+  private static int findTokenLengthQuoted(String s) {
     int i = 0;
     while (i < s.length() && s.charAt(i) != '"') {
       i++;
@@ -186,8 +186,8 @@ final class PartiqlStatement {
   private static String asciiLower(String s) {
     StringBuilder out = new StringBuilder(s.length());
     for (int i = 0; i < s.length(); i++) {
-      char ch = s.charAt(i);
-      out.append(ch >= 'A' && ch <= 'Z' ? (char) (ch - 'A' + 'a') : ch);
+      char character = s.charAt(i);
+      out.append(character >= 'A' && character <= 'Z' ? (char) (character - 'A' + 'a') : character);
     }
     return out.toString();
   }

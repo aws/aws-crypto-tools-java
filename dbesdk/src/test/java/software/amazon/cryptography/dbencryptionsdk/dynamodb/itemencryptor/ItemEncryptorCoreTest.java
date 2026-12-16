@@ -32,7 +32,7 @@ class ItemEncryptorCoreTest {
     Map<String, AttributeValue> item
   ) {
     Map<String, Terminal> out = new LinkedHashMap<>();
-    item.forEach((k, v) -> out.put(k, DynamoToStruct.attrToStructured(v)));
+    item.forEach((k, v) -> out.put(k, DynamoToStruct.attributeToStructured(v)));
     return out;
   }
 

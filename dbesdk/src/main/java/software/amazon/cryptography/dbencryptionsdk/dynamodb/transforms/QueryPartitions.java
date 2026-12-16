@@ -47,8 +47,8 @@ final class QueryPartitions {
    */
   static Extracted extractPartition(
     int maximum,
-    String keyExpr,
-    String filterExpr,
+    String keyExpression,
+    String filterExpression,
     Map<String, String> names,
     Map<String, AttributeValue> values,
     BeaconVersion beacons
@@ -75,7 +75,7 @@ final class QueryPartitions {
       }
       return new Extracted(rest, partition);
     }
-    if (namesEncryptedField(filterExpr, names, beacons) || namesEncryptedField(keyExpr, names, beacons)) {
+    if (namesEncryptedField(filterExpression, names, beacons) || namesEncryptedField(keyExpression, names, beacons)) {
       throw unsupported("When numberOfPartitions is greater than one, Values must contain " + PARTITION_VALUE);
     }
     return new Extracted(values, 0);
@@ -94,9 +94,9 @@ final class QueryPartitions {
    * partitions {@code partition + queries}, {@code partition + 2 * queries}, ...: the filter is
    * rewritten for each and the rewrites are joined with {@code OR}.
    */
-  static ExprContext beaconize(
+  static ExpressionContext beaconize(
     BeaconVersion beacons,
-    ExprContext context,
+    ExpressionContext context,
     MaybeKeyMap keys,
     int partition,
     int queries,
@@ -105,20 +105,20 @@ final class QueryPartitions {
     if (
       queries == maximum ||
       maximum - partition <= queries ||
-      context.filterExpr() == null ||
+      context.filterExpression() == null ||
       context.values() == null
     ) {
       return QueryBeaconizer.beaconize(beacons, context, keys, partition);
     }
-    ExprContext first = QueryBeaconizer.beaconize(beacons, context, keys, partition);
+    ExpressionContext first = QueryBeaconizer.beaconize(beacons, context, keys, partition);
     List<String> filters = new ArrayList<>();
-    filters.add(orEmpty(first.filterExpr()));
+    filters.add(orEmpty(first.filterExpression()));
     Map<String, AttributeValue> values = first.values() != null ? first.values() : Map.of();
     for (int current = partition + queries; current < maximum; current += queries) {
-      ExprContext next = QueryBeaconizer.beaconize(beacons, context, keys, current);
+      ExpressionContext next = QueryBeaconizer.beaconize(beacons, context, keys, current);
       Merged merged = addContext(
         values,
-        orEmpty(next.filterExpr()),
+        orEmpty(next.filterExpression()),
         next.values() != null ? next.values() : Map.of()
       );
       if (!filters.contains(merged.filter())) {
@@ -127,7 +127,7 @@ final class QueryPartitions {
       values = merged.values();
     }
     String filter = filters.size() == 1 ? filters.get(0) : "(" + String.join(") OR (", filters) + ")";
-    return new ExprContext(first.keyExpr(), filter, values, first.names());
+    return new ExpressionContext(first.keyExpression(), filter, values, first.names());
   }
 
   private record Merged(String filter, Map<String, AttributeValue> values) {}
@@ -242,12 +242,12 @@ final class QueryPartitions {
   }
 
   // FilterExpr.dfy UsesEncryptedField, with the name resolved through the names map.
-  private static boolean namesEncryptedField(String expr, Map<String, String> names, BeaconVersion beacons) {
-    if (expr == null) {
+  private static boolean namesEncryptedField(String expression, Map<String, String> names, BeaconVersion beacons) {
+    if (expression == null) {
       return false;
     }
-    for (Token token : ExpressionTokenizer.parse(expr)) {
-      if (token instanceof Token.Attr attribute) {
+    for (Token token : ExpressionTokenizer.parse(expression)) {
+      if (token instanceof Token.Attribute attribute) {
         String name = names != null ? names.getOrDefault(attribute.s(), attribute.s()) : attribute.s();
         if (beacons.encryptedFields().contains(name)) {
           return true;

@@ -281,7 +281,7 @@ public final class BeaconVersion {
         continue;
       }
       beacon
-        .attrHash(item, virtualFields, hmacKeys, partition)
+        .attributeHash(item, virtualFields, hmacKeys, partition)
         .ifPresent(value -> result.put(beacon.beaconName(), value));
     }
     return result;

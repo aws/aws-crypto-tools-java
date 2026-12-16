@@ -10,14 +10,14 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * rewrite ({@link QueryBeaconizer#beaconize}) consumes one and returns a new one with the
  * expressions and values rewritten to beacon form.
  *
- * @param keyExpr    the key-condition expression, or {@code null}
- * @param filterExpr the filter expression, or {@code null}
+ * @param keyExpression    the key-condition expression, or {@code null}
+ * @param filterExpression the filter expression, or {@code null}
  * @param values     {@code ExpressionAttributeValues}, or {@code null}
  * @param names      {@code ExpressionAttributeNames} ({@code #name} aliases), or {@code null}
  */
-record ExprContext(
-  String keyExpr,
-  String filterExpr,
+record ExpressionContext(
+  String keyExpression,
+  String filterExpression,
   Map<String, AttributeValue> values,
   Map<String, String> names
 ) {}

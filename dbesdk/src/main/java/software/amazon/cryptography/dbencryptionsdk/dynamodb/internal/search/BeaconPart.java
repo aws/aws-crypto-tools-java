@@ -45,16 +45,16 @@ public sealed interface BeaconPart
 
   // Resolve a location to its string value, treating a single-segment location that
   // names a virtual field as that field.
-  private static Optional<String> locToString(
-    TermLoc loc,
+  private static Optional<String> locationToString(
+    TerminalLocation location,
     Map<String, AttributeValue> item,
     Map<String, VirtualFieldEvaluator> virtualFields
   ) {
-    Optional<String> key = loc.singleSegmentKey();
+    Optional<String> key = location.singleSegmentKey();
     if (key.isPresent() && virtualFields.containsKey(key.get())) {
       return virtualFields.get(key.get()).getValue(item);
     }
-    return loc.termToString(item);
+    return location.termToString(item);
   }
 
   /** An encrypted part: its value is hashed under the embedded standard beacon's key. */
@@ -69,7 +69,7 @@ public sealed interface BeaconPart
       Map<String, AttributeValue> item,
       Map<String, VirtualFieldEvaluator> virtualFields
     ) {
-      return locToString(beacon.loc(), item, virtualFields);
+      return locationToString(beacon.location(), item, virtualFields);
     }
 
     @Override
@@ -98,18 +98,18 @@ public sealed interface BeaconPart
   }
 
   /** A signed part: its value is the plaintext (no key needed). */
-  record Signed(String prefix, String name, TermLoc loc) implements BeaconPart {
+  record Signed(String prefix, String name, TerminalLocation location) implements BeaconPart {
     @Override
     public Optional<String> getString(
       Map<String, AttributeValue> item,
       Map<String, VirtualFieldEvaluator> virtualFields
     ) {
-      return locToString(loc, item, virtualFields);
+      return locationToString(location, item, virtualFields);
     }
 
     @Override
     public List<String> getFields(Map<String, VirtualFieldEvaluator> virtualFields) {
-      String root = loc.rootKey();
+      String root = location.rootKey();
       VirtualFieldEvaluator virtualField = virtualFields.get(root);
       return virtualField != null ? virtualField.getFields() : List.of(root);
     }

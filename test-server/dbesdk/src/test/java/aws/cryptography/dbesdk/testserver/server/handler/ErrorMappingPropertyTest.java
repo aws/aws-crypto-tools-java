@@ -33,7 +33,7 @@ class ErrorMappingPropertyTest {
   // Feature: dbesdk-test-server, Property 8: Errors are mapped by origin
   @Property(tries = 200, generation = GenerationMode.RANDOMIZED)
   void errorsAreMappedByOrigin(
-    @ForAll("ops") Op op,
+    @ForAll("ops") Op operation,
     @ForAll boolean dbeOrigin,
     @ForAll("messages") String message
   ) {
@@ -47,7 +47,7 @@ class ErrorMappingPropertyTest {
     String clientId = registry.register(client);
     int sizeBefore = registry.size();
 
-    Throwable thrown = runExpectingThrow(op, guard, wrapper, clientId);
+    Throwable thrown = runExpectingThrow(operation, guard, wrapper, clientId);
 
     if (dbeOrigin) {
       // (5.6, P8) DB-ESDK-origin failure -> DBESDKClientError, message unmodified,
@@ -82,7 +82,7 @@ class ErrorMappingPropertyTest {
   }
 
   private static Throwable runExpectingThrow(
-    Op op,
+    Op operation,
     ClientIdGuard guard,
     OperationWrapper wrapper,
     String clientId
@@ -93,7 +93,7 @@ class ErrorMappingPropertyTest {
       AttributeValue.fromS("payload")
     );
     try {
-      switch (op) {
+      switch (operation) {
         case ENCRYPT -> new EncryptItemHandler(guard, wrapper, itemCodec)
           .encryptItem(
             EncryptItemInput

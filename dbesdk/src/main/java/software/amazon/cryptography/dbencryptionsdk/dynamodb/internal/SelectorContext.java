@@ -25,7 +25,7 @@ public final class SelectorContext {
   private static final String TABLE_NAME = "aws-crypto-table-name";
   private static final String PARTITION_NAME = "aws-crypto-partition-name";
   private static final String SORT_NAME = "aws-crypto-sort-name";
-  private static final String ATTR_PREFIX = "aws-crypto-attr.";
+  private static final String ATTRIBUTE_PREFIX = "aws-crypto-attr.";
   private static final String LEGEND = "aws-crypto-legend";
 
   private static final String SELECTOR_TABLE_NAME = "aws_dbe_table_name";
@@ -49,12 +49,12 @@ public final class SelectorContext {
     if (partitionName == null) {
       throw failure("Invalid encryption context: Missing partition name");
     }
-    String partitionValueKey = ATTR_PREFIX + decode(partitionName);
+    String partitionValueKey = ATTRIBUTE_PREFIX + decode(partitionName);
     if (!context.containsKey(partitionValueKey)) {
       throw failure("Invalid encryption context: Missing partition value");
     }
     byte[] sortName = context.get(SORT_NAME);
-    String sortValueKey = sortName == null ? null : ATTR_PREFIX + decode(sortName);
+    String sortValueKey = sortName == null ? null : ATTRIBUTE_PREFIX + decode(sortName);
     if (sortValueKey != null && !context.containsKey(sortValueKey)) {
       throw failure("Invalid encryption context: Missing sort value");
     }
@@ -88,7 +88,7 @@ public final class SelectorContext {
     byte[][] attributeKeys = context
       .keySet()
       .stream()
-      .filter(key -> key.length() > ATTR_PREFIX.length() && key.startsWith(ATTR_PREFIX))
+      .filter(key -> key.length() > ATTRIBUTE_PREFIX.length() && key.startsWith(ATTRIBUTE_PREFIX))
       .map(key -> key.getBytes(StandardCharsets.UTF_8))
       .sorted(Arrays::compareUnsigned)
       .toArray(byte[][]::new);
@@ -159,12 +159,12 @@ public final class SelectorContext {
       Arrays.copyOfRange(serialized, 2, serialized.length),
       Arrays.copyOfRange(serialized, 0, 2)
     );
-    return DynamoToStruct.structuredToAttr(terminal);
+    return DynamoToStruct.structuredToAttribute(terminal);
   }
 
   // Dafny's DDB.IsValid_AttributeName: at most 65535 UTF-16 code units, and empty is allowed.
   private static String attributeName(String contextKey) {
-    String name = contextKey.substring(ATTR_PREFIX.length());
+    String name = contextKey.substring(ATTRIBUTE_PREFIX.length());
     if (name.length() > MAX_ATTRIBUTE_NAME_LENGTH) {
       throw failure("Invalid serialization of DDB Attribute in encryption context.");
     }

@@ -9,8 +9,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Exp
 
 class ExpressionTokenizerTest {
 
-  private static List<String> texts(String expr) {
-    return ExpressionTokenizer.parse(expr).stream().map(Token::text).toList();
+  private static List<String> texts(String expression) {
+    return ExpressionTokenizer.parse(expression).stream().map(Token::text).toList();
   }
 
   @Test
@@ -21,7 +21,7 @@ class ExpressionTokenizerTest {
       List.of("#a", "=", ":v", "AND", "b", "<", ":w"),
       tokens.stream().map(Token::text).toList()
     );
-    assertInstanceOf(Token.Attr.class, tokens.get(0));
+    assertInstanceOf(Token.Attribute.class, tokens.get(0));
     assertEquals(Token.Symbol.EQ, tokens.get(1));
     assertInstanceOf(Token.Value.class, tokens.get(2));
     assertEquals(Token.Symbol.AND, tokens.get(3));
@@ -34,7 +34,7 @@ class ExpressionTokenizerTest {
   void anAttributeThatIsNotAPathIsOneMapKey() {
     Token attribute = ExpressionTokenizer.parse("a[x] = :v").get(0);
 
-    assertEquals(new Token.Attr("a[x]", TermLoc.ofKey("a[x]")), attribute);
+    assertEquals(new Token.Attribute("a[x]", TerminalLocation.ofKey("a[x]")), attribute);
   }
 
   @Test
@@ -59,7 +59,7 @@ class ExpressionTokenizerTest {
     List<Token> tokens = ExpressionTokenizer.parse("info");
     assertEquals(Token.Symbol.IN, tokens.get(0));
     assertEquals("fo", tokens.get(1).text());
-    assertInstanceOf(Token.Attr.class, tokens.get(1));
+    assertInstanceOf(Token.Attribute.class, tokens.get(1));
   }
 
   @Test
@@ -67,7 +67,7 @@ class ExpressionTokenizerTest {
     List<Token> tokens = ExpressionTokenizer.parse("attribute_exists(#a)");
     assertEquals(Token.Symbol.ATTRIBUTE_EXISTS, tokens.get(0));
     assertEquals(Token.Symbol.OPEN, tokens.get(1));
-    assertInstanceOf(Token.Attr.class, tokens.get(2));
+    assertInstanceOf(Token.Attribute.class, tokens.get(2));
     assertEquals(Token.Symbol.CLOSE, tokens.get(3));
   }
 
