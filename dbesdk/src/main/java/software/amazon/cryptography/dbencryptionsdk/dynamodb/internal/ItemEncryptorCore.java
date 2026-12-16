@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeSet;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbStructuredConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
@@ -124,7 +124,7 @@ public final class ItemEncryptorCore {
     }
 
     Map<String, CryptoAction> actions = config.attributeActionsOnEncrypt();
-    Map<String, Terminal> structured = DynamoToStruct.itemToStructured(
+    Map<String, Terminal> structured = DynamoDbStructuredConverter.itemToStructured(
       plaintextItem,
       actions
     );
@@ -151,7 +151,7 @@ public final class ItemEncryptorCore {
     }
     requireValidAttributeNames(encrypted.structure());
 
-    Map<String, AttributeValue> item = DynamoToStruct.structuredToItemEncrypt(
+    Map<String, AttributeValue> item = DynamoDbStructuredConverter.structuredToItemEncrypt(
       encrypted.structure(),
       plaintextItem,
       actions
@@ -178,7 +178,7 @@ public final class ItemEncryptorCore {
     }
 
     Map<String, CryptoAction> actions = config.attributeActionsOnEncrypt();
-    Map<String, Terminal> structured = DynamoToStruct.itemToStructured(
+    Map<String, Terminal> structured = DynamoDbStructuredConverter.itemToStructured(
       encryptedItem,
       actions
     );
@@ -211,7 +211,7 @@ public final class ItemEncryptorCore {
     }
     requireValidAttributeNames(decrypted.structure());
 
-    Map<String, AttributeValue> item = DynamoToStruct.structuredToItemDecrypt(
+    Map<String, AttributeValue> item = DynamoDbStructuredConverter.structuredToItemDecrypt(
       decrypted.structure(),
       encryptedItem,
       decrypted.cryptoSchema()
@@ -222,7 +222,7 @@ public final class ItemEncryptorCore {
   // Dafny's DDB.IsValid_AttributeName, checked once StructuredEncryption returns, on encrypt and on
   // decrypt: at most 65535 UTF-16 code units, and empty is allowed. Dafny checks the crypto
   // schema's names again when it builds the header; they are a subset of these. Names nested
-  // inside a map are limited in UTF-8 bytes by DynamoToStruct instead.
+  // inside a map are limited in UTF-8 bytes by DynamoDbStructuredConverter instead.
   private static void requireValidAttributeNames(Map<String, Terminal> structure) {
     for (String name : structure.keySet()) {
       if (name.length() > MAX_ATTRIBUTE_NAME_LENGTH) {

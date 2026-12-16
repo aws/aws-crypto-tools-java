@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbStructuredConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
@@ -189,12 +189,12 @@ class StandardBeaconHasherTest {
     // The two elements beacon to distinct 32-bit values, computed via the primitive on
     // each single-element serialization — the set path must reproduce them, in order.
     String first = beacon.hash(
-      DynamoToStruct.attributeToStructured(AttributeValue.fromS("abc")).value(),
+      DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromS("abc")).value(),
       key,
       0
     );
     String second = beacon.hash(
-      DynamoToStruct.attributeToStructured(AttributeValue.fromS("xyz")).value(),
+      DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromS("xyz")).value(),
       key,
       0
     );

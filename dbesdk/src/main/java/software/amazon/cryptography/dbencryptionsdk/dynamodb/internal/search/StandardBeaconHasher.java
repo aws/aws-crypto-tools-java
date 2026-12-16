@@ -14,7 +14,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbStructuredConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
@@ -304,7 +304,7 @@ public final class StandardBeaconHasher {
    * The beacon value for a query value (Beacon.dfy {@code GetBeaconValue}): hash the
    * supplied value the same way the write path hashes the stored value, so an equality
    * query matches the written beacon. The value is given directly (not located in an
-   * item), so it is serialized with {@link DynamoToStruct} exactly as
+   * item), so it is serialized with {@link DynamoDbStructuredConverter} exactly as
    * {@link TerminalLocation#terminalToBytes} serializes a located value.
    *
    * <p>A Set-valued query beaconizes each element: an {@code asSet} beacon queried with a
@@ -353,7 +353,7 @@ public final class StandardBeaconHasher {
       return valueToSet(value, key, partition);
     }
     return AttributeValue.fromS(
-      hash(DynamoToStruct.attributeToStructured(value).value(), key, partition)
+      hash(DynamoDbStructuredConverter.attributeToStructured(value).value(), key, partition)
     );
   }
 
@@ -416,7 +416,7 @@ public final class StandardBeaconHasher {
     List<String> beaconValues = new ArrayList<>();
     for (AttributeValue element : elements) {
       String beaconValue = hash(
-        DynamoToStruct.attributeToStructured(element).value(),
+        DynamoDbStructuredConverter.attributeToStructured(element).value(),
         key,
         partition
       );
@@ -431,7 +431,7 @@ public final class StandardBeaconHasher {
    * The beacon value for an already-serialized plaintext value: the {@code basicHash}
    * of {@code value}, augmented by this beacon's partition encoding, under {@code key}.
    *
-   * @param value     the attribute's serialized bytes (DynamoToStruct top-level bytes)
+   * @param value     the attribute's serialized bytes (DynamoDbStructuredConverter top-level bytes)
    * @param key       the per-beacon HMAC key
    * @param partition the write/query partition number, 0..254 (0 is the base case)
    * @return the lowercase-hex beacon value, exactly {@code ceil(lengthBits / 4)} chars

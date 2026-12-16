@@ -16,7 +16,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
-class DynamoToStructItemLayerTest {
+class DynamoDbStructuredConverterItemLayerTest {
 
   private static AttributeValue bin(int... values) {
     byte[] out = new byte[values.length];
@@ -36,8 +36,8 @@ class DynamoToStructItemLayerTest {
     item.put("aws_dbe_v_1", AttributeValue.fromS(" "));
     Map<String, CryptoAction> actions = Collections.singletonMap("key1", CryptoAction.SIGN_ONLY);
 
-    Map<String, AttributeValue> encrypted = DynamoToStruct.structuredToItemEncrypt(
-      DynamoToStruct.itemToStructured(item, actions),
+    Map<String, AttributeValue> encrypted = DynamoDbStructuredConverter.structuredToItemEncrypt(
+      DynamoDbStructuredConverter.itemToStructured(item, actions),
       item,
       actions
     );
@@ -62,7 +62,7 @@ class DynamoToStructItemLayerTest {
     );
     // aws_dbe_head is absent from actions but kept because it is reserved-prefix.
 
-    Map<String, Terminal> structured = DynamoToStruct.itemToStructured(
+    Map<String, Terminal> structured = DynamoDbStructuredConverter.itemToStructured(
       item,
       actions
     );
@@ -70,11 +70,11 @@ class DynamoToStructItemLayerTest {
     assertEquals(new HashSet<>(Arrays.asList("enc", "plain", "aws_dbe_head")), structured.keySet());
     assertEquals(
       AttributeValue.fromS("secret"),
-      DynamoToStruct.structuredToAttribute(structured.get("enc"))
+      DynamoDbStructuredConverter.structuredToAttribute(structured.get("enc"))
     );
     assertEquals(
       AttributeValue.fromN("5"),
-      DynamoToStruct.structuredToAttribute(structured.get("plain"))
+      DynamoDbStructuredConverter.structuredToAttribute(structured.get("plain"))
     );
   }
 
@@ -94,11 +94,11 @@ class DynamoToStructItemLayerTest {
     );
 
     Map<String, Terminal> s = new LinkedHashMap<>();
-    s.put("enc", DynamoToStruct.attributeToStructured(bin(1, 2, 3))); // stands in for ciphertext
-    s.put("sign", DynamoToStruct.attributeToStructured(AttributeValue.fromN("7")));
-    s.put("aws_dbe_head", DynamoToStruct.attributeToStructured(bin(9, 9))); // added by SE, not in original
+    s.put("enc", DynamoDbStructuredConverter.attributeToStructured(bin(1, 2, 3))); // stands in for ciphertext
+    s.put("sign", DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromN("7")));
+    s.put("aws_dbe_head", DynamoDbStructuredConverter.attributeToStructured(bin(9, 9))); // added by SE, not in original
 
-    Map<String, AttributeValue> item = DynamoToStruct.structuredToItemEncrypt(
+    Map<String, AttributeValue> item = DynamoDbStructuredConverter.structuredToItemEncrypt(
       s,
       original,
       actions
@@ -131,11 +131,11 @@ class DynamoToStructItemLayerTest {
     Map<String, Terminal> s = new LinkedHashMap<>();
     s.put(
       "enc",
-      DynamoToStruct.attributeToStructured(AttributeValue.fromS("secret"))
+      DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromS("secret"))
     ); // decrypted value
-    s.put("sign", DynamoToStruct.attributeToStructured(AttributeValue.fromN("7")));
+    s.put("sign", DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromN("7")));
 
-    Map<String, AttributeValue> item = DynamoToStruct.structuredToItemDecrypt(
+    Map<String, AttributeValue> item = DynamoDbStructuredConverter.structuredToItemDecrypt(
       s,
       original,
       actions

@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbStructuredConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
@@ -162,12 +162,12 @@ public final class TerminalLocation {
 
   /**
    * The located attribute serialized to its top-level value bytes (via
-   * {@link DynamoToStruct}), or empty if the attribute is absent. A value that can't be
+   * {@link DynamoDbStructuredConverter}), or empty if the attribute is absent. A value that can't be
    * serialized throws {@link InvalidItemException} instead of returning empty.
    */
   public Optional<byte[]> terminalToBytes(Map<String, AttributeValue> item) {
     return terminalToAttribute(item)
-      .map(attribute -> DynamoToStruct.attributeToStructured(attribute).value());
+      .map(attribute -> DynamoDbStructuredConverter.attributeToStructured(attribute).value());
   }
 
   private String firstKey() {

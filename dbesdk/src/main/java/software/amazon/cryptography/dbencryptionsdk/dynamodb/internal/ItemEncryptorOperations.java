@@ -24,7 +24,7 @@ import software.amazon.cryptography.structuredencryption.internal.Terminal;
  * StructuredEncryption core.
  *
  * <p>Inputs are the structured terminal map produced by
- * {@code DynamoToStruct.itemToStructured}; nothing here touches DynamoDB attribute
+ * {@code DynamoDbStructuredConverter.itemToStructured}; nothing here touches DynamoDB attribute
  * values except {@link #isPlaintextItem}, which only inspects attribute names.
  */
 public final class ItemEncryptorOperations {

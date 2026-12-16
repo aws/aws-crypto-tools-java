@@ -5,7 +5,7 @@
 // Behavioral reference: the Dafny source on aws-database-encryption-sdk-dynamodb `main`.
 // It builds on the Structured Encryption Library (../sel) and the native MPL (../mpl).
 // Package boundaries mirror the Dafny source modules:
-//   software.amazon.cryptography.dbencryptionsdk.dynamodb                  DynamoToStruct and beacons
+//   software.amazon.cryptography.dbencryptionsdk.dynamodb                  DynamoDbStructuredConverter and beacons
 //   software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms       DynamoDbEncryptionTransforms
 //   software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor    DynamoDbItemEncryptor
 //
@@ -53,7 +53,7 @@ dependencies {
     // The format-neutral encrypt/decrypt core this library maps DynamoDB items onto.
     api("software.amazon.cryptography:structured-encryption-library:$structuredEncryptionVersion")
 
-    // The DynamoDB AttributeValue type the DynamoToStruct layer serializes.
+    // The DynamoDB AttributeValue type the DynamoDbStructuredConverter layer serializes.
     api(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
     api("software.amazon.awssdk:dynamodb")
     // The enhanced client's TableSchema and attribute tags, which the enhancedclient package

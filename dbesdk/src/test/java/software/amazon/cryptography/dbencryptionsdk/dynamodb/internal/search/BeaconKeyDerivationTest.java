@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbStructuredConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 
 class BeaconKeyDerivationTest {
@@ -28,7 +28,7 @@ class BeaconKeyDerivationTest {
   @Test
   void endToEndBeaconValuesMatchDafnyGoldenVectors() {
     // test/Beacon.dfy TestOneBeaconValue, base key [1,2,3,4,5]: HKDF-SHA512 derive ->
-    // DynamoToStruct value bytes -> StandardBeaconHasher basicHash. Reproducing these pins the
+    // DynamoDbStructuredConverter value bytes -> StandardBeaconHasher basicHash. Reproducing these pins the
     // whole native stack (derivation + serialization + primitive) to the Dafny reference.
     assertEquals("ac6f5d", beacon("std2", AttributeValue.fromN("1.23"), 24));
     assertEquals(
@@ -90,7 +90,7 @@ class BeaconKeyDerivationTest {
     int lengthBits
   ) {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, name);
-    byte[] valueBytes = DynamoToStruct.attributeToStructured(value).value();
+    byte[] valueBytes = DynamoDbStructuredConverter.attributeToStructured(value).value();
     return StandardBeaconHasher
       .create(name, lengthBits, name, false, 0)
       .hash(valueBytes, key, 0);

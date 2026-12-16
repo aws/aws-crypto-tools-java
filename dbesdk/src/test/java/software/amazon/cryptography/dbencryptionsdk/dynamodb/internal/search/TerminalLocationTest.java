@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbStructuredConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 class TerminalLocationTest {
@@ -141,7 +141,7 @@ class TerminalLocationTest {
     Optional<byte[]> located = TerminalLocation.make("a").terminalToBytes(item);
     assertTrue(located.isPresent());
     assertArrayEquals(
-      DynamoToStruct.attributeToStructured(AttributeValue.fromN("1.23")).value(),
+      DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromN("1.23")).value(),
       located.get()
     );
   }

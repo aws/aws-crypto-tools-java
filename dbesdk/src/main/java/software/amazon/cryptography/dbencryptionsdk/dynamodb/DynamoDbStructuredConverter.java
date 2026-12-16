@@ -38,7 +38,7 @@ import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
  * with a message that names what is wrong without the value. The query rewrite reports the same
  * failure for a request's value as {@code UnsupportedRequestException}.
  */
-public final class DynamoToStruct {
+public final class DynamoDbStructuredConverter {
 
   static final byte[] STRING = { 0x00, 0x01 };
   static final byte[] NUMBER = { 0x00, 0x02 };
@@ -60,7 +60,7 @@ public final class DynamoToStruct {
   // are reserved by the encryption client and never configured as signed/encrypted.
   private static final String RESERVED_PREFIX = "aws_dbe_";
 
-  private DynamoToStruct() {}
+  private DynamoDbStructuredConverter() {}
 
   /** Serialize a DynamoDB attribute to a terminal (top-level: no length/type prefix). */
   public static Terminal attributeToStructured(AttributeValue attribute) {
@@ -273,7 +273,7 @@ public final class DynamoToStruct {
   private static byte[] stringSetToBytes(List<String> stringSet) {
     requireUniqueStrings(stringSet, "String Set had duplicate values");
     List<String> sorted = new ArrayList<>(stringSet);
-    sorted.sort(DynamoToStruct::utf16Order);
+    sorted.sort(DynamoDbStructuredConverter::utf16Order);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     writeU32(out, sorted.size());
     for (String entry : sorted) {
@@ -292,7 +292,7 @@ public final class DynamoToStruct {
       normalized,
       "Number Set had duplicate values after normalization."
     );
-    normalized.sort(DynamoToStruct::utf16Order);
+    normalized.sort(DynamoDbStructuredConverter::utf16Order);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     writeU32(out, normalized.size());
     for (String entry : normalized) {
@@ -334,7 +334,7 @@ public final class DynamoToStruct {
 
   private static byte[] mapToBytes(Map<String, AttributeValue> map, int depth) {
     List<String> keys = new ArrayList<>(map.keySet());
-    keys.sort(DynamoToStruct::utf16Order);
+    keys.sort(DynamoDbStructuredConverter::utf16Order);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     writeU32(out, keys.size());
     for (String key : keys) {
