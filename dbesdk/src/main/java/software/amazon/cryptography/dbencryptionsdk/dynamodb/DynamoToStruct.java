@@ -243,9 +243,9 @@ public final class DynamoToStruct {
     return out.toByteArray();
   }
 
-  private static byte[] stringSetToBytes(List<String> ss) {
-    requireUniqueStrings(ss, "String Set had duplicate values");
-    List<String> sorted = new ArrayList<>(ss);
+  private static byte[] stringSetToBytes(List<String> stringSet) {
+    requireUniqueStrings(stringSet, "String Set had duplicate values");
+    List<String> sorted = new ArrayList<>(stringSet);
     sorted.sort(DynamoToStruct::utf16Order);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     writeU32(out, sorted.size());
@@ -255,10 +255,10 @@ public final class DynamoToStruct {
     return out.toByteArray();
   }
 
-  private static byte[] numberSetToBytes(List<String> ns) {
-    requireUniqueStrings(ns, "Number Set had duplicate values");
-    List<String> normalized = new ArrayList<>(ns.size());
-    for (String n : ns) {
+  private static byte[] numberSetToBytes(List<String> numberSet) {
+    requireUniqueStrings(numberSet, "Number Set had duplicate values");
+    List<String> normalized = new ArrayList<>(numberSet.size());
+    for (String n : numberSet) {
       normalized.add(NumberNormalizer.normalizeNumber(n));
     }
     requireUniqueStrings(

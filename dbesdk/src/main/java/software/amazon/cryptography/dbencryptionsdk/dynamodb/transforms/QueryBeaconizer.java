@@ -129,7 +129,7 @@ final class QueryBeaconizer {
     Map<String, AttributeValue> newValues,
     int partition
   ) {
-    List<Token> accumulator = new ArrayList<>(expression.size());
+    List<Token> rewritten = new ArrayList<>(expression.size());
     Map<String, String> currentNames = names;
     Map<String, AttributeValue> currentValues = new LinkedHashMap<>(newValues);
 
@@ -154,15 +154,15 @@ final class QueryBeaconizer {
             if (indirect) {
               currentNames = new LinkedHashMap<>(currentNames);
               currentNames.put(attribute.text(), newName);
-              accumulator.add(token);
+              rewritten.add(token);
             } else {
-              accumulator.add(new Token.Attribute(newName, TerminalLocation.ofKey(newName)));
+              rewritten.add(new Token.Attribute(newName, TerminalLocation.ofKey(newName)));
             }
           } else {
-            accumulator.add(token);
+            rewritten.add(token);
           }
         } else {
-          accumulator.add(token);
+          rewritten.add(token);
         }
       } else if (token instanceof Token.Value value) {
         String name = value.text();
@@ -173,17 +173,17 @@ final class QueryBeaconizer {
             .build();
         }
         AttributeValue oldValue = oldValues.get(name);
-        EqualityBeacon eb = beaconForValue(b, expression, position, currentNames, oldValues);
-        AttributeValue newValue = eb.beacon().isEmpty()
+        EqualityBeacon equalityBeacon = beaconForValue(b, expression, position, currentNames, oldValues);
+        AttributeValue newValue = equalityBeacon.beacon().isEmpty()
           ? oldValue
-          : eb
+          : equalityBeacon
             .beacon()
             .get()
             .getBeaconValue(
               oldValue,
               keys,
-              eb.forEquality(),
-              eb.forContains(),
+              equalityBeacon.forEquality(),
+              equalityBeacon.forContains(),
               partition
             );
         if (
@@ -195,12 +195,12 @@ final class QueryBeaconizer {
             .build();
         }
         currentValues.put(name, newValue);
-        accumulator.add(token);
+        rewritten.add(token);
       } else {
-        accumulator.add(token);
+        rewritten.add(token);
       }
     }
-    return new ParsedContext(accumulator, currentValues, currentNames);
+    return new ParsedContext(rewritten, currentValues, currentNames);
   }
 
   // The value at expression[position] compares against some beacon, decided by the surrounding tokens

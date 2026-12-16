@@ -68,7 +68,7 @@ public final class VirtualFieldEvaluator {
    * @throws InvalidItemException if a part's location holds a binary, a set, a list or a map
    */
   public Optional<String> getValue(Map<String, AttributeValue> item) {
-    StringBuilder accumulator = new StringBuilder();
+    StringBuilder fieldValue = new StringBuilder();
     for (Part part : parts) {
       Optional<String> located = part.location().terminalToString(item);
       if (located.isEmpty()) {
@@ -78,8 +78,8 @@ public final class VirtualFieldEvaluator {
       for (VirtualTransform transform : part.transforms()) {
         value = VirtualTransforms.apply(transform, value);
       }
-      accumulator.append(value);
+      fieldValue.append(value);
     }
-    return Optional.of(accumulator.toString());
+    return Optional.of(fieldValue.toString());
   }
 }

@@ -6,8 +6,8 @@ import java.math.BigInteger;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
- * DynamoDB number normalization, a faithful port of {@code NormalizeNumber.dfy}. A DynamoDB Number is stored as its
- * normalized decimal string: the exponent is folded into the decimal point,
+ * DynamoDB number normalization, ported from {@code NormalizeNumber.dfy}. A DynamoDB
+ * Number is stored as its normalized decimal string: the exponent is folded into the decimal point,
  * insignificant leading/trailing zeros are dropped, and the result is bounded to
  * 38 significant digits and DynamoDB's supported magnitude range. Zero
  * normalizes to {@code "0"} (its sign dropped); other values keep their sign.

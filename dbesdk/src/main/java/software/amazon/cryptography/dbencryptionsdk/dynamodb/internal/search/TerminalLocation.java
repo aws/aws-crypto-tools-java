@@ -198,13 +198,13 @@ public final class TerminalLocation {
   // Parse the selectors following the field name. The input starts with '.' or '['; each
   // segment runs up to the next '.' or '['.
   private static List<Selector> parseSelectors(String s) {
-    List<Selector> accumulator = new ArrayList<>();
+    List<Selector> parsedSelectors = new ArrayList<>();
     while (true) {
       int next = findStartOfNext(s.substring(1));
       int end = next < 0 ? s.length() : next + 1;
-      accumulator.add(parseSelector(s.substring(0, end)));
+      parsedSelectors.add(parseSelector(s.substring(0, end)));
       if (next < 0) {
-        return accumulator;
+        return parsedSelectors;
       }
       s = s.substring(end);
     }
@@ -225,7 +225,7 @@ public final class TerminalLocation {
   }
 
   private static long parseIndex(String s) {
-    long accumulator = 0;
+    long value = 0;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (c < '0' || c > '9') {
@@ -236,14 +236,14 @@ public final class TerminalLocation {
       }
       // Dafny accumulates in uint64; compare unsigned so a value past the signed
       // long range is still bounded by MAX_LIST_INDEX rather than wrapping negative.
-      if (Long.compareUnsigned(accumulator, MAX_LIST_INDEX) >= 0) {
+      if (Long.compareUnsigned(value, MAX_LIST_INDEX) >= 0) {
         throw InvalidConfigurationException
           .builder()
           .message("Number is too big for list index : " + s)
           .build();
       }
-      accumulator = accumulator * 10 + (c - '0');
+      value = value * 10 + (c - '0');
     }
-    return accumulator;
+    return value;
   }
 }
