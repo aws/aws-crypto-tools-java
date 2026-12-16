@@ -3,7 +3,6 @@
 package software.amazon.cryptography.materialproviders;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,7 +26,7 @@ class EncryptionContextDeserializeTest {
 
   @Test
   void noBytesIsTheEmptyContext() {
-    assertSame(EncryptionContext.empty(), EncryptionContext.deserialize(new byte[0]));
+    assertTrue(EncryptionContext.deserialize(new byte[0]).isEmpty());
   }
 
   @Test
@@ -35,7 +34,7 @@ class EncryptionContextDeserializeTest {
     byte[] reversed = {0, 2, 0, 1, 'b', 0, 0, 0, 1, 'a', 0, 0};
     EncryptionContext context = EncryptionContext.deserialize(reversed);
     assertEquals(Contexts.of("a", "", "b", ""), context);
-    assertEquals("a", context.keySet().iterator().next());
+    assertEquals("a", context.asMap().keySet().iterator().next());
   }
 
   @Test

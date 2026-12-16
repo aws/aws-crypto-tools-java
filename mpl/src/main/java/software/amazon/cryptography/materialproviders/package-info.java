@@ -13,12 +13,11 @@
  * <ul>
  *   <li>Value types are immutable. Byte arrays and collections are copied when passed in and when
  *       returned.
- *   <li>No method returns null, apart from {@code Map} lookups on an encryption context; absent
- *       values are {@link java.util.Optional} or empty collections.
+ *   <li>No method returns null; absent values are {@link java.util.Optional} or empty collections.
  *   <li>Failures the library reports extend {@link
  *       software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException};
- *       message text is not a contract. Misuse is reported the standard Java way: a null argument
- *       throws {@link NullPointerException}.
+ *       message text is not a contract. The library reports misuse the standard Java way: a null
+ *       argument throws {@link NullPointerException}.
  * </ul>
  */
 package software.amazon.cryptography.materialproviders;

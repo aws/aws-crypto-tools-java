@@ -13,7 +13,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 
-class CanonicalBytesTest {
+class EncryptionContextSerializeTest {
 
   @Test
   void anEmptyContextSerializesToNoBytes() {

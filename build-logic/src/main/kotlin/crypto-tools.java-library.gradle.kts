@@ -79,7 +79,11 @@ spotless {
     java {
         googleJavaFormat(version("google-java-format"))
         // google-java-format writes "//=" as "// =" and "//#" as "// #"; Duvet reads only the first form.
-        replaceRegex("Duvet annotations", "(?m)^(\\s*)// ([=#])", "$1//$2")
+        replaceRegex(
+            "Duvet annotations",
+            "(?m)^(\\s*)// (= (?:type=|reason=|\\S+\\.md#)|#(?: |$))",
+            "$1//$2",
+        )
     }
 }
 

@@ -2,15 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders;
 
-import java.util.AbstractMap;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.SortedMap;
+import java.util.Optional;
 import java.util.TreeMap;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
-import software.amazon.cryptography.materialproviders.internal.CanonicalEncryptionContext;
 import software.amazon.cryptography.materialproviders.internal.Utf8;
 
 //= spec/framework/structures.md#structure-1
@@ -34,26 +32,26 @@ import software.amazon.cryptography.materialproviders.internal.Utf8;
  * An encryption context: non-secret key-value pairs bound to a message as additional authenticated
  * data.
  *
- * <p>Immutable, and usable anywhere a read-only {@code Map<String, String>} is accepted; the {@code
- * Map} mutators throw {@link UnsupportedOperationException}. Iteration follows the order the
- * message format serializes in: keys sorted by their UTF-8 bytes, which can differ from {@code
- * String} order (a {@code TreeMap}) for characters outside the Basic Multilingual Plane.
+ * <p>Immutable. Keys are in UTF-8 byte order, the order that the message format serializes them in.
+ * For some characters outside the Basic Multilingual Plane this differs from {@code String} order.
  *
- * <p>Every key and value must be a well-formed UTF-16 string (no lone surrogates); building a
- * context from an invalid one throws {@link ValidationException}. Null keys or values throw {@link
+ * <p>Keys and values must not contain unpaired surrogate characters, which have no UTF-8 encoding.
+ * Building a context from one throws {@link ValidationException}. A null key or value throws {@link
  * NullPointerException}.
  */
-public final class EncryptionContext extends AbstractMap<String, String> {
+public final class EncryptionContext {
 
-  private static final EncryptionContext EMPTY =
-      new EncryptionContext(new TreeMap<>(Utf8.BYTE_ORDER));
+  private static final EncryptionContext EMPTY = new EncryptionContext(Collections.emptyMap());
 
+  // Built in UTF-8 byte order, so lookups are hash lookups and iteration needs no comparator.
   private final Map<String, String> pairs;
 
-  private EncryptionContext(SortedMap<String, String> sorted) {
-    this.pairs = Collections.unmodifiableMap(sorted);
+  // The caller passes a map in UTF-8 byte order whose keys and values it has checked.
+  EncryptionContext(Map<String, String> sortedPairs) {
+    this.pairs = Collections.unmodifiableMap(sortedPairs);
   }
 
+  /** The context with no pairs. */
   public static EncryptionContext empty() {
     return EMPTY;
   }
@@ -61,78 +59,98 @@ public final class EncryptionContext extends AbstractMap<String, String> {
   /**
    * A context holding a copy of {@code pairs}; later changes to {@code pairs} do not affect it.
    *
-   * @throws ValidationException if a key or value is not well-formed UTF-16
+   * @throws ValidationException if a key or value contains an unpaired surrogate character
    */
   public static EncryptionContext fromMap(Map<String, String> pairs) {
-    if (pairs instanceof EncryptionContext) {
-      return (EncryptionContext) pairs;
-    }
     TreeMap<String, String> sorted = new TreeMap<>(Utf8.BYTE_ORDER);
     for (Map.Entry<String, String> entry : pairs.entrySet()) {
-      put(sorted, entry.getKey(), entry.getValue());
+      sorted.put(checked(entry.getKey(), "key"), checked(entry.getValue(), "value"));
     }
-    return new EncryptionContext(sorted);
+    return sorted.isEmpty() ? EMPTY : new EncryptionContext(new LinkedHashMap<>(sorted));
   }
 
   /**
-   * The serialization a message stores and the raw keyrings bind wrapped keys to as AAD: the uint16
-   * pair count, then each pair in iteration order as the uint16 length and UTF-8 bytes of the key,
-   * then of the value. An empty context serializes to no bytes. A new array on every call.
-   *
-   * @throws ValidationException if the context has more than 65535 pairs, or a key or value longer
-   *     than 65535 bytes
-   */
-  public byte[] serialize() {
-    return CanonicalEncryptionContext.serialize(this);
-  }
-
-  /**
-   * The context {@link #serialize()} wrote, read back. The keys may appear in any order; the
-   * returned context, like every context, iterates them in UTF-8 byte order.
+   * Reads back a context that {@link #serialize()} wrote. The keys may appear in any order; the
+   * returned context, like every context, keeps them in UTF-8 byte order.
    *
    * @throws ValidationException if the bytes are truncated or have bytes left over, the pair count
    *     is zero, a key repeats, or a key or value is not well-formed UTF-8
    */
   public static EncryptionContext deserialize(byte[] serialized) {
-    return CanonicalEncryptionContext.deserialize(serialized);
+    return EncryptionContextFormat.deserialize(serialized);
   }
 
-  /** This context with {@code key} set to {@code value}. */
+  /**
+   * The serialization that a message stores, and that the raw keyrings bind wrapped keys to as AAD:
+   * the uint16 pair count, then each pair in UTF-8 byte order as the uint16 length and UTF-8 bytes
+   * of the key, then of the value. An empty context serializes to no bytes. A new array on every
+   * call.
+   *
+   * @throws ValidationException if the context has more than 65535 pairs, or a key or value longer
+   *     than 65535 bytes
+   */
+  public byte[] serialize() {
+    return EncryptionContextFormat.serialize(this);
+  }
+
+  /**
+   * A new context with {@code key} set to {@code value}; this context does not change.
+   *
+   * @throws ValidationException if the key or value contains an unpaired surrogate character
+   */
   public EncryptionContext with(String key, String value) {
     TreeMap<String, String> sorted = new TreeMap<>(Utf8.BYTE_ORDER);
     sorted.putAll(pairs);
-    put(sorted, key, value);
-    return new EncryptionContext(sorted);
+    sorted.put(checked(key, "key"), checked(value, "value"));
+    return new EncryptionContext(new LinkedHashMap<>(sorted));
+  }
+
+  /** The value for {@code key}, or empty if the context has no such key. */
+  public Optional<String> get(String key) {
+    return Optional.ofNullable(pairs.get(Objects.requireNonNull(key, "key")));
+  }
+
+  public boolean containsKey(String key) {
+    return pairs.containsKey(Objects.requireNonNull(key, "key"));
+  }
+
+  public int size() {
+    return pairs.size();
+  }
+
+  public boolean isEmpty() {
+    return pairs.isEmpty();
+  }
+
+  /** The pairs as an unmodifiable map that iterates in UTF-8 byte order. */
+  public Map<String, String> asMap() {
+    return pairs;
+  }
+
+  /** Equal to another context with the same pairs. */
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof EncryptionContext && pairs.equals(((EncryptionContext) other).pairs);
   }
 
   @Override
-  public Set<Entry<String, String>> entrySet() {
-    return pairs.entrySet();
+  public int hashCode() {
+    return pairs.hashCode();
   }
 
+  /** Lists the keys only. Values can be data that should not reach logs. */
   @Override
-  public String get(Object key) {
-    return isPossibleKey(key) ? pairs.get(key) : null;
+  public String toString() {
+    return "EncryptionContext" + pairs.keySet();
   }
 
-  @Override
-  public boolean containsKey(Object key) {
-    return isPossibleKey(key) && pairs.containsKey(key);
-  }
-
-  // The byte-order comparator cannot compare a non-string or a string with no UTF-8 form; neither
-  // can be a key.
-  private static boolean isPossibleKey(Object key) {
-    return key instanceof String && Utf8.isEncodable((String) key);
-  }
-
-  private static void put(Map<String, String> sorted, String key, String value) {
-    Objects.requireNonNull(key, "encryption context key");
-    Objects.requireNonNull(value, "encryption context value");
-    if (!Utf8.isEncodable(key) || !Utf8.isEncodable(value)) {
+  private static String checked(String keyOrValue, String name) {
+    Objects.requireNonNull(keyOrValue, "encryption context " + name);
+    if (!Utf8.isEncodable(keyOrValue)) {
       throw new ValidationException(
-          "Encryption context keys and values must be well-formed UTF-16");
+          "Encryption context keys and values must not contain unpaired surrogate characters,"
+              + " which have no UTF-8 encoding");
     }
-    sorted.put(key, value);
+    return keyOrValue;
   }
 }

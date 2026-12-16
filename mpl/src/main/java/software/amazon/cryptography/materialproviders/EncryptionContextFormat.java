@@ -1,24 +1,23 @@
 // Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
-package software.amazon.cryptography.materialproviders.internal;
+package software.amazon.cryptography.materialproviders;
 
 import java.io.ByteArrayOutputStream;
-import java.util.Arrays;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import software.amazon.cryptography.materialproviders.EncryptionContext;
+import java.util.TreeMap;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
+import software.amazon.cryptography.materialproviders.internal.Utf8;
 
-/** The encryption context serialization of the specification, as a message stores it. */
-public final class CanonicalEncryptionContext {
+// The encryption context serialization of the specification, as a message stores it.
+final class EncryptionContextFormat {
 
   // The pair count and each key and value length are written as uint16.
   private static final int UINT16_MAX = 0xFFFF;
 
-  private CanonicalEncryptionContext() {}
+  private EncryptionContextFormat() {}
 
-  /** See {@link EncryptionContext#serialize()}. */
-  public static byte[] serialize(EncryptionContext encryptionContext) {
+  static byte[] serialize(EncryptionContext encryptionContext) {
     if (encryptionContext.size() > UINT16_MAX) {
       throw new ValidationException("Encryption context has more than 65535 pairs");
     }
@@ -45,8 +44,8 @@ public final class CanonicalEncryptionContext {
     //= type=implication
     //# These entries MUST be sorted, by key,
     //# in ascending order according to the UTF-8 encoded binary value.
-    // An EncryptionContext is a map, so its keys are unique, and it iterates in UTF-8 byte order.
-    for (Map.Entry<String, String> entry : encryptionContext.entrySet()) {
+    // A context holds each key once, and keeps its keys in UTF-8 byte order.
+    for (Map.Entry<String, String> entry : encryptionContext.asMap().entrySet()) {
       byte[] key = Utf8.encode(entry.getKey());
       byte[] value = Utf8.encode(entry.getValue());
       if (key.length > UINT16_MAX || value.length > UINT16_MAX) {
@@ -61,8 +60,7 @@ public final class CanonicalEncryptionContext {
     return out.toByteArray();
   }
 
-  /** See {@link EncryptionContext#deserialize(byte[])}. */
-  public static EncryptionContext deserialize(byte[] serialized) {
+  static EncryptionContext deserialize(byte[] serialized) {
     //= spec/framework/structures.md#serialization
     //= type=implication
     //# If the encryption context is empty, its serialization MUST be
@@ -77,20 +75,21 @@ public final class CanonicalEncryptionContext {
     if (count == 0) {
       throw new ValidationException("Serialized encryption context has a pair count of zero");
     }
-    Map<String, String> pairs = new HashMap<>();
+    TreeMap<String, String> sorted = new TreeMap<>(Utf8.BYTE_ORDER);
     for (int i = 0; i < count; i++) {
       String key = in.utf8("key");
       String value = in.utf8("value");
       //= spec/framework/structures.md#key-value-pair-entries
       //# This sequence MUST NOT contain duplicate entries.
-      if (pairs.put(key, value) != null) {
+      if (sorted.put(key, value) != null) {
         throw new ValidationException("Serialized encryption context repeats a key");
       }
     }
     if (in.remaining() != 0) {
       throw new ValidationException("Serialized encryption context has bytes after its last pair");
     }
-    return EncryptionContext.fromMap(pairs);
+    // Strict UTF-8 decoding never yields an unpaired surrogate, so the pairs need no other check.
+    return new EncryptionContext(new LinkedHashMap<>(sorted));
   }
 
   /**
@@ -114,7 +113,7 @@ public final class CanonicalEncryptionContext {
     String utf8(String nameForErrors) {
       int length = uint16(nameForErrors + " length");
       take(length, nameForErrors);
-      String text = Utf8.decode(Arrays.copyOfRange(bytes, offset - length, offset));
+      String text = Utf8.decode(bytes, offset - length, length);
       if (text == null) {
         throw new ValidationException(
             "Serialized encryption context has a " + nameForErrors + " that is not UTF-8");

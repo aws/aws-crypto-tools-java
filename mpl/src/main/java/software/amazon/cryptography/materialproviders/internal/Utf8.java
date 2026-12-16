@@ -3,75 +3,90 @@
 package software.amazon.cryptography.materialproviders.internal;
 
 import java.nio.ByteBuffer;
-import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 
-/** Strict UTF-8 for strings the message format stores as bytes. */
+/** Strict UTF-8 for strings that the message format stores as bytes. */
 public final class Utf8 {
 
   /**
-   * Orders strings by their UTF-8 bytes, unsigned, a prefix first: the order the message format
-   * serializes in.
+   * Orders strings by their UTF-8 bytes, unsigned; a string sorts before any longer string that
+   * starts with it. This is the order that the message format serializes in.
    */
-  public static final Comparator<String> BYTE_ORDER = (a, b) -> compare(encode(a), encode(b));
+  // UTF-8 bytes sort in the same order as the code points they encode, so this compares code
+  // points and encodes nothing.
+  public static final Comparator<String> BYTE_ORDER = Utf8::compareCodePoints;
 
   private Utf8() {}
 
-  /** Whether {@code value} is well-formed UTF-16, so it has a UTF-8 encoding. */
+  /**
+   * Whether {@code value} has a UTF-8 encoding: it contains no unpaired surrogate character, so it
+   * is well-formed UTF-16.
+   */
   public static boolean isEncodable(String value) {
-    try {
-      StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(value));
-      return true;
-    } catch (CharacterCodingException e) {
-      return false;
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      if (Character.isHighSurrogate(c)) {
+        if (i + 1 == value.length() || !Character.isLowSurrogate(value.charAt(i + 1))) {
+          return false;
+        }
+        i++;
+      } else if (Character.isLowSurrogate(c)) {
+        return false;
+      }
     }
-  }
-
-  /** The UTF-8 bytes of a well-formed string. */
-  public static byte[] encode(String value) {
-    try {
-      ByteBuffer encoded =
-          StandardCharsets.UTF_8
-              .newEncoder()
-              .onMalformedInput(CodingErrorAction.REPORT)
-              .onUnmappableCharacter(CodingErrorAction.REPORT)
-              .encode(CharBuffer.wrap(value));
-      byte[] bytes = new byte[encoded.remaining()];
-      encoded.get(bytes);
-      return bytes;
-    } catch (CharacterCodingException e) {
-      throw new IllegalArgumentException("not well-formed UTF-16", e);
-    }
+    return true;
   }
 
   /**
-   * The string {@code bytes} encode, or null if they are not well-formed UTF-8 (for example a
+   * The UTF-8 bytes of {@code value}.
+   *
+   * @throws IllegalArgumentException if {@code value} contains an unpaired surrogate character
+   */
+  public static byte[] encode(String value) {
+    // getBytes would replace an unpaired surrogate with '?' instead of failing.
+    if (!isEncodable(value)) {
+      throw new IllegalArgumentException("contains an unpaired surrogate character");
+    }
+    return value.getBytes(StandardCharsets.UTF_8);
+  }
+
+  /**
+   * The string that {@code bytes} encode, or null if they are not well-formed UTF-8 (for example a
    * truncated sequence, an overlong form, or an encoded surrogate).
    */
   public static String decode(byte[] bytes) {
+    return decode(bytes, 0, bytes.length);
+  }
+
+  /** As {@link #decode(byte[])}, for {@code length} bytes from {@code offset}. */
+  public static String decode(byte[] bytes, int offset, int length) {
     try {
       return StandardCharsets.UTF_8
           .newDecoder()
           .onMalformedInput(CodingErrorAction.REPORT)
           .onUnmappableCharacter(CodingErrorAction.REPORT)
-          .decode(ByteBuffer.wrap(bytes))
+          .decode(ByteBuffer.wrap(bytes, offset, length))
           .toString();
     } catch (CharacterCodingException e) {
       return null;
     }
   }
 
-  public static int compare(byte[] a, byte[] b) {
-    int common = Math.min(a.length, b.length);
-    for (int i = 0; i < common; i++) {
-      int difference = (a[i] & 0xFF) - (b[i] & 0xFF);
-      if (difference != 0) {
-        return difference;
+  private static int compareCodePoints(String a, String b) {
+    int i = 0;
+    int j = 0;
+    while (i < a.length() && j < b.length()) {
+      int ca = a.codePointAt(i);
+      int cb = b.codePointAt(j);
+      if (ca != cb) {
+        return Integer.compare(ca, cb);
       }
+      i += Character.charCount(ca);
+      j += Character.charCount(cb);
     }
-    return a.length - b.length;
+    return Integer.compare(a.length() - i, b.length() - j);
   }
 }

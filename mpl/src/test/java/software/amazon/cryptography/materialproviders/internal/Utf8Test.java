@@ -10,19 +10,24 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class Utf8Test {
 
   @Test
-  void encodesWellFormedStringsAndRejectsLoneSurrogates() {
-    assertArrayEquals(
-        "a\u00e9\ud83d\ude00".getBytes(StandardCharsets.UTF_8), Utf8.encode("a\u00e9\ud83d\ude00"));
-    assertTrue(Utf8.isEncodable(""));
-    assertTrue(Utf8.isEncodable("\ud83d\ude00"));
-    for (String bad : new String[] {"\ud800", "a\udc00", "\ud83d"}) {
+  void aStringWithAnUnpairedSurrogateHasNoUtf8Form() {
+    for (String good : new String[] {"", "a", "\u00e9", "\ud83d\ude00", "a\ud83d\ude00b"}) {
+      assertTrue(Utf8.isEncodable(good), good);
+      assertArrayEquals(good.getBytes(StandardCharsets.UTF_8), Utf8.encode(good), good);
+    }
+    // A high surrogate at the end or before a non-surrogate, a low surrogate alone, a reversed
+    // pair.
+    for (String bad : new String[] {"\ud800", "\ud800a", "a\udc00", "\udc00\ud800"}) {
       assertFalse(Utf8.isEncodable(bad), bad);
-      assertThrows(IllegalArgumentException.class, () -> Utf8.encode(bad));
+      assertThrows(IllegalArgumentException.class, () -> Utf8.encode(bad), bad);
     }
   }
 
@@ -38,12 +43,60 @@ class Utf8Test {
   }
 
   @Test
-  void comparesBytesUnsignedWithAPrefixFirst() {
-    assertTrue(Utf8.compare(new byte[] {1}, new byte[] {(byte) 0x80}) < 0);
-    assertTrue(Utf8.compare(new byte[] {(byte) 0x80}, new byte[] {1}) > 0);
-    assertTrue(Utf8.compare(new byte[] {1}, new byte[] {1, 0}) < 0);
-    assertTrue(Utf8.compare(new byte[] {1, 0}, new byte[] {1}) > 0);
-    assertEquals(0, Utf8.compare(new byte[] {1, 2}, new byte[] {1, 2}));
-    assertTrue(Utf8.BYTE_ORDER.compare("\uffff", "\ud83d\ude00") < 0);
+  void decodesOnlyTheRangeAsked() {
+    byte[] bytes = {'x', (byte) 0xC3, (byte) 0xA9, 'y'};
+    assertEquals("\u00e9", Utf8.decode(bytes, 1, 2));
+    assertNull(Utf8.decode(bytes, 1, 1));
+  }
+
+  @Test
+  void byteOrderMatchesSortingTheUtf8Bytes() {
+    List<String> strings =
+        Arrays.asList(
+            "",
+            "a",
+            "ab",
+            "b",
+            "\u007f",
+            "\u0080",
+            "\u00e9",
+            "\u07ff",
+            "\u0800",
+            "\ud7ff",
+            "\ue000",
+            "\uffff",
+            "\ud800\udc00",
+            "\ud83d\ude00",
+            "\udbff\udfff",
+            "a\ud83d\ude00",
+            "a\uffff");
+    for (String a : strings) {
+      for (String b : strings) {
+        assertEquals(
+            Integer.signum(compareBytes(a, b)),
+            Integer.signum(Utf8.BYTE_ORDER.compare(a, b)),
+            a + " vs " + b);
+      }
+    }
+  }
+
+  @Test
+  void aPrefixSortsFirst() {
+    List<String> sorted = new ArrayList<>(Arrays.asList("abc", "ab", "a", ""));
+    sorted.sort(Utf8.BYTE_ORDER);
+    assertEquals(Arrays.asList("", "a", "ab", "abc"), sorted);
+  }
+
+  // Unsigned byte-by-byte comparison of the UTF-8 encodings, the order the spec defines.
+  private static int compareBytes(String a, String b) {
+    byte[] x = a.getBytes(StandardCharsets.UTF_8);
+    byte[] y = b.getBytes(StandardCharsets.UTF_8);
+    for (int i = 0; i < Math.min(x.length, y.length); i++) {
+      int difference = (x[i] & 0xFF) - (y[i] & 0xFF);
+      if (difference != 0) {
+        return difference;
+      }
+    }
+    return x.length - y.length;
   }
 }
