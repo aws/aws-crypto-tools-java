@@ -6570,6 +6570,48 @@
       "component": "NamingSweep",
       "status": "TRUSTED",
       "probe": "NamingSweep G4: ClientRegistry.register using one fixed id: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TestStrings.java",
+      "test": "repeat, hex",
+      "component": "MainMergePort",
+      "status": "TRUSTED",
+      "probe": "TestStrings.repeat returning its input and hex returning \"\": 23 tests failed in 5 classes"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/TestMaps.java",
+      "test": "mapOf",
+      "component": "MainMergePort",
+      "status": "TRUSTED",
+      "probe": "mapOf(4 args) dropping its second put: 78 tests failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/ImmutableCopiesTest.java",
+      "test": "askingACopyAboutNullFails",
+      "component": "MainMergePort",
+      "status": "TRUSTED",
+      "probe": "NullHostileMap.get/containsKey without requireNonNull: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aPutWithNoTableNameFailsInsteadOfPassingThrough",
+      "component": "MainMergePort",
+      "status": "TRUSTED",
+      "probe": "same probe: failed (the put passed through)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+      "test": "mapMatchesGoldenVector",
+      "component": "MainMergePort",
+      "status": "TRUSTED",
+      "probe": "DynamoToStruct.mapToBytes without keys.sort: failed"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/internal/UnsignedBytesTest.java",
+      "test": "aProperPrefixSortsFirst",
+      "component": "MainMergePort",
+      "status": "TRUSTED",
+      "probe": "UnsignedBytes.compare returning 0 for a proper prefix: failed"
     }
   ]
 }

@@ -525,8 +525,12 @@
         "structured-encryption",
         "ddb-transforms"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-16T18:18:02Z"
+      "paths": [
+        "dbesdk/**",
+        "test-server/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-16T20:45:31Z"
     },
     "MergeMain": {
       "attempts": {
