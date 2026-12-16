@@ -9,6 +9,7 @@ import java.util.Objects;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.FloatCompare;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.NumberNormalizer;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
@@ -807,7 +808,7 @@ final class ExpressionEvaluator {
       case OR:
         return 3;
       default:
-        throw new IllegalStateException("Unexpected value: " + t);
+        throw InternalException.builder().message("No precedence for token " + t).build();
     }
   }
 

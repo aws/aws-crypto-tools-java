@@ -20,8 +20,7 @@ public abstract class MaybeKeyMap {
     private final Map<String, byte[]> keys;
 
     public Keys(Map<String, byte[]> keys) {
-      keys = ImmutableCopies.map(keys);
-      this.keys = keys;
+      this.keys = ImmutableCopies.map(keys);
     }
 
     public Map<String, byte[]> keys() {

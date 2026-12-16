@@ -219,7 +219,7 @@ public final class MplFailures {
       case DYNAMODB:
         return Service.DYNAMODB;
       default:
-        throw new IllegalStateException("Unexpected value: " + mpl);
+        throw InternalException.builder().message("Unknown MPL service " + mpl).build();
     }
   }
 

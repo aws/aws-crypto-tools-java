@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import java.util.ArrayList;
 import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualTransform;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 
 /** Applies a {@link VirtualTransform} to a string, as Dafny's {@code DdbVirtualFields} does (virtual.md). */
 final class VirtualTransforms {
@@ -57,7 +58,7 @@ final class VirtualTransforms {
       return lo >= hi ? "" : String.join(String.valueOf(segments.split()), parts.subList(lo, hi));
     }
     // VirtualTransform's constructor is package-private, so the types above are all there are.
-    throw new IllegalStateException("Unknown virtual transform: " + transform);
+    throw InternalException.builder().message("Unknown virtual transform " + transform).build();
   }
 
   private static String upper(String s) {

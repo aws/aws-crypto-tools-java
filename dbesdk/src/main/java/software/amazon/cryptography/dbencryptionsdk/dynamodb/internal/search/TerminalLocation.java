@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
@@ -219,7 +220,7 @@ public final class TerminalLocation {
           "Can't convert an attribute of unknown type to string."
         );
       default:
-        throw new IllegalStateException("Unexpected value: " + value.type());
+        throw InternalException.builder().message("Unknown attribute type " + value.type()).build();
     }
   }
 

@@ -184,7 +184,9 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
       }
       return new MaybeKeyMap.Keys(keysFor(((KeyLocation.Single) location).keyId()));
     }
-    // A multi-tenant key store.
+    if (!(location instanceof KeyLocation.Multi)) {
+      throw InternalException.builder().message("Unknown key location " + location).build();
+    }
     if (keyId instanceof MaybeKeyId.DontUse) {
       throw InternalException
         .builder()

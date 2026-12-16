@@ -110,8 +110,9 @@ final class BeaconKeyIds {
     if (beaconKeyField.equals(name)) {
       return Optional.of(value);
     }
-    if (beacons.isBeacon(attribute) && beacons.getBeacon(attribute) instanceof Beacon.Compound) {
-      return ((Beacon.Compound) beacons.getBeacon(attribute)).beacon().keyIdFromValue(beaconKeyField, value);
+    Beacon beacon = beacons.isBeacon(attribute) ? beacons.getBeacon(attribute) : null;
+    if (beacon instanceof Beacon.Compound) {
+      return ((Beacon.Compound) beacon).beacon().keyIdFromValue(beaconKeyField, value);
     }
     return Optional.empty();
   }

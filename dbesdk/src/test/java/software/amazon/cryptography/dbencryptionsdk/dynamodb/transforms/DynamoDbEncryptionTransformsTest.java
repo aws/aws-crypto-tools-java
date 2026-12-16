@@ -817,6 +817,17 @@ class DynamoDbEncryptionTransformsTest {
     return new DynamoDbEncryptionTransforms(Collections.singletonMap(TABLE, table), Collections.emptyMap());
   }
 
+  // A request with no table name fails before the table lookup; it never reads as a table with no
+  // configuration, whose items would pass through unencrypted.
+  @Test
+  void aPutWithNoTableNameFailsInsteadOfPassingThrough() {
+    PutItemRequest put = PutItemRequest
+      .builder()
+      .item(Collections.singletonMap("secret", AttributeValue.fromS("value")))
+      .build();
+    assertThrowsExactly(NullPointerException.class, () -> client().putItemInputTransform(put));
+  }
+
   @Test
   void putInputWritesBeaconAndVersionTag() {
     byte[] key = new byte[64];

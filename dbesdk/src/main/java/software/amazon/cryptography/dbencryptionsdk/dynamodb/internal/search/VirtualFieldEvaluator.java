@@ -28,9 +28,8 @@ public final class VirtualFieldEvaluator {
     private final List<VirtualTransform> transforms;
 
     public Part(TerminalLocation location, List<VirtualTransform> transforms) {
-      transforms = ImmutableCopies.list(transforms);
       this.location = location;
-      this.transforms = transforms;
+      this.transforms = ImmutableCopies.list(transforms);
     }
 
     public TerminalLocation location() {

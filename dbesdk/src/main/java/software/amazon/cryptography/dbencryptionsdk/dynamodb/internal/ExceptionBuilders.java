@@ -65,7 +65,7 @@ public final class ExceptionBuilders {
       case INTERNAL:
         return InternalException.builder();
       default:
-        throw new IllegalStateException("Unexpected value: " + kind);
+        throw InternalException.builder().message("No exception class for kind " + kind).build();
     }
   }
 

@@ -148,16 +148,17 @@ class DynamoToStructTest {
         AttributeValue.fromBool(false)
       )
     );
+    // Written out of order: the encoding sorts the keys.
     AttributeValue map = AttributeValue.fromM(
       TestMaps.mapOf(
-        "keyA",
-        AttributeValue.fromB(bytes(1, 2, 3, 4, 5)),
-        "keyB",
-        AttributeValue.fromNul(true),
         "keyC",
         AttributeValue.fromBool(false),
+        "keyA",
+        AttributeValue.fromB(bytes(1, 2, 3, 4, 5)),
         "keyD",
-        list
+        list,
+        "keyB",
+        AttributeValue.fromNul(true)
       )
     );
     byte[] expected = b(

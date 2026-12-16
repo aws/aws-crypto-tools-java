@@ -300,7 +300,7 @@ public final class BeaconVersion {
       case ANY:
         return true;
       default:
-        throw new IllegalStateException("Unexpected value: " + kind);
+        throw InternalException.builder().message("Unknown beacon kind " + kind).build();
     }
   }
 }
