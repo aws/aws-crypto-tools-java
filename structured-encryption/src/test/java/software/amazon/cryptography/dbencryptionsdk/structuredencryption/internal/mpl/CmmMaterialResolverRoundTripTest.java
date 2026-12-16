@@ -277,7 +277,7 @@ class CmmMaterialResolverRoundTripTest {
         assertEquals(failure.getMessage(), thrown.getMessage(), label);
         assertEquals(failure.service().orElse(null), thrown.service(), label);
         assertSame(failure.resource().orElse(null), thrown.resource(), label);
-        assertEquals(failure.errorCode().orElse(null), thrown.awsErrorCode(), label);
+        assertEquals(failure.errorCode(), thrown.errorCode(), label);
         assertEquals(failure.requestId().orElse(null), thrown.requestId(), label);
         assertEquals(failure.retryable(), thrown.retryable(), label);
       });

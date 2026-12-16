@@ -2,6 +2,7 @@ package software.amazon.cryptography.dbencryptionsdk.structuredencryption.except
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.Optional;
 import java.util.Set;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.exceptions.Resource;
@@ -15,8 +16,9 @@ import software.amazon.cryptography.materialproviders.exceptions.Service;
  * <p>StructuredEncryption makes no AWS calls itself. When the materials manager throws a Material
  * Providers Library (MPL) exception, StructuredEncryption throws its own exception of the matching
  * kind with the MPL exception as the cause, and copies the MPL exception's service details:
- * {@link #service()}, {@link #resource()}, {@link #awsErrorCode()} and {@link #requestId()}. They
- * are null for a failure StructuredEncryption detected itself. {@link #retryable()} asks the first
+ * {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link #requestId()}. For a
+ * failure StructuredEncryption detected itself, {@link #errorCode()} is empty and the others are
+ * null. {@link #retryable()} asks the first
  * MPL exception in the cause chain. An MPL exception of a kind StructuredEncryption doesn't know
  * becomes an {@link InternalException}.
  */
@@ -26,14 +28,14 @@ public abstract class StructuredEncryptionException extends RuntimeException {
 
   private final Service service;
   private final Resource resource;
-  private final String awsErrorCode;
+  private final String errorCode;
   private final String requestId;
 
   StructuredEncryptionException(Builder<?, ?> builder) {
     super(builder.message, builder.cause);
     this.service = builder.service;
     this.resource = builder.resource;
-    this.awsErrorCode = builder.awsErrorCode;
+    this.errorCode = builder.errorCode;
     this.requestId = builder.requestId;
   }
 
@@ -50,9 +52,12 @@ public abstract class StructuredEncryptionException extends RuntimeException {
     return resource;
   }
 
-  /** The error code AWS returned, such as {@code ThrottlingException}; null when there is none. */
-  public String awsErrorCode() {
-    return awsErrorCode;
+  /**
+   * The error code AWS returned, such as {@code ThrottlingException}, or empty when there is none.
+   * The code is stable and safe to match on, unlike the message.
+   */
+  public Optional<String> errorCode() {
+    return Optional.ofNullable(errorCode);
   }
 
   /** The AWS request ID of the failed call; null when unknown. */
@@ -90,7 +95,7 @@ public abstract class StructuredEncryptionException extends RuntimeException {
     private Throwable cause;
     private Service service;
     private Resource resource;
-    private String awsErrorCode;
+    private String errorCode;
     private String requestId;
 
     Builder() {}
@@ -117,9 +122,9 @@ public abstract class StructuredEncryptionException extends RuntimeException {
       return self();
     }
 
-    /** Sets {@link StructuredEncryptionException#awsErrorCode()}. */
-    public B awsErrorCode(String awsErrorCode) {
-      this.awsErrorCode = awsErrorCode;
+    /** Sets {@link StructuredEncryptionException#errorCode()}; null leaves it empty. */
+    public B errorCode(String errorCode) {
+      this.errorCode = errorCode;
       return self();
     }
 
