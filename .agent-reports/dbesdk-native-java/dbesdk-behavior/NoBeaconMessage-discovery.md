@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06 (fetched 2026-12-16, run 2026-12-16-3).
+- [x] 2. Smithy models: `DynamoDbEncryptionTransformsException` has a message only.
+- [x] 3. .dfy files: `FilterExpr.dfy` `TestParsedExpr` via `TestBeaconize`, called from `DDBSupport.dfy` (message only differs).
+- [x] 4. Contracts: none.
+- [x] 5. Tests: `DynamoDbEncryptionTransformsTest` (two tests); probe in the trust ledger.
+- [x] 6. Spec prose: none on this message.
+- [x] 7. Non-obvious: the same text already exists on the beacon path (§1).
+- [x] 8. Non-goals: §3.
+- [x] 9. Spec written: NoBeaconMessage.md.
+- [x] 10. Source pointers: `dbesdk/.../transforms/DynamoDbEncryptionTransforms.java` `refuseEncryptedAttribute`.
+- [x] 11. Decisions: D-146, D-084 approved; none new.
