@@ -28,6 +28,23 @@ import software.amazon.cryptography.oldapi.materialproviders.model.GetEncryption
 class ReferenceMplTest {
 
   @Test
+  void classLoaderClausesOfBothShapesAreDropped() {
+    String cast = "class a.A cannot be cast to class b.B";
+    assertEquals(
+        cast,
+        ReferenceMpl.withoutClassLoaders(
+            cast
+                + " (a.A and b.B are in unnamed module of loader java.net.URLClassLoader @3305d0d1)"));
+    assertEquals(
+        cast,
+        ReferenceMpl.withoutClassLoaders(
+            cast
+                + " (a.A is in unnamed module of loader 'app'; b.B is in module java.base of loader"
+                + " 'bootstrap')"));
+    assertEquals("other (detail)", ReferenceMpl.withoutClassLoaders("other (detail)"));
+  }
+
+  @Test
   void everyClassOfTheReferenceJarComesFromTheIsolatedLoader()
       throws IOException, ClassNotFoundException {
     ClassLoader loader = ReferenceMpl.loader();

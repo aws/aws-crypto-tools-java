@@ -57,28 +57,31 @@ dependencies {
     testImplementation(libs.jackson.databind)
 }
 
-// From Java 14 a NullPointerException's message names the local variable or method it failed on, which differ
-// between the two MPLs; Java 8 gives no message. The differential tests compare messages, so later JDKs turn it off.
-val withoutNullPointerDetails = CommandLineArgumentProvider {
-    val testJava = providers.gradleProperty("testJavaVersion").map { it.toInt() }.getOrElse(8)
-    if (testJava >= 14) listOf("-XX:-ShowCodeDetailsInExceptionMessages") else emptyList()
-}
+// From Java 15 (Java 14 behind a flag) a NullPointerException's message names the local variable or method it failed
+// on, which differ between the two MPLs; Java 8 gives no message. The differential tests compare messages, so a test
+// JVM that has the option turns it off.
+val nullPointerDetailsOff = "-XX:-ShowCodeDetailsInExceptionMessages"
 
 tasks.test {
     dependsOn(":reference-mpl:classpath")
     inputs.dir(referenceMpl)
     jvmArgumentProviders.add(referenceMplClasspath)
-    jvmArgumentProviders.add(withoutNullPointerDetails)
+    val launcher = javaLauncher
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        if (launcher.get().metadata.languageVersion.asInt() >= 14) listOf(nullPointerDetailsOff) else emptyList()
+    })
 }
 
-// PIT runs the tests in its own child JVMs, on Java 17, which need the reference MPL too. The task
-// takes its child JVM arguments from the extension, so they are set there.
+// PIT runs the tests in its own child JVMs, which need the reference MPL too. The task takes its child JVM
+// arguments from the extension, so they are set there. PIT's launcher is Java 11 or later (build-logic), which
+// accepts the option only from 14, so unknown options are ignored.
 pitest {
     jvmArgs.add(provider { referenceMplClasspath.asArguments().single() })
-    jvmArgs.add("-XX:-ShowCodeDetailsInExceptionMessages")
+    jvmArgs.addAll("-XX:+IgnoreUnrecognizedVMOptions", nullPointerDetailsOff)
 }
 tasks.pitest {
     dependsOn(":reference-mpl:classpath")
+    inputs.dir(referenceMpl)
 }
 
 tasks.check {

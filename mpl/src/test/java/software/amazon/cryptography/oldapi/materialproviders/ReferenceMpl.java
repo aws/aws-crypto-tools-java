@@ -202,10 +202,11 @@ final class ReferenceMpl {
     }
   }
 
-  // From Java 9 a ClassCastException's message ends with the class loaders of both classes, which
-  // differ because the reference MPL runs in its own loader, for example "(A and B are in unnamed
-  // module of loader java.net.URLClassLoader @3305d0d1)". Java 8 gives no such clause.
-  private static String withoutClassLoaders(String message) {
+  // On Java 11 and later a ClassCastException's message ends with the class loaders of both
+  // classes, which differ because the reference MPL runs in its own loader, for example "(A and B
+  // are in unnamed module of loader java.net.URLClassLoader @3305d0d1)". Java 8 gives no such
+  // clause. Both sides are compared without it.
+  static String withoutClassLoaders(String message) {
     return message == null
         ? null
         : message.replaceFirst(" \\([^()]* (is|are) in [^()]*module[^()]*\\)$", "");
