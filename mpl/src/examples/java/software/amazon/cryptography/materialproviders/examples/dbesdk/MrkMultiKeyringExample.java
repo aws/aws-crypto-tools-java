@@ -17,6 +17,8 @@ public final class MrkMultiKeyringExample {
   private MrkMultiKeyringExample() {}
 
   /**
+   * Encrypts and decrypts an item with a multi-keyring of a multi-Region key and its replica.
+   *
    * @param mrkArn the multi-Region key in the Region that encrypts
    * @param replicaArn the same key's replica in the Region that decrypts
    * @param clientSupplier the KMS client per Region; with real AWS, leave it out (see below)

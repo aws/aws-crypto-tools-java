@@ -149,8 +149,8 @@ final class KmsKeyringTests {
 
   /**
    * A client supplier for both sides: fake KMS clients per Region, created on first use; {@code ""}
-   * gets a {@link #REGION} client. Each side's calls are recorded separately, see {@link
-   * Supplied#calls}.
+   * gets a {@link #REGION} client. Each side's calls are recorded separately, see {@code
+   * Supplied.calls}.
    */
   static Supplied supplier(FakeAws aws) {
     java.util.Map<String, KmsClient> clients = new java.util.HashMap<>();

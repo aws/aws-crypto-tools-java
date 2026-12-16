@@ -345,6 +345,8 @@ public final class EncryptionMaterials implements Destroyable {
     }
 
     /**
+     * Builds the {@link EncryptionMaterials}.
+     *
      * @throws ValidationException if the context uses the reserved key or lacks a required key, or
      *     a signing key pair is missing for a signing suite or present for another
      */

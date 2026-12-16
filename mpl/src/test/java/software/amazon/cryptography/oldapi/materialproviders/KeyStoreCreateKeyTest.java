@@ -386,10 +386,12 @@ class KeyStoreCreateKeyTest {
     assertTrue(
         createTime.matches("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.0\\d{5}Z"), createTime);
     // UTC: within a minute of now, read back with the same pattern.
-    java.text.SimpleDateFormat format =
-        new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'");
-    format.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
-    long created = format.parse(createTime, new java.text.ParsePosition(0)).getTime();
+    // The fraction is a millisecond count in six digits.
+    long created =
+        java.time.LocalDateTime.parse(createTime.substring(0, 19))
+            .toInstant(java.time.ZoneOffset.UTC)
+            .plusMillis(Long.parseLong(createTime.substring(20, 26)))
+            .toEpochMilli();
     assertTrue(Math.abs(System.currentTimeMillis() - created) < 60_000, createTime);
     assertEquals(decryptOnly, reEncrypt.get("SourceEncryptionContext"));
     JsonNode active = reEncrypt.get("DestinationEncryptionContext");

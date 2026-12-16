@@ -7,7 +7,7 @@ package software.amazon.cryptography.materialproviders.cache;
  */
 public final class DeleteCacheEntryResponse {
 
-  private DeleteCacheEntryResponse(Builder builder) {}
+  private DeleteCacheEntryResponse() {}
 
   public static Builder builder() {
     return new Builder();
@@ -29,7 +29,7 @@ public final class DeleteCacheEntryResponse {
     private Builder() {}
 
     public DeleteCacheEntryResponse build() {
-      return new DeleteCacheEntryResponse(this);
+      return new DeleteCacheEntryResponse();
     }
   }
 }

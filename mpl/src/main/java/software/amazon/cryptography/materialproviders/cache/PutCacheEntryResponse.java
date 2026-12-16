@@ -7,7 +7,7 @@ package software.amazon.cryptography.materialproviders.cache;
  */
 public final class PutCacheEntryResponse {
 
-  private PutCacheEntryResponse(Builder builder) {}
+  private PutCacheEntryResponse() {}
 
   public static Builder builder() {
     return new Builder();
@@ -29,7 +29,7 @@ public final class PutCacheEntryResponse {
     private Builder() {}
 
     public PutCacheEntryResponse build() {
-      return new PutCacheEntryResponse(this);
+      return new PutCacheEntryResponse();
     }
   }
 }

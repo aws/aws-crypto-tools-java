@@ -20,6 +20,8 @@ public final class MultiKeyringExample {
   private MultiKeyringExample() {}
 
   /**
+   * Encrypts and decrypts an item with a multi-keyring.
+   *
    * @param kms a client in the key's Region; with real AWS, {@code KmsClient.create()}
    * @return the encrypted item, readable with either keyring
    */

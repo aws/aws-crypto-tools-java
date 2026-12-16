@@ -39,6 +39,8 @@ public final class EcKeys {
   private EcKeys() {}
 
   /**
+   * The curve parameters of {@code signature}'s curve.
+   *
    * @throws CryptographicException if no installed provider has the curve
    */
   public static ECParameterSpec parameters(AlgorithmSuite.Signature signature) {

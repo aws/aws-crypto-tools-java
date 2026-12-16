@@ -36,6 +36,7 @@ public final class BranchKeyIdSupplier implements IBranchKeyIdSupplier {
    * @return Outputs for the Branch Key responsible for wrapping or unwrapping the data key in this
    *     encryption or decryption.
    */
+  @Override
   public GetBranchKeyIdOutput GetBranchKeyId(GetBranchKeyIdInput input) {
     return this._impl.GetBranchKeyId(input);
   }

@@ -25,6 +25,8 @@ public final class DiscoveryKeyringExample {
   private DiscoveryKeyringExample() {}
 
   /**
+   * Encrypts a message and decrypts it with an AWS KMS discovery keyring.
+   *
    * @param kmsClient real AWS: {@code KmsClient.create()}
    * @param clientSupplier real code leaves it out of the discovery multi keyring
    */

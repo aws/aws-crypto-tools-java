@@ -357,7 +357,7 @@ class RawEcdhKeyringTest {
             sender.nativeEncrypt(encryptionMaterials(suite, map("a", "b"), false));
         DecryptionMaterials materials = decryptionMaterials(encrypted);
         String context = curve + " " + ReferenceMpl.describe(suite);
-        for (List<EncryptedDataKey> edks : edkLists(curve, keys, encrypted)) {
+        for (List<EncryptedDataKey> edks : edkLists(curve, encrypted)) {
           for (Pair decryptor : decryptors) {
             decryptor.assertSameDecrypt(outcomes, materials, edks, context);
           }
@@ -632,7 +632,7 @@ class RawEcdhKeyringTest {
   }
 
   private List<List<EncryptedDataKey>> edkLists(
-      ECDHCurveSpec curve, Keys keys, EncryptionMaterials encrypted) {
+      ECDHCurveSpec curve, EncryptionMaterials encrypted) {
     EncryptedDataKey good = encrypted.encryptedDataKeys().get(0);
     byte[] info = array(good.keyProviderInfo());
     byte[] ciphertext = array(good.ciphertext());

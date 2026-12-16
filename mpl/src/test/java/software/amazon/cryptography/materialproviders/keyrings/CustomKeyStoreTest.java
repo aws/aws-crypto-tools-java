@@ -199,7 +199,7 @@ class CustomKeyStoreTest {
     return AwsKmsHierarchicalKeyring.builder()
         .keyStore(store)
         .branchKeyId(branchKeyId)
-        .ttl(Duration.ofSeconds(600));
+        .ttl(Duration.ofMinutes(10));
   }
 
   private AwsKmsHierarchicalKeyring keyring(KeyStore store) {

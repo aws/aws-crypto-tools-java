@@ -20,6 +20,8 @@ public final class KmsMultiKeyringExample {
   private KmsMultiKeyringExample() {}
 
   /**
+   * Encrypts and decrypts a message with a multi-keyring of two AWS KMS keys.
+   *
    * @param clientSupplier real code leaves it out: the keyring then creates a client per Region and
    *     closes those clients when the keyring is closed
    */

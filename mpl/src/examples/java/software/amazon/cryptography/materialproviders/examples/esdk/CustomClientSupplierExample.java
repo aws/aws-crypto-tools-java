@@ -23,6 +23,8 @@ public final class CustomClientSupplierExample {
   private CustomClientSupplierExample() {}
 
   /**
+   * Encrypts and decrypts a message with KMS clients from a custom client supplier.
+   *
    * @param newClient builds a client for a Region; real AWS: {@code region ->
    *     KmsClient.builder().region(Region.of(region)).httpClient(sharedHttpClient).build()}
    * @return the clients the supplier built, by Region; the caller closes them

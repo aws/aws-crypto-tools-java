@@ -31,6 +31,8 @@ public final class HierarchicalKeyringExample {
   private HierarchicalKeyringExample() {}
 
   /**
+   * Encrypts and decrypts a message with a hierarchical keyring.
+   *
    * @param kmsClient real AWS: {@code KmsClient.create()}, or leave it out and the store creates
    *     one for the key's Region, open for the store's lifetime
    * @param ddbClient real AWS: {@code DynamoDbClient.create()}; the example also needs it to wait

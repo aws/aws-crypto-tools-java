@@ -178,7 +178,7 @@ class AwsKmsEcdhKeyringTest {
         aws.kms().clearFailures();
       }
       for (Map.Entry<String, UnaryOperator<ObjectNode>> edit :
-          getPublicKeyEdits(curve, otherCurve, recipient).entrySet()) {
+          getPublicKeyEdits(curve, otherCurve).entrySet()) {
         aws.kms().editResponses("GetPublicKey", edit.getValue());
         for (KmsEcdhStaticConfigurations scheme : fetching) {
           assertSameCreate(input(curve, scheme, null), curve + " " + edit.getKey());
@@ -965,7 +965,7 @@ class AwsKmsEcdhKeyringTest {
   }
 
   private Map<String, UnaryOperator<ObjectNode>> getPublicKeyEdits(
-      ECDHCurveSpec curve, ECDHCurveSpec otherCurve, String recipient) {
+      ECDHCurveSpec curve, ECDHCurveSpec otherCurve) {
     Map<String, UnaryOperator<ObjectNode>> edits = new LinkedHashMap<>();
     edits.put("no KeyId", r -> remove(r, "KeyId"));
     edits.put("other KeyId", r -> r.put("KeyId", r.get("KeyId").asText() + "0"));

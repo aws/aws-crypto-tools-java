@@ -31,7 +31,8 @@ public final class Pem {
    */
   static byte[] content(byte[] pem) throws IOException {
     PemObject object =
-        new PemReader(new InputStreamReader(new ByteArrayInputStream(pem))).readPemObject();
+        new PemReader(new InputStreamReader(new ByteArrayInputStream(pem), StandardCharsets.UTF_8))
+            .readPemObject();
     return object.getContent();
   }
 

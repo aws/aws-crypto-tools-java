@@ -156,6 +156,8 @@ public abstract class RawEcdhKeyAgreementScheme {
     }
 
     /**
+     * Builds the {@link RawEcdhKeyAgreementScheme}.
+     *
      * @throws ValidationException if a key is missing
      */
     public RawEcdhKeyAgreementScheme build() {
@@ -188,6 +190,8 @@ public abstract class RawEcdhKeyAgreementScheme {
     }
 
     /**
+     * Builds the {@link RawEcdhKeyAgreementScheme}.
+     *
      * @throws ValidationException if the key is missing
      */
     public RawEcdhKeyAgreementScheme build() {
@@ -231,6 +235,8 @@ public abstract class RawEcdhKeyAgreementScheme {
     }
 
     /**
+     * Builds the {@link RawEcdhKeyAgreementScheme}.
+     *
      * @throws ValidationException if the key is missing
      */
     public RawEcdhKeyAgreementScheme build() {

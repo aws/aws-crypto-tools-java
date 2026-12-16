@@ -24,6 +24,8 @@ public final class CmmHandler {
   }
 
   /**
+   * Gets the encryption materials for one message from the CMM.
+   *
    * @param requestedAlgorithm the algorithm set on the client, or null for the policy's default
    * @param plaintextSize the plaintext length, or -1 when unknown (streaming), as in {@code
    *     EncryptionMaterialsRequest}
@@ -49,6 +51,8 @@ public final class CmmHandler {
   }
 
   /**
+   * Gets the decryption materials for one message from the CMM.
+   *
    * @param storedContext the context from the message header
    * @param reproducedContext the context the caller passed to decrypt, or null
    */

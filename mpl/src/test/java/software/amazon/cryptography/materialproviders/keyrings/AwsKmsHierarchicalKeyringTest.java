@@ -107,7 +107,7 @@ class AwsKmsHierarchicalKeyringTest {
     return AwsKmsHierarchicalKeyring.builder()
         .keyStore(store)
         .branchKeyId(branchKey)
-        .ttl(Duration.ofSeconds(600));
+        .ttl(Duration.ofMinutes(10));
   }
 
   // = spec/framework/aws-kms/aws-kms-hierarchical-keyring.md#initialization

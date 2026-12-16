@@ -589,7 +589,7 @@ class AsymmetricPrimitivesTest {
               .message(ASDF)
               .signature(jcaSignature)
               .build();
-      assertEquals(Boolean.TRUE, ReferenceMpl.call(reference, "ECDSAVerify", verify));
+      assertEquals(true, ReferenceMpl.call(reference, "ECDSAVerify", verify));
       ByteBuffer referenceSignature =
           (ByteBuffer)
               ReferenceMpl.call(

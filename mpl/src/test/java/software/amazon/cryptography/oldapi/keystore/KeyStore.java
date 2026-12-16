@@ -141,7 +141,7 @@ public class KeyStore {
   }
 
   public interface Builder {
-    Builder KeyStoreConfig(KeyStoreConfig KeyStoreConfig);
+    Builder KeyStoreConfig(KeyStoreConfig keyStoreConfig);
 
     KeyStoreConfig KeyStoreConfig();
 
@@ -150,19 +150,22 @@ public class KeyStore {
 
   static class BuilderImpl implements Builder {
 
-    protected KeyStoreConfig KeyStoreConfig;
+    protected KeyStoreConfig keyStoreConfig;
 
     protected BuilderImpl() {}
 
-    public Builder KeyStoreConfig(KeyStoreConfig KeyStoreConfig) {
-      this.KeyStoreConfig = KeyStoreConfig;
+    @Override
+    public Builder KeyStoreConfig(KeyStoreConfig keyStoreConfig) {
+      this.keyStoreConfig = keyStoreConfig;
       return this;
     }
 
+    @Override
     public KeyStoreConfig KeyStoreConfig() {
-      return this.KeyStoreConfig;
+      return this.keyStoreConfig;
     }
 
+    @Override
     public KeyStore build() {
       if (Objects.isNull(this.KeyStoreConfig())) {
         throw new IllegalArgumentException("Missing value for required field `KeyStoreConfig`");

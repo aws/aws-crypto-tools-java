@@ -278,7 +278,7 @@ public final class MaterialsRules {
             || (!next.symmetricSigningKeys.isEmpty()
                 && isSubMultiset(
                     secrets(previous.symmetricSigningKeys), secrets(next.symmetricSigningKeys)));
-    return (previous.suite == next.suite
+    return (previous.suite.equals(next.suite)
         && previous.encryptionContext.equals(next.encryptionContext)
         && previous.requiredEncryptionContextKeys.equals(next.requiredEncryptionContextKeys)
         && sameSecret(previous.signingKey, next.signingKey)
@@ -367,7 +367,7 @@ public final class MaterialsRules {
     // isValid(previous) already guarantees that.
     return (isValid(previous)
         && isValid(next)
-        && previous.suite == next.suite
+        && previous.suite.equals(next.suite)
         && previous.encryptionContext.equals(next.encryptionContext)
         && previous.requiredEncryptionContextKeys.equals(next.requiredEncryptionContextKeys)
         && Arrays.equals(previous.verificationKey, next.verificationKey)

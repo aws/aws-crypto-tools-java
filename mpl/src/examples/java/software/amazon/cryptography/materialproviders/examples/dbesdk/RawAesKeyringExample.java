@@ -16,6 +16,8 @@ public final class RawAesKeyringExample {
   private RawAesKeyringExample() {}
 
   /**
+   * Encrypts and decrypts an item with a Raw AES keyring.
+   *
    * @param aesKey 32 bytes from a key management system; {@code SecretBytes.random(32)} for a test
    * @return the encrypted item
    */

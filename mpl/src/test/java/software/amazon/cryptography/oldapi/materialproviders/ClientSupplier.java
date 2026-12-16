@@ -36,6 +36,7 @@ public final class ClientSupplier implements IClientSupplier {
    *
    * @param input Inputs for getting a AWS KMS Client.
    */
+  @Override
   public KmsClient GetClient(GetClientInput input) {
     return this._impl.GetClient(input);
   }

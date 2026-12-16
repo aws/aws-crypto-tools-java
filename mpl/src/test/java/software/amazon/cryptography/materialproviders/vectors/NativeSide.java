@@ -334,7 +334,6 @@ final class NativeSide implements Side {
 
     @Override
     public OnEncryptResponse onEncrypt(OnEncryptRequest request) {
-      EncryptionMaterials materials = request.materials();
       EncryptionMaterials result =
           EncryptionMaterials.builder(material.algorithmSuite)
               .encryptionContext(EncryptionContext.copyOf(material.encryptionContext))
@@ -357,8 +356,6 @@ final class NativeSide implements Side {
 
     @Override
     public OnDecryptResponse onDecrypt(OnDecryptRequest request) {
-      DecryptionMaterials materials = request.materials();
-      List<EncryptedDataKey> encryptedDataKeys = request.encryptedDataKeys();
       DecryptionMaterials result =
           DecryptionMaterials.builder(material.algorithmSuite)
               .encryptionContext(EncryptionContext.copyOf(material.encryptionContext))

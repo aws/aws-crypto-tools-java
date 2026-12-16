@@ -524,7 +524,7 @@ public class MaterialProviders {
   }
 
   public interface Builder {
-    Builder MaterialProvidersConfig(MaterialProvidersConfig MaterialProvidersConfig);
+    Builder MaterialProvidersConfig(MaterialProvidersConfig materialProvidersConfig);
 
     MaterialProvidersConfig MaterialProvidersConfig();
 
@@ -533,19 +533,22 @@ public class MaterialProviders {
 
   static class BuilderImpl implements Builder {
 
-    protected MaterialProvidersConfig MaterialProvidersConfig;
+    protected MaterialProvidersConfig materialProvidersConfig;
 
     protected BuilderImpl() {}
 
-    public Builder MaterialProvidersConfig(MaterialProvidersConfig MaterialProvidersConfig) {
-      this.MaterialProvidersConfig = MaterialProvidersConfig;
+    @Override
+    public Builder MaterialProvidersConfig(MaterialProvidersConfig materialProvidersConfig) {
+      this.materialProvidersConfig = materialProvidersConfig;
       return this;
     }
 
+    @Override
     public MaterialProvidersConfig MaterialProvidersConfig() {
-      return this.MaterialProvidersConfig;
+      return this.materialProvidersConfig;
     }
 
+    @Override
     public MaterialProviders build() {
       if (Objects.isNull(this.MaterialProvidersConfig())) {
         throw new IllegalArgumentException(

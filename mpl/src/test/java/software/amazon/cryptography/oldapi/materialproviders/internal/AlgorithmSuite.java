@@ -216,7 +216,8 @@ public enum AlgorithmSuite {
 
   private final ESDKAlgorithmSuiteId esdkId;
   private final DBEAlgorithmSuiteId dbeId;
-  private final byte[] binaryId;
+  private final byte binaryIdHigh;
+  private final byte binaryIdLow;
   private final int messageVersion;
   private final int keyLength;
   private final Kdf kdf;
@@ -283,7 +284,8 @@ public enum AlgorithmSuite {
       DigestAlgorithm symmetricSignature) {
     this.esdkId = esdkId;
     this.dbeId = dbeId;
-    this.binaryId = new byte[] {(byte) binaryIdHigh, (byte) binaryIdLow};
+    this.binaryIdHigh = (byte) binaryIdHigh;
+    this.binaryIdLow = (byte) binaryIdLow;
     this.messageVersion = messageVersion;
     this.keyLength = keyLength;
     this.kdf = kdf;
@@ -295,8 +297,8 @@ public enum AlgorithmSuite {
   /** The suite for a public id; every id names exactly one suite. */
   public static AlgorithmSuite of(AlgorithmSuiteId id) {
     for (AlgorithmSuite suite : values()) {
-      if (suite.esdkId != null && suite.esdkId == id.ESDK()
-          || suite.dbeId != null && suite.dbeId == id.DBE()) {
+      if ((suite.esdkId != null && suite.esdkId == id.ESDK())
+          || (suite.dbeId != null && suite.dbeId == id.DBE())) {
         return suite;
       }
     }
@@ -312,7 +314,7 @@ public enum AlgorithmSuite {
       throw AwsCryptographicMaterialProvidersException.builder().message(Errors.message(e)).build();
     }
     for (AlgorithmSuite suite : values()) {
-      if (Arrays.equals(suite.binaryId, core.binaryId())) {
+      if (Arrays.equals(suite.binaryId(), core.binaryId())) {
         return suite;
       }
     }
@@ -341,7 +343,10 @@ public enum AlgorithmSuite {
         : AlgorithmSuiteId.builder().DBE(dbeId).build();
   }
 
-  /** A new public description of this suite; each call returns a separate object graph. */
+  private byte[] binaryId() {
+    return new byte[] {binaryIdHigh, binaryIdLow};
+  }
+
   /** The description built from the native enum, which is what the differential tests check. */
   public AlgorithmSuiteInfo info() {
     return Convert.info(Convert.suite(id()));
@@ -351,7 +356,7 @@ public enum AlgorithmSuite {
   AlgorithmSuiteInfo tableInfo() {
     return AlgorithmSuiteInfo.builder()
         .id(id())
-        .binaryId(Buffers.toBuffer(binaryId))
+        .binaryId(Buffers.toBuffer(binaryId()))
         .messageVersion(messageVersion)
         .encrypt(aesGcm(keyLength))
         .kdf(kdf.toModel(keyLength))
@@ -464,7 +469,7 @@ public enum AlgorithmSuite {
       IntermediateKeyWrapping x = a.IntermediateKeyWrapping();
       IntermediateKeyWrapping y = b.IntermediateKeyWrapping();
       if (x == null || y == null) {
-        return x == y;
+        return x == null && y == null;
       }
       return (same(x.keyEncryptionKeyKdf(), y.keyEncryptionKeyKdf())
           && same(x.macKeyKdf(), y.macKeyKdf())

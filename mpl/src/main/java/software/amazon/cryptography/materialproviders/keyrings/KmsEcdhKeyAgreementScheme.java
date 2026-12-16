@@ -125,6 +125,8 @@ public abstract class KmsEcdhKeyAgreementScheme {
     }
 
     /**
+     * Builds the {@link KmsEcdhKeyAgreementScheme}.
+     *
      * @throws ValidationException if {@code senderKmsIdentifier} or {@code recipientPublicKey} is
      *     missing
      */
@@ -153,6 +155,8 @@ public abstract class KmsEcdhKeyAgreementScheme {
     }
 
     /**
+     * Builds the {@link KmsEcdhKeyAgreementScheme}.
+     *
      * @throws ValidationException if {@code recipientKmsIdentifier} is missing
      */
     public KmsEcdhKeyAgreementScheme build() {

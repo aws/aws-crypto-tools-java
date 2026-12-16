@@ -25,6 +25,8 @@ public final class RequiredEncryptionContextCmmExample {
   private RequiredEncryptionContextCmmExample() {}
 
   /**
+   * Encrypts and decrypts a message through a required encryption context CMM.
+   *
    * @param kmsClient real AWS: {@code KmsClient.create()}
    */
   public static void encryptAndDecrypt(String keyArn, KmsClient kmsClient) {

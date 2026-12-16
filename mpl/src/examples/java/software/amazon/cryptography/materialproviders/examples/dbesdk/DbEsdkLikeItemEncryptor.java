@@ -181,6 +181,8 @@ public final class DbEsdkLikeItemEncryptor {
   }
 
   /**
+   * Authenticates and decrypts an item that {@link #encryptItem} wrote.
+   *
    * @throws TamperedItemException if the item does not authenticate
    * @throws software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException if
    *     no keyring can decrypt a data key, as when a key or SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT

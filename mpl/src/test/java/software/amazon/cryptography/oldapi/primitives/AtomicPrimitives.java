@@ -530,7 +530,7 @@ public class AtomicPrimitives {
   }
 
   public interface Builder {
-    Builder CryptoConfig(CryptoConfig CryptoConfig);
+    Builder CryptoConfig(CryptoConfig cryptoConfig);
 
     CryptoConfig CryptoConfig();
 
@@ -539,19 +539,22 @@ public class AtomicPrimitives {
 
   static class BuilderImpl implements Builder {
 
-    protected CryptoConfig CryptoConfig;
+    protected CryptoConfig cryptoConfig;
 
     protected BuilderImpl() {}
 
-    public Builder CryptoConfig(CryptoConfig CryptoConfig) {
-      this.CryptoConfig = CryptoConfig;
+    @Override
+    public Builder CryptoConfig(CryptoConfig cryptoConfig) {
+      this.cryptoConfig = cryptoConfig;
       return this;
     }
 
+    @Override
     public CryptoConfig CryptoConfig() {
-      return this.CryptoConfig;
+      return this.cryptoConfig;
     }
 
+    @Override
     public AtomicPrimitives build() {
       if (Objects.isNull(this.CryptoConfig())) {
         throw new IllegalArgumentException("Missing value for required field `CryptoConfig`");

@@ -27,6 +27,8 @@ public final class EscrowMultiKeyringExample {
   private EscrowMultiKeyringExample() {}
 
   /**
+   * Encrypts and decrypts a message with a multi-keyring that adds an escrow key.
+   *
    * @param kmsClient real AWS: {@code KmsClient.create()}
    */
   public static void encryptAndDecrypt(String kmsKeyArn, KmsClient kmsClient)

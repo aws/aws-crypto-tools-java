@@ -32,10 +32,12 @@ public final class Keyring implements IKeyring {
     return this._impl;
   }
 
+  @Override
   public OnDecryptOutput OnDecrypt(OnDecryptInput input) {
     return this._impl.OnDecrypt(input);
   }
 
+  @Override
   public OnEncryptOutput OnEncrypt(OnEncryptInput input) {
     return this._impl.OnEncrypt(input);
   }

@@ -46,6 +46,8 @@ public final class Rsa {
   }
 
   /**
+   * Encrypts {@code plaintext} with the PEM-encoded RSA public key.
+   *
    * @throws ValidationException if the key or plaintext is empty, the key does not parse, or the
    *     plaintext is too long
    */
@@ -64,6 +66,8 @@ public final class Rsa {
   }
 
   /**
+   * Decrypts {@code ciphertext} with the PEM-encoded RSA private key.
+   *
    * @throws ValidationException if the key or ciphertext is empty, or the key does not parse
    * @throws CryptographicException if the ciphertext does not decrypt under the key and padding
    *     (with Bouncy Castle's exception as the cause), or the RSA implementation fails for another

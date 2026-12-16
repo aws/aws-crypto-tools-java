@@ -18,6 +18,7 @@ import static software.amazon.cryptography.oldapi.materialproviders.KeyStoreHarn
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -252,8 +253,9 @@ class KeyStoreVersionKeyTest {
             (number, request, proceed) -> {
               // Just before the outer write, the other VersionKey on the same side runs to
               // completion.
-              if (request.getClass().getClassLoader()
-                  == TransactWriteItemsRequest.class.getClassLoader()) {
+              if (Objects.equals(
+                  request.getClass().getClassLoader(),
+                  TransactWriteItemsRequest.class.getClassLoader())) {
                 KeyStoreHarness.nativeCall(inner.nativeStore, "VersionKey", input);
                 innerVersions[0] = activeVersion(harness.nativeAws);
               } else {

@@ -25,6 +25,8 @@ public final class NoMatchingDataKeyException extends MaterialProvidersException
   // Set when the builder's retryKind was called, so the attempts' kinds don't override it.
   private final boolean retryKindSet;
 
+  // The cause is skipped by identity: a failure that a caller's component threw may define equals.
+  @SuppressWarnings("ReferenceEquality")
   private NoMatchingDataKeyException(Builder builder) {
     super(
         builder.failures.size() == 1 && builder.cause == null

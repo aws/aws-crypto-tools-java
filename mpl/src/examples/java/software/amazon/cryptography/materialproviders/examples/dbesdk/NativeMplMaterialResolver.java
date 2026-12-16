@@ -67,6 +67,8 @@ public final class NativeMplMaterialResolver {
   }
 
   /**
+   * Gets the encryption materials for one item from the CMM.
+   *
    * @param baseContext the item encryptor's context (table and key names, and in version 1 the key
    *     values); required, so not stored
    * @param v2Context the SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT entries and the legend; required,
@@ -92,6 +94,8 @@ public final class NativeMplMaterialResolver {
   }
 
   /**
+   * Gets the decryption materials for one item from the CMM.
+   *
    * @param headerSuite the suite named by the header's flavor byte
    * @param storedContext the context stored in the header
    * @param baseContext the context the item encryptor rebuilds from the item

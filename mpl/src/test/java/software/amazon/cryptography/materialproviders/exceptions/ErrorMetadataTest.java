@@ -137,7 +137,7 @@ class ErrorMetadataTest {
         AwsKmsHierarchicalKeyring.builder()
             .keyStore(store)
             .branchKeyId("missing")
-            .ttl(Duration.ofSeconds(600))
+            .ttl(Duration.ofMinutes(10))
             .build();
     ResourceNotFoundException missing =
         assertThrows(ResourceNotFoundException.class, () -> keyring.onEncrypt(encryptRequest()));

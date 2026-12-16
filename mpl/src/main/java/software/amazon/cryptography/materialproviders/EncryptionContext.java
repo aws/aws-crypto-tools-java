@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.TreeMap;
 import software.amazon.cryptography.materialproviders.exceptions.ValidationException;
 import software.amazon.cryptography.materialproviders.internal.CanonicalEncryptionContext;
@@ -49,7 +50,7 @@ public final class EncryptionContext extends AbstractMap<String, String> {
 
   private final Map<String, String> pairs;
 
-  private EncryptionContext(TreeMap<String, String> sorted) {
+  private EncryptionContext(SortedMap<String, String> sorted) {
     this.pairs = Collections.unmodifiableMap(sorted);
   }
 
@@ -136,7 +137,7 @@ public final class EncryptionContext extends AbstractMap<String, String> {
     return pairs.containsKey(key);
   }
 
-  private static void put(TreeMap<String, String> sorted, String key, String value) {
+  private static void put(Map<String, String> sorted, String key, String value) {
     Objects.requireNonNull(key, "encryption context key");
     Objects.requireNonNull(value, "encryption context value");
     if (!Utf8.isEncodable(key) || !Utf8.isEncodable(value)) {

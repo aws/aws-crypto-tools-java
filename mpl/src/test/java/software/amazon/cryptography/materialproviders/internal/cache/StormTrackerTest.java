@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import software.amazon.cryptography.materialproviders.cache.StormTrackingCache;
@@ -388,7 +389,7 @@ class StormTrackerTest {
   void putWakesWaiters() throws Exception {
     StormTracker<String> st =
         new StormTracker<>(
-            StormSettings.of(defaultStorm().sleep(Duration.ofMillis(3_600_000)).build()), clock);
+            StormSettings.of(defaultStorm().sleep(Duration.ofHours(1)).build()), clock);
     clock.set(10_000);
     st.get(key("a"));
     Waiter waiter = new Waiter(st, "a");
@@ -402,7 +403,7 @@ class StormTrackerTest {
   void removeWakesWaitersToFetch() throws Exception {
     StormTracker<String> st =
         new StormTracker<>(
-            StormSettings.of(defaultStorm().sleep(Duration.ofMillis(3_600_000)).build()), clock);
+            StormSettings.of(defaultStorm().sleep(Duration.ofHours(1)).build()), clock);
     clock.set(10_000);
     st.get(key("a"));
     Waiter waiter = new Waiter(st, "a");
@@ -490,7 +491,7 @@ class StormTrackerTest {
         if (state == Thread.State.TERMINATED) {
           return false;
         }
-        Thread.yield();
+        LockSupport.parkNanos(100_000);
       }
       throw new IllegalStateException("the caller neither waited nor finished");
     }

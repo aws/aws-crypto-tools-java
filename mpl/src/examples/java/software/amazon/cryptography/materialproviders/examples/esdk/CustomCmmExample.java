@@ -29,6 +29,8 @@ public final class CustomCmmExample {
   private CustomCmmExample() {}
 
   /**
+   * Encrypts and decrypts a message through a custom CMM around a KMS keyring.
+   *
    * @param kmsClient real AWS: {@code KmsClient.create()}
    */
   public static void encryptAndDecrypt(String keyArn, KmsClient kmsClient) {

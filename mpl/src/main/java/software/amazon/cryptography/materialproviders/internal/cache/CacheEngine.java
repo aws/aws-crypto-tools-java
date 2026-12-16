@@ -12,6 +12,8 @@ import software.amazon.cryptography.materialproviders.cache.CacheKey;
  */
 public interface CacheEngine<V> {
   /**
+   * Looks up the entry for {@code key}.
+   *
    * @throws software.amazon.cryptography.materialproviders.exceptions.ThrottlingException when a
    *     storm-tracking wait times out
    */

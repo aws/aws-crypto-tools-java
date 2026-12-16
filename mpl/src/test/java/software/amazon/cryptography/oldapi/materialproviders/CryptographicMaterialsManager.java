@@ -36,10 +36,12 @@ public final class CryptographicMaterialsManager implements ICryptographicMateri
     return this._impl;
   }
 
+  @Override
   public DecryptMaterialsOutput DecryptMaterials(DecryptMaterialsInput input) {
     return this._impl.DecryptMaterials(input);
   }
 
+  @Override
   public GetEncryptionMaterialsOutput GetEncryptionMaterials(GetEncryptionMaterialsInput input) {
     return this._impl.GetEncryptionMaterials(input);
   }

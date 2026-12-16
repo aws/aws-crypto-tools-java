@@ -23,6 +23,8 @@ public final class DiscoveryFilter {
   }
 
   /**
+   * A filter that accepts KMS keys in these accounts of this partition.
+   *
    * @param accountIds at least one; each non-empty
    * @param partition non-empty, for example {@code aws}
    * @throws ValidationException if a list or string is empty

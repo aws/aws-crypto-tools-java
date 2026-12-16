@@ -109,12 +109,12 @@ public final class FakeAws implements AutoCloseable {
             + label);
   }
 
-  /** Every recorded request, in arrival order. */
   /** The User-Agent header of each request, as "kms: ..." or "dynamodb: ...", in arrival order. */
   public synchronized List<String> userAgents() {
     return new ArrayList<>(userAgents);
   }
 
+  /** Every recorded request, in arrival order. */
   public synchronized List<RecordedRequest> requests() {
     return new ArrayList<>(requests);
   }
@@ -309,7 +309,7 @@ public final class FakeAws implements AutoCloseable {
 
   private synchronized JsonNode handle(
       HttpExchange exchange, String target, boolean isKms, byte[] requestBody) {
-    String[] segments = exchange.getRequestURI().getPath().split("/");
+    String[] segments = exchange.getRequestURI().getPath().split("/", -1);
     if (segments.length < 2 || !LABEL.matcher(segments[1]).matches()) {
       throw ServiceError.of(
           "UnrecognizedClientException",

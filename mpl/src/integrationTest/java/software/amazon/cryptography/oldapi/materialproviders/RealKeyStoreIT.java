@@ -383,7 +383,7 @@ class RealKeyStoreIT {
           "store with "
               + kmsConfiguration.kmsKeyArn()
               + " and a client for "
-              + (client == kms ? aws.region : aws.replicaRegion);
+              + (client.equals(kms) ? aws.region : aws.replicaRegion);
       assertTrue(
           assertSameEncrypt(
                   outcomes,

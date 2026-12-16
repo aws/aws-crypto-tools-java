@@ -24,6 +24,8 @@ public final class AwsKmsRsaKeyringExample {
   private AwsKmsRsaKeyringExample() {}
 
   /**
+   * Encrypts and decrypts a message with an AWS KMS RSA keyring.
+   *
    * @param publicKeyPem the key's public key as UTF-8 PEM; real code writes it from {@code
    *     KmsClient.getPublicKey}
    * @param kmsClient real AWS: {@code KmsClient.create()}

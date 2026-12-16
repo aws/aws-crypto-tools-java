@@ -24,6 +24,8 @@ public final class CommitmentPolicyAndAlgorithmExample {
   private CommitmentPolicyAndAlgorithmExample() {}
 
   /**
+   * Encrypts and decrypts a message with a chosen commitment policy and algorithm suite.
+   *
    * @param kmsClient real AWS: {@code KmsClient.create()}
    */
   public static void encryptAndDecrypt(String keyArn, KmsClient kmsClient) {

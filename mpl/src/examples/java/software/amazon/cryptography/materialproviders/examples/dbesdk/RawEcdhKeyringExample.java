@@ -20,6 +20,8 @@ public final class RawEcdhKeyringExample {
   private RawEcdhKeyringExample() {}
 
   /**
+   * Encrypts and decrypts an item with a Raw ECDH keyring.
+   *
    * @param sender a P-256 key pair of the sender, for example from {@code
    *     KeyPairGenerator.getInstance("EC")}
    * @param recipient a P-256 key pair of the recipient

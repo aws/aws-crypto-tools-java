@@ -16,6 +16,8 @@ public final class RawRsaKeyringExample {
   private RawRsaKeyringExample() {}
 
   /**
+   * Encrypts and decrypts an item with a Raw RSA keyring.
+   *
    * @param rsaKeyPair a 2048-bit or larger key pair, for example from {@code
    *     KeyPairGenerator.getInstance("RSA")}
    * @return the item encrypted by a keyring holding only the public key

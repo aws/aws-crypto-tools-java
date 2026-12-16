@@ -82,6 +82,8 @@ public final class MultiThreadedCache implements CryptographicMaterialsCache {
     }
 
     /**
+     * Builds the {@link MultiThreadedCache}.
+     *
      * @throws ValidationException if {@code entryCapacity} is missing, or either number is below 1
      */
     public MultiThreadedCache build() {

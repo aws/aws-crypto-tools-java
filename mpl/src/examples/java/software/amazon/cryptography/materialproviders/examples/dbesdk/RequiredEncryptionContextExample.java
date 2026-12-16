@@ -27,6 +27,8 @@ public final class RequiredEncryptionContextExample {
   private RequiredEncryptionContextExample() {}
 
   /**
+   * Encrypts and decrypts an item with a required encryption context key.
+   *
    * @param keyStore a key store whose table exists
    * @return a tenant item, encrypted
    */

@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -261,7 +262,7 @@ final class KeyStoreHarness implements AutoCloseable {
    */
   static Object attributeMap(Object model, Map<String, AttributeValue> item) {
     ClassLoader loader = model.getClass().getClassLoader();
-    if (loader == AttributeValue.class.getClassLoader()) {
+    if (Objects.equals(loader, AttributeValue.class.getClassLoader())) {
       return item;
     }
     try {

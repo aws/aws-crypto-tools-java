@@ -22,6 +22,8 @@ public final class MrkDiscoveryKeyringExample {
   private MrkDiscoveryKeyringExample() {}
 
   /**
+   * Encrypts a message and decrypts it with an AWS KMS multi-Region key discovery keyring.
+   *
    * @param clientSupplier real code leaves it out of both keyrings
    */
   public static void encryptAndDecrypt(

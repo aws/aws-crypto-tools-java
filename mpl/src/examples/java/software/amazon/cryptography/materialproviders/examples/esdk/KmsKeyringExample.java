@@ -20,6 +20,8 @@ public final class KmsKeyringExample {
   private KmsKeyringExample() {}
 
   /**
+   * Encrypts and decrypts a message with an AWS KMS keyring.
+   *
    * @param kmsClient real AWS: {@code KmsClient.builder().region(...).httpClient(...).build()}
    */
   public static void encryptAndDecrypt(String keyArn, KmsClient kmsClient) {

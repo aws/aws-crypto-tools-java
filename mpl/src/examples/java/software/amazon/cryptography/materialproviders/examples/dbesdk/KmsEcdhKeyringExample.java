@@ -18,6 +18,8 @@ public final class KmsEcdhKeyringExample {
   private KmsEcdhKeyringExample() {}
 
   /**
+   * Encrypts and decrypts an item with an AWS KMS ECDH keyring.
+   *
    * @param kms a client in the Region of both keys; with real AWS, {@code KmsClient.create()}
    * @return the encrypted item
    */

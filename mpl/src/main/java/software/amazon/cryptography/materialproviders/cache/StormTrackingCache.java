@@ -187,6 +187,8 @@ public final class StormTrackingCache implements CryptographicMaterialsCache {
     }
 
     /**
+     * Builds the {@link StormTrackingCache}.
+     *
      * @throws ValidationException for the settings listed on {@link Builder}
      */
     public StormTrackingCache build() {
@@ -251,8 +253,9 @@ public final class StormTrackingCache implements CryptographicMaterialsCache {
     }
 
     // Positive whole milliseconds. A time too long for either unit, which Duration.toMillis may not
-    // convert,
-    // is Long.MAX_VALUE: not whole seconds, and the range checks in build() reject it.
+    // convert, is Long.MAX_VALUE: not whole seconds, and the range checks in build() reject it.
+    // getNano() is the part below one second, which is all the whole-milliseconds check needs.
+    @SuppressWarnings("JavaDurationGetSecondsGetNano")
     private static long millis(String field, Duration time) {
       if (time.isNegative() || time.isZero()) {
         throw new ValidationException("`" + field + "` must be positive");

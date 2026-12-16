@@ -156,6 +156,8 @@ public final class EncryptedDataKey {
     }
 
     /**
+     * Builds the {@link EncryptedDataKey}.
+     *
      * @throws ValidationException if a member is missing, if the provider id is not well-formed
      *     UTF-16 (a lone surrogate, so it has no UTF-8 form), or if the bytes given to {@link
      *     #keyProviderIdUtf8(byte[])} are not UTF-8

@@ -5,7 +5,7 @@ package software.amazon.cryptography.materialproviders.keystore;
 /** Input to {@link DynamoDbKeyStore#createKeyStore}; it has no members yet. Immutable. */
 public final class CreateKeyStoreRequest {
 
-  private CreateKeyStoreRequest(Builder builder) {}
+  private CreateKeyStoreRequest() {}
 
   public static Builder builder() {
     return new Builder();
@@ -27,7 +27,7 @@ public final class CreateKeyStoreRequest {
     private Builder() {}
 
     public CreateKeyStoreRequest build() {
-      return new CreateKeyStoreRequest(this);
+      return new CreateKeyStoreRequest();
     }
   }
 }

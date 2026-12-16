@@ -54,6 +54,8 @@ public final class Ecdsa {
   }
 
   /**
+   * Signs the digest of {@code message} with {@code signingKey}.
+   *
    * @throws ValidationException if {@code signingKey} is empty or the provider rejects the key
    * @throws CryptographicException if signing fails
    */

@@ -21,6 +21,8 @@ public final class SecretBytesAccess {
   private SecretBytesAccess() {}
 
   /**
+   * Registers the one reader of {@code SecretBytes} contents.
+   *
    * @throws IllegalStateException if a reader is already registered, so no other code can replace
    *     it
    */

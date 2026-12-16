@@ -36,18 +36,22 @@ public final class CryptographicMaterialsCache implements ICryptographicMaterial
     return this._impl;
   }
 
+  @Override
   public void DeleteCacheEntry(DeleteCacheEntryInput input) {
     this._impl.DeleteCacheEntry(input);
   }
 
+  @Override
   public GetCacheEntryOutput GetCacheEntry(GetCacheEntryInput input) {
     return this._impl.GetCacheEntry(input);
   }
 
+  @Override
   public void PutCacheEntry(PutCacheEntryInput input) {
     this._impl.PutCacheEntry(input);
   }
 
+  @Override
   public void UpdateUsageMetadata(UpdateUsageMetadataInput input) {
     this._impl.UpdateUsageMetadata(input);
   }

@@ -19,6 +19,8 @@ import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdRes
 @FunctionalInterface
 public interface DdbKeyBranchKeyIdSupplier {
   /**
+   * Returns the branch key ID for the item with this primary key.
+   *
    * @param ddbKey the item's partition key and, if the table has one, sort key, by attribute name
    */
   String branchKeyId(Map<String, String> ddbKey);

@@ -5,7 +5,7 @@ package software.amazon.cryptography.materialproviders.keystore;
 /** Input to {@link KeyStore#getKeyStoreInfo}; it has no members yet. Immutable. */
 public final class GetKeyStoreInfoRequest {
 
-  private GetKeyStoreInfoRequest(Builder builder) {}
+  private GetKeyStoreInfoRequest() {}
 
   public static Builder builder() {
     return new Builder();
@@ -27,7 +27,7 @@ public final class GetKeyStoreInfoRequest {
     private Builder() {}
 
     public GetKeyStoreInfoRequest build() {
-      return new GetKeyStoreInfoRequest(this);
+      return new GetKeyStoreInfoRequest();
     }
   }
 }

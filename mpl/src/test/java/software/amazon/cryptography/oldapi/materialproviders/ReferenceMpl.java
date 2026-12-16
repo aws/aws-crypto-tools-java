@@ -69,7 +69,8 @@ final class ReferenceMpl {
       return;
     }
     List<URL> urls = new ArrayList<>();
-    for (String path : System.getProperty("mpl.reference.classpath").split(File.pathSeparator)) {
+    for (String path :
+        System.getProperty("mpl.reference.classpath").split(File.pathSeparator, -1)) {
       File file = new File(path);
       try {
         urls.add(file.toURI().toURL());
@@ -202,7 +203,7 @@ final class ReferenceMpl {
 
   /** Makes {@link #toReference} return {@code referenceValue} for {@code nativeValue}. */
   static void registerTwin(Object nativeValue, Object referenceValue) {
-    if (referenceValue.getClass().getClassLoader() != loader()) {
+    if (!Objects.equals(referenceValue.getClass().getClassLoader(), loader())) {
       throw new IllegalArgumentException(
           "not a reference-side value: " + referenceValue.getClass().getName());
     }
@@ -239,7 +240,7 @@ final class ReferenceMpl {
     if (value instanceof ClientSupplier && ((ClientSupplier) value).impl() instanceof Paired) {
       return rebuild(((ClientSupplier) value).impl(), target);
     }
-    if (target == loader()) {
+    if (Objects.equals(target, loader())) {
       if (value instanceof Paired) {
         return ((Paired) value).reference();
       }
@@ -247,7 +248,7 @@ final class ReferenceMpl {
       if (twin != null) {
         return twin;
       }
-      if (value.getClass().getClassLoader() == loader()) {
+      if (Objects.equals(value.getClass().getClassLoader(), loader())) {
         return value;
       }
     }
@@ -359,11 +360,11 @@ final class ReferenceMpl {
   // not rebuilt as it.
   private static String targetName(Class<?> type, ClassLoader target) {
     String name = type.getName();
-    if (target == loader()) {
+    if (Objects.equals(target, loader())) {
       if (name.startsWith(OLD_API_ROOT)) {
         return MODEL_ROOT + name.substring(OLD_API_ROOT.length());
       }
-    } else if (type.getClassLoader() == loader() && name.startsWith(MODEL_ROOT)) {
+    } else if (Objects.equals(type.getClassLoader(), loader()) && name.startsWith(MODEL_ROOT)) {
       return OLD_API_ROOT + name.substring(MODEL_ROOT.length());
     }
     throw new IllegalArgumentException("cannot rebuild " + name);

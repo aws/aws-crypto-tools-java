@@ -339,7 +339,7 @@ class JcaKeysTest {
 
   private static byte[] der(String pem) {
     StringBuilder body = new StringBuilder();
-    for (String line : pem.split("\\R")) {
+    for (String line : pem.split("\\R", -1)) {
       if (!line.startsWith("-----")) {
         body.append(line.trim());
       }

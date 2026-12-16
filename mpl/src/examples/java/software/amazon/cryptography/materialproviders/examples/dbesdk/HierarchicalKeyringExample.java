@@ -23,6 +23,8 @@ public final class HierarchicalKeyringExample {
   private HierarchicalKeyringExample() {}
 
   /**
+   * Encrypts and decrypts an item with a hierarchical keyring.
+   *
    * @param ddb the client for the key store table; with real AWS, leave it out and the store makes
    *     one, open for the store's lifetime
    * @param kms the client for {@code kmsKeyArn}; with real AWS, leave it out and the store makes

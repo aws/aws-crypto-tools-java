@@ -71,6 +71,8 @@ public final class DefaultCache implements CryptographicMaterialsCache {
     }
 
     /**
+     * Builds the {@link DefaultCache}.
+     *
      * @throws ValidationException if {@code entryCapacity} is missing or below 1
      */
     public DefaultCache build() {

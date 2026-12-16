@@ -6,11 +6,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.cryptography.materialproviders.DecryptionMaterials;
 import software.amazon.cryptography.materialproviders.EncryptedDataKey;
-import software.amazon.cryptography.materialproviders.EncryptionMaterials;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.OnDecryptRequest;
 import software.amazon.cryptography.materialproviders.OnDecryptResponse;
@@ -78,7 +78,7 @@ public final class AwsKmsMrkDiscoveryKeyring implements Keyring {
   /** Always throws {@link ValidationException}. */
   @Override
   public OnEncryptResponse onEncrypt(OnEncryptRequest request) {
-    EncryptionMaterials materials = request.materials();
+    Objects.requireNonNull(request, "request");
     // = spec/framework/aws-kms/aws-kms-mrk-discovery-keyring.md#onencrypt
     // = type=implication
     // # This function MUST fail.

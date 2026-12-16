@@ -22,6 +22,8 @@ public final class KmsRsaKeyringExample {
   private KmsRsaKeyringExample() {}
 
   /**
+   * Encrypts and decrypts an item with an AWS KMS RSA keyring.
+   *
    * @param kms a client in the key's Region; with real AWS, {@code KmsClient.create()}
    * @return the encrypted item
    */

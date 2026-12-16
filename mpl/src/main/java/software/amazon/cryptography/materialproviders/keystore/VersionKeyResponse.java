@@ -5,7 +5,7 @@ package software.amazon.cryptography.materialproviders.keystore;
 /** Output of {@link DynamoDbKeyStore#versionKey}; it has no members yet. Immutable. */
 public final class VersionKeyResponse {
 
-  private VersionKeyResponse(Builder builder) {}
+  private VersionKeyResponse() {}
 
   public static Builder builder() {
     return new Builder();
@@ -27,7 +27,7 @@ public final class VersionKeyResponse {
     private Builder() {}
 
     public VersionKeyResponse build() {
-      return new VersionKeyResponse(this);
+      return new VersionKeyResponse();
     }
   }
 }

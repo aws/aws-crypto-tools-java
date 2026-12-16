@@ -117,13 +117,14 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
 
   private AwsKmsHierarchicalKeyring(
       Builder builder,
+      long ttlSeconds,
       CryptographicMaterialsCache cache,
       byte[] partitionIdBytes,
       byte[] logicalKeyStoreNameBytes) {
     this.branchKeyId = builder.branchKeyId;
     this.branchKeyIdSupplier = builder.branchKeyIdSupplier;
     this.keyStore = builder.keyStore;
-    this.ttlSeconds = builder.ttl.getSeconds();
+    this.ttlSeconds = ttlSeconds;
     this.configuredCache = builder.cache;
     this.partitionId = builder.partitionId;
     this.cache = cache;
@@ -697,7 +698,8 @@ public final class AwsKmsHierarchicalKeyring implements Keyring {
         throw new ValidationException(
             "Must initialize keyring with either branchKeyId or BranchKeyIdSupplier.");
       }
-      return new AwsKmsHierarchicalKeyring(this, built, partitionIdBytes, logicalKeyStoreNameBytes);
+      return new AwsKmsHierarchicalKeyring(
+          this, ttlSeconds, built, partitionIdBytes, logicalKeyStoreNameBytes);
     }
 
     // CheckCache, then the cache: the configured one, or a new default one.

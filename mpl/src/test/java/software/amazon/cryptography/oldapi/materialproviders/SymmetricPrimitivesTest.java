@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -154,7 +155,10 @@ class SymmetricPrimitivesTest {
         for (int length : new int[] {16, 32, 64}) {
           for (ByteBuffer nonce : Arrays.asList(null, bytes(8, 1), bytes(16, 1), bytes(32, 1))) {
             for (ByteBuffer purpose :
-                Arrays.asList(null, bytes(0, 0), ByteBuffer.wrap("aws-kms-hierarchy".getBytes()))) {
+                Arrays.asList(
+                    null,
+                    bytes(0, 0),
+                    ByteBuffer.wrap("aws-kms-hierarchy".getBytes(StandardCharsets.UTF_8)))) {
               KdfCtrInput input =
                   KdfCtrInput.builder()
                       .digestAlgorithm(algorithm)

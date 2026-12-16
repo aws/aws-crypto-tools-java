@@ -92,6 +92,8 @@ public final class SingleThreadedCache implements CryptographicMaterialsCache {
     }
 
     /**
+     * Builds the {@link SingleThreadedCache}.
+     *
      * @throws ValidationException if {@code entryCapacity} is missing, or either number is below 1
      */
     public SingleThreadedCache build() {
