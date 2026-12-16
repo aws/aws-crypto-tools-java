@@ -15,10 +15,10 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemBranchKeyIdSupp
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceException;
-import software.amazon.cryptography.keystore.BranchKeyStore;
-import software.amazon.cryptography.keystore.KmsConfiguration;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
+import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
+import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
  * {@link CustomComponentException} and {@link ServiceException}: a branch key ID supplier that you
@@ -59,7 +59,7 @@ public class CustomBranchKeyIdSupplierErrorsExample {
       KmsClient keyStoreKmsClient = KmsClient.create();
       DynamoDbClient plaintextClient = DynamoDbClient.create()
     ) {
-      BranchKeyStore keyStore = BranchKeyStore
+      DynamoDbKeyStore keyStore = DynamoDbKeyStore
         .builder()
         .ddbTableName(keyStoreTableName)
         .logicalKeyStoreName(logicalKeyStoreName)

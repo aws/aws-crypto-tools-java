@@ -16,10 +16,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDe
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ResourceNotFoundException;
-import software.amazon.cryptography.keystore.BranchKeyStore;
-import software.amazon.cryptography.keystore.KmsConfiguration;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
+import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
 import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyRequest;
 import software.amazon.cryptography.materialproviders.keystore.GetActiveBranchKeyResponse;
 import software.amazon.cryptography.materialproviders.keystore.GetBeaconKeyRequest;
@@ -29,6 +28,7 @@ import software.amazon.cryptography.materialproviders.keystore.GetBranchKeyVersi
 import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoRequest;
 import software.amazon.cryptography.materialproviders.keystore.GetKeyStoreInfoResponse;
 import software.amazon.cryptography.materialproviders.keystore.KeyStore;
+import software.amazon.cryptography.materialproviders.keystore.KmsConfiguration;
 
 /**
  * {@link ResourceNotFoundException} or {@link AccessDeniedException}: an AWS call that a key store
@@ -65,7 +65,7 @@ public class CustomKeyStoreErrorsExample {
       KmsClient keyStoreKmsClient = KmsClient.create();
       DynamoDbClient auditDynamoDbClient = DynamoDbClient.create()
     ) {
-      BranchKeyStore keyStore = BranchKeyStore
+      DynamoDbKeyStore keyStore = DynamoDbKeyStore
         .builder()
         .ddbTableName(keyStoreTableName)
         .logicalKeyStoreName(logicalKeyStoreName)
@@ -118,7 +118,7 @@ public class CustomKeyStoreErrorsExample {
   }
 
   /**
-   * A key store that gets branch keys from a BranchKeyStore and records each one that it hands out
+   * A key store that gets branch keys from a DynamoDbKeyStore and records each one that it hands out
    * in this application's audit table.
    */
   static final class AuditingKeyStore implements KeyStore {

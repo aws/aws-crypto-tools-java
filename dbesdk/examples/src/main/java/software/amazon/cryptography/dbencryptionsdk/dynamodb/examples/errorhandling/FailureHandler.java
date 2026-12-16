@@ -288,13 +288,12 @@ public final class FailureHandler {
   ) {
     System.err.println(exception.getMessage());
     // Read the item with a keyring for one of these keys. For AWS KMS and hierarchical keyrings,
-    // keyProviderInfo() names the KMS key or branch key. For raw keyrings it is null.
+    // keyProviderInfo() names the KMS key or branch key. For raw keyrings it is empty.
     for (EncryptedDataKeyDescription encryptedDataKey : exception.encryptedDataKeys()) {
-      String keyProviderInfo = encryptedDataKey.keyProviderInfo();
       System.err.println(
         "  Key provider " +
         encryptedDataKey.keyProviderId() +
-        (keyProviderInfo == null ? "" : " " + keyProviderInfo)
+        encryptedDataKey.keyProviderInfo().map(info -> " " + info).orElse("")
       );
     }
   }

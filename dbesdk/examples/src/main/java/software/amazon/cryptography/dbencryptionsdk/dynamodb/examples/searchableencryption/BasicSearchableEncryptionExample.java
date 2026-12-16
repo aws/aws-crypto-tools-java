@@ -17,7 +17,6 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbEncryptionI
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 import software.amazon.cryptography.materialproviders.keystore.DynamoDbKeyStore;
@@ -336,16 +335,11 @@ public class BasicSearchableEncryptionExample {
           .expressionAttributeValues(expressionAttributeValues)
           .build();
 
-        DynamoDbEncryptionTransforms transformClient =
-          DynamoDbEncryptionTransforms.builder().tableConfigs(config).build();
-
         // A beacon can be split across several partitions, and a query on it then has to be sent
         // once for each partition. partitionQueries builds one request per partition, with the
         // partition number already filled in; it does not call DynamoDB itself. The beacons in this
         // example use one partition each, so there is exactly one request.
-        List<QueryRequest> partitionQueries = transformClient.partitionQueries(
-          queryRequest
-        );
+        List<QueryRequest> partitionQueries = config.partitionQueries(queryRequest);
 
         // Send every request through the encrypting client and collect the results.
         // GSIs do not update instantly, so if a partition's query comes back empty,

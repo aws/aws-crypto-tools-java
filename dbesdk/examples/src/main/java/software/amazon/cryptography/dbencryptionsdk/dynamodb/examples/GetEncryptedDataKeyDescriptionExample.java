@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
@@ -143,11 +144,11 @@ public class GetEncryptedDataKeyDescriptionExample {
       assert descriptions.size() == 1;
       EncryptedDataKeyDescription description = descriptions.get(0);
       assert description.hasAwsKmsHierarchyKeyProviderId();
-      assert description.keyProviderInfo().equals(branchKeyId);
-      assert description.branchKeyId().equals(branchKeyId);
+      assert description.keyProviderInfo().equals(Optional.of(branchKeyId));
+      assert description.branchKeyId().equals(Optional.of(branchKeyId));
       // The branch key version is the version of the branch key that was active when the item was
       // written. The keystore assigns it, so the example only checks that it is present.
-      assert description.branchKeyVersion() != null;
+      assert description.branchKeyVersion().isPresent();
     }
   }
 

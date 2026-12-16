@@ -39,7 +39,7 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  *   <li>{@link ThrottlingException}: your keyring throws the materialproviders ThrottlingException
  *       when this application asks it for data keys too often.
  *   <li>{@link VerificationFailedException}: your keyring throws the materialproviders
- *       VerificationFailedException when a data key fails a check of its own.
+ *       CryptographicException, with no cause, when a data key fails a check of its own.
  * </ul>
  *
  * <p>When your component throws an AWS SDK exception or a materialproviders exception, the DB-ESDK
@@ -188,7 +188,7 @@ public class CustomKeyringErrorsExample {
 
   /**
    * A keyring that refuses to decrypt a data key from a key namespace that this application has
-   * revoked, and throws the materialproviders VerificationFailedException for one.
+   * revoked, and throws the materialproviders CryptographicException for one.
    */
   static final class RevocationCheckingKeyring implements Keyring {
 
@@ -213,7 +213,7 @@ public class CustomKeyringErrorsExample {
     public OnDecryptResponse onDecrypt(OnDecryptRequest request) {
       for (EncryptedDataKey encryptedDataKey : request.encryptedDataKeys()) {
         if (revokedKeyNamespaces.contains(encryptedDataKey.keyProviderId())) {
-          throw new software.amazon.cryptography.materialproviders.exceptions.VerificationFailedException(
+          throw new software.amazon.cryptography.materialproviders.exceptions.CryptographicException(
             "The data key is from the revoked key namespace " +
             encryptedDataKey.keyProviderId()
           );
@@ -274,10 +274,10 @@ public class CustomKeyringErrorsExample {
     );
   }
 
-  // Your keyring can throw a materialproviders exception, such as VerificationFailedException, to
-  // report that a data key failed a check of its own. The DB-ESDK reports it with the same kind, so
-  // this one is not retryable: the item's data key is from a key namespace that this application
-  // revoked after the item was written.
+  // Your keyring can throw a materialproviders exception, such as CryptographicException with no
+  // cause, to report that a data key failed a check of its own. The DB-ESDK reports it as a
+  // VerificationFailedException, which is not retryable: the item's data key is from a key
+  // namespace that this application revoked after the item was written.
   private static void decryptItemWhenKeyringRejectsDataKey(
     DynamoDbItemEncryptor itemEncryptor,
     Map<String, AttributeValue> encryptedItem
