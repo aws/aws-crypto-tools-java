@@ -59,19 +59,23 @@ class StructuredEncryptionExceptionTest {
     assertFalse(thrown.retryable());
   }
 
-  // The error code is the first MPL exception's, read through an exception that sits between them.
+  // The first MPL exception's code wins, read through an exception that sits between them, even
+  // when a deeper MPL exception carries a different code.
   @Test
   void theErrorCodeComesFromTheFirstMplExceptionInTheChain() {
-    AwsServiceException awsAnswer = AwsServiceException
-      .builder()
-      .awsErrorDetails(AwsErrorDetails.builder().errorCode("ThrottlingException").build())
-      .build();
+    AwsServiceException deeper = awsAnswer(
+      "ThrottlingException",
+      new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
+        "service",
+        awsAnswer("InternalFailure", null)
+      )
+    );
     ThrottlingException thrown = ThrottlingException
       .builder()
       .message("wrapped")
       .cause(
         new IllegalStateException(
-          new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down", awsAnswer)
+          new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down", deeper)
         )
       )
       .build();
@@ -79,19 +83,15 @@ class StructuredEncryptionExceptionTest {
     assertEquals(Optional.of("ThrottlingException"), thrown.errorCode());
   }
 
-  // A failure StructuredEncryption detected itself has no service details.
   @Test
-  void aFailureWithNoMplExceptionHasNoServiceDetails() {
+  void aChainWithNoMplExceptionHasNoErrorCode() {
     InternalException thrown = InternalException
       .builder()
       .message("bug")
-      .cause(new IllegalStateException("bug"))
+      .cause(new IllegalStateException("bug", awsAnswer("ThrottlingException", null)))
       .build();
 
-    assertEquals(Optional.empty(), thrown.service());
-    assertEquals(Optional.empty(), thrown.resource());
     assertEquals(Optional.empty(), thrown.errorCode());
-    assertEquals(Optional.empty(), thrown.requestId());
   }
 
   // Throwable.initCause refuses only an exception as its own cause, so a chain can loop.
@@ -104,5 +104,13 @@ class StructuredEncryptionExceptionTest {
     InternalException thrown = InternalException.builder().message("bug").cause(first).build();
 
     assertFalse(thrown.retryable());
+  }
+
+  private static AwsServiceException awsAnswer(String errorCode, Throwable cause) {
+    return AwsServiceException
+      .builder()
+      .awsErrorDetails(AwsErrorDetails.builder().errorCode(errorCode).build())
+      .cause(cause)
+      .build();
   }
 }

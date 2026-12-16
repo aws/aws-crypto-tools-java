@@ -46,8 +46,8 @@ class ArchitectureTest {
     .dependOnClassesThat(mplTypesOtherThanServiceDetails())
     .because("MPL access is confined to structuredencryption.internal.mpl and the base exception");
 
-  // retryable() and errorCode() ask the MPL exception in the cause chain, so the base exception may name that one
-  // class too, and no other MPL class.
+  // retryable() and errorCode() ask the MPL exception in the cause chain, so the base exception
+  // may name that one class too, and no other MPL class.
   @ArchTest
   static final ArchRule the_base_exception_reads_only_the_mpl_exception = noClasses()
     .that(JavaClass.Predicates.equivalentTo(StructuredEncryptionException.class))

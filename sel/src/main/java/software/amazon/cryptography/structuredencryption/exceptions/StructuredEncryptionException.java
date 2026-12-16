@@ -19,8 +19,8 @@ import software.amazon.cryptography.materialproviders.exceptions.Service;
  * Providers Library (MPL) exception, StructuredEncryption throws its own exception of the matching
  * kind with the MPL exception as the cause, and copies the MPL exception's {@link #service()},
  * {@link #resource()} and {@link #requestId()}. {@link #errorCode()} and {@link #retryable()} ask
- * the first MPL exception in the cause chain. For a failure StructuredEncryption detected itself,
- * every one of these is empty or false. An MPL exception of a kind StructuredEncryption doesn't
+ * the first MPL exception in the cause chain. For a failure with no MPL exception in its cause
+ * chain, every one of these is empty or false. An MPL exception of a kind StructuredEncryption doesn't
  * know becomes an {@link InternalException}.
  */
 public abstract class StructuredEncryptionException extends RuntimeException {
