@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,10 +76,10 @@ final class ResultFilter {
       QueryBeaconizer.beaconizeParsedExpression(
         beaconVersion,
         ExpressionTokenizer.parse(expression),
-        values != null ? values : Map.of(),
+        values != null ? values : Collections.emptyMap(),
         names,
         new MaybeKeyMap.DontUseKeys(),
-        Map.of(),
+        Collections.emptyMap(),
         partition
       );
     List<Token> rpn = ExpressionEvaluator.convertToRpn(

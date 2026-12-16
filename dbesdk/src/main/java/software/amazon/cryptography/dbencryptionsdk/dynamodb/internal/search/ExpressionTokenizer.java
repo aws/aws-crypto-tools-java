@@ -21,8 +21,11 @@ public final class ExpressionTokenizer {
 
   private ExpressionTokenizer() {}
 
-  /** One parsed token (Dafny {@code Token}). */
-  public sealed interface Token permits Token.Attribute, Token.Value, Token.Symbol {
+  /**
+   * One parsed token (Dafny {@code Token}): an {@link Attribute}, a {@link Value} or a {@link
+   * Symbol}, and no other type.
+   */
+  public interface Token {
     /** The token's source text (Dafny {@code TokenToString}). */
     String text();
 
@@ -31,7 +34,7 @@ public final class ExpressionTokenizer {
       private final String text;
       private final TerminalLocation location;
 
-      Attribute(String text, TerminalLocation location) {
+      public Attribute(String text, TerminalLocation location) {
         this.text = text;
         this.location = location;
       }
@@ -71,7 +74,7 @@ public final class ExpressionTokenizer {
     static final class Value implements Token {
       private final String text;
 
-      Value(String text) {
+      public Value(String text) {
         this.text = text;
       }
 

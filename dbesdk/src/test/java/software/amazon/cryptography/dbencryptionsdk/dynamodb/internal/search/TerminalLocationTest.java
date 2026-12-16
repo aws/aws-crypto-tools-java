@@ -7,7 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ class TerminalLocationTest {
   @Test
   void parsesBareFieldNameAsSingleMapSelector() {
     assertEquals(
-      List.of(new TerminalLocation.MapKey("foo")),
+      Collections.singletonList(new TerminalLocation.MapKey("foo")),
       TerminalLocation.make("foo").selectors()
     );
   }
@@ -28,7 +29,7 @@ class TerminalLocationTest {
   @Test
   void parsesMapAndListSegments() {
     assertEquals(
-      List.of(
+      Arrays.asList(
         new TerminalLocation.MapKey("a"),
         new TerminalLocation.MapKey("b"),
         new TerminalLocation.ListIndex(3),
@@ -63,10 +64,8 @@ class TerminalLocationTest {
 
   @Test
   void locatesTopLevelAttribute() {
-    Map<String, AttributeValue> item = Map.of(
-      "foo",
-      AttributeValue.fromS("bar")
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("foo",
+      AttributeValue.fromS("bar"));
     assertEquals(
       Optional.of(AttributeValue.fromS("bar")),
       TerminalLocation.make("foo").terminalToAttribute(item)
@@ -75,15 +74,13 @@ class TerminalLocationTest {
 
   @Test
   void absentTopLevelAttributeIsEmpty() {
-    assertEquals(Optional.empty(), TerminalLocation.make("foo").terminalToAttribute(Map.of()));
+    assertEquals(Optional.empty(), TerminalLocation.make("foo").terminalToAttribute(Collections.emptyMap()));
   }
 
   @Test
   void locatesNestedMapValue() {
-    Map<String, AttributeValue> item = Map.of(
-      "a",
-      AttributeValue.fromM(Map.of("b", AttributeValue.fromS("x")))
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
+      AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("x"))));
     assertEquals(
       Optional.of(AttributeValue.fromS("x")),
       TerminalLocation.make("a.b").terminalToAttribute(item)
@@ -92,12 +89,10 @@ class TerminalLocationTest {
 
   @Test
   void locatesListElementByIndex() {
-    Map<String, AttributeValue> item = Map.of(
-      "a",
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
       AttributeValue.fromL(
-        List.of(AttributeValue.fromS("x"), AttributeValue.fromS("y"))
-      )
-    );
+        Arrays.asList(AttributeValue.fromS("x"), AttributeValue.fromS("y"))
+      ));
     assertEquals(
       Optional.of(AttributeValue.fromS("y")),
       TerminalLocation.make("a[1]").terminalToAttribute(item)
@@ -106,52 +101,42 @@ class TerminalLocationTest {
 
   @Test
   void missingNestedKeyIsEmpty() {
-    Map<String, AttributeValue> item = Map.of(
-      "a",
-      AttributeValue.fromM(Map.of("b", AttributeValue.fromS("x")))
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
+      AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("x"))));
     assertEquals(Optional.empty(), TerminalLocation.make("a.c").terminalToAttribute(item));
   }
 
   @Test
   void outOfRangeListIndexIsEmpty() {
-    Map<String, AttributeValue> item = Map.of(
-      "a",
-      AttributeValue.fromL(List.of(AttributeValue.fromS("x")))
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
+      AttributeValue.fromL(Collections.singletonList(AttributeValue.fromS("x"))));
     assertEquals(Optional.empty(), TerminalLocation.make("a[5]").terminalToAttribute(item));
   }
 
   @Test
   void mapSelectorOnListIsEmpty() {
-    Map<String, AttributeValue> item = Map.of(
-      "a",
-      AttributeValue.fromL(List.of(AttributeValue.fromS("x")))
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
+      AttributeValue.fromL(Collections.singletonList(AttributeValue.fromS("x"))));
     assertEquals(Optional.empty(), TerminalLocation.make("a.b").terminalToAttribute(item));
   }
 
   @Test
   void listSelectorOnMapIsEmpty() {
-    Map<String, AttributeValue> item = Map.of(
-      "a",
-      AttributeValue.fromM(Map.of("b", AttributeValue.fromS("x")))
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
+      AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("x"))));
     assertEquals(Optional.empty(), TerminalLocation.make("a[0]").terminalToAttribute(item));
   }
 
   @Test
   void selectorPastScalarIsEmpty() {
-    Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromS("x"));
+    Map<String, AttributeValue> item = Collections.singletonMap("a", AttributeValue.fromS("x"));
     assertEquals(Optional.empty(), TerminalLocation.make("a.b").terminalToAttribute(item));
   }
 
   @Test
   void terminalToBytesSerializesLocatedValue() {
-    Map<String, AttributeValue> item = Map.of(
-      "a",
-      AttributeValue.fromN("1.23")
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
+      AttributeValue.fromN("1.23"));
     assertEquals(Optional.empty(), TerminalLocation.make("missing").terminalToBytes(item));
     Optional<byte[]> located = TerminalLocation.make("a").terminalToBytes(item);
     assertTrue(located.isPresent());

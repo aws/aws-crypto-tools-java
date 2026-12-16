@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,7 @@ class ItemEncryptionSchemaTest {
     expectedSignOnly.put("a", CryptoAction.ENCRYPT_AND_SIGN);
     assertEquals(expectedSignOnly, signOnly.attributeActionsOnEncrypt());
     assertEquals(
-      Map.of(
+      TestMaps.mapOf(
         "pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
         "sk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
         "c", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
@@ -69,7 +70,7 @@ class ItemEncryptionSchemaTest {
       .doNothingPrefix(":")
       .build();
     assertEquals(CryptoAction.DO_NOTHING, schema.attributeActionsOnEncrypt().get("d"));
-    assertEquals(":", schema.doNothingPrefix().orElseThrow());
+    assertEquals(":", schema.doNothingPrefix().get());
   }
 
   // The action map is read-only: a schema is configured only through its builder.
@@ -81,7 +82,7 @@ class ItemEncryptionSchemaTest {
       UnsupportedOperationException.class,
       () -> actions.put("x", CryptoAction.ENCRYPT_AND_SIGN)
     );
-    assertEquals(Map.of("pk", CryptoAction.SIGN_ONLY), schema.attributeActionsOnEncrypt());
+    assertEquals(Collections.singletonMap("pk", CryptoAction.SIGN_ONLY), schema.attributeActionsOnEncrypt());
   }
 
   @Test
@@ -93,7 +94,7 @@ class ItemEncryptionSchemaTest {
     assertThrowsExactly(InvalidConfigurationException.class, () -> builder.signOnly("b", "a"));
     // The rejected call added nothing, so "b" is still unconfigured.
     assertEquals(
-      Map.of("pk", CryptoAction.SIGN_ONLY, "a", CryptoAction.ENCRYPT_AND_SIGN),
+      TestMaps.mapOf("pk", CryptoAction.SIGN_ONLY, "a", CryptoAction.ENCRYPT_AND_SIGN),
       builder.build().attributeActionsOnEncrypt()
     );
   }
@@ -116,6 +117,6 @@ class ItemEncryptionSchemaTest {
     ItemEncryptionSchema.Builder builder = ItemEncryptionSchema.builder().partitionKeyName("pk");
     ItemEncryptionSchema schema = builder.build();
     builder.signOnly("x");
-    assertEquals(Map.of("pk", CryptoAction.SIGN_ONLY), schema.attributeActionsOnEncrypt());
+    assertEquals(Collections.singletonMap("pk", CryptoAction.SIGN_ONLY), schema.attributeActionsOnEncrypt());
   }
 }

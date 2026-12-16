@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -87,7 +88,7 @@ class PartitionQueriesTest {
   @Test
   void aQueryOnABeaconWithThreePartitionsBecomesThreeQueriesEachNamingItsPartition() {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(3)).maximumNumberOfPartitions(4));
-    Map<String, AttributeValue> values = Map.of(":s", AttributeValue.fromS("alpha"));
+    Map<String, AttributeValue> values = Collections.singletonMap(":s", AttributeValue.fromS("alpha"));
     QueryRequest query = query("secret = :s", values);
 
     List<QueryRequest> queries = config.partitionQueries(query);
@@ -106,7 +107,7 @@ class PartitionQueriesTest {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(3)).maximumNumberOfPartitions(4));
     DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms.builder().tableConfigs(config).build();
 
-    List<QueryRequest> queries = config.partitionQueries(query("secret = :s", Map.of(":s", AttributeValue.fromS("a"))));
+    List<QueryRequest> queries = config.partitionQueries(query("secret = :s", Collections.singletonMap(":s", AttributeValue.fromS("a"))));
 
     for (QueryRequest planned : queries) {
       assertEquals("aws_dbe_b_secret = :s", transforms.queryInputTransform(planned).keyConditionExpression());
@@ -118,12 +119,12 @@ class PartitionQueriesTest {
   @Test
   void aQueryOnNoPartitionedBeaconIsOneQueryForPartitionZero() {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(3)).maximumNumberOfPartitions(4));
-    Map<String, AttributeValue> values = Map.of(":p", AttributeValue.fromS("x"));
+    Map<String, AttributeValue> values = Collections.singletonMap(":p", AttributeValue.fromS("x"));
     QueryRequest query = query("plain = :p", values);
 
     List<QueryRequest> queries = config.partitionQueries(query);
 
-    assertEquals(List.of(query.toBuilder().expressionAttributeValues(withPartition(values, 0)).build()), queries);
+    assertEquals(Collections.singletonList(query.toBuilder().expressionAttributeValues(withPartition(values, 0)).build()), queries);
   }
 
   @Test
@@ -133,7 +134,7 @@ class PartitionQueriesTest {
 
     List<QueryRequest> queries = config.partitionQueries(query);
 
-    assertEquals(List.of(query.toBuilder().expressionAttributeValues(withPartition(Map.of(), 0)).build()), queries);
+    assertEquals(Collections.singletonList(query.toBuilder().expressionAttributeValues(withPartition(Collections.emptyMap(), 0)).build()), queries);
   }
 
   @Test
@@ -141,7 +142,7 @@ class PartitionQueriesTest {
     DynamoDbTableEncryptionConfig config = config(
       beacons(StandardBeacon.builder().name("secret").bitLength(16).build())
     );
-    QueryRequest query = query("secret = :s", Map.of(":s", AttributeValue.fromS("alpha")));
+    QueryRequest query = query("secret = :s", Collections.singletonMap(":s", AttributeValue.fromS("alpha")));
 
     List<QueryRequest> queries = config.partitionQueries(query);
 
@@ -154,7 +155,7 @@ class PartitionQueriesTest {
     DynamoDbTableEncryptionConfig config = config(
       beacons(StandardBeacon.builder().name("secret").bitLength(16).build())
     );
-    QueryRequest query = query("secret = :s", Map.of(":other", AttributeValue.fromS("alpha")));
+    QueryRequest query = query("secret = :s", Collections.singletonMap(":other", AttributeValue.fromS("alpha")));
 
     assertThrowsExactly(UnsupportedRequestException.class, () -> config.partitionQueries(query));
   }
@@ -172,7 +173,7 @@ class PartitionQueriesTest {
     );
     QueryRequest query = query(
       "secret = :s AND other = :o",
-      Map.of(":s", AttributeValue.fromS("a"), ":o", AttributeValue.fromS("b"))
+      TestMaps.mapOf(":s", AttributeValue.fromS("a"), ":o", AttributeValue.fromS("b"))
     );
 
     assertEquals(6, config.partitionQueries(query).size());
@@ -181,7 +182,7 @@ class PartitionQueriesTest {
   @Test
   void aTableWithNoBeaconsReturnsTheQueryUnchanged() {
     DynamoDbTableEncryptionConfig config = config(null);
-    QueryRequest query = query("pk = :p", Map.of(":p", AttributeValue.fromS("x")));
+    QueryRequest query = query("pk = :p", Collections.singletonMap(":p", AttributeValue.fromS("x")));
 
     List<QueryRequest> queries = config.partitionQueries(query);
 
@@ -192,7 +193,7 @@ class PartitionQueriesTest {
   @Test
   void aQueryForAnotherTableIsRejected() {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(3)).maximumNumberOfPartitions(4));
-    QueryRequest query = query("secret = :s", Map.of(":s", AttributeValue.fromS("a"))).toBuilder().tableName("other").build();
+    QueryRequest query = query("secret = :s", Collections.singletonMap(":s", AttributeValue.fromS("a"))).toBuilder().tableName("other").build();
 
     ValidationException thrown = assertThrowsExactly(ValidationException.class, () -> config.partitionQueries(query));
 
@@ -204,7 +205,7 @@ class PartitionQueriesTest {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(3)).maximumNumberOfPartitions(4));
     QueryRequest query = query(
       "secret = :s",
-      Map.of(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("1"))
+      TestMaps.mapOf(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("1"))
     );
 
     ValidationException thrown = assertThrowsExactly(ValidationException.class, () -> config.partitionQueries(query));
@@ -223,7 +224,7 @@ class PartitionQueriesTest {
     );
     QueryRequest query = query(
       "secret = :s",
-      Map.of(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("0"))
+      TestMaps.mapOf(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("0"))
     );
 
     assertThrowsExactly(ValidationException.class, () -> config.partitionQueries(query));
@@ -232,7 +233,7 @@ class PartitionQueriesTest {
   @Test
   void aKeyConditionValueMissingFromTheValuesIsRejected() {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(3)).maximumNumberOfPartitions(4));
-    QueryRequest query = query("secret = :s", Map.of(":other", AttributeValue.fromS("a")));
+    QueryRequest query = query("secret = :s", Collections.singletonMap(":other", AttributeValue.fromS("a")));
 
     UnsupportedRequestException thrown = assertThrowsExactly(
       UnsupportedRequestException.class,
@@ -247,7 +248,7 @@ class PartitionQueriesTest {
   @Test
   void aConfigurationTheBeaconConversionRejectsFailsTheSameWay() {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(4)).maximumNumberOfPartitions(4));
-    QueryRequest query = query("secret = :s", Map.of(":s", AttributeValue.fromS("a")));
+    QueryRequest query = query("secret = :s", Collections.singletonMap(":s", AttributeValue.fromS("a")));
 
     InvalidConfigurationException fromTransforms = assertThrowsExactly(
       InvalidConfigurationException.class,
@@ -267,7 +268,7 @@ class PartitionQueriesTest {
     TestKeyStore keyStore = TestKeyStore.failingKeyStoreInfo(new IllegalStateException("no key store"));
     DynamoDbTableEncryptionConfig config = config(beacons(keyStore, secretBeacon(3)).maximumNumberOfPartitions(4));
 
-    List<QueryRequest> queries = config.partitionQueries(query("secret = :s", Map.of(":s", AttributeValue.fromS("a"))));
+    List<QueryRequest> queries = config.partitionQueries(query("secret = :s", Collections.singletonMap(":s", AttributeValue.fromS("a"))));
 
     assertEquals(3, queries.size());
     assertEquals(0, keyStore.beaconKeyReads());
@@ -277,7 +278,7 @@ class PartitionQueriesTest {
   void theReturnedListCannotBeChanged() {
     DynamoDbTableEncryptionConfig config = config(beacons(secretBeacon(3)).maximumNumberOfPartitions(4));
 
-    List<QueryRequest> queries = config.partitionQueries(query("secret = :s", Map.of(":s", AttributeValue.fromS("a"))));
+    List<QueryRequest> queries = config.partitionQueries(query("secret = :s", Collections.singletonMap(":s", AttributeValue.fromS("a"))));
 
     assertThrows(UnsupportedOperationException.class, () -> queries.remove(0));
   }

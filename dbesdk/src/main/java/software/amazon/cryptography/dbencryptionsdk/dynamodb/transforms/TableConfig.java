@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.PlaintextOverride;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 
@@ -36,7 +37,7 @@ final class TableConfig {
     this.plaintextOverride =
       Objects.requireNonNull(builder.plaintextOverride, "plaintextOverride");
     this.attributeActionsOnEncrypt =
-      Map.copyOf(
+      ImmutableCopies.map(
         Objects.requireNonNull(
           builder.attributeActionsOnEncrypt,
           "attributeActionsOnEncrypt"

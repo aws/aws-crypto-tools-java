@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +44,8 @@ import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestStrings;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.KmsKeyResource;
@@ -91,7 +95,7 @@ class DynamoDbEncryptionTransformsTest {
   private static DynamoDbEncryptionTransforms client(
     PlaintextOverride override
   ) {
-    return clientWithActions(override, Map.of());
+    return clientWithActions(override, Collections.emptyMap());
   }
 
   private static DynamoDbEncryptionTransforms clientWithActions(
@@ -106,7 +110,7 @@ class DynamoDbEncryptionTransformsTest {
       .attributeActionsOnEncrypt(actions)
       .itemCryptor(new MarkerCryptor())
       .build();
-    return new DynamoDbEncryptionTransforms(Map.of(TABLE, table), Map.of());
+    return new DynamoDbEncryptionTransforms(Collections.singletonMap(TABLE, table), Collections.emptyMap());
   }
 
   private static DynamoDbEncryptionTransforms client() {
@@ -120,7 +124,7 @@ class DynamoDbEncryptionTransformsTest {
     PutItemRequest input = PutItemRequest
       .builder()
       .tableName("other_table")
-      .item(Map.of("a", AttributeValue.fromS("x")))
+      .item(Collections.singletonMap("a", AttributeValue.fromS("x")))
       .build();
     assertSame(input, client().putItemInputTransform(input));
   }
@@ -130,7 +134,7 @@ class DynamoDbEncryptionTransformsTest {
     PutItemRequest input = PutItemRequest
       .builder()
       .tableName(TABLE)
-      .item(Map.of("a", AttributeValue.fromS("x")))
+      .item(Collections.singletonMap("a", AttributeValue.fromS("x")))
       .build();
     PutItemRequest out = client().putItemInputTransform(input);
     assertTrue(out.item().containsKey(MARKER));
@@ -141,7 +145,7 @@ class DynamoDbEncryptionTransformsTest {
     PutItemRequest input = PutItemRequest
       .builder()
       .tableName(TABLE)
-      .item(Map.of("a", AttributeValue.fromS("x")))
+      .item(Collections.singletonMap("a", AttributeValue.fromS("x")))
       .build();
     PutItemRequest out = client(
       PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ
@@ -155,7 +159,7 @@ class DynamoDbEncryptionTransformsTest {
     PutItemRequest input = PutItemRequest
       .builder()
       .tableName(TABLE)
-      .item(Map.of("aws_dbe_x", AttributeValue.fromS("x")))
+      .item(Collections.singletonMap("aws_dbe_x", AttributeValue.fromS("x")))
       .build();
     assertThrows(
       InvalidItemException.class,
@@ -168,12 +172,12 @@ class DynamoDbEncryptionTransformsTest {
     PutItemRequest input = PutItemRequest
       .builder()
       .tableName(TABLE)
-      .item(Map.of("a", AttributeValue.fromS("x")))
+      .item(Collections.singletonMap("a", AttributeValue.fromS("x")))
       .conditionExpression("secret = :v")
       .build();
     DynamoDbEncryptionTransforms client = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN)
+      Collections.singletonMap("secret", CryptoAction.ENCRYPT_AND_SIGN)
     );
     assertThrows(
       UnsupportedRequestException.class,
@@ -185,11 +189,11 @@ class DynamoDbEncryptionTransformsTest {
   // runs before the condition expression check, so when both fail the reserved name is reported.
   @Test
   void aWriteReportsAReservedNameBeforeItsConditionExpression() {
-    Map<String, AttributeValue> reserved = Map.of("aws_dbe_x", AttributeValue.fromS("x"));
+    Map<String, AttributeValue> reserved = Collections.singletonMap("aws_dbe_x", AttributeValue.fromS("x"));
     String readsSecret = "secret = :v";
     DynamoDbEncryptionTransforms client = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN)
+      Collections.singletonMap("secret", CryptoAction.ENCRYPT_AND_SIGN)
     );
     PutItemRequest put = PutItemRequest.builder().tableName(TABLE).item(reserved).conditionExpression(readsSecret).build();
     TransactWriteItemsRequest transact = TransactWriteItemsRequest
@@ -213,7 +217,7 @@ class DynamoDbEncryptionTransformsTest {
   void aQueryOrScanWithNoBeaconsRefusesAnEncryptedAttribute() {
     DynamoDbEncryptionTransforms client = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN, "other", CryptoAction.ENCRYPT_AND_SIGN, "signed", CryptoAction.SIGN_ONLY)
+      TestMaps.mapOf("secret", CryptoAction.ENCRYPT_AND_SIGN, "other", CryptoAction.ENCRYPT_AND_SIGN, "signed", CryptoAction.SIGN_ONLY)
     );
     QueryRequest byKey = QueryRequest.builder().tableName(TABLE).keyConditionExpression("pk = :p AND secret = :v").build();
     // The key condition is checked before the filter, whatever the names' alphabetical order.
@@ -228,7 +232,7 @@ class DynamoDbEncryptionTransformsTest {
       .tableName(TABLE)
       .keyConditionExpression("pk = :p")
       .filterExpression("#s = :v")
-      .expressionAttributeNames(Map.of("#s", "secret"))
+      .expressionAttributeNames(Collections.singletonMap("#s", "secret"))
       .build();
     ScanRequest scan = ScanRequest.builder().tableName(TABLE).filterExpression("begins_with(secret, :v)").build();
     // The first encrypted attribute in the expression is named, not the alphabetically first.
@@ -248,7 +252,7 @@ class DynamoDbEncryptionTransformsTest {
   void aQueryOrScanWithNoBeaconsPassesWhatItCannotNameAsEncrypted() {
     DynamoDbEncryptionTransforms client = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN, "signed", CryptoAction.SIGN_ONLY)
+      TestMaps.mapOf("secret", CryptoAction.ENCRYPT_AND_SIGN, "signed", CryptoAction.SIGN_ONLY)
     );
     QueryRequest signed = QueryRequest.builder().tableName(TABLE).keyConditionExpression("pk = :p AND signed = :v").build();
     QueryRequest path = QueryRequest.builder().tableName(TABLE).keyConditionExpression("pk = :p").filterExpression("secret.a = :v").build();
@@ -265,15 +269,15 @@ class DynamoDbEncryptionTransformsTest {
   void aNoBeaconQueryOrScanChecksLengthFirstAndResolvesNamesInAScan() {
     DynamoDbEncryptionTransforms client = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN)
+      Collections.singletonMap("secret", CryptoAction.ENCRYPT_AND_SIGN)
     );
-    String longReadOfSecret = "secret = :v" + " ".repeat(4096);
+    String longReadOfSecret = "secret = :v" + TestStrings.repeat(" ", 4096);
     ScanRequest overLimit = ScanRequest.builder().tableName(TABLE).filterExpression(longReadOfSecret).build();
     ScanRequest byName = ScanRequest
       .builder()
       .tableName(TABLE)
       .filterExpression("#s = :v")
-      .expressionAttributeNames(Map.of("#s", "secret"))
+      .expressionAttributeNames(Collections.singletonMap("#s", "secret"))
       .build();
 
     assertEquals("FilterExpression exceeds maximum length of 4096 characters.", refusal(() -> client.scanInputTransform(overLimit)));
@@ -286,10 +290,8 @@ class DynamoDbEncryptionTransformsTest {
     BatchWriteItemRequest input = BatchWriteItemRequest
       .builder()
       .requestItems(
-        Map.of(
-          TABLE,
-          List.of(WriteRequest.builder().putRequest(PutRequest.builder().item(Map.of("aws_dbe_x", AttributeValue.fromS("x"))).build()).build())
-        )
+        Collections.singletonMap(TABLE,
+          Collections.singletonList(WriteRequest.builder().putRequest(PutRequest.builder().item(Collections.singletonMap("aws_dbe_x", AttributeValue.fromS("x"))).build()).build()))
       )
       .build();
 
@@ -308,12 +310,12 @@ class DynamoDbEncryptionTransformsTest {
     PutItemRequest input = PutItemRequest
       .builder()
       .tableName(TABLE)
-      .item(Map.of("a", AttributeValue.fromS("x")))
+      .item(Collections.singletonMap("a", AttributeValue.fromS("x")))
       .conditionExpression("attribute_not_exists(pk)")
       .build();
     PutItemRequest out = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("secret", CryptoAction.ENCRYPT_AND_SIGN)
+      Collections.singletonMap("secret", CryptoAction.ENCRYPT_AND_SIGN)
     )
       .putItemInputTransform(input);
     assertTrue(out.item().containsKey(MARKER));
@@ -325,7 +327,7 @@ class DynamoDbEncryptionTransformsTest {
     GetItemResponse response = GetItemResponse
       .builder()
       .item(
-        Map.of(
+        TestMaps.mapOf(
           "a",
           AttributeValue.fromS("x"),
           MARKER,
@@ -350,18 +352,16 @@ class DynamoDbEncryptionTransformsTest {
     BatchGetItemResponse response = BatchGetItemResponse
       .builder()
       .responses(
-        Map.of(
+        TestMaps.mapOf(
           TABLE,
-          List.of(
-            Map.of(
+          Collections.singletonList(TestMaps.mapOf(
               "a",
               AttributeValue.fromS("x"),
               MARKER,
               AttributeValue.fromS("1")
-            )
-          ),
+            )),
           "plain_table",
-          List.of(Map.of("b", AttributeValue.fromS("y")))
+          Collections.singletonList(Collections.singletonMap("b", AttributeValue.fromS("y")))
         )
       )
       .build();
@@ -388,7 +388,7 @@ class DynamoDbEncryptionTransformsTest {
   private static final VerificationFailedException TAMPERED_ATTEMPTS = VerificationFailedException
     .builder()
     .message("Signature of record does not match")
-    .failures(List.of(ATTEMPT))
+    .failures(Collections.singletonList(ATTEMPT))
     .build();
 
   private static DynamoDbEncryptionTransforms rejectingBadItems() {
@@ -402,7 +402,7 @@ class DynamoDbEncryptionTransformsTest {
       .logicalTableName(TABLE)
       .partitionKeyName("pk")
       .plaintextOverride(PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ)
-      .attributeActionsOnEncrypt(Map.of())
+      .attributeActionsOnEncrypt(Collections.emptyMap())
       .itemCryptor(new MarkerCryptor() {
         @Override
         public Result decryptItem(Map<String, AttributeValue> item) {
@@ -415,7 +415,7 @@ class DynamoDbEncryptionTransformsTest {
     if (search != null) {
       table.search(search);
     }
-    return new DynamoDbEncryptionTransforms(Map.of(TABLE, table.build()), Map.of());
+    return new DynamoDbEncryptionTransforms(Collections.singletonMap(TABLE, table.build()), Collections.emptyMap());
   }
 
   private static void assertNamesPosition(String expectedPrefix, Executable read) {
@@ -442,9 +442,9 @@ class DynamoDbEncryptionTransformsTest {
   @Test
   void aFailedItemInAMultiItemReadIsNamedByPosition() {
     DynamoDbEncryptionTransforms transforms = rejectingBadItems();
-    List<Map<String, AttributeValue>> items = List.of(
-      Map.of("pk", AttributeValue.fromS("1")),
-      Map.of("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))
+    List<Map<String, AttributeValue>> items = Arrays.asList(
+      Collections.singletonMap("pk", AttributeValue.fromS("1")),
+      TestMaps.mapOf("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))
     );
     assertNamesPosition(
       "Failed to decrypt item at index 1 of the Query response: ",
@@ -467,12 +467,12 @@ class DynamoDbEncryptionTransformsTest {
       () ->
         transforms.batchGetItemOutputTransform(
           BatchGetItemRequest.builder().build(),
-          BatchGetItemResponse.builder().responses(Map.of(TABLE, items)).build()
+          BatchGetItemResponse.builder().responses(Collections.singletonMap(TABLE, items)).build()
         )
     );
     TransactGetItem get = TransactGetItem
       .builder()
-      .get(Get.builder().tableName(TABLE).key(Map.of("pk", AttributeValue.fromS("1"))).build())
+      .get(Get.builder().tableName(TABLE).key(Collections.singletonMap("pk", AttributeValue.fromS("1"))).build())
       .build();
     assertNamesPosition(
       "Failed to decrypt item at index 1 of the TransactGetItems response: ",
@@ -496,15 +496,15 @@ class DynamoDbEncryptionTransformsTest {
   void aFailedItemOnTheBeaconPathIsNamedByPosition() {
     StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 16, "std4", false, 0);
     SearchInfo search = new SearchInfo(
-      BeaconVersion.of(List.of(beacon)),
-      new LiteralBeaconKeyProvider(Map.of("std4", new byte[64])),
+      BeaconVersion.of(Collections.singletonList(beacon)),
+      new LiteralBeaconKeyProvider(Collections.singletonMap("std4", new byte[64])),
       Optional.empty(),
       new WritePartitions(1, null, "t", "t")
     );
     DynamoDbEncryptionTransforms transforms = rejecting(TAMPERED_ATTEMPTS, search);
-    List<Map<String, AttributeValue>> items = List.of(
-      Map.of("pk", AttributeValue.fromS("1")),
-      Map.of("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))
+    List<Map<String, AttributeValue>> items = Arrays.asList(
+      Collections.singletonMap("pk", AttributeValue.fromS("1")),
+      TestMaps.mapOf("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))
     );
     assertNamesPosition(
       TAMPERED_ATTEMPTS,
@@ -544,7 +544,7 @@ class DynamoDbEncryptionTransformsTest {
             QueryRequest.builder().tableName(TABLE).build(),
             QueryResponse
               .builder()
-              .items(List.of(Map.of("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))))
+              .items(Collections.singletonList(TestMaps.mapOf("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x"))))
               .build()
           )
     );
@@ -568,7 +568,7 @@ class DynamoDbEncryptionTransformsTest {
               GetItemRequest.builder().tableName(TABLE).build(),
               GetItemResponse
                 .builder()
-                .item(Map.of("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x")))
+                .item(TestMaps.mapOf("pk", AttributeValue.fromS("2"), "bad", AttributeValue.fromS("x")))
                 .build()
             )
       )
@@ -586,7 +586,7 @@ class DynamoDbEncryptionTransformsTest {
             Get
               .builder()
               .tableName(TABLE)
-              .key(Map.of("pk", AttributeValue.fromS("1")))
+              .key(Collections.singletonMap("pk", AttributeValue.fromS("1")))
               .build()
           )
           .build()
@@ -611,7 +611,7 @@ class DynamoDbEncryptionTransformsTest {
       .build();
     DynamoDbEncryptionTransforms client = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("signedAttr", CryptoAction.SIGN_ONLY)
+      Collections.singletonMap("signedAttr", CryptoAction.SIGN_ONLY)
     );
     assertThrows(
       UnsupportedRequestException.class,
@@ -628,11 +628,11 @@ class DynamoDbEncryptionTransformsTest {
       .build();
     UpdateItemResponse response = UpdateItemResponse
       .builder()
-      .attributes(Map.of("signedAttr", AttributeValue.fromS("x")))
+      .attributes(Collections.singletonMap("signedAttr", AttributeValue.fromS("x")))
       .build();
     DynamoDbEncryptionTransforms client = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("signedAttr", CryptoAction.SIGN_ONLY)
+      Collections.singletonMap("signedAttr", CryptoAction.SIGN_ONLY)
     );
     assertThrows(
       UnsupportedRequestException.class,
@@ -650,7 +650,7 @@ class DynamoDbEncryptionTransformsTest {
     UpdateItemResponse response = UpdateItemResponse
       .builder()
       .attributes(
-        Map.of(
+        TestMaps.mapOf(
           "a",
           AttributeValue.fromS("x"),
           MARKER,
@@ -670,13 +670,13 @@ class DynamoDbEncryptionTransformsTest {
       .putRequest(
         PutRequest
           .builder()
-          .item(Map.of("a", AttributeValue.fromS("x")))
+          .item(Collections.singletonMap("a", AttributeValue.fromS("x")))
           .build()
       )
       .build();
     BatchWriteItemRequest input = BatchWriteItemRequest
       .builder()
-      .requestItems(Map.of(TABLE, List.of(put)))
+      .requestItems(Collections.singletonMap(TABLE, Collections.singletonList(put)))
       .build();
     BatchWriteItemRequest out = client().batchWriteItemInputTransform(input);
     assertTrue(
@@ -710,7 +710,7 @@ class DynamoDbEncryptionTransformsTest {
         Put
           .builder()
           .tableName(TABLE)
-          .item(Map.of("a", AttributeValue.fromS("x")))
+          .item(Collections.singletonMap("a", AttributeValue.fromS("x")))
           .build()
       )
       .build();
@@ -729,14 +729,12 @@ class DynamoDbEncryptionTransformsTest {
     QueryResponse response = QueryResponse
       .builder()
       .items(
-        List.of(
-          Map.of(
+        Collections.singletonList(TestMaps.mapOf(
             "a",
             AttributeValue.fromS("x"),
             MARKER,
             AttributeValue.fromS("1")
-          )
-        )
+          ))
       )
       .build();
     QueryResponse out = client().queryOutputTransform(original, response);
@@ -781,18 +779,18 @@ class DynamoDbEncryptionTransformsTest {
   void conditionExtractorSkipsAttributeExistsOperand() {
     List<String> attributes = ConditionExpressionParser.extractAttributes(
       "attribute_exists(#a) AND #b = :v",
-      Map.of("#a", "aa", "#b", "bb")
+      TestMaps.mapOf("#a", "aa", "#b", "bb")
     );
-    assertEquals(List.of("bb"), attributes);
+    assertEquals(Collections.singletonList("bb"), attributes);
   }
 
   @Test
   void updateExtractorChopsToRootAndResolvesName() {
     List<String> attributes = UpdateExpressionParser.extractAttributes(
       "SET #a.b = :v",
-      Map.of("#a", "root")
+      Collections.singletonMap("#a", "root")
     );
-    assertEquals(List.of("root"), attributes);
+    assertEquals(Collections.singletonList("root"), attributes);
   }
 
   private static DynamoDbEncryptionTransforms clientWithSearch(
@@ -800,7 +798,7 @@ class DynamoDbEncryptionTransformsTest {
     Map<String, byte[]> keys
   ) {
     SearchInfo search = new SearchInfo(
-      BeaconVersion.of(List.of(beacon)),
+      BeaconVersion.of(Collections.singletonList(beacon)),
       new LiteralBeaconKeyProvider(keys),
       Optional.empty(),
       new WritePartitions(1, null, "t", "t")
@@ -812,11 +810,11 @@ class DynamoDbEncryptionTransformsTest {
       .plaintextOverride(
         PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
       )
-      .attributeActionsOnEncrypt(Map.of())
+      .attributeActionsOnEncrypt(Collections.emptyMap())
       .itemCryptor(new MarkerCryptor())
       .search(search)
       .build();
-    return new DynamoDbEncryptionTransforms(Map.of(TABLE, table), Map.of());
+    return new DynamoDbEncryptionTransforms(Collections.singletonMap(TABLE, table), Collections.emptyMap());
   }
 
   @Test
@@ -824,11 +822,9 @@ class DynamoDbEncryptionTransformsTest {
     byte[] key = new byte[64];
     java.util.Arrays.fill(key, (byte) 7);
     StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 16, "std4", false, 0);
-    Map<String, byte[]> keys = Map.of("std4", key);
-    Map<String, AttributeValue> item = Map.of(
-      "std4",
-      AttributeValue.fromS("alpha")
-    );
+    Map<String, byte[]> keys = Collections.singletonMap("std4", key);
+    Map<String, AttributeValue> item = Collections.singletonMap("std4",
+      AttributeValue.fromS("alpha"));
 
     PutItemRequest out = clientWithSearch(beacon, keys)
       .putItemInputTransform(
@@ -836,7 +832,7 @@ class DynamoDbEncryptionTransformsTest {
       );
 
     String expected = BeaconVersion
-      .of(List.of(beacon))
+      .of(Collections.singletonList(beacon))
       .generateEncryptedBeacons(item, keys, 0)
       .get("aws_dbe_b_std4")
       .s();
@@ -856,12 +852,12 @@ class DynamoDbEncryptionTransformsTest {
       null,
       true
     );
-    PutItemRequest out = clientWithSearch(partOnly, Map.of("po", key))
+    PutItemRequest out = clientWithSearch(partOnly, Collections.singletonMap("po", key))
       .putItemInputTransform(
         PutItemRequest
           .builder()
           .tableName(TABLE)
-          .item(Map.of("po", AttributeValue.fromS("x")))
+          .item(Collections.singletonMap("po", AttributeValue.fromS("x")))
           .build()
       );
 
@@ -874,7 +870,7 @@ class DynamoDbEncryptionTransformsTest {
     GetItemResponse response = GetItemResponse
       .builder()
       .item(
-        Map.of(
+        TestMaps.mapOf(
           "a",
           AttributeValue.fromS("x"),
           "aws_dbe_v_1",
@@ -905,7 +901,7 @@ class DynamoDbEncryptionTransformsTest {
       .builder()
       .tableConfigs(rawAesTable(TABLE), rawAesTable("other_table"))
       .build();
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "secret", AttributeValue.fromS("hidden")
     );
@@ -930,7 +926,7 @@ class DynamoDbEncryptionTransformsTest {
   @Test
   void aTableWithNoLogicalTableNameBindsTheTableName() {
     DynamoDbTableEncryptionConfig table = rawAesTable(TABLE);
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "secret", AttributeValue.fromS("hidden")
     );
@@ -944,7 +940,7 @@ class DynamoDbEncryptionTransformsTest {
     DynamoDbItemEncryptor.Builder reader = DynamoDbItemEncryptor
       .builder()
       .schema(table.schema())
-      .keyring(table.keyring().orElseThrow());
+      .keyring(table.keyring().get());
 
     assertEquals(item, reader.logicalTableName(TABLE).build().decryptItem(written).plaintextItem());
     assertThrowsExactly(
@@ -956,7 +952,7 @@ class DynamoDbEncryptionTransformsTest {
   // Dafny PutItemTransform reaches the item encryptor's attribute-name check (65535 characters).
   @Test
   void putInputRejectsAnAttributeNameOver65535Characters() {
-    String name = "a".repeat(65536);
+    String name = TestStrings.repeat("a", 65536);
     DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
       .builder()
       .tableConfigs(
@@ -964,14 +960,14 @@ class DynamoDbEncryptionTransformsTest {
           .builder()
           .tableName(TABLE)
           .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign(name).build())
-          .keyring(rawAesTable(TABLE).keyring().orElseThrow())
+          .keyring(rawAesTable(TABLE).keyring().get())
           .build()
       )
       .build();
     PutItemRequest put = PutItemRequest
       .builder()
       .tableName(TABLE)
-      .item(Map.of("pk", AttributeValue.fromS("key"), name, AttributeValue.fromS("v")))
+      .item(TestMaps.mapOf("pk", AttributeValue.fromS("key"), name, AttributeValue.fromS("v")))
       .build();
 
     assertEquals(
@@ -986,8 +982,8 @@ class DynamoDbEncryptionTransformsTest {
   // with or without beacons.
   @Test
   void queryAndScanRejectAnExpressionOver4096Characters() {
-    String atLimit = " ".repeat(4096);
-    String overLimit = " ".repeat(4097);
+    String atLimit = TestStrings.repeat(" ", 4096);
+    String overLimit = TestStrings.repeat(" ", 4097);
     QueryRequest keyAtLimit = QueryRequest.builder().tableName(TABLE).keyConditionExpression(atLimit).build();
     QueryRequest filterAtLimit = QueryRequest.builder().tableName(TABLE).filterExpression(atLimit).build();
     ScanRequest scanAtLimit = ScanRequest.builder().tableName(TABLE).filterExpression(atLimit).build();
@@ -1025,8 +1021,8 @@ class DynamoDbEncryptionTransformsTest {
   // decrypting, on the original request, so a request that skipped the input transform fails too.
   @Test
   void queryAndScanOutputsRejectAnExpressionOver4096Characters() {
-    String overLimit = " ".repeat(4097);
-    Map<String, AttributeValue> stored = Map.of(
+    String overLimit = TestStrings.repeat(" ", 4097);
+    Map<String, AttributeValue> stored = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       MARKER, AttributeValue.fromS("1")
     );
@@ -1035,11 +1031,11 @@ class DynamoDbEncryptionTransformsTest {
 
     assertThrowsExactly(
       UnsupportedRequestException.class,
-      () -> client().queryOutputTransform(query, QueryResponse.builder().items(List.of(stored)).build())
+      () -> client().queryOutputTransform(query, QueryResponse.builder().items(Collections.singletonList(stored)).build())
     );
     assertThrowsExactly(
       UnsupportedRequestException.class,
-      () -> client().scanOutputTransform(scan, ScanResponse.builder().items(List.of(stored)).build())
+      () -> client().scanOutputTransform(scan, ScanResponse.builder().items(Collections.singletonList(stored)).build())
     );
   }
 
@@ -1049,12 +1045,12 @@ class DynamoDbEncryptionTransformsTest {
   void queryAndScanWithBeaconsRejectAnExpressionOver4096Characters() {
     DynamoDbEncryptionTransforms client = clientWithSearch(
       StandardBeaconHasher.create("std4", 16, "std4", false, 0),
-      Map.of("std4", new byte[64])
+      Collections.singletonMap("std4", new byte[64])
     );
-    String overLimit = " ".repeat(4097);
+    String overLimit = TestStrings.repeat(" ", 4097);
     QueryRequest query = QueryRequest.builder().tableName(TABLE).filterExpression(overLimit).build();
     ScanRequest scan = ScanRequest.builder().tableName(TABLE).filterExpression(overLimit).build();
-    Map<String, AttributeValue> stored = Map.of(
+    Map<String, AttributeValue> stored = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       MARKER, AttributeValue.fromS("1")
     );
@@ -1073,7 +1069,7 @@ class DynamoDbEncryptionTransformsTest {
       "FilterExpression exceeds maximum length of 4096 characters.",
       assertThrowsExactly(
         UnsupportedRequestException.class,
-        () -> client.queryOutputTransform(query, QueryResponse.builder().items(List.of(stored)).build()),
+        () -> client.queryOutputTransform(query, QueryResponse.builder().items(Collections.singletonList(stored)).build()),
         "query output"
       ).getMessage()
     );
@@ -1081,7 +1077,7 @@ class DynamoDbEncryptionTransformsTest {
       "FilterExpression exceeds maximum length of 4096 characters.",
       assertThrowsExactly(
         UnsupportedRequestException.class,
-        () -> client.scanOutputTransform(scan, ScanResponse.builder().items(List.of(stored)).build()),
+        () -> client.scanOutputTransform(scan, ScanResponse.builder().items(Collections.singletonList(stored)).build()),
         "scan output"
       ).getMessage()
     );
@@ -1097,7 +1093,7 @@ class DynamoDbEncryptionTransformsTest {
         software.amazon.awssdk.services.dynamodb.model.Update
           .builder()
           .tableName(TABLE)
-          .key(Map.of("pk", AttributeValue.fromS("key")))
+          .key(Collections.singletonMap("pk", AttributeValue.fromS("key")))
           .updateExpression("SET signedAttr = :v")
           .build()
       )
@@ -1108,7 +1104,7 @@ class DynamoDbEncryptionTransformsTest {
       .build();
     DynamoDbEncryptionTransforms client = clientWithActions(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,
-      Map.of("signedAttr", CryptoAction.SIGN_ONLY)
+      Collections.singletonMap("signedAttr", CryptoAction.SIGN_ONLY)
     );
 
     UnsupportedRequestException thrown = assertThrowsExactly(

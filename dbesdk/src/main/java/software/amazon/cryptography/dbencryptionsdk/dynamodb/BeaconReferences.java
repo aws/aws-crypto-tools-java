@@ -111,7 +111,7 @@ final class BeaconReferences {
       .ofNullable(listedBeacon(config, sharedName))
       .flatMap(StandardBeacon::style)
       .flatMap(BeaconStyle::sharedWith);
-    if (targetShares.isEmpty()) {
+    if (!targetShares.isPresent()) {
       return;
     }
     String message = sharedName.equals(beacon.name())
@@ -149,7 +149,7 @@ final class BeaconReferences {
   // or report that no encrypted field has the name, which doesn't say the field is missing.
   private static void checkVirtualField(StandardBeacon beacon, BeaconConfig config, Supplier<String> referrer) {
     Optional<VirtualField> field = beacon.virtualField();
-    if (field.isEmpty()) {
+    if (!field.isPresent()) {
       return;
     }
     VirtualField passed = field.get();
@@ -179,12 +179,13 @@ final class BeaconReferences {
     if (listed == null) {
       return;
     }
-    Object passed = part.signedPart().isPresent() ? part.signedPart().get() : part.encryptedPart().orElseThrow();
+    Object passed = part.signedPart().isPresent() ? part.signedPart().get() : part.encryptedPart().get();
     Supplier<String> referrer = () -> "a constructor of compound beacon " + compound.name();
     if (!listed.part().equals(passed)) {
       throw mismatch(referrer, passed, listed.part(), listed.listName(), partDifferences(passed, listed.part()));
     }
-    if (passed instanceof EncryptedPart encrypted) {
+    if (passed instanceof EncryptedPart) {
+      EncryptedPart encrypted = (EncryptedPart) passed;
       // As in checkBeacon: the part matched, but beacon equality leaves the virtual field out.
       checkVirtualField(
         encrypted.beacon(),
@@ -265,11 +266,11 @@ final class BeaconReferences {
   }
 
   private static String partDifferences(Object passed, Object listed) {
-    if (passed instanceof SignedPart p && listed instanceof SignedPart l) {
-      return differences(p, l);
+    if (passed instanceof SignedPart && listed instanceof SignedPart) {
+      return differences((SignedPart) passed, (SignedPart) listed);
     }
-    if (passed instanceof EncryptedPart p && listed instanceof EncryptedPart l) {
-      return differences(p, l);
+    if (passed instanceof EncryptedPart && listed instanceof EncryptedPart) {
+      return differences((EncryptedPart) passed, (EncryptedPart) listed);
     }
     return "kind (" + passed.getClass().getSimpleName() + " vs " + listed.getClass().getSimpleName() + ")";
   }

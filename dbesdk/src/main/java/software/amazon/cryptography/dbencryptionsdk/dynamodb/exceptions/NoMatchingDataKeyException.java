@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.Collections;
 import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.EncryptedDataKeyDescription;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * The keyring found no encrypted data key on the item that it can decrypt, usually because the item
@@ -71,7 +73,7 @@ public final class NoMatchingDataKeyException extends DynamoDbEncryptionExceptio
     extends DynamoDbEncryptionException.BuilderImpl
     implements Builder {
 
-    private List<EncryptedDataKeyDescription> encryptedDataKeys = List.of();
+    private List<EncryptedDataKeyDescription> encryptedDataKeys = Collections.emptyList();
 
     @Override
     public Builder message(String message) {
@@ -111,7 +113,7 @@ public final class NoMatchingDataKeyException extends DynamoDbEncryptionExceptio
 
     @Override
     public Builder encryptedDataKeys(List<EncryptedDataKeyDescription> encryptedDataKeys) {
-      this.encryptedDataKeys = List.copyOf(encryptedDataKeys);
+      this.encryptedDataKeys = ImmutableCopies.list(encryptedDataKeys);
       return this;
     }
 

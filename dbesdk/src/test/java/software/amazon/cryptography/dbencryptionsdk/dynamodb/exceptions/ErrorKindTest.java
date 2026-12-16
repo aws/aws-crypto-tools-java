@@ -12,6 +12,8 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import java.lang.reflect.Modifier;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -37,7 +39,7 @@ class ErrorKindTest {
     Map<ErrorKind, Class<?>> classOfKind = new EnumMap<>(ErrorKind.class);
     for (JavaClass type : new ClassFileImporter()
       .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-      .importPackages(DynamoDbEncryptionException.class.getPackageName())) {
+      .importPackages(DynamoDbEncryptionException.class.getPackage().getName())) {
       Class<?> exceptionClass = type.reflect();
       if (
         !DynamoDbEncryptionException.class.isAssignableFrom(exceptionClass) ||
@@ -57,7 +59,7 @@ class ErrorKindTest {
 
   private static DynamoDbEncryptionException build(Class<?> exceptionClass) throws Exception {
     Object builder = exceptionClass.getMethod("builder").invoke(null);
-    return (DynamoDbEncryptionException) ((DynamoDbEncryptionException.Builder) builder).build();
+    return ((DynamoDbEncryptionException.Builder) builder).build();
   }
 
   // ValidationException -> VALIDATION, NoMatchingDataKeyException -> NO_MATCHING_DATA_KEY.
@@ -94,10 +96,10 @@ class ErrorKindTest {
     assertEquals(Optional.of(RetryKind.THROTTLING), throttled.retryKind());
     assertTrue(throttled.retryable());
     // The builder copies the list it is given.
-    java.util.List<DynamoDbEncryptionException> attempts = new java.util.ArrayList<>(List.of(throttled));
+    java.util.List<DynamoDbEncryptionException> attempts = new java.util.ArrayList<>(Collections.singletonList(throttled));
     ServiceException several = ServiceException.builder().failures(attempts).build();
     attempts.clear();
-    assertEquals(List.of(throttled), several.failures());
+    assertEquals(Collections.singletonList(throttled), several.failures());
   }
 
   // The AWS SDK exception can be the cause or further down the cause chain.
@@ -113,7 +115,7 @@ class ErrorKindTest {
       .build();
     assertEquals(Optional.of("InvalidCiphertextException"), nested.errorCode());
     assertEquals(Optional.of("request-1"), nested.requestId());
-    assertSame(aws, nested.findCause(AwsServiceException.class).orElseThrow());
+    assertSame(aws, nested.findCause(AwsServiceException.class).get());
   }
 
   // An AWS answer with no error details has a request ID but no error code; a client-side SDK
@@ -143,7 +145,7 @@ class ErrorKindTest {
     IllegalArgumentException inner = new IllegalArgumentException("inner");
     outer.initCause(inner);
     InternalException thrown = InternalException.builder().cause(outer).build();
-    assertSame(outer, thrown.findCause(IllegalArgumentException.class).orElseThrow());
+    assertSame(outer, thrown.findCause(IllegalArgumentException.class).get());
 
     // Suppressed exceptions are not searched, in this exception or in its causes.
     IllegalArgumentException cause = new IllegalArgumentException("cause");
@@ -216,7 +218,7 @@ class ErrorKindTest {
       .message("m")
       .service(Service.DYNAMODB)
       .resource(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/set"))
-      .failures(List.of(attempt, other))
+      .failures(Arrays.asList(attempt, other))
       .build();
     assertEquals(Optional.of(Service.KMS), built.service());
     assertEquals(Optional.empty(), built.resource());

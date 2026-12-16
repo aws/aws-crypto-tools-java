@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,6 +22,7 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.ApiCallTimeoutException;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ErrorKind;
@@ -61,7 +63,7 @@ class MultiAttemptKindTest {
     .partitionKeyName("pk")
     .encryptAndSign("secret")
     .build();
-  private static final Map<String, AttributeValue> ITEM = Map.of(
+  private static final Map<String, AttributeValue> ITEM = TestMaps.mapOf(
     "pk", AttributeValue.fromS("key"),
     "secret", AttributeValue.fromS("hidden")
   );
@@ -76,13 +78,13 @@ class MultiAttemptKindTest {
     Keyring reader = MultiKeyring
       .builder()
       .generator(rawAes("other", (byte) 1))
-      .childKeyrings(List.of(rawAes("writer", (byte) 2)))
+      .childKeyrings(Collections.singletonList(rawAes("writer", (byte) 2)))
       .build();
     VerificationFailedException thrown = assertThrowsExactly(
       VerificationFailedException.class,
       () -> encryptor(reader).decryptItem(encrypted)
     );
-    assertEquals(List.of(ErrorKind.NO_MATCHING_DATA_KEY, ErrorKind.VERIFICATION_FAILED), kinds(thrown));
+    assertEquals(Arrays.asList(ErrorKind.NO_MATCHING_DATA_KEY, ErrorKind.VERIFICATION_FAILED), kinds(thrown));
     // The JCE exception AES-GCM threw is in the failed attempt's chain.
     assertInstanceOf(AEADBadTagException.class, thrown.failures().get(1).getCause().getCause());
     assertFalse(thrown.retryable());
@@ -95,7 +97,7 @@ class MultiAttemptKindTest {
       mplService("KMSInternalException", 0, "request-1"),
       mplService("DisabledException", 0, "request-2")
     );
-    assertEquals(List.of(ErrorKind.SERVICE, ErrorKind.SERVICE), kinds(thrown));
+    assertEquals(Arrays.asList(ErrorKind.SERVICE, ErrorKind.SERVICE), kinds(thrown));
     assertEquals(Optional.of("request-1"), thrown.failures().get(0).requestId());
     // The attempts' request IDs and error codes differ, so the thrown exception has none.
     assertEquals(Optional.empty(), thrown.requestId());
@@ -117,7 +119,7 @@ class MultiAttemptKindTest {
       )
     );
     assertEquals(
-      List.of(ErrorKind.RESOURCE_NOT_FOUND, ErrorKind.NO_MATCHING_DATA_KEY, ErrorKind.ACCESS_DENIED),
+      Arrays.asList(ErrorKind.RESOURCE_NOT_FOUND, ErrorKind.NO_MATCHING_DATA_KEY, ErrorKind.ACCESS_DENIED),
       kinds(thrown)
     );
     assertEquals(Optional.of(KmsKeyResource.of(KEY_ARN)), thrown.failures().get(2).resource());
@@ -211,7 +213,7 @@ class MultiAttemptKindTest {
       new IllegalStateException("my keyring", software.amazon.awssdk.core.exception.RetryableException.create("reset")),
       new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("for another key")
     );
-    assertEquals(List.of(ErrorKind.CUSTOM_COMPONENT, ErrorKind.NO_MATCHING_DATA_KEY), kinds(wrapped));
+    assertEquals(Arrays.asList(ErrorKind.CUSTOM_COMPONENT, ErrorKind.NO_MATCHING_DATA_KEY), kinds(wrapped));
     assertFalse(wrapped.retryable());
   }
 
@@ -340,7 +342,7 @@ class MultiAttemptKindTest {
     }
     // An MPL exception's message carries its service, resource, error code and request ID.
     assertEquals(
-      List.of("first", "second", "denied (AWS KMS, KMS key " + KEY.keyId() + ", AccessDeniedException, Request ID: inner)", "third"),
+      Arrays.asList("first", "second", "denied (AWS KMS, KMS key " + KEY.keyId() + ", AccessDeniedException, Request ID: inner)", "third"),
       messages
     );
     DynamoDbEncryptionException attempt = thrown.failures().get(2);
@@ -364,7 +366,7 @@ class MultiAttemptKindTest {
   }
 
   private static software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException attempts(Throwable... failures) {
-    return new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("all attempts failed", List.of(failures));
+    return new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("all attempts failed", Arrays.asList(failures));
   }
 
   private static software.amazon.cryptography.materialproviders.exceptions.ServiceException mplService(

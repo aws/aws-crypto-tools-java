@@ -13,6 +13,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -199,7 +201,7 @@ class MultiTenantKeySourceTest {
   }
 
   private static Map<String, AttributeValue> item(String tenant, String secret) {
-    return Map.of(TENANT, AttributeValue.fromS(tenant), SECRET, AttributeValue.fromS(secret));
+    return TestMaps.mapOf(TENANT, AttributeValue.fromS(tenant), SECRET, AttributeValue.fromS(secret));
   }
 
   private static Map<String, AttributeValue> put(DynamoDbEncryptionTransforms transforms, Map<String, AttributeValue> item) {
@@ -219,7 +221,7 @@ class MultiTenantKeySourceTest {
       .tableName(TABLE)
       .keyConditionExpression(keyCondition)
       .filterExpression(SECRET + " = :s")
-      .expressionAttributeValues(Map.of(":t", AttributeValue.fromS("tenant1"), ":s", AttributeValue.fromS("alpha")));
+      .expressionAttributeValues(TestMaps.mapOf(":t", AttributeValue.fromS("tenant1"), ":s", AttributeValue.fromS("alpha")));
     if (!names.isEmpty()) {
       query.expressionAttributeNames(names);
     }
@@ -309,7 +311,7 @@ class MultiTenantKeySourceTest {
     assertEquals(alphaBeacon("tenant1"), first);
     assertEquals(alphaBeacon("tenant2"), second);
     assertNotEquals(first, second);
-    assertEquals(List.of("tenant1", "tenant2"), keyStore.beaconKeyReads);
+    assertEquals(Arrays.asList("tenant1", "tenant2"), keyStore.beaconKeyReads);
   }
 
   // A key field outside the schema is not written; a signed one is.
@@ -392,7 +394,7 @@ class MultiTenantKeySourceTest {
       () -> put(transforms, item("tenant1", "alpha"))
     );
     assertEquals("In multi-tenant mode, keyProviderId must be aws-kms-hierarchy", e.getMessage());
-    assertEquals(List.of(), keyStore.beaconKeyReads);
+    assertEquals(Collections.emptyList(), keyStore.beaconKeyReads);
   }
 
   @Test
@@ -419,7 +421,7 @@ class MultiTenantKeySourceTest {
     put(transforms, item("tenant2", "alpha"));
     put(transforms, item("tenant1", "beta"));
 
-    assertEquals(List.of("tenant1", "tenant2"), keyStore.beaconKeyReads);
+    assertEquals(Arrays.asList("tenant1", "tenant2"), keyStore.beaconKeyReads);
   }
 
   // --- Query and Scan input ---------------------------------------------------------------------
@@ -428,10 +430,10 @@ class MultiTenantKeySourceTest {
   void aQueryUsesTheBeaconKeyOfTheTenantItNames() {
     TenantKeyStore keyStore = new TenantKeyStore();
 
-    QueryRequest rewritten = tenantTable(keyStore).queryInputTransform(queryForAlpha(TENANT + " = :t", Map.of()));
+    QueryRequest rewritten = tenantTable(keyStore).queryInputTransform(queryForAlpha(TENANT + " = :t", Collections.emptyMap()));
 
     assertEquals(alphaBeacon("tenant1"), rewritten.expressionAttributeValues().get(":s"));
-    assertEquals(List.of("tenant1"), keyStore.beaconKeyReads);
+    assertEquals(Collections.singletonList("tenant1"), keyStore.beaconKeyReads);
   }
 
   // test/DDBSupport.dfy TestMulti: the field may be named through the names map.
@@ -439,7 +441,7 @@ class MultiTenantKeySourceTest {
   void theTenantMayBeNamedThroughTheNamesMap() {
     TenantKeyStore keyStore = new TenantKeyStore();
 
-    QueryRequest rewritten = tenantTable(keyStore).queryInputTransform(queryForAlpha("#t = :t", Map.of("#t", TENANT)));
+    QueryRequest rewritten = tenantTable(keyStore).queryInputTransform(queryForAlpha("#t = :t", Collections.singletonMap("#t", TENANT)));
 
     assertEquals(alphaBeacon("tenant1"), rewritten.expressionAttributeValues().get(":s"));
   }
@@ -451,7 +453,7 @@ class MultiTenantKeySourceTest {
       .builder()
       .tableName(TABLE)
       .filterExpression(SECRET + " = :s")
-      .expressionAttributeValues(Map.of(":s", AttributeValue.fromS("alpha")))
+      .expressionAttributeValues(Collections.singletonMap(":s", AttributeValue.fromS("alpha")))
       .build();
     TenantKeyStore keyStore = new TenantKeyStore();
 
@@ -470,7 +472,7 @@ class MultiTenantKeySourceTest {
       .keyConditionExpression(TENANT + " = :t")
       .filterExpression(TENANT + " = :u OR " + SECRET + " = :s")
       .expressionAttributeValues(
-        Map.of(
+        TestMaps.mapOf(
           ":t", AttributeValue.fromS("tenant1"),
           ":u", AttributeValue.fromS("tenant2"),
           ":s", AttributeValue.fromS("alpha")
@@ -492,7 +494,7 @@ class MultiTenantKeySourceTest {
       .tableName(TABLE)
       .keyConditionExpression(TENANT + " = :t")
       .filterExpression(TENANT + " = :t AND " + SECRET + " = :s")
-      .expressionAttributeValues(Map.of(":t", AttributeValue.fromS("tenant1"), ":s", AttributeValue.fromS("alpha")))
+      .expressionAttributeValues(TestMaps.mapOf(":t", AttributeValue.fromS("tenant1"), ":s", AttributeValue.fromS("alpha")))
       .build();
 
     QueryRequest rewritten = tenantTable(new TenantKeyStore()).queryInputTransform(query);
@@ -508,7 +510,7 @@ class MultiTenantKeySourceTest {
       .builder()
       .tableName(TABLE)
       .filterExpression(SECRET + " = :s AND " + TENANT + " = :x")
-      .expressionAttributeValues(Map.of(":s", AttributeValue.fromS("alpha")))
+      .expressionAttributeValues(Collections.singletonMap(":s", AttributeValue.fromS("alpha")))
       .build();
 
     UnsupportedRequestException e = assertThrowsExactly(
@@ -532,8 +534,8 @@ class MultiTenantKeySourceTest {
       .builder()
       .tableName(TABLE)
       .filterExpression("#c = :c")
-      .expressionAttributeNames(Map.of("#c", "compound"))
-      .expressionAttributeValues(Map.of(":c", AttributeValue.fromS("T-tenant1.S-alpha")))
+      .expressionAttributeNames(Collections.singletonMap("#c", "compound"))
+      .expressionAttributeValues(Collections.singletonMap(":c", AttributeValue.fromS("T-tenant1.S-alpha")))
       .build();
 
     UnsupportedRequestException e = assertThrowsExactly(
@@ -550,14 +552,14 @@ class MultiTenantKeySourceTest {
       .builder()
       .tableName(TABLE)
       .filterExpression(TENANT + " = :t")
-      .expressionAttributeValues(Map.of(":t", AttributeValue.fromN("1")))
+      .expressionAttributeValues(Collections.singletonMap(":t", AttributeValue.fromN("1")))
       .build();
     TenantKeyStore keyStore = new TenantKeyStore();
 
     ScanRequest rewritten = tenantTable(keyStore).scanInputTransform(scan);
 
     assertEquals(TENANT + " = :t", rewritten.filterExpression());
-    assertEquals(List.of(), keyStore.beaconKeyReads);
+    assertEquals(Collections.emptyList(), keyStore.beaconKeyReads);
   }
 
   private static CompoundBeacon tenantSecretCompound(boolean withEncryptedPart) {
@@ -585,12 +587,12 @@ class MultiTenantKeySourceTest {
       .builder()
       .tableName(TABLE)
       .filterExpression("compound = :c")
-      .expressionAttributeValues(Map.of(":c", AttributeValue.fromS("T-tenant1.S-alpha")))
+      .expressionAttributeValues(Collections.singletonMap(":c", AttributeValue.fromS("T-tenant1.S-alpha")))
       .build();
 
     transforms.scanInputTransform(scan);
 
-    assertEquals(List.of("tenant1"), keyStore.beaconKeyReads);
+    assertEquals(Collections.singletonList("tenant1"), keyStore.beaconKeyReads);
   }
 
   // A compound value of signed parts only needs no beacon key, so no tenant either.
@@ -606,7 +608,7 @@ class MultiTenantKeySourceTest {
       .builder()
       .tableName(TABLE)
       .filterExpression("compound = :c")
-      .expressionAttributeValues(Map.of(":c", AttributeValue.fromS("T-tenant1")))
+      .expressionAttributeValues(Collections.singletonMap(":c", AttributeValue.fromS("T-tenant1")))
       .build();
 
     assertEquals(AttributeValue.fromS("T-tenant1"), transforms.scanInputTransform(scan).expressionAttributeValues().get(":c"));
@@ -624,7 +626,7 @@ class MultiTenantKeySourceTest {
       .builder()
       .tableName(TABLE)
       .filterExpression("compound = :c")
-      .expressionAttributeValues(Map.of(":c", AttributeValue.fromS("T-tenant1.S-alpha")))
+      .expressionAttributeValues(Collections.singletonMap(":c", AttributeValue.fromS("T-tenant1.S-alpha")))
       .build();
 
     UnsupportedRequestException e = assertThrowsExactly(
@@ -647,10 +649,10 @@ class MultiTenantKeySourceTest {
 
     ScanResponse response = transforms.scanOutputTransform(
       scanForHintAndAlpha(),
-      ScanResponse.builder().items(mine, theirs).count(2).build()
+      ScanResponse.builder().items(Arrays.asList(mine, theirs)).count(2).build()
     );
 
-    assertEquals(List.of(hinted("tenant1")), response.items());
+    assertEquals(Collections.singletonList(hinted("tenant1")), response.items());
     assertEquals(1, response.count());
   }
 
@@ -675,11 +677,11 @@ class MultiTenantKeySourceTest {
     Map<String, AttributeValue> encrypted = put(transforms, item("tenant1", "alpha"));
 
     QueryResponse response = transforms.queryOutputTransform(
-      queryForAlpha(TENANT + " = :t", Map.of()),
-      QueryResponse.builder().items(encrypted, item("tenant1", "alpha")).build()
+      queryForAlpha(TENANT + " = :t", Collections.emptyMap()),
+      QueryResponse.builder().items(Arrays.asList(encrypted, item("tenant1", "alpha"))).build()
     );
 
-    assertEquals(List.of(item("tenant1", "alpha"), item("tenant1", "alpha")), response.items());
+    assertEquals(Arrays.asList(item("tenant1", "alpha"), item("tenant1", "alpha")), response.items());
   }
 
   // An item written with two data keys (here by a multi keyring) can't be attributed to one tenant.
@@ -694,7 +696,7 @@ class MultiTenantKeySourceTest {
 
     InvalidItemException e = assertThrowsExactly(
       InvalidItemException.class,
-      () -> reader.scanOutputTransform(scanForHintAndAlpha(), ScanResponse.builder().items(twoKeyItem).build())
+      () -> reader.scanOutputTransform(scanForHintAndAlpha(), ScanResponse.builder().items(Collections.singletonList(twoKeyItem)).build())
     );
     assertEquals("Scan result item at index 0 has more than one Encrypted Data Key", e.getMessage());
   }
@@ -707,7 +709,7 @@ class MultiTenantKeySourceTest {
   }
 
   private static Map<String, AttributeValue> hinted(String tenant) {
-    return Map.of(
+    return TestMaps.mapOf(
       TENANT, AttributeValue.fromS(tenant),
       HINT, AttributeValue.fromS("tenant1"),
       SECRET, AttributeValue.fromS("alpha")
@@ -719,7 +721,7 @@ class MultiTenantKeySourceTest {
       .builder()
       .tableName(TABLE)
       .filterExpression(HINT + " = :h AND " + SECRET + " = :s")
-      .expressionAttributeValues(Map.of(":h", AttributeValue.fromS("tenant1"), ":s", AttributeValue.fromS("alpha")))
+      .expressionAttributeValues(TestMaps.mapOf(":h", AttributeValue.fromS("tenant1"), ":s", AttributeValue.fromS("alpha")))
       .build();
   }
 }

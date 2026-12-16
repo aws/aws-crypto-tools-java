@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,57 +110,57 @@ class AttributeResolutionTest {
   }
 
   private static Map<String, AttributeValue> item(String name, AttributeValue value) {
-    return Map.of("pk", AttributeValue.fromS("key"), name, value);
+    return TestMaps.mapOf("pk", AttributeValue.fromS("key"), name, value);
   }
 
   @Test
   void compoundBeaconsArePlaintextPartsJoinedOnTheSeparator() {
     DynamoDbEncryptionTransforms transforms = compoundBeaconExample();
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "inspector_id_last4", AttributeValue.fromS("5678"),
       "unit", AttributeValue.fromS("011899988199")
     );
 
     assertEquals(
-      Map.of("last4UnitCompound", "L-5678.U-011899988199"),
+      Collections.singletonMap("last4UnitCompound", "L-5678.U-011899988199"),
       transforms.resolveCompoundBeacons(TABLE, item)
     );
-    assertEquals(Map.of(), transforms.resolveVirtualFields(TABLE, item));
+    assertEquals(Collections.emptyMap(), transforms.resolveVirtualFields(TABLE, item));
   }
 
   // A boolean source is "true" or "false" (TermLoc.dfy AttrValueToString), so prefix(1) is "t".
   @Test
   void virtualFieldsReadABooleanAsItsText() {
     DynamoDbEncryptionTransforms transforms = virtualBeaconExample();
-    Map<String, AttributeValue> withResult = Map.of(
+    Map<String, AttributeValue> withResult = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "state", AttributeValue.fromS("CA"),
       "hasTestResult", AttributeValue.fromBool(true)
     );
-    Map<String, AttributeValue> withoutResult = Map.of(
+    Map<String, AttributeValue> withoutResult = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "state", AttributeValue.fromS("CA"),
       "hasTestResult", AttributeValue.fromBool(false)
     );
 
-    assertEquals(Map.of("stateAndHasTestResult", "CAt"), transforms.resolveVirtualFields(TABLE, withResult));
-    assertEquals(Map.of("stateAndHasTestResult", "CAf"), transforms.resolveVirtualFields(TABLE, withoutResult));
-    assertEquals(Map.of(), transforms.resolveCompoundBeacons(TABLE, withResult));
+    assertEquals(Collections.singletonMap("stateAndHasTestResult", "CAt"), transforms.resolveVirtualFields(TABLE, withResult));
+    assertEquals(Collections.singletonMap("stateAndHasTestResult", "CAf"), transforms.resolveVirtualFields(TABLE, withoutResult));
+    assertEquals(Collections.emptyMap(), transforms.resolveCompoundBeacons(TABLE, withResult));
   }
 
   // The same conversion feeds the beacon a write stores: a boolean source gets the beacon of its
   // text.
   @Test
   void aBooleanSourceGetsItsBeaconWritten() {
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "state", AttributeValue.fromS("CA"),
       "hasTestResult", AttributeValue.fromBool(true)
     );
 
     // The same virtual field value from string sources: "CA" + prefix(1) of "true".
-    Map<String, AttributeValue> asStrings = Map.of(
+    Map<String, AttributeValue> asStrings = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "state", AttributeValue.fromS("CA"),
       "hasTestResult", AttributeValue.fromS("true")
@@ -183,8 +185,8 @@ class AttributeResolutionTest {
   void numbersAndNullsAreTheirText() {
     DynamoDbEncryptionTransforms transforms = oneVirtualField();
 
-    assertEquals(Map.of("v", "0012.50"), transforms.resolveVirtualFields(TABLE, item("a", AttributeValue.fromN("0012.50"))));
-    assertEquals(Map.of("v", "null"), transforms.resolveVirtualFields(TABLE, item("a", AttributeValue.fromNul(true))));
+    assertEquals(Collections.singletonMap("v", "0012.50"), transforms.resolveVirtualFields(TABLE, item("a", AttributeValue.fromN("0012.50"))));
+    assertEquals(Collections.singletonMap("v", "null"), transforms.resolveVirtualFields(TABLE, item("a", AttributeValue.fromNul(true))));
   }
 
   // Dafny fails the whole ResolveAttributes call, so the compound beacon half fails too.
@@ -200,7 +202,7 @@ class AttributeResolutionTest {
   @Test
   void aListSourceFails() {
     DynamoDbEncryptionTransforms transforms = oneVirtualField();
-    Map<String, AttributeValue> item = item("a", AttributeValue.fromL(List.of(AttributeValue.fromS("x"))));
+    Map<String, AttributeValue> item = item("a", AttributeValue.fromL(Collections.singletonList(AttributeValue.fromS("x"))));
 
     assertThrowsExactly(InvalidItemException.class, () -> transforms.resolveVirtualFields(TABLE, item));
   }
@@ -214,7 +216,7 @@ class AttributeResolutionTest {
   // 16, so no start slot or direction visits them in name order.
   @Test
   void fieldsAndBeaconsAreVisitedInNameOrder() {
-    List<String> names = List.of("t", "r", "h", "g", "f", "e", "c", "a");
+    List<String> names = Arrays.asList("t", "r", "h", "g", "f", "e", "c", "a");
     BeaconConfig.Builder config = beacons();
     List<VirtualField> fields = new ArrayList<>();
     List<StandardBeacon> standard = new ArrayList<>();
@@ -256,11 +258,11 @@ class AttributeResolutionTest {
       .build();
 
     assertEquals(
-      List.of("va", "vc", "ve", "vf", "vg", "vh", "vr", "vt"),
+      Arrays.asList("va", "vc", "ve", "vf", "vg", "vh", "vr", "vt"),
       new ArrayList<>(transforms.resolveVirtualFields(TABLE, item).keySet())
     );
     assertEquals(
-      List.of("ca", "cc", "ce", "cf", "cg", "ch", "cr", "ct"),
+      Arrays.asList("ca", "cc", "ce", "cf", "cg", "ch", "cr", "ct"),
       new ArrayList<>(transforms.resolveCompoundBeacons(TABLE, item).keySet())
     );
   }
@@ -268,14 +270,14 @@ class AttributeResolutionTest {
   // A number part contributes its stored text, as a virtual field does.
   @Test
   void aNumberPartContributesItsText() {
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "inspector_id_last4", AttributeValue.fromS("5678"),
       "unit", AttributeValue.fromN("12")
     );
 
     assertEquals(
-      Map.of("last4UnitCompound", "L-5678.U-12"),
+      Collections.singletonMap("last4UnitCompound", "L-5678.U-12"),
       compoundBeaconExample().resolveCompoundBeacons(TABLE, item)
     );
   }
@@ -301,7 +303,7 @@ class AttributeResolutionTest {
     );
 
     assertEquals(
-      Map.of("flagged", "F-t"),
+      Collections.singletonMap("flagged", "F-t"),
       transforms.resolveCompoundBeacons(TABLE, item("b", AttributeValue.fromBool(true)))
     );
   }
@@ -322,19 +324,19 @@ class AttributeResolutionTest {
     DynamoDbEncryptionTransforms compound = compoundBeaconExample();
     DynamoDbEncryptionTransforms virtual = virtualBeaconExample();
     // "unit" is a required part and "hasTestResult" a virtual part, and both are missing.
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "inspector_id_last4", AttributeValue.fromS("5678"),
       "state", AttributeValue.fromS("CA")
     );
 
-    assertEquals(Map.of(), compound.resolveCompoundBeacons(TABLE, item));
-    assertEquals(Map.of(), virtual.resolveVirtualFields(TABLE, item));
+    assertEquals(Collections.emptyMap(), compound.resolveCompoundBeacons(TABLE, item));
+    assertEquals(Collections.emptyMap(), virtual.resolveVirtualFields(TABLE, item));
   }
 
   @Test
   void aPartValueContainingTheSeparatorFails() {
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "inspector_id_last4", AttributeValue.fromS("56.78"),
       "unit", AttributeValue.fromS("011899988199")
@@ -362,8 +364,8 @@ class AttributeResolutionTest {
       .build();
     Map<String, AttributeValue> item = item("a", AttributeValue.fromS("x"));
 
-    assertEquals(Map.of(), transforms.resolveVirtualFields(TABLE, item));
-    assertEquals(Map.of(), transforms.resolveCompoundBeacons(TABLE, item));
+    assertEquals(Collections.emptyMap(), transforms.resolveVirtualFields(TABLE, item));
+    assertEquals(Collections.emptyMap(), transforms.resolveCompoundBeacons(TABLE, item));
   }
 
   @Test
@@ -371,8 +373,8 @@ class AttributeResolutionTest {
     DynamoDbEncryptionTransforms transforms = oneVirtualField();
     Map<String, AttributeValue> item = item("a", AttributeValue.fromS("x"));
 
-    assertEquals(Map.of(), transforms.resolveVirtualFields("other", item));
-    assertEquals(Map.of(), transforms.resolveCompoundBeacons("other", item));
+    assertEquals(Collections.emptyMap(), transforms.resolveVirtualFields("other", item));
+    assertEquals(Collections.emptyMap(), transforms.resolveCompoundBeacons("other", item));
   }
 
   @Test
@@ -389,7 +391,7 @@ class AttributeResolutionTest {
     Map<String, String> resolved = oneVirtualField().resolveVirtualFields(TABLE, item("a", AttributeValue.fromS("x")));
 
     assertThrowsExactly(UnsupportedOperationException.class, () -> resolved.put("v", "y"));
-    Map<String, AttributeValue> parts = Map.of(
+    Map<String, AttributeValue> parts = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "inspector_id_last4", AttributeValue.fromS("5678"),
       "unit", AttributeValue.fromS("011899988199")

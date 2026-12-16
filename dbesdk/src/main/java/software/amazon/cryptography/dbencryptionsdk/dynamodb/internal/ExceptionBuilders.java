@@ -29,25 +29,44 @@ public final class ExceptionBuilders {
 
   /** A builder for the exception class of {@code kind}. */
   public static DynamoDbEncryptionException.Builder forKind(ErrorKind kind) {
-    return switch (kind) {
-      case VALIDATION -> ValidationException.builder();
-      case INVALID_CONFIGURATION -> InvalidConfigurationException.builder();
-      case UNSUPPORTED_REQUEST -> UnsupportedRequestException.builder();
-      case INVALID_ITEM -> InvalidItemException.builder();
-      case MISSING_ENCRYPTION_ATTRIBUTES -> MissingEncryptionAttributesException.builder();
-      case MALFORMED_HEADER_OR_FOOTER -> MalformedHeaderOrFooterException.builder();
-      case VERIFICATION_FAILED -> VerificationFailedException.builder();
-      case NO_MATCHING_DATA_KEY -> NoMatchingDataKeyException.builder();
-      case INVALID_MATERIALS -> InvalidMaterialsException.builder();
-      case ACCESS_DENIED -> AccessDeniedException.builder();
-      case RESOURCE_NOT_FOUND -> ResourceNotFoundException.builder();
-      case THROTTLING -> ThrottlingException.builder();
-      case SERVICE -> ServiceException.builder();
-      case NO_RESPONSE -> NoResponseException.builder();
-      case CUSTOM_COMPONENT -> CustomComponentException.builder();
-      case SECURITY_PROVIDER -> SecurityProviderException.builder();
-      case INTERNAL -> InternalException.builder();
-    };
+    switch (kind) {
+      case VALIDATION:
+        return ValidationException.builder();
+      case INVALID_CONFIGURATION:
+        return InvalidConfigurationException.builder();
+      case UNSUPPORTED_REQUEST:
+        return UnsupportedRequestException.builder();
+      case INVALID_ITEM:
+        return InvalidItemException.builder();
+      case MISSING_ENCRYPTION_ATTRIBUTES:
+        return MissingEncryptionAttributesException.builder();
+      case MALFORMED_HEADER_OR_FOOTER:
+        return MalformedHeaderOrFooterException.builder();
+      case VERIFICATION_FAILED:
+        return VerificationFailedException.builder();
+      case NO_MATCHING_DATA_KEY:
+        return NoMatchingDataKeyException.builder();
+      case INVALID_MATERIALS:
+        return InvalidMaterialsException.builder();
+      case ACCESS_DENIED:
+        return AccessDeniedException.builder();
+      case RESOURCE_NOT_FOUND:
+        return ResourceNotFoundException.builder();
+      case THROTTLING:
+        return ThrottlingException.builder();
+      case SERVICE:
+        return ServiceException.builder();
+      case NO_RESPONSE:
+        return NoResponseException.builder();
+      case CUSTOM_COMPONENT:
+        return CustomComponentException.builder();
+      case SECURITY_PROVIDER:
+        return SecurityProviderException.builder();
+      case INTERNAL:
+        return InternalException.builder();
+      default:
+        throw new IllegalStateException("Unexpected value: " + kind);
+    }
   }
 
   /**
@@ -62,8 +81,10 @@ public final class ExceptionBuilders {
     DynamoDbEncryptionException failure,
     String context
   ) {
-    DynamoDbEncryptionException.Builder builder = failure instanceof NoMatchingDataKeyException noMatch
-      ? NoMatchingDataKeyException.builder().encryptedDataKeys(noMatch.encryptedDataKeys())
+    DynamoDbEncryptionException.Builder builder = failure instanceof NoMatchingDataKeyException
+      ? NoMatchingDataKeyException
+        .builder()
+        .encryptedDataKeys(((NoMatchingDataKeyException) failure).encryptedDataKeys())
       : forKind(failure.kind());
     return builder
       .message(context + failure.getMessage())

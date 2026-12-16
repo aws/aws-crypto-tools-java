@@ -155,7 +155,11 @@ public final class FloatCompare {
   }
 
   private static String appendZeros(String x, int newLength) {
-    return x + "0".repeat(newLength - x.length());
+    StringBuilder padded = new StringBuilder(newLength).append(x);
+    while (padded.length() < newLength) {
+      padded.append('0');
+    }
+    return padded.toString();
   }
 
   // Base-10 parse, skipping leading whitespace (code units <= ' ') and honoring a leading

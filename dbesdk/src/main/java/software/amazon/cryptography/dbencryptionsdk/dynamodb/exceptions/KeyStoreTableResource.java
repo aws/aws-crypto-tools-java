@@ -5,7 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 import java.util.Objects;
 
 /** The DynamoDB table that holds a key store. */
-public final class KeyStoreTableResource implements Resource {
+public final class KeyStoreTableResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 
@@ -27,7 +27,7 @@ public final class KeyStoreTableResource implements Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof KeyStoreTableResource that && name.equals(that.name);
+    return other instanceof KeyStoreTableResource && name.equals(((KeyStoreTableResource) other).name);
   }
 
   @Override

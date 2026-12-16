@@ -9,7 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -153,7 +154,7 @@ class StandardBeaconHasherTest {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "std4");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 24, "std4", false, 0);
     Optional<AttributeValue> result = beacon.getHash(
-      Map.of("std4", AttributeValue.fromS("abc")),
+      Collections.singletonMap("std4", AttributeValue.fromS("abc")),
       key,
       0
     );
@@ -166,10 +167,8 @@ class StandardBeaconHasherTest {
     // the located value's bytes to the hash unchanged.
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "std4");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 24, "a.b", false, 0);
-    Map<String, AttributeValue> item = Map.of(
-      "a",
-      AttributeValue.fromM(Map.of("b", AttributeValue.fromS("abc")))
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
+      AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("abc"))));
     assertEquals(
       Optional.of(AttributeValue.fromS("0e9064")),
       beacon.getHash(item, key, 0)
@@ -180,7 +179,7 @@ class StandardBeaconHasherTest {
   void getHashOfAbsentFieldIsEmpty() {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "std4");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 24, "std4", false, 0);
-    assertEquals(Optional.empty(), beacon.getHash(Map.of(), key, 0));
+    assertEquals(Optional.empty(), beacon.getHash(Collections.emptyMap(), key, 0));
   }
 
   @Test
@@ -200,12 +199,12 @@ class StandardBeaconHasherTest {
       0
     );
     Optional<AttributeValue> result = beacon.getHash(
-      Map.of("s", AttributeValue.fromSs(List.of("abc", "xyz"))),
+      Collections.singletonMap("s", AttributeValue.fromSs(Arrays.asList("abc", "xyz"))),
       key,
       0
     );
     assertEquals(
-      Optional.of(AttributeValue.fromSs(List.of(first, second))),
+      Optional.of(AttributeValue.fromSs(Arrays.asList(first, second))),
       result
     );
   }
@@ -218,7 +217,7 @@ class StandardBeaconHasherTest {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "setd");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("setd", 1, "s", true, 0);
     Optional<AttributeValue> result = beacon.getHash(
-      Map.of("s", AttributeValue.fromSs(List.of("a", "b", "c"))),
+      Collections.singletonMap("s", AttributeValue.fromSs(Arrays.asList("a", "b", "c"))),
       key,
       0
     );
@@ -230,10 +229,8 @@ class StandardBeaconHasherTest {
   void getHashOfSetBeaconOverNonSetValueFails() {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "setb");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("setb", 32, "s", true, 0);
-    Map<String, AttributeValue> item = Map.of(
-      "s",
-      AttributeValue.fromS("notaset")
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("s",
+      AttributeValue.fromS("notaset"));
     assertThrows(InvalidItemException.class, () -> beacon.getHash(item, key, 0));
   }
 
@@ -246,7 +243,7 @@ class StandardBeaconHasherTest {
     StandardBeaconHasher beacon = StandardBeaconHasher.create("setb", 32, "s", true, 0);
     assertEquals(
       AttributeValue.Type.SS,
-      beacon.getBeaconValue(AttributeValue.fromSs(List.of("abc")), key, false, 0).type()
+      beacon.getBeaconValue(AttributeValue.fromSs(Collections.singletonList("abc")), key, false, 0).type()
     );
 
     UnsupportedRequestException notASet = assertThrowsExactly(
@@ -266,6 +263,6 @@ class StandardBeaconHasherTest {
   void getHashOfAbsentSetFieldIsEmpty() {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "setb");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("setb", 32, "s", true, 0);
-    assertEquals(Optional.empty(), beacon.getHash(Map.of(), key, 0));
+    assertEquals(Optional.empty(), beacon.getHash(Collections.emptyMap(), key, 0));
   }
 }

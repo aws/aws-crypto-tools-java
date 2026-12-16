@@ -11,28 +11,22 @@ import java.util.Objects;
  * <p>Positions may be negative, counting from the end: {@code -1} is the last character (or
  * segment).
  */
-public sealed interface VirtualTransform
-  permits
-    VirtualTransform.Upper,
-    VirtualTransform.Lower,
-    VirtualTransform.Insert,
-    VirtualTransform.Prefix,
-    VirtualTransform.Suffix,
-    VirtualTransform.Substring,
-    VirtualTransform.Segment,
-    VirtualTransform.Segments {
+public abstract class VirtualTransform {
+  // Package-private: the subtypes in this package are the only ones.
+  VirtualTransform() {}
+
   /** ASCII {@code a}-{@code z} become upper case; other characters are unchanged. */
-  static VirtualTransform upper() {
+  public static VirtualTransform upper() {
     return new Upper();
   }
 
   /** ASCII {@code A}-{@code Z} become lower case; other characters are unchanged. */
-  static VirtualTransform lower() {
+  public static VirtualTransform lower() {
     return new Lower();
   }
 
   /** Appends {@code literal}. */
-  static VirtualTransform insert(String literal) {
+  public static VirtualTransform insert(String literal) {
     return new Insert(literal);
   }
 
@@ -40,7 +34,7 @@ public sealed interface VirtualTransform
    * The first {@code length} characters, or all but the last {@code -length} when negative;
    * {@code prefix(-1)} drops the last character.
    */
-  static VirtualTransform prefix(int length) {
+  public static VirtualTransform prefix(int length) {
     return new Prefix(length);
   }
 
@@ -48,12 +42,12 @@ public sealed interface VirtualTransform
    * The last {@code length} characters, or all but the first {@code -length} when negative;
    * {@code suffix(-1)} drops the first character.
    */
-  static VirtualTransform suffix(int length) {
+  public static VirtualTransform suffix(int length) {
     return new Suffix(length);
   }
 
   /** The characters from {@code low}, inclusive, to {@code high}, exclusive. */
-  static VirtualTransform substring(int low, int high) {
+  public static VirtualTransform substring(int low, int high) {
     return new Substring(low, high);
   }
 
@@ -61,7 +55,7 @@ public sealed interface VirtualTransform
    * Splits on {@code split} and keeps the segment at {@code index}: {@code 0} is the text before
    * the first {@code split}, {@code -1} the text after the last. Out of range gives "".
    */
-  static VirtualTransform segment(char split, int index) {
+  public static VirtualTransform segment(char split, int index) {
     return new Segment(split, index);
   }
 
@@ -69,14 +63,14 @@ public sealed interface VirtualTransform
    * Splits on {@code split} and keeps the segments from {@code low}, inclusive, to {@code high},
    * exclusive, joined with {@code split}.
    */
-  static VirtualTransform segments(char split, int low, int high) {
+  public static VirtualTransform segments(char split, int low, int high) {
     return new Segments(split, low, high);
   }
 
   /** See {@link VirtualTransform#upper()}. */
-  static final class Upper implements VirtualTransform {
+  public static final class Upper extends VirtualTransform {
 
-    Upper() {
+    public Upper() {
     }
 
     @Override
@@ -102,9 +96,9 @@ public sealed interface VirtualTransform
   }
 
   /** See {@link VirtualTransform#lower()}. */
-  static final class Lower implements VirtualTransform {
+  public static final class Lower extends VirtualTransform {
 
-    Lower() {
+    public Lower() {
     }
 
     @Override
@@ -130,7 +124,7 @@ public sealed interface VirtualTransform
   }
 
   /** See {@link VirtualTransform#insert(String)}. */
-  static final class Insert implements VirtualTransform {
+  public static final class Insert extends VirtualTransform {
     private final String literal;
 
     public Insert(String literal) {
@@ -166,10 +160,10 @@ public sealed interface VirtualTransform
   }
 
   /** See {@link VirtualTransform#prefix(int)}. */
-  static final class Prefix implements VirtualTransform {
+  public static final class Prefix extends VirtualTransform {
     private final int length;
 
-    Prefix(int length) {
+    public Prefix(int length) {
       this.length = length;
     }
 
@@ -201,10 +195,10 @@ public sealed interface VirtualTransform
   }
 
   /** See {@link VirtualTransform#suffix(int)}. */
-  static final class Suffix implements VirtualTransform {
+  public static final class Suffix extends VirtualTransform {
     private final int length;
 
-    Suffix(int length) {
+    public Suffix(int length) {
       this.length = length;
     }
 
@@ -236,11 +230,11 @@ public sealed interface VirtualTransform
   }
 
   /** See {@link VirtualTransform#substring(int, int)}. */
-  static final class Substring implements VirtualTransform {
+  public static final class Substring extends VirtualTransform {
     private final int low;
     private final int high;
 
-    Substring(int low, int high) {
+    public Substring(int low, int high) {
       this.low = low;
       this.high = high;
     }
@@ -277,11 +271,11 @@ public sealed interface VirtualTransform
   }
 
   /** See {@link VirtualTransform#segment(char, int)}. */
-  static final class Segment implements VirtualTransform {
+  public static final class Segment extends VirtualTransform {
     private final char split;
     private final int index;
 
-    Segment(char split, int index) {
+    public Segment(char split, int index) {
       this.split = split;
       this.index = index;
     }
@@ -318,12 +312,12 @@ public sealed interface VirtualTransform
   }
 
   /** See {@link VirtualTransform#segments(char, int, int)}. */
-  static final class Segments implements VirtualTransform {
+  public static final class Segments extends VirtualTransform {
     private final char split;
     private final int low;
     private final int high;
 
-    Segments(char split, int low, int high) {
+    public Segments(char split, int low, int high) {
       this.split = split;
       this.low = low;
       this.high = high;

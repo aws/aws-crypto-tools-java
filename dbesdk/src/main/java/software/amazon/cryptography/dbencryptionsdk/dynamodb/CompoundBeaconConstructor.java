@@ -5,6 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 import java.util.Arrays;
 import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * One way to build a {@link CompoundBeacon}'s value: its parts, in the order they are written. A
@@ -27,7 +28,7 @@ public final class CompoundBeaconConstructor {
 
   /** As {@link #of(CompoundBeaconConstructorPart...)}. */
   public static CompoundBeaconConstructor of(List<CompoundBeaconConstructorPart> parts) {
-    return new CompoundBeaconConstructor(List.copyOf(Required.nonEmpty(parts, "parts")));
+    return new CompoundBeaconConstructor(ImmutableCopies.list(Required.nonEmpty(parts, "parts")));
   }
 
   /** The parts, in order. Unmodifiable. */
@@ -38,7 +39,7 @@ public final class CompoundBeaconConstructor {
   /** Equal when the parts are equal, in order. */
   @Override
   public boolean equals(Object o) {
-    return this == o || (o instanceof CompoundBeaconConstructor other && parts.equals(other.parts));
+    return this == o || (o instanceof CompoundBeaconConstructor && parts.equals(((CompoundBeaconConstructor) o).parts));
   }
 
   @Override

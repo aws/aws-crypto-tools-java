@@ -98,9 +98,10 @@ public final class BeaconKeySource {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof BeaconKeySource other)) {
+    if (!(o instanceof BeaconKeySource)) {
       return false;
     }
+    BeaconKeySource other = (BeaconKeySource) o;
     return (
       Objects.equals(beaconKeyId, other.beaconKeyId) &&
       Objects.equals(beaconKeyFieldName, other.beaconKeyFieldName) &&

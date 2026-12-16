@@ -9,10 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 class BeaconVersionTest {
@@ -36,13 +38,13 @@ class BeaconVersionTest {
     // derivation+primitive: the aws_dbe_b_ values must equal the test/Beacon.dfy goldens
     // (base key [1,2,3,4,5]); location defaults to the beacon name, so each reads its own attribute.
     BeaconVersion version = BeaconVersion.of(
-      List.of(
+      Arrays.asList(
         StandardBeaconHasher.create("std2", 24, "std2", false, 0),
         StandardBeaconHasher.create("Name", 32, "Name", false, 0),
         StandardBeaconHasher.create("std4", 24, "std4", false, 0)
       )
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "std2",
       AttributeValue.fromN("1.23"),
       "Name",
@@ -66,12 +68,12 @@ class BeaconVersionTest {
   void sharedBeaconMatchesTheBeaconItSharesWith() {
     // alias shares first's key, reads its own (equal) value -> same beacon value.
     BeaconVersion shared = BeaconVersion.of(
-      List.of(
+      Arrays.asList(
         StandardBeaconHasher.create("first", 10, "first", false, 0),
         StandardBeaconHasher.create("alias", 10, "alias", false, 0, "first", false)
       )
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "first",
       AttributeValue.fromS("john"),
       "alias",
@@ -90,12 +92,12 @@ class BeaconVersionTest {
   void independentBeaconsOnEqualValuesDiffer() {
     // Control for the shared case: distinct per-name keys -> distinct beacons.
     BeaconVersion independent = BeaconVersion.of(
-      List.of(
+      Arrays.asList(
         StandardBeaconHasher.create("first", 10, "first", false, 0),
         StandardBeaconHasher.create("alias", 10, "alias", false, 0)
       )
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "first",
       AttributeValue.fromS("john"),
       "alias",
@@ -113,12 +115,12 @@ class BeaconVersionTest {
   @Test
   void partOnlyBeaconIsNotWritten() {
     BeaconVersion version = BeaconVersion.of(
-      List.of(
+      Arrays.asList(
         StandardBeaconHasher.create("part", 10, "part", false, 0, null, true),
         StandardBeaconHasher.create("plain", 10, "plain", false, 0)
       )
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "part",
       AttributeValue.fromS("x"),
       "plain",
@@ -134,15 +136,13 @@ class BeaconVersionTest {
   @Test
   void absentSourceFieldProducesNoBeacon() {
     BeaconVersion version = BeaconVersion.of(
-      List.of(
+      Arrays.asList(
         StandardBeaconHasher.create("present", 10, "present", false, 0),
         StandardBeaconHasher.create("missing", 10, "missing", false, 0)
       )
     );
-    Map<String, AttributeValue> item = Map.of(
-      "present",
-      AttributeValue.fromS("here")
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("present",
+      AttributeValue.fromS("here"));
 
     Map<String, AttributeValue> beacons = generate(version, item);
 
@@ -156,7 +156,7 @@ class BeaconVersionTest {
       InvalidConfigurationException.class,
       () ->
         BeaconVersion.of(
-          List.of(
+          Arrays.asList(
             StandardBeaconHasher.create("dup", 10, "dup", false, 0),
             StandardBeaconHasher.create("dup", 12, "dup", false, 0)
           )
@@ -182,17 +182,17 @@ class BeaconVersionTest {
     CompoundBeaconAssembler comp = CompoundBeaconAssembler.create(
       "comp",
       '.',
-      List.of(
+      Arrays.asList(
         new BeaconPart.Signed("S_", "sig", TerminalLocation.make("s")),
         new BeaconPart.Encrypted("E_", encBeacon)
       ),
-      List.of()
+      Collections.emptyList()
     );
     BeaconVersion version = BeaconVersion.create(
-      List.of(new Beacon.Standard(encBeacon), new Beacon.Compound(comp)),
-      Map.of()
+      Arrays.asList(new Beacon.Standard(encBeacon), new Beacon.Compound(comp)),
+      Collections.emptyMap()
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "s",
       AttributeValue.fromS("foo"),
       "e",
@@ -229,17 +229,17 @@ class BeaconVersionTest {
     CompoundBeaconAssembler signedCompoundBeacon = CompoundBeaconAssembler.create(
       "sigComp",
       '.',
-      List.of(
+      Arrays.asList(
         new BeaconPart.Signed("F_", "fn", TerminalLocation.make("fn")),
         new BeaconPart.Signed("L_", "ln", TerminalLocation.make("ln"))
       ),
-      List.of()
+      Collections.emptyList()
     );
     BeaconVersion version = BeaconVersion.create(
-      List.of(new Beacon.Compound(signedCompoundBeacon)),
-      Map.of()
+      Collections.singletonList(new Beacon.Compound(signedCompoundBeacon)),
+      Collections.emptyMap()
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "fn",
       AttributeValue.fromS("john"),
       "ln",
@@ -248,13 +248,13 @@ class BeaconVersionTest {
 
     Map<String, AttributeValue> signed = version.generateSignedBeacons(item, 0);
     assertEquals(
-      Map.of("sigComp", AttributeValue.fromS("F_john.L_doe")),
+      Collections.singletonMap("sigComp", AttributeValue.fromS("F_john.L_doe")),
       signed
     );
 
     Map<String, AttributeValue> encrypted = version.generateEncryptedBeacons(
       item,
-      Map.of(),
+      Collections.emptyMap(),
       0
     );
     assertTrue(encrypted.isEmpty());
@@ -266,17 +266,17 @@ class BeaconVersionTest {
     // the field's concatenated value (VirtToBytes), not the located attribute's bytes.
     VirtualFieldEvaluator full = VirtualFieldEvaluator.create(
       "full",
-      List.of(
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("first"), List.of()),
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("last"), List.of())
+      Arrays.asList(
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("first"), Collections.emptyList()),
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("last"), Collections.emptyList())
       )
     );
     StandardBeaconHasher beacon = StandardBeaconHasher.create("full", 24, "full", false, 0);
     BeaconVersion version = BeaconVersion.create(
-      List.of(new Beacon.Standard(beacon)),
-      Map.of("full", full)
+      Collections.singletonList(new Beacon.Standard(beacon)),
+      Collections.singletonMap("full", full)
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "first",
       AttributeValue.fromS("John"),
       "last",
@@ -320,23 +320,23 @@ class BeaconVersionTest {
     CompoundBeaconAssembler comp = CompoundBeaconAssembler.create(
       "comp",
       '.',
-      List.of(
+      Arrays.asList(
         new BeaconPart.Signed("S_", "sg", TerminalLocation.make("sg")),
         new BeaconPart.Encrypted("E_", encPart)
       ),
-      List.of()
+      Collections.emptyList()
     );
     BeaconVersion version = BeaconVersion.create(
-      List.of(
+      Arrays.asList(
         new Beacon.Standard(
           StandardBeaconHasher.create("color", 10, "color", false, 0)
         ),
         new Beacon.Standard(encPart),
         new Beacon.Compound(comp)
       ),
-      Map.of()
+      Collections.emptyMap()
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "color",
       AttributeValue.fromS("red"),
       "sg",
@@ -371,31 +371,31 @@ class BeaconVersionTest {
     CompoundBeaconAssembler signedComp = CompoundBeaconAssembler.create(
       "sig",
       '.',
-      List.of(
+      Arrays.asList(
         new BeaconPart.Signed("F_", "fn", TerminalLocation.make("fn")),
         new BeaconPart.Signed("L_", "ln", TerminalLocation.make("ln"))
       ),
-      List.of()
+      Collections.emptyList()
     );
     CompoundBeaconAssembler encryptedComp = CompoundBeaconAssembler.create(
       "enc",
       '.',
-      List.of(
+      Arrays.asList(
         new BeaconPart.Signed("S_", "sg", TerminalLocation.make("sg")),
         new BeaconPart.Encrypted("E_", partBeacon)
       ),
-      List.of()
+      Collections.emptyList()
     );
     BeaconVersion version = BeaconVersion.create(
-      List.of(
+      Arrays.asList(
         new Beacon.Standard(StandardBeaconHasher.create("s", 24, "s", false, 0)),
         new Beacon.Standard(partBeacon),
         new Beacon.Compound(signedComp),
         new Beacon.Compound(encryptedComp)
       ),
-      Map.of()
+      Collections.emptyMap()
     );
 
-    assertEquals(List.of("sig"), version.listSignedBeacons());
+    assertEquals(Collections.singletonList("sig"), version.listSignedBeacons());
   }
 }

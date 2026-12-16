@@ -13,6 +13,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * A beacon version's write-path assembly (SearchInfo.dfy {@code BeaconVersion}): given an
@@ -66,15 +67,16 @@ public final class BeaconVersion {
     this.encryptedFields = encryptedFields;
     List<VirtualFieldEvaluator> fields = new ArrayList<>(virtualFields.values());
     fields.sort(Comparator.comparing(VirtualFieldEvaluator::name));
-    this.virtualFieldsByName = List.copyOf(fields);
+    this.virtualFieldsByName = ImmutableCopies.list(fields);
     List<CompoundBeaconAssembler> compounds = new ArrayList<>();
     for (Beacon beacon : beacons) {
-      if (beacon instanceof Beacon.Compound compound) {
+      if (beacon instanceof Beacon.Compound) {
+        Beacon.Compound compound = (Beacon.Compound) beacon;
         compounds.add(compound.beacon());
       }
     }
     compounds.sort(Comparator.comparing(CompoundBeaconAssembler::name));
-    this.compoundBeaconsByName = List.copyOf(compounds);
+    this.compoundBeaconsByName = ImmutableCopies.list(compounds);
   }
 
   /**
@@ -88,7 +90,7 @@ public final class BeaconVersion {
     for (StandardBeaconHasher beacon : standardBeacons) {
       wrapped.add(new Beacon.Standard(beacon));
     }
-    return create(wrapped, Map.of());
+    return create(wrapped, Collections.emptyMap());
   }
 
   /**
@@ -102,7 +104,7 @@ public final class BeaconVersion {
     List<Beacon> beacons,
     Map<String, VirtualFieldEvaluator> virtualFields
   ) {
-    return create(beacons, virtualFields, Set.of());
+    return create(beacons, virtualFields, Collections.emptySet());
   }
 
   /**
@@ -133,11 +135,11 @@ public final class BeaconVersion {
       }
     }
     return new BeaconVersion(
-      List.copyOf(beacons),
-      Map.copyOf(byName),
-      Map.copyOf(virtualFields),
-      List.copyOf(standardNames),
-      Set.copyOf(encryptedFields)
+      ImmutableCopies.list(beacons),
+      ImmutableCopies.map(byName),
+      ImmutableCopies.map(virtualFields),
+      ImmutableCopies.list(standardNames),
+      ImmutableCopies.set(encryptedFields)
     );
   }
 
@@ -290,10 +292,15 @@ public final class BeaconVersion {
   }
 
   private static boolean kindMatches(Kind kind, Beacon beacon) {
-    return switch (kind) {
-      case SIGNED -> !beacon.isEncrypted();
-      case ENCRYPTED -> beacon.isEncrypted();
-      case ANY -> true;
-    };
+    switch (kind) {
+      case SIGNED:
+        return !beacon.isEncrypted();
+      case ENCRYPTED:
+        return beacon.isEncrypted();
+      case ANY:
+        return true;
+      default:
+        throw new IllegalStateException("Unexpected value: " + kind);
+    }
   }
 }

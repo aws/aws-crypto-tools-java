@@ -7,11 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
@@ -27,16 +28,16 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(signed("P_", "p"), signed("S_", "s")),
-      List.of()
+      Arrays.asList(signed("P_", "p"), signed("S_", "s")),
+      Collections.emptyList()
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "p",
       AttributeValue.fromS("x"),
       "s",
       AttributeValue.fromS("y")
     );
-    assertEquals(Optional.of("P_x.S_y"), cb.getValue(item, Map.of(), null, 0));
+    assertEquals(Optional.of("P_x.S_y"), cb.getValue(item, Collections.emptyMap(), null, 0));
   }
 
   @Test
@@ -46,14 +47,14 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(enc),
-      List.of()
+      Collections.singletonList(enc),
+      Collections.emptyList()
     );
     byte[] key = new byte[32];
     Arrays.fill(key, (byte) 9);
-    Map<String, AttributeValue> item = Map.of("e", AttributeValue.fromS("val"));
+    Map<String, AttributeValue> item = Collections.singletonMap("e", AttributeValue.fromS("val"));
 
-    Optional<String> value = cb.getValue(item, Map.of(), Map.of("e", key), 0);
+    Optional<String> value = cb.getValue(item, Collections.emptyMap(), Collections.singletonMap("e", key), 0);
 
     String expectedHash = beacon.hash(
       "val".getBytes(StandardCharsets.UTF_8),
@@ -70,17 +71,17 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(p, s),
-      List.of(
-        List.of(
+      Arrays.asList(p, s),
+      Arrays.asList(
+        Arrays.asList(
           new CompoundBeaconAssembler.ConstructorPart(p, true),
           new CompoundBeaconAssembler.ConstructorPart(s, true)
         ),
-        List.of(new CompoundBeaconAssembler.ConstructorPart(p, true))
+        Collections.singletonList(new CompoundBeaconAssembler.ConstructorPart(p, true))
       )
     );
-    Map<String, AttributeValue> item = Map.of("p", AttributeValue.fromS("x"));
-    assertEquals(Optional.of("P_x"), cb.getValue(item, Map.of(), null, 0));
+    Map<String, AttributeValue> item = Collections.singletonMap("p", AttributeValue.fromS("x"));
+    assertEquals(Optional.of("P_x"), cb.getValue(item, Collections.emptyMap(), null, 0));
   }
 
   @Test
@@ -90,16 +91,14 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(p, s),
-      List.of(
-        List.of(
+      Arrays.asList(p, s),
+      Collections.singletonList(Arrays.asList(
           new CompoundBeaconAssembler.ConstructorPart(p, true),
           new CompoundBeaconAssembler.ConstructorPart(s, false)
-        )
-      )
+        ))
     );
-    Map<String, AttributeValue> item = Map.of("p", AttributeValue.fromS("x"));
-    assertEquals(Optional.of("P_x"), cb.getValue(item, Map.of(), null, 0));
+    Map<String, AttributeValue> item = Collections.singletonMap("p", AttributeValue.fromS("x"));
+    assertEquals(Optional.of("P_x"), cb.getValue(item, Collections.emptyMap(), null, 0));
   }
 
   @Test
@@ -107,16 +106,14 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(signed("P_", "p")),
-      List.of()
+      Collections.singletonList(signed("P_", "p")),
+      Collections.emptyList()
     );
-    Map<String, AttributeValue> item = Map.of(
-      "p",
-      AttributeValue.fromS("has.dot")
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("p",
+      AttributeValue.fromS("has.dot"));
     assertThrows(
       InvalidItemException.class,
-      () -> cb.getValue(item, Map.of(), null, 0)
+      () -> cb.getValue(item, Collections.emptyMap(), null, 0)
     );
   }
 
@@ -126,7 +123,7 @@ class CompoundBeaconAssemblerTest {
     BeaconPart b = signed("P_X", "b");
     assertThrows(
       InvalidConfigurationException.class,
-      () -> CompoundBeaconAssembler.create("cb", '.', List.of(a, b), List.of())
+      () -> CompoundBeaconAssembler.create("cb", '.', Arrays.asList(a, b), Collections.emptyList())
     );
   }
 
@@ -138,26 +135,26 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(s, enc),
-      List.of()
+      Arrays.asList(s, enc),
+      Collections.emptyList()
     );
     byte[] key = new byte[32];
     Arrays.fill(key, (byte) 9);
-    Map<String, byte[]> keys = Map.of("e", key);
+    Map<String, byte[]> keys = Collections.singletonMap("e", key);
 
     String written = cb
       .getValue(
-        Map.of(
+        TestMaps.mapOf(
           "s",
           AttributeValue.fromS("foo"),
           "e",
           AttributeValue.fromS("bar")
         ),
-        Map.of(),
+        Collections.emptyMap(),
         keys,
         0
       )
-      .orElseThrow();
+      .get();
     AttributeValue queried = cb.getBeaconValue(
       AttributeValue.fromS("S_foo.E_bar"),
       new MaybeKeyMap.Keys(keys),
@@ -174,11 +171,11 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(signed("S_", "s"), new BeaconPart.Encrypted("E_", beacon)),
-      List.of()
+      Arrays.asList(signed("S_", "s"), new BeaconPart.Encrypted("E_", beacon)),
+      Collections.emptyList()
     );
     byte[] key = new byte[32];
-    Map<String, byte[]> keys = Map.of("e", key);
+    Map<String, byte[]> keys = Collections.singletonMap("e", key);
 
     AttributeValue queried = cb.getBeaconValue(
       AttributeValue.fromS("S_foo.E_"),
@@ -195,8 +192,8 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(signed("S_", "s")),
-      List.of()
+      Collections.singletonList(signed("S_", "s")),
+      Collections.emptyList()
     );
     assertThrows(UnsupportedRequestException.class, () -> cb.findPart("Z_x"));
   }
@@ -205,19 +202,19 @@ class CompoundBeaconAssemblerTest {
   void getFieldsFlattensPartsExpandingVirtualFields() {
     VirtualFieldEvaluator vf = VirtualFieldEvaluator.create(
       "v",
-      List.of(
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("x"), List.of()),
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("y"), List.of())
+      Arrays.asList(
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("x"), Collections.emptyList()),
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("y"), Collections.emptyList())
       )
     );
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(signed("A_", "a"), signed("V_", "v")),
-      List.of()
+      Arrays.asList(signed("A_", "a"), signed("V_", "v")),
+      Collections.emptyList()
     );
 
-    assertEquals(List.of("a", "x", "y"), cb.getFields(Map.of("v", vf)));
+    assertEquals(Arrays.asList("a", "x", "y"), cb.getFields(Collections.singletonMap("v", vf)));
   }
 
   @Test
@@ -226,8 +223,8 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(signed("K_", "tenant"), new BeaconPart.Encrypted("E_", beacon)),
-      List.of()
+      Arrays.asList(signed("K_", "tenant"), new BeaconPart.Encrypted("E_", beacon)),
+      Collections.emptyList()
     );
 
     assertEquals(
@@ -241,8 +238,8 @@ class CompoundBeaconAssemblerTest {
     CompoundBeaconAssembler cb = CompoundBeaconAssembler.create(
       "cb",
       '.',
-      List.of(signed("K_", "tenant"), signed("S_", "s")),
-      List.of()
+      Arrays.asList(signed("K_", "tenant"), signed("S_", "s")),
+      Collections.emptyList()
     );
 
     assertEquals(

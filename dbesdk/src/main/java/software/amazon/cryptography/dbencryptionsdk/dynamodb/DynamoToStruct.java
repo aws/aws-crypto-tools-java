@@ -20,6 +20,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
 
 /**
  * DynamoDB attribute serialization (DynamoToStruct.dfy): converts a
@@ -183,22 +184,33 @@ public final class DynamoToStruct {
   }
 
   static byte[] attributeToTypeId(AttributeValue attribute) {
-    return switch (attribute.type()) {
-      case S -> STRING;
-      case N -> NUMBER;
-      case B -> BINARY;
-      case SS -> STRING_SET;
-      case NS -> NUMBER_SET;
-      case BS -> BINARY_SET;
-      case M -> MAP;
-      case L -> LIST;
-      case NUL -> NULL;
-      case BOOL -> BOOLEAN;
-      default -> throw InvalidItemException
-        .builder()
-        .message("Unsupported attribute type: " + attribute.type())
-        .build();
-    };
+    switch (attribute.type()) {
+      case S:
+        return STRING;
+      case N:
+        return NUMBER;
+      case B:
+        return BINARY;
+      case SS:
+        return STRING_SET;
+      case NS:
+        return NUMBER_SET;
+      case BS:
+        return BINARY_SET;
+      case M:
+        return MAP;
+      case L:
+        return LIST;
+      case NUL:
+        return NULL;
+      case BOOL:
+        return BOOLEAN;
+      default:
+        throw InvalidItemException
+          .builder()
+          .message("Unsupported attribute type: " + attribute.type())
+          .build();
+    }
   }
 
   private static byte[] attributeToBytes(
@@ -215,33 +227,47 @@ public final class DynamoToStruct {
         )
         .build();
     }
-    byte[] base =
-      switch (attribute.type()) {
-        case S -> utf8(attribute.s());
-        case N -> utf8(NumberNormalizer.normalizeNumber(attribute.n()));
-        case B -> attribute.b().asByteArray();
-        case SS -> stringSetToBytes(attribute.ss());
-        case NS -> numberSetToBytes(attribute.ns());
-        case BS -> binarySetToBytes(attribute.bs());
-        case M -> mapToBytes(attribute.m(), depth);
-        case L -> listToBytes(attribute.l(), depth);
-        case NUL -> new byte[0];
-        case BOOL -> new byte[] { (byte) (attribute.bool() ? 1 : 0) };
-        default -> throw InvalidItemException
-          .builder()
-          .message("Unsupported attribute type: " + attribute.type())
-          .build();
-      };
+    byte[] base = valueBytes(attribute, depth);
     if (!prefix) {
       return base;
     }
     ByteArrayOutputStream out = new ByteArrayOutputStream(
       TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH + base.length
     );
-    out.writeBytes(attributeToTypeId(attribute));
+    writeAll(out, attributeToTypeId(attribute));
     writeU32(out, base.length);
-    out.writeBytes(base);
+    writeAll(out, base);
     return out.toByteArray();
+  }
+
+  private static byte[] valueBytes(AttributeValue attribute, int depth) {
+    switch (attribute.type()) {
+      case S:
+        return utf8(attribute.s());
+      case N:
+        return utf8(NumberNormalizer.normalizeNumber(attribute.n()));
+      case B:
+        return attribute.b().asByteArray();
+      case SS:
+        return stringSetToBytes(attribute.ss());
+      case NS:
+        return numberSetToBytes(attribute.ns());
+      case BS:
+        return binarySetToBytes(attribute.bs());
+      case M:
+        return mapToBytes(attribute.m(), depth);
+      case L:
+        return listToBytes(attribute.l(), depth);
+      case NUL:
+        return new byte[0];
+      case BOOL:
+        return new byte[] { (byte) (attribute.bool() ? 1 : 0) };
+      default:
+        throw InvalidItemException
+          .builder()
+          .message("Unsupported attribute type: " + attribute.type())
+          .build();
+    }
   }
 
   private static byte[] stringSetToBytes(List<String> stringSet) {
@@ -280,7 +306,7 @@ public final class DynamoToStruct {
     for (SdkBytes b : binarySet) {
       entries.add(b.asByteArray());
     }
-    entries.sort(Arrays::compareUnsigned);
+    entries.sort(UnsignedBytes::compare);
     for (int i = 1; i < entries.size(); i++) {
       if (Arrays.equals(entries.get(i - 1), entries.get(i))) {
         throw InvalidItemException
@@ -301,7 +327,7 @@ public final class DynamoToStruct {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     writeU32(out, list.size());
     for (AttributeValue entry : list) {
-      out.writeBytes(attributeToBytes(entry, true, depth + 1));
+      writeAll(out, attributeToBytes(entry, true, depth + 1));
     }
     return out.toByteArray();
   }
@@ -319,10 +345,10 @@ public final class DynamoToStruct {
           .message("Attribute name must be between 1 and 65535 UTF-8 bytes")
           .build();
       }
-      out.writeBytes(STRING);
+      writeAll(out, STRING);
       writeU32(out, keyBytes.length);
-      out.writeBytes(keyBytes);
-      out.writeBytes(attributeToBytes(map.get(key), true, depth + 1));
+      writeAll(out, keyBytes);
+      writeAll(out, attributeToBytes(map.get(key), true, depth + 1));
     }
     return out.toByteArray();
   }
@@ -625,7 +651,11 @@ public final class DynamoToStruct {
     byte[] bytes
   ) {
     writeU32(out, bytes.length);
-    out.writeBytes(bytes);
+    writeAll(out, bytes);
+  }
+
+  private static void writeAll(ByteArrayOutputStream out, byte[] bytes) {
+    out.write(bytes, 0, bytes.length);
   }
 
   private static int utf16Order(String a, String b) {

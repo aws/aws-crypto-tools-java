@@ -70,9 +70,10 @@ public final class CompoundBeaconConstructorPart {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof CompoundBeaconConstructorPart other)) {
+    if (!(o instanceof CompoundBeaconConstructorPart)) {
       return false;
     }
+    CompoundBeaconConstructorPart other = (CompoundBeaconConstructorPart) o;
     return (
       Objects.equals(encryptedPart, other.encryptedPart) &&
       Objects.equals(signedPart, other.signedPart) &&

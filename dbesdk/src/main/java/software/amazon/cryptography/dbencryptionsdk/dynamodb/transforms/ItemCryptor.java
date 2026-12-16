@@ -26,7 +26,7 @@ interface ItemCryptor {
     private final Map<String, AttributeValue> item;
     private final Optional<ParsedHeader> parsedHeader;
 
-    Result(Map<String, AttributeValue> item, Optional<ParsedHeader> parsedHeader) {
+    public Result(Map<String, AttributeValue> item, Optional<ParsedHeader> parsedHeader) {
       this.item = item;
       this.parsedHeader = parsedHeader;
     }

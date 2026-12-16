@@ -3,12 +3,15 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Collections;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
@@ -49,7 +52,7 @@ class ParsedHeaderTest {
       .encryptAndSign("secret")
       .doNothingPrefix(":")
       .build();
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "sk", AttributeValue.fromN("7"),
       "secret", AttributeValue.fromS("hidden"),
@@ -57,18 +60,18 @@ class ParsedHeaderTest {
     );
     DynamoDbItemEncryptor encryptor = encryptor(schema, PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ);
     EncryptItemResponse encrypted = encryptor.encryptItem(item);
-    ParsedHeader header = encrypted.parsedHeader().orElseThrow();
+    ParsedHeader header = encrypted.parsedHeader().get();
 
     assertEquals(SUITE, header.algorithmSuite());
     assertEquals(
-      Map.of("pk", CryptoAction.SIGN_ONLY, "sk", CryptoAction.SIGN_ONLY, "secret", CryptoAction.ENCRYPT_AND_SIGN),
+      TestMaps.mapOf("pk", CryptoAction.SIGN_ONLY, "sk", CryptoAction.SIGN_ONLY, "secret", CryptoAction.ENCRYPT_AND_SIGN),
       header.signedAttributeActions()
     );
     assertEquals(1, header.encryptedDataKeys().size());
     assertEquals("ns", header.encryptedDataKeys().get(0).keyProviderId());
     // pk is S "key" (type 0x0001), sk is N "7" (type 0x0002), each base64 of type ID and value.
     assertEquals(
-      Map.of(
+      TestMaps.mapOf(
         "aws-crypto-table-name", "table",
         "aws-crypto-partition-name", "pk",
         "aws-crypto-sort-name", "sk",
@@ -79,9 +82,9 @@ class ParsedHeaderTest {
     );
     // The item encryptor rebuilds its context on decrypt, so none of it is stored in the header.
     assertTrue(header.storedEncryptionContext().isEmpty());
-    assertEquals(Map.of("pk", AttributeValue.fromS("key"), "sk", AttributeValue.fromN("7")), header.selectorContext());
+    assertEquals(TestMaps.mapOf("pk", AttributeValue.fromS("key"), "sk", AttributeValue.fromN("7")), header.selectorContext());
 
-    assertEquals(header, encryptor.decryptItem(encrypted.encryptedItem()).parsedHeader().orElseThrow());
+    assertEquals(header, encryptor.decryptItem(encrypted.encryptedItem()).parsedHeader().get());
   }
 
   // A version 2 context names the signAndIncludeInEncryptionContext attributes, so the selector
@@ -94,7 +97,7 @@ class ParsedHeaderTest {
       .signAndIncludePrimaryKeysInEncryptionContext(true)
       .signAndIncludeInEncryptionContext("tenant", "count", "flag")
       .build();
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "tenant", AttributeValue.fromS("acme"),
       "count", AttributeValue.fromN("3"),
@@ -102,11 +105,11 @@ class ParsedHeaderTest {
     );
     DynamoDbItemEncryptor encryptor = encryptor(schema, PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ);
     EncryptItemResponse encrypted = encryptor.encryptItem(item);
-    ParsedHeader header = encrypted.parsedHeader().orElseThrow();
+    ParsedHeader header = encrypted.parsedHeader().get();
     // Decrypt rebuilds the context through a different path, so it is checked too.
-    assertEquals(header, encryptor.decryptItem(encrypted.encryptedItem()).parsedHeader().orElseThrow());
+    assertEquals(header, encryptor.decryptItem(encrypted.encryptedItem()).parsedHeader().get());
     assertEquals(
-      Map.of(
+      TestMaps.mapOf(
         "pk", AttributeValue.fromS("key"),
         "tenant", AttributeValue.fromS("acme"),
         "count", AttributeValue.fromN("3"),
@@ -121,9 +124,9 @@ class ParsedHeaderTest {
   @Test
   void plaintextPassthroughHasNoHeader() {
     ItemEncryptionSchema schema = ItemEncryptionSchema.builder().partitionKeyName("pk").build();
-    Map<String, AttributeValue> item = Map.of("pk", AttributeValue.fromS("key"));
+    Map<String, AttributeValue> item = Collections.singletonMap("pk", AttributeValue.fromS("key"));
     DynamoDbItemEncryptor plaintext = encryptor(schema, PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ);
-    assertTrue(plaintext.encryptItem(item).parsedHeader().isEmpty());
-    assertTrue(plaintext.decryptItem(item).parsedHeader().isEmpty());
+    assertFalse(plaintext.encryptItem(item).parsedHeader().isPresent());
+    assertFalse(plaintext.decryptItem(item).parsedHeader().isPresent());
   }
 }

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -90,8 +91,8 @@ class PartitionQueryPathTest {
   private static AttributeValue hashed(String name, String value, int count, int partition) {
     return StandardBeaconHasher
       .create(name, 16, name, false, count)
-      .getHash(Map.of(name, AttributeValue.fromS(value)), BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, name), partition)
-      .orElseThrow();
+      .getHash(Collections.singletonMap(name, AttributeValue.fromS(value)), BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, name), partition)
+      .get();
   }
 
   private static Map<String, AttributeValue> values(Object... namesAndValues) {
@@ -125,7 +126,7 @@ class PartitionQueryPathTest {
     );
 
     assertEquals("aws_dbe_b_secret = :s", rewritten.keyConditionExpression());
-    assertEquals(Map.of(":s", hashed("secret", "alpha", 3, 2)), rewritten.expressionAttributeValues());
+    assertEquals(Collections.singletonMap(":s", hashed("secret", "alpha", 3, 2)), rewritten.expressionAttributeValues());
   }
 
   // The rewrite keeps only the values its expressions use; with no expression to rewrite, the
@@ -138,7 +139,7 @@ class PartitionQueryPathTest {
       query(null, null, values(":x", AttributeValue.fromS("k"), PARTITION, AttributeValue.fromN("0")))
     );
 
-    assertEquals(Map.of(":x", AttributeValue.fromS("k")), rewritten.expressionAttributeValues());
+    assertEquals(Collections.singletonMap(":x", AttributeValue.fromS("k")), rewritten.expressionAttributeValues());
   }
 
   @Test
@@ -163,7 +164,7 @@ class PartitionQueryPathTest {
 
     assertEquals(expected, rejected(transforms, query("pk = :p", "secret = :s", values)).getMessage(), "in the filter");
     assertEquals(expected, rejected(transforms, query("secret = :s", "pk = :p", values)).getMessage(), "in the key condition");
-    QueryRequest named = query("pk = :p", "#n = :s", values).toBuilder().expressionAttributeNames(Map.of("#n", "secret")).build();
+    QueryRequest named = query("pk = :p", "#n = :s", values).toBuilder().expressionAttributeNames(Collections.singletonMap("#n", "secret")).build();
     assertEquals(expected, rejected(transforms, named).getMessage(), "written as #n");
   }
 
@@ -328,7 +329,7 @@ class PartitionQueryPathTest {
       .builder()
       .tableName(TABLE)
       .keyConditionExpression("#s = :s")
-      .expressionAttributeNames(Map.of("#s", "secret"))
+      .expressionAttributeNames(Collections.singletonMap("#s", "secret"))
       .expressionAttributeValues(values(":s", AttributeValue.fromS("a"), PARTITION, AttributeValue.fromN("1")))
       .build();
 

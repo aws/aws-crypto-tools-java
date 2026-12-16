@@ -12,6 +12,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Internal
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * A compound beacon (CompoundBeacon.dfy): a value assembled from ordered {@link BeaconPart}s,
@@ -103,14 +104,14 @@ public final class CompoundBeaconAssembler {
       cons.add(defaultConstructor(parts));
     } else {
       for (List<ConstructorPart> c : constructors) {
-        cons.add(List.copyOf(c));
+        cons.add(ImmutableCopies.list(c));
       }
     }
     return new CompoundBeaconAssembler(
       name,
       split,
-      List.copyOf(parts),
-      List.copyOf(cons)
+      ImmutableCopies.list(parts),
+      ImmutableCopies.list(cons)
     );
   }
 
@@ -206,7 +207,7 @@ public final class CompoundBeaconAssembler {
     for (BeaconPart part : parts) {
       fields.addAll(part.getFields(virtualFields));
     }
-    return List.copyOf(fields);
+    return ImmutableCopies.list(fields);
   }
 
   /**
@@ -324,7 +325,7 @@ public final class CompoundBeaconAssembler {
     for (BeaconPart part : parts) {
       constructor.add(new ConstructorPart(part, true));
     }
-    return List.copyOf(constructor);
+    return ImmutableCopies.list(constructor);
   }
 
   // --- read path (query) -----------------------------------------------
@@ -394,7 +395,8 @@ public final class CompoundBeaconAssembler {
     }
     int queries = 1;
     for (BeaconPart part : partsUsed) {
-      if (part instanceof BeaconPart.Encrypted encrypted) {
+      if (part instanceof BeaconPart.Encrypted) {
+        BeaconPart.Encrypted encrypted = (BeaconPart.Encrypted) part;
         int partitions = PartitionCounts.queriesFor(encrypted.beacon().numberOfPartitions(), maximum);
         queries = PartitionCounts.combine(queries, partitions, maximum);
       }
@@ -455,14 +457,13 @@ public final class CompoundBeaconAssembler {
     BeaconPart.Signed keyPart = null;
     for (BeaconPart part : parts) {
       if (
-        part instanceof
-        BeaconPart.Signed signed &&
-        signed.location().rootKey().equals(keyIdField)
+        part instanceof BeaconPart.Signed &&
+        ((BeaconPart.Signed) part).location().rootKey().equals(keyIdField)
       ) {
         if (keyPart != null) {
           return Optional.empty();
         }
-        keyPart = signed;
+        keyPart = (BeaconPart.Signed) part;
       }
     }
     if (keyPart == null) {
@@ -492,7 +493,7 @@ public final class CompoundBeaconAssembler {
     int partition
   ) {
     BeaconPart part = findPart(piece);
-    Map<String, byte[]> hmacKeys = keys instanceof MaybeKeyMap.Keys resolved ? resolved.keys() : null;
+    Map<String, byte[]> hmacKeys = keys instanceof MaybeKeyMap.Keys ? ((MaybeKeyMap.Keys) keys).keys() : null;
     if (hmacKeys == null && part instanceof BeaconPart.Encrypted) {
       throw UnsupportedRequestException
         .builder()

@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static software.amazon.awssdk.enhanced.dynamodb.mapper.StaticAttributeTags.primaryPartitionKey;
 
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.StaticTableSchema;
@@ -15,6 +14,7 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbParti
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSortKey;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 
@@ -30,9 +30,9 @@ class EnhancedClientSchemasTest {
       .doNothingPrefix(":")
       .build();
     assertEquals("pk", schema.partitionKeyName());
-    assertEquals("sk", schema.sortKeyName().orElseThrow());
+    assertEquals("sk", schema.sortKeyName().get());
     assertEquals(
-      Map.of(
+      TestMaps.mapOf(
         "pk", CryptoAction.SIGN_ONLY,
         "sk", CryptoAction.SIGN_ONLY,
         "plain", CryptoAction.ENCRYPT_AND_SIGN,
@@ -42,7 +42,7 @@ class EnhancedClientSchemasTest {
       ),
       schema.attributeActionsOnEncrypt()
     );
-    assertEquals(":", schema.doNothingPrefix().orElseThrow());
+    assertEquals(":", schema.doNothingPrefix().get());
   }
 
   // With the key flag, the keys and the marked attribute are all SIGN_AND_INCLUDE.
@@ -53,7 +53,7 @@ class EnhancedClientSchemasTest {
       .signAndIncludePrimaryKeysInEncryptionContext(true)
       .build();
     assertEquals(
-      Map.of(
+      TestMaps.mapOf(
         "pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
         "tenant", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
       ),

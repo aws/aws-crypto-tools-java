@@ -34,7 +34,7 @@ public final class DataKeyBranchKeyIds {
    * @throws InternalException if there is no header; a plaintext write computes no beacons
    */
   public static String ofWrite(Optional<ParsedHeader> header) {
-    if (header.isEmpty()) {
+    if (!header.isPresent()) {
       // A plaintext write returns before its beacons are computed.
       throw InternalException.builder().message("In multi-tenant mode, the parsed header is required.").build();
     }

@@ -25,7 +25,10 @@ public final class ParsedHeaders {
     Map<String, AttributeValue> selectorContext
   ) {
     List<EncryptedDataKey> encryptedDataKeys = new ArrayList<>(header.encryptedDataKeys().size());
-    for (var encryptedDataKey : header.encryptedDataKeys()) {
+    for (
+      software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey encryptedDataKey :
+      header.encryptedDataKeys()
+    ) {
       encryptedDataKeys.add(
         EncryptedDataKey
           .builder()

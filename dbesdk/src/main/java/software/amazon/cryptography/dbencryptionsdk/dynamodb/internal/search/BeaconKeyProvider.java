@@ -9,13 +9,15 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Internal
  * Either keys configured directly ({@link LiteralBeaconKeyProvider}) or keys retrieved from a
  * key store and cached ({@link KeyStoreBeaconKeyProvider}).
  */
-public sealed interface BeaconKeyProvider
-  permits LiteralBeaconKeyProvider, KeyStoreBeaconKeyProvider {
+public abstract class BeaconKeyProvider {
+  // Package-private: the subtypes in this package are the only ones.
+  BeaconKeyProvider() {}
+
   /**
    * Resolve the beacon HMAC keys for a query/item, given whether a key id is available.
    *
    * @throws InternalException if a key id is supplied where none is allowed, or is required but
    *     absent; the query rewrite never asks for either
    */
-  MaybeKeyMap getKeyMap(MaybeKeyId keyId);
+  public abstract MaybeKeyMap getKeyMap(MaybeKeyId keyId);
 }

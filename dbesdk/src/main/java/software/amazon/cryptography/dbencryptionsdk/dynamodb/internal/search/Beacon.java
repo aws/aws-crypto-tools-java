@@ -16,22 +16,25 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Unsuppor
  * encrypted — which decides which write pass emits it and under what attribute name — and
  * computes its value for an item.
  */
-public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
+public abstract class Beacon {
+  // Package-private: the subtypes in this package are the only ones.
+  Beacon() {}
+
   /** The beacon's configured name. */
-  String name();
+  public abstract String name();
 
   /** The attribute name the beacon value is stored under. */
-  String beaconName();
+  public abstract String beaconName();
 
   /**
    * Whether this beacon is written to the encrypted output ({@code true}) or signed into
    * the item before encryption ({@code false}). Standard beacons are always encrypted;
    * a compound beacon is encrypted iff it has an encrypted part.
    */
-  boolean isEncrypted();
+  public abstract boolean isEncrypted();
 
   /** Whether this beacon is PartOnly and so must never be written to the item on its own. */
-  boolean isPartOnly();
+  public abstract boolean isPartOnly();
 
   /**
    * The beacon value for an item, or empty when the source field is absent (standard) or
@@ -40,7 +43,7 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
    * @param hmacKeys per-beacon HMAC keys, or {@code null} for the keyless plaintext value
    *                 (the form signed into the item before encryption)
    */
-  Optional<AttributeValue> attributeHash(
+  public abstract Optional<AttributeValue> attributeHash(
     Map<String, AttributeValue> item,
     Map<String, VirtualFieldEvaluator> virtualFields,
     Map<String, byte[]> hmacKeys,
@@ -59,7 +62,7 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
    * @throws UnsupportedRequestException if a key id was required but the query has none
    * @throws InternalException if a required key is missing
    */
-  AttributeValue getBeaconValue(
+  public abstract AttributeValue getBeaconValue(
     AttributeValue value,
     MaybeKeyMap keys,
     boolean forEquality,
@@ -74,13 +77,13 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
    * @param maximum the table's maximum number of partitions
    * @param value the compared value as a string; "" for a value of another type
    */
-  int numberOfQueries(int maximum, String value);
+  public abstract int numberOfQueries(int maximum, String value);
 
   /** A standard beacon; always encrypted, written as {@code aws_dbe_b_<name>}. */
-  static final class Standard implements Beacon {
+  public static final class Standard extends Beacon {
     private final StandardBeaconHasher beacon;
 
-    Standard(StandardBeaconHasher beacon) {
+    public Standard(StandardBeaconHasher beacon) {
       this.beacon = beacon;
     }
 
@@ -193,10 +196,10 @@ public sealed interface Beacon permits Beacon.Standard, Beacon.Compound {
    * beacon is written as {@code aws_dbe_b_<name>}, a fully-signed one as {@code <name>}
    * (ConfigToInfo CreateCompoundBeacon).
    */
-  static final class Compound implements Beacon {
+  public static final class Compound extends Beacon {
     private final CompoundBeaconAssembler beacon;
 
-    Compound(CompoundBeaconAssembler beacon) {
+    public Compound(CompoundBeaconAssembler beacon) {
       this.beacon = beacon;
     }
 

@@ -5,7 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 import java.util.Objects;
 
 /** A DynamoDB table configured for encryption, such as the table whose configuration holds a failing partition selector. */
-public final class EncryptedTableResource implements Resource {
+public final class EncryptedTableResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 
@@ -27,7 +27,7 @@ public final class EncryptedTableResource implements Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof EncryptedTableResource that && name.equals(that.name);
+    return other instanceof EncryptedTableResource && name.equals(((EncryptedTableResource) other).name);
   }
 
   @Override

@@ -11,9 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -78,7 +80,7 @@ class EncryptedDataKeyDescriptionTest {
   // The Dafny test's header: the partial header followed by the message ID as the 32-byte commitment.
   private static byte[] header(int flavor, EncryptedDataKey... dataKeys) {
     byte[] partial = Header.serialize(
-      new PartialHeader(1, (byte) flavor, MESSAGE_ID, new byte[] { 0x65, 0x73 }, Map.of("abc", utf8("def")), List.of(dataKeys))
+      new PartialHeader(1, (byte) flavor, MESSAGE_ID, new byte[] { 0x65, 0x73 }, Collections.singletonMap("abc", utf8("def")), Arrays.asList(dataKeys))
     );
     byte[] full = new byte[partial.length + MESSAGE_ID.length];
     System.arraycopy(partial, 0, full, 0, partial.length);
@@ -87,14 +89,14 @@ class EncryptedDataKeyDescriptionTest {
   }
 
   private static Map<String, AttributeValue> item(byte[] header) {
-    return Map.of("aws_dbe_head", AttributeValue.fromB(SdkBytes.fromByteArray(header)));
+    return Collections.singletonMap("aws_dbe_head", AttributeValue.fromB(SdkBytes.fromByteArray(header)));
   }
 
   // TestHeaderInputAwsKmsHDataKeyCase and TestDDBItemInputAwsKmsHDataKeyCase (flavors 1 and 0).
   @Test
   void aHierarchyKeyDescribesItsBranchKeyAndVersion() {
     for (int flavor : new int[] { 0, 1 }) {
-      for (List<EncryptedDataKeyDescription> descriptions : List.of(
+      for (List<EncryptedDataKeyDescription> descriptions : Arrays.asList(
         EncryptedDataKeyDescription.fromHeader(header(flavor, AWS_KMS_HIERARCHY)),
         EncryptedDataKeyDescription.fromItem(item(header(flavor, AWS_KMS_HIERARCHY)))
       )) {
@@ -119,7 +121,7 @@ class EncryptedDataKeyDescriptionTest {
       header(1, AWS_KMS, AWS_KMS_RSA, RAW_RSA)
     );
 
-    assertEquals(List.of("aws-kms", "aws-kms-rsa", "raw-rsa"), descriptions.stream().map(EncryptedDataKeyDescription::keyProviderId).toList());
+    assertEquals(Arrays.asList("aws-kms", "aws-kms-rsa", "raw-rsa"), descriptions.stream().map(EncryptedDataKeyDescription::keyProviderId).collect(Collectors.toList()));
     for (EncryptedDataKeyDescription kms : descriptions.subList(0, 2)) {
       assertTrue(kms.hasAwsKmsKeyProviderId(), kms.keyProviderId());
       assertFalse(kms.hasAwsKmsHierarchyKeyProviderId(), kms.keyProviderId());
@@ -141,14 +143,14 @@ class EncryptedDataKeyDescriptionTest {
       "Header not found in the DynamoDB item.",
       assertThrowsExactly(
         MissingEncryptionAttributesException.class,
-        () -> EncryptedDataKeyDescription.fromItem(Map.of("pk", AttributeValue.fromS("k")))
+        () -> EncryptedDataKeyDescription.fromItem(Collections.singletonMap("pk", AttributeValue.fromS("k")))
       ).getMessage()
     );
     assertEquals(
       "The aws_dbe_head attribute is not a binary value.",
       assertThrowsExactly(
         MalformedHeaderOrFooterException.class,
-        () -> EncryptedDataKeyDescription.fromItem(Map.of("aws_dbe_head", AttributeValue.fromS("not binary")))
+        () -> EncryptedDataKeyDescription.fromItem(Collections.singletonMap("aws_dbe_head", AttributeValue.fromS("not binary")))
       ).getMessage()
     );
   }
@@ -257,7 +259,7 @@ class EncryptedDataKeyDescriptionTest {
   // AWS KMS keyring's.
   @Test
   void onlyAnIdStartingWithAwsKmsIsAnAwsKmsKeyring() {
-    for (String id : List.of("my-aws-kms", "aws-km")) {
+    for (String id : Arrays.asList("my-aws-kms", "aws-km")) {
       EncryptedDataKeyDescription description = EncryptedDataKeyDescription
         .fromHeader(header(1, dataKey(id, "info", new byte[] { 1 })))
         .get(0);

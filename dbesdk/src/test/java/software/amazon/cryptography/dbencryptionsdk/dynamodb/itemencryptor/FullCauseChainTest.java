@@ -14,6 +14,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,7 @@ import software.amazon.awssdk.services.kms.model.GenerateDataKeyRequest;
 import software.amazon.awssdk.services.kms.model.GenerateDataKeyResponse;
 import software.amazon.awssdk.services.kms.model.KmsException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
@@ -70,7 +72,7 @@ class FullCauseChainTest {
     .signOnly("signed")
     .encryptAndSign("secret")
     .build();
-  private static final Map<String, AttributeValue> ITEM = Map.of(
+  private static final Map<String, AttributeValue> ITEM = TestMaps.mapOf(
     "pk", AttributeValue.fromS("key"),
     "signed", AttributeValue.fromS("visible"),
     "secret", AttributeValue.fromS("hidden")
@@ -89,7 +91,7 @@ class FullCauseChainTest {
     IOException reset = new IOException("connection reset");
     SdkClientException noAnswer = SdkClientException.builder().message("connection reset").cause(reset).build();
     NoResponseException thrown = assertEncryptChain(NoResponseException.class, noAnswer);
-    assertSame(reset, thrown.findCause(IOException.class).orElseThrow());
+    assertSame(reset, thrown.findCause(IOException.class).get());
     assertEquals(Optional.empty(), thrown.errorCode());
   }
 
@@ -129,7 +131,7 @@ class FullCauseChainTest {
     );
     List<Throwable> chain = chain(thrown);
     assertEquals(
-      List.of(
+      Arrays.asList(
         AccessDeniedException.class,
         software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException.class,
         software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException.class,
@@ -152,11 +154,11 @@ class FullCauseChainTest {
   @Test
   void aMultiKeyringsChildFailureOnEncryptIsAtTheBottomOfTheChain() {
     KmsException denied = kmsAnswer("AccessDeniedException", 400);
-    Keyring multi = MultiKeyring.builder().generator(rawAes("writer")).childKeyrings(List.of(kmsKeyring(denied, null))).build();
+    Keyring multi = MultiKeyring.builder().generator(rawAes("writer")).childKeyrings(Collections.singletonList(kmsKeyring(denied, null))).build();
     InvalidMaterialsException thrown = assertThrowsExactly(InvalidMaterialsException.class, () -> encryptor(multi).encryptItem(ITEM));
     List<Throwable> chain = chain(thrown);
     assertEquals(
-      List.of(
+      Arrays.asList(
         InvalidMaterialsException.class,
         software.amazon.cryptography.structuredencryption.exceptions.InvalidMaterialsException.class,
         software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException.class,
@@ -329,8 +331,8 @@ class FullCauseChainTest {
   private static void assertFindsEachLevel(DynamoDbEncryptionException thrown, List<Throwable> chain) {
     List<Throwable> levels = chain.subList(1, chain.size());
     for (Throwable level : levels) {
-      Throwable first = levels.stream().filter(other -> other.getClass() == level.getClass()).findFirst().orElseThrow();
-      assertSame(first, thrown.findCause(level.getClass()).orElseThrow(), level.toString());
+      Throwable first = levels.stream().filter(other -> other.getClass() == level.getClass()).findFirst().get();
+      assertSame(first, thrown.findCause(level.getClass()).get(), level.toString());
     }
   }
 

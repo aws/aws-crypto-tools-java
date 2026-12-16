@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -46,7 +47,7 @@ class ItemBranchKeyIdSupplierTest {
       .build()
       .encryptItem(item)
       .parsedHeader()
-      .orElseThrow()
+      .get()
       .encryptionContext();
   }
 
@@ -75,7 +76,7 @@ class ItemBranchKeyIdSupplierTest {
     BranchKeyIdRequest request = seenBy(
       contextOf(
         schema,
-        Map.of(
+        TestMaps.mapOf(
           "tenant", AttributeValue.fromS("t1"),
           "id", AttributeValue.fromN("5"),
           "secret", AttributeValue.fromS("x")
@@ -83,7 +84,7 @@ class ItemBranchKeyIdSupplierTest {
       )
     );
     assertEquals(
-      Map.of("tenant", AttributeValue.fromS("t1"), "id", AttributeValue.fromN("5")),
+      TestMaps.mapOf("tenant", AttributeValue.fromS("t1"), "id", AttributeValue.fromN("5")),
       request.attributes()
     );
   }
@@ -101,7 +102,7 @@ class ItemBranchKeyIdSupplierTest {
     BranchKeyIdRequest request = seenBy(
       contextOf(
         schema,
-        Map.of(
+        TestMaps.mapOf(
           "tenant", AttributeValue.fromS("t1"),
           "id", AttributeValue.fromN("5"),
           "region", AttributeValue.fromS("eu")
@@ -109,7 +110,7 @@ class ItemBranchKeyIdSupplierTest {
       )
     );
     assertEquals(
-      Map.of(
+      TestMaps.mapOf(
         "tenant", AttributeValue.fromS("t1"),
         "id", AttributeValue.fromN("5"),
         "region", AttributeValue.fromS("eu"),
@@ -130,7 +131,7 @@ class ItemBranchKeyIdSupplierTest {
       .encryptionContext(
         contextOf(
           ItemEncryptionSchema.builder().partitionKeyName("tenant").build(),
-          Map.of("tenant", AttributeValue.fromS("t1"))
+          Collections.singletonMap("tenant", AttributeValue.fromS("t1"))
         )
       )
       .build();
@@ -162,7 +163,7 @@ class ItemBranchKeyIdSupplierTest {
       .encryptionContext(
         contextOf(
           ItemEncryptionSchema.builder().partitionKeyName("pk").build(),
-          Map.of("pk", AttributeValue.fromS("key"))
+          Collections.singletonMap("pk", AttributeValue.fromS("key"))
         )
       )
       .build();
@@ -188,7 +189,7 @@ class ItemBranchKeyIdSupplierTest {
       .encryptionContext(
         contextOf(
           ItemEncryptionSchema.builder().partitionKeyName("pk").build(),
-          Map.of("pk", AttributeValue.fromS("key"))
+          Collections.singletonMap("pk", AttributeValue.fromS("key"))
         )
       )
       .build();

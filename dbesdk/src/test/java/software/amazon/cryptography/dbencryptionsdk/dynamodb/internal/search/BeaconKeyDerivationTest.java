@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
+import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -62,7 +62,7 @@ class BeaconKeyDerivationTest {
   void deriveHmacKeysBuildsOneKeyPerName() {
     Map<String, byte[]> keys = BeaconKeyDerivation.deriveHmacKeys(
       BASE_KEY,
-      List.of("std2", "Name")
+      Arrays.asList("std2", "Name")
     );
     assertEquals(2, keys.size());
     assertArrayEquals(
@@ -80,7 +80,7 @@ class BeaconKeyDerivationTest {
     assertThrows(
       InternalException.class,
       () ->
-        BeaconKeyDerivation.deriveHmacKeys(BASE_KEY, List.of("std2", "std2"))
+        BeaconKeyDerivation.deriveHmacKeys(BASE_KEY, Arrays.asList("std2", "std2"))
     );
   }
 

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
-import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration;
@@ -51,7 +51,7 @@ class DynamoDbEncryptionInterceptorTest {
     .partitionKeyName("pk")
     .encryptAndSign("secret")
     .build();
-  private static final Map<String, AttributeValue> ITEM = Map.of(
+  private static final Map<String, AttributeValue> ITEM = TestMaps.mapOf(
     "pk", AttributeValue.fromS("key"),
     "secret", AttributeValue.fromS("hidden")
   );
@@ -145,7 +145,7 @@ class DynamoDbEncryptionInterceptorTest {
           .build()
       )
       .build();
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "signed", AttributeValue.fromS("x"),
       "signedBeacon", AttributeValue.fromS("S-x")
@@ -209,7 +209,7 @@ class DynamoDbEncryptionInterceptorTest {
       attributes("DynamoDb", ClientType.SYNC, "PutItem")
     );
     assertNotNull(sent.item().get("aws_dbe_head"));
-    assertEquals(override, sent.overrideConfiguration().orElseThrow());
+    assertEquals(override, sent.overrideConfiguration().get());
   }
 
   // A GetItem response is decrypted, and keeps the original response metadata and HTTP response.
@@ -223,7 +223,7 @@ class DynamoDbEncryptionInterceptorTest {
     GetItemRequest request = GetItemRequest
       .builder()
       .tableName(TABLE)
-      .key(Map.of("pk", AttributeValue.fromS("key")))
+      .key(Collections.singletonMap("pk", AttributeValue.fromS("key")))
       .build();
     ExecutionAttributes attributes = attributes("DynamoDb", ClientType.SYNC, "GetItem");
     modifyRequest(interceptor, request, attributes);
@@ -234,7 +234,7 @@ class DynamoDbEncryptionInterceptorTest {
       .responseMetadata(
         DynamoDbResponseMetadata.create(
           software.amazon.awssdk.awscore.DefaultAwsResponseMetadata.create(
-            Map.of(AwsHeader.AWS_REQUEST_ID, "request-1")
+            Collections.singletonMap(AwsHeader.AWS_REQUEST_ID, "request-1")
           )
         )
       )
@@ -376,7 +376,7 @@ class DynamoDbEncryptionInterceptorTest {
     assertSame(
       request,
       modifyRequest(
-        DynamoDbEncryptionInterceptor.builder().tableConfigs(List.of()).build(),
+        DynamoDbEncryptionInterceptor.builder().tableConfigs(Collections.emptyList()).build(),
         request,
         attributes("DynamoDb", ClientType.SYNC, "PutItem")
       )
@@ -430,10 +430,8 @@ class DynamoDbEncryptionInterceptorTest {
     BatchWriteItemRequest request = BatchWriteItemRequest
       .builder()
       .requestItems(
-        Map.of(
-          TABLE,
-          List.of(WriteRequest.builder().putRequest(PutRequest.builder().item(ITEM).build()).build())
-        )
+        Collections.singletonMap(TABLE,
+          Collections.singletonList(WriteRequest.builder().putRequest(PutRequest.builder().item(ITEM).build()).build()))
       )
       .build();
     BatchWriteItemRequest sent = (BatchWriteItemRequest) modifyRequest(
@@ -459,18 +457,18 @@ class DynamoDbEncryptionInterceptorTest {
       .builder()
       .tableName(TABLE)
       .keyConditionExpression("pk = :pk")
-      .expressionAttributeValues(Map.of(":pk", AttributeValue.fromS("key")))
+      .expressionAttributeValues(Collections.singletonMap(":pk", AttributeValue.fromS("key")))
       .build();
     modifyRequest(interceptor, query, queryAttributes);
     QueryResponse queried = (QueryResponse) interceptor.modifyResponse(
       InterceptorContext
         .builder()
         .request(query)
-        .response(QueryResponse.builder().items(List.of(stored)).count(1).build())
+        .response(QueryResponse.builder().items(Collections.singletonList(stored)).count(1).build())
         .build(),
       queryAttributes
     );
-    assertEquals(List.of(ITEM), queried.items());
+    assertEquals(Collections.singletonList(ITEM), queried.items());
 
     ExecutionAttributes scanAttributes = attributes("DynamoDb", ClientType.SYNC, "Scan");
     ScanRequest scan = ScanRequest.builder().tableName(TABLE).build();
@@ -479,10 +477,10 @@ class DynamoDbEncryptionInterceptorTest {
       InterceptorContext
         .builder()
         .request(scan)
-        .response(ScanResponse.builder().items(List.of(stored)).count(1).build())
+        .response(ScanResponse.builder().items(Collections.singletonList(stored)).count(1).build())
         .build(),
       scanAttributes
     );
-    assertEquals(List.of(ITEM), scanned.items());
+    assertEquals(Collections.singletonList(ITEM), scanned.items());
   }
 }

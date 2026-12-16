@@ -43,9 +43,10 @@ public final class QueryCount {
     List<Token> expression = ExpressionTokenizer.parse(keyCondition);
     int queries = 1;
     for (int position = 0; position < expression.size(); position++) {
-      if (!(expression.get(position) instanceof Token.Value value)) {
+      if (!(expression.get(position) instanceof Token.Value)) {
         continue;
       }
+      Token.Value value = (Token.Value) expression.get(position);
       AttributeValue compared = values.get(value.text());
       if (compared == null) {
         throw UnsupportedRequestException
@@ -86,35 +87,35 @@ public final class QueryCount {
    * {@code A IN (..., value, ...)}.
    */
   public static Token.Attribute attributeForValue(List<Token> expression, int position) {
-    if (position + 2 < expression.size() && isComparison(expression.get(position + 1)) && expression.get(position + 2) instanceof Token.Attribute a) {
-      return a;
+    if (position + 2 < expression.size() && isComparison(expression.get(position + 1)) && expression.get(position + 2) instanceof Token.Attribute) {
+      return (Token.Attribute) expression.get(position + 2);
     }
-    if (position >= 2 && isComparison(expression.get(position - 1)) && expression.get(position - 2) instanceof Token.Attribute a) {
-      return a;
+    if (position >= 2 && isComparison(expression.get(position - 1)) && expression.get(position - 2) instanceof Token.Attribute) {
+      return (Token.Attribute) expression.get(position - 2);
     }
     if (
       position >= 4 &&
       (expression.get(position - 4) == Token.Symbol.CONTAINS || expression.get(position - 4) == Token.Symbol.BEGINS_WITH) &&
       expression.get(position - 3) == Token.Symbol.OPEN &&
-      expression.get(position - 2) instanceof Token.Attribute a &&
+      expression.get(position - 2) instanceof Token.Attribute &&
       expression.get(position - 1) == Token.Symbol.COMMA
     ) {
-      return a;
+      return (Token.Attribute) expression.get(position - 2);
     }
-    if (position >= 2 && expression.get(position - 1) == Token.Symbol.BETWEEN && expression.get(position - 2) instanceof Token.Attribute a) {
-      return a;
+    if (position >= 2 && expression.get(position - 1) == Token.Symbol.BETWEEN && expression.get(position - 2) instanceof Token.Attribute) {
+      return (Token.Attribute) expression.get(position - 2);
     }
     if (
       position >= 4 &&
       expression.get(position - 1) == Token.Symbol.AND &&
       expression.get(position - 3) == Token.Symbol.BETWEEN &&
-      expression.get(position - 4) instanceof Token.Attribute a
+      expression.get(position - 4) instanceof Token.Attribute
     ) {
-      return a;
+      return (Token.Attribute) expression.get(position - 4);
     }
     int in = inPosition(expression, position);
-    if (in >= 1 && expression.get(in - 1) instanceof Token.Attribute a) {
-      return a;
+    if (in >= 1 && expression.get(in - 1) instanceof Token.Attribute) {
+      return (Token.Attribute) expression.get(in - 1);
     }
     return null;
   }

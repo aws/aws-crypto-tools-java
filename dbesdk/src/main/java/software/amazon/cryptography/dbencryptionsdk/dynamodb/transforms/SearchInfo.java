@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -150,12 +151,15 @@ final class SearchInfo {
    * @throws UnsupportedRequestException if the request names more than one tenant
    */
   Optional<String> resultBeaconKeyId(ExpressionContext context) {
-    return keyIdFor(context) instanceof MaybeKeyId.Explicit explicit ? Optional.of(explicit.id()) : Optional.empty();
+    MaybeKeyId keyId = keyIdFor(context);
+    return keyId instanceof MaybeKeyId.Explicit
+      ? Optional.of(((MaybeKeyId.Explicit) keyId).id())
+      : Optional.empty();
   }
 
   // FilterExpr.dfy GetBeaconKeyId: no key ID on a single-key table.
   private MaybeKeyId keyIdFor(ExpressionContext context) {
-    if (beaconKeyField.isEmpty()) {
+    if (!beaconKeyField.isPresent()) {
       return new MaybeKeyId.DontUse();
     }
     return BeaconKeyIds.forQuery(
@@ -280,7 +284,7 @@ final class SearchInfo {
       return "ResolvedAttributes[virtualFields=" + virtualFields + ", compoundBeacons=" + compoundBeacons + "]";
     }
 
-    static final ResolvedAttributes NONE = new ResolvedAttributes(Map.of(), Map.of());
+    static final ResolvedAttributes NONE = new ResolvedAttributes(Collections.emptyMap(), Collections.emptyMap());
 
   }
 
@@ -299,8 +303,9 @@ final class SearchInfo {
     MaybeKeyId keyId = beaconKeyField.isPresent()
       ? new MaybeKeyId.Explicit(DataKeyBranchKeyIds.ofWrite(header))
       : new MaybeKeyId.DontUse();
-    if (keySource.getKeyMap(keyId) instanceof MaybeKeyMap.Keys resolved) {
-      return beaconVersion.generateEncryptedBeacons(item, resolved.keys(), partition);
+    MaybeKeyMap keys = keySource.getKeyMap(keyId);
+    if (keys instanceof MaybeKeyMap.Keys) {
+      return beaconVersion.generateEncryptedBeacons(item, ((MaybeKeyMap.Keys) keys).keys(), partition);
     }
     // A key source gives keys for every write: a fixed key, or the item's explicit key ID.
     throw InternalException.builder().message("No beacon keys for a write.").build();

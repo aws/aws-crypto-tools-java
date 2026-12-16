@@ -124,8 +124,11 @@ public final class EncryptedDataKeyDescription implements Serializable {
 
   @Override
   public boolean equals(Object other) {
+    if (!(other instanceof EncryptedDataKeyDescription)) {
+      return false;
+    }
+    EncryptedDataKeyDescription that = (EncryptedDataKeyDescription) other;
     return (
-      other instanceof EncryptedDataKeyDescription that &&
       keyProviderId.equals(that.keyProviderId) &&
       Objects.equals(keyProviderInfo, that.keyProviderInfo) &&
       Objects.equals(branchKeyVersion, that.branchKeyVersion)

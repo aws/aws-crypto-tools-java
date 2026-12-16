@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -24,6 +24,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryp
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestKeyStore;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.BranchKeyResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
@@ -75,7 +76,7 @@ class CustomComponentFailuresTest {
     .partitionKeyName("pk")
     .encryptAndSign("secret")
     .build();
-  private static final Map<String, AttributeValue> ITEM = Map.of(
+  private static final Map<String, AttributeValue> ITEM = TestMaps.mapOf(
     "pk", AttributeValue.fromS("key"),
     "secret", AttributeValue.fromS("hidden")
   );
@@ -380,7 +381,7 @@ class CustomComponentFailuresTest {
     software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException denied =
       new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("denied");
     software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException attempts =
-      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("none", List.of(denied));
+      new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("none", Collections.singletonList(denied));
 
     AccessDeniedException thrown = assertThrowsExactly(
       AccessDeniedException.class,

@@ -10,6 +10,7 @@ import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualTransform;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * A virtual field: a value computed by concatenating, in order, the transformed
@@ -27,7 +28,7 @@ public final class VirtualFieldEvaluator {
     private final List<VirtualTransform> transforms;
 
     public Part(TerminalLocation location, List<VirtualTransform> transforms) {
-      transforms = List.copyOf(transforms);
+      transforms = ImmutableCopies.list(transforms);
       this.location = location;
       this.transforms = transforms;
     }
@@ -72,7 +73,7 @@ public final class VirtualFieldEvaluator {
   }
 
   public static VirtualFieldEvaluator create(String name, List<Part> parts) {
-    return new VirtualFieldEvaluator(name, List.copyOf(parts));
+    return new VirtualFieldEvaluator(name, ImmutableCopies.list(parts));
   }
 
   public String name() {
@@ -93,7 +94,7 @@ public final class VirtualFieldEvaluator {
     for (Part part : parts) {
       fields.add(part.location().rootKey());
     }
-    return List.copyOf(fields);
+    return ImmutableCopies.list(fields);
   }
 
   /**
@@ -107,7 +108,7 @@ public final class VirtualFieldEvaluator {
     StringBuilder fieldValue = new StringBuilder();
     for (Part part : parts) {
       Optional<String> located = part.location().terminalToString(item);
-      if (located.isEmpty()) {
+      if (!located.isPresent()) {
         return Optional.empty();
       }
       String value = located.get();

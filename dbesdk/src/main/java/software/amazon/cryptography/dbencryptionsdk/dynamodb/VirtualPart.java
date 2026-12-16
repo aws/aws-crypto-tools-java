@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /** One piece of a {@link VirtualField}: a string attribute's value, changed by its transformations. */
 public final class VirtualPart {
@@ -46,9 +47,10 @@ public final class VirtualPart {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof VirtualPart other)) {
+    if (!(o instanceof VirtualPart)) {
       return false;
     }
+    VirtualPart other = (VirtualPart) o;
     return location.equals(other.location) && transformations.equals(other.transformations);
   }
 
@@ -89,7 +91,7 @@ public final class VirtualPart {
     }
 
     public Builder transformations(Collection<VirtualTransform> transformations) {
-      this.transformations = List.copyOf(transformations);
+      this.transformations = ImmutableCopies.list(transformations);
       return this;
     }
 

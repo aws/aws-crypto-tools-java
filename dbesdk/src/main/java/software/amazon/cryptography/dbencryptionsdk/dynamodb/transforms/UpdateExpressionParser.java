@@ -3,6 +3,9 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -18,14 +21,14 @@ import java.util.Set;
  */
 final class UpdateExpressionParser {
 
-  private static final Set<String> IGNORED = Set.of(
+  private static final Set<String> IGNORED = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
     "SET",
     "REMOVE",
     "ADD",
     "DELETE",
     "list_append",
     "if_not_exists"
-  );
+  )));
 
   private UpdateExpressionParser() {}
 

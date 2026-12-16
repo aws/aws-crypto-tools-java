@@ -10,7 +10,7 @@ import java.util.Objects;
  * store when it is asked for its name. A keyring is a {@link KeyringResource}, and a failed beacon
  * key read names the {@link BranchKeyResource}.
  */
-public final class CustomComponentResource implements Resource {
+public final class CustomComponentResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 
@@ -35,7 +35,7 @@ public final class CustomComponentResource implements Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof CustomComponentResource that && name.equals(that.name);
+    return other instanceof CustomComponentResource && name.equals(((CustomComponentResource) other).name);
   }
 
   @Override

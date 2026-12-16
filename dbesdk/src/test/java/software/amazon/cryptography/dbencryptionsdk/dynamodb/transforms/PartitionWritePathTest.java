@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -31,6 +33,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchem
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.PartitionSelector;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestKeyStore;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.EncryptedTableResource;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
@@ -49,7 +52,7 @@ class PartitionWritePathTest {
   private static final String TABLE = "table";
   private static final String LOGICAL_TABLE = "logical";
   private static final byte[] BEACON_KEY = "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8);
-  private static final Map<String, AttributeValue> ITEM = Map.of(
+  private static final Map<String, AttributeValue> ITEM = TestMaps.mapOf(
     "pk",
     AttributeValue.fromS("key"),
     "secret",
@@ -106,7 +109,7 @@ class PartitionWritePathTest {
     return StandardBeaconHasher
       .create("secret", 16, "secret", false, count)
       .getHash(ITEM, BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, "secret"), partition)
-      .orElseThrow();
+      .get();
   }
 
   @Test
@@ -162,14 +165,14 @@ class PartitionWritePathTest {
     );
     WriteRequest delete = WriteRequest
       .builder()
-      .deleteRequest(DeleteRequest.builder().key(Map.of("pk", AttributeValue.fromS("key"))).build())
+      .deleteRequest(DeleteRequest.builder().key(Collections.singletonMap("pk", AttributeValue.fromS("key"))).build())
       .build();
 
     BatchWriteItemRequest written = transforms.batchWriteItemInputTransform(
-      BatchWriteItemRequest.builder().requestItems(Map.of(TABLE, List.of(delete))).build()
+      BatchWriteItemRequest.builder().requestItems(Collections.singletonMap(TABLE, Collections.singletonList(delete))).build()
     );
 
-    assertEquals(List.of(delete), written.requestItems().get(TABLE));
+    assertEquals(Collections.singletonList(delete), written.requestItems().get(TABLE));
   }
 
   @Test
@@ -208,7 +211,7 @@ class PartitionWritePathTest {
       () -> transforms.putItemInputTransform(put())
     );
     assertSame(failure, rejected.getCause());
-    assertEquals(EncryptedTableResource.of(TABLE), rejected.resource().orElseThrow());
+    assertEquals(EncryptedTableResource.of(TABLE), rejected.resource().get());
   }
 
   @Test
@@ -221,7 +224,7 @@ class PartitionWritePathTest {
     TransactWriteItem transactPut = TransactWriteItem.builder().put(Put.builder().tableName(TABLE).item(ITEM).build()).build();
 
     List<WriteRequest> batch = transforms
-      .batchWriteItemInputTransform(BatchWriteItemRequest.builder().requestItems(Map.of(TABLE, List.of(batchPut, batchPut))).build())
+      .batchWriteItemInputTransform(BatchWriteItemRequest.builder().requestItems(Collections.singletonMap(TABLE, Arrays.asList(batchPut, batchPut))).build())
       .requestItems()
       .get(TABLE);
     List<TransactWriteItem> transact = transforms
@@ -266,6 +269,6 @@ class PartitionWritePathTest {
       seen[partition] = true;
     }
 
-    assertEquals(List.of(true, true, true), List.of(seen[0], seen[1], seen[2]));
+    assertEquals(Arrays.asList(true, true, true), Arrays.asList(seen[0], seen[1], seen[2]));
   }
 }

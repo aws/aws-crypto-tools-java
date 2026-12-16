@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeSet;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * The item an {@link ItemBranchKeyIdSupplier} chooses a branch key for. Immutable. {@code
@@ -16,7 +17,7 @@ public final class BranchKeyIdRequest {
   private final Map<String, AttributeValue> attributes;
 
   private BranchKeyIdRequest(Builder builder) {
-    this.attributes = Map.copyOf(Objects.requireNonNull(builder.attributes, "attributes"));
+    this.attributes = ImmutableCopies.map(Objects.requireNonNull(builder.attributes, "attributes"));
   }
 
   /** A builder with no attributes set; {@code attributes} is required. */

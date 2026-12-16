@@ -37,7 +37,7 @@ final class ExpressionEvaluator {
   private ExpressionEvaluator() {}
 
   /** The evaluation stack holds a boolean, a located value, or the "attribute absent" marker. */
-  private sealed interface StackValue permits BoolValue, AttributeStackValue, Absent {}
+  private interface StackValue {}
 
   private static final class BoolValue implements StackValue {
     private final boolean value;
@@ -286,9 +286,11 @@ final class ExpressionEvaluator {
   ) {
     List<StackValue> stack = new ArrayList<>();
     for (Token t : rpn) {
-      if (t instanceof Token.Value value) {
+      if (t instanceof Token.Value) {
+        Token.Value value = (Token.Value) t;
         stack.add(stackValueFromValue(value.text(), values));
-      } else if (t instanceof Token.Attribute attribute) {
+      } else if (t instanceof Token.Attribute) {
+        Token.Attribute attribute = (Token.Attribute) t;
         stack.add(stackValueFromAttribute(attribute, item, names));
       } else if (t == Token.Symbol.NOT) {
         if (stack.isEmpty()) {
@@ -316,8 +318,8 @@ final class ExpressionEvaluator {
         return true;
       }
     }
-    if (stack.size() == 1 && stack.get(0) instanceof BoolValue bool) {
-      return bool.value();
+    if (stack.size() == 1 && stack.get(0) instanceof BoolValue) {
+      return ((BoolValue) stack.get(0)).value();
     }
     throw error("ended with bad stack");
   }
@@ -349,7 +351,8 @@ final class ExpressionEvaluator {
   }
 
   private static StackValue applyUnary(StackValue operand) {
-    if (operand instanceof BoolValue bool) {
+    if (operand instanceof BoolValue) {
+      BoolValue bool = (BoolValue) operand;
       return new BoolValue(!bool.value());
     }
     throw error("wrong type for Not");
@@ -357,17 +360,17 @@ final class ExpressionEvaluator {
 
   private static StackValue applyBinary(Token operation, StackValue x, StackValue y) {
     if (isComparison(operation)) {
-      if (x instanceof AttributeStackValue sx && y instanceof AttributeStackValue sy) {
-        return new BoolValue(compare(operation, sx.value(), sy.value()));
+      if (x instanceof AttributeStackValue && y instanceof AttributeStackValue) {
+        return new BoolValue(
+          compare(operation, ((AttributeStackValue) x).value(), ((AttributeStackValue) y).value())
+        );
       }
       throw error("wrong types for comparison");
     }
-    if (x instanceof BoolValue bx && y instanceof BoolValue by) {
-      return new BoolValue(
-        operation == Token.Symbol.AND
-          ? bx.value() && by.value()
-          : bx.value() || by.value()
-      );
+    if (x instanceof BoolValue && y instanceof BoolValue) {
+      boolean left = ((BoolValue) x).value();
+      boolean right = ((BoolValue) y).value();
+      return new BoolValue(operation == Token.Symbol.AND ? left && right : left || right);
     }
     throw error("wrong types for boolean binary");
   }
@@ -385,12 +388,14 @@ final class ExpressionEvaluator {
       StackValue low = stack.get(stack.size() - 2);
       StackValue high = stack.get(topIndex);
       if (
-        middle instanceof
-        AttributeStackValue m &&
-        low instanceof AttributeStackValue l && high instanceof AttributeStackValue h
+        middle instanceof AttributeStackValue &&
+        low instanceof AttributeStackValue &&
+        high instanceof AttributeStackValue
       ) {
+        AttributeValue m = ((AttributeStackValue) middle).value();
         return new BoolValue(
-          attributeLe(l.value(), m.value()) && attributeLe(m.value(), h.value())
+          attributeLe(((AttributeStackValue) low).value(), m) &&
+          attributeLe(m, ((AttributeStackValue) high).value())
         );
       }
       throw error("Wrong Types for Between");
@@ -420,29 +425,30 @@ final class ExpressionEvaluator {
       );
     }
     if (function == Token.Symbol.BEGINS_WITH) {
-      if (
-        stack.get(stack.size() - 2) instanceof
-        AttributeStackValue h &&
-        stack.get(topIndex) instanceof AttributeStackValue n
-      ) {
-        return new BoolValue(beginsWith(h.value(), n.value()));
+      StackValue haystack = stack.get(stack.size() - 2);
+      StackValue needle = stack.get(topIndex);
+      if (haystack instanceof AttributeStackValue && needle instanceof AttributeStackValue) {
+        return new BoolValue(
+          beginsWith(((AttributeStackValue) haystack).value(), ((AttributeStackValue) needle).value())
+        );
       }
       throw error("Wrong Types for BeginsWith");
     }
     if (function == Token.Symbol.CONTAINS) {
-      if (
-        stack.get(stack.size() - 2) instanceof
-        AttributeStackValue h &&
-        stack.get(topIndex) instanceof AttributeStackValue n
-      ) {
-        return new BoolValue(doesContain(h.value(), n.value()));
+      StackValue haystack = stack.get(stack.size() - 2);
+      StackValue needle = stack.get(topIndex);
+      if (haystack instanceof AttributeStackValue && needle instanceof AttributeStackValue) {
+        return new BoolValue(
+          doesContain(((AttributeStackValue) haystack).value(), ((AttributeStackValue) needle).value())
+        );
       }
       throw error("Wrong Types for contains");
     }
     if (function == Token.Symbol.SIZE) {
-      if (stack.get(topIndex) instanceof AttributeStackValue s) {
+      if (stack.get(topIndex) instanceof AttributeStackValue) {
+        AttributeValue sized = ((AttributeStackValue) stack.get(topIndex)).value();
         return new AttributeStackValue(
-          AttributeValue.fromN(Integer.toString(getSize(s.value())))
+          AttributeValue.fromN(Integer.toString(getSize(sized)))
         );
       }
       throw error("Wrong Types for Size");
@@ -487,15 +493,22 @@ final class ExpressionEvaluator {
   // --- comparison --------------------------------------------------------
 
   private static boolean compare(Token operation, AttributeValue x, AttributeValue y) {
-    return switch ((Token.Symbol) operation) {
-      case EQ -> attributeEq(x, y);
-      case NE -> !attributeEq(x, y);
-      case LE -> attributeLe(x, y);
-      case LT -> !attributeLe(y, x);
-      case GE -> attributeLe(y, x);
-      case GT -> !attributeLe(x, y);
-      default -> throw error("invalid comparison operator");
-    };
+    switch ((Token.Symbol) operation) {
+      case EQ:
+        return attributeEq(x, y);
+      case NE:
+        return !attributeEq(x, y);
+      case LE:
+        return attributeLe(x, y);
+      case LT:
+        return !attributeLe(y, x);
+      case GE:
+        return attributeLe(y, x);
+      case GT:
+        return !attributeLe(x, y);
+      default:
+        throw error("invalid comparison operator");
+    }
   }
 
   // Numbers compare numerically; everything else by structural equality (Dafny AttributeEQ).
@@ -582,19 +595,24 @@ final class ExpressionEvaluator {
     AttributeValue haystack,
     AttributeValue needle
   ) {
-    return switch (haystack.type()) {
-      case S -> needle.type() == AttributeValue.Type.S &&
-      haystack.s().startsWith(needle.s());
-      case N -> needle.type() == AttributeValue.Type.N &&
-      haystack.n().startsWith(needle.n());
-      case B -> needle.type() == AttributeValue.Type.B &&
-      startsWith(
-        haystack.b().asByteArrayUnsafe(),
-        needle.b().asByteArrayUnsafe()
-      );
-      case L -> beginsWithList(haystack.l(), needle);
-      default -> false;
-    };
+    switch (haystack.type()) {
+      case S:
+        return needle.type() == AttributeValue.Type.S &&
+        haystack.s().startsWith(needle.s());
+      case N:
+        return needle.type() == AttributeValue.Type.N &&
+        haystack.n().startsWith(needle.n());
+      case B:
+        return needle.type() == AttributeValue.Type.B &&
+        startsWith(
+          haystack.b().asByteArrayUnsafe(),
+          needle.b().asByteArrayUnsafe()
+        );
+      case L:
+        return beginsWithList(haystack.l(), needle);
+      default:
+        return false;
+    }
   }
 
   private static boolean beginsWithList(
@@ -614,26 +632,34 @@ final class ExpressionEvaluator {
     AttributeValue haystack,
     AttributeValue needle
   ) {
-    return switch (haystack.type()) {
-      case S -> needle.type() == AttributeValue.Type.S &&
-      haystack.s().contains(needle.s());
-      case N -> needle.type() == AttributeValue.Type.N &&
-      haystack.n().contains(needle.n());
-      case B -> needle.type() == AttributeValue.Type.B &&
-      indexOfBytes(
-          haystack.b().asByteArrayUnsafe(),
-          needle.b().asByteArrayUnsafe()
-        ) >=
-        0;
-      case SS -> needle.type() == AttributeValue.Type.S &&
-      haystack.ss().contains(needle.s());
-      case NS -> needle.type() == AttributeValue.Type.N &&
-      haystack.ns().contains(needle.n());
-      case BS -> needle.type() == AttributeValue.Type.B &&
-      haystack.bs().contains(needle.b());
-      case L -> haystack.l().contains(needle);
-      default -> false;
-    };
+    switch (haystack.type()) {
+      case S:
+        return needle.type() == AttributeValue.Type.S &&
+        haystack.s().contains(needle.s());
+      case N:
+        return needle.type() == AttributeValue.Type.N &&
+        haystack.n().contains(needle.n());
+      case B:
+        return needle.type() == AttributeValue.Type.B &&
+        indexOfBytes(
+            haystack.b().asByteArrayUnsafe(),
+            needle.b().asByteArrayUnsafe()
+          ) >=
+          0;
+      case SS:
+        return needle.type() == AttributeValue.Type.S &&
+        haystack.ss().contains(needle.s());
+      case NS:
+        return needle.type() == AttributeValue.Type.N &&
+        haystack.ns().contains(needle.n());
+      case BS:
+        return needle.type() == AttributeValue.Type.B &&
+        haystack.bs().contains(needle.b());
+      case L:
+        return haystack.l().contains(needle);
+      default:
+        return false;
+    }
   }
 
   private static boolean startsWith(byte[] haystack, byte[] needle) {
@@ -676,50 +702,73 @@ final class ExpressionEvaluator {
   // The number of elements the value holds (Dafny GetSize): string/number length, or set,
   // list and map cardinality. NULL/BOOL count as 1.
   private static int getSize(AttributeValue value) {
-    return switch (value.type()) {
-      case S -> value.s().length();
-      case N -> value.n().length();
-      case B -> value.b().asByteArrayUnsafe().length;
-      case SS -> value.ss().size();
-      case NS -> value.ns().size();
-      case BS -> value.bs().size();
-      case M -> value.m().size();
-      case L -> value.l().size();
-      default -> 1;
-    };
+    switch (value.type()) {
+      case S:
+        return value.s().length();
+      case N:
+        return value.n().length();
+      case B:
+        return value.b().asByteArrayUnsafe().length;
+      case SS:
+        return value.ss().size();
+      case NS:
+        return value.ns().size();
+      case BS:
+        return value.bs().size();
+      case M:
+        return value.m().size();
+      case L:
+        return value.l().size();
+      default:
+        return 1;
+    }
   }
 
   // A located value as the attribute it is, or NULL for a boolean/absent entry (Dafny GetStr).
   private static AttributeValue attributeValueOf(StackValue stackValue) {
-    return stackValue instanceof AttributeStackValue attribute
-      ? attribute.value()
+    return stackValue instanceof AttributeStackValue
+      ? ((AttributeStackValue) stackValue).value()
       : AttributeValue.fromNul(true);
   }
 
   // The DynamoDB type code of a value (Dafny AttrTypeToStr); for attribute_type's left arg.
   private static String attributeTypeToString(AttributeValue value) {
-    return switch (value.type()) {
-      case S -> "S";
-      case N -> "N";
-      case B -> "B";
-      case SS -> "SS";
-      case NS -> "NS";
-      case BS -> "BS";
-      case M -> "M";
-      case L -> "L";
-      case NUL -> "NULL";
-      case BOOL -> "BOOL";
-      default -> "";
-    };
+    switch (value.type()) {
+      case S:
+        return "S";
+      case N:
+        return "N";
+      case B:
+        return "B";
+      case SS:
+        return "SS";
+      case NS:
+        return "NS";
+      case BS:
+        return "BS";
+      case M:
+        return "M";
+      case L:
+        return "L";
+      case NUL:
+        return "NULL";
+      case BOOL:
+        return "BOOL";
+      default:
+        return "";
+    }
   }
 
   // The string carried by a value, else "" (Dafny AttrToStr); for attribute_type's type arg.
   private static String attributeToString(AttributeValue value) {
-    return switch (value.type()) {
-      case S -> value.s();
-      case N -> value.n();
-      default -> "";
-    };
+    switch (value.type()) {
+      case S:
+        return value.s();
+      case N:
+        return value.n();
+      default:
+        return "";
+    }
   }
 
   // --- token classification (Dafny Precedence / Is*) --------------------
@@ -728,21 +777,38 @@ final class ExpressionEvaluator {
     if (t instanceof Token.Attribute || t instanceof Token.Value) {
       return 10;
     }
-    return switch ((Token.Symbol) t) {
-      case OPEN, CLOSE, COMMA -> 11;
-      case EQ, NE, LT, GT, LE, GE -> 9;
-      case IN -> 8;
-      case BETWEEN -> 7;
-      case ATTRIBUTE_EXISTS,
-        ATTRIBUTE_NOT_EXISTS,
-        ATTRIBUTE_TYPE,
-        BEGINS_WITH,
-        CONTAINS,
-        SIZE -> 6;
-      case NOT -> 5;
-      case AND -> 4;
-      case OR -> 3;
-    };
+    switch ((Token.Symbol) t) {
+      case OPEN:
+      case CLOSE:
+      case COMMA:
+        return 11;
+      case EQ:
+      case NE:
+      case LT:
+      case GT:
+      case LE:
+      case GE:
+        return 9;
+      case IN:
+        return 8;
+      case BETWEEN:
+        return 7;
+      case ATTRIBUTE_EXISTS:
+      case ATTRIBUTE_NOT_EXISTS:
+      case ATTRIBUTE_TYPE:
+      case BEGINS_WITH:
+      case CONTAINS:
+      case SIZE:
+        return 6;
+      case NOT:
+        return 5;
+      case AND:
+        return 4;
+      case OR:
+        return 3;
+      default:
+        throw new IllegalStateException("Unexpected value: " + t);
+    }
   }
 
   private static boolean isComparison(Token t) {

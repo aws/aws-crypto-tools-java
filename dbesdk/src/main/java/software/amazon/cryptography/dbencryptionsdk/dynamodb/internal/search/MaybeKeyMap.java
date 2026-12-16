@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.Map;
 import java.util.Objects;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * The outcome of resolving beacon HMAC keys (Dafny {@code MaybeKeyMap}): the per-beacon
@@ -11,14 +12,15 @@ import java.util.Objects;
  * ({@link DontUseKeys}, the "naked" value), or a query-planning marker that a key id is
  * required but not yet resolved ({@link ShouldHaveKeys}).
  */
-public sealed interface MaybeKeyMap
-  permits
-    MaybeKeyMap.Keys, MaybeKeyMap.DontUseKeys, MaybeKeyMap.ShouldHaveKeys {
-  static final class Keys implements MaybeKeyMap {
+public abstract class MaybeKeyMap {
+  // Package-private: the subtypes in this package are the only ones.
+  MaybeKeyMap() {}
+
+  public static final class Keys extends MaybeKeyMap {
     private final Map<String, byte[]> keys;
 
     public Keys(Map<String, byte[]> keys) {
-      keys = Map.copyOf(keys);
+      keys = ImmutableCopies.map(keys);
       this.keys = keys;
     }
 
@@ -49,9 +51,9 @@ public sealed interface MaybeKeyMap
     }
   }
 
-  static final class DontUseKeys implements MaybeKeyMap {
+  public static final class DontUseKeys extends MaybeKeyMap {
 
-    DontUseKeys() {
+    public DontUseKeys() {
     }
 
     @Override
@@ -76,9 +78,9 @@ public sealed interface MaybeKeyMap
     }
   }
 
-  static final class ShouldHaveKeys implements MaybeKeyMap {
+  public static final class ShouldHaveKeys extends MaybeKeyMap {
 
-    ShouldHaveKeys() {
+    public ShouldHaveKeys() {
     }
 
     @Override

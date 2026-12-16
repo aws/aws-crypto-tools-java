@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.function.Function;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * Parent of the DB-ESDK's exception kinds. Unchecked, with one subclass per {@link ErrorKind};
@@ -256,7 +257,7 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
     }
 
     void setFailures(List<? extends DynamoDbEncryptionException> failures) {
-      this.failures = List.copyOf(failures);
+      this.failures = ImmutableCopies.list(failures);
     }
   }
 }

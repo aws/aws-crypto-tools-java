@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -24,6 +24,7 @@ import software.amazon.awssdk.core.exception.RetryableException;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
@@ -66,7 +67,7 @@ class FailureKindsTest {
     .signOnly("signed")
     .encryptAndSign("secret")
     .build();
-  private static final Map<String, AttributeValue> ITEM = Map.of(
+  private static final Map<String, AttributeValue> ITEM = TestMaps.mapOf(
     "pk", AttributeValue.fromS("key"),
     "signed", AttributeValue.fromS("visible"),
     "secret", AttributeValue.fromS("hidden")
@@ -111,7 +112,7 @@ class FailureKindsTest {
     try {
       operation.execute();
     } catch (Throwable thrown) {
-      assertEquals(DBESDK_EXCEPTIONS, thrown.getClass().getPackageName(), thrown.toString());
+      assertEquals(DBESDK_EXCEPTIONS, thrown.getClass().getPackage().getName(), thrown.toString());
       assertSame(expected, thrown.getClass(), thrown.toString());
       return expected.cast(thrown);
     }
@@ -148,13 +149,11 @@ class FailureKindsTest {
         parsed.messageId(),
         parsed.legend(),
         parsed.encryptionContext(),
-        List.of(
-          new software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey(
+        Collections.singletonList(new software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey(
             "aws-kms-hierarchy".getBytes(java.nio.charset.StandardCharsets.UTF_8),
             "branch".getBytes(java.nio.charset.StandardCharsets.UTF_8),
             new byte[10]
-          )
-        )
+          ))
       );
     byte[] partial = software.amazon.cryptography.structuredencryption.wire.Header.serialize(withShortHierarchyKey);
     item.put("aws_dbe_head", AttributeValue.fromB(SdkBytes.fromByteArray(Arrays.copyOf(partial, partial.length + 32))));
@@ -163,7 +162,7 @@ class FailureKindsTest {
       NoMatchingDataKeyException.class,
       () -> encryptor(rawAes("reader", (byte) 2)).decryptItem(item)
     );
-    assertEquals(List.of(), thrown.encryptedDataKeys());
+    assertEquals(Collections.emptyList(), thrown.encryptedDataKeys());
   }
 
   // NoMatchingDataKeyExample: a multi keyring whose generator is for another key and whose child
@@ -186,7 +185,7 @@ class FailureKindsTest {
     Map<String, AttributeValue> item = encrypted();
     DynamoDbItemEncryptor reader = encryptor(WRITER);
     assertEquals(ITEM, reader.decryptItem(item).plaintextItem());
-    for (String name : List.of("signed", "pk")) {
+    for (String name : Arrays.asList("signed", "pk")) {
       Map<String, AttributeValue> changed = new HashMap<>(item);
       changed.put(name, AttributeValue.fromS("changed"));
       assertKind(VerificationFailedException.class, () -> reader.decryptItem(changed));
@@ -241,7 +240,7 @@ class FailureKindsTest {
     assertEquals(0, thrown.getSuppressed().length);
     assertSame(
       ((software.amazon.cryptography.materialproviders.exceptions.ServiceException) mpl.failures().get(1)).getCause(),
-      thrown.failures().get(1).findCause(AwsServiceException.class).orElseThrow()
+      thrown.failures().get(1).findCause(AwsServiceException.class).get()
     );
     assertEquals(Optional.of(DB_ESDK_KEY), thrown.failures().get(1).resource());
     assertEquals(Optional.of("request-InvalidCiphertextException"), thrown.failures().get(1).requestId());
@@ -380,7 +379,7 @@ class FailureKindsTest {
       ))).decryptItem(item)
     );
     // The attempt is in failures(), with the AWS SDK exception at the bottom of its chain.
-    assertSame(timedOut, noAnswer.failures().get(0).findCause(SdkClientException.class).orElseThrow());
+    assertSame(timedOut, noAnswer.failures().get(0).findCause(SdkClientException.class).get());
   }
 
   // A caller's keyring that fails with its own exception: alone, it decides, and the caller gets a
@@ -566,7 +565,7 @@ class FailureKindsTest {
       encryptor(failingEncrypt(mplFailure)).encryptItem(ITEM);
     } catch (DynamoDbEncryptionException thrown) {
       assertTrue(thrown.retryable(), thrown.toString());
-      return thrown.retryKind().orElseThrow();
+      return thrown.retryKind().get();
     }
     return fail("no exception");
   }
@@ -608,7 +607,7 @@ class FailureKindsTest {
 
   private static software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException anotherKey() {
     return new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException(
-      "for another key", List.of()
+      "for another key", Collections.emptyList()
     );
   }
 
@@ -616,7 +615,7 @@ class FailureKindsTest {
     Throwable... failures
   ) {
     return new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException(
-      "all attempts failed", List.of(failures)
+      "all attempts failed", Arrays.asList(failures)
     );
   }
 

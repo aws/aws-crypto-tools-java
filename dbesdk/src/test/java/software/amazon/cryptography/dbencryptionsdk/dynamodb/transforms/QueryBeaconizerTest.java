@@ -6,9 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.Arrays;
+import java.util.Collections;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
@@ -34,12 +33,12 @@ class QueryBeaconizerTest {
   @Test
   void equalityRewritesAttributeToBeaconNameAndBeaconizesValue() {
     StandardBeaconHasher foo = StandardBeaconHasher.create("foo", 24, "foo", false, 0);
-    BeaconVersion version = BeaconVersion.of(List.of(foo));
+    BeaconVersion version = BeaconVersion.of(Collections.singletonList(foo));
     MaybeKeyMap keys = keysFor(version);
     ExpressionContext in = new ExpressionContext(
       "foo = :v",
       null,
-      Map.of(":v", AttributeValue.fromS("hello")),
+      Collections.singletonMap(":v", AttributeValue.fromS("hello")),
       null
     );
 
@@ -58,7 +57,7 @@ class QueryBeaconizerTest {
   @Test
   void attributeExistsDoesNotBeaconizeItsOperand() {
     BeaconVersion version = BeaconVersion.of(
-      List.of(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
+      Collections.singletonList(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
     );
     ExpressionContext in = new ExpressionContext("attribute_exists(foo)", null, null, null);
 
@@ -75,12 +74,12 @@ class QueryBeaconizerTest {
   @Test
   void nonBeaconAttributePassesThroughUnchanged() {
     BeaconVersion version = BeaconVersion.of(
-      List.of(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
+      Collections.singletonList(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
     );
     ExpressionContext in = new ExpressionContext(
       "plain = :v",
       null,
-      Map.of(":v", AttributeValue.fromS("x")),
+      Collections.singletonMap(":v", AttributeValue.fromS("x")),
       null
     );
 
@@ -98,13 +97,13 @@ class QueryBeaconizerTest {
   @Test
   void indirectNameIsRemappedToBeaconNameInNamesMap() {
     StandardBeaconHasher foo = StandardBeaconHasher.create("foo", 24, "foo", false, 0);
-    BeaconVersion version = BeaconVersion.of(List.of(foo));
+    BeaconVersion version = BeaconVersion.of(Collections.singletonList(foo));
     MaybeKeyMap keys = keysFor(version);
     ExpressionContext in = new ExpressionContext(
       "#a = :v",
       null,
-      Map.of(":v", AttributeValue.fromS("hello")),
-      Map.of("#a", "foo")
+      Collections.singletonMap(":v", AttributeValue.fromS("hello")),
+      Collections.singletonMap("#a", "foo")
     );
 
     ExpressionContext out = QueryBeaconizer.beaconize(version, in, keys, 0);
@@ -123,12 +122,12 @@ class QueryBeaconizerTest {
   @Test
   void sizeOnBeaconIsRejected() {
     BeaconVersion version = BeaconVersion.of(
-      List.of(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
+      Collections.singletonList(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
     );
     ExpressionContext in = new ExpressionContext(
       "size(foo) > :v",
       null,
-      Map.of(":v", AttributeValue.fromN("5")),
+      Collections.singletonMap(":v", AttributeValue.fromN("5")),
       null
     );
 
@@ -142,12 +141,12 @@ class QueryBeaconizerTest {
   @Test
   void standardBeaconRejectsInequality() {
     BeaconVersion version = BeaconVersion.of(
-      List.of(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
+      Collections.singletonList(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
     );
     ExpressionContext in = new ExpressionContext(
       "foo < :v",
       null,
-      Map.of(":v", AttributeValue.fromN("5")),
+      Collections.singletonMap(":v", AttributeValue.fromN("5")),
       null
     );
 
@@ -163,7 +162,7 @@ class QueryBeaconizerTest {
     // foo and bar hash under distinct keys, so the same value yields two different
     // beacon values for :v, which the single-value-one-context rule forbids.
     BeaconVersion version = BeaconVersion.of(
-      List.of(
+      Arrays.asList(
         StandardBeaconHasher.create("foo", 24, "foo", false, 0),
         StandardBeaconHasher.create("bar", 24, "bar", false, 0)
       )
@@ -171,7 +170,7 @@ class QueryBeaconizerTest {
     ExpressionContext in = new ExpressionContext(
       "foo = :v OR bar = :v",
       null,
-      Map.of(":v", AttributeValue.fromS("x")),
+      Collections.singletonMap(":v", AttributeValue.fromS("x")),
       null
     );
 
@@ -185,16 +184,14 @@ class QueryBeaconizerTest {
   @Test
   void queryingAnEncryptedNonBeaconFieldIsRejected() {
     BeaconVersion version = BeaconVersion.create(
-      List.of(
-        new Beacon.Standard(StandardBeaconHasher.create("foo", 24, "foo", false, 0))
-      ),
-      Map.of(),
-      Set.of("secret")
+      Collections.singletonList(new Beacon.Standard(StandardBeaconHasher.create("foo", 24, "foo", false, 0))),
+      Collections.emptyMap(),
+      Collections.singleton("secret")
     );
     ExpressionContext in = new ExpressionContext(
       "secret = :v",
       null,
-      Map.of(":v", AttributeValue.fromS("x")),
+      Collections.singletonMap(":v", AttributeValue.fromS("x")),
       null
     );
 
@@ -222,21 +219,21 @@ class QueryBeaconizerTest {
     CompoundBeaconAssembler comp = CompoundBeaconAssembler.create(
       "comp",
       '.',
-      List.of(
+      Arrays.asList(
         new BeaconPart.Signed("S_", "sig", TerminalLocation.make("s")),
         new BeaconPart.Encrypted("E_", encBeacon)
       ),
-      List.of()
+      Collections.emptyList()
     );
     BeaconVersion version = BeaconVersion.create(
-      List.of(new Beacon.Standard(encBeacon), new Beacon.Compound(comp)),
-      Map.of()
+      Arrays.asList(new Beacon.Standard(encBeacon), new Beacon.Compound(comp)),
+      Collections.emptyMap()
     );
     MaybeKeyMap keys = keysFor(version);
     ExpressionContext in = new ExpressionContext(
       "comp = :c",
       null,
-      Map.of(":c", AttributeValue.fromS("S_foo.E_bar")),
+      Collections.singletonMap(":c", AttributeValue.fromS("S_foo.E_bar")),
       null
     );
 

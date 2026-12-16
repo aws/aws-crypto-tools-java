@@ -3,15 +3,18 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualTransform;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
@@ -53,18 +56,18 @@ class VirtualFieldEvaluatorTest {
   void getValueConcatenatesTransformedParts() {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
-      List.of(
+      Arrays.asList(
         new VirtualFieldEvaluator.Part(
           TerminalLocation.make("a"),
-          List.of(
+          Arrays.asList(
             new VirtualTransform.Upper(),
             new VirtualTransform.Insert("-")
           )
         ),
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("b"), List.of())
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("b"), Collections.emptyList())
       )
     );
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "a",
       AttributeValue.fromS("foo"),
       "b",
@@ -77,13 +80,13 @@ class VirtualFieldEvaluatorTest {
   void getValueAbsentWhenAnyPartMissing() {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
-      List.of(
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), List.of()),
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("b"), List.of())
+      Arrays.asList(
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()),
+        new VirtualFieldEvaluator.Part(TerminalLocation.make("b"), Collections.emptyList())
       )
     );
-    assertTrue(
-      field.getValue(Map.of("a", AttributeValue.fromS("foo"))).isEmpty()
+    assertFalse(
+      field.getValue(Collections.singletonMap("a", AttributeValue.fromS("foo"))).isPresent()
     );
   }
 
@@ -92,12 +95,12 @@ class VirtualFieldEvaluatorTest {
   void getValueReadsANumberAsItsTextAndRejectsABinary() {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
-      List.of(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), List.of()))
+      Collections.singletonList(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()))
     );
-    assertEquals(Optional.of("5"), field.getValue(Map.of("a", AttributeValue.fromN("5"))));
+    assertEquals(Optional.of("5"), field.getValue(Collections.singletonMap("a", AttributeValue.fromN("5"))));
     assertThrowsExactly(
       InvalidItemException.class,
-      () -> field.getValue(Map.of("a", AttributeValue.fromB(SdkBytes.fromUtf8String("x"))))
+      () -> field.getValue(Collections.singletonMap("a", AttributeValue.fromB(SdkBytes.fromUtf8String("x"))))
     );
   }
 
@@ -107,11 +110,11 @@ class VirtualFieldEvaluatorTest {
   void getValueRejectsAnAttributeValueWithNoMemberSet() {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
-      List.of(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), List.of()))
+      Collections.singletonList(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()))
     );
     InvalidItemException thrown = assertThrowsExactly(
       InvalidItemException.class,
-      () -> field.getValue(Map.of("a", AttributeValue.builder().build()))
+      () -> field.getValue(Collections.singletonMap("a", AttributeValue.builder().build()))
     );
     assertEquals("Can't convert an attribute of unknown type to string.", thrown.getMessage());
   }
@@ -121,18 +124,18 @@ class VirtualFieldEvaluatorTest {
   void getValueRejectsSetsAndMaps() {
     VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
       "v",
-      List.of(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), List.of()))
+      Collections.singletonList(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()))
     );
-    List<AttributeValue> unconvertible = List.of(
-      AttributeValue.fromSs(List.of("x")),
-      AttributeValue.fromNs(List.of("1")),
-      AttributeValue.fromBs(List.of(SdkBytes.fromUtf8String("x"))),
-      AttributeValue.fromM(Map.of("k", AttributeValue.fromS("x")))
+    List<AttributeValue> unconvertible = Arrays.asList(
+      AttributeValue.fromSs(Collections.singletonList("x")),
+      AttributeValue.fromNs(Collections.singletonList("1")),
+      AttributeValue.fromBs(Collections.singletonList(SdkBytes.fromUtf8String("x"))),
+      AttributeValue.fromM(Collections.singletonMap("k", AttributeValue.fromS("x")))
     );
     for (AttributeValue value : unconvertible) {
       assertThrowsExactly(
         InvalidItemException.class,
-        () -> field.getValue(Map.of("a", value)),
+        () -> field.getValue(Collections.singletonMap("a", value)),
         value.type().toString()
       );
     }

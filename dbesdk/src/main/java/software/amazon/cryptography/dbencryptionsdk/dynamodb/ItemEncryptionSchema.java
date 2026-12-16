@@ -112,9 +112,10 @@ public final class ItemEncryptionSchema {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof ItemEncryptionSchema other)) {
+    if (!(o instanceof ItemEncryptionSchema)) {
       return false;
     }
+    ItemEncryptionSchema other = (ItemEncryptionSchema) o;
     return (
       partitionKeyName.equals(other.partitionKeyName) &&
       Objects.equals(sortKeyName, other.sortKeyName) &&

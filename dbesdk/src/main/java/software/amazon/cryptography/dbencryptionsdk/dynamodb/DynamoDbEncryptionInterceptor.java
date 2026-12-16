@@ -4,6 +4,8 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -44,6 +46,7 @@ import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
 
@@ -101,35 +104,49 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
     executionAttributes.putAttribute(ORIGINAL_REQUEST, request);
     // Each transform returns its input's toBuilder() copy, so the override configuration
     // (credentials, headers, timeouts) and, on responses, the metadata are carried across.
-    return switch (operation) {
-      case "BatchExecuteStatement" -> transforms.batchExecuteStatementInputTransform(
-        (BatchExecuteStatementRequest) request
-      );
-      case "BatchGetItem" -> transforms.batchGetItemInputTransform((BatchGetItemRequest) request);
-      case "BatchWriteItem" -> transforms.batchWriteItemInputTransform(
-        (BatchWriteItemRequest) request
-      );
-      case "DeleteItem" -> transforms.deleteItemInputTransform((DeleteItemRequest) request);
-      case "ExecuteStatement" -> transforms.executeStatementInputTransform(
-        (ExecuteStatementRequest) request
-      );
-      case "ExecuteTransaction" -> transforms.executeTransactionInputTransform(
-        (ExecuteTransactionRequest) request
-      );
-      case "GetItem" -> transforms.getItemInputTransform((GetItemRequest) request);
-      case "PutItem" -> transforms.putItemInputTransform((PutItemRequest) request);
-      case "Query" -> transforms.queryInputTransform((QueryRequest) request);
-      case "Scan" -> transforms.scanInputTransform((ScanRequest) request);
-      case "TransactGetItems" -> transforms.transactGetItemsInputTransform(
-        (TransactGetItemsRequest) request
-      );
-      case "TransactWriteItems" -> transforms.transactWriteItemsInputTransform(
-        (TransactWriteItemsRequest) request
-      );
-      case "UpdateItem" -> transforms.updateItemInputTransform((UpdateItemRequest) request);
-      // The other supported operations (table management, backups, tags) carry no items.
-      default -> request;
-    };
+    switch (operation) {
+      case "BatchExecuteStatement":
+        return transforms.batchExecuteStatementInputTransform(
+          (BatchExecuteStatementRequest) request
+        );
+      case "BatchGetItem":
+        return transforms.batchGetItemInputTransform((BatchGetItemRequest) request);
+      case "BatchWriteItem":
+        return transforms.batchWriteItemInputTransform(
+          (BatchWriteItemRequest) request
+        );
+      case "DeleteItem":
+        return transforms.deleteItemInputTransform((DeleteItemRequest) request);
+      case "ExecuteStatement":
+        return transforms.executeStatementInputTransform(
+          (ExecuteStatementRequest) request
+        );
+      case "ExecuteTransaction":
+        return transforms.executeTransactionInputTransform(
+          (ExecuteTransactionRequest) request
+        );
+      case "GetItem":
+        return transforms.getItemInputTransform((GetItemRequest) request);
+      case "PutItem":
+        return transforms.putItemInputTransform((PutItemRequest) request);
+      case "Query":
+        return transforms.queryInputTransform((QueryRequest) request);
+      case "Scan":
+        return transforms.scanInputTransform((ScanRequest) request);
+      case "TransactGetItems":
+        return transforms.transactGetItemsInputTransform(
+          (TransactGetItemsRequest) request
+        );
+      case "TransactWriteItems":
+        return transforms.transactWriteItemsInputTransform(
+          (TransactWriteItemsRequest) request
+        );
+      case "UpdateItem":
+        return transforms.updateItemInputTransform((UpdateItemRequest) request);
+      default:
+        // The other supported operations (table management, backups, tags) carry no items.
+        return request;
+    }
   }
 
   @Override
@@ -140,58 +157,72 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
     String operation = checkedOperation(executionAttributes);
     SdkRequest request = executionAttributes.getAttribute(ORIGINAL_REQUEST);
     SdkResponse response = context.response();
-    return switch (operation) {
-      case "BatchExecuteStatement" -> transforms.batchExecuteStatementOutputTransform(
-        (BatchExecuteStatementRequest) request,
-        (BatchExecuteStatementResponse) response
-      );
-      case "BatchGetItem" -> transforms.batchGetItemOutputTransform(
-        (BatchGetItemRequest) request,
-        (BatchGetItemResponse) response
-      );
-      case "BatchWriteItem" -> transforms.batchWriteItemOutputTransform(
-        (BatchWriteItemRequest) request,
-        (BatchWriteItemResponse) response
-      );
-      case "DeleteItem" -> transforms.deleteItemOutputTransform(
-        (DeleteItemRequest) request,
-        (DeleteItemResponse) response
-      );
-      case "ExecuteStatement" -> transforms.executeStatementOutputTransform(
-        (ExecuteStatementRequest) request,
-        (ExecuteStatementResponse) response
-      );
-      case "ExecuteTransaction" -> transforms.executeTransactionOutputTransform(
-        (ExecuteTransactionRequest) request,
-        (ExecuteTransactionResponse) response
-      );
-      case "GetItem" -> transforms.getItemOutputTransform(
-        (GetItemRequest) request,
-        (GetItemResponse) response
-      );
-      case "PutItem" -> transforms.putItemOutputTransform(
-        (PutItemRequest) request,
-        (PutItemResponse) response
-      );
-      case "Query" -> transforms.queryOutputTransform(
-        (QueryRequest) request,
-        (QueryResponse) response
-      );
-      case "Scan" -> transforms.scanOutputTransform((ScanRequest) request, (ScanResponse) response);
-      case "TransactGetItems" -> transforms.transactGetItemsOutputTransform(
-        (TransactGetItemsRequest) request,
-        (TransactGetItemsResponse) response
-      );
-      case "TransactWriteItems" -> transforms.transactWriteItemsOutputTransform(
-        (TransactWriteItemsRequest) request,
-        (TransactWriteItemsResponse) response
-      );
-      case "UpdateItem" -> transforms.updateItemOutputTransform(
-        (UpdateItemRequest) request,
-        (UpdateItemResponse) response
-      );
-      default -> response;
-    };
+    switch (operation) {
+      case "BatchExecuteStatement":
+        return transforms.batchExecuteStatementOutputTransform(
+          (BatchExecuteStatementRequest) request,
+          (BatchExecuteStatementResponse) response
+        );
+      case "BatchGetItem":
+        return transforms.batchGetItemOutputTransform(
+          (BatchGetItemRequest) request,
+          (BatchGetItemResponse) response
+        );
+      case "BatchWriteItem":
+        return transforms.batchWriteItemOutputTransform(
+          (BatchWriteItemRequest) request,
+          (BatchWriteItemResponse) response
+        );
+      case "DeleteItem":
+        return transforms.deleteItemOutputTransform(
+          (DeleteItemRequest) request,
+          (DeleteItemResponse) response
+        );
+      case "ExecuteStatement":
+        return transforms.executeStatementOutputTransform(
+          (ExecuteStatementRequest) request,
+          (ExecuteStatementResponse) response
+        );
+      case "ExecuteTransaction":
+        return transforms.executeTransactionOutputTransform(
+          (ExecuteTransactionRequest) request,
+          (ExecuteTransactionResponse) response
+        );
+      case "GetItem":
+        return transforms.getItemOutputTransform(
+          (GetItemRequest) request,
+          (GetItemResponse) response
+        );
+      case "PutItem":
+        return transforms.putItemOutputTransform(
+          (PutItemRequest) request,
+          (PutItemResponse) response
+        );
+      case "Query":
+        return transforms.queryOutputTransform(
+          (QueryRequest) request,
+          (QueryResponse) response
+        );
+      case "Scan":
+        return transforms.scanOutputTransform((ScanRequest) request, (ScanResponse) response);
+      case "TransactGetItems":
+        return transforms.transactGetItemsOutputTransform(
+          (TransactGetItemsRequest) request,
+          (TransactGetItemsResponse) response
+        );
+      case "TransactWriteItems":
+        return transforms.transactWriteItemsOutputTransform(
+          (TransactWriteItemsRequest) request,
+          (TransactWriteItemsResponse) response
+        );
+      case "UpdateItem":
+        return transforms.updateItemOutputTransform(
+          (UpdateItemRequest) request,
+          (UpdateItemResponse) response
+        );
+      default:
+        return response;
+    }
   }
 
   // Both hooks check, as the Dafny-era interceptor does: the response check can't fail after the
@@ -212,7 +243,7 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
         .build();
     }
     String operation = attributes.getAttribute(SdkExecutionAttribute.OPERATION_NAME);
-    // Set.of(...).contains(null) throws, and the attribute may be unset.
+    // The attribute may be unset.
     if (operation == null || !SUPPORTED_OPERATIONS.contains(operation)) {
       throw UnsupportedRequestException
         .builder()
@@ -227,7 +258,7 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
 
   // Every operation must be recognized, so a DynamoDB operation added to the SDK later fails
   // instead of passing items through unencrypted. The list is the Dafny-era SupportedOperations.
-  private static final Set<String> SUPPORTED_OPERATIONS = Set.of(
+  private static final Set<String> SUPPORTED_OPERATIONS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
     "BatchExecuteStatement", "BatchGetItem", "BatchWriteItem", "CreateBackup",
     "CreateGlobalTable", "CreateTable", "DeleteBackup", "DeleteItem", "DeleteTable",
     "DescribeBackup", "DescribeContinuousBackups", "DescribeContributorInsights",
@@ -242,7 +273,7 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
     "TransactGetItems", "TransactWriteItems", "UntagResource", "UpdateContinuousBackups",
     "UpdateContributorInsights", "UpdateGlobalTable", "UpdateGlobalTableSettings", "UpdateItem",
     "UpdateTable", "UpdateTableReplicaAutoScaling", "UpdateTimeToLive"
-  );
+  )));
 
   /** Builds a {@link DynamoDbEncryptionInterceptor}; set the tables with {@code tableConfigs}. */
   public static final class Builder {
@@ -262,7 +293,7 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
 
     /** As {@link #tableConfigs(DynamoDbTableEncryptionConfig...)}. */
     public Builder tableConfigs(Collection<DynamoDbTableEncryptionConfig> tableConfigs) {
-      this.tableConfigs = List.copyOf(Objects.requireNonNull(tableConfigs, "tableConfigs"));
+      this.tableConfigs = ImmutableCopies.list(Objects.requireNonNull(tableConfigs, "tableConfigs"));
       return this;
     }
 

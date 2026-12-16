@@ -14,19 +14,21 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestStrings;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
 
 class KeyStoreBeaconKeyProviderTest {
 
-  private static final List<String> BEACON_NAMES = List.of("b1", "b2");
+  private static final List<String> BEACON_NAMES = Arrays.asList("b1", "b2");
   private static final byte[] RAW_KEY =
     "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8);
   private static final byte[] PARTITION =
@@ -38,7 +40,7 @@ class KeyStoreBeaconKeyProviderTest {
   @Test
   void literalReturnsConfiguredKeysAndRejectsAKeyId() {
     LiteralBeaconKeyProvider source = new LiteralBeaconKeyProvider(
-      Map.of("b1", RAW_KEY)
+      Collections.singletonMap("b1", RAW_KEY)
     );
 
     assertInstanceOf(
@@ -168,8 +170,8 @@ class KeyStoreBeaconKeyProviderTest {
   void aFreshEntryForAnotherBeaconKeyIsRejected() {
     FakeMaterials cache = new FakeMaterials(RAW_KEY);
     cache.store.put(
-      HexFormat.of().formatHex(expectedCacheIdentifier("key1")),
-      new BeaconKeyMaterialsSource.CachedKeys("other", Map.of("b1", RAW_KEY), 1000)
+      TestStrings.hex(expectedCacheIdentifier("key1")),
+      new BeaconKeyMaterialsSource.CachedKeys("other", Collections.singletonMap("b1", RAW_KEY), 1000)
     );
     KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
       new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
@@ -185,8 +187,8 @@ class KeyStoreBeaconKeyProviderTest {
   void anExpiredEntryOfAnotherTypeIsReplaced() {
     FakeMaterials cache = new FakeMaterials(RAW_KEY);
     cache.store.put(
-      HexFormat.of().formatHex(expectedCacheIdentifier("key1")),
-      new BeaconKeyMaterialsSource.CachedKeys(null, Map.of(), 1000 - TTL_SECONDS - 1)
+      TestStrings.hex(expectedCacheIdentifier("key1")),
+      new BeaconKeyMaterialsSource.CachedKeys(null, Collections.emptyMap(), 1000 - TTL_SECONDS - 1)
     );
     KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
       new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
@@ -217,12 +219,12 @@ class KeyStoreBeaconKeyProviderTest {
   private static byte[] expectedCacheIdentifier(String keyId) {
     try {
       ByteArrayOutputStream out = new ByteArrayOutputStream();
-      out.writeBytes(new byte[] { 0x02, 0x00, 0x03, 0x00 });
-      out.writeBytes(PARTITION);
+      out.write(new byte[] { 0x02, 0x00, 0x03, 0x00 });
+      out.write(PARTITION);
       out.write(0x00);
-      out.writeBytes(LOGICAL);
+      out.write(LOGICAL);
       out.write(0x00);
-      out.writeBytes(keyId.getBytes(StandardCharsets.UTF_8));
+      out.write(keyId.getBytes(StandardCharsets.UTF_8));
       return MessageDigest.getInstance("SHA-384").digest(out.toByteArray());
     } catch (Exception e) {
       throw new AssertionError(e);
@@ -244,7 +246,7 @@ class KeyStoreBeaconKeyProviderTest {
     @Override
     public Optional<CachedKeys> cached(byte[] cacheIdentifier) {
       lastIdentifier = cacheIdentifier;
-      return Optional.ofNullable(store.get(HexFormat.of().formatHex(cacheIdentifier)));
+      return Optional.ofNullable(store.get(TestStrings.hex(cacheIdentifier)));
     }
 
     @Override
@@ -258,7 +260,7 @@ class KeyStoreBeaconKeyProviderTest {
       calls++;
       Map<String, byte[]> keys = deriveHmacKeys.apply(key);
       store.put(
-        HexFormat.of().formatHex(cacheIdentifier),
+        TestStrings.hex(cacheIdentifier),
         new CachedKeys(beaconKeyId, keys, creationTimeSeconds)
       );
       return keys;

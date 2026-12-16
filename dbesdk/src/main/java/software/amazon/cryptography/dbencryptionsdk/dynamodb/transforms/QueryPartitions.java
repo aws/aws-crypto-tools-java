@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -152,13 +153,13 @@ final class QueryPartitions {
     ExpressionContext first = QueryBeaconizer.beaconize(beacons, context, keys, partition);
     List<String> filters = new ArrayList<>();
     filters.add(orEmpty(first.filterExpression()));
-    Map<String, AttributeValue> values = first.values() != null ? first.values() : Map.of();
+    Map<String, AttributeValue> values = first.values() != null ? first.values() : Collections.emptyMap();
     for (int current = partition + queries; current < maximum; current += queries) {
       ExpressionContext next = QueryBeaconizer.beaconize(beacons, context, keys, current);
       Merged merged = addContext(
         values,
         orEmpty(next.filterExpression()),
-        next.values() != null ? next.values() : Map.of()
+        next.values() != null ? next.values() : Collections.emptyMap()
       );
       if (!filters.contains(merged.filter())) {
         filters.add(merged.filter());
@@ -324,7 +325,8 @@ final class QueryPartitions {
       return false;
     }
     for (Token token : ExpressionTokenizer.parse(expression)) {
-      if (token instanceof Token.Attribute attribute) {
+      if (token instanceof Token.Attribute) {
+        Token.Attribute attribute = (Token.Attribute) token;
         String name = names != null ? names.getOrDefault(attribute.text(), attribute.text()) : attribute.text();
         if (beacons.encryptedFields().contains(name)) {
           return true;

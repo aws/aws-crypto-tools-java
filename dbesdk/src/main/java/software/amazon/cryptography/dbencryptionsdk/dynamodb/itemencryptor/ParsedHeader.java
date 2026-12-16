@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeSet;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.EncryptedDataKey;
@@ -27,11 +28,11 @@ public final class ParsedHeader {
   private final Map<String, AttributeValue> selectorContext;
 
   private ParsedHeader(Builder builder) {
-    this.signedAttributeActions = Map.copyOf(
+    this.signedAttributeActions = ImmutableCopies.map(
       Objects.requireNonNull(builder.signedAttributeActions, "signedAttributeActions")
     );
     this.algorithmSuite = Objects.requireNonNull(builder.algorithmSuite, "algorithmSuite");
-    this.encryptedDataKeys = List.copyOf(
+    this.encryptedDataKeys = ImmutableCopies.list(
       Objects.requireNonNull(builder.encryptedDataKeys, "encryptedDataKeys")
     );
     this.storedEncryptionContext = Objects.requireNonNull(
@@ -39,7 +40,7 @@ public final class ParsedHeader {
       "storedEncryptionContext"
     );
     this.encryptionContext = Objects.requireNonNull(builder.encryptionContext, "encryptionContext");
-    this.selectorContext = Map.copyOf(
+    this.selectorContext = ImmutableCopies.map(
       Objects.requireNonNull(builder.selectorContext, "selectorContext")
     );
   }

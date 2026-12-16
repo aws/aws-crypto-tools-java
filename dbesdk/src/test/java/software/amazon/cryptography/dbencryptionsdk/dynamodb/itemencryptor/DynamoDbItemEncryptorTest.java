@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +20,8 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestStrings;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException;
@@ -69,7 +72,7 @@ class DynamoDbItemEncryptorTest {
       .build();
   }
 
-  private static final Map<String, AttributeValue> ITEM = Map.of(
+  private static final Map<String, AttributeValue> ITEM = TestMaps.mapOf(
     "pk", AttributeValue.fromS("key"),
     "secret", AttributeValue.fromS("hidden"),
     "signed", AttributeValue.fromS("visible"),
@@ -112,7 +115,7 @@ class DynamoDbItemEncryptorTest {
       .build();
     Map<String, AttributeValue> encrypted = new HashMap<>(
       encryptor
-        .encryptItem(Map.of("pk", AttributeValue.fromS("key"), "d", AttributeValue.fromS("v1")))
+        .encryptItem(TestMaps.mapOf("pk", AttributeValue.fromS("key"), "d", AttributeValue.fromS("v1")))
         .encryptedItem()
     );
     assertEquals("v1", encrypted.get("d").s());
@@ -289,7 +292,7 @@ class DynamoDbItemEncryptorTest {
   // passes through (Dafny EncryptItem and DecryptItem check it first).
   @Test
   void missingKeyFailsBeforeThePlaintextPolicy() {
-    Map<String, AttributeValue> keyless = Map.of(
+    Map<String, AttributeValue> keyless = TestMaps.mapOf(
       "signed", AttributeValue.fromS("visible"),
       "secret", AttributeValue.fromS("hidden")
     );
@@ -336,7 +339,7 @@ class DynamoDbItemEncryptorTest {
       .build();
     InvalidItemException error = assertThrowsExactly(
       InvalidItemException.class,
-      () -> passthrough.encryptItem(Map.of("pk", AttributeValue.fromS("key")))
+      () -> passthrough.encryptItem(Collections.singletonMap("pk", AttributeValue.fromS("key")))
     );
     assertEquals(
       "These attributes were configured with SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT" +
@@ -416,7 +419,7 @@ class DynamoDbItemEncryptorTest {
   private static AttributeValue nestedMaps(int containers) {
     AttributeValue value = AttributeValue.fromS("leaf");
     for (int i = 0; i < containers; i++) {
-      value = AttributeValue.fromM(Map.of("n", value));
+      value = AttributeValue.fromM(Collections.singletonMap("n", value));
     }
     return value;
   }
@@ -428,11 +431,11 @@ class DynamoDbItemEncryptorTest {
     DynamoDbItemEncryptor encryptor = encryptor(
       PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ
     );
-    Map<String, AttributeValue> atLimit = Map.of(
+    Map<String, AttributeValue> atLimit = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "secret", nestedMaps(31)
     );
-    Map<String, AttributeValue> overLimit = Map.of(
+    Map<String, AttributeValue> overLimit = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       "secret", nestedMaps(32)
     );
@@ -460,7 +463,7 @@ class DynamoDbItemEncryptorTest {
       .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign(name).build())
       .keyring(keyring())
       .build();
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "pk", AttributeValue.fromS("key"),
       name, AttributeValue.fromS("v")
     );
@@ -472,15 +475,15 @@ class DynamoDbItemEncryptorTest {
   // and 32768 supplementary characters (32768 code points, 65536 code units) are not.
   @Test
   void anAttributeNameOver65535CodeUnitsIsAnInvalidItem() {
-    roundTripWithAttributeNamed("a".repeat(65535));
-    roundTripWithAttributeNamed("\u00e9".repeat(65535));
+    roundTripWithAttributeNamed(TestStrings.repeat("a", 65535));
+    roundTripWithAttributeNamed(TestStrings.repeat("\u00e9", 65535));
     InvalidItemException oneTooMany = assertThrowsExactly(
       InvalidItemException.class,
-      () -> roundTripWithAttributeNamed("a".repeat(65536))
+      () -> roundTripWithAttributeNamed(TestStrings.repeat("a", 65536))
     );
     InvalidItemException supplementary = assertThrowsExactly(
       InvalidItemException.class,
-      () -> roundTripWithAttributeNamed("\uD83D\uDE00".repeat(32768))
+      () -> roundTripWithAttributeNamed(TestStrings.repeat("\uD83D\uDE00", 32768))
     );
     assertEquals("Attribute name must be at most 65535 UTF-16 code units long.", oneTooMany.getMessage());
     assertEquals("Attribute name must be at most 65535 UTF-16 code units long.", supplementary.getMessage());

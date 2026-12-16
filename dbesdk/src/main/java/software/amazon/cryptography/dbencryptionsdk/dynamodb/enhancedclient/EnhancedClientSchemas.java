@@ -18,6 +18,7 @@ import software.amazon.awssdk.enhanced.dynamodb.TableMetadata;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
@@ -58,7 +59,7 @@ public final class EnhancedClientSchemas {
     if (tableSchemas.isEmpty()) {
       throw configurationError("At least one table schema is required");
     }
-    return new Builder(List.copyOf(tableSchemas));
+    return new Builder(ImmutableCopies.list(tableSchemas));
   }
 
   public static final class Builder {
@@ -122,12 +123,18 @@ public final class EnhancedClientSchemas {
           return;
         }
         switch (action) {
-          case ENCRYPT_AND_SIGN -> builder.encryptAndSign(name);
-          case SIGN_ONLY -> builder.signOnly(name);
-          case SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT -> builder.signAndIncludeInEncryptionContext(
-            name
-          );
-          case DO_NOTHING -> builder.doNothing(name);
+          case ENCRYPT_AND_SIGN:
+            builder.encryptAndSign(name);
+            break;
+          case SIGN_ONLY:
+            builder.signOnly(name);
+            break;
+          case SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT:
+            builder.signAndIncludeInEncryptionContext(name);
+            break;
+          case DO_NOTHING:
+            builder.doNothing(name);
+            break;
         }
       });
       return builder.build();
@@ -281,11 +288,11 @@ public final class EnhancedClientSchemas {
       return;
     }
     Optional<? extends TableSchema<?>> nested = converter.type().tableSchema();
-    if (nested.isEmpty()) {
+    if (!nested.isPresent()) {
       return;
     }
     TableSchema<?> nestedSchema = nested.get();
-    for (String key : List.of(
+    for (String key : Arrays.asList(
       EncryptionTag.SIGN_ONLY_KEY,
       EncryptionTag.SIGN_AND_INCLUDE_KEY,
       EncryptionTag.DO_NOTHING_KEY

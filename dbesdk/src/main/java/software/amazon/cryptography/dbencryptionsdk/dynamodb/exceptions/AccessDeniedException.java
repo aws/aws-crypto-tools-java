@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -16,14 +19,14 @@ public final class AccessDeniedException extends DynamoDbEncryptionException {
   // The error codes with which AWS KMS and DynamoDB reject the request's credentials rather than
   // its access to a resource: an unknown access key, a wrong secret key or a malformed signature,
   // no credentials on the request, or an expired session token.
-  private static final Set<String> CREDENTIALS_ERROR_CODES = Set.of(
+  private static final Set<String> CREDENTIALS_ERROR_CODES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
     "UnrecognizedClientException",
     "InvalidSignatureException",
     "IncompleteSignature",
     "IncompleteSignatureException",
     "MissingAuthenticationTokenException",
     "ExpiredTokenException"
-  );
+  )));
 
   private AccessDeniedException(DynamoDbEncryptionException.BuilderImpl builder) {
     super(builder);

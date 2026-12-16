@@ -6,6 +6,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -165,7 +166,7 @@ public final class BeaconConfigConverter {
    * @throws InvalidConfigurationException if the beacon configuration doesn't fit the schema
    */
   public static Optional<SearchBeacons> convert(DynamoDbTableEncryptionConfig table) {
-    if (table.beaconConfig().isEmpty()) {
+    if (!table.beaconConfig().isPresent()) {
       return Optional.empty();
     }
     BeaconConfig config = table.beaconConfig().get();
@@ -183,7 +184,7 @@ public final class BeaconConfigConverter {
    * @throws InvalidConfigurationException if the beacon configuration doesn't fit the schema
    */
   public static Optional<BeaconVersion> beaconVersion(DynamoDbTableEncryptionConfig table) {
-    if (table.beaconConfig().isEmpty()) {
+    if (!table.beaconConfig().isPresent()) {
       return Optional.empty();
     }
     BeaconConfig config = table.beaconConfig().get();
@@ -199,7 +200,7 @@ public final class BeaconConfigConverter {
    */
   public static ItemEncryptionSchema itemEncryptionSchema(DynamoDbTableEncryptionConfig table) {
     ItemEncryptionSchema schema = table.schema();
-    List<String> signedBeacons = table.beaconConfig().map(BeaconConfigConverter::signedBeaconNames).orElse(List.of());
+    List<String> signedBeacons = table.beaconConfig().map(BeaconConfigConverter::signedBeaconNames).orElse(Collections.emptyList());
     if (signedBeacons.isEmpty()) {
       return schema;
     }
@@ -212,10 +213,18 @@ public final class BeaconConfigConverter {
       .attributeActionsOnEncrypt()
       .forEach((name, action) -> {
         switch (action) {
-          case ENCRYPT_AND_SIGN -> withSignedBeacons.encryptAndSign(name);
-          case SIGN_ONLY -> withSignedBeacons.signOnly(name);
-          case SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT -> withSignedBeacons.signAndIncludeInEncryptionContext(name);
-          case DO_NOTHING -> withSignedBeacons.doNothing(name);
+          case ENCRYPT_AND_SIGN:
+            withSignedBeacons.encryptAndSign(name);
+            break;
+          case SIGN_ONLY:
+            withSignedBeacons.signOnly(name);
+            break;
+          case SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT:
+            withSignedBeacons.signAndIncludeInEncryptionContext(name);
+            break;
+          case DO_NOTHING:
+            withSignedBeacons.doNothing(name);
+            break;
         }
       });
     return withSignedBeacons.signOnly(signedBeacons).build();
@@ -418,7 +427,7 @@ public final class BeaconConfigConverter {
           );
         }
       }
-      Optional<String> field = fieldWithLocations(virtualLocations, Set.of(hasher.location()));
+      Optional<String> field = fieldWithLocations(virtualLocations, Collections.singleton(hasher.location()));
       if (field.isPresent()) {
         throw invalid(
           "Beacon " + name + " is defined on location " + beacon.location() + ", but virtual field " + field.get() +
@@ -434,7 +443,7 @@ public final class BeaconConfigConverter {
   // GetPartitionCount
   private static int partitionCount(StandardBeacon beacon, int maximumPartitions, int defaultPartitions) {
     OptionalInt configured = beacon.numberOfPartitions();
-    if (configured.isEmpty()) {
+    if (!configured.isPresent()) {
       return defaultPartitions;
     }
     int partitions = configured.getAsInt();
@@ -633,10 +642,11 @@ public final class BeaconConfigConverter {
   // CheckBeacons, over the beacon names in sorted order as Dafny visits them.
   private static void checkBeacons(Map<String, Beacon> beacons) {
     for (String name : new TreeSet<>(beacons.keySet())) {
-      if (!(beacons.get(name) instanceof Beacon.Standard standard)) {
+      Beacon configured = beacons.get(name);
+      if (!(configured instanceof Beacon.Standard)) {
         continue;
       }
-      StandardBeaconHasher beacon = standard.beacon();
+      StandardBeaconHasher beacon = ((Beacon.Standard) configured).beacon();
       if (beacon.isPartOnly() && !usedInCompound(name, beacons)) {
         throw invalid("PartOnly beacon " + name + " MUST be used in a compound beacon.");
       }
@@ -648,7 +658,7 @@ public final class BeaconConfigConverter {
 
   private static boolean usedInCompound(String name, Map<String, Beacon> beacons) {
     for (Beacon beacon : beacons.values()) {
-      if (beacon instanceof Beacon.Compound compound && compound.beacon().hasPart(name)) {
+      if (beacon instanceof Beacon.Compound && ((Beacon.Compound) beacon).beacon().hasPart(name)) {
         return true;
       }
     }
@@ -664,9 +674,10 @@ public final class BeaconConfigConverter {
         " which is not defined. List the beacon in BeaconConfig.standardBeacons too."
       );
     }
-    if (!(target instanceof Beacon.Standard other)) {
+    if (!(target instanceof Beacon.Standard)) {
       throw invalid("Beacon " + name + " is shared to " + share + " but " + share + " is a compound beacon.");
     }
+    Beacon.Standard other = (Beacon.Standard) target;
     if (other.beacon().isShared()) {
       throw share.equals(name)
         ? invalid("Beacon " + name + " is shared to itself.")

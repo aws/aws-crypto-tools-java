@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -155,8 +156,8 @@ final class QueryBeaconizer {
     }
     Map<String, AttributeValue> oldValues = context.values() != null
       ? context.values()
-      : Map.of();
-    Map<String, AttributeValue> newValues = Map.of();
+      : Collections.emptyMap();
+    Map<String, AttributeValue> newValues = Collections.emptyMap();
     Map<String, String> names = context.names();
     String newKeyExpression = context.keyExpression();
     String newFilterExpression = context.filterExpression();
@@ -217,7 +218,8 @@ final class QueryBeaconizer {
 
     for (int position = 0; position < expression.size(); position++) {
       Token token = expression.get(position);
-      if (token instanceof Token.Attribute attribute) {
+      if (token instanceof Token.Attribute) {
+        Token.Attribute attribute = (Token.Attribute) token;
         boolean indirect = attribute.text().startsWith("#");
         if (indirect && (currentNames == null || !currentNames.containsKey(attribute.text()))) {
           throw UnsupportedRequestException
@@ -246,7 +248,8 @@ final class QueryBeaconizer {
         } else {
           rewritten.add(token);
         }
-      } else if (token instanceof Token.Value value) {
+      } else if (token instanceof Token.Value) {
+        Token.Value value = (Token.Value) token;
         String name = value.text();
         if (!oldValues.containsKey(name)) {
           throw UnsupportedRequestException
@@ -256,7 +259,7 @@ final class QueryBeaconizer {
         }
         AttributeValue oldValue = oldValues.get(name);
         EqualityBeacon equalityBeacon = beaconForValue(b, expression, position, currentNames, oldValues);
-        AttributeValue newValue = equalityBeacon.beacon().isEmpty()
+        AttributeValue newValue = !equalityBeacon.beacon().isPresent()
           ? oldValue
           : equalityBeacon
             .beacon()
@@ -508,9 +511,10 @@ final class QueryBeaconizer {
     Token t,
     Map<String, String> names
   ) {
-    if (!(t instanceof Token.Attribute attribute)) {
+    if (!(t instanceof Token.Attribute)) {
       return false;
     }
+    Token.Attribute attribute = (Token.Attribute) t;
     String name = realName(attribute.text());
     boolean aliased = names != null && names.containsKey(name);
     return (

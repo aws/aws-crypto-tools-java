@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
@@ -45,6 +46,6 @@ final class Required {
   // An optional list that was set must not be empty, as in Dafny's model, where every optional list
   // has a minimum length of one; an unset list means none.
   static <T> List<T> optionalList(List<T> values, String field) {
-    return values == null ? List.of() : nonEmpty(values, field);
+    return values == null ? Collections.emptyList() : nonEmpty(values, field);
   }
 }

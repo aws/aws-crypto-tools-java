@@ -14,35 +14,50 @@ final class VirtualTransforms {
   // Dafny's positions are unbounded integers, so each negated position below is widened to long:
   // Integer.MIN_VALUE then counts as far beyond the string, as it does there.
   static String apply(VirtualTransform transform, String s) {
-    return switch (transform) {
-      case VirtualTransform.Upper upper -> upper(s);
-      case VirtualTransform.Lower lower -> lower(s);
-      case VirtualTransform.Insert insert -> s + insert.literal();
-      case VirtualTransform.Prefix prefix -> prefix.length() >= 0
-        ? s.substring(0, Math.min(prefix.length(), s.length()))
-        : s.substring(0, s.length() - (int) Math.min(-(long) prefix.length(), s.length()));
-      case VirtualTransform.Suffix suffix -> suffix.length() >= 0
-        ? s.substring(s.length() - Math.min(suffix.length(), s.length()))
-        : s.substring((int) Math.min(-(long) suffix.length(), s.length()));
-      case VirtualTransform.Substring substring -> {
-        int lo = clampIndex(substring.low(), s.length());
-        int hi = clampIndex(substring.high(), s.length());
-        yield lo < hi ? s.substring(lo, hi) : "";
-      }
-      case VirtualTransform.Segment segment -> {
-        List<String> parts = splitOn(s, segment.split());
-        int index = segment.index();
-        yield index >= parts.size() || -(long) index > parts.size()
-          ? ""
-          : parts.get(clampIndex(index, parts.size()));
-      }
-      case VirtualTransform.Segments segments -> {
-        List<String> parts = splitOn(s, segments.split());
-        int lo = clampIndex(segments.low(), parts.size());
-        int hi = clampIndex(segments.high(), parts.size());
-        yield lo >= hi ? "" : String.join(String.valueOf(segments.split()), parts.subList(lo, hi));
-      }
-    };
+    if (transform instanceof VirtualTransform.Upper) {
+      return upper(s);
+    }
+    if (transform instanceof VirtualTransform.Lower) {
+      return lower(s);
+    }
+    if (transform instanceof VirtualTransform.Insert) {
+      return s + ((VirtualTransform.Insert) transform).literal();
+    }
+    if (transform instanceof VirtualTransform.Prefix) {
+      int length = ((VirtualTransform.Prefix) transform).length();
+      return length >= 0
+        ? s.substring(0, Math.min(length, s.length()))
+        : s.substring(0, s.length() - (int) Math.min(-(long) length, s.length()));
+    }
+    if (transform instanceof VirtualTransform.Suffix) {
+      int length = ((VirtualTransform.Suffix) transform).length();
+      return length >= 0
+        ? s.substring(s.length() - Math.min(length, s.length()))
+        : s.substring((int) Math.min(-(long) length, s.length()));
+    }
+    if (transform instanceof VirtualTransform.Substring) {
+      VirtualTransform.Substring substring = (VirtualTransform.Substring) transform;
+      int lo = clampIndex(substring.low(), s.length());
+      int hi = clampIndex(substring.high(), s.length());
+      return lo < hi ? s.substring(lo, hi) : "";
+    }
+    if (transform instanceof VirtualTransform.Segment) {
+      VirtualTransform.Segment segment = (VirtualTransform.Segment) transform;
+      List<String> parts = splitOn(s, segment.split());
+      int index = segment.index();
+      return index >= parts.size() || -(long) index > parts.size()
+        ? ""
+        : parts.get(clampIndex(index, parts.size()));
+    }
+    if (transform instanceof VirtualTransform.Segments) {
+      VirtualTransform.Segments segments = (VirtualTransform.Segments) transform;
+      List<String> parts = splitOn(s, segments.split());
+      int lo = clampIndex(segments.low(), parts.size());
+      int hi = clampIndex(segments.high(), parts.size());
+      return lo >= hi ? "" : String.join(String.valueOf(segments.split()), parts.subList(lo, hi));
+    }
+    // VirtualTransform's constructor is package-private, so the types above are all there are.
+    throw new IllegalStateException("Unknown virtual transform: " + transform);
   }
 
   private static String upper(String s) {

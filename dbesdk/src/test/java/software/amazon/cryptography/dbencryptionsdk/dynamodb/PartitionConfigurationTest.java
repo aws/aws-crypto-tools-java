@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
@@ -96,10 +97,10 @@ class PartitionConfigurationTest {
     PartitionSelector second = (item, numberOfPartitions, logicalTableName) -> 0;
     BeaconConfig config = beaconConfig().maximumNumberOfPartitions(2).partitionSelector(first).build();
 
-    assertSame(first, config.partitionSelector().orElseThrow());
+    assertSame(first, config.partitionSelector().get());
     assertEquals(config, config.toBuilder().build());
     assertNotEquals(config, config.toBuilder().partitionSelector(second).build());
-    assertTrue(beaconConfig().build().partitionSelector().isEmpty());
+    assertFalse(beaconConfig().build().partitionSelector().isPresent());
   }
 
   @Test

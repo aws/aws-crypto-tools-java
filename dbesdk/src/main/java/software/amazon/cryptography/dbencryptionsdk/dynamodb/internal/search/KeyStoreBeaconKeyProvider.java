@@ -14,6 +14,7 @@ import java.util.Optional;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * A beacon key source that retrieves a branch key from a key store, derives the per-beacon
@@ -23,16 +24,18 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Security
  * <p>The key store and cache are reached through {@link BeaconKeyMaterialsSource}; the cache
  * identifier bytes, the per-source TTL check, and the HKDF derivation are computed here.
  */
-public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
+public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
 
   /** Where the branch-key id comes from: a fixed id (single-tenant) or the query (multi-tenant). */
-  public sealed interface KeyLocation
-    permits KeyLocation.Single, KeyLocation.Multi {
+  public abstract static class KeyLocation {
+    // Package-private: the subtypes in this package are the only ones.
+    KeyLocation() {}
+
     /** Single-tenant: a fixed branch-key id; a query must not supply its own. */
-    static final class Single implements KeyLocation {
+    public static final class Single extends KeyLocation {
       private final String keyId;
 
-      Single(String keyId) {
+      public Single(String keyId) {
         this.keyId = keyId;
       }
 
@@ -64,9 +67,9 @@ public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
     }
 
     /** Multi-tenant: the branch-key id is taken from the query/item. */
-    static final class Multi implements KeyLocation {
+    public static final class Multi extends KeyLocation {
 
-      Multi() {
+      public Multi() {
       }
 
       @Override
@@ -166,33 +169,32 @@ public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
     Context context
   ) {
     this.location = location;
-    this.beaconNames = List.copyOf(beaconNames);
+    this.beaconNames = ImmutableCopies.list(beaconNames);
     this.context = context;
   }
 
   @Override
   public MaybeKeyMap getKeyMap(MaybeKeyId keyId) {
-    return switch (location) {
-      case KeyLocation.Single single -> {
-        if (!(keyId instanceof MaybeKeyId.DontUse)) {
-          throw InternalException
-            .builder()
-            .message("Key ID should not be supplied with a single-tenant key store.")
-            .build();
-        }
-        yield new MaybeKeyMap.Keys(keysFor(single.keyId()));
-      }
-      case KeyLocation.Multi ignored -> switch (keyId) {
-        case MaybeKeyId.DontUse d -> throw InternalException
+    if (location instanceof KeyLocation.Single) {
+      if (!(keyId instanceof MaybeKeyId.DontUse)) {
+        throw InternalException
           .builder()
-          .message("A key ID is required for a multi-tenant key store.")
+          .message("Key ID should not be supplied with a single-tenant key store.")
           .build();
-        case MaybeKeyId.ShouldHave s -> new MaybeKeyMap.ShouldHaveKeys();
-        case MaybeKeyId.Explicit explicit -> new MaybeKeyMap.Keys(
-          keysFor(explicit.id())
-        );
-      };
-    };
+      }
+      return new MaybeKeyMap.Keys(keysFor(((KeyLocation.Single) location).keyId()));
+    }
+    // A multi-tenant key store.
+    if (keyId instanceof MaybeKeyId.DontUse) {
+      throw InternalException
+        .builder()
+        .message("A key ID is required for a multi-tenant key store.")
+        .build();
+    }
+    if (keyId instanceof MaybeKeyId.ShouldHave) {
+      return new MaybeKeyMap.ShouldHaveKeys();
+    }
+    return new MaybeKeyMap.Keys(keysFor(((MaybeKeyId.Explicit) keyId).id()));
   }
 
   // Cached-or-retrieved HMAC keys for one beacon key id. A shared cache may hold an entry another
@@ -230,12 +232,16 @@ public final class KeyStoreBeaconKeyProvider implements BeaconKeyProvider {
     identifier.write(NULL_BYTE);
     identifier.write(SCOPE_ID_SEARCHABLE_ENCRYPTION);
     identifier.write(NULL_BYTE);
-    identifier.writeBytes(context.partitionIdBytes());
+    writeAll(identifier, context.partitionIdBytes());
     identifier.write(NULL_BYTE);
-    identifier.writeBytes(context.logicalKeyStoreNameBytes());
+    writeAll(identifier, context.logicalKeyStoreNameBytes());
     identifier.write(NULL_BYTE);
-    identifier.writeBytes(keyId.getBytes(StandardCharsets.UTF_8));
+    writeAll(identifier, keyId.getBytes(StandardCharsets.UTF_8));
     return sha384(identifier.toByteArray());
+  }
+
+  private static void writeAll(ByteArrayOutputStream out, byte[] bytes) {
+    out.write(bytes, 0, bytes.length);
   }
 
   private static byte[] sha384(byte[] input) {

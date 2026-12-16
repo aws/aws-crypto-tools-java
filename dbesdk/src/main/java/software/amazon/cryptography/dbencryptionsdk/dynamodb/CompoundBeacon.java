@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * A beacon whose value joins several parts, each written as its prefix and value, separated by the
@@ -83,9 +84,10 @@ public final class CompoundBeacon {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof CompoundBeacon other)) {
+    if (!(o instanceof CompoundBeacon)) {
       return false;
     }
+    CompoundBeacon other = (CompoundBeacon) o;
     return (
       name.equals(other.name) &&
       separator == other.separator &&
@@ -146,7 +148,7 @@ public final class CompoundBeacon {
     }
 
     public Builder encrypted(Collection<EncryptedPart> parts) {
-      this.encrypted = List.copyOf(parts);
+      this.encrypted = ImmutableCopies.list(parts);
       return this;
     }
 
@@ -155,7 +157,7 @@ public final class CompoundBeacon {
     }
 
     public Builder signed(Collection<SignedPart> parts) {
-      this.signed = List.copyOf(parts);
+      this.signed = ImmutableCopies.list(parts);
       return this;
     }
 
@@ -165,7 +167,7 @@ public final class CompoundBeacon {
     }
 
     public Builder constructors(Collection<CompoundBeaconConstructor> constructors) {
-      this.constructors = List.copyOf(constructors);
+      this.constructors = ImmutableCopies.list(constructors);
       return this;
     }
 

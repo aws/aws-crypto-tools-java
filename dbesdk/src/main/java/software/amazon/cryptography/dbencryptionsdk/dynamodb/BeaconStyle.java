@@ -72,9 +72,10 @@ public final class BeaconStyle {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof BeaconStyle other)) {
+    if (!(o instanceof BeaconStyle)) {
       return false;
     }
+    BeaconStyle other = (BeaconStyle) o;
     return asSet == other.asSet && partOnly == other.partOnly && Objects.equals(sharedWith, other.sharedWith);
   }
 

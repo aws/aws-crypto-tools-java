@@ -72,9 +72,10 @@ final class BeaconKeyIds {
     }
     List<Token> tokens = ExpressionTokenizer.parse(expression);
     for (int position = 0; position < tokens.size(); position++) {
-      if (!(tokens.get(position) instanceof Token.Value value)) {
+      if (!(tokens.get(position) instanceof Token.Value)) {
         continue;
       }
+      Token.Value value = (Token.Value) tokens.get(position);
       AttributeValue compared = values.get(value.text());
       if (compared == null) {
         throw UnsupportedRequestException
@@ -109,8 +110,8 @@ final class BeaconKeyIds {
     if (beaconKeyField.equals(name)) {
       return Optional.of(value);
     }
-    if (beacons.isBeacon(attribute) && beacons.getBeacon(attribute) instanceof Beacon.Compound compound) {
-      return compound.beacon().keyIdFromValue(beaconKeyField, value);
+    if (beacons.isBeacon(attribute) && beacons.getBeacon(attribute) instanceof Beacon.Compound) {
+      return ((Beacon.Compound) beacons.getBeacon(attribute)).beacon().keyIdFromValue(beaconKeyField, value);
     }
     return Optional.empty();
   }

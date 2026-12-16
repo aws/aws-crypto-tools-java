@@ -9,10 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
@@ -38,8 +42,8 @@ class ExpressionEvaluatorTest {
       ExpressionTokenizer.parse("a IN (:x, :y)")
     );
     assertEquals(
-      List.of("IN", "(", "a", ",", ":x", ",", ":y", ")"),
-      prefix.stream().map(Token::text).toList()
+      Arrays.asList("IN", "(", "a", ",", ":x", ",", ":y", ")"),
+      prefix.stream().map(Token::text).collect(Collectors.toList())
     );
   }
 
@@ -49,8 +53,8 @@ class ExpressionEvaluatorTest {
       ExpressionTokenizer.parse("a BETWEEN :lo AND :hi")
     );
     assertEquals(
-      List.of("BETWEEN", "(", "a", ",", ":lo", ",", ":hi", ")"),
-      prefix.stream().map(Token::text).toList()
+      Arrays.asList("BETWEEN", "(", "a", ",", ":lo", ",", ":hi", ")"),
+      prefix.stream().map(Token::text).collect(Collectors.toList())
     );
   }
 
@@ -60,43 +64,43 @@ class ExpressionEvaluatorTest {
       ExpressionTokenizer.parse("a = :x AND b = :y")
     );
     assertEquals(
-      List.of("a", ":x", "=", "b", ":y", "=", "AND"),
-      rpn.stream().map(Token::text).toList()
+      Arrays.asList("a", ":x", "=", "b", ":y", "=", "AND"),
+      rpn.stream().map(Token::text).collect(Collectors.toList())
     );
   }
 
   @Test
   void equalityMatchesAndMismatches() {
-    Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromS("red"));
+    Map<String, AttributeValue> item = Collections.singletonMap("a", AttributeValue.fromS("red"));
     assertTrue(
-      evaluate("a = :x", item, null, Map.of(":x", AttributeValue.fromS("red")))
+      evaluate("a = :x", item, null, Collections.singletonMap(":x", AttributeValue.fromS("red")))
     );
     assertFalse(
-      evaluate("a = :x", item, null, Map.of(":x", AttributeValue.fromS("blue")))
+      evaluate("a = :x", item, null, Collections.singletonMap(":x", AttributeValue.fromS("blue")))
     );
   }
 
   @Test
   void numericComparisonIsNumericNotLexical() {
     // "10" > "9" numerically; a lexical compare would make "10" < "9" (since '1' < '9').
-    Map<String, AttributeValue> item = Map.of("n", AttributeValue.fromN("10"));
+    Map<String, AttributeValue> item = Collections.singletonMap("n", AttributeValue.fromN("10"));
     assertTrue(
-      evaluate("n > :v", item, null, Map.of(":v", AttributeValue.fromN("9")))
+      evaluate("n > :v", item, null, Collections.singletonMap(":v", AttributeValue.fromN("9")))
     );
     assertFalse(
-      evaluate("n < :v", item, null, Map.of(":v", AttributeValue.fromN("9")))
+      evaluate("n < :v", item, null, Collections.singletonMap(":v", AttributeValue.fromN("9")))
     );
   }
 
   @Test
   void andRequiresBothOrRequiresEither() {
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "a",
       AttributeValue.fromS("x"),
       "b",
       AttributeValue.fromS("y")
     );
-    Map<String, AttributeValue> values = Map.of(
+    Map<String, AttributeValue> values = TestMaps.mapOf(
       ":x",
       AttributeValue.fromS("x"),
       ":z",
@@ -108,16 +112,14 @@ class ExpressionEvaluatorTest {
 
   @Test
   void beginsWithMatchesPrefix() {
-    Map<String, AttributeValue> item = Map.of(
-      "a",
-      AttributeValue.fromS("hello")
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("a",
+      AttributeValue.fromS("hello"));
     assertTrue(
       evaluate(
         "begins_with(a, :p)",
         item,
         null,
-        Map.of(":p", AttributeValue.fromS("he"))
+        Collections.singletonMap(":p", AttributeValue.fromS("he"))
       )
     );
     assertFalse(
@@ -125,15 +127,15 @@ class ExpressionEvaluatorTest {
         "begins_with(a, :p)",
         item,
         null,
-        Map.of(":p", AttributeValue.fromS("xy"))
+        Collections.singletonMap(":p", AttributeValue.fromS("xy"))
       )
     );
   }
 
   @Test
   void betweenIsNumericInclusive() {
-    Map<String, AttributeValue> item = Map.of("n", AttributeValue.fromN("5"));
-    Map<String, AttributeValue> values = Map.of(
+    Map<String, AttributeValue> item = Collections.singletonMap("n", AttributeValue.fromN("5"));
+    Map<String, AttributeValue> values = TestMaps.mapOf(
       ":lo",
       AttributeValue.fromN("5"),
       ":hi",
@@ -143,7 +145,7 @@ class ExpressionEvaluatorTest {
     assertFalse(
       evaluate(
         "n BETWEEN :lo AND :hi",
-        Map.of("n", AttributeValue.fromN("11")),
+        Collections.singletonMap("n", AttributeValue.fromN("11")),
         null,
         values
       )
@@ -152,8 +154,8 @@ class ExpressionEvaluatorTest {
 
   @Test
   void inMatchesMembership() {
-    Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromS("g"));
-    Map<String, AttributeValue> values = Map.of(
+    Map<String, AttributeValue> item = Collections.singletonMap("a", AttributeValue.fromS("g"));
+    Map<String, AttributeValue> values = TestMaps.mapOf(
       ":x",
       AttributeValue.fromS("f"),
       ":y",
@@ -163,7 +165,7 @@ class ExpressionEvaluatorTest {
     assertFalse(
       evaluate(
         "a IN (:x, :y)",
-        Map.of("a", AttributeValue.fromS("z")),
+        Collections.singletonMap("a", AttributeValue.fromS("z")),
         null,
         values
       )
@@ -172,25 +174,23 @@ class ExpressionEvaluatorTest {
 
   @Test
   void attributeExistsAndNotExistsReflectPresence() {
-    Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromS("x"));
-    assertTrue(evaluate("attribute_exists(a)", item, null, Map.of()));
-    assertFalse(evaluate("attribute_exists(b)", item, null, Map.of()));
-    assertTrue(evaluate("attribute_not_exists(b)", item, null, Map.of()));
-    assertFalse(evaluate("attribute_not_exists(a)", item, null, Map.of()));
+    Map<String, AttributeValue> item = Collections.singletonMap("a", AttributeValue.fromS("x"));
+    assertTrue(evaluate("attribute_exists(a)", item, null, Collections.emptyMap()));
+    assertFalse(evaluate("attribute_exists(b)", item, null, Collections.emptyMap()));
+    assertTrue(evaluate("attribute_not_exists(b)", item, null, Collections.emptyMap()));
+    assertFalse(evaluate("attribute_not_exists(a)", item, null, Collections.emptyMap()));
   }
 
   @Test
   void indirectNameResolvesThroughNamesMap() {
-    Map<String, AttributeValue> item = Map.of(
-      "realField",
-      AttributeValue.fromS("v")
-    );
+    Map<String, AttributeValue> item = Collections.singletonMap("realField",
+      AttributeValue.fromS("v"));
     assertTrue(
       evaluate(
         "#n = :x",
         item,
-        Map.of("#n", "realField"),
-        Map.of(":x", AttributeValue.fromS("v"))
+        Collections.singletonMap("#n", "realField"),
+        Collections.singletonMap(":x", AttributeValue.fromS("v"))
       )
     );
   }
@@ -201,7 +201,7 @@ class ExpressionEvaluatorTest {
     // operator, so "(a = :x OR b = :y) AND c = :z" evaluates as
     // "a = :x OR (b = :y AND c = :z)" (AND binds tighter than OR). With a true, b and c
     // false, standard grouping ((a OR b) AND c) is false; the Dafny grouping is true.
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "a",
       AttributeValue.fromS("x"),
       "b",
@@ -209,7 +209,7 @@ class ExpressionEvaluatorTest {
       "c",
       AttributeValue.fromS("C")
     );
-    Map<String, AttributeValue> values = Map.of(
+    Map<String, AttributeValue> values = TestMaps.mapOf(
       ":x",
       AttributeValue.fromS("x"),
       ":y",
@@ -222,11 +222,11 @@ class ExpressionEvaluatorTest {
 
   @Test
   void anInvalidNumberInTheFilterValuesIsAnUnsupportedRequest() {
-    Map<String, AttributeValue> item = Map.of("a", AttributeValue.fromN("1"));
-    assertTrue(evaluate("a < :v", item, null, Map.of(":v", AttributeValue.fromN("2"))));
+    Map<String, AttributeValue> item = Collections.singletonMap("a", AttributeValue.fromN("1"));
+    assertTrue(evaluate("a < :v", item, null, Collections.singletonMap(":v", AttributeValue.fromN("2"))));
     UnsupportedRequestException thrown = assertThrowsExactly(
       UnsupportedRequestException.class,
-      () -> evaluate("a < :v", item, null, Map.of(":v", AttributeValue.fromN("1x")))
+      () -> evaluate("a < :v", item, null, Collections.singletonMap(":v", AttributeValue.fromN("1x")))
     );
     assertEquals("Invalid character in number.", thrown.getMessage());
     assertInstanceOf(InvalidItemException.class, thrown.getCause());
@@ -237,7 +237,7 @@ class ExpressionEvaluatorTest {
     // A dangling operator leaves the stack malformed.
     assertThrows(
       UnsupportedRequestException.class,
-      () -> evaluate("a = ", Map.of("a", AttributeValue.fromS("x")), null, Map.of())
+      () -> evaluate("a = ", Collections.singletonMap("a", AttributeValue.fromS("x")), null, Collections.emptyMap())
     );
   }
 }

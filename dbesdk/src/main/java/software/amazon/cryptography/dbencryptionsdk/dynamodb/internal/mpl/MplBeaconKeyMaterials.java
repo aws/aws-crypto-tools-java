@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -80,7 +81,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     Optional<CacheEntry> entry = cacheCall(() ->
       cache.getCacheEntry(GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build()).entry()
     );
-    if (entry.isEmpty()) {
+    if (!entry.isPresent()) {
       return Optional.empty();
     }
     long creationTimeSeconds = entry.get().creationTime().getEpochSecond();
@@ -93,7 +94,7 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
         .map(materials ->
           new CachedKeys(materials.beaconKeyIdentifier(), toArrays(materials.hmacKeys()), creationTimeSeconds)
         )
-        .orElseGet(() -> new CachedKeys(null, Map.of(), creationTimeSeconds))
+        .orElseGet(() -> new CachedKeys(null, Collections.emptyMap(), creationTimeSeconds))
     );
   }
 

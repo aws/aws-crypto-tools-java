@@ -6,11 +6,13 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -177,7 +179,7 @@ public final class StandardBeaconHasher {
   public List<String> getFields(Map<String, VirtualFieldEvaluator> virtualFields) {
     String root = location.rootKey();
     VirtualFieldEvaluator virtualField = virtualFields.get(root);
-    return virtualField != null ? virtualField.getFields() : List.of(root);
+    return virtualField != null ? virtualField.getFields() : Collections.singletonList(root);
   }
 
   /**
@@ -229,7 +231,7 @@ public final class StandardBeaconHasher {
     byte[] key,
     int partition
   ) {
-    return getHash(item, Map.of(), key, partition);
+    return getHash(item, Collections.emptyMap(), key, partition);
   }
 
   /**
@@ -372,12 +374,25 @@ public final class StandardBeaconHasher {
     byte[] key,
     int partition
   ) {
-    List<AttributeValue> elements =
-      switch (value.type()) {
-        case SS -> value.ss().stream().map(AttributeValue::fromS).toList();
-        case NS -> value.ns().stream().map(AttributeValue::fromN).toList();
-        case BS -> value.bs().stream().map(AttributeValue::fromB).toList();
-        default -> throw InvalidItemException
+    List<AttributeValue> elements = new ArrayList<>();
+    switch (value.type()) {
+      case SS:
+        for (String element : value.ss()) {
+          elements.add(AttributeValue.fromS(element));
+        }
+        break;
+      case NS:
+        for (String element : value.ns()) {
+          elements.add(AttributeValue.fromN(element));
+        }
+        break;
+      case BS:
+        for (SdkBytes element : value.bs()) {
+          elements.add(AttributeValue.fromB(element));
+        }
+        break;
+      default:
+        throw InvalidItemException
           .builder()
           .message(
             "Beacon " +
@@ -387,7 +402,7 @@ public final class StandardBeaconHasher {
             "."
           )
           .build();
-      };
+    }
     return AttributeValue.fromSs(beaconizeSet(elements, key, partition));
   }
 

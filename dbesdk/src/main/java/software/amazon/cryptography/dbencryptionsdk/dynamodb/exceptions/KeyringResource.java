@@ -5,7 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 import java.util.Objects;
 
 /** A keyring, such as a child keyring of a multi keyring, or a keyring you implemented. */
-public final class KeyringResource implements Resource {
+public final class KeyringResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 
@@ -31,7 +31,7 @@ public final class KeyringResource implements Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof KeyringResource that && name.equals(that.name);
+    return other instanceof KeyringResource && name.equals(((KeyringResource) other).name);
   }
 
   @Override

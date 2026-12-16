@@ -112,9 +112,10 @@ public final class StandardBeacon {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof StandardBeacon other)) {
+    if (!(o instanceof StandardBeacon)) {
       return false;
     }
+    StandardBeacon other = (StandardBeacon) o;
     return (
       name.equals(other.name) &&
       bitLength == other.bitLength &&

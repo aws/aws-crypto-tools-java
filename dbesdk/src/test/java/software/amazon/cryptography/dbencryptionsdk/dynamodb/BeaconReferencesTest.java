@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
@@ -123,7 +124,7 @@ class BeaconReferencesTest {
   }
 
   private static List<Reference> beaconReferences() {
-    return List.of(
+    return Arrays.asList(
       new Reference(
         "shared style",
         "Standard beacon shared's style",
@@ -178,7 +179,7 @@ class BeaconReferencesTest {
 
   @Test
   void anEqualBeaconBuiltSeparatelyMatches() {
-    List<Supplier<StandardBeacon>> equalToListed = List.of(
+    List<Supplier<StandardBeacon>> equalToListed = Arrays.asList(
       () -> beacon("secret").build(),
       // The listed beacon's location defaults to its name.
       () -> beacon("secret").location("secret").build()
@@ -192,7 +193,7 @@ class BeaconReferencesTest {
 
   @Test
   void aBeaconThatDiffersInOneSettingIsRejectedByBuild() {
-    static final class Difference {
+    final class Difference {
       private final String field;
       private final StandardBeacon passed;
 
@@ -208,30 +209,8 @@ class BeaconReferencesTest {
       public StandardBeacon passed() {
         return passed;
       }
-
-      @Override
-      public boolean equals(Object other) {
-        if (this == other) {
-          return true;
-        }
-        if (!(other instanceof Difference)) {
-          return false;
-        }
-        Difference that = (Difference) other;
-        return Objects.equals(field, that.field) && Objects.equals(passed, that.passed);
-      }
-
-      @Override
-      public int hashCode() {
-        return Objects.hash(field, passed);
-      }
-
-      @Override
-      public String toString() {
-        return "Difference[field=" + field + ", passed=" + passed + "]";
-      }
     }
-    List<Difference> differences = List.of(
+    List<Difference> differences = Arrays.asList(
       new Difference("bitLength", beacon("secret").bitLength(8).build()),
       new Difference("location", beacon("secret").location("other").build()),
       new Difference("style", beacon("secret").style(BeaconStyle.partOnly()).build())
@@ -269,7 +248,7 @@ class BeaconReferencesTest {
 
   @Test
   void aConstructorPartThatDiffersFromTheListedPartIsRejectedByBuild() {
-    static final class Difference {
+    final class Difference {
       private final String field;
       private final Object passed;
       private final Object listed;
@@ -303,28 +282,6 @@ class BeaconReferencesTest {
       public CompoundBeaconConstructorPart part() {
         return part;
       }
-
-      @Override
-      public boolean equals(Object other) {
-        if (this == other) {
-          return true;
-        }
-        if (!(other instanceof Difference)) {
-          return false;
-        }
-        Difference that = (Difference) other;
-        return Objects.equals(field, that.field) && Objects.equals(passed, that.passed) && Objects.equals(listed, that.listed) && Objects.equals(listName, that.listName) && Objects.equals(part, that.part);
-      }
-
-      @Override
-      public int hashCode() {
-        return Objects.hash(field, passed, listed, listName, part);
-      }
-
-      @Override
-      public String toString() {
-        return "Difference[field=" + field + ", passed=" + passed + ", listed=" + listed + ", listName=" + listName + ", part=" + part + "]";
-      }
     }
     SignedPart otherPrefix = SignedPart.builder().name("signed").prefix("T-").location("a.b").build();
     SignedPart otherLocation = SignedPart.builder().name("signed").prefix("S-").build();
@@ -333,7 +290,7 @@ class BeaconReferencesTest {
     SignedPart signedNamedLikeEncrypted = SignedPart.builder().name("secret").prefix("E-").build();
     EncryptedPart encryptedNamedLikeSigned = EncryptedPart.builder().beacon(beacon("signed").build()).prefix("S-").build();
     String own = "compound beacon c's ";
-    List<Difference> differences = List.of(
+    List<Difference> differences = Arrays.asList(
       new Difference("prefix", otherPrefix, SIGNED, own + "signed parts", CompoundBeaconConstructorPart.required(otherPrefix)),
       new Difference("location", otherLocation, SIGNED, own + "signed parts", CompoundBeaconConstructorPart.required(otherLocation)),
       new Difference("beacon", otherBeacon, ENCRYPTED, own + "encrypted parts", CompoundBeaconConstructorPart.required(otherBeacon)),
@@ -607,7 +564,7 @@ class BeaconReferencesTest {
   void aConstructorPartNamingAnOwnEncryptedPartWithAnUnlistedBeaconIsLeftToConversion() {
     StandardBeacon unlisted = beacon("other_secret").build();
     EncryptedPart own = EncryptedPart.builder().beacon(unlisted).prefix("O-").build();
-    List<CompoundBeaconConstructorPart> passings = List.of(
+    List<CompoundBeaconConstructorPart> passings = Arrays.asList(
       CompoundBeaconConstructorPart.required(EncryptedPart.builder().beacon(unlisted).prefix("R-").build()),
       CompoundBeaconConstructorPart.required(SignedPart.builder().name("other_secret").prefix("R-").build())
     );
@@ -797,7 +754,7 @@ class BeaconReferencesTest {
 
   @Test
   void aBeaconOverTheListedFieldOrAnEqualOneMatches() {
-    for (VirtualField passed : List.of(LISTED_FIELD, field("secret", "a"))) {
+    for (VirtualField passed : Arrays.asList(LISTED_FIELD, field("secret", "a"))) {
       StandardBeacon beacon = StandardBeacon.builder().virtualField(passed).bitLength(16).build();
       assertDoesNotThrow(() -> config(beacon).virtualFields(LISTED_FIELD).build(), passed.toString());
     }
@@ -960,7 +917,7 @@ class BeaconReferencesTest {
       "Beacon dessert is shared with fruit, but fruit is itself shared with basket. A beacon can only share with a " +
       "beacon that is not shared.";
 
-    for (StandardBeacon passed : List.of(fruit, beacon("fruit").build())) {
+    for (StandardBeacon passed : Arrays.asList(fruit, beacon("fruit").build())) {
       StandardBeacon dessert = beacon("dessert").style(BeaconStyle.shared(passed)).build();
       assertEquals(
         expected,

@@ -17,13 +17,14 @@ import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -94,7 +95,7 @@ class SecretsStayOutOfExceptionsTest {
   }
 
   private static Map<String, AttributeValue> item(String number) {
-    return Map.of(
+    return TestMaps.mapOf(
       "pk", AttributeValue.fromS(PARTITION_VALUE),
       "sk", AttributeValue.fromS(SORT_VALUE),
       "context", AttributeValue.fromS(CONTEXT_VALUE),
@@ -109,12 +110,12 @@ class SecretsStayOutOfExceptionsTest {
 
   private static List<String> secretsOf(Map<String, AttributeValue> encryptedItem) {
     List<String> secrets = new ArrayList<>(
-      List.of(PARTITION_VALUE, SORT_VALUE, CONTEXT_VALUE, PLAINTEXT, NUMBER_DIGITS)
+      Arrays.asList(PARTITION_VALUE, SORT_VALUE, CONTEXT_VALUE, PLAINTEXT, NUMBER_DIGITS)
     );
-    for (byte[] key : List.of(WRAPPING_KEY, OTHER_WRAPPING_KEY)) {
+    for (byte[] key : Arrays.asList(WRAPPING_KEY, OTHER_WRAPPING_KEY)) {
       addForms(secrets, key);
     }
-    for (String name : List.of("secret", "number")) {
+    for (String name : Arrays.asList("secret", "number")) {
       AttributeValue stored = encryptedItem.get(name);
       if (stored != null && stored.b() != null) {
         addForms(secrets, stored.b().asByteArray());
@@ -125,8 +126,8 @@ class SecretsStayOutOfExceptionsTest {
 
   private static void addForms(List<String> secrets, byte[] value) {
     secrets.add(new String(value, StandardCharsets.ISO_8859_1));
-    secrets.add(HexFormat.of().formatHex(value));
-    secrets.add(HexFormat.of().withUpperCase().formatHex(value));
+    secrets.add(TestStrings.hex(value));
+    secrets.add(TestStrings.hex(value).toUpperCase(Locale.ROOT));
     secrets.add(Base64.getEncoder().encodeToString(value));
   }
 
@@ -135,7 +136,7 @@ class SecretsStayOutOfExceptionsTest {
   @Test
   void anInvalidCharacterDoesNotShowTheRestOfTheNumber() {
     assertNoSecret(
-      secretsOf(Map.of()),
+      secretsOf(Collections.emptyMap()),
       InvalidItemException.class,
       () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1x" + NUMBER_DIGITS))
     );
@@ -144,7 +145,7 @@ class SecretsStayOutOfExceptionsTest {
   @Test
   void anInvalidCharacterAfterTheDecimalPointDoesNotShowTheRestOfTheNumber() {
     assertNoSecret(
-      secretsOf(Map.of()),
+      secretsOf(Collections.emptyMap()),
       InvalidItemException.class,
       () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1.5x" + NUMBER_DIGITS))
     );
@@ -152,7 +153,7 @@ class SecretsStayOutOfExceptionsTest {
 
   @Test
   void anInvalidExponentDoesNotShowTheExponent() {
-    List<String> secrets = secretsOf(Map.of());
+    List<String> secrets = secretsOf(Collections.emptyMap());
     secrets.add("'x'");
     assertNoSecret(
       secrets,
@@ -164,9 +165,9 @@ class SecretsStayOutOfExceptionsTest {
   @Test
   void aNumberWithTooManyDigitsDoesNotShowTheNumber() {
     assertNoSecret(
-      secretsOf(Map.of()),
+      secretsOf(Collections.emptyMap()),
       InvalidItemException.class,
-      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item(NUMBER_DIGITS.repeat(4)))
+      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item(TestStrings.repeat(NUMBER_DIGITS, 4)))
     );
   }
 
@@ -206,7 +207,7 @@ class SecretsStayOutOfExceptionsTest {
       () ->
         transforms.queryOutputTransform(
           QueryRequest.builder().tableName(TABLE).build(),
-          QueryResponse.builder().items(stored, tampered).build()
+          QueryResponse.builder().items(Arrays.asList(stored, tampered)).build()
         )
     );
     assertTrue(message.startsWith("Failed to decrypt item at index 1 of the Query response: "), message);
@@ -226,7 +227,7 @@ class SecretsStayOutOfExceptionsTest {
     context.put("aws-crypto-attr.pk", CONTEXT_VALUE.getBytes(StandardCharsets.UTF_8));
     context.put("aws-crypto-legend", "L".getBytes(StandardCharsets.UTF_8));
 
-    String message = assertNoSecret(secretsOf(Map.of()), InvalidItemException.class, () -> SelectorContext.of(context));
+    String message = assertNoSecret(secretsOf(Collections.emptyMap()), InvalidItemException.class, () -> SelectorContext.of(context));
     assertTrue(message.contains("is not true, false or null"), message);
   }
 
@@ -280,14 +281,14 @@ class SecretsStayOutOfExceptionsTest {
       .builder()
       .tableName(TABLE)
       .item(
-        Map.of(
+        TestMaps.mapOf(
           "pk", AttributeValue.fromS(PARTITION_VALUE),
           "inspector_id_last4", AttributeValue.fromS(PLAINTEXT + ".x"),
           "unit", AttributeValue.fromS("1")
         )
       )
       .build();
-    String message = assertNoSecret(secretsOf(Map.of()), InvalidItemException.class, () -> compoundBeaconTransforms().putItemInputTransform(put));
+    String message = assertNoSecret(secretsOf(Collections.emptyMap()), InvalidItemException.class, () -> compoundBeaconTransforms().putItemInputTransform(put));
     assertTrue(message.contains("contains the split character"), message);
   }
 
@@ -305,9 +306,9 @@ class SecretsStayOutOfExceptionsTest {
   void aQueryValueMatchingNoPrefixIsNotShown() {
     QueryRequest request = query(
       "last4UnitCompound = :v",
-      Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("X-" + PLAINTEXT))
+      TestMaps.mapOf(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("X-" + PLAINTEXT))
     );
-    String message = assertNoSecret(secretsOf(Map.of()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Collections.emptyMap()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("does not match the prefix of any configured part"), message);
   }
 
@@ -315,9 +316,9 @@ class SecretsStayOutOfExceptionsTest {
   void aQueryValueInAnOrderNoConstructorHasIsNotShown() {
     QueryRequest request = query(
       "last4UnitCompound = :v",
-      Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("U-" + PLAINTEXT + ".L-1"))
+      TestMaps.mapOf(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("U-" + PLAINTEXT + ".L-1"))
     );
-    String message = assertNoSecret(secretsOf(Map.of()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Collections.emptyMap()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("cannot be constructed from any available constructor"), message);
   }
 
@@ -325,9 +326,9 @@ class SecretsStayOutOfExceptionsTest {
   void aComparedValueThatIsNotLessThanComparableIsNotShown() {
     QueryRequest request = query(
       "last4UnitCompound < :v",
-      Map.of(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("L-" + PLAINTEXT))
+      TestMaps.mapOf(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("L-" + PLAINTEXT))
     );
-    String message = assertNoSecret(secretsOf(Map.of()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Collections.emptyMap()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("unless the value is LessThanComparable"), message);
   }
 
@@ -335,13 +336,13 @@ class SecretsStayOutOfExceptionsTest {
   void betweenBoundsThatAreNotLessThanComparableAreNotShown() {
     QueryRequest request = query(
       "last4UnitCompound BETWEEN :lo AND :hi",
-      Map.of(
+      TestMaps.mapOf(
         ":pk", AttributeValue.fromS(PARTITION_VALUE),
         ":lo", AttributeValue.fromS("L-" + PLAINTEXT),
         ":hi", AttributeValue.fromS("L-" + PLAINTEXT + "z")
       )
     );
-    String message = assertNoSecret(secretsOf(Map.of()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    String message = assertNoSecret(secretsOf(Collections.emptyMap()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("the part after any common prefix must be LessThanComparable"), message);
   }
 
@@ -435,16 +436,17 @@ class SecretsStayOutOfExceptionsTest {
   // as the entries of failures().
   private static Collection<Throwable> graph(Throwable root) {
     Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-    List<Throwable> pending = new ArrayList<>(List.of(root));
+    List<Throwable> pending = new ArrayList<>(Collections.singletonList(root));
     while (!pending.isEmpty()) {
       Throwable next = pending.remove(pending.size() - 1);
       if (next == null || !seen.add(next)) {
         continue;
       }
       pending.add(next.getCause());
-      pending.addAll(List.of(next.getSuppressed()));
+      pending.addAll(Arrays.asList(next.getSuppressed()));
       for (Object value : accessorValues(next)) {
-        if (value instanceof Throwable t) {
+        if (value instanceof Throwable) {
+          Throwable t = (Throwable) value;
           pending.add(t);
         }
       }
@@ -496,15 +498,17 @@ class SecretsStayOutOfExceptionsTest {
   }
 
   private static void unpack(Object value, List<Object> values) {
-    if (value instanceof Optional<?> optional) {
+    if (value instanceof Optional<?>) {
+      Optional<?> optional = (Optional<?>) value;
       optional.ifPresent(present -> unpack(present, values));
-    } else if (value instanceof Collection<?> collection) {
+    } else if (value instanceof Collection<?>) {
+      Collection<?> collection = (Collection<?>) value;
       for (Object element : collection) {
         unpack(element, values);
       }
-    } else if (value instanceof byte[] bytes) {
+    } else if (value instanceof byte[]) {
       List<String> forms = new ArrayList<>();
-      addForms(forms, bytes);
+      addForms(forms, (byte[]) value);
       values.addAll(forms);
     } else {
       values.add(value);

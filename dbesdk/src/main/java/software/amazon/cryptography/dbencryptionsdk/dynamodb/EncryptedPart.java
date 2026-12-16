@@ -47,9 +47,10 @@ public final class EncryptedPart {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof EncryptedPart other)) {
+    if (!(o instanceof EncryptedPart)) {
       return false;
     }
+    EncryptedPart other = (EncryptedPart) o;
     return beacon.equals(other.beacon) && prefix.equals(other.prefix);
   }
 

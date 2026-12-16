@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.util.Arrays;
-import java.util.Map;
+import java.util.Collections;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestKeyStore;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
@@ -48,7 +48,7 @@ class MplBeaconKeyMaterialsTest {
 
     CustomComponentException thrown = assertThrowsExactly(
       CustomComponentException.class,
-      () -> materials.retrieve("beacon-key", key -> Map.of("secret", derived), new byte[48], 0, 60)
+      () -> materials.retrieve("beacon-key", key -> Collections.singletonMap("secret", derived), new byte[48], 0, 60)
     );
 
     assertSame(failure, thrown.getCause());

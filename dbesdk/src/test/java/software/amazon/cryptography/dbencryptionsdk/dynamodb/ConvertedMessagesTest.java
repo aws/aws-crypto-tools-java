@@ -56,7 +56,7 @@ class ConvertedMessagesTest {
 
   private static Map<String, AttributeValue> encrypted() {
     return encryptor(rawAes((byte) 1))
-      .encryptItem(Map.of("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
+      .encryptItem(TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
       .encryptedItem();
   }
 
@@ -120,7 +120,7 @@ class ConvertedMessagesTest {
     PutItemRequest put = PutItemRequest
       .builder()
       .tableName("t")
-      .item(Map.of("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
+      .item(TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
       .build();
 
     AccessDeniedException thrown = assertThrows(AccessDeniedException.class, () -> transforms.putItemInputTransform(put));

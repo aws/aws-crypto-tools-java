@@ -5,7 +5,6 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Duration;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
@@ -51,7 +50,7 @@ class BeaconKeyCacheSharingTest {
         PutItemRequest
           .builder()
           .tableName(table)
-          .item(Map.of("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
+          .item(TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
           .build()
       );
     }

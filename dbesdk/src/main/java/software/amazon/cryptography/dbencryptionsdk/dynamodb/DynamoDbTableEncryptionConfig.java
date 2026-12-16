@@ -144,7 +144,7 @@ public final class DynamoDbTableEncryptionConfig {
       throw ValidationException.builder().message("No table configuration for table " + query.tableName()).build();
     }
     if (beaconConfig == null) {
-      return List.of(query);
+      return Collections.singletonList(query);
     }
     Map<String, AttributeValue> values = query.hasExpressionAttributeValues() ? query.expressionAttributeValues() : null;
     if (values != null && values.containsKey(PARTITION_VALUE)) {
@@ -153,11 +153,11 @@ public final class DynamoDbTableEncryptionConfig {
         .message("The query already holds " + PARTITION_VALUE + "; partitionQueries adds it to each query it returns.")
         .build();
     }
-    BeaconVersion beacons = BeaconConfigConverter.beaconVersion(this).orElseThrow();
+    BeaconVersion beacons = BeaconConfigConverter.beaconVersion(this).get();
     int maximum = beaconConfig.maximumNumberOfPartitions();
     int queries = QueryCount.numberOfQueries(beacons, maximum, query.keyConditionExpression(), values);
     if (maximum <= 1) {
-      return List.of(query);
+      return Collections.singletonList(query);
     }
     // The request builder copies the map it is given, so one map serves every partition.
     Map<String, AttributeValue> withPartition = values == null ? new LinkedHashMap<>() : new LinkedHashMap<>(values);
@@ -181,9 +181,10 @@ public final class DynamoDbTableEncryptionConfig {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof DynamoDbTableEncryptionConfig other)) {
+    if (!(o instanceof DynamoDbTableEncryptionConfig)) {
       return false;
     }
+    DynamoDbTableEncryptionConfig other = (DynamoDbTableEncryptionConfig) o;
     return (
       tableName.equals(other.tableName) &&
       logicalTableName().equals(other.logicalTableName()) &&

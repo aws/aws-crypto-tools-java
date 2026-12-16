@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
+import java.util.Arrays;
+import java.util.Collections;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -78,17 +78,17 @@ class DynamoToStructTest {
   @Test
   void setsMatchGoldenVectors() {
     assertGolden(
-      AttributeValue.fromSs(List.of("abc", "de")),
+      AttributeValue.fromSs(Arrays.asList("abc", "de")),
       b(0, 0, 0, 2, 0, 0, 0, 3, 97, 98, 99, 0, 0, 0, 2, 100, 101),
       b(1, 1)
     );
     assertGolden(
-      AttributeValue.fromNs(List.of("123", "45")),
+      AttributeValue.fromNs(Arrays.asList("123", "45")),
       b(0, 0, 0, 2, 0, 0, 0, 3, 49, 50, 51, 0, 0, 0, 2, 52, 53),
       b(1, 2)
     );
     assertGolden(
-      AttributeValue.fromBs(List.of(bytes(1, 2, 3), bytes(4, 5))),
+      AttributeValue.fromBs(Arrays.asList(bytes(1, 2, 3), bytes(4, 5))),
       b(0, 0, 0, 2, 0, 0, 0, 3, 1, 2, 3, 0, 0, 0, 2, 4, 5),
       b(1, 0xFF)
     );
@@ -97,7 +97,7 @@ class DynamoToStructTest {
   @Test
   void listMatchesGoldenVector() {
     AttributeValue list = AttributeValue.fromL(
-      List.of(
+      Arrays.asList(
         AttributeValue.fromB(bytes(1, 2, 3, 4, 5)),
         AttributeValue.fromNul(true),
         AttributeValue.fromBool(false)
@@ -142,14 +142,14 @@ class DynamoToStructTest {
   @Test
   void mapMatchesGoldenVector() {
     AttributeValue list = AttributeValue.fromL(
-      List.of(
+      Arrays.asList(
         AttributeValue.fromB(bytes(1, 2, 3, 4, 5)),
         AttributeValue.fromNul(true),
         AttributeValue.fromBool(false)
       )
     );
     AttributeValue map = AttributeValue.fromM(
-      Map.of(
+      TestMaps.mapOf(
         "keyA",
         AttributeValue.fromB(bytes(1, 2, 3, 4, 5)),
         "keyB",
@@ -273,7 +273,7 @@ class DynamoToStructTest {
       InvalidItemException.class,
       () ->
         DynamoToStruct.attributeToStructured(
-          AttributeValue.fromSs(List.of("a", "a"))
+          AttributeValue.fromSs(Arrays.asList("a", "a"))
         )
     );
     assertEquals("String Set had duplicate values", thrown.getMessage());
@@ -301,7 +301,7 @@ class DynamoToStructTest {
   private static AttributeValue alternatingNesting(int containers) {
     AttributeValue value = AttributeValue.fromS("hello");
     for (int i = 0; i < containers; i++) {
-      value = i % 2 == 0 ? AttributeValue.fromM(Map.of("key", value)) : AttributeValue.fromL(List.of(value));
+      value = i % 2 == 0 ? AttributeValue.fromM(Collections.singletonMap("key", value)) : AttributeValue.fromL(Collections.singletonList(value));
     }
     return value;
   }

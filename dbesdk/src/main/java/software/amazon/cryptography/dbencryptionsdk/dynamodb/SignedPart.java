@@ -61,9 +61,10 @@ public final class SignedPart {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof SignedPart other)) {
+    if (!(o instanceof SignedPart)) {
       return false;
     }
+    SignedPart other = (SignedPart) o;
     return name.equals(other.name) && prefix.equals(other.prefix) && Objects.equals(location, other.location);
   }
 

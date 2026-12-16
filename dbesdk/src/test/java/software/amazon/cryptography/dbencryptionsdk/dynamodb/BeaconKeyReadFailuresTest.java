@@ -7,8 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Duration;
-import java.util.List;
-import java.util.Map;
+import java.util.Collections;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
@@ -63,7 +62,7 @@ class BeaconKeyReadFailuresTest {
       write(() -> new EncryptionContextMismatchException("m"), VerificationFailedException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("m"), VerificationFailedException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("m", new java.security.NoSuchAlgorithmException("m")), SecurityProviderException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("m", List.of()), NoMatchingDataKeyException.class),
+      write(() -> new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("m", Collections.emptyList()), NoMatchingDataKeyException.class),
       write(() -> new software.amazon.cryptography.materialproviders.exceptions.InternalException("m"), InternalException.class)
     );
   }
@@ -77,7 +76,7 @@ class BeaconKeyReadFailuresTest {
         PutItemRequest put = PutItemRequest
           .builder()
           .tableName(TABLE)
-          .item(Map.of("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
+          .item(TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
           .build();
 
         DynamoDbEncryptionException e = assertThrows(
@@ -100,7 +99,7 @@ class BeaconKeyReadFailuresTest {
       .builder()
       .tableName(TABLE)
       .filterExpression("secret = :v")
-      .expressionAttributeValues(Map.of(":v", AttributeValue.fromS("v")))
+      .expressionAttributeValues(Collections.singletonMap(":v", AttributeValue.fromS("v")))
       .build();
 
     DynamoDbEncryptionException e = assertThrows(DynamoDbEncryptionException.class, () -> transforms.scanInputTransform(scan));

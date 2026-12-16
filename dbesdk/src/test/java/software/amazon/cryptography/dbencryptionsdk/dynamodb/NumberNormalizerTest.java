@@ -58,7 +58,7 @@ class NumberNormalizerTest {
 
   @Test
   void rejectsMoreThan38SignificantDigits() {
-    String thirtyNine = "1".repeat(39);
+    String thirtyNine = TestStrings.repeat("1", 39);
     InvalidItemException thrown = assertThrows(
       InvalidItemException.class,
       () -> NumberNormalizer.normalizeNumber(thirtyNine)

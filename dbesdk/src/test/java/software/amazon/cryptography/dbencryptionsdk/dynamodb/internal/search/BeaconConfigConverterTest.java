@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
@@ -10,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +29,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchem
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.SignedPart;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestKeyStore;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualField;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualPart;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
@@ -70,25 +73,25 @@ class BeaconConfigConverterTest {
     // The key is derived under the beacon's name, which differs from the attribute it covers.
     StandardBeacon named = StandardBeacon.builder().name("b").location("secret").bitLength(16).build();
     BeaconConfigConverter.SearchBeacons search = BeaconConfigConverter.convert(table(config(named).build()))
-      .orElseThrow();
+      .get();
     Map<String, byte[]> keys = ((MaybeKeyMap.Keys) search.keyProvider().getKeyMap(new MaybeKeyId.DontUse())).keys();
-    Map<String, AttributeValue> item = Map.of("secret", AttributeValue.fromS("alpha"));
+    Map<String, AttributeValue> item = Collections.singletonMap("secret", AttributeValue.fromS("alpha"));
 
     Map<String, AttributeValue> beacons = search.beaconVersion().generateEncryptedBeacons(item, keys, 0);
 
     String expected = StandardBeaconHasher
       .create("b", 16, "secret", false, 1)
       .getHash(item, BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, "b"), 0)
-      .orElseThrow()
+      .get()
       .s();
-    assertEquals(Map.of("aws_dbe_b_b", AttributeValue.fromS(expected)), beacons);
+    assertEquals(Collections.singletonMap("aws_dbe_b_b", AttributeValue.fromS(expected)), beacons);
   }
 
   @Test
   void aTableWithoutBeaconsHasNone() {
     DynamoDbTableEncryptionConfig table = DynamoDbTableEncryptionConfig.builder().tableName("t").schema(SCHEMA).build();
 
-    assertTrue(BeaconConfigConverter.convert(table).isEmpty());
+    assertFalse(BeaconConfigConverter.convert(table).isPresent());
     assertSame(SCHEMA, BeaconConfigConverter.itemEncryptionSchema(table));
   }
 
@@ -395,9 +398,9 @@ class BeaconConfigConverterTest {
 
     BeaconConfigConverter.SearchBeacons converted = BeaconConfigConverter
       .convert(table(config(beacon("secret")).compoundBeacons(compound).build()))
-      .orElseThrow();
+      .get();
     Beacon.Compound c = (Beacon.Compound) converted.beaconVersion().getBeacon("c");
-    Map<String, AttributeValue> item = Map.of(
+    Map<String, AttributeValue> item = TestMaps.mapOf(
       "signed",
       AttributeValue.fromS("x"),
       "secret",
@@ -406,7 +409,7 @@ class BeaconConfigConverterTest {
 
     // Keyless, a part contributes prefix + plaintext: the signed part's "S-x", not the encrypted
     // part's "E-y".
-    assertEquals(Optional.of("S-x"), c.beacon().getValue(item, Map.of(), null, 0));
+    assertEquals(Optional.of("S-x"), c.beacon().getValue(item, Collections.emptyMap(), null, 0));
   }
 
   // GetPartitionCount (ConfigToInfo.dfy 612-627): a beacon's own count must be below the maximum,
@@ -436,7 +439,7 @@ class BeaconConfigConverterTest {
   @Test
   void eachBeaconHashesWithItsOwnCountElseTheDefaultElseTheMaximum() {
     StandardBeacon ownCount = StandardBeacon.builder().name("city").bitLength(16).numberOfPartitions(2).build();
-    Map<String, AttributeValue> item = Map.of("secret", AttributeValue.fromS("alpha"), "city", AttributeValue.fromS("beta"));
+    Map<String, AttributeValue> item = TestMaps.mapOf("secret", AttributeValue.fromS("alpha"), "city", AttributeValue.fromS("beta"));
 
     Map<String, AttributeValue> withDefault = encryptedBeacons(
       config(beacon("secret"), ownCount).maximumNumberOfPartitions(7).defaultNumberOfPartitions(3).build(),
@@ -455,7 +458,7 @@ class BeaconConfigConverterTest {
   }
 
   private static Map<String, AttributeValue> encryptedBeacons(BeaconConfig config, Map<String, AttributeValue> item) {
-    BeaconConfigConverter.SearchBeacons search = BeaconConfigConverter.convert(table(config)).orElseThrow();
+    BeaconConfigConverter.SearchBeacons search = BeaconConfigConverter.convert(table(config)).get();
     Map<String, byte[]> keys = ((MaybeKeyMap.Keys) search.keyProvider().getKeyMap(new MaybeKeyId.DontUse())).keys();
     return search.beaconVersion().generateEncryptedBeacons(item, keys, 5);
   }
@@ -464,6 +467,6 @@ class BeaconConfigConverterTest {
     return StandardBeaconHasher
       .create(name, 16, name, false, numberOfPartitions)
       .getHash(item, BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, name), 5)
-      .orElseThrow();
+      .get();
   }
 }

@@ -15,9 +15,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.AccessDeniedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException;
@@ -47,47 +49,47 @@ import software.amazon.cryptography.materialproviders.exceptions.MaterialProvide
  */
 class DependencyExceptionsTest {
 
-  private static final Map<ErrorKind, Class<? extends DynamoDbEncryptionException>> MPL_KINDS = Map.ofEntries(
-      Map.entry(ErrorKind.VALIDATION, ValidationException.class),
-      Map.entry(ErrorKind.INVALID_MATERIALS, InvalidMaterialsException.class),
-      Map.entry(ErrorKind.ENCRYPTION_CONTEXT_MISMATCH, VerificationFailedException.class),
-      Map.entry(ErrorKind.NO_MATCHING_DATA_KEY, NoMatchingDataKeyException.class),
-      Map.entry(ErrorKind.CRYPTOGRAPHIC, VerificationFailedException.class),
-      Map.entry(ErrorKind.ACCESS_DENIED, AccessDeniedException.class),
-      Map.entry(ErrorKind.RESOURCE_NOT_FOUND, ResourceNotFoundException.class),
-      Map.entry(ErrorKind.THROTTLING, ThrottlingException.class),
-      Map.entry(ErrorKind.CONFLICT, ServiceException.class),
-      Map.entry(ErrorKind.SERVICE, ServiceException.class),
-      Map.entry(ErrorKind.DISPATCH, NoResponseException.class),
-      Map.entry(ErrorKind.CUSTOM_COMPONENT, CustomComponentException.class),
-      Map.entry(ErrorKind.INTERNAL, InternalException.class)
+  private static final Map<ErrorKind, Class<? extends DynamoDbEncryptionException>> MPL_KINDS = TestMaps.ofEntries(
+      TestMaps.entry(ErrorKind.VALIDATION, ValidationException.class),
+      TestMaps.entry(ErrorKind.INVALID_MATERIALS, InvalidMaterialsException.class),
+      TestMaps.entry(ErrorKind.ENCRYPTION_CONTEXT_MISMATCH, VerificationFailedException.class),
+      TestMaps.entry(ErrorKind.NO_MATCHING_DATA_KEY, NoMatchingDataKeyException.class),
+      TestMaps.entry(ErrorKind.CRYPTOGRAPHIC, VerificationFailedException.class),
+      TestMaps.entry(ErrorKind.ACCESS_DENIED, AccessDeniedException.class),
+      TestMaps.entry(ErrorKind.RESOURCE_NOT_FOUND, ResourceNotFoundException.class),
+      TestMaps.entry(ErrorKind.THROTTLING, ThrottlingException.class),
+      TestMaps.entry(ErrorKind.CONFLICT, ServiceException.class),
+      TestMaps.entry(ErrorKind.SERVICE, ServiceException.class),
+      TestMaps.entry(ErrorKind.DISPATCH, NoResponseException.class),
+      TestMaps.entry(ErrorKind.CUSTOM_COMPONENT, CustomComponentException.class),
+      TestMaps.entry(ErrorKind.INTERNAL, InternalException.class)
   );
 
-  private static final Map<String, Class<? extends DynamoDbEncryptionException>> STRUCTURED_ENCRYPTION_CLASSES = Map.ofEntries(
-    Map.entry("AccessDeniedException", AccessDeniedException.class),
-    Map.entry("CustomComponentException", CustomComponentException.class),
-    Map.entry("EncryptionContextMismatchException", VerificationFailedException.class),
-    Map.entry("InternalException", InternalException.class),
-    Map.entry("InvalidMaterialsException", InvalidMaterialsException.class),
-    Map.entry("MalformedHeaderOrFooterException", MalformedHeaderOrFooterException.class),
-    Map.entry("NoMatchingDataKeyException", NoMatchingDataKeyException.class),
-    Map.entry("NoResponseException", NoResponseException.class),
-    Map.entry("ResourceNotFoundException", ResourceNotFoundException.class),
-    Map.entry("SecurityProviderException", SecurityProviderException.class),
-    Map.entry("ServiceException", ServiceException.class),
-    Map.entry("ThrottlingException", ThrottlingException.class),
-    Map.entry("ValidationException", ValidationException.class),
-    Map.entry("VerificationFailedException", VerificationFailedException.class)
+  private static final Map<String, Class<? extends DynamoDbEncryptionException>> STRUCTURED_ENCRYPTION_CLASSES = TestMaps.ofEntries(
+    TestMaps.entry("AccessDeniedException", AccessDeniedException.class),
+    TestMaps.entry("CustomComponentException", CustomComponentException.class),
+    TestMaps.entry("EncryptionContextMismatchException", VerificationFailedException.class),
+    TestMaps.entry("InternalException", InternalException.class),
+    TestMaps.entry("InvalidMaterialsException", InvalidMaterialsException.class),
+    TestMaps.entry("MalformedHeaderOrFooterException", MalformedHeaderOrFooterException.class),
+    TestMaps.entry("NoMatchingDataKeyException", NoMatchingDataKeyException.class),
+    TestMaps.entry("NoResponseException", NoResponseException.class),
+    TestMaps.entry("ResourceNotFoundException", ResourceNotFoundException.class),
+    TestMaps.entry("SecurityProviderException", SecurityProviderException.class),
+    TestMaps.entry("ServiceException", ServiceException.class),
+    TestMaps.entry("ThrottlingException", ThrottlingException.class),
+    TestMaps.entry("ValidationException", ValidationException.class),
+    TestMaps.entry("VerificationFailedException", VerificationFailedException.class)
   );
 
   private static List<Class<?>> concreteSubclasses(Class<?> root) {
     return new ClassFileImporter()
       .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-      .importPackages(root.getPackageName())
+      .importPackages(root.getPackage().getName())
       .stream()
       .map(JavaClass::reflect)
       .filter(type -> root.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()))
-      .toList();
+      .collect(Collectors.toList());
   }
 
   @Test

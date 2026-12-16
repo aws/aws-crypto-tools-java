@@ -5,14 +5,17 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestStrings;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 
 class ExpressionTokenizerTest {
 
   private static List<String> texts(String expression) {
-    return ExpressionTokenizer.parse(expression).stream().map(Token::text).toList();
+    return ExpressionTokenizer.parse(expression).stream().map(Token::text).collect(Collectors.toList());
   }
 
   @Test
@@ -20,8 +23,8 @@ class ExpressionTokenizerTest {
     List<Token> tokens = ExpressionTokenizer.parse("#a = :v AND b < :w");
 
     assertEquals(
-      List.of("#a", "=", ":v", "AND", "b", "<", ":w"),
-      tokens.stream().map(Token::text).toList()
+      Arrays.asList("#a", "=", ":v", "AND", "b", "<", ":w"),
+      tokens.stream().map(Token::text).collect(Collectors.toList())
     );
     assertInstanceOf(Token.Attribute.class, tokens.get(0));
     assertEquals(Token.Symbol.EQ, tokens.get(1));
@@ -42,15 +45,15 @@ class ExpressionTokenizerTest {
   @Test
   void aLongRunOfSpacesBeforeATokenIsSkipped() {
     assertEquals(
-      List.of("a", "=", ":v"),
-      ExpressionTokenizer.parse(" ".repeat(100_000) + "a = :v").stream().map(Token::text).toList()
+      Arrays.asList("a", "=", ":v"),
+      ExpressionTokenizer.parse(TestStrings.repeat(" ", 100_000) + "a = :v").stream().map(Token::text).collect(Collectors.toList())
     );
   }
 
   @Test
   void lexesTwoCharComparators() {
     assertEquals(
-      List.of("x", "<=", "y", ">=", "z", "<>", "w"),
+      Arrays.asList("x", "<=", "y", ">=", "z", "<>", "w"),
       texts("x <= y >= z <> w")
     );
   }

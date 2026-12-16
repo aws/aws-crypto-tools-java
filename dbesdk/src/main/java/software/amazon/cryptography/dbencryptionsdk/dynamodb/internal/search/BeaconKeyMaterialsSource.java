@@ -23,7 +23,7 @@ public interface BeaconKeyMaterialsSource {
     private final Map<String, byte[]> hmacKeys;
     private final long creationTimeSeconds;
 
-    CachedKeys(String beaconKeyId, Map<String, byte[]> hmacKeys, long creationTimeSeconds) {
+    public CachedKeys(String beaconKeyId, Map<String, byte[]> hmacKeys, long creationTimeSeconds) {
       this.beaconKeyId = beaconKeyId;
       this.hmacKeys = hmacKeys;
       this.creationTimeSeconds = creationTimeSeconds;

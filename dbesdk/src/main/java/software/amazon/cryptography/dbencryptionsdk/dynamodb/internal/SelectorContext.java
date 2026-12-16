@@ -14,6 +14,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
 
 /**
  * Turns an item's encryption context back into DynamoDB attribute values, the way a branch key ID
@@ -90,7 +91,7 @@ public final class SelectorContext {
       .stream()
       .filter(key -> key.length() > ATTRIBUTE_PREFIX.length() && key.startsWith(ATTRIBUTE_PREFIX))
       .map(key -> key.getBytes(StandardCharsets.UTF_8))
-      .sorted(Arrays::compareUnsigned)
+      .sorted(UnsignedBytes::compare)
       .toArray(byte[][]::new);
     Map<String, AttributeValue> attributes = new HashMap<>();
     for (int i = 0; i < attributeKeys.length; i++) {

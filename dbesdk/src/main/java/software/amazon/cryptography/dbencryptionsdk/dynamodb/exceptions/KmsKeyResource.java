@@ -5,7 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 import java.util.Objects;
 
 /** A KMS key, named the way the keyring or key store named it in its call to AWS KMS. */
-public final class KmsKeyResource implements Resource {
+public final class KmsKeyResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 
@@ -51,7 +51,7 @@ public final class KmsKeyResource implements Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof KmsKeyResource that && keyId.equals(that.keyId);
+    return other instanceof KmsKeyResource && keyId.equals(((KmsKeyResource) other).keyId);
   }
 
   @Override

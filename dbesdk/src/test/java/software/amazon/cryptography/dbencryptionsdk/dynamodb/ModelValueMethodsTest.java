@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -251,7 +254,7 @@ class ModelValueMethodsTest {
   }
 
   private static List<EqualCase> equalCases() {
-    return List.of(
+    return Arrays.asList(
       same("StandardBeacon", () -> beacon().build()),
       same("StandardBeacon location defaulted", () -> plainBeacon("b")),
       new EqualCase(
@@ -323,7 +326,7 @@ class ModelValueMethodsTest {
   }
 
   private static List<UnequalCase> unequalCases() {
-    return List.of(
+    return Arrays.asList(
       differs("StandardBeacon name", () -> beacon().build(), () -> beacon().name("c").build()),
       differs("StandardBeacon bitLength", () -> beacon().build(), () -> beacon().bitLength(9).build()),
       differs("StandardBeacon location", () -> beacon().build(), () -> beacon().location("other").build()),
@@ -700,10 +703,11 @@ class ModelValueMethodsTest {
       assertEquals(value, copy, c.label());
       assertEquals(value.toString(), copy.toString(), c.label());
       // equals and toString ignore the order of a schema's actions; the accessor promises it.
-      if (value instanceof ItemEncryptionSchema schema) {
+      if (value instanceof ItemEncryptionSchema) {
+        ItemEncryptionSchema schema = (ItemEncryptionSchema) value;
         assertEquals(
-          List.copyOf(schema.attributeActionsOnEncrypt().keySet()),
-          List.copyOf(((ItemEncryptionSchema) copy).attributeActionsOnEncrypt().keySet()),
+          Collections.unmodifiableList(new ArrayList<>(schema.attributeActionsOnEncrypt().keySet())),
+          Collections.unmodifiableList(new ArrayList<>(((ItemEncryptionSchema) copy).attributeActionsOnEncrypt().keySet())),
           c.label()
         );
       }
@@ -712,34 +716,44 @@ class ModelValueMethodsTest {
 
   // The factory-built classes have no builder; every other class's copy is rebuilt here.
   private static Object rebuild(Object value) {
-    if (value instanceof StandardBeacon v) {
+    if (value instanceof StandardBeacon) {
+      StandardBeacon v = (StandardBeacon) value;
       return v.toBuilder().build();
     }
-    if (value instanceof EncryptedPart v) {
+    if (value instanceof EncryptedPart) {
+      EncryptedPart v = (EncryptedPart) value;
       return v.toBuilder().build();
     }
-    if (value instanceof SignedPart v) {
+    if (value instanceof SignedPart) {
+      SignedPart v = (SignedPart) value;
       return v.toBuilder().build();
     }
-    if (value instanceof CompoundBeacon v) {
+    if (value instanceof CompoundBeacon) {
+      CompoundBeacon v = (CompoundBeacon) value;
       return v.toBuilder().build();
     }
-    if (value instanceof VirtualPart v) {
+    if (value instanceof VirtualPart) {
+      VirtualPart v = (VirtualPart) value;
       return v.toBuilder().build();
     }
-    if (value instanceof VirtualField v) {
+    if (value instanceof VirtualField) {
+      VirtualField v = (VirtualField) value;
       return v.toBuilder().build();
     }
-    if (value instanceof BeaconKeySource v) {
+    if (value instanceof BeaconKeySource) {
+      BeaconKeySource v = (BeaconKeySource) value;
       return v.toBuilder().build();
     }
-    if (value instanceof BeaconConfig v) {
+    if (value instanceof BeaconConfig) {
+      BeaconConfig v = (BeaconConfig) value;
       return v.toBuilder().build();
     }
-    if (value instanceof ItemEncryptionSchema v) {
+    if (value instanceof ItemEncryptionSchema) {
+      ItemEncryptionSchema v = (ItemEncryptionSchema) value;
       return v.toBuilder().build();
     }
-    if (value instanceof DynamoDbTableEncryptionConfig v) {
+    if (value instanceof DynamoDbTableEncryptionConfig) {
+      DynamoDbTableEncryptionConfig v = (DynamoDbTableEncryptionConfig) value;
       return v.toBuilder().build();
     }
     throw new AssertionError("No toBuilder() case for " + value.getClass().getName());
@@ -786,7 +800,7 @@ class ModelValueMethodsTest {
 
   @Test
   void toStringNamesComponentsByClassAndNeverPrintsThem() {
-    static final class PrintedWith {
+    final class PrintedWith {
       private final Object value;
       private final String component;
 
@@ -802,31 +816,9 @@ class ModelValueMethodsTest {
       public String component() {
         return component;
       }
-
-      @Override
-      public boolean equals(Object other) {
-        if (this == other) {
-          return true;
-        }
-        if (!(other instanceof PrintedWith)) {
-          return false;
-        }
-        PrintedWith that = (PrintedWith) other;
-        return Objects.equals(value, that.value) && Objects.equals(component, that.component);
-      }
-
-      @Override
-      public int hashCode() {
-        return Objects.hash(value, component);
-      }
-
-      @Override
-      public String toString() {
-        return "PrintedWith[value=" + value + ", component=" + component + "]";
-      }
     }
     String component = SecretPrintingComponent.class.getName();
-    List<PrintedWith> cases = List.of(
+    List<PrintedWith> cases = Arrays.asList(
       new PrintedWith(keySource().build(), "cache=" + component),
       new PrintedWith(beaconConfig().build(), "keyStore=" + SecretPrintingKeyStore.class.getName() + ", "),
       new PrintedWith(table().build(), "keyring=" + component),

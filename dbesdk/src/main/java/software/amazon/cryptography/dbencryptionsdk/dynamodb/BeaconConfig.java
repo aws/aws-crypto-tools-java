@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 
 /**
@@ -134,9 +135,10 @@ public final class BeaconConfig {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof BeaconConfig other)) {
+    if (!(o instanceof BeaconConfig)) {
       return false;
     }
+    BeaconConfig other = (BeaconConfig) o;
     return (
       standardBeacons.equals(other.standardBeacons) &&
       compoundBeacons.equals(other.compoundBeacons) &&
@@ -210,7 +212,7 @@ public final class BeaconConfig {
     }
 
     public Builder standardBeacons(Collection<StandardBeacon> standardBeacons) {
-      this.standardBeacons = List.copyOf(standardBeacons);
+      this.standardBeacons = ImmutableCopies.list(standardBeacons);
       return this;
     }
 
@@ -219,7 +221,7 @@ public final class BeaconConfig {
     }
 
     public Builder compoundBeacons(Collection<CompoundBeacon> compoundBeacons) {
-      this.compoundBeacons = List.copyOf(compoundBeacons);
+      this.compoundBeacons = ImmutableCopies.list(compoundBeacons);
       return this;
     }
 
@@ -228,7 +230,7 @@ public final class BeaconConfig {
     }
 
     public Builder virtualFields(Collection<VirtualField> virtualFields) {
-      this.virtualFields = List.copyOf(virtualFields);
+      this.virtualFields = ImmutableCopies.list(virtualFields);
       return this;
     }
 
@@ -238,7 +240,7 @@ public final class BeaconConfig {
     }
 
     public Builder encryptedParts(Collection<EncryptedPart> encryptedParts) {
-      this.encryptedParts = List.copyOf(encryptedParts);
+      this.encryptedParts = ImmutableCopies.list(encryptedParts);
       return this;
     }
 
@@ -248,7 +250,7 @@ public final class BeaconConfig {
     }
 
     public Builder signedParts(Collection<SignedPart> signedParts) {
-      this.signedParts = List.copyOf(signedParts);
+      this.signedParts = ImmutableCopies.list(signedParts);
       return this;
     }
 

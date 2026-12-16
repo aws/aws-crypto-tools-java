@@ -63,6 +63,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceE
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionBuilders;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.DataKeyBranchKeyIds;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconConfigConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
@@ -99,8 +100,8 @@ public final class DynamoDbEncryptionTransforms {
     Map<String, TableConfig> tableConfigs,
     Map<String, DynamoDbItemEncryptor> itemEncryptors
   ) {
-    this.tableConfigs = Map.copyOf(tableConfigs);
-    this.itemEncryptors = Map.copyOf(itemEncryptors);
+    this.tableConfigs = ImmutableCopies.map(tableConfigs);
+    this.itemEncryptors = ImmutableCopies.map(itemEncryptors);
   }
 
   /**
@@ -177,7 +178,7 @@ public final class DynamoDbEncryptionTransforms {
     Objects.requireNonNull(tableName, "tableName");
     Objects.requireNonNull(item, "item");
     TableConfig table = tableConfigs.get(tableName);
-    if (table == null || table.search().isEmpty()) {
+    if (table == null || !table.search().isPresent()) {
       return SearchInfo.ResolvedAttributes.NONE;
     }
     return table.search().get().resolveAttributes(item);
@@ -632,7 +633,7 @@ public final class DynamoDbEncryptionTransforms {
     requireExpressionLengths(sdkInput.keyConditionExpression(), sdkInput.filterExpression());
     TableConfig table = tableConfigs.get(sdkInput.tableName());
     Optional<SearchInfo> search = table.search();
-    if (search.isEmpty()) {
+    if (!search.isPresent()) {
       refuseEncryptedAttribute(table, sdkInput.keyConditionExpression(), sdkInput.expressionAttributeNames());
       refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
       return sdkInput;
@@ -675,7 +676,7 @@ public final class DynamoDbEncryptionTransforms {
   public int numberOfQueries(QueryRequest query) {
     Objects.requireNonNull(query, "query");
     TableConfig table = tableConfigs.get(query.tableName());
-    if (table == null || table.search().isEmpty()) {
+    if (table == null || !table.search().isPresent()) {
       return 1;
     }
     return table
@@ -696,7 +697,7 @@ public final class DynamoDbEncryptionTransforms {
       return sdkOutput;
     }
     Optional<SearchInfo> search = table.search();
-    if (search.isEmpty()) {
+    if (!search.isPresent()) {
       List<Map<String, AttributeValue>> items = decryptItems(table, sdkOutput.items(), "Query");
       requireExpressionLengths(
         originalInput.keyConditionExpression(),
@@ -741,7 +742,7 @@ public final class DynamoDbEncryptionTransforms {
     requireExpressionLengths(null, sdkInput.filterExpression());
     TableConfig table = tableConfigs.get(sdkInput.tableName());
     Optional<SearchInfo> search = table.search();
-    if (search.isEmpty()) {
+    if (!search.isPresent()) {
       refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
       return sdkInput;
     }
@@ -773,7 +774,7 @@ public final class DynamoDbEncryptionTransforms {
       return sdkOutput;
     }
     Optional<SearchInfo> search = table.search();
-    if (search.isEmpty()) {
+    if (!search.isPresent()) {
       List<Map<String, AttributeValue>> items = decryptItems(table, sdkOutput.items(), "Scan");
       requireExpressionLengths(null, originalInput.filterExpression());
       return sdkOutput.toBuilder().items(items).build();
@@ -936,7 +937,8 @@ public final class DynamoDbEncryptionTransforms {
       return;
     }
     for (ExpressionTokenizer.Token token : ExpressionTokenizer.parse(expression)) {
-      if (token instanceof ExpressionTokenizer.Token.Attribute attribute) {
+      if (token instanceof ExpressionTokenizer.Token.Attribute) {
+        ExpressionTokenizer.Token.Attribute attribute = (ExpressionTokenizer.Token.Attribute) token;
         String name = names.getOrDefault(attribute.text(), attribute.text());
         if (isEncrypted(table, name)) {
           throw UnsupportedRequestException.builder().message("Query is using encrypted field : " + name + ".").build();
@@ -1008,7 +1010,7 @@ public final class DynamoDbEncryptionTransforms {
     TableConfig table,
     Map<String, AttributeValue> item
   ) {
-    if (table.search().isEmpty()) {
+    if (!table.search().isPresent()) {
       return table.itemCryptor().encryptItem(item).item();
     }
     SearchInfo search = table.search().get();
@@ -1071,7 +1073,7 @@ public final class DynamoDbEncryptionTransforms {
     );
     for (int i = 0; i < encrypted.size(); i++) {
       ItemCryptor.Result result = decryptAt(table, encrypted.get(i), i, operation, null);
-      if (tenant.isEmpty() || result.parsedHeader().isEmpty() || belongsToTenant(result.parsedHeader().get(), tenant.get(), i, operation)) {
+      if (!tenant.isPresent() || !result.parsedHeader().isPresent() || belongsToTenant(result.parsedHeader().get(), tenant.get(), i, operation)) {
         decrypted.add(result.item());
       }
     }
@@ -1093,7 +1095,7 @@ public final class DynamoDbEncryptionTransforms {
   // provider info is the branch key ID.
   private static boolean belongsToTenant(ParsedHeader header, byte[] tenant, int index, String operation) {
     Optional<byte[]> keyProviderInfo = DataKeyBranchKeyIds.onlyKeyProviderInfo(header);
-    if (keyProviderInfo.isEmpty()) {
+    if (!keyProviderInfo.isPresent()) {
       throw InvalidItemException
         .builder()
         .message(operation + " result item at index " + index + " has more than one Encrypted Data Key")
@@ -1166,7 +1168,7 @@ public final class DynamoDbEncryptionTransforms {
       Map<String, AttributeValue> item = candidate.putRequest().item();
       boolean partitionMatches = partitionValue.equals(item.get(partitionKey));
       boolean sortMatches =
-        sortKey.isEmpty() ||
+        !sortKey.isPresent() ||
         (unprocessedItem.get(sortKey.get()) != null &&
           unprocessedItem.get(sortKey.get()).equals(item.get(sortKey.get())));
       if (partitionMatches && sortMatches) {
@@ -1227,7 +1229,7 @@ public final class DynamoDbEncryptionTransforms {
 
     /** As {@link #tableConfigs(DynamoDbTableEncryptionConfig...)}. */
     public Builder tableConfigs(Collection<DynamoDbTableEncryptionConfig> tableConfigs) {
-      this.tableConfigs = List.copyOf(Objects.requireNonNull(tableConfigs, "tableConfigs"));
+      this.tableConfigs = ImmutableCopies.list(Objects.requireNonNull(tableConfigs, "tableConfigs"));
       return this;
     }
 
@@ -1292,7 +1294,7 @@ public final class DynamoDbEncryptionTransforms {
     }
 
     private static WritePartitions writePartitions(DynamoDbTableEncryptionConfig config) {
-      BeaconConfig beacons = config.beaconConfig().orElseThrow();
+      BeaconConfig beacons = config.beaconConfig().get();
       return new WritePartitions(
         beacons.maximumNumberOfPartitions(),
         beacons.partitionSelector().orElse(null),

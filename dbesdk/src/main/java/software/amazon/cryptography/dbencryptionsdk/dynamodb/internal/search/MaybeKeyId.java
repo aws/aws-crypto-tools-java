@@ -10,12 +10,14 @@ import java.util.Objects;
  * but not yet have it during query planning ({@link ShouldHave}), or be a single-tenant
  * context where no id is allowed ({@link DontUse}).
  */
-public sealed interface MaybeKeyId
-  permits MaybeKeyId.Explicit, MaybeKeyId.DontUse, MaybeKeyId.ShouldHave {
-  static final class Explicit implements MaybeKeyId {
+public abstract class MaybeKeyId {
+  // Package-private: the subtypes in this package are the only ones.
+  MaybeKeyId() {}
+
+  public static final class Explicit extends MaybeKeyId {
     private final String id;
 
-    Explicit(String id) {
+    public Explicit(String id) {
       this.id = id;
     }
 
@@ -46,9 +48,9 @@ public sealed interface MaybeKeyId
     }
   }
 
-  static final class DontUse implements MaybeKeyId {
+  public static final class DontUse extends MaybeKeyId {
 
-    DontUse() {
+    public DontUse() {
     }
 
     @Override
@@ -73,9 +75,9 @@ public sealed interface MaybeKeyId
     }
   }
 
-  static final class ShouldHave implements MaybeKeyId {
+  public static final class ShouldHave extends MaybeKeyId {
 
-    ShouldHave() {
+    public ShouldHave() {
     }
 
     @Override

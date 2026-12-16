@@ -5,10 +5,13 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.StandardBeaconHasher;
 
@@ -16,7 +19,7 @@ class ResultFilterTest {
 
   private static BeaconVersion colorBeacon() {
     return BeaconVersion.of(
-      List.of(StandardBeaconHasher.create("color", 10, "color", false, 0))
+      Collections.singletonList(StandardBeaconHasher.create("color", 10, "color", false, 0))
     );
   }
 
@@ -25,13 +28,13 @@ class ResultFilterTest {
     // A beacon query matches on truncated hashes, so DynamoDB can return items whose
     // plaintext does not match. The output filter re-checks the plaintext and drops them.
     BeaconVersion version = colorBeacon();
-    Map<String, AttributeValue> red = Map.of(
+    Map<String, AttributeValue> red = TestMaps.mapOf(
       "id",
       AttributeValue.fromS("1"),
       "color",
       AttributeValue.fromS("red")
     );
-    Map<String, AttributeValue> blue = Map.of(
+    Map<String, AttributeValue> blue = TestMaps.mapOf(
       "id",
       AttributeValue.fromS("2"),
       "color",
@@ -40,15 +43,15 @@ class ResultFilterTest {
 
     List<Map<String, AttributeValue>> kept = ResultFilter.filterResults(
       version,
-      List.of(red, blue),
+      Arrays.asList(red, blue),
       null,
       "color = :c",
       null,
-      Map.of(":c", AttributeValue.fromS("red")),
+      Collections.singletonMap(":c", AttributeValue.fromS("red")),
       0
     );
 
-    assertEquals(List.of(red), kept);
+    assertEquals(Collections.singletonList(red), kept);
   }
 
   @Test
@@ -57,7 +60,7 @@ class ResultFilterTest {
     // recompute the keyless plain beacon from the plaintext and let it win, so the match
     // reflects the plaintext — not whatever hash happens to be stored.
     BeaconVersion version = colorBeacon();
-    Map<String, AttributeValue> stored = Map.of(
+    Map<String, AttributeValue> stored = TestMaps.mapOf(
       "id",
       AttributeValue.fromS("1"),
       "color",
@@ -68,25 +71,23 @@ class ResultFilterTest {
 
     List<Map<String, AttributeValue>> kept = ResultFilter.filterResults(
       version,
-      List.of(stored),
+      Collections.singletonList(stored),
       null,
       "color = :c",
       null,
-      Map.of(":c", AttributeValue.fromS("red")),
+      Collections.singletonMap(":c", AttributeValue.fromS("red")),
       0
     );
 
-    assertEquals(List.of(stored), kept);
+    assertEquals(Collections.singletonList(stored), kept);
   }
 
   @Test
   void noExpressionReturnsItemsUnchanged() {
     BeaconVersion version = colorBeacon();
-    Map<String, AttributeValue> item = Map.of(
-      "color",
-      AttributeValue.fromS("red")
-    );
-    List<Map<String, AttributeValue>> items = List.of(item);
+    Map<String, AttributeValue> item = Collections.singletonMap("color",
+      AttributeValue.fromS("red"));
+    List<Map<String, AttributeValue>> items = Collections.singletonList(item);
     assertTrue(
       ResultFilter.filterResults(version, items, null, null, null, null, 0) ==
       items

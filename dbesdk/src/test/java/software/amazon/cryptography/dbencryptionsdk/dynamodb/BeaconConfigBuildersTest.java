@@ -3,12 +3,13 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
-import java.util.List;
+import java.util.Collections;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
@@ -103,7 +104,7 @@ class BeaconConfigBuildersTest {
     CompoundBeacon.Builder builder = CompoundBeacon.builder().name("c").separator('.');
 
     assertTrue(builder.build().constructors().isEmpty());
-    assertThrows(InvalidConfigurationException.class, () -> builder.constructors(List.of()).build());
+    assertThrows(InvalidConfigurationException.class, () -> builder.constructors(Collections.emptyList()).build());
     assertThrows(InvalidConfigurationException.class, () -> CompoundBeaconConstructor.of());
   }
 
@@ -112,17 +113,17 @@ class BeaconConfigBuildersTest {
     SignedPart part = SignedPart.builder().name("s").prefix("S-").build();
     CompoundBeacon.Builder compound = CompoundBeacon.builder().name("c").separator('.');
 
-    assertThrowsExactly(InvalidConfigurationException.class, () -> compound.signed(List.of()).build());
-    assertThrowsExactly(InvalidConfigurationException.class, () -> compound.signed(part).encrypted(List.of()).build());
+    assertThrowsExactly(InvalidConfigurationException.class, () -> compound.signed(Collections.emptyList()).build());
+    assertThrowsExactly(InvalidConfigurationException.class, () -> compound.signed(part).encrypted(Collections.emptyList()).build());
     assertThrowsExactly(
       InvalidConfigurationException.class,
-      () -> VirtualPart.builder().location("a").transformations(List.of()).build()
+      () -> VirtualPart.builder().location("a").transformations(Collections.emptyList()).build()
     );
-    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().signedParts(List.of()).build());
-    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().encryptedParts(List.of()).build());
-    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().compoundBeacons(List.of()).build());
-    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().virtualFields(List.of()).build());
-    assertEquals(List.of(part), CompoundBeacon.builder().name("c").separator('.').signed(part).build().signed());
+    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().signedParts(Collections.emptyList()).build());
+    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().encryptedParts(Collections.emptyList()).build());
+    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().compoundBeacons(Collections.emptyList()).build());
+    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().virtualFields(Collections.emptyList()).build());
+    assertEquals(Collections.singletonList(part), CompoundBeacon.builder().name("c").separator('.').signed(part).build().signed());
   }
 
   private static BeaconConfig.Builder beaconConfig() {
@@ -152,6 +153,6 @@ class BeaconConfigBuildersTest {
 
   @Test
   void aSignedPartWithoutALocationReadsTheAttributeOfItsName() {
-    assertTrue(SignedPart.builder().name("a.b").prefix("S-").build().location().isEmpty());
+    assertFalse(SignedPart.builder().name("a.b").prefix("S-").build().location().isPresent());
   }
 }

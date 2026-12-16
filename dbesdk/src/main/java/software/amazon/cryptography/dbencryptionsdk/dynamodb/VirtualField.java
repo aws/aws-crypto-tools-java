@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
  * A value built from parts of signed attributes, for a beacon to hash; it is never written to the
@@ -49,9 +50,10 @@ public final class VirtualField {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof VirtualField other)) {
+    if (!(o instanceof VirtualField)) {
       return false;
     }
+    VirtualField other = (VirtualField) o;
     return name.equals(other.name) && parts.equals(other.parts);
   }
 
@@ -86,7 +88,7 @@ public final class VirtualField {
     }
 
     public Builder parts(Collection<VirtualPart> parts) {
-      this.parts = List.copyOf(parts);
+      this.parts = ImmutableCopies.list(parts);
       return this;
     }
 

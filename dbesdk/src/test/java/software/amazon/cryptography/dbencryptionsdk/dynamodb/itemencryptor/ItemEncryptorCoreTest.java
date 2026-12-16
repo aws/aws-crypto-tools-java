@@ -9,12 +9,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoToStruct;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryptorConfig;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryptorOperations;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
@@ -45,7 +48,7 @@ class ItemEncryptorCoreTest {
       .logicalTableName("T")
       .partitionKeyName("pk")
       .attributeActionsOnEncrypt(
-        Map.of("pk", CryptoAction.SIGN_ONLY, "x", CryptoAction.ENCRYPT_AND_SIGN)
+        TestMaps.mapOf("pk", CryptoAction.SIGN_ONLY, "x", CryptoAction.ENCRYPT_AND_SIGN)
       )
       .build();
     assertEquals(1, v1.version());
@@ -55,7 +58,7 @@ class ItemEncryptorCoreTest {
       .logicalTableName("T")
       .partitionKeyName("pk")
       .attributeActionsOnEncrypt(
-        Map.of("pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT)
+        Collections.singletonMap("pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT)
       )
       .build();
     assertEquals(2, v2.version());
@@ -71,7 +74,7 @@ class ItemEncryptorCoreTest {
           .logicalTableName("T")
           .partitionKeyName("pk")
           .attributeActionsOnEncrypt(
-            Map.of("pk", CryptoAction.ENCRYPT_AND_SIGN)
+            Collections.singletonMap("pk", CryptoAction.ENCRYPT_AND_SIGN)
           )
           .build()
     );
@@ -139,7 +142,7 @@ class ItemEncryptorCoreTest {
           .logicalTableName("T")
           .partitionKeyName("pk")
           .attributeActionsOnEncrypt(actions)
-          .allowedUnsignedAttributes(Set.of("s"))
+          .allowedUnsignedAttributes(Collections.singleton("s"))
           .build()
     );
     assertEquals(
@@ -156,7 +159,7 @@ class ItemEncryptorCoreTest {
       .partitionKeyName("pk")
       .sortKeyName("sk")
       .attributeActionsOnEncrypt(
-        Map.of("pk", CryptoAction.SIGN_ONLY, "sk", CryptoAction.SIGN_ONLY)
+        TestMaps.mapOf("pk", CryptoAction.SIGN_ONLY, "sk", CryptoAction.SIGN_ONLY)
       )
       .build();
     Map<String, AttributeValue> item = new LinkedHashMap<>();
@@ -185,10 +188,10 @@ class ItemEncryptorCoreTest {
       .logicalTableName("T")
       .partitionKeyName("pk")
       .attributeActionsOnEncrypt(
-        Map.of("pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT)
+        Collections.singletonMap("pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT)
       )
       .build();
-    Map<String, AttributeValue> item = Map.of("pk", AttributeValue.fromS("a"));
+    Map<String, AttributeValue> item = Collections.singletonMap("pk", AttributeValue.fromS("a"));
 
     Map<String, byte[]> context =
       ItemEncryptorOperations.makeEncryptionContextForEncrypt(
@@ -208,10 +211,10 @@ class ItemEncryptorCoreTest {
       .builder()
       .logicalTableName("T")
       .partitionKeyName("pk")
-      .attributeActionsOnEncrypt(Map.of("pk", CryptoAction.SIGN_ONLY))
+      .attributeActionsOnEncrypt(Collections.singletonMap("pk", CryptoAction.SIGN_ONLY))
       .build();
     Map<String, Terminal> item = structured(
-      Map.of("pk", AttributeValue.fromS("a"))
+      Collections.singletonMap("pk", AttributeValue.fromS("a"))
     );
 
     // V1 carries the key value, V2 does not.
@@ -244,20 +247,20 @@ class ItemEncryptorCoreTest {
       .logicalTableName("T")
       .partitionKeyName("pk")
       .attributeActionsOnEncrypt(
-        Map.of(
+        TestMaps.mapOf(
           "pk",
           CryptoAction.SIGN_ONLY,
           "enc",
           CryptoAction.ENCRYPT_AND_SIGN
         )
       )
-      .allowedUnsignedAttributes(Set.of("plain"))
+      .allowedUnsignedAttributes(Collections.singleton("plain"))
       .build();
 
     Map<String, CryptoAction> schema =
       ItemEncryptorOperations.configToCryptoSchema(
         config,
-        Set.of("pk", "enc", "plain")
+        new HashSet<>(Arrays.asList("pk", "enc", "plain"))
       );
     assertEquals(CryptoAction.SIGN_ONLY, schema.get("pk"));
     assertEquals(CryptoAction.ENCRYPT_AND_SIGN, schema.get("enc"));
@@ -266,7 +269,7 @@ class ItemEncryptorCoreTest {
     InvalidItemException thrown = assertThrows(
       InvalidItemException.class,
       () ->
-        ItemEncryptorOperations.configToCryptoSchema(config, Set.of("surprise"))
+        ItemEncryptorOperations.configToCryptoSchema(config, Collections.singleton("surprise"))
     );
     assertEquals(
       "No Crypto Action configured for attribute surprise",
@@ -280,15 +283,15 @@ class ItemEncryptorCoreTest {
       .builder()
       .logicalTableName("T")
       .partitionKeyName("pk")
-      .attributeActionsOnEncrypt(Map.of("pk", CryptoAction.SIGN_ONLY))
-      .allowedUnsignedAttributes(Set.of("plain"))
+      .attributeActionsOnEncrypt(Collections.singletonMap("pk", CryptoAction.SIGN_ONLY))
+      .allowedUnsignedAttributes(Collections.singleton("plain"))
       .allowedUnsignedAttributePrefix(":")
       .build();
 
     Map<String, AuthenticateAction> schema =
       ItemEncryptorOperations.configToAuthenticateSchema(
         config,
-        Set.of("pk", "plain", ":skip", "aws_dbe_head")
+        new HashSet<>(Arrays.asList("pk", "plain", ":skip", "aws_dbe_head"))
       );
     assertEquals(AuthenticateAction.SIGN, schema.get("pk"));
     assertEquals(AuthenticateAction.DO_NOT_SIGN, schema.get("plain")); // allowed-unsigned
@@ -300,12 +303,12 @@ class ItemEncryptorCoreTest {
   void isPlaintextItemChecksHeaderAndFooter() {
     assertTrue(
       ItemEncryptorOperations.isPlaintextItem(
-        Map.of("pk", AttributeValue.fromS("a"))
+        Collections.singletonMap("pk", AttributeValue.fromS("a"))
       )
     );
     assertFalse(
       ItemEncryptorOperations.isPlaintextItem(
-        Map.of(
+        TestMaps.mapOf(
           "pk",
           AttributeValue.fromS("a"),
           "aws_dbe_head",

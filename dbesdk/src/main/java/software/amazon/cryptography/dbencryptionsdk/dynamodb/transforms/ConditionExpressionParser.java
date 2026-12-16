@@ -34,7 +34,8 @@ final class ConditionExpressionParser {
         tokensUntilSkip = 1;
       } else if (t instanceof Token.Attribute && tokensUntilSkip == 0) {
         tokensUntilSkip = -1;
-      } else if (t instanceof Token.Attribute attribute) {
+      } else if (t instanceof Token.Attribute) {
+        Token.Attribute attribute = (Token.Attribute) t;
         out.add(resolve(attribute.text(), names));
         tokensUntilSkip = -1;
       } else {

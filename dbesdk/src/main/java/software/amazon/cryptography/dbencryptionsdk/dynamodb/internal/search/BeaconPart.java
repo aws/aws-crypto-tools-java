@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -21,14 +22,16 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Internal
  * </ul>
  * A part's location may name a virtual field, so {@link #getString} is virtual-field aware.
  */
-public sealed interface BeaconPart
-  permits BeaconPart.Encrypted, BeaconPart.Signed {
-  String prefix();
+public abstract class BeaconPart {
+  // Package-private: the subtypes in this package are the only ones.
+  BeaconPart() {}
 
-  String name();
+  public abstract String prefix();
+
+  public abstract String name();
 
   /** The part's located source string (virtual-field aware), or empty if absent. */
-  Optional<String> getString(
+  public abstract Optional<String> getString(
     Map<String, AttributeValue> item,
     Map<String, VirtualFieldEvaluator> virtualFields
   );
@@ -37,14 +40,14 @@ public sealed interface BeaconPart
    * The stored attributes this part reads (CompoundBeacon.dfy {@code BeaconPart.GetFields}):
    * the location's root key, or that root's virtual-field roots when it names one.
    */
-  List<String> getFields(Map<String, VirtualFieldEvaluator> virtualFields);
+  public abstract List<String> getFields(Map<String, VirtualFieldEvaluator> virtualFields);
 
   /**
    * The keyed part value: {@code prefix + plaintext} for a signed part,
    * {@code prefix + hash} for an encrypted part. The keyless "naked" value is just
    * {@code prefix + plaintext} for every part and is handled by the caller.
    */
-  String partValue(String data, Map<String, byte[]> hmacKeys, int partition);
+  public abstract String partValue(String data, Map<String, byte[]> hmacKeys, int partition);
 
   // Resolve a location to its string value, treating a single-segment location that
   // names a virtual field as that field.
@@ -61,11 +64,11 @@ public sealed interface BeaconPart
   }
 
   /** An encrypted part: its value is hashed under the embedded standard beacon's key. */
-  static final class Encrypted implements BeaconPart {
+  public static final class Encrypted extends BeaconPart {
     private final String prefix;
     private final StandardBeaconHasher beacon;
 
-    Encrypted(String prefix, StandardBeaconHasher beacon) {
+    public Encrypted(String prefix, StandardBeaconHasher beacon) {
       this.prefix = prefix;
       this.beacon = beacon;
     }
@@ -140,12 +143,12 @@ public sealed interface BeaconPart
   }
 
   /** A signed part: its value is the plaintext (no key needed). */
-  static final class Signed implements BeaconPart {
+  public static final class Signed extends BeaconPart {
     private final String prefix;
     private final String name;
     private final TerminalLocation location;
 
-    Signed(String prefix, String name, TerminalLocation location) {
+    public Signed(String prefix, String name, TerminalLocation location) {
       this.prefix = prefix;
       this.name = name;
       this.location = location;
@@ -197,7 +200,7 @@ public sealed interface BeaconPart
     public List<String> getFields(Map<String, VirtualFieldEvaluator> virtualFields) {
       String root = location.rootKey();
       VirtualFieldEvaluator virtualField = virtualFields.get(root);
-      return virtualField != null ? virtualField.getFields() : List.of(root);
+      return virtualField != null ? virtualField.getFields() : Collections.singletonList(root);
     }
 
     @Override

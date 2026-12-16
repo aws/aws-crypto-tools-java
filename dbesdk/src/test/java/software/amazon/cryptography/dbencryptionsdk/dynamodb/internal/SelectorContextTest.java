@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 // The failures of Dafny's ConvertContextForSelector (DynamoDbItemEncryptor Util.dfy), which
@@ -44,7 +46,7 @@ class SelectorContextTest {
 
   @Test
   void versionOneKeys() {
-    assertEquals(Map.of("pk", AttributeValue.fromS("key")), SelectorContext.of(v1()));
+    assertEquals(Collections.singletonMap("pk", AttributeValue.fromS("key")), SelectorContext.of(v1()));
   }
 
   @Test
@@ -68,7 +70,7 @@ class SelectorContextTest {
     v2.put("aws-crypto-attr.c", utf8("null"));
     v2.put("aws-crypto-legend", utf8("LS"));
     assertEquals(
-      Map.of(
+      TestMaps.mapOf(
         "pk", AttributeValue.fromS("key"),
         "c", AttributeValue.fromNul(true),
         "aws_dbe_table_name", AttributeValue.fromS("t"),

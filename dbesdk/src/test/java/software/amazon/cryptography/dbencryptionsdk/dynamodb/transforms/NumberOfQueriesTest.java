@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -17,6 +18,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryp
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.StandardBeacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestKeyStore;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestMaps;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestStrings;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
@@ -64,7 +67,7 @@ class NumberOfQueriesTest {
       .build();
   }
 
-  private static final Map<String, AttributeValue> STD2_VALUE = Map.of(":std2", AttributeValue.fromS("abc"));
+  private static final Map<String, AttributeValue> STD2_VALUE = Collections.singletonMap(":std2", AttributeValue.fromS("abc"));
 
   // BeaconPartition.dfy TestNumberOfQueriesPartition5's first case: a beacon with no partitions
   // configured on a table with one partition.
@@ -106,7 +109,7 @@ class NumberOfQueriesTest {
       beacons(StandardBeacon.builder().name("std2").bitLength(24).numberOfPartitions(5).build())
         .maximumNumberOfPartitions(10)
     );
-    Map<String, AttributeValue> values = Map.of(
+    Map<String, AttributeValue> values = TestMaps.mapOf(
       ":std2",
       AttributeValue.fromS("abc"),
       ":aws_dbe_partition",
@@ -125,14 +128,14 @@ class NumberOfQueriesTest {
         .maximumNumberOfPartitions(10)
     );
 
-    assertEquals(1, transforms.numberOfQueries(query("other", "a".repeat(4097), null)));
+    assertEquals(1, transforms.numberOfQueries(query("other", TestStrings.repeat("a", 4097), null)));
   }
 
   @Test
   void aTableWithNoBeaconsNeedsOneQueryWithoutAnyCheck() {
     DynamoDbEncryptionTransforms transforms = transforms(null);
 
-    assertEquals(1, transforms.numberOfQueries(query(TABLE, "a".repeat(4097), null)));
+    assertEquals(1, transforms.numberOfQueries(query(TABLE, TestStrings.repeat("a", 4097), null)));
   }
 
   @Test
@@ -143,7 +146,7 @@ class NumberOfQueriesTest {
 
     UnsupportedRequestException thrown = assertThrowsExactly(
       UnsupportedRequestException.class,
-      () -> transforms.numberOfQueries(query(TABLE, "a".repeat(4097), STD2_VALUE))
+      () -> transforms.numberOfQueries(query(TABLE, TestStrings.repeat("a", 4097), STD2_VALUE))
     );
 
     assertEquals("KeyConditionExpression exceeds maximum length of 4096 characters.", thrown.getMessage());
@@ -158,7 +161,7 @@ class NumberOfQueriesTest {
 
     assertThrowsExactly(
       UnsupportedRequestException.class,
-      () -> transforms.numberOfQueries(query(TABLE, "a".repeat(4097), null))
+      () -> transforms.numberOfQueries(query(TABLE, TestStrings.repeat("a", 4097), null))
     );
   }
 
@@ -168,7 +171,7 @@ class NumberOfQueriesTest {
       beacons(StandardBeacon.builder().name("std2").bitLength(24).numberOfPartitions(5).build())
         .maximumNumberOfPartitions(10)
     );
-    String keyCondition = "std2 = :std2" + " ".repeat(4096 - "std2 = :std2".length());
+    String keyCondition = "std2 = :std2" + TestStrings.repeat(" ", 4096 - "std2 = :std2".length());
 
     assertEquals(5, transforms.numberOfQueries(query(TABLE, keyCondition, STD2_VALUE)));
   }

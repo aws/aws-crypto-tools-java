@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.math.BigInteger;
+import java.util.Arrays;
 import java.util.Objects;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
@@ -292,7 +293,9 @@ public final class NumberNormalizer {
   }
 
   private static String zeros(int n) {
-    return "0".repeat(n);
+    char[] zeros = new char[n];
+    Arrays.fill(zeros, '0');
+    return new String(zeros);
   }
 
   private static boolean isDecimalDigit(char c) {

@@ -3,6 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -26,9 +27,12 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidI
 public final class TerminalLocation {
 
   /** One navigation step: into a map by key, or into a list by index. */
-  sealed interface Selector permits MapKey, ListIndex {}
+  abstract static class Selector {
+    // Package-private: MapKey and ListIndex are the only subtypes.
+    Selector() {}
+  }
 
-  static final class MapKey implements Selector {
+  static final class MapKey extends Selector {
     private final String key;
 
     MapKey(String key) {
@@ -62,7 +66,7 @@ public final class TerminalLocation {
     }
   }
 
-  static final class ListIndex implements Selector {
+  static final class ListIndex extends Selector {
     private final long position;
 
     ListIndex(long position) {
@@ -124,7 +128,7 @@ public final class TerminalLocation {
     }
     int position = findStartOfNext(location);
     if (position < 0) {
-      return new TerminalLocation(List.of(new MapKey(location)));
+      return new TerminalLocation(Collections.singletonList(new MapKey(location)));
     }
     List<Selector> selectors = new ArrayList<>();
     selectors.add(new MapKey(location.substring(0, position)));
@@ -138,7 +142,7 @@ public final class TerminalLocation {
    * fallback for an attribute token that is not a parseable path.
    */
   public static TerminalLocation ofKey(String key) {
-    return new TerminalLocation(List.of(new MapKey(key)));
+    return new TerminalLocation(Collections.singletonList(new MapKey(key)));
   }
 
   /**
@@ -189,21 +193,34 @@ public final class TerminalLocation {
 
   // TermLoc.dfy AttrValueToString.
   private static String attributeToString(AttributeValue value) {
-    return switch (value.type()) {
-      case S -> value.s();
-      case N -> value.n();
-      case BOOL -> value.bool() ? "true" : "false";
-      case NUL -> "null";
-      case B -> throw notAString("Can't convert Binary to string");
-      case SS -> throw notAString("Can't convert String Set to string.");
-      case NS -> throw notAString("Can't convert Number Set to string.");
-      case BS -> throw notAString("Can't convert Binary Set to string.");
-      case L -> throw notAString("Can't convert List to string.");
-      case M -> throw notAString("Can't convert Map to string.");
-      case UNKNOWN_TO_SDK_VERSION -> throw notAString(
-        "Can't convert an attribute of unknown type to string."
-      );
-    };
+    switch (value.type()) {
+      case S:
+        return value.s();
+      case N:
+        return value.n();
+      case BOOL:
+        return value.bool() ? "true" : "false";
+      case NUL:
+        return "null";
+      case B:
+        throw notAString("Can't convert Binary to string");
+      case SS:
+        throw notAString("Can't convert String Set to string.");
+      case NS:
+        throw notAString("Can't convert Number Set to string.");
+      case BS:
+        throw notAString("Can't convert Binary Set to string.");
+      case L:
+        throw notAString("Can't convert List to string.");
+      case M:
+        throw notAString("Can't convert Map to string.");
+      case UNKNOWN_TO_SDK_VERSION:
+        throw notAString(
+          "Can't convert an attribute of unknown type to string."
+        );
+      default:
+        throw new IllegalStateException("Unexpected value: " + value.type());
+    }
   }
 
   private static InvalidItemException notAString(String message) {
@@ -213,15 +230,15 @@ public final class TerminalLocation {
   // The single map key when this location is one bare segment, else empty — used to
   // detect a location that names a virtual field rather than a stored attribute.
   Optional<String> singleSegmentKey() {
-    return selectors.size() == 1 && selectors.get(0) instanceof MapKey key
-      ? Optional.of(key.key())
+    return selectors.size() == 1 && selectors.get(0) instanceof MapKey
+      ? Optional.of(((MapKey) selectors.get(0)).key())
       : Optional.empty();
   }
 
   // Two locations are equal when they select the same path; configuration checks compare them.
   @Override
   public boolean equals(Object other) {
-    return other instanceof TerminalLocation location && selectors.equals(location.selectors);
+    return other instanceof TerminalLocation && selectors.equals(((TerminalLocation) other).selectors);
   }
 
   @Override
@@ -236,17 +253,18 @@ public final class TerminalLocation {
   // One navigation step, or null when the selector cannot be followed (wrong shape,
   // missing key, or out-of-range index) — all of which mean "absent" to the caller.
   private static AttributeValue step(AttributeValue value, Selector selector) {
-    return switch (value.type()) {
-      case L -> selector instanceof
-        ListIndex index &&
-        index.position() < value.l().size()
-        ? value.l().get((int) index.position())
-        : null;
-      case M -> selector instanceof MapKey key
-        ? value.m().get(key.key())
-        : null;
-      default -> null;
-    };
+    switch (value.type()) {
+      case L:
+        if (!(selector instanceof ListIndex)) {
+          return null;
+        }
+        long position = ((ListIndex) selector).position();
+        return position < value.l().size() ? value.l().get((int) position) : null;
+      case M:
+        return selector instanceof MapKey ? value.m().get(((MapKey) selector).key()) : null;
+      default:
+        return null;
+    }
   }
 
   // Index of the first '.' or '[', or -1 if the string contains neither.

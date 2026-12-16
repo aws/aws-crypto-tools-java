@@ -5,7 +5,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 import java.util.Objects;
 
 /** A branch key in a key store. */
-public final class BranchKeyResource implements Resource {
+public final class BranchKeyResource extends Resource {
 
   private static final long serialVersionUID = 1L;
 
@@ -27,7 +27,7 @@ public final class BranchKeyResource implements Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof BranchKeyResource that && id.equals(that.id);
+    return other instanceof BranchKeyResource && id.equals(((BranchKeyResource) other).id);
   }
 
   @Override
