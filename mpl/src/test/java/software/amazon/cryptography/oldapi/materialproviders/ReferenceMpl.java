@@ -181,7 +181,8 @@ final class ReferenceMpl {
       return result == null ? "void" : describe(result);
     } catch (RuntimeException e) {
       Throwable thrown = e instanceof ReflectiveFailure ? e.getCause() : e;
-      String outcome = "throws " + apiName(thrown.getClass()) + ": " + thrown.getMessage();
+      String outcome =
+          "throws " + apiName(thrown.getClass()) + ": " + withoutClassLoaders(thrown.getMessage());
       if (thrown.getClass().getSimpleName().equals("OpaqueError")) {
         Object obj = invoke(thrown, "obj");
         outcome += " [obj " + (obj == null ? "null" : apiName(obj.getClass())) + "]";
@@ -199,6 +200,15 @@ final class ReferenceMpl {
       }
       return outcome;
     }
+  }
+
+  // From Java 9 a ClassCastException's message ends with the class loaders of both classes, which
+  // differ because the reference MPL runs in its own loader, for example "(A and B are in unnamed
+  // module of loader java.net.URLClassLoader @3305d0d1)". Java 8 gives no such clause.
+  private static String withoutClassLoaders(String message) {
+    return message == null
+        ? null
+        : message.replaceFirst(" \\([^()]* (is|are) in [^()]*module[^()]*\\)$", "");
   }
 
   /** Makes {@link #toReference} return {@code referenceValue} for {@code nativeValue}. */

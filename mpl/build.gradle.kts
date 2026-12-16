@@ -57,10 +57,28 @@ dependencies {
     testImplementation(libs.jackson.databind)
 }
 
+// From Java 14 a NullPointerException's message names the local variable or method it failed on, which differ
+// between the two MPLs; Java 8 gives no message. The differential tests compare messages, so later JDKs turn it off.
+val withoutNullPointerDetails = CommandLineArgumentProvider {
+    val testJava = providers.gradleProperty("testJavaVersion").map { it.toInt() }.getOrElse(8)
+    if (testJava >= 14) listOf("-XX:-ShowCodeDetailsInExceptionMessages") else emptyList()
+}
+
 tasks.test {
     dependsOn(":reference-mpl:classpath")
     inputs.dir(referenceMpl)
     jvmArgumentProviders.add(referenceMplClasspath)
+    jvmArgumentProviders.add(withoutNullPointerDetails)
+}
+
+// PIT runs the tests in its own child JVMs, on Java 17, which need the reference MPL too. The task
+// takes its child JVM arguments from the extension, so they are set there.
+pitest {
+    jvmArgs.add(provider { referenceMplClasspath.asArguments().single() })
+    jvmArgs.add("-XX:-ShowCodeDetailsInExceptionMessages")
+}
+tasks.pitest {
+    dependsOn(":reference-mpl:classpath")
 }
 
 tasks.check {
