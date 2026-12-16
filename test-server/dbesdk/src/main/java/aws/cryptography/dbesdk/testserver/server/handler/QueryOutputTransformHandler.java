@@ -20,8 +20,7 @@ import software.amazon.smithy.java.server.RequestContext;
  * Resolves the transforms {@code ClientId}, maps the wire {@code QueryOutput} and the
  * original {@code QueryInput} onto a real AWS SDK {@link QueryResponse} and
  * {@link QueryRequest}, runs the DBE decrypt-after transform, and maps every decrypted
- * item back. A Query output with no items
- * passes through with no items.
+ * item back. A Query output with no items passes through with no items.
  */
 public final class QueryOutputTransformHandler
   implements QueryOutputTransformOperation {
@@ -50,7 +49,8 @@ public final class QueryOutputTransformHandler
       () -> {
         TransformsClient client = guard.resolve(input.getClientId());
         QueryOutput wireOutput = input.getSdkOutput();
-        // The library filters the decrypted items again with the original expressions.
+        // The library reads the original expressions: it checks their lengths, and with a search
+        // configuration picks the beacon key from them and filters the decrypted items again.
         QueryRequest originalInput = QueryRequests.toSdk(input.getOriginalInput(), itemCodec);
 
         QueryResponse.Builder sdkOutput = QueryResponse.builder();

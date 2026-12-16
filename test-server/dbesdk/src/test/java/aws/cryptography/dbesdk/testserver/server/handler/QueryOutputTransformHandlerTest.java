@@ -27,7 +27,8 @@ import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 
 // The library's own tests cover the output transform; these check that the original request
-// reaches it with its expressions, not only its table name.
+// reaches it with its expressions, not only its table name. With no search configuration the
+// library reads the expressions only to check their lengths, so the length is what these observe.
 class QueryOutputTransformHandlerTest {
 
   private static final String TABLE = "table";
@@ -70,7 +71,7 @@ class QueryOutputTransformHandlerTest {
     return new TransformsClientFactory(new ItemEncryptorFactory()).create(Map.of(TABLE, config));
   }
 
-  private QueryOutput transform(String keyCondition) throws Exception {
+  private QueryOutput transform(String keyCondition, String filter) throws Exception {
     TransformsClient client = client();
     String clientId = registry.register(client);
     Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue> encrypted = client
@@ -86,6 +87,7 @@ class QueryOutputTransformHandlerTest {
               .builder()
               .tableName(TABLE)
               .keyConditionExpression(keyCondition)
+              .filterExpression(filter)
               .expressionAttributeValues(Map.of(":pk", AttributeValue.builder().s("key").build()))
               .build()
           )
@@ -96,19 +98,30 @@ class QueryOutputTransformHandlerTest {
       .getTransformedOutput();
   }
 
+  // The baseline: with short expressions the same setup succeeds, so a failure below comes from the
+  // length.
   @Test
   void theItemsComeBackDecrypted() throws Exception {
-    QueryOutput output = transform("pk = :pk");
+    QueryOutput output = transform("pk = :pk", "attribute_exists(secret)");
 
     assertEquals(List.of(itemCodec.toModel(ITEM)), output.getItems());
   }
 
-  // The library refuses an expression over 4096 characters after decrypting, so this fails only
-  // when the key condition expression reaches it.
   @Test
   void theOriginalKeyConditionExpressionReachesTheLibrary() {
     String tooLong = "pk = :pk" + " ".repeat(4096);
 
-    assertThrowsExactly(DBESDKClientError.class, () -> transform(tooLong));
+    DBESDKClientError thrown = assertThrowsExactly(DBESDKClientError.class, () -> transform(tooLong, null));
+
+    assertEquals("KeyConditionExpression exceeds maximum length of 4096 characters.", thrown.getMessage());
+  }
+
+  @Test
+  void theOriginalFilterExpressionReachesTheLibrary() {
+    String tooLong = "attribute_exists(secret)" + " ".repeat(4096);
+
+    DBESDKClientError thrown = assertThrowsExactly(DBESDKClientError.class, () -> transform("pk = :pk", tooLong));
+
+    assertEquals("FilterExpression exceeds maximum length of 4096 characters.", thrown.getMessage());
   }
 }
