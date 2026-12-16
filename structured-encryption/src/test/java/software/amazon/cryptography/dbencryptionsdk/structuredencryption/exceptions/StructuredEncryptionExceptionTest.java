@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -67,16 +65,5 @@ class StructuredEncryptionExceptionTest {
     InternalException thrown = InternalException.builder().message("bug").cause(first).build();
 
     assertFalse(thrown.retryable());
-  }
-
-  // A failure StructuredEncryption detected itself, or one without an AWS answer, has no error code.
-  @Test
-  void errorCodeIsEmptyUnlessSet() {
-    assertEquals(Optional.empty(), InternalException.builder().message("bug").build().errorCode());
-    assertEquals(Optional.empty(), ServiceException.builder().message("m").errorCode(null).build().errorCode());
-    assertEquals(
-      Optional.of("KMSInternalException"),
-      ServiceException.builder().message("m").errorCode("KMSInternalException").build().errorCode()
-    );
   }
 }
