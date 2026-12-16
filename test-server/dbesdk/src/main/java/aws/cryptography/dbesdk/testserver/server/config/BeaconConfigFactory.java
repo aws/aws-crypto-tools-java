@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package aws.cryptography.dbesdk.testserver.server.config;
 
 import aws.cryptography.dbesdk.testserver.server.model.BeaconKeyStore;

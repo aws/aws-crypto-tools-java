@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;

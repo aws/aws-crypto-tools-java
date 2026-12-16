@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package aws.cryptography.dbesdk.testserver.server.launcher;
 
 import aws.cryptography.dbesdk.testserver.server.handler.DbesdkTestServerHandlers;

@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions;
 
 /** A KMS key, key store table or branch key the materials manager needed does not exist. */

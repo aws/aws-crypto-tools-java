@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.structuredencryption.exceptions;
 
 /** A stored header or footer is malformed: too short, wrong version or flavor, or bad fields. */
