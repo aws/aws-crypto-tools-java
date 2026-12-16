@@ -23,9 +23,7 @@ public final class Path {
   public Path(List<String> segments) {
     List<String> copy = new ArrayList<>(segments);
     copy.forEach(Objects::requireNonNull);
-    segments = Collections.unmodifiableList(copy);
-
-    this.segments = segments;
+    this.segments = Collections.unmodifiableList(copy);
   }
 
   public List<String> segments() {

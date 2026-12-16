@@ -163,11 +163,10 @@ public final class Canonize {
         return Header.SIGN_AND_INCLUDE_LEGEND;
       case SIGN_ONLY:
         return Header.SIGN_ONLY_LEGEND;
+      case DO_NOTHING:
+        throw InternalException.builder().message("DO_NOTHING has no legend byte").build();
       default:
-        throw InternalException
-          .builder()
-          .message(action + " has no legend byte")
-          .build();
+        throw InternalException.builder().message("Unknown crypto action " + action).build();
     }
   }
 
