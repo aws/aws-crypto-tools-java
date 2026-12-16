@@ -777,6 +777,18 @@
       "status": "done",
       "updated": "2026-12-10T23:08:53Z"
     },
+    "QueryOutputFullRequest": {
+      "attempts": {},
+      "base": "c40bde10572fb97f64d6a4f7fbffaec6df0b8d59",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "test-server/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-16T21:40:29Z"
+    },
     "RetryableRename": {
       "attempts": {},
       "base": "a445dd12fc734719b6fc2e0901169ca228837ed5",

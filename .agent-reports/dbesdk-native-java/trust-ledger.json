@@ -6640,6 +6640,27 @@
       "component": "SeOptionalDetails",
       "status": "TRUSTED",
       "probe": "the base exception also named the MPL ThrottlingException in its chain walk; failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/QueryOutputTransformHandlerTest.java",
+      "test": "theItemsComeBackDecrypted",
+      "component": "QueryOutputFullRequest",
+      "status": "TRUSTED",
+      "probe": "handler returned the encrypted sdkOutput instead of the transform result; failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/QueryOutputTransformHandlerTest.java",
+      "test": "theOriginalKeyConditionExpressionReachesTheLibrary",
+      "component": "QueryOutputFullRequest",
+      "status": "TRUSTED",
+      "probe": "original request with the table name only (the old mapping); failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/QueryOutputTransformHandlerTest.java",
+      "test": "theOriginalFilterExpressionReachesTheLibrary",
+      "component": "QueryOutputFullRequest",
+      "status": "TRUSTED",
+      "probe": "handler dropped the filter expression from the original request; failed"
     }
   ]
 }

@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06 (fetched 2026-12-16, run 2026-12-16-3).
+- [x] 2. Smithy models: commons test-server model `QueryOutputTransformInput.originalInput` is a full `QueryInput`.
+- [x] 3. .dfy files: `QueryTransform.dfy` `Output` (§ intro).
+- [x] 4. Contracts: the `ensures` at line 64 (no table config or no items: output unchanged).
+- [x] 5. Tests: `QueryOutputTransformHandlerTest`; probes in the trust ledger.
+- [x] 6. Spec prose: `ddb-sdk-integration.md` decrypt-after-query; nothing beyond Dafny.
+- [x] 7. Non-obvious: without search, only the length check reads the expressions (§2).
+- [x] 8. Non-goals: §3.
+- [x] 9. Spec written: QueryOutputFullRequest.md.
+- [x] 10. Source pointers: `test-server/dbesdk/.../handler/QueryOutputTransformHandler.java`, `QueryRequests.java`.
+- [x] 11. Decisions: D-141 approved; none new.
