@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.materialproviders.internal.keystore;
 
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.UUID;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.regions.Region;
@@ -35,8 +34,7 @@ public final class KeyStoreOperations implements AutoCloseable {
 
   // DynamoDB items and KMS encryption contexts carry this exact format: milliseconds padded to six
   // digits.
-  private static final DateTimeFormatter TIMESTAMP_SECONDS =
-      DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss", Locale.ROOT).withZone(ZoneOffset.UTC);
+  private static final String TIMESTAMP_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'";
   private static final int MAX_GRANT_TOKENS = 10;
   private static final int MAX_GRANT_TOKEN_LENGTH = 8192;
 
@@ -530,11 +528,14 @@ public final class KeyStoreOperations implements AutoCloseable {
     return new UnwrappedKey(context, kms.decrypt(KeyStoreItems.wrappedKey(item), context));
   }
 
-  // The fraction is the millisecond count in six digits, as SimpleDateFormat's "SSSSSS" writes it.
+  // Dafny's Java runtime (Time GetCurrentTimeStamp) formats with SimpleDateFormat in the JVM's
+  // default locale, so a locale with another calendar writes another year; java.time would not.
+  // SimpleDateFormat is not thread-safe, so each call makes its own.
+  @SuppressWarnings("JavaUtilDate")
   private static String timestamp() {
-    Instant now = Instant.now();
-    return TIMESTAMP_SECONDS.format(now)
-        + String.format(Locale.ROOT, ".%06dZ", Math.floorMod(now.toEpochMilli(), 1000L));
+    SimpleDateFormat format = new SimpleDateFormat(TIMESTAMP_FORMAT);
+    format.setTimeZone(TimeZone.getTimeZone("UTC"));
+    return format.format(new Date());
   }
 
   /** Closes the clients this store created; clients the caller passed stay open. */
