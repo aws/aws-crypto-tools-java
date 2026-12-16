@@ -17,15 +17,15 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-004 | Native exception kind names | approved (confirmed 2026-11-27) |
 | D-005 | MPL target for now: the Dafny-compiled MPL | superseded by D-009 (2026-11-27) |
 | D-006 | One dbesdk module; every MPL call confined to `dynamodb.internal.mpl` | approved; layout superseded by D-007 |
-| D-007 | StructuredEncryption library layout (`structured-encryption/`) | approved direction; layout for review |
+| D-007 | StructuredEncryption library layout (`structured-encryption/`) | approved direction; layout superseded by D-130 (2026-12-16: `sel/`) |
 | D-008 | No Dafny-compiled code in the native APIs or the test-runner setup; test-only oracles allowed | approved (2026-11-27) |
 | D-009 | Native MPL from the MPL working branch and open MPL PRs, precedence main > PR > work branch; supersedes D-005 | approved (2026-11-27) |
 | D-010 | The examples (outside `errorhandling/`) define the public API; native code matches them; Dafny wins on behavior | approved (2026-11-28) |
-| D-011 | Error-handling examples don't need to compile yet; the others must | approved (2026-11-28) |
+| D-011 | Error-handling examples don't need to compile yet; the others must | superseded by D-130 (2026-12-16: every example compiles) |
 | D-012 | Gate GetEncryptedDataKeyDescription in the conformance suite; implement later | approved (2026-11-28) |
 | O-001 | Exception hierarchy: unchecked parent `DynamoDbEncryptionException`, `ValidationException` subclasses (proposal 1E); StructuredEncryption keeps its own parent | approved, with a change (2026-11-27) |
 | O-002 | Remaining error-handling proposal questions 1F, 1H, 1I, 3B, 4A, 4D, 4E, 4F | approved: take the proposal (1F, 1I, 4E need the proposal text) |
-| O-003 | Public package root `software.amazon.cryptography.dbencryptionsdk.*`, same as Dafny | approved (2026-11-27) |
+| O-003 | Public package root `software.amazon.cryptography.dbencryptionsdk.*`, same as Dafny | approved (2026-11-27); StructuredEncryption's root superseded by D-130 (2026-12-16) |
 | O-004 | Rename the implemented StructuredEncryption exception classes to the D-004 names | approved (2026-11-27) |
 | D-013 | MPL error metadata (`Service`, resource types, accessors) added to the in-repo native MPL; DB-ESDK-detected resources stay in DB-ESDK | approved (2026-11-28) |
 | O-005 | Expose `ParsedHeader` on the item-encryptor responses, option (a) | approved (2026-11-28) |
@@ -79,7 +79,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-023 | `DynamoDbEncryptionException.failures()` | approved (2026-12-03) |
 | D-024 | `EncryptedDataKeyDescription`, `encryptedDataKeys()`, `retryKind()`, `isCredentialsFailure()` in the error-handling run | approved (2026-12-03); name amended by D-029 |
 | D-025 | Null arguments stay `NullPointerException` | approved (2026-12-03) |
-| D-026 | Examples on the unverified branch only from origin/main (+ PR #16 `ManipulationUtils.java`); never merge an examples branch | approved (2026-12-04) |
+| D-026 | Examples on the unverified branch only from origin/main (+ PR #16 `ManipulationUtils.java`); never merge an examples branch | approved (2026-12-04); amended by D-130 (examples may be edited here to compile) |
 | D-027 | `partitionQueries` is a method of `DynamoDbTableEncryptionConfig`, not of a separate transforms client or the interceptor | approved (2026-12-04) |
 | D-028 | Every exception has `kind()` returning an `ErrorKind`, one kind per class (doc Q2, Q16); replaces proposal 1C | approved (2026-12-08) |
 | D-029 | `Optional` accessors; `errorCode()`, `isCredentials()`, `findCause(Class)` (doc Q8, Q5); replaces D-021's names, D-022's nullable accessors | approved (2026-12-08); `isRetryable()` renamed by D-045 |
@@ -183,5 +183,33 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-127 | A beacon listed twice and built over an unlisted field gets the unlisted-field message (run 2026-12-12-1 d26) | approved (2026-12-14) |
 | D-128 | MPL tests citing "open decision X1" are left for the MPL owners (run 2026-12-12-1 d27) | approved (2026-12-14) |
 | D-129 | The name of a lambda or anonymous component in `CustomComponentResource` stays as built, documented (run 2026-12-12-1 d28) | approved (2026-12-14) |
+| D-130 | Merge origin/main directly and port the branch to main's layout, Java 8 and format; main wins (run 2026-12-15-1 decision N1 (option (a))) | approved (2026-12-16) |
+| D-131 | StructuredEncryption's `service()`, `resource()` and `requestId()` return `Optional` (run 2026-12-15-1 decision N2 (option (a))) | approved (2026-12-16) |
+| D-132 | StructuredEncryption's error code: read it from the cause chain if N2 makes that simpler (run 2026-12-15-1 decision N3) | approved (2026-12-16) |
+| D-133 | D-108's blank fallback to the SDK's raw message is kept (run 2026-12-15-1 decision N4 (option (a))) | approved (2026-12-16) |
+| D-134 | `ClientIdGuardPropertyTest` asserts the error type (run 2026-12-15-1 decision N5 (option (a))) | approved (2026-12-16) |
+| D-135 | `toBuilder()` on MPL exceptions is raised with the MPL owners (run 2026-12-15-1 decision N6 (option (a))) | approved (2026-12-16) |
+| D-136 | Rename the public class `DynamoToStruct` to `DynamoDbStructuredConverter` (run 2026-12-15-1 decision N7 (option (a))) | approved (2026-12-16) |
+| D-137 | `partitionQueries` keeps converting the beacons per call until Phase 4 measures it (run 2026-12-14-2 decision P1) | approved (2026-12-16) |
+| D-138 | `QueryCount` keeps the general 4096-character expression check (run 2026-12-14-2 decision P2) | approved (2026-12-16) |
+| D-139 | No marker on public classes in `internal` packages for now; raise before Phase 3 (run 2026-12-14-2 decision P3) | approved (2026-12-16) |
+| D-140 | The test server keeps dropping empty name and value maps (run 2026-12-14-2 decision P4) | approved (2026-12-16) |
+| D-141 | The test server's `QueryOutputTransform` maps the full original request (run 2026-12-14-2 decision P5) | approved (2026-12-16) |
+| D-142 | `partitionQueries` with no table name keeps `ValidationException` (run 2026-12-14-2 decision P6) | approved (2026-12-16) |
+| D-143 | The cause chain for a caller's materials manager is kept (run 2026-12-12-1 decision 29) | approved (2026-12-16) |
+| D-144 | The resource `toString` form is kept (run 2026-12-12-1 decision 30) | approved (2026-12-16) |
+| D-145 | PutItem's check order is kept (run 2026-12-12-1 decision 31) | approved (2026-12-16) |
+| D-146 | D-084's message uses the clearer no-beacon text (run 2026-12-12-1 decision 32) | approved (2026-12-16) |
+| D-147 | `fromItem` on a non-binary `aws_dbe_head` is `MalformedHeaderOrFooterException` (run 2026-12-12-1 decision 33) | approved (2026-12-16) |
+| D-148 | `GetEncryptedDataKeyDescriptionExample` is edited on main by the operator, or here under D-130 (run 2026-12-12-1 decision 34) | approved (2026-12-16) |
+| D-149 | The converter's unreachable share-chain check stays as a backstop (run 2026-12-12-1 decision 35) | approved (2026-12-16) |
+| D-150 | Spec disagreements are raised with the DB-ESDK owners (run 2026-12-12-1 decision 36) | approved (2026-12-16) |
+| D-151 | A raw non-AWS exception from a caller's component inside an MPL keyring is listed on the Chorus proposal (run 2026-12-12-1 decision 37) | approved (2026-12-16) |
+| D-152 | `BeaconKeySource` keeps one class with two `Optional` accessors (run 2026-12-14-1 decision M1) | approved (2026-12-16) |
+| D-153 | A multi-tenant write whose data keys can't name a beacon key is `InvalidConfigurationException` (run 2026-12-14-1 decision M2) | approved (2026-12-16) |
+| D-154 | A Query/Scan result item with more than one data key on a multi-tenant table is `InvalidItemException` (run 2026-12-14-1 decision M3) | approved (2026-12-16) |
+| D-155 | The two-tenants message leaves the values out (run 2026-12-14-1 decision M4) | approved (2026-12-16) |
+| D-156 | A strict UTF-8 encoder for key IDs, in a later component (run 2026-12-14-1 decision M5) | approved (2026-12-16) |
+| D-157 | A compound beacon named through the names map keeps Dafny's behavior; raised with the DB-ESDK owners (run 2026-12-14-1 decision M6) | approved (2026-12-16) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
