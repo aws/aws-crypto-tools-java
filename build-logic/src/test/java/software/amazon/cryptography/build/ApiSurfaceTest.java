@@ -40,18 +40,30 @@ class ApiSurfaceTest {
   }
 
   @Test
-  void findsOnlyKeyringsCmmsAndTheClient() {
+  void findsKeyringsCmmsTheClientAndStructures() {
     List<String> ids =
         ApiSurface.discover("mpl", fixtureClasses()).apis.stream()
             .map(a -> a.id + " " + a.group + " " + a.name)
             .collect(Collectors.toList());
     assertEquals(
         Arrays.asList(
+            "context Structures Context",
             "encrypt-input Client Encrypt input",
             "esdk-client Client ESDK client",
             "fake-cmm CMMs Fake CMM",
-            "fake-keyring Keyrings Fake keyring"),
+            "fake-keyring Keyrings Fake keyring",
+            "not-a-keyring Structures Not a keyring"),
         ids);
+  }
+
+  @Test
+  void findsAStructuresFactoriesAndWithers() {
+    assertEquals(
+        Arrays.asList(
+            "constructor empty null []",
+            "constructor fromMap null [Map]",
+            "setter with with [String, String]"),
+        ways("context"));
   }
 
   @Test

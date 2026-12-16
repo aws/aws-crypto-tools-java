@@ -23,7 +23,14 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Finds every public way to build or call a library's keyrings, CMMs, and ESDK client.
+ * Finds every public way to build or call a library's keyrings, CMMs, ESDK client, and public
+ * structures.
+ *
+ * <p>A public structure is any other public class that callers build, such as EncryptionContext.
+ * Its ways are its public constructors, its static factories, its builder's setters, and its
+ * withers: instance methods that return a new copy of the class, such as {@code with(key,
+ * value)}. Enums, exceptions, builders, and classes in an {@code internal} package are not
+ * structures.
  *
  * <p>Overloads of one name are one way. The way's overloads list holds one label per overload
  * that takes parameters: the parameters' simple type names, such as {@code String} or {@code
@@ -44,6 +51,7 @@ public final class ApiSurface {
   static final String KEYRINGS = "Keyrings";
   static final String CMMS = "CMMs";
   static final String CLIENT = "Client";
+  static final String STRUCTURES = "Structures";
 
   /** Words written in capitals in an API's display name. */
   private static final Set<String> ACRONYMS =
@@ -130,7 +138,37 @@ public final class ApiSurface {
         }
       }
     }
+    // After the loop above, so an operation's input stays in the Client group.
+    for (Class<?> type : classes) {
+      if (isStructure(type) && !apis.containsKey(id(type))) {
+        Api structure = buildable(type, STRUCTURES);
+        structure.ways.addAll(withers(type));
+        if (!structure.ways.isEmpty()) {
+          add(apis, structure);
+        }
+      }
+    }
     return new Surface(library, new ArrayList<>(apis.values()));
+  }
+
+  private static boolean isStructure(Class<?> type) {
+    return isPublicConcreteClass(type)
+        && !type.isEnum()
+        && !Throwable.class.isAssignableFrom(type)
+        && !type.getSimpleName().equals("Builder")
+        && !type.getName().contains(".internal.");
+  }
+
+  /** Public instance methods with parameters that return a new copy of the type. */
+  private static List<Way> withers(Class<?> type) {
+    List<Method> withers =
+        Arrays.stream(type.getMethods())
+            .filter(m -> m.getDeclaringClass() == type)
+            .filter(m -> !Modifier.isStatic(m.getModifiers()))
+            .filter(m -> m.getReturnType() == type)
+            .filter(m -> m.getParameterCount() > 0)
+            .collect(Collectors.toList());
+    return byName(withers, "setter", true);
   }
 
   static String toJson(Surface surface) {

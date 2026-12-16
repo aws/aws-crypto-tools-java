@@ -3,6 +3,8 @@
 package software.amazon.cryptography.build;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
 
 /** A tiny library for ApiSurfaceTest to discover. */
 final class Fixtures {
@@ -66,6 +68,38 @@ final class Fixtures {
 
     public static NotAKeyring create() {
       return new NotAKeyring();
+    }
+  }
+
+  public static final class Context {
+    private Context() {}
+
+    public static Context empty() {
+      return new Context();
+    }
+
+    public static Context fromMap(Map<String, String> pairs) {
+      return new Context();
+    }
+
+    public Context with(String key, String value) {
+      return new Context();
+    }
+
+    // Not a wither: returns another type.
+    public Map<String, String> asMap() {
+      return Collections.emptyMap();
+    }
+  }
+
+  // Not structures: an enum and an exception.
+  public enum Kind {
+    ONE
+  }
+
+  public static final class FakeException extends RuntimeException {
+    public FakeException(String message) {
+      super(message);
     }
   }
 
