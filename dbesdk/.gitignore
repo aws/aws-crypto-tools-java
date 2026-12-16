@@ -1,3 +1,11 @@
+# Duvet outputs
+.duvet/reports/
+.duvet/requirements/
+.duvet/snapshot.txt
+
+# Specification checked out by scripts/duvet.sh
+/spec/
+
 # Gradle
 .gradle/
 build/

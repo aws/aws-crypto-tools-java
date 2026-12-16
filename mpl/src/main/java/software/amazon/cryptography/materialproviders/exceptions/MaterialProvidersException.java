@@ -18,14 +18,15 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
  * Root of every failure the library reports. It extends {@link RuntimeException}, not the AWS SDK's
  * {@code SdkException}, so {@code catch (SdkException e)} does not catch it.
  *
- * <p>Each {@link ErrorKind} has exactly one final subclass. The constructor is package-private, so no other
- * subclasses exist: catching a class and comparing {@link #kind()} always agree.
+ * <p>Each {@link ErrorKind} has exactly one final subclass. The constructor is package-private, so
+ * no other subclasses exist: catching a class and comparing {@link #kind()} always agree.
  *
  * <p>Accessors that return an {@link Optional} return an empty one when they do not apply.
  *
- * <p>{@link #getMessage()} appends the service, resource, AWS error code, and request ID, when present, to the message
- * the exception was built with, so logs and stack traces show them, for example
- * {@code KMS Decrypt was denied (AWS KMS, KMS key arn:aws:kms:..., AccessDeniedException, Request ID: 6f1c2e9a)}.
+ * <p>{@link #getMessage()} appends the service, resource, AWS error code, and request ID, when
+ * present, to the message the exception was built with, so logs and stack traces show them, for
+ * example {@code KMS Decrypt was denied (AWS KMS, KMS key arn:aws:kms:..., AccessDeniedException,
+ * Request ID: 6f1c2e9a)}.
  */
 public abstract class MaterialProvidersException extends RuntimeException {
 
@@ -44,8 +45,8 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   /**
-   * The message the exception was built with, followed by whichever of its service, resource, AWS error code, and
-   * request ID are present, in that order.
+   * The message the exception was built with, followed by whichever of its service, resource, AWS
+   * error code, and request ID are present, in that order.
    */
   @Override
   public String getMessage() {
@@ -75,34 +76,36 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   /**
-   * What failed: a KMS key, DynamoDB table, branch key, materials cache, keyring, or cryptographic materials
-   * manager.
+   * What failed: a KMS key, DynamoDB table, branch key, materials cache, keyring, or cryptographic
+   * materials manager.
    */
   public Optional<Resource> resource() {
     return Optional.ofNullable(resource);
   }
 
   /**
-   * AWS's error code, such as {@code AccessDeniedException}, read from the first AWS SDK service exception that
-   * {@link #findCause} finds. The code is stable and safe to match on, unlike the message.
+   * AWS's error code, such as {@code AccessDeniedException}, read from the first AWS SDK service
+   * exception that {@link #findCause} finds. The code is stable and safe to match on, unlike the
+   * message.
    */
   public Optional<String> errorCode() {
     return findCause(AwsServiceException.class)
-      .map(AwsServiceException::awsErrorDetails)
-      .map(AwsErrorDetails::errorCode);
+        .map(AwsServiceException::awsErrorDetails)
+        .map(AwsErrorDetails::errorCode);
   }
 
   /**
-   * The AWS request ID, for AWS Support, read from the first AWS SDK service exception that {@link #findCause}
-   * finds.
+   * The AWS request ID, for AWS Support, read from the first AWS SDK service exception that {@link
+   * #findCause} finds.
    */
   public Optional<String> requestId() {
     return findCause(AwsServiceException.class).map(AwsServiceException::requestId);
   }
 
   /**
-   * How to back off before retrying, or empty when retrying cannot help. Empty whenever an
-   * {@link InterruptedException} is among the causes: a retry would fail at once and lose the cancellation.
+   * How to back off before retrying, or empty when retrying cannot help. Empty whenever an {@link
+   * InterruptedException} is among the causes: a retry would fail at once and lose the
+   * cancellation.
    */
   public Optional<RetryKind> retryKind() {
     if (findCause(InterruptedException.class).isPresent()) {
@@ -112,16 +115,17 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   /**
-   * Whether retrying later, at a higher level and with backoff, can help. For an AWS failure, the AWS SDK client
-   * has already retried before the failure reaches the caller.
+   * Whether retrying later, at a higher level and with backoff, can help. For an AWS failure, the
+   * AWS SDK client has already retried before the failure reaches the caller.
    */
   public boolean retryable() {
     return retryKind().isPresent();
   }
 
   /**
-   * The first exception of {@code type} among this exception's causes and suppressed exceptions. The search is depth
-   * first: an exception's own cause chain is searched before the exceptions suppressed alongside it.
+   * The first exception of {@code type} among this exception's causes and suppressed exceptions.
+   * The search is depth first: an exception's own cause chain is searched before the exceptions
+   * suppressed alongside it.
    */
   public <T extends Throwable> Optional<T> findCause(Class<T> type) {
     Objects.requireNonNull(type, "type");
@@ -152,10 +156,11 @@ public abstract class MaterialProvidersException extends RuntimeException {
   }
 
   /**
-   * Settings every exception accepts. Every setting is optional. Customers use the builders to throw library
-   * exceptions from their own components and to create them in tests.
+   * Settings every exception accepts. Every setting is optional. Customers use the builders to
+   * throw library exceptions from their own components and to create them in tests.
    */
-  public abstract static class AbstractBuilder<B extends AbstractBuilder<B, E>, E extends MaterialProvidersException> {
+  public abstract static class AbstractBuilder<
+      B extends AbstractBuilder<B, E>, E extends MaterialProvidersException> {
 
     String message;
     Throwable cause;

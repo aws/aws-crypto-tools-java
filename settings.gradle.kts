@@ -3,8 +3,5 @@
 rootProject.name = "aws-crypto-tools-java"
 
 includeBuild("mpl")
-
-// Both build on the native mpl build above; dbesdk includes
-// structured-encryption itself as well.
-includeBuild("structured-encryption")
+includeBuild("sel")
 includeBuild("dbesdk")
