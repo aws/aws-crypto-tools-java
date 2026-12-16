@@ -6507,6 +6507,69 @@
       "component": "D109-StructuredEncryptionErrorCode",
       "status": "TRUSTED",
       "probe": "D109 Q1, Q2 (code not copied), Q3: failed each"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TerminalLocationTest.java",
+      "test": "locatesListElementByIndex",
+      "component": "NamingSweep",
+      "status": "TRUSTED",
+      "probe": "moved from TermLocTest.java by the rename (no assertion changed); earlier probe: list bound off by one; failed. Lowering MAX_LIST_INDEX to 0xff failed no test (rejectsListIndexTooLarge checks only above the real maximum; pre-existing)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TerminalLocationTest.java",
+      "test": "rejectsEmptyLocation",
+      "component": "NamingSweep",
+      "status": "TRUSTED",
+      "probe": "moved from TermLocTest.java by the rename (no assertion changed); earlier probe: kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TerminalLocationTest.java",
+      "test": "rejectsNonNumericListIndex",
+      "component": "NamingSweep",
+      "status": "TRUSTED",
+      "probe": "moved from TermLocTest.java by the rename (no assertion changed); earlier probe: kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TerminalLocationTest.java",
+      "test": "rejectsUnterminatedListIndex",
+      "component": "NamingSweep",
+      "status": "TRUSTED",
+      "probe": "moved from TermLocTest.java by the rename (no assertion changed); earlier probe: kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TerminalLocationTest.java",
+      "test": "rejectsListIndexTooLarge",
+      "component": "NamingSweep",
+      "status": "TRUSTED",
+      "probe": "moved from TermLocTest.java by the rename (no assertion changed); earlier probe: kind changed to InvalidConfigurationException; failed before the conversion"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ClientIdGuardPropertyTest.java",
+      "test": "missingOrUnknownClientIdIsRejectedWithoutSideEffects",
+      "component": "NamingSweep",
+      "status": "SUSPECT",
+      "probe": "NamingSweep G1: ClientIdGuard.resolve returning null instead of throwing GenericServerError still passed (the null client fails later with another exception); the test does not pin the error kind"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ErrorMappingPropertyTest.java",
+      "test": "errorsAreMappedByOrigin",
+      "component": "NamingSweep",
+      "status": "TRUSTED",
+      "probe": "NamingSweep G2: ErrorClassifier skipping the DbesdkClientException branch: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ConfigMarshallerPropertyTest.java",
+      "test": "recursiveConfigRoundTripsAtAnyDepth",
+      "component": "NamingSweep",
+      "status": "TRUSTED",
+      "probe": "NamingSweep G3: ConfigMarshaller.marshal dropping the last byte: failed"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/RegistryConcurrencyIntegrationTest.java",
+      "test": "registryIsThreadSafeUnderConcurrentCreateAndResolve",
+      "component": "NamingSweep",
+      "status": "TRUSTED",
+      "probe": "NamingSweep G4: ClientRegistry.register using one fixed id: failed"
     }
   ]
 }

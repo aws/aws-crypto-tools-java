@@ -1,0 +1,11 @@
+- [x] 1. Dafny source: DB-ESDK origin/main b2ae6f06; no Dafny behavior involved (renames and comments only).
+- [x] 2. Smithy model: no shape changes; the public renames are hand-written Java names.
+- [x] 3. .dfy read: Dafny function names cited in place of behavior-spec sections (D-098); each checked against origin/main.
+- [x] 4. Contracts: none change.
+- [x] 5. Tests: existing tests, renamed with the code; no test added or removed.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: Dafny names in comments are kept (they cite Dafny); jqwik provider names are strings, renamed with their methods.
+- [x] 8. Non-goals: mpl/ identifiers (D-059), string contents, examples.
+- [x] 9. Spec written: NamingSweep.md.
+- [x] 10. Source pointers: in the spec.
+- [x] 11. Decisions: D-059, D-098 approved; none new.

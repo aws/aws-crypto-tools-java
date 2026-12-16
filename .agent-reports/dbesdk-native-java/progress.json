@@ -599,6 +599,41 @@
       "status": "done",
       "updated": "2026-12-14T18:54:07Z"
     },
+    "NamingSweep": {
+      "attempts": {},
+      "base": "35b9d795006f8d1c12d95651f4a2bf76ebb501ae",
+      "features": [
+        "structured-encryption",
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TerminalLocationTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/QueryBeaconizerTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructItemLayerTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconVersionTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoToStructTest.java",
+        "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ClientIdGuardPropertyTest.java",
+        "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/ErrorMappingPropertyTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/VirtualFieldEvaluatorTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/ExpressionTokenizerTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorTest.java",
+        "structured-encryption/src/test/java/software/amazon/cryptography/dbencryptionsdk/structuredencryption/wire/HeaderTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/StandardBeaconHasherTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/CompoundBeaconAssemblerTest.java",
+        "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ConfigMarshallerPropertyTest.java",
+        "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/TransactWriteItemCodecTest.java",
+        "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/RegistryConcurrencyIntegrationTest.java",
+        "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/GetNumberOfQueriesHandlerTest.java",
+        "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/handler/GetEncryptedDataKeyDescriptionHandlerTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/ItemEncryptorCoreTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/ItemEncryptionSchemaTest.java",
+        "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/BeaconKeyDerivationTest.java"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-16T00:40:09Z"
+    },
     "NativeMplKinds": {
       "attempts": {},
       "base": "df518a3f0fa1ec80ab11c9b7404833b63d5f9304",
