@@ -155,12 +155,12 @@ final class BeaconReferences {
     }
   }
 
-  // Conversion fails before it reads the compound beacon's constructors when a shared encrypted part,
-  // or one of the compound beacon's own, has a beacon that is listed twice (AddStandardBeacons,
-  // "Duplicate StandardBeacon name") or not at all (GetEncryptedParts, "... refers to standard beacon
-  // N which is not configured."; ConvertConfig converts the shared parts before any compound beacon,
-  // ConfigToInfo.dfy 371, and CreateCompoundBeacon its own parts before AddConstructors). Matching a
-  // constructor part would point at a fix that conversion then rejects.
+  // Dafny rejects these configurations before it reads any constructor, so a constructor check here
+  // would point at a fix that conversion then rejects. A standard beacon listed twice fails in
+  // AddStandardBeacons ("Duplicate StandardBeacon name"). A part whose beacon is not listed fails in
+  // GetEncryptedParts ("... refers to standard beacon N which is not configured."). ConfigToInfo.dfy
+  // ConvertConfig converts the shared parts before AddCompoundBeacons, and CreateCompoundBeacon
+  // converts a compound beacon's own parts before AddConstructors.
   private static boolean hasEncryptedPartWithoutOneListedBeacon(CompoundBeacon compound, BeaconConfig config) {
     for (EncryptedPart part : config.encryptedParts()) {
       if (!isListedOnce(part.beacon().name(), config)) {

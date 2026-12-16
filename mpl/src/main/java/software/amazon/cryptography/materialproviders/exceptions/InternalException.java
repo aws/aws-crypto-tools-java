@@ -27,7 +27,7 @@ public final class InternalException extends MaterialProvidersException {
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
-  /** A builder for a {@link InternalException}. */
+  /** A builder for an {@link InternalException}. */
   public static Builder builder() {
     return new Builder();
   }
@@ -37,7 +37,7 @@ public final class InternalException extends MaterialProvidersException {
     return ErrorKind.INTERNAL;
   }
 
-  /** Builds a {@link InternalException}. */
+  /** Builds an {@link InternalException}. */
   public static final class Builder extends AbstractBuilder<Builder, InternalException> {
 
     private boolean retryKindSet;

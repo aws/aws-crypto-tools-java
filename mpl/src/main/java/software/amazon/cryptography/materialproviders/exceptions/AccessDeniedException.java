@@ -27,7 +27,7 @@ public final class AccessDeniedException extends MaterialProvidersException {
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
-  /** A builder for a {@link AccessDeniedException}. */
+  /** A builder for an {@link AccessDeniedException}. */
   public static Builder builder() {
     return new Builder();
   }
@@ -37,7 +37,7 @@ public final class AccessDeniedException extends MaterialProvidersException {
     return ErrorKind.ACCESS_DENIED;
   }
 
-  /** Builds a {@link AccessDeniedException}. */
+  /** Builds an {@link AccessDeniedException}. */
   public static final class Builder extends AbstractBuilder<Builder, AccessDeniedException> {
 
     private boolean retryKindSet;

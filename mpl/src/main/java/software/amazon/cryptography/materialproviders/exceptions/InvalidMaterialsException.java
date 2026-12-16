@@ -27,7 +27,7 @@ public final class InvalidMaterialsException extends MaterialProvidersException 
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
-  /** A builder for a {@link InvalidMaterialsException}. */
+  /** A builder for an {@link InvalidMaterialsException}. */
   public static Builder builder() {
     return new Builder();
   }
@@ -37,7 +37,7 @@ public final class InvalidMaterialsException extends MaterialProvidersException 
     return ErrorKind.INVALID_MATERIALS;
   }
 
-  /** Builds a {@link InvalidMaterialsException}. */
+  /** Builds an {@link InvalidMaterialsException}. */
   public static final class Builder extends AbstractBuilder<Builder, InvalidMaterialsException> {
 
     private boolean retryKindSet;

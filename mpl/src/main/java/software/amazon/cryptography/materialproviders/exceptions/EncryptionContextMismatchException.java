@@ -27,7 +27,7 @@ public final class EncryptionContextMismatchException extends MaterialProvidersE
     this(builder().message(message).cause(cause).service(service).resource(resource));
   }
 
-  /** A builder for a {@link EncryptionContextMismatchException}. */
+  /** A builder for an {@link EncryptionContextMismatchException}. */
   public static Builder builder() {
     return new Builder();
   }
@@ -37,7 +37,7 @@ public final class EncryptionContextMismatchException extends MaterialProvidersE
     return ErrorKind.ENCRYPTION_CONTEXT_MISMATCH;
   }
 
-  /** Builds a {@link EncryptionContextMismatchException}. */
+  /** Builds an {@link EncryptionContextMismatchException}. */
   public static final class Builder extends AbstractBuilder<Builder, EncryptionContextMismatchException> {
 
     private boolean retryKindSet;

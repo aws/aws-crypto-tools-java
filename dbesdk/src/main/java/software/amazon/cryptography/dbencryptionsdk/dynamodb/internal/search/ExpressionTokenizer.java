@@ -1,3 +1,5 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.ArrayList;
@@ -205,7 +207,7 @@ public final class ExpressionTokenizer {
   }
 
   // An attribute token's location (Dafny MakeAttr): the parsed document path, or a single
-  // map key when the text is not a parseable path (e.g. a #name placeholder).
+  // map key when the text is not a parseable path (e.g. a list index that is not a number).
   private static Token makeAttribute(String s) {
     try {
       return new Token.Attribute(s, TerminalLocation.make(s));
