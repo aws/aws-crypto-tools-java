@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: not applicable (build and lint), DB-ESDK origin/main b2ae6f06.
+- [x] 2. Smithy models: none.
+- [x] 3. .dfy files: none.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: dbesdk's 572 tests in 53 classes, the test server's tests, all green; no test asserts less.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: dropping `equals` broke four tests until `TerminalLocation` and the tokens kept theirs (§2).
+- [x] 8. Non-goals: the examples (§1), the test server build.
+- [x] 9. Spec written: PluginSetDbesdk.md.
+- [x] 10. Source pointers: `dbesdk/build.gradle.kts`, `dbesdk/settings.gradle.kts`.
+- [x] 11. Decisions: D-162, D-163, D-170 approved; new for the operator: examples under format/lint; the suppressions.
