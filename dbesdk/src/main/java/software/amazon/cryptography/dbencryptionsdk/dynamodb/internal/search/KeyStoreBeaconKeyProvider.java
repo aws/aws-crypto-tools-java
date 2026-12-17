@@ -12,8 +12,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.SecurityProviderException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
@@ -119,7 +121,13 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
             .message("Key ID should not be supplied with a single-tenant key store.")
             .build();
       }
-      return new MaybeKeyMap.Keys(keysFor(((KeyLocation.Single) location).keyId()));
+      String configuredKeyId = ((KeyLocation.Single) location).keyId();
+      if (!StandardCharsets.UTF_8.newEncoder().canEncode(configuredKeyId)) {
+        throw InvalidConfigurationException.builder()
+            .message("The beacon key ID is not valid UTF-8.")
+            .build();
+      }
+      return new MaybeKeyMap.Keys(keysFor(configuredKeyId));
     }
     // KeyLocation's package-private constructor leaves Single and Multi as its only subclasses,
     // so the location is Multi here.
@@ -131,7 +139,14 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
     if (keyId instanceof MaybeKeyId.ShouldHave) {
       return new MaybeKeyMap.ShouldHaveKeys();
     }
-    return new MaybeKeyMap.Keys(keysFor(((MaybeKeyId.Explicit) keyId).id()));
+    String requestedKeyId = ((MaybeKeyId.Explicit) keyId).id();
+    // A tenant named in a query; a write's ID comes from a strict UTF-8 decode and always encodes.
+    if (!StandardCharsets.UTF_8.newEncoder().canEncode(requestedKeyId)) {
+      throw UnsupportedRequestException.builder()
+          .message("A beacon key ID in the request is not valid UTF-8.")
+          .build();
+    }
+    return new MaybeKeyMap.Keys(keysFor(requestedKeyId));
   }
 
   // Cached-or-retrieved HMAC keys for one beacon key id. A shared cache may hold an entry another

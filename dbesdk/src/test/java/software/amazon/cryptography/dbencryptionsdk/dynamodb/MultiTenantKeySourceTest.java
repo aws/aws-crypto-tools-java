@@ -706,7 +706,30 @@ class MultiTenantKeySourceTest {
     assertEquals(2, response.count());
   }
 
-  // An item with no header was read as plaintext under the plaintext policy; it has no tenant to
+  // QueryTransform.dfy and ScanTransform.dfy Output encode the named tenant before checking any
+  // item; a lone surrogate has no UTF-8 form.
+  @Test
+  void aResultOfARequestNamingATenantThatIsNotUnicodeIsRejected() {
+    TenantKeyStore keyStore = new TenantKeyStore();
+    DynamoDbEncryptionTransforms transforms = hintTable(keyStore, hierarchicalKeyring(keyStore));
+    Map<String, AttributeValue> mine = put(transforms, hinted("tenant1"));
+    ScanRequest scan =
+        ScanRequest.builder()
+            .tableName(TABLE)
+            .filterExpression(HINT + " = :h")
+            .expressionAttributeValues(
+                Collections.singletonMap(":h", AttributeValue.fromS("tenant\uD800")))
+            .build();
+    ScanResponse response =
+        ScanResponse.builder().items(Collections.singletonList(mine)).count(1).build();
+
+    UnsupportedRequestException thrown =
+        assertThrowsExactly(
+            UnsupportedRequestException.class,
+            () -> transforms.scanOutputTransform(scan, response));
+    assertEquals("A beacon key ID in the request is not valid UTF-8.", thrown.getMessage());
+  }
+
   // check, so it is kept.
   @Test
   void aPlaintextResultItemIsKept() {

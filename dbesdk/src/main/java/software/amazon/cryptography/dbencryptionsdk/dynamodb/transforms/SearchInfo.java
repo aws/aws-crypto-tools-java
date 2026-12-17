@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -150,13 +151,21 @@ final class SearchInfo {
    * The tenant whose items a multi-tenant Query or Scan returns, read from its original request;
    * empty on a single-key table or when the request names no tenant.
    *
-   * @throws UnsupportedRequestException if the request names more than one tenant
+   * @throws UnsupportedRequestException if the request names more than one tenant, or a tenant that
+   *     has no UTF-8 form
    */
   Optional<String> resultBeaconKeyId(ExpressionContext context) {
     MaybeKeyId keyId = keyIdFor(context);
-    return keyId instanceof MaybeKeyId.Explicit
-        ? Optional.of(((MaybeKeyId.Explicit) keyId).id())
-        : Optional.empty();
+    if (!(keyId instanceof MaybeKeyId.Explicit)) {
+      return Optional.empty();
+    }
+    String tenant = ((MaybeKeyId.Explicit) keyId).id();
+    if (!StandardCharsets.UTF_8.newEncoder().canEncode(tenant)) {
+      throw UnsupportedRequestException.builder()
+          .message("A beacon key ID in the request is not valid UTF-8.")
+          .build();
+    }
+    return Optional.of(tenant);
   }
 
   // FilterExpr.dfy GetBeaconKeyId: no key ID on a single-key table.

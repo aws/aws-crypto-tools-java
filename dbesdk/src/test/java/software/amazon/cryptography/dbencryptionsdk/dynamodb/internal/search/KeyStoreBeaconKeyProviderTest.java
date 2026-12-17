@@ -5,7 +5,9 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
@@ -24,7 +26,9 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.TestStrings;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 
 class KeyStoreBeaconKeyProviderTest {
 
@@ -71,6 +75,43 @@ class KeyStoreBeaconKeyProviderTest {
             context(new FakeMaterials(RAW_KEY), new MutableClock(1000)));
 
     assertThrows(InternalException.class, () -> source.getKeyMap(new MaybeKeyId.Explicit("x")));
+  }
+
+  // A lone surrogate has no UTF-8 form; Dafny's encode fails before the cache or the key store is
+  // read (SearchInfo.dfy getKeysCache).
+  @Test
+  void aConfiguredKeyIdThatIsNotUnicodeIsInvalidConfiguration() {
+    FakeMaterials materials = new FakeMaterials(RAW_KEY);
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key\uD800"),
+            BEACON_NAMES,
+            context(materials, new MutableClock(1000)));
+
+    InvalidConfigurationException thrown =
+        assertThrowsExactly(
+            InvalidConfigurationException.class, () -> source.getKeyMap(new MaybeKeyId.DontUse()));
+    assertEquals("The beacon key ID is not valid UTF-8.", thrown.getMessage());
+    assertNull(materials.lastIdentifier);
+    assertEquals(0, materials.calls);
+  }
+
+  @Test
+  void aRequestedKeyIdThatIsNotUnicodeIsAnUnsupportedRequest() {
+    FakeMaterials materials = new FakeMaterials(RAW_KEY);
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Multi(),
+            BEACON_NAMES,
+            context(materials, new MutableClock(1000)));
+
+    UnsupportedRequestException thrown =
+        assertThrowsExactly(
+            UnsupportedRequestException.class,
+            () -> source.getKeyMap(new MaybeKeyId.Explicit("tenant\uD800")));
+    assertEquals("A beacon key ID in the request is not valid UTF-8.", thrown.getMessage());
+    assertNull(materials.lastIdentifier);
+    assertEquals(0, materials.calls);
   }
 
   @Test
