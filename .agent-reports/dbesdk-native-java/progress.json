@@ -853,8 +853,8 @@
       "paths": [
         "sel/src/test/java/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-17T00:43:08Z"
+      "status": "done",
+      "updated": "2026-12-17T00:49:30Z"
     },
     "SearchableEncryptionSeam": {
       "attempts": {},
