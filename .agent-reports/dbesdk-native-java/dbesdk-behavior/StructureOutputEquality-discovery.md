@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06 (fetched 2026-12-17, run 2026-12-17-2).
+- [x] 2. Smithy models: `EncryptStructureOutput`, `DecryptStructureOutput`, `EncryptPathStructureOutput`, `DecryptPathStructureOutput` in StructuredEncryption.smithy; equality is not part of the model.
+- [x] 3. .dfy files: none ported.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: `git grep` finds no `equals`/`hashCode`/`assertEquals` on either output.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: `Terminal` and `CryptoItem` already compare by identity (D-170).
+- [x] 8. Non-goals: `toString` and other public classes' `equals`.
+- [x] 9. Spec written: StructureOutputEquality.md.
+- [x] 10. Source pointers: `sel/.../structuredencryption/MapStructureOutput.java`, `PathStructureOutput.java`.
+- [x] 11. Decisions: D-172 approved; none new.
