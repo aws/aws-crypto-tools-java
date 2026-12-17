@@ -322,7 +322,6 @@ jobs:
       focus: java-native
       language-repository: ${{ github.repository }}
       runner: *codebuild-linux
-      aws-role-arn: arn:aws:iam::370957321024:role/GitHub-CI-Public-ESDK-Dafny-Role-us-west-2
 
   # Lists the API changes and never fails.
   api-compatibility:
