@@ -6710,6 +6710,20 @@
       "component": "ConverterInternal",
       "status": "TRUSTED",
       "probe": "added a public nested class in NumberNormalizer implementing internal.search.BeaconKeyMaterialsSource; the rule failed"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/exceptions/StructuredEncryptionExceptionTest.java",
+      "test": "theRequestIdComesFromTheFirstMplExceptionInTheChain",
+      "component": "SeRequestIdFromChain",
+      "status": "TRUSTED",
+      "probe": "read the second MPL exception's request ID; failed (and failed against the copied-field code before the change)"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/exceptions/StructuredEncryptionExceptionTest.java",
+      "test": "aChainWithNoMplExceptionHasNoRequestId",
+      "component": "SeRequestIdFromChain",
+      "status": "TRUSTED",
+      "probe": "returned a request ID whenever a cause exists; failed"
     }
   ]
 }

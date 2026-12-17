@@ -844,6 +844,18 @@
       "status": "done",
       "updated": "2026-12-16T21:21:46Z"
     },
+    "SeRequestIdFromChain": {
+      "attempts": {},
+      "base": "1211558123f0eff1b80122816f1f2062aec0b176",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "sel/src/test/java/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T00:43:08Z"
+    },
     "SearchableEncryptionSeam": {
       "attempts": {},
       "base": "1f5be720ac0f16ec9bd1f8c2538eefb147c6a4c8",

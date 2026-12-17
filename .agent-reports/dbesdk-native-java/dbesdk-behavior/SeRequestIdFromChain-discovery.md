@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06, MPL origin/main e22395add (fetched 2026-12-17).
+- [x] 2. Smithy models: `StructuredEncryptionException` has only a message in `StructuredEncryption.smithy`; no request ID.
+- [x] 3. .dfy files: none apply (no request ID in Dafny errors).
+- [x] 4. Contracts: none.
+- [x] 5. Tests: two new tests in `StructuredEncryptionExceptionTest`; the round-trip test still compares request IDs.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: first MPL exception wins, not the first AWS exception (§1).
+- [x] 8. Non-goals: `service()` and `resource()` stay copied fields (D-131; S2 named only the request ID).
+- [x] 9. Spec written: SeRequestIdFromChain.md.
+- [x] 10. Source pointers: `sel/.../exceptions/StructuredEncryptionException.java`, `sel/.../internal/mpl/CmmMaterialResolver.java`.
+- [x] 11. Decisions: D-160 approved; none new.
