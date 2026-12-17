@@ -6,18 +6,18 @@
   ],
   "supportedFeatures": [
     "raw-aes",
+    "raw-rsa",
     "aws-kms",
+    "required-encryption-context-cmm",
     "structured-encryption",
     "plaintext-override",
     "ddb-transforms",
     "edk-description"
   ],
   "unsupportedFeatures": [
-    "raw-rsa",
     "aws-kms-mrk",
     "aws-kms-rsa",
     "aws-kms-hierarchical",
-    "required-encryption-context-cmm",
     "searchable-encryption",
     "beacon-partitions",
     "legacy-ddbec"
