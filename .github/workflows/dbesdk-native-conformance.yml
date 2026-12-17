@@ -33,6 +33,14 @@ on:
       - "gradle/wrapper/**"
       - ".github/workflows/dbesdk-native-conformance.yml"
   workflow_dispatch:
+    inputs:
+      languages:
+        description: >-
+          Comma-separated servers to launch, for example "java-native" to run
+          only the native server against itself while a Dafny server's
+          configured ref cannot be cloned. Empty launches every server.
+        type: string
+        default: ""
 
 jobs:
   conformance:
@@ -46,5 +54,6 @@ jobs:
       # A pull request's github.sha is a merge commit; test the head commit instead.
       dbe-ref: ${{ github.event.pull_request.head.sha || github.sha }}
       focus: java-native
+      languages: ${{ inputs.languages || '' }}
       # This repository has no CodeBuild runner yet.
       runner: ubuntu-latest
