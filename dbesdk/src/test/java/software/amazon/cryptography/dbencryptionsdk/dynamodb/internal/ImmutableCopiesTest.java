@@ -59,4 +59,14 @@ class ImmutableCopiesTest {
         UnsupportedOperationException.class, () -> map.entrySet().iterator().next().setValue("3"));
     assertEquals(2, map.size());
   }
+
+  @Test
+  void aSetCopyKeepsTheSourceOrderAndIsUnmodifiable() {
+    List<String> source = new ArrayList<>(Arrays.asList("c", "a", "b"));
+    Set<String> set = ImmutableCopies.set(source);
+    source.add("d");
+    assertEquals(Arrays.asList("c", "a", "b"), new ArrayList<>(set));
+    assertThrowsExactly(UnsupportedOperationException.class, () -> set.add("d"));
+    assertThrowsExactly(UnsupportedOperationException.class, () -> set.iterator().remove());
+  }
 }

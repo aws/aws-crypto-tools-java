@@ -680,6 +680,49 @@ class MultiTenantKeySourceTest {
     assertEquals(1, response.count());
   }
 
+  // The tenant check runs only when the request names a tenant (QueryTransform.dfy and
+  // ScanTransform.dfy Output), so a request that names none gets every tenant's items.
+  @Test
+  void aRequestThatNamesNoTenantKeepsEveryTenantsItems() {
+    TenantKeyStore keyStore = new TenantKeyStore();
+    DynamoDbEncryptionTransforms transforms = hintTable(keyStore, hierarchicalKeyring(keyStore));
+    Map<String, AttributeValue> mine = put(transforms, hinted("tenant1"));
+    Map<String, AttributeValue> theirs = put(transforms, hinted("tenant2"));
+    ScanRequest scan =
+        ScanRequest.builder()
+            .tableName(TABLE)
+            .filterExpression(TENANT + " <> :t")
+            .expressionAttributeValues(
+                Collections.singletonMap(":t", AttributeValue.fromS("nobody")))
+            .build();
+
+    ScanResponse response =
+        transforms.scanOutputTransform(
+            scan, ScanResponse.builder().items(Arrays.asList(mine, theirs)).count(2).build());
+
+    assertEquals(Arrays.asList(hinted("tenant1"), hinted("tenant2")), response.items());
+  }
+
+  // With no attribute values the request can't name a tenant (FilterExpr.dfy GetBeaconKeyId).
+  @Test
+  void aRequestWithNoValuesKeepsEveryTenantsItems() {
+    TenantKeyStore keyStore = new TenantKeyStore();
+    DynamoDbEncryptionTransforms transforms = hintTable(keyStore, hierarchicalKeyring(keyStore));
+    Map<String, AttributeValue> mine = put(transforms, hinted("tenant1"));
+    Map<String, AttributeValue> theirs = put(transforms, hinted("tenant2"));
+    ScanRequest scan =
+        ScanRequest.builder()
+            .tableName(TABLE)
+            .filterExpression("attribute_exists(" + SECRET + ")")
+            .build();
+
+    ScanResponse response =
+        transforms.scanOutputTransform(
+            scan, ScanResponse.builder().items(Arrays.asList(mine, theirs)).count(2).build());
+
+    assertEquals(Arrays.asList(hinted("tenant1"), hinted("tenant2")), response.items());
+  }
+
   // An item with no header was read as plaintext under the plaintext policy; it has no tenant to
   // check, so it is kept.
   @Test
