@@ -5,6 +5,7 @@ package software.amazon.cryptography.structuredencryption.wire;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -122,6 +123,32 @@ class CanonizeTest {
     assertEquals(
         Arrays.asList(CryptoAction.ENCRYPT_AND_SIGN, CryptoAction.SIGN_ONLY),
         result.stream().map(CanonicalField::action).collect(Collectors.toList()));
+  }
+
+  // Header.dfy MakeLegend2: the legend length is a UInt16, so 65535 signed fields is the most a
+  // legend holds and one more fails with "Legend Too Long." instead of a truncated length.
+  @Test
+  void makeLegendAcceptsAtMost65535SignedFields() {
+    CanonicalField signed =
+        new CanonicalField(
+            CanonicalPath.canonicalPath("name", Path.ofAttribute("aa")),
+            Path.ofAttribute("aa"),
+            TERMINAL,
+            CryptoAction.SIGN_ONLY);
+    CanonicalField unsigned =
+        new CanonicalField(
+            CanonicalPath.canonicalPath("name", Path.ofAttribute("bb")),
+            Path.ofAttribute("bb"),
+            TERMINAL,
+            CryptoAction.DO_NOTHING);
+    List<CanonicalField> fields = new java.util.ArrayList<>(Collections.nCopies(65535, signed));
+    fields.add(unsigned);
+    assertEquals(65535, Canonize.makeLegend(fields).length);
+
+    fields.add(signed);
+    ValidationException thrown =
+        assertThrowsExactly(ValidationException.class, () -> Canonize.makeLegend(fields));
+    assertEquals("Legend Too Long.", thrown.getMessage());
   }
 
   @Test

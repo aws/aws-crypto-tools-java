@@ -29,6 +29,7 @@ import software.amazon.cryptography.structuredencryption.internal.Path;
 public final class Canonize {
 
   private static final Comparator<byte[]> BY_CANONICAL_PATH = new CanonicalPathComparator();
+  private static final int MAX_LEGEND_LENGTH = 0xFFFF;
 
   private Canonize() {}
 
@@ -116,11 +117,15 @@ public final class Canonize {
   }
 
   // The inverse of legend resolution: one e/c/s byte per signed field, in
-  // canonical order, none for DO_NOTHING (Header.dfy MakeLegend).
+  // canonical order, none for DO_NOTHING (Header.dfy MakeLegend). The header stores
+  // the legend length as a UInt16, so a longer legend is rejected, not truncated.
   public static byte[] makeLegend(List<CanonicalField> sortedFields) {
     ByteArrayOutputStream legend = new ByteArrayOutputStream();
     for (CanonicalField field : sortedFields) {
       if (field.action() != CryptoAction.DO_NOTHING) {
+        if (legend.size() == MAX_LEGEND_LENGTH) {
+          throw ValidationException.builder().message("Legend Too Long.").build();
+        }
         legend.write(actionToLegend(field.action()));
       }
     }
