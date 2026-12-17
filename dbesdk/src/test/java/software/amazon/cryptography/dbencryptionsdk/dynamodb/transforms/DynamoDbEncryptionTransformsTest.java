@@ -19,22 +19,23 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.awssdk.services.dynamodb.model.Update;
-import software.amazon.awssdk.services.dynamodb.model.PutItemResponse;
-import software.amazon.awssdk.services.dynamodb.model.DeleteItemResponse;
-import software.amazon.awssdk.services.dynamodb.model.DeleteItemRequest;
-import software.amazon.awssdk.services.dynamodb.model.Delete;
-import software.amazon.awssdk.services.dynamodb.model.ConditionCheck;
 import software.amazon.awssdk.services.dynamodb.model.BatchGetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.BatchGetItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.BatchWriteItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.BatchWriteItemResponse;
+import software.amazon.awssdk.services.dynamodb.model.ConditionCheck;
+import software.amazon.awssdk.services.dynamodb.model.Delete;
+import software.amazon.awssdk.services.dynamodb.model.DeleteItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.DeleteItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.ExecuteStatementRequest;
 import software.amazon.awssdk.services.dynamodb.model.Get;
 import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.GetItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.ItemResponse;
+import software.amazon.awssdk.services.dynamodb.model.KeysAndAttributes;
 import software.amazon.awssdk.services.dynamodb.model.Put;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.PutItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.PutRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
@@ -46,6 +47,7 @@ import software.amazon.awssdk.services.dynamodb.model.TransactGetItemsRequest;
 import software.amazon.awssdk.services.dynamodb.model.TransactGetItemsResponse;
 import software.amazon.awssdk.services.dynamodb.model.TransactWriteItem;
 import software.amazon.awssdk.services.dynamodb.model.TransactWriteItemsRequest;
+import software.amazon.awssdk.services.dynamodb.model.Update;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
@@ -842,6 +844,24 @@ class DynamoDbEncryptionTransformsTest {
       .builder()
       .transactItems(TransactGetItem.builder().get(Get.builder().key(item).build()).build())
       .build();
+    // The second item has no table name, so a check of the first item alone misses it.
+    TransactGetItemsRequest transactGetSecondUnnamed = TransactGetItemsRequest
+      .builder()
+      .transactItems(
+        TransactGetItem.builder().get(Get.builder().tableName(TABLE).key(item).build()).build(),
+        TransactGetItem.builder().get(Get.builder().key(item).build()).build()
+      )
+      .build();
+    // The batch operations key their requests by table name; the SDK keeps a null key.
+    Map<String, KeysAndAttributes> getsByTable = new LinkedHashMap<>();
+    getsByTable.put(null, KeysAndAttributes.builder().keys(Collections.singletonList(item)).build());
+    BatchGetItemRequest batchGet = BatchGetItemRequest.builder().requestItems(getsByTable).build();
+    Map<String, List<WriteRequest>> writesByTable = new LinkedHashMap<>();
+    writesByTable.put(
+      null,
+      Collections.singletonList(WriteRequest.builder().putRequest(PutRequest.builder().item(item).build()).build())
+    );
+    BatchWriteItemRequest batchWrite = BatchWriteItemRequest.builder().requestItems(writesByTable).build();
     Map<String, Executable> transforms = new LinkedHashMap<>();
     transforms.put("PutItem input", () -> client.putItemInputTransform(put));
     transforms.put("PutItem output", () -> client.putItemOutputTransform(put, PutItemResponse.builder().build()));
@@ -874,7 +894,29 @@ class DynamoDbEncryptionTransformsTest {
       "TransactGetItems output with no responses",
       () -> client.transactGetItemsOutputTransform(transactGet, TransactGetItemsResponse.builder().build())
     );
+    transforms.put(
+      "TransactGetItems input, second item",
+      () -> client.transactGetItemsInputTransform(transactGetSecondUnnamed)
+    );
+    transforms.put(
+      "TransactGetItems output, second item, response count mismatch",
+      () -> client.transactGetItemsOutputTransform(
+        transactGetSecondUnnamed,
+        TransactGetItemsResponse.builder().responses(ItemResponse.builder().build()).build()
+      )
+    );
+    transforms.put("BatchGetItem input", () -> client.batchGetItemInputTransform(batchGet));
+    transforms.put(
+      "BatchGetItem output",
+      () -> client.batchGetItemOutputTransform(batchGet, BatchGetItemResponse.builder().build())
+    );
+    transforms.put("BatchWriteItem input", () -> client.batchWriteItemInputTransform(batchWrite));
+    transforms.put(
+      "BatchWriteItem output",
+      () -> client.batchWriteItemOutputTransform(batchWrite, BatchWriteItemResponse.builder().build())
+    );
     transforms.put("itemEncryptor", () -> client.itemEncryptor(null));
+    transforms.put("resolveCompoundBeacons", () -> client.resolveCompoundBeacons(null, item));
     transforms.put("resolveVirtualFields", () -> client.resolveVirtualFields(null, item));
     transforms.put(
       "TransactWriteItems put",

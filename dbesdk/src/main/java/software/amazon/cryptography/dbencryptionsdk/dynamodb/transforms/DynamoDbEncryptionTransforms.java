@@ -293,6 +293,7 @@ public final class DynamoDbEncryptionTransforms {
   public BatchGetItemRequest batchGetItemInputTransform(
     BatchGetItemRequest sdkInput
   ) {
+    requireTableNames(sdkInput.requestItems());
     return sdkInput;
   }
 
@@ -300,6 +301,7 @@ public final class DynamoDbEncryptionTransforms {
     BatchGetItemRequest originalInput,
     BatchGetItemResponse sdkOutput
   ) {
+    requireTableNames(originalInput.requestItems());
     if (!sdkOutput.hasResponses() || sdkOutput.responses().isEmpty()) {
       return sdkOutput;
     }
@@ -459,6 +461,7 @@ public final class DynamoDbEncryptionTransforms {
   public BatchWriteItemRequest batchWriteItemInputTransform(
     BatchWriteItemRequest sdkInput
   ) {
+    requireTableNames(sdkInput.requestItems());
     Map<String, List<WriteRequest>> result = new LinkedHashMap<>();
     sdkInput
       .requestItems()
@@ -495,6 +498,7 @@ public final class DynamoDbEncryptionTransforms {
     BatchWriteItemRequest originalInput,
     BatchWriteItemResponse sdkOutput
   ) {
+    requireTableNames(originalInput.requestItems());
     if (
       !sdkOutput.hasUnprocessedItems() || sdkOutput.unprocessedItems().isEmpty()
     ) {
@@ -892,6 +896,14 @@ public final class DynamoDbEncryptionTransforms {
   // name never reads as a table with no configuration.
   private static String requireTableName(String tableName) {
     return Objects.requireNonNull(tableName, "tableName must not be null.");
+  }
+
+  // The batch operations key their requests by table name, and the SDK's copy of the map keeps a
+  // null key.
+  private static void requireTableNames(Map<String, ?> requestsByTable) {
+    for (String tableName : requestsByTable.keySet()) {
+      requireTableName(tableName);
+    }
   }
 
   private static void requireTableNames(TransactWriteItem item) {
