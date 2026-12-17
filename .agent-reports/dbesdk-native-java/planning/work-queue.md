@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1, 2026-12-16-1, 2026-12-16-2, 2026-12-16-3 and 2026-12-17-1)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1, 2026-12-16-1, 2026-12-16-2, 2026-12-16-3, 2026-12-17-1 and 2026-12-17-2)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -41,40 +41,37 @@ Update it at the end of every run (done items out, new decisions in).
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
 ## Read first
-`blocked.md` has no open entry. Run 2026-12-17-1 recorded the operator's "as recommended" to S1-S3, Q1-Q4 and R1-R5 as
-D-159..D-170 and built all of them: the converter is in `dynamodb.internal` (with `PublicApiTest`), StructuredEncryption's
-`requestId()` reads the cause chain, every transform refuses a request with no table name, `KeyNotFoundExample` uses
-`Arn` again, and sel and dbesdk apply main's `crypto-tools.java-library` (google-java-format, Error Prone, jacoco, pitest,
-API report). Report: `runs/2026-12-17-1.md`.
+`blocked.md` has no open entry. Run 2026-12-17-2 recorded T1-T6 as D-171..D-176, merged origin/main f077e1ea (#32 prefix
+search examples, #39 smithy-conformance scripts; one example conflict, main's side taken), and built T1 (NumberHelpersInternal),
+T2 (StructureOutputEquality), the overlap check (ContextOverlapInternal: also a version-1 header no longer adds the
+SIGN_AND_INCLUDE context, as Dafny), SmallLeftovers and D-156 (StrictUtf8KeyIds). Nothing was pushed (the assignment said
+not to); the operator pushes after reading `runs/2026-12-17-2.md`. All 67 example files compile.
+Two proposals wait: `planning/unsupported-features-proposal.md` and `planning/remaining-cdd-phases-proposal.md`.
 Layout: `sel/`, `dbesdk/`, `mpl/` all on build-logic's plugin (javac 21 `--release 8` with Error Prone, tests on 8,
-`spotlessCheck` in `build`); `dbesdk/examples` compile `--release 17`, outside spotless and Error Prone; test servers on
-JDK 21. Before committing sel or dbesdk code, run `./gradlew -p <module> spotlessApply`; Error Prone findings show a few
-at a time, so compile until clean.
+`spotlessCheck` in `build`); `dbesdk/examples` compile `--release 17`, outside spotless and Error Prone (D-174); test servers
+on JDK 21. Before committing sel or dbesdk code, run `./gradlew -p <module> spotlessApply`. Run `loop_state.py set-status`
+with `JAVA_HOME` and `PATH` on JDK 21 (HF-15).
 Local checks: `./gradlew -p dbesdk build` (includes the examples), `./gradlew -p sel build` (the done-check does not run
-it, HF-21), `./gradlew -p mpl test` (27 min; only when `mpl/` changed), the test server as below. `pitest` runs on all
-three (report-only; sel 82% killed, dbesdk 74%, run 2026-12-17-1).
+it, HF-21), `./gradlew -p mpl test` (27 min; only when `mpl/` changed), the test server as below.
 
 ## Build next, in this order (one component per session when each is large; stop between components)
-1. Whatever the operator answers among T1-T6 (run 2026-12-17-1's list).
-2. `CmmMaterialResolver.merge` throws `IllegalStateException` where Dafny returns
-   `E("Internal Error - Structured Encryption encryption context overlaps with Item Encryptor encryption context.")`
-   (`AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy` 795-798, 1154-1157): use the StructuredEncryption
-   kind the error decisions give a generic Dafny error, after checking whether any input reaches it.
-3. A full-module `./gradlew -p mpl pitest` with the final files (about 30+ minutes), to confirm main's mutation job.
-4. Small, when next touching the files: `BeaconKeyIds` test gaps (no-values request, no-tenant output request, non-UTF-8
-   branch key ID); D-156 strict UTF-8 for key IDs; review 16's kept non-blocking items (set-order test for
-   `ImmutableCopies`, `Path.ofAttribute`'s copy); the unreachable `Unknown key location` branch in
-   `KeyStoreBeaconKeyProvider`.
+1. Whatever the operator answers in run 2026-12-17-2's decision list (U1-U4, P1, B1, K1, K2).
+2. A full-module `./gradlew -p mpl pitest` with the final files (about 30+ minutes), to confirm main's mutation job
+   (not run in 2026-12-17-1 or 2026-12-17-2).
+3. Small, when next touching the files: one strict-UTF-8 helper if a fourth caller appears (three call sites now,
+   messages differ); the double header parse in `CmmMaterialResolver.forDecrypt` (review ContextOverlapInternal-2);
+   the partition ID and logical key store name encodes (StrictUtf8KeyIds §3).
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-17-1's list: T1 (`NumberNormalizer`/`FloatCompare` to `internal`), T2 (the public structure outputs'
-  `equals`), T3 (Javadoc on the transforms), T4 (examples under format and lint), T5 (dbesdk's three Error Prone
-  suppressions), T6 (JUnit 5.11.3 from the catalog).
+- Run 2026-12-17-2's list: U1-U4 (the unsupported-features proposal), P1 (the CDD phases proposal), B1 (the 12 stale
+  progress entries), K1 (the non-UTF-8 branch key ID kind), K2 (the commons raw-RSA gate).
 - Still the operator's as edits: the footer spec (D-085), and whether to raise the missing share-chain spec text with the
   DB-ESDK owners (D-061).
 - Declaring `beacon-partitions` with `searchable-encryption` (O-032): rows they gate are in run 2026-12-14-2 (12 and 81).
 
 ## Only the operator can do
+- Push run 2026-12-17-2's local commits (`push-branch.sh`, see that report's Actions).
+- Commons: in `materials/RawRsaKeyringInteropTests.java` add `FeatureGate.require(Set.of("raw-rsa"), pair);` before lines 93 and 110; add `edk-description` to main's `config/feature-set.json` (it is on commons `dbesdk-native-java-unverified`, 9f7c2ad7).
 - Commons: add `multi: MultiKeyStore` to the test-server model's `BeaconKeySource` (exact text in run 2026-12-14-1's
   "Actions"), so the native server can serve the multi-tenant key source.
 - Commons: add the two D-084 tests in `planning/commons-no-beacon-encrypted-field-tests.md`.

@@ -223,6 +223,7 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   checks: run `java -version` under the environment it will use and exit 2 with "set JAVA_HOME to a
   JDK 21 (dbesdk-native-java-overview, Local checks)" unless the major version is 21; and run the
   dbesdk and test-server checks before the MPL suite, so a compile failure shows in seconds.
+- Another occurrence: run 2026-12-17-2, NumberHelpersInternal: `set-status` under the shell's JDK 17 failed at the test-server step in 11 s ("Change the dependency on 'software.amazon.smithy.java:server-rpcv2-cbor:1.4.0' to an earlier version that supports JVM runtime version 17"); re-run with `JAVA_HOME` and `PATH` on JDK 21 passed.
 - Status: open
 
 ## HF-16: The worktree rule made a second folder when the operator wanted a branch in their checkout
@@ -304,4 +305,21 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   the root runs all three." Add: "The builds pin a Java 8 toolchain (mpl compiles with javac 21 `--release 8` for Error
   Prone); Gradle itself runs on JAVA_HOME 17 or 21, and finds the toolchains under `/usr/lib/jvm`."
 - Second occurrence: 2026-12-17 (run 2026-12-17-1): every done-check of the run passed without running `./gradlew -p sel test`; I ran `./gradlew -p sel build` by hand after each sel change.
+- Status: open
+
+## HF-22: progress.json has no status for a component whose scope later components absorbed
+- Date / component: 2026-12-17, bookkeeping in run 2026-12-17-2
+- What happened: 12 components have been `in-progress` since 2026-11-27/28. Their work was carried on by later, done
+  components (for example DynamoDbEncryptionTransforms by TableNameGuard, TransformsItemEncryptor, QueryOutputFullRequest,
+  TransactWriteDelete; the beacon ones by BeaconConfiguration, BeaconFollowups, BeaconObjectMatch, MultiTenantKeySource),
+  but the done-check can't pass for them: no review result under their own names, unchecked discovery items, and, for the
+  seven searchable-encryption ones, an undeclared feature (O-032). `set-status` offers only done, blocked, in-progress,
+  so the ledger keeps showing them as open work in every session-start summary.
+- Cost: wasted time (about 20 minutes this run), and a misleading session-start summary every session
+- Root cause: missing script/tool
+- Proposed fix: `skills/dbesdk-native-java-unattended-loop/scripts/loop_state.py`, add
+  `set-status <component> superseded --by <component>[,<component>...]`, which succeeds only when every named component
+  is `done` and records `superseded_by` in progress.json; the session-start summary then lists superseded components
+  separately. In the skill's "When a component is done" section add: "A component whose scope later components took over
+  is closed with `set-status <component> superseded --by ...`, naming the done components that cover it; never `done`."
 - Status: open

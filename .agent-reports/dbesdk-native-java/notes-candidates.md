@@ -94,3 +94,8 @@ Source: `mpl/build.gradle.kts`, `mpl/src/test/.../oldapi/materialproviders/Refer
 TableName is a required member in Dafny, so Dafny can't express the request; the smithy-dafny `ToDafny` conversion
 dereferences it first. Source: dbesdk-behavior/TableNameGuard.md; MPL `ComAmazonawsDynamodbTypes.dfy` 2170-2171.
 
+
+## 2026-12-17 | Dafny's StructuredEncryption decrypt trusts the header version, not the legend, for the version-2 context
+A version-1 header whose legend still marks a field `c` decrypts with the caller's encryption context alone; Dafny never
+checks that the version matches the legend on decrypt (`head.version == 2` guard, Operations.dfy 1144). The native
+resolver added the entries for any version until run 2026-12-17-2. Source: dbesdk-behavior/ContextOverlapInternal.md.

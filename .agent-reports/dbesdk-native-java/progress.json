@@ -1083,6 +1083,18 @@
       "status": "done",
       "updated": "2026-12-17T02:25:53Z"
     },
+    "WholeTreeVerification3": {
+      "attempts": {},
+      "base": "8772be549a76f19c18643183bda118e3d3c5d30f",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "none/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T20:01:13Z"
+    },
     "WrappedMessages": {
       "attempts": {},
       "base": "39ed768bcff39c4c48421b86f08866b12dfe94e5",
