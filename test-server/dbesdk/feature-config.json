@@ -15,11 +15,11 @@
     "structured-encryption",
     "plaintext-override",
     "ddb-transforms",
+    "searchable-encryption",
+    "beacon-partitions",
     "edk-description"
   ],
   "unsupportedFeatures": [
-    "searchable-encryption",
-    "beacon-partitions",
     "legacy-ddbec"
   ]
 }
