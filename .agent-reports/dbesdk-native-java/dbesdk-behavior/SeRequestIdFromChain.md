@@ -9,6 +9,9 @@ copies it.
   `AwsServiceException` in its own chain, `MaterialProvidersException.requestId()`) gives that ID.
 - A chain with no MPL exception gives empty, even when an AWS SDK exception is in it: StructuredEncryption makes no AWS
   calls itself, so it reports AWS details only through the MPL.
+- This holds for every StructuredEncryption exception with an MPL exception in its chain, not only `sameKind`'s; the
+  other one built with an MPL cause, `undecodableKey`'s `SecurityProviderException`, wraps a local key-decoding
+  failure with no AWS cause, so its request ID stays empty in practice.
 - What a caller sees for a materials-manager failure is unchanged: before, the resolver copied the MPL exception's
   `requestId()`, which is what the chain now returns (`CmmMaterialResolverRoundTripTest.materialsManagerFailuresBecomeTheSameKind`).
 
