@@ -56,9 +56,12 @@ public final class V2EncryptionContext {
   private V2EncryptionContext() {}
 
   /**
+   * The encryption context entries for a record's SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT fields,
+   * with the legend that records each value's type.
+   *
    * @param fields the whole record; non-SIGN_AND_INCLUDE fields are ignored
-   * @return the entries to add to the encryption context, keyed by their EC names; empty when the
-   *     record has no SIGN_AND_INCLUDE field
+   * @return the entries to add to the encryption context, keyed by their EC names, unmodifiable;
+   *     empty when the record has no SIGN_AND_INCLUDE field
    * @throws ValidationException if two paths produce the same EC key
    */
   public static Map<String, byte[]> build(List<CryptoItem> fields) {
@@ -96,7 +99,7 @@ public final class V2EncryptionContext {
       context.put(key, contextValue(terminal));
     }
     context.put(LEGEND_KEY, legend.toString().getBytes(StandardCharsets.US_ASCII));
-    return context;
+    return Collections.unmodifiableMap(context);
   }
 
   private static byte legendChar(Terminal terminal) {

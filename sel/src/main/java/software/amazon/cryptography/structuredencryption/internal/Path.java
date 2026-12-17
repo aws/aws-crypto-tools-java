@@ -43,7 +43,7 @@ public final class Path {
 
   @Override
   public int hashCode() {
-    return Objects.hash(segments);
+    return Objects.hashCode(segments);
   }
 
   @Override
