@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06, MPL origin/main e22395add (fetched 2026-12-17, run 2026-12-17-2).
+- [x] 2. Smithy models: StructuredEncryption.smithy `StructuredEncryptionException` (the generic error); no new shape.
+- [x] 3. .dfy files: StructuredEncryption Operations 784-830, 1136-1210; ItemEncryptor Operations 847-866, 1087-1100.
+- [x] 4. Contracts: the overlap `Need` on both legs; `head.version == 2` guard on decrypt.
+- [x] 5. Tests: a version-1 header with a `c` in the legend (failing first); the encrypt overlap test now pins `InternalException`.
+- [x] 6. Spec prose: encrypt-path-structure.md and decrypt-path-structure.md "create-new-encryption-context-and-cmm" agree with Dafny.
+- [x] 7. Non-obvious: Dafny does not check that a version-1 header has no `c` in its legend; it just skips the version-2 entries.
+- [x] 8. Non-goals: one wrapper vs Dafny's two (section 4); header version validation beyond Dafny's.
+- [x] 9. Spec written: ContextOverlapInternal.md.
+- [x] 10. Source pointers: `sel/.../internal/mpl/CmmMaterialResolver.java` (`forDecrypt`, `merge`).
+- [x] 11. Decisions: none new; the kind follows the unreachable-check decision (D-090) and O-019's `InternalException` default.
