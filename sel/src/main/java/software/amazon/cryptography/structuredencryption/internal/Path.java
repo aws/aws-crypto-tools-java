@@ -25,6 +25,10 @@ public final class Path {
     this.segments = Collections.unmodifiableList(copy);
   }
 
+  private Path(String attributeName) {
+    this.segments = Collections.singletonList(Objects.requireNonNull(attributeName));
+  }
+
   public List<String> segments() {
     return segments;
   }
@@ -53,6 +57,6 @@ public final class Path {
 
   /** Convenience for the flat-map case: a single-segment path over one attribute. */
   public static Path ofAttribute(String attributeName) {
-    return new Path(Collections.singletonList(attributeName));
+    return new Path(attributeName);
   }
 }
