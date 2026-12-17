@@ -5,7 +5,6 @@ package software.amazon.cryptography.structuredencryption.crypto;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
-import java.util.Objects;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
@@ -59,28 +58,6 @@ public final class FieldKeyDerivation {
 
     public byte[] nonce() {
       return nonce;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof FieldKey)) {
-        return false;
-      }
-      FieldKey that = (FieldKey) other;
-      return Objects.equals(cipherKey, that.cipherKey) && Objects.equals(nonce, that.nonce);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(cipherKey, nonce);
-    }
-
-    @Override
-    public String toString() {
-      return "FieldKey[cipherKey=" + cipherKey + ", nonce=" + nonce + "]";
     }
   }
 

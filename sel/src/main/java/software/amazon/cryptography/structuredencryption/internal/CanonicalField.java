@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.structuredencryption.internal;
 
-import java.util.Objects;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
@@ -39,38 +38,5 @@ public final class CanonicalField {
 
   public CryptoAction action() {
     return action;
-  }
-
-  @Override
-  public boolean equals(Object other) {
-    if (this == other) {
-      return true;
-    }
-    if (!(other instanceof CanonicalField)) {
-      return false;
-    }
-    CanonicalField that = (CanonicalField) other;
-    return Objects.equals(canonicalPath, that.canonicalPath)
-        && Objects.equals(originalKey, that.originalKey)
-        && Objects.equals(data, that.data)
-        && Objects.equals(action, that.action);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(canonicalPath, originalKey, data, action);
-  }
-
-  @Override
-  public String toString() {
-    return "CanonicalField[canonicalPath="
-        + canonicalPath
-        + ", originalKey="
-        + originalKey
-        + ", data="
-        + data
-        + ", action="
-        + action
-        + "]";
   }
 }

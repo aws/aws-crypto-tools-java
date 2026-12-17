@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.structuredencryption.internal;
 
-import java.util.Objects;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
@@ -30,29 +29,5 @@ public final class CryptoItem {
 
   public CryptoAction action() {
     return action;
-  }
-
-  @Override
-  public boolean equals(Object other) {
-    if (this == other) {
-      return true;
-    }
-    if (!(other instanceof CryptoItem)) {
-      return false;
-    }
-    CryptoItem that = (CryptoItem) other;
-    return Objects.equals(key, that.key)
-        && Objects.equals(data, that.data)
-        && Objects.equals(action, that.action);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(key, data, action);
-  }
-
-  @Override
-  public String toString() {
-    return "CryptoItem[key=" + key + ", data=" + data + ", action=" + action + "]";
   }
 }

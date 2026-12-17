@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.structuredencryption.internal;
 
-import java.util.Objects;
-
 /**
  * A field to decrypt: its path, value, and authenticate action (StructuredEncryption.smithy {@code
  * AuthItem}). The caller only states SIGN vs DO_NOT_SIGN; the actual crypto action is recovered
@@ -30,29 +28,5 @@ public final class AuthItem {
 
   public AuthenticateAction action() {
     return action;
-  }
-
-  @Override
-  public boolean equals(Object other) {
-    if (this == other) {
-      return true;
-    }
-    if (!(other instanceof AuthItem)) {
-      return false;
-    }
-    AuthItem that = (AuthItem) other;
-    return Objects.equals(key, that.key)
-        && Objects.equals(data, that.data)
-        && Objects.equals(action, that.action);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(key, data, action);
-  }
-
-  @Override
-  public String toString() {
-    return "AuthItem[key=" + key + ", data=" + data + ", action=" + action + "]";
   }
 }

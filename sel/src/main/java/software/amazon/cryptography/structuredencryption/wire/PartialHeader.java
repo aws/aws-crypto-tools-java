@@ -4,7 +4,6 @@ package software.amazon.cryptography.structuredencryption.wire;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey;
 
 /**
@@ -60,44 +59,5 @@ public final class PartialHeader {
 
   public List<EncryptedDataKey> dataKeys() {
     return dataKeys;
-  }
-
-  @Override
-  public boolean equals(Object other) {
-    if (this == other) {
-      return true;
-    }
-    if (!(other instanceof PartialHeader)) {
-      return false;
-    }
-    PartialHeader that = (PartialHeader) other;
-    return version == that.version
-        && flavor == that.flavor
-        && Objects.equals(messageId, that.messageId)
-        && Objects.equals(legend, that.legend)
-        && Objects.equals(encryptionContext, that.encryptionContext)
-        && Objects.equals(dataKeys, that.dataKeys);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(version, flavor, messageId, legend, encryptionContext, dataKeys);
-  }
-
-  @Override
-  public String toString() {
-    return "PartialHeader[version="
-        + version
-        + ", flavor="
-        + flavor
-        + ", messageId="
-        + messageId
-        + ", legend="
-        + legend
-        + ", encryptionContext="
-        + encryptionContext
-        + ", dataKeys="
-        + dataKeys
-        + "]";
   }
 }
