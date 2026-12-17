@@ -9,14 +9,6 @@ import java.util.Objects;
  * by the caller (Header.dfy {@code GetAlgorithmSuite}). Keeping this a plain descriptor keeps the
  * crypto pipeline free of any MPL dependency: the seam that owns the CMM populates these from the
  * real suite.
- *
- * @param flavor the header format flavor byte (0x00 no-ECDSA, 0x01 ECDSA P-384)
- * @param hasEcdsaSignature whether the footer carries an ECDSA signature
- * @param keyDerivationHmac JCA Mac name for the field-root-key HKDF
- * @param commitmentHmac JCA Mac name for the commit-key HKDF and the commitment
- * @param symmetricSignatureHmac JCA Mac name for recipient tags
- * @param encryptionKeyLength field-root-key length in bytes
- * @param commitmentKeyLength commit-key length in bytes
  */
 public final class AlgorithmSuite {
   private final byte flavor;
@@ -27,6 +19,15 @@ public final class AlgorithmSuite {
   private final int encryptionKeyLength;
   private final int commitmentKeyLength;
 
+  /**
+   * @param flavor the header format flavor byte (0x00 no-ECDSA, 0x01 ECDSA P-384)
+   * @param hasEcdsaSignature whether the footer carries an ECDSA signature
+   * @param keyDerivationHmac JCA Mac name for the field-root-key HKDF
+   * @param commitmentHmac JCA Mac name for the commit-key HKDF and the commitment
+   * @param symmetricSignatureHmac JCA Mac name for recipient tags
+   * @param encryptionKeyLength field-root-key length in bytes
+   * @param commitmentKeyLength commit-key length in bytes
+   */
   public AlgorithmSuite(
       byte flavor,
       boolean hasEcdsaSignature,
