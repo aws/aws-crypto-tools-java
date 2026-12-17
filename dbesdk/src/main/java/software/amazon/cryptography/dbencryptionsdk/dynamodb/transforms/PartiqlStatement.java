@@ -10,9 +10,8 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
  * failure (matching the Dafny {@code :-} propagation), so a statement whose table cannot be
  * identified is never passed through.
  *
- * <p>Table-name validity follows the documented AWS DynamoDB constraint the Dafny {@code
- * DDB.TableName} type derives from (length 3–255, characters {@code [a-zA-Z0-9_.-]}); the generated
- * submodule source was not available locally to byte-confirm.
+ * <p>A table name is valid when it has 3 to 255 characters, the only check Dafny's {@code
+ * DDB.TableName} type makes; other characters are left for DynamoDB to reject.
  */
 final class PartiqlStatement {
 
@@ -128,23 +127,7 @@ final class PartiqlStatement {
   }
 
   private static boolean isValidTableName(String s) {
-    if (s.length() < 3 || s.length() > 255) {
-      return false;
-    }
-    for (int i = 0; i < s.length(); i++) {
-      char character = s.charAt(i);
-      boolean ok =
-          (character >= 'a' && character <= 'z')
-              || (character >= 'A' && character <= 'Z')
-              || (character >= '0' && character <= '9')
-              || character == '_'
-              || character == '.'
-              || character == '-';
-      if (!ok) {
-        return false;
-      }
-    }
-    return true;
+    return s.length() >= 3 && s.length() <= 255;
   }
 
   private static boolean isWhitespace(char character) {
