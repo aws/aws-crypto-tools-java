@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06 (fetched 2026-12-17, run 2026-12-17-2).
+- [x] 2. Smithy models: none touched.
+- [x] 3. .dfy files: FilterExpr.dfy GetBeaconKeyId; QueryTransform.dfy Output 78-100; DynamoDbMiddlewareSupport.dfy GetKeyIdFromHeader.
+- [x] 4. Contracts: tenant filtering only for an explicit key ID; absent values give no key ID.
+- [x] 5. Tests: four new (section 1), each probed.
+- [x] 6. Spec prose: none needed.
+- [x] 7. Non-obvious: `KeyLocation`'s constructor is package-private, so the two subclasses are the only ones.
+- [x] 8. Non-goals: D-156 (strict UTF-8 for key IDs) is the next component; the other ImmutableCopies notes in review 16.
+- [x] 9. Spec written: SmallLeftovers.md.
+- [x] 10. Source pointers: `BeaconKeyIds`, `DataKeyBranchKeyIds`, `ImmutableCopies`, `sel/.../internal/Path.java`, `KeyStoreBeaconKeyProvider`.
+- [x] 11. Decisions: none new.
