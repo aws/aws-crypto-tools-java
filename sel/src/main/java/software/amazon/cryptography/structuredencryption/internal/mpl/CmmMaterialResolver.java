@@ -228,8 +228,8 @@ public final class CmmMaterialResolver {
   }
 
   // StructuredEncryption's exception of the failure's kind, with the MPL exception as the cause and
-  // its service, resource and request ID copied, so a caller one layer up copies them again
-  // without reading the cause; the error code and retryability are read from the cause. The MPL raises CONFLICT for a key store's conditional DynamoDB write, a service
+  // its service and resource copied, so a caller one layer up copies them again without reading
+  // the cause; the error code, request ID and retryability are read from the cause. The MPL raises CONFLICT for a key store's conditional DynamoDB write, a service
   // failure to this caller. A kind added to the MPL later is one this code doesn't understand, so
   // it is reported as internal rather than let out as an MPL class.
   private static StructuredEncryptionException sameKind(MaterialProvidersException failure) {
@@ -238,7 +238,6 @@ public final class CmmMaterialResolver {
       .cause(failure)
       .service(failure.service().orElse(null))
       .resource(failure.resource().orElse(null))
-      .requestId(failure.requestId().orElse(null))
       .build();
   }
   private static StructuredEncryptionException.Builder<?, ?> builderOfKind(

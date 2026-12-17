@@ -94,6 +94,40 @@ class StructuredEncryptionExceptionTest {
     assertEquals(Optional.empty(), thrown.errorCode());
   }
 
+  // As for the code: the first MPL exception's request ID wins, through an exception between them.
+  @Test
+  void theRequestIdComesFromTheFirstMplExceptionInTheChain() {
+    AwsServiceException deeper = awsAnswerWithRequestId(
+      "request-1",
+      new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
+        "service",
+        awsAnswerWithRequestId("request-2", null)
+      )
+    );
+    ThrottlingException thrown = ThrottlingException
+      .builder()
+      .message("wrapped")
+      .cause(
+        new IllegalStateException(
+          new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down", deeper)
+        )
+      )
+      .build();
+
+    assertEquals(Optional.of("request-1"), thrown.requestId());
+  }
+
+  @Test
+  void aChainWithNoMplExceptionHasNoRequestId() {
+    InternalException thrown = InternalException
+      .builder()
+      .message("bug")
+      .cause(new IllegalStateException("bug", awsAnswerWithRequestId("request-1", null)))
+      .build();
+
+    assertEquals(Optional.empty(), thrown.requestId());
+  }
+
   // Throwable.initCause refuses only an exception as its own cause, so a chain can loop.
   @Test
   @Timeout(value = 5, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
@@ -112,5 +146,9 @@ class StructuredEncryptionExceptionTest {
       .awsErrorDetails(AwsErrorDetails.builder().errorCode(errorCode).build())
       .cause(cause)
       .build();
+  }
+
+  private static AwsServiceException awsAnswerWithRequestId(String requestId, Throwable cause) {
+    return AwsServiceException.builder().requestId(requestId).cause(cause).build();
   }
 }
