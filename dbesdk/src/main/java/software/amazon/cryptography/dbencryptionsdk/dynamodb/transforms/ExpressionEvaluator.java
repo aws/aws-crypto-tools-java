@@ -6,11 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.FloatCompare;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.NumberNormalizer;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.FloatCompare;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.NumberNormalizer;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 
 /**
