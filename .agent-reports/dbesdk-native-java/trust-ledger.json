@@ -6738,6 +6738,13 @@
       "component": "TableNameGuard",
       "status": "TRUSTED",
       "probe": "dropped the TransactWriteItems table-name pass; failed"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/V2EncryptionContextTest.java",
+      "test": "theContextCannotBeChanged",
+      "component": "PluginSetSel",
+      "status": "TRUSTED",
+      "probe": "returned a checkedMap (modifiable) instead of unmodifiableMap; failed"
     }
   ]
 }
