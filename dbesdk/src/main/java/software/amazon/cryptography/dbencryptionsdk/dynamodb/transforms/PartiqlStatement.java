@@ -4,7 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 /**
  * Extracts the target table name from a PartiQL statement (ExecuteStatement / BatchExecuteStatement
- * / ExecuteTransaction), a faithful port of the Dafny {@code DdbStatement.TableFromStatement}.
+ * / ExecuteTransaction), as Dafny's {@code DdbStatement.TableFromStatement} does.
  *
  * <p>Returns {@code null} when no table name can be parsed; the caller treats that as a hard
  * failure (matching the Dafny {@code :-} propagation), so a statement whose table cannot be

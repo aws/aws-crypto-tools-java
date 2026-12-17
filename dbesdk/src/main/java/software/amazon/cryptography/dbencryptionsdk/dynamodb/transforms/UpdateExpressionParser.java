@@ -12,8 +12,7 @@ import java.util.Set;
 
 /**
  * Extracts the root attribute names referenced in a DynamoDB update expression, resolving {@code
- * #name} placeholders. A faithful port of the Dafny {@code DynamoDbUpdateExpr.ExtractAttributes}
- * path.
+ * #name} placeholders, as Dafny's {@code DynamoDbUpdateExpr.ExtractAttributes} does.
  *
  * <p>Each found name is chopped to its root attribute (before the first {@code .} or {@code [});
  * the SET / REMOVE / ADD / DELETE clause keywords and the {@code list_append} / {@code

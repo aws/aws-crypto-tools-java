@@ -99,8 +99,8 @@ public final class TerminalLocation {
     }
   }
 
-  // Largest value GetNumber accepts for a list index (Dafny TermLoc.dfy GetNumber);
-  // a larger index fails parsing rather than silently wrapping.
+  // The bound on a list index before each further digit is read (TermLoc.dfy GetNumber): an
+  // index that reaches it before its last digit fails to parse instead of overflowing 64 bits.
   private static final long MAX_LIST_INDEX = 0xfff_ffff_ffff_ffffL;
 
   private final List<Selector> selectors;
