@@ -778,8 +778,8 @@
       "paths": [
         "dbesdk/src/test/java/**/NoProbeNeededForFormatting"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-17T01:50:17Z"
+      "status": "done",
+      "updated": "2026-12-17T02:17:04Z"
     },
     "PluginSetSel": {
       "attempts": {},
