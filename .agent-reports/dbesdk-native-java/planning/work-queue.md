@@ -55,7 +55,7 @@ Local checks: `./gradlew -p dbesdk build` (includes the examples), `./gradlew -p
 it, HF-21), `./gradlew -p mpl test` (27 min; only when `mpl/` changed), the test server as below.
 
 ## Build next, in this order (one component per session when each is large; stop between components)
-1. Whatever the operator answers in run 2026-12-17-2's decision list (U1-U4, P1, B1, K1, K2).
+1. Whatever the operator answers in run 2026-12-17-2's decision list (U1-U4, P1, B1, K1).
 2. A full-module `./gradlew -p mpl pitest` with the final files (about 30+ minutes), to confirm main's mutation job
    (not run in 2026-12-17-1 or 2026-12-17-2).
 3. Small, when next touching the files: one strict-UTF-8 helper if a fourth caller appears (three call sites now,
@@ -63,8 +63,8 @@ it, HF-21), `./gradlew -p mpl test` (27 min; only when `mpl/` changed), the test
    the partition ID and logical key store name encodes (StrictUtf8KeyIds §3).
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-17-2's list: U1-U4 (the unsupported-features proposal), P1 (the CDD phases proposal), B1 (the 12 stale
-  progress entries), K1 (the non-UTF-8 branch key ID kind), K2 (the commons raw-RSA gate).
+- Run 2026-12-17-2's list: U1-U4 (the unsupported-features proposal), P1 (the CDD phases proposal), B1 (the 11 stale
+  progress entries left; MplErrorMetadata closed), K1 (the non-UTF-8 branch key ID kind).
 - Still the operator's as edits: the footer spec (D-085), and whether to raise the missing share-chain spec text with the
   DB-ESDK owners (D-061).
 - Declaring `beacon-partitions` with `searchable-encryption` (O-032): rows they gate are in run 2026-12-14-2 (12 and 81).
