@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06, MPL origin/main e22395add (fetched 2026-12-17, run 2026-12-17-2).
+- [x] 2. Smithy models: neither class is a Smithy shape.
+- [x] 3. .dfy files: `NormalizeNumber.dfy`, MPL `FloatCompare.dfy`, cited by name; no behavior ported.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: `NumberNormalizerTest`, `FloatCompareTest` move with the classes; `PublicApiTest` unchanged.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: `FloatCompareTest` reads the package-private `LESS`/`EQUAL`/`GREATER`, so it must stay in the class's package.
+- [x] 8. Non-goals: no rename of the classes or their members.
+- [x] 9. Spec written: NumberHelpersInternal.md.
+- [x] 10. Source pointers: `dbesdk/.../dynamodb/internal/NumberNormalizer.java`, `dbesdk/.../dynamodb/internal/FloatCompare.java`.
+- [x] 11. Decisions: D-171 approved; none new.
