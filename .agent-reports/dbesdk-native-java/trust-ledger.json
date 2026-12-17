@@ -6801,6 +6801,41 @@
       "component": "ContextOverlapInternal",
       "status": "TRUSTED",
       "probe": "IllegalStateException with the same text restored; failed on the kind"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aRequestThatNamesNoTenantKeepsEveryTenantsItems",
+      "component": "SmallLeftovers",
+      "status": "TRUSTED",
+      "probe": "resultBeaconKeyId made to return tenant1 for a request naming none; failed (tenant2 item dropped)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/BeaconKeyIdsTest.java",
+      "test": "aRequestWithNoValuesNamesNoTenant",
+      "component": "SmallLeftovers",
+      "status": "TRUSTED",
+      "probe": "absent-values check deleted; failed (NullPointerException on the value lookup)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/ImmutableCopiesTest.java",
+      "test": "aSetCopyKeepsTheSourceOrderAndIsUnmodifiable",
+      "component": "SmallLeftovers",
+      "status": "TRUSTED",
+      "probe": "LinkedHashSet replaced by HashSet: failed on order; add() delegated to the copy: failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/mpl/DataKeyBranchKeyIdsTest.java",
+      "test": "aBranchKeyIdThatIsNotUtf8IsInvalidMaterials",
+      "component": "SmallLeftovers",
+      "status": "TRUSTED",
+      "probe": "decoder set to REPLACE malformed input; failed (no exception)"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/internal/PathTest.java",
+      "test": "aNullAttributeNameIsRejected",
+      "component": "SmallLeftovers",
+      "status": "TRUSTED",
+      "probe": "requireNonNull dropped from the single-attribute constructor; failed"
     }
   ]
 }

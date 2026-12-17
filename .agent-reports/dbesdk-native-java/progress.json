@@ -953,6 +953,20 @@
       "status": "done",
       "updated": "2026-12-09T04:11:03Z"
     },
+    "SmallLeftovers": {
+      "attempts": {},
+      "base": "e1986dc80f7183ad177c0813057f320c88fef1b6",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/MultiTenantKeySourceTest.java",
+        "dbesdk/src/test/java/**/ImmutableCopiesTest.java",
+        "dbesdk/src/test/java/**/DataKeyBranchKeyIdsTest.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-17T19:49:57Z"
+    },
     "StructureOutputEquality": {
       "attempts": {},
       "base": "a58769f36d619645f462723a7e7bf73a5f884d61",

@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06 (fetched 2026-12-17, run 2026-12-17-2).
+- [x] 2. Smithy models: no shape change; the kinds exist (`InvalidConfigurationException`, `UnsupportedRequestException`).
+- [x] 3. .dfy files: SearchInfo.dfy 355-372; QueryTransform.dfy 78-100; ScanTransform.dfy 78-100; ConfigToInfo.dfy 190-222.
+- [x] 4. Contracts: encode before the cache lookup and the key store call; output encode before any item.
+- [x] 5. Tests: single configured ID, multi query ID (provider unit tests); Scan output naming such a tenant (failing first, probed).
+- [x] 6. Spec prose: searchable-encryption/search-config.md has no text on encoding failures.
+- [x] 7. Non-obvious: Java's `getBytes(UTF_8)` substitutes `?` for a lone surrogate, so two different invalid IDs could share a cache entry.
+- [x] 8. Non-goals: partition ID and logical key store name encodes (section 3).
+- [x] 9. Spec written: StrictUtf8KeyIds.md.
+- [x] 10. Source pointers: `internal/search/KeyStoreBeaconKeyProvider.java`, `transforms/DynamoDbEncryptionTransforms.java` filterAndStrip.
+- [x] 11. Decisions: D-156 approved; none new.
