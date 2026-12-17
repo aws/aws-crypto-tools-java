@@ -471,6 +471,22 @@
       "status": "done",
       "updated": "2026-12-11T01:34:05Z"
     },
+    "DeclareKmsAndSearchFeatures": {
+      "attempts": {},
+      "base": "d49af11b424e00317cd4708821262716949ebb67",
+      "features": [
+        "aws-kms-mrk",
+        "aws-kms-rsa",
+        "aws-kms-hierarchical",
+        "searchable-encryption",
+        "beacon-partitions"
+      ],
+      "paths": [
+        "nothing/matches/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T22:55:06Z"
+    },
     "DeclareRawRsaRequiredEc": {
       "attempts": {},
       "base": "43c9a41ce12ea85a268ac328f273a30a47a953e6",
