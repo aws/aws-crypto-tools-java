@@ -322,4 +322,4 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   is `done` and records `superseded_by` in progress.json; the session-start summary then lists superseded components
   separately. In the skill's "When a component is done" section add: "A component whose scope later components took over
   is closed with `set-status <component> superseded --by ...`, naming the done components that cover it; never `done`."
-- Status: open
+- Status: applied (CryptoToolsAISkills 6835961; marked by the agent on the operator's instruction, run 2026-12-17-3 assignment)

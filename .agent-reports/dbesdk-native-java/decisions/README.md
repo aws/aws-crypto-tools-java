@@ -230,5 +230,12 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-174 | The examples stay outside spotless and Error Prone for now (run 2026-12-17-1 decision T4) | approved (2026-12-17) |
 | D-175 | Keep dbesdk's three Error Prone suppressions (run 2026-12-17-1 decision T5) | approved (2026-12-17) |
 | D-176 | Keep the catalog's JUnit 5.11.3 (run 2026-12-17-1 decision T6) | approved (2026-12-17) |
+| D-177 | Declare `raw-rsa` and `required-encryption-context-cmm` in the native test server (run 2026-12-17-2 decision U1) | approved (2026-12-17) |
+| D-178 | Declare `aws-kms-mrk`, `aws-kms-rsa`, `aws-kms-hierarchical` as one batch after U1 (run 2026-12-17-2 decision U2) | approved (2026-12-17) |
+| D-179 | `legacy-ddbec` stays unsupported and out of the native API (run 2026-12-17-2 decision U3) | approved (2026-12-17) |
+| D-180 | The two commons edits (raw-rsa gate, `edk-description` in the catalog) are the operator's to apply (run 2026-12-17-2 decision U4) | approved (2026-12-17) |
+| D-181 | The remaining CDD phases run in CDD order (run 2026-12-17-2 decision P1) | approved (2026-12-17) |
+| D-182 | Close the 11 stale progress entries as superseded, naming the covering components (run 2026-12-17-2 decision B1) | approved (2026-12-17) |
+| D-183 | A non-UTF-8 branch key ID on a multi-tenant write stays `InvalidMaterialsException` (run 2026-12-17-2 decision K1) | approved (2026-12-17) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
