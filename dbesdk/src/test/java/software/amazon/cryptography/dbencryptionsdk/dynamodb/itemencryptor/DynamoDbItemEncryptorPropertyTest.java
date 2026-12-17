@@ -6,11 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.Combinators;
@@ -25,6 +26,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.DynamoDbSt
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
  * Properties of the item encryptor over generated items and attribute actions: decrypting an
@@ -33,18 +35,11 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  */
 class DynamoDbItemEncryptorPropertyTest {
 
-  private enum Action {
-    ENCRYPT_AND_SIGN,
-    SIGN_ONLY,
-    SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
-    DO_NOTHING
-  }
-
   private static final class Field {
-    final Action action;
+    final CryptoAction action;
     final AttributeValue value;
 
-    Field(Action action, AttributeValue value) {
+    Field(CryptoAction action, AttributeValue value) {
       this.action = action;
       this.value = value;
     }
@@ -59,10 +54,15 @@ class DynamoDbItemEncryptorPropertyTest {
     Map<String, AttributeValue> decrypted = encryptor.decryptItem(encrypted).plaintextItem();
 
     assertEquals(item, decrypted);
+    Set<String> storedNames = new HashSet<>(item.keySet());
+    storedNames.add("aws_dbe_head");
+    storedNames.add("aws_dbe_foot");
+    assertEquals(storedNames, encrypted.keySet());
+    assertEquals(item.get("pk"), encrypted.get("pk"));
     for (int i = 0; i < fields.size(); i++) {
       Field field = fields.get(i);
       AttributeValue stored = encrypted.get(name(i));
-      if (field.action == Action.ENCRYPT_AND_SIGN) {
+      if (field.action == CryptoAction.ENCRYPT_AND_SIGN) {
         byte[] plaintext = DynamoDbStructuredConverter.attributeToStructured(field.value).value();
         byte[] typeId = DynamoDbStructuredConverter.attributeToStructured(field.value).typeId();
         byte[] ciphertext = stored.b().asByteArray();
@@ -83,7 +83,7 @@ class DynamoDbItemEncryptorPropertyTest {
   @Provide
   Arbitrary<List<Field>> fields() {
     Arbitrary<Field> field =
-        Combinators.combine(Arbitraries.of(Action.class), values()).as(Field::new);
+        Combinators.combine(Arbitraries.of(CryptoAction.class), values()).as(Field::new);
     return field.list().ofMinSize(0).ofMaxSize(8);
   }
 
@@ -118,7 +118,6 @@ class DynamoDbItemEncryptorPropertyTest {
 
   private static DynamoDbItemEncryptor encryptor(List<Field> fields) {
     ItemEncryptionSchema.Builder schema = ItemEncryptionSchema.builder().partitionKeyName("pk");
-    List<String> doNothing = new ArrayList<>();
     for (int i = 0; i < fields.size(); i++) {
       switch (fields.get(i).action) {
         case ENCRYPT_AND_SIGN:
@@ -133,14 +132,9 @@ class DynamoDbItemEncryptorPropertyTest {
           schema.signAndIncludePrimaryKeysInEncryptionContext(true);
           break;
         case DO_NOTHING:
-          doNothing.add(name(i));
+          schema.doNothing(name(i));
           break;
-        default:
-          throw new AssertionError(fields.get(i).action);
       }
-    }
-    if (!doNothing.isEmpty()) {
-      schema.doNothing(doNothing);
     }
     return DynamoDbItemEncryptor.builder()
         .logicalTableName("table")

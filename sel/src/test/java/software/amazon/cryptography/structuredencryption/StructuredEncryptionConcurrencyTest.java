@@ -3,6 +3,7 @@
 package software.amazon.cryptography.structuredencryption;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -19,7 +20,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
-import software.amazon.cryptography.structuredencryption.crypto.FieldKeyDerivation;
 import software.amazon.cryptography.structuredencryption.internal.AlgorithmSuite;
 import software.amazon.cryptography.structuredencryption.internal.AuthItem;
 import software.amazon.cryptography.structuredencryption.internal.AuthenticateAction;
@@ -31,11 +31,10 @@ import software.amazon.cryptography.structuredencryption.internal.Path;
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
 /**
- * Local correctness under concurrent use. AES-GCM must never reuse a (key, nonce) pair. Each
- * field's key and nonce come from the record's random message ID and the field's position among the
- * encrypted fields (Crypt.dfy), so the two properties checked here are: concurrent encrypts under
- * the same materials draw distinct message IDs, and one record's fields get distinct keys and
- * nonces.
+ * AES-GCM must never reuse a (key, nonce) pair. Each field's key and nonce come from the record's
+ * random message ID and the field's position among the encrypted fields (Crypt.dfy), so the checks
+ * here are: concurrent encrypts under the same materials draw distinct message IDs, and the
+ * encrypted fields of one record never share a (key, nonce).
  */
 class StructuredEncryptionConcurrencyTest {
 
@@ -43,8 +42,7 @@ class StructuredEncryptionConcurrencyTest {
   private static final byte[] TYPE_ID = {0, 1};
   private static final byte[] DATA_KEY = filled((byte) 0x11, 32);
   private static final byte[] SIGNING_KEY = filled((byte) 0x22, 32);
-  private static final AlgorithmSuite SUITE =
-      new AlgorithmSuite((byte) 0x00, false, "HmacSHA512", "HmacSHA512", "HmacSHA384", 32, 32);
+  private static final AlgorithmSuite SUITE = AlgorithmSuite.forBinaryId(new byte[] {0x67, 0x00});
   private static final int THREADS = 8;
   private static final int OPERATIONS_PER_THREAD = 64;
   // aws_dbe_head: version (1 byte), flavor (1 byte), then the 32-byte message ID.
@@ -52,7 +50,7 @@ class StructuredEncryptionConcurrencyTest {
   private static final int MESSAGE_ID_LENGTH = 32;
 
   // Every record from 512 concurrent encrypts with one set of materials has its own message ID, and
-  // each decrypts to the value it was encrypted from, so no encrypt sees another's state.
+  // each decrypts to the value it was encrypted from.
   @Test
   void concurrentEncryptsDrawDistinctMessageIdsAndKeepTheirOwnValues() throws Exception {
     EncryptionMaterials encryptionMaterials = encryptionMaterials();
@@ -91,22 +89,33 @@ class StructuredEncryptionConcurrencyTest {
     assertEquals(operations, messageIds.size());
   }
 
-  // Within one record, every encrypted field position gets its own cipher key and its own nonce.
+  // Fields that share a (key, nonce) and a plaintext get the same ciphertext body, since AES-GCM is
+  // counter mode (the AAD changes only the tag). So 64 ENCRYPT_AND_SIGN fields with one plaintext
+  // must give 64 different ciphertext bodies.
   @Test
-  void fieldKeysOfOneRecordAreDistinct() {
-    byte[] fieldRootKey =
-        FieldKeyDerivation.fieldRootKey(
-            SUITE.keyDerivationHmac(), DATA_KEY, filled((byte) 0x33, 32), 32);
-    int fields = 1000;
-    Set<String> cipherKeys = new HashSet<>();
-    Set<String> nonces = new HashSet<>();
-    for (int offset = 0; offset < fields; offset++) {
-      FieldKeyDerivation.FieldKey key = FieldKeyDerivation.fieldKey(fieldRootKey, offset);
-      cipherKeys.add(Arrays.toString(key.cipherKey()));
-      nonces.add(Arrays.toString(key.nonce()));
+  void encryptedFieldsOfOneRecordNeverShareAKeyAndNonce() {
+    int fields = 64;
+    byte[] value = "same value in every field".getBytes(StandardCharsets.UTF_8);
+    List<CryptoItem> plaintext = new ArrayList<>(fields);
+    for (int i = 0; i < fields; i++) {
+      plaintext.add(
+          new CryptoItem(
+              Path.ofAttribute("field" + i),
+              new Terminal(value, TYPE_ID),
+              CryptoAction.ENCRYPT_AND_SIGN));
     }
-    assertEquals(fields, cipherKeys.size());
-    assertEquals(fields, nonces.size());
+    List<CryptoItem> encrypted =
+        StructuredEncryptionClient.encryptPathStructure(TABLE, plaintext, encryptionMaterials())
+            .structure();
+
+    Set<String> bodies = new HashSet<>();
+    for (int i = 0; i < fields; i++) {
+      byte[] stored = valueOf(encrypted, "field" + i);
+      // Stored form: 2-byte type ID, ciphertext of the plaintext's length, 16-byte tag.
+      assertEquals(2 + value.length + 16, stored.length);
+      bodies.add(Arrays.toString(Arrays.copyOfRange(stored, 2, 2 + value.length)));
+    }
+    assertEquals(fields, bodies.size());
   }
 
   private static List<CryptoItem> plaintext(String value) {
@@ -123,10 +132,9 @@ class StructuredEncryptionConcurrencyTest {
 
   private static String messageIdOf(List<CryptoItem> encrypted) {
     byte[] header = valueOf(encrypted, "aws_dbe_head");
-    byte[] messageId =
-        Arrays.copyOfRange(header, MESSAGE_ID_OFFSET, MESSAGE_ID_OFFSET + MESSAGE_ID_LENGTH);
-    assertEquals(MESSAGE_ID_LENGTH, messageId.length);
-    return Arrays.toString(messageId);
+    assertTrue(header.length > MESSAGE_ID_OFFSET + MESSAGE_ID_LENGTH);
+    return Arrays.toString(
+        Arrays.copyOfRange(header, MESSAGE_ID_OFFSET, MESSAGE_ID_OFFSET + MESSAGE_ID_LENGTH));
   }
 
   private static byte[] valueOf(List<CryptoItem> items, String name) {
