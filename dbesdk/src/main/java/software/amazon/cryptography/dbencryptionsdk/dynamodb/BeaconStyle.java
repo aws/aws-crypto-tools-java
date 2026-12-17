@@ -6,10 +6,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The style of a {@link StandardBeacon}: whether it beaconizes a Set element-wise,
- * whether it shares another beacon's key so equal values across the two collide, and
- * whether it is usable only inside a compound beacon. A beacon configured with no style
- * hashes its scalar value under its own key and is written to the item directly.
+ * The style of a {@link StandardBeacon}: whether it beaconizes a Set element-wise, whether it
+ * shares another beacon's key so equal values across the two collide, and whether it is usable only
+ * inside a compound beacon. A beacon configured with no style hashes its scalar value under its own
+ * key and is written to the item directly.
  */
 public final class BeaconStyle {
 
@@ -29,9 +29,9 @@ public final class BeaconStyle {
   }
 
   /**
-   * Hash under {@code other}'s key, so equal values stored under this beacon and under
-   * {@code other} produce the same beacon value and can be compared. {@code other} must have the
-   * same bit length, must not be shared itself, and must be the beacon listed in {@link
+   * Hash under {@code other}'s key, so equal values stored under this beacon and under {@code
+   * other} produce the same beacon value and can be compared. {@code other} must have the same bit
+   * length, must not be shared itself, and must be the beacon listed in {@link
    * BeaconConfig.Builder#standardBeacons} under its name, or equal to it.
    */
   public static BeaconStyle shared(StandardBeacon other) {
@@ -44,8 +44,8 @@ public final class BeaconStyle {
   }
 
   /**
-   * Usable only as a part of a compound beacon; a PartOnly beacon is never written to the
-   * item on its own.
+   * Usable only as a part of a compound beacon; a PartOnly beacon is never written to the item on
+   * its own.
    */
   public static BeaconStyle partOnly() {
     return new BeaconStyle(false, null, true);
@@ -76,7 +76,9 @@ public final class BeaconStyle {
       return false;
     }
     BeaconStyle other = (BeaconStyle) o;
-    return asSet == other.asSet && partOnly == other.partOnly && Objects.equals(sharedWith, other.sharedWith);
+    return asSet == other.asSet
+        && partOnly == other.partOnly
+        && Objects.equals(sharedWith, other.sharedWith);
   }
 
   @Override
@@ -88,10 +90,15 @@ public final class BeaconStyle {
     return hashCode;
   }
 
-  /** Names the style (PartOnly, Shared, AsSet, SharedSet), with the beacon a shared style shares. */
+  /**
+   * Names the style (PartOnly, Shared, AsSet, SharedSet), with the beacon a shared style shares.
+   */
   @Override
   public String toString() {
-    return ModelToString.of("BeaconStyle").add("style", styleName()).add("sharedWith", sharedWith).build();
+    return ModelToString.of("BeaconStyle")
+        .add("style", styleName())
+        .add("sharedWith", sharedWith)
+        .build();
   }
 
   private String styleName() {

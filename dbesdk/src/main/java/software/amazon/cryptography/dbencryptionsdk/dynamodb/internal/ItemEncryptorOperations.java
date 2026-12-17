@@ -15,17 +15,16 @@ import software.amazon.cryptography.structuredencryption.internal.AuthenticateAc
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
 /**
- * The pure (MPL-free) operations of the DynamoDbItemEncryptor: encryption-context
- * construction, crypto/authenticate schema construction, and plaintext detection
+ * The pure (MPL-free) operations of the DynamoDbItemEncryptor: encryption-context construction,
+ * crypto/authenticate schema construction, and plaintext detection
  * (AwsCryptographyDbEncryptionSdkDynamoDbItemEncryptorOperations.dfy: {@code
- * MakeEncryptionContextForEncrypt}, {@code ConfigToCryptoSchema}, {@code IsPlaintextItem}
- * and their helpers). These are the pieces the
- * CMM-facing EncryptItem/DecryptItem seam composes with material resolution and the
- * StructuredEncryption core.
+ * MakeEncryptionContextForEncrypt}, {@code ConfigToCryptoSchema}, {@code IsPlaintextItem} and their
+ * helpers). These are the pieces the CMM-facing EncryptItem/DecryptItem seam composes with material
+ * resolution and the StructuredEncryption core.
  *
- * <p>Inputs are the structured terminal map produced by
- * {@code DynamoDbStructuredConverter.itemToStructured}; nothing here touches DynamoDB attribute
- * values except {@link #isPlaintextItem}, which only inspects attribute names.
+ * <p>Inputs are the structured terminal map produced by {@code
+ * DynamoDbStructuredConverter.itemToStructured}; nothing here touches DynamoDB attribute values
+ * except {@link #isPlaintextItem}, which only inspects attribute names.
  */
 public final class ItemEncryptorOperations {
 
@@ -39,68 +38,51 @@ public final class ItemEncryptorOperations {
   private ItemEncryptorOperations() {}
 
   /**
-   * The DynamoDB item base encryption context for encryption, selected by the
-   * configuration version: version 2 carries only the table and key names,
-   * version 1 additionally carries the encoded partition (and sort) key values.
+   * The DynamoDB item base encryption context for encryption, selected by the configuration
+   * version: version 2 carries only the table and key names, version 1 additionally carries the
+   * encoded partition (and sort) key values.
    */
   public static Map<String, byte[]> makeEncryptionContextForEncrypt(
-    ItemEncryptorConfig config,
-    Map<String, Terminal> item
-  ) {
-    return config.version() == 2
-      ? contextV2(config, item)
-      : contextV1(config, item);
+      ItemEncryptorConfig config, Map<String, Terminal> item) {
+    return config.version() == 2 ? contextV2(config, item) : contextV1(config, item);
   }
 
   /**
-   * The base encryption context for decryption, selected by the version byte read
-   * from the stored header (not the configuration version). A version other than
-   * 1 or 2 is an error.
+   * The base encryption context for decryption, selected by the version byte read from the stored
+   * header (not the configuration version). A version other than 1 or 2 is an error.
    */
   public static Map<String, byte[]> makeEncryptionContextForDecrypt(
-    ItemEncryptorConfig config,
-    int headerVersion,
-    Map<String, Terminal> item
-  ) {
+      ItemEncryptorConfig config, int headerVersion, Map<String, Terminal> item) {
     if (headerVersion == 2) {
       return contextV2(config, item);
     }
     if (headerVersion == 1) {
       return contextV1(config, item);
     }
-    throw MalformedHeaderOrFooterException
-      .builder()
-      .message("Header attribute has unexpected version number")
-      .build();
+    throw MalformedHeaderOrFooterException.builder()
+        .message("Header attribute has unexpected version number")
+        .build();
   }
 
   private static Map<String, byte[]> contextV1(
-    ItemEncryptorConfig config,
-    Map<String, Terminal> item
-  ) {
+      ItemEncryptorConfig config, Map<String, Terminal> item) {
     Map<String, byte[]> context = new LinkedHashMap<>();
     context.put(TABLE_NAME_KEY, utf8(config.logicalTableName()));
     context.put(PARTITION_NAME_KEY, utf8(config.partitionKeyName()));
     context.put(
-      ATTRIBUTE_PREFIX + config.partitionKeyName(),
-      encodeTerminal(
-        requireKey(item, config.partitionKeyName(), "Partition key")
-      )
-    );
+        ATTRIBUTE_PREFIX + config.partitionKeyName(),
+        encodeTerminal(requireKey(item, config.partitionKeyName(), "Partition key")));
     if (config.sortKeyName() != null) {
       context.put(SORT_NAME_KEY, utf8(config.sortKeyName()));
       context.put(
-        ATTRIBUTE_PREFIX + config.sortKeyName(),
-        encodeTerminal(requireKey(item, config.sortKeyName(), "Sort key"))
-      );
+          ATTRIBUTE_PREFIX + config.sortKeyName(),
+          encodeTerminal(requireKey(item, config.sortKeyName(), "Sort key")));
     }
     return context;
   }
 
   private static Map<String, byte[]> contextV2(
-    ItemEncryptorConfig config,
-    Map<String, Terminal> item
-  ) {
+      ItemEncryptorConfig config, Map<String, Terminal> item) {
     // Version 2 omits key values, but still requires the key attributes to be present.
     requireKey(item, config.partitionKeyName(), "Partition key");
     Map<String, byte[]> context = new LinkedHashMap<>();
@@ -114,14 +96,12 @@ public final class ItemEncryptorOperations {
   }
 
   /**
-   * The crypto schema: each structured attribute mapped to its configured action.
-   * An attribute in signature scope with no configured action is an error; an
-   * attribute out of signature scope with no configured action is DO_NOTHING.
+   * The crypto schema: each structured attribute mapped to its configured action. An attribute in
+   * signature scope with no configured action is an error; an attribute out of signature scope with
+   * no configured action is DO_NOTHING.
    */
   public static Map<String, CryptoAction> configToCryptoSchema(
-    ItemEncryptorConfig config,
-    Set<String> attributeNames
-  ) {
+      ItemEncryptorConfig config, Set<String> attributeNames) {
     Map<String, CryptoAction> schema = new LinkedHashMap<>();
     for (String name : attributeNames) {
       CryptoAction action = config.attributeActionsOnEncrypt().get(name);
@@ -130,10 +110,9 @@ public final class ItemEncryptorOperations {
       } else if (!config.inSignatureScope(name)) {
         schema.put(name, CryptoAction.DO_NOTHING);
       } else {
-        throw InvalidItemException
-          .builder()
-          .message("No Crypto Action configured for attribute " + name)
-          .build();
+        throw InvalidItemException.builder()
+            .message("No Crypto Action configured for attribute " + name)
+            .build();
       }
     }
     return schema;
@@ -141,17 +120,12 @@ public final class ItemEncryptorOperations {
 
   /** The authenticate schema: SIGN for in-scope attributes, DO_NOT_SIGN otherwise. */
   public static Map<String, AuthenticateAction> configToAuthenticateSchema(
-    ItemEncryptorConfig config,
-    Set<String> attributeNames
-  ) {
+      ItemEncryptorConfig config, Set<String> attributeNames) {
     Map<String, AuthenticateAction> schema = new LinkedHashMap<>();
     for (String name : attributeNames) {
       schema.put(
-        name,
-        config.inSignatureScope(name)
-          ? AuthenticateAction.SIGN
-          : AuthenticateAction.DO_NOT_SIGN
-      );
+          name,
+          config.inSignatureScope(name) ? AuthenticateAction.SIGN : AuthenticateAction.DO_NOT_SIGN);
     }
     return schema;
   }
@@ -171,22 +145,12 @@ public final class ItemEncryptorOperations {
     return Base64.getEncoder().encode(combined);
   }
 
-  private static Terminal requireKey(
-    Map<String, Terminal> item,
-    String keyName,
-    String label
-  ) {
+  private static Terminal requireKey(Map<String, Terminal> item, String keyName, String label) {
     Terminal terminal = item.get(keyName);
     if (terminal == null) {
-      throw InvalidItemException
-        .builder()
-        .message(
-          label +
-          " " +
-          keyName +
-          " not found in Item to be encrypted or decrypted"
-        )
-        .build();
+      throw InvalidItemException.builder()
+          .message(label + " " + keyName + " not found in Item to be encrypted or decrypted")
+          .build();
     }
     return terminal;
   }

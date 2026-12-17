@@ -9,10 +9,10 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Unsuppor
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 
 /**
- * How many queries a key condition needs to read every partition of the beacons it compares
- * values against (DDBSupport.dfy {@code GetNumberOfQueries}, FilterExpr.dfy {@code GetNumQueries}).
- * A beacon value written to partition {@code p} of a beacon with {@code n} partitions is hashed
- * with {@code p % n}, so the queries for partitions 0 to the count - 1 together cover them all.
+ * How many queries a key condition needs to read every partition of the beacons it compares values
+ * against (DDBSupport.dfy {@code GetNumberOfQueries}, FilterExpr.dfy {@code GetNumQueries}). A
+ * beacon value written to partition {@code p} of a beacon with {@code n} partitions is hashed with
+ * {@code p % n}, so the queries for partitions 0 to the count - 1 together cover them all.
  */
 public final class QueryCount {
 
@@ -23,19 +23,15 @@ public final class QueryCount {
 
   /**
    * The number of queries {@code keyCondition} needs, from 1 to {@code maximum}; 1 without a key
-   * condition or values. An attribute is matched to a beacon by its name as written, so one
-   * written as {@code #name} counts as one query.
+   * condition or values. An attribute is matched to a beacon by its name as written, so one written
+   * as {@code #name} counts as one query.
    *
    * @param maximum the table's maximum number of partitions
    * @throws UnsupportedRequestException if the key condition is over 4096 characters or uses a
    *     value that {@code values} doesn't hold
    */
   public static int numberOfQueries(
-    BeaconVersion beacons,
-    int maximum,
-    String keyCondition,
-    Map<String, AttributeValue> values
-  ) {
+      BeaconVersion beacons, int maximum, String keyCondition, Map<String, AttributeValue> values) {
     requireExpressionLength(keyCondition, "KeyConditionExpression");
     if (keyCondition == null || values == null) {
       return 1;
@@ -49,10 +45,9 @@ public final class QueryCount {
       Token.Value value = (Token.Value) expression.get(position);
       AttributeValue compared = values.get(value.text());
       if (compared == null) {
-        throw UnsupportedRequestException
-          .builder()
-          .message(value.text() + " not found in ExpressionAttributeValueMap")
-          .build();
+        throw UnsupportedRequestException.builder()
+            .message(value.text() + " not found in ExpressionAttributeValueMap")
+            .build();
       }
       Token.Attribute attribute = attributeForValue(expression, position);
       if (attribute != null && beacons.isBeacon(attribute.text())) {
@@ -65,52 +60,54 @@ public final class QueryCount {
   }
 
   /**
-   * Query and Scan refuse a key condition or filter over 4096 characters (UTF-16 code units)
-   * before the expression parser sees it (DDBSupport.dfy {@code ValidateExpressionLength}).
+   * Query and Scan refuse a key condition or filter over 4096 characters (UTF-16 code units) before
+   * the expression parser sees it (DDBSupport.dfy {@code ValidateExpressionLength}).
    *
    * @param name the request member, for the message
    * @throws UnsupportedRequestException if {@code expression} is longer
    */
   public static void requireExpressionLength(String expression, String name) {
     if (expression != null && expression.length() > MAX_EXPRESSION_LENGTH) {
-      throw UnsupportedRequestException
-        .builder()
-        .message(name + " exceeds maximum length of " + MAX_EXPRESSION_LENGTH + " characters.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message(name + " exceeds maximum length of " + MAX_EXPRESSION_LENGTH + " characters.")
+          .build();
     }
   }
 
   /**
-   * The attribute the value at {@code expression[position]} is compared against, or null (FilterExpr.dfy
-   * {@code AttrForValue}): {@code value <comparison> A}, {@code A <comparison> value}, {@code contains(A, value)},
-   * {@code begins_with(A, value)}, {@code A BETWEEN value}, {@code A BETWEEN x AND value} and
-   * {@code A IN (..., value, ...)}.
+   * The attribute the value at {@code expression[position]} is compared against, or null
+   * (FilterExpr.dfy {@code AttrForValue}): {@code value <comparison> A}, {@code A <comparison>
+   * value}, {@code contains(A, value)}, {@code begins_with(A, value)}, {@code A BETWEEN value},
+   * {@code A BETWEEN x AND value} and {@code A IN (..., value, ...)}.
    */
   public static Token.Attribute attributeForValue(List<Token> expression, int position) {
-    if (position + 2 < expression.size() && isComparison(expression.get(position + 1)) && expression.get(position + 2) instanceof Token.Attribute) {
+    if (position + 2 < expression.size()
+        && isComparison(expression.get(position + 1))
+        && expression.get(position + 2) instanceof Token.Attribute) {
       return (Token.Attribute) expression.get(position + 2);
     }
-    if (position >= 2 && isComparison(expression.get(position - 1)) && expression.get(position - 2) instanceof Token.Attribute) {
+    if (position >= 2
+        && isComparison(expression.get(position - 1))
+        && expression.get(position - 2) instanceof Token.Attribute) {
       return (Token.Attribute) expression.get(position - 2);
     }
-    if (
-      position >= 4 &&
-      (expression.get(position - 4) == Token.Symbol.CONTAINS || expression.get(position - 4) == Token.Symbol.BEGINS_WITH) &&
-      expression.get(position - 3) == Token.Symbol.OPEN &&
-      expression.get(position - 2) instanceof Token.Attribute &&
-      expression.get(position - 1) == Token.Symbol.COMMA
-    ) {
+    if (position >= 4
+        && (expression.get(position - 4) == Token.Symbol.CONTAINS
+            || expression.get(position - 4) == Token.Symbol.BEGINS_WITH)
+        && expression.get(position - 3) == Token.Symbol.OPEN
+        && expression.get(position - 2) instanceof Token.Attribute
+        && expression.get(position - 1) == Token.Symbol.COMMA) {
       return (Token.Attribute) expression.get(position - 2);
     }
-    if (position >= 2 && expression.get(position - 1) == Token.Symbol.BETWEEN && expression.get(position - 2) instanceof Token.Attribute) {
+    if (position >= 2
+        && expression.get(position - 1) == Token.Symbol.BETWEEN
+        && expression.get(position - 2) instanceof Token.Attribute) {
       return (Token.Attribute) expression.get(position - 2);
     }
-    if (
-      position >= 4 &&
-      expression.get(position - 1) == Token.Symbol.AND &&
-      expression.get(position - 3) == Token.Symbol.BETWEEN &&
-      expression.get(position - 4) instanceof Token.Attribute
-    ) {
+    if (position >= 4
+        && expression.get(position - 1) == Token.Symbol.AND
+        && expression.get(position - 3) == Token.Symbol.BETWEEN
+        && expression.get(position - 4) instanceof Token.Attribute) {
       return (Token.Attribute) expression.get(position - 4);
     }
     int in = inPosition(expression, position);
@@ -126,10 +123,12 @@ public final class QueryCount {
    */
   public static int inPosition(List<Token> expression, int position) {
     while (position >= 3) {
-      if (is(expression, position - 1, Token.Symbol.OPEN) && is(expression, position - 2, Token.Symbol.IN)) {
+      if (is(expression, position - 1, Token.Symbol.OPEN)
+          && is(expression, position - 2, Token.Symbol.IN)) {
         return position - 2;
       }
-      if (is(expression, position - 1, Token.Symbol.COMMA) && expression.get(position - 2) instanceof Token.Value) {
+      if (is(expression, position - 1, Token.Symbol.COMMA)
+          && expression.get(position - 2) instanceof Token.Value) {
         position -= 2;
         continue;
       }
@@ -143,13 +142,11 @@ public final class QueryCount {
   }
 
   private static boolean isComparison(Token token) {
-    return (
-      token == Token.Symbol.EQ ||
-      token == Token.Symbol.NE ||
-      token == Token.Symbol.LT ||
-      token == Token.Symbol.GT ||
-      token == Token.Symbol.LE ||
-      token == Token.Symbol.GE
-    );
+    return (token == Token.Symbol.EQ
+        || token == Token.Symbol.NE
+        || token == Token.Symbol.LT
+        || token == Token.Symbol.GT
+        || token == Token.Symbol.LE
+        || token == Token.Symbol.GE);
   }
 }

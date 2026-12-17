@@ -6,9 +6,9 @@ import java.util.Objects;
 
 /**
  * A component you implemented that has no resource type of its own: a cryptographic materials
- * manager, an item branch key ID supplier, the cache beacon keys are read through, or the beacon key
- * store when it is asked for its name. A keyring is a {@link KeyringResource}, and a failed beacon
- * key read names the {@link BranchKeyResource}.
+ * manager, an item branch key ID supplier, the cache beacon keys are read through, or the beacon
+ * key store when it is asked for its name. A keyring is a {@link KeyringResource}, and a failed
+ * beacon key read names the {@link BranchKeyResource}.
  */
 public final class CustomComponentResource extends Resource {
 
@@ -26,8 +26,9 @@ public final class CustomComponentResource extends Resource {
   }
 
   /**
-   * A name for the component, as the failure named it. Where the DB-ESDK names a component itself it
-   * uses the component's class name, because the interfaces it implements have no name of their own.
+   * A name for the component, as the failure named it. Where the DB-ESDK names a component itself
+   * it uses the component's class name, because the interfaces it implements have no name of their
+   * own.
    */
   public String name() {
     return name;
@@ -35,7 +36,8 @@ public final class CustomComponentResource extends Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof CustomComponentResource && name.equals(((CustomComponentResource) other).name);
+    return other instanceof CustomComponentResource
+        && name.equals(((CustomComponentResource) other).name);
   }
 
   @Override

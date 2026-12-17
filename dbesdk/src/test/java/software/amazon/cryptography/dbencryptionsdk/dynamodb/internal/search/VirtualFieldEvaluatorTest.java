@@ -41,10 +41,7 @@ class VirtualFieldEvaluatorTest {
     assertEquals("b", VirtualTransforms.apply(new VirtualTransform.Segment('.', 1), "a.b.c"));
     assertEquals("c", VirtualTransforms.apply(new VirtualTransform.Segment('.', -1), "a.b.c"));
     assertEquals("", VirtualTransforms.apply(new VirtualTransform.Segment('.', 9), "a.b.c"));
-    assertEquals(
-      "a.b",
-      VirtualTransforms.apply(new VirtualTransform.Segments('.', 0, 2), "a.b.c")
-    );
+    assertEquals("a.b", VirtualTransforms.apply(new VirtualTransform.Segments('.', 0, 2), "a.b.c"));
   }
 
   @Test
@@ -54,98 +51,99 @@ class VirtualFieldEvaluatorTest {
 
   @Test
   void getValueConcatenatesTransformedParts() {
-    VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
-      "v",
-      Arrays.asList(
-        new VirtualFieldEvaluator.Part(
-          TerminalLocation.make("a"),
-          Arrays.asList(
-            new VirtualTransform.Upper(),
-            new VirtualTransform.Insert("-")
-          )
-        ),
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("b"), Collections.emptyList())
-      )
-    );
-    Map<String, AttributeValue> item = TestMaps.mapOf(
-      "a",
-      AttributeValue.fromS("foo"),
-      "b",
-      AttributeValue.fromS("bar")
-    );
+    VirtualFieldEvaluator field =
+        VirtualFieldEvaluator.create(
+            "v",
+            Arrays.asList(
+                new VirtualFieldEvaluator.Part(
+                    TerminalLocation.make("a"),
+                    Arrays.asList(new VirtualTransform.Upper(), new VirtualTransform.Insert("-"))),
+                new VirtualFieldEvaluator.Part(
+                    TerminalLocation.make("b"), Collections.emptyList())));
+    Map<String, AttributeValue> item =
+        TestMaps.mapOf("a", AttributeValue.fromS("foo"), "b", AttributeValue.fromS("bar"));
     assertEquals(Optional.of("FOO-bar"), field.getValue(item));
   }
 
   @Test
   void getValueAbsentWhenAnyPartMissing() {
-    VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
-      "v",
-      Arrays.asList(
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()),
-        new VirtualFieldEvaluator.Part(TerminalLocation.make("b"), Collections.emptyList())
-      )
-    );
+    VirtualFieldEvaluator field =
+        VirtualFieldEvaluator.create(
+            "v",
+            Arrays.asList(
+                new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()),
+                new VirtualFieldEvaluator.Part(
+                    TerminalLocation.make("b"), Collections.emptyList())));
     assertFalse(
-      field.getValue(Collections.singletonMap("a", AttributeValue.fromS("foo"))).isPresent()
-    );
+        field.getValue(Collections.singletonMap("a", AttributeValue.fromS("foo"))).isPresent());
   }
 
   // TermLoc.dfy AttrValueToString: a number is its text, a binary can't be a string.
   @Test
   void getValueReadsANumberAsItsTextAndRejectsABinary() {
-    VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
-      "v",
-      Collections.singletonList(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()))
-    );
-    assertEquals(Optional.of("5"), field.getValue(Collections.singletonMap("a", AttributeValue.fromN("5"))));
+    VirtualFieldEvaluator field =
+        VirtualFieldEvaluator.create(
+            "v",
+            Collections.singletonList(
+                new VirtualFieldEvaluator.Part(
+                    TerminalLocation.make("a"), Collections.emptyList())));
+    assertEquals(
+        Optional.of("5"), field.getValue(Collections.singletonMap("a", AttributeValue.fromN("5"))));
     assertThrowsExactly(
-      InvalidItemException.class,
-      () -> field.getValue(Collections.singletonMap("a", AttributeValue.fromB(SdkBytes.fromUtf8String("x"))))
-    );
+        InvalidItemException.class,
+        () ->
+            field.getValue(
+                Collections.singletonMap("a", AttributeValue.fromB(SdkBytes.fromUtf8String("x")))));
   }
 
   // An AttributeValue built with no member set has no Dafny counterpart; it fails the write like
   // a binary does instead of being skipped.
   @Test
   void getValueRejectsAnAttributeValueWithNoMemberSet() {
-    VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
-      "v",
-      Collections.singletonList(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()))
-    );
-    InvalidItemException thrown = assertThrowsExactly(
-      InvalidItemException.class,
-      () -> field.getValue(Collections.singletonMap("a", AttributeValue.builder().build()))
-    );
+    VirtualFieldEvaluator field =
+        VirtualFieldEvaluator.create(
+            "v",
+            Collections.singletonList(
+                new VirtualFieldEvaluator.Part(
+                    TerminalLocation.make("a"), Collections.emptyList())));
+    InvalidItemException thrown =
+        assertThrowsExactly(
+            InvalidItemException.class,
+            () -> field.getValue(Collections.singletonMap("a", AttributeValue.builder().build())));
     assertEquals("Can't convert an attribute of unknown type to string.", thrown.getMessage());
   }
 
   // The remaining kinds TermLoc.dfy AttrValueToString can't convert.
   @Test
   void getValueRejectsSetsAndMaps() {
-    VirtualFieldEvaluator field = VirtualFieldEvaluator.create(
-      "v",
-      Collections.singletonList(new VirtualFieldEvaluator.Part(TerminalLocation.make("a"), Collections.emptyList()))
-    );
-    List<AttributeValue> unconvertible = Arrays.asList(
-      AttributeValue.fromSs(Collections.singletonList("x")),
-      AttributeValue.fromNs(Collections.singletonList("1")),
-      AttributeValue.fromBs(Collections.singletonList(SdkBytes.fromUtf8String("x"))),
-      AttributeValue.fromM(Collections.singletonMap("k", AttributeValue.fromS("x")))
-    );
+    VirtualFieldEvaluator field =
+        VirtualFieldEvaluator.create(
+            "v",
+            Collections.singletonList(
+                new VirtualFieldEvaluator.Part(
+                    TerminalLocation.make("a"), Collections.emptyList())));
+    List<AttributeValue> unconvertible =
+        Arrays.asList(
+            AttributeValue.fromSs(Collections.singletonList("x")),
+            AttributeValue.fromNs(Collections.singletonList("1")),
+            AttributeValue.fromBs(Collections.singletonList(SdkBytes.fromUtf8String("x"))),
+            AttributeValue.fromM(Collections.singletonMap("k", AttributeValue.fromS("x"))));
     for (AttributeValue value : unconvertible) {
       assertThrowsExactly(
-        InvalidItemException.class,
-        () -> field.getValue(Collections.singletonMap("a", value)),
-        value.type().toString()
-      );
+          InvalidItemException.class,
+          () -> field.getValue(Collections.singletonMap("a", value)),
+          value.type().toString());
     }
   }
 
   // Dafny's positions are unbounded, so the most negative int is beyond any string's length.
   @Test
   void theMostNegativeIntIsBeyondEveryString() {
-    assertEquals("", VirtualTransforms.apply(new VirtualTransform.Prefix(Integer.MIN_VALUE), "hello"));
-    assertEquals("", VirtualTransforms.apply(new VirtualTransform.Suffix(Integer.MIN_VALUE), "hello"));
-    assertEquals("", VirtualTransforms.apply(new VirtualTransform.Segment('.', Integer.MIN_VALUE), "a.b"));
+    assertEquals(
+        "", VirtualTransforms.apply(new VirtualTransform.Prefix(Integer.MIN_VALUE), "hello"));
+    assertEquals(
+        "", VirtualTransforms.apply(new VirtualTransform.Suffix(Integer.MIN_VALUE), "hello"));
+    assertEquals(
+        "", VirtualTransforms.apply(new VirtualTransform.Segment('.', Integer.MIN_VALUE), "a.b"));
   }
 }

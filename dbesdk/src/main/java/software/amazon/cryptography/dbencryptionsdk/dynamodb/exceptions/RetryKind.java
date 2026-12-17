@@ -8,8 +8,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
  */
 public enum RetryKind {
   /**
-   * A service, or a component such as a keyring, asked the caller to slow down. Retry with
-   * backoff.
+   * A service, or a component such as a keyring, asked the caller to slow down. Retry with backoff.
    */
   THROTTLING,
   /**

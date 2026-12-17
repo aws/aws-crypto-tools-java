@@ -10,8 +10,8 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Beacon;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.BeaconVersion;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.ExpressionTokenizer.Token;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.MaybeKeyId;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.QueryCount;
 
@@ -24,21 +24,20 @@ final class BeaconKeyIds {
   private BeaconKeyIds() {}
 
   /**
-   * The tenant a Query or Scan names: each {@code S} value compared with {@code beaconKeyField},
-   * or found in a compound beacon's signed part over it, in the key condition and then the filter.
+   * The tenant a Query or Scan names: each {@code S} value compared with {@code beaconKeyField}, or
+   * found in a compound beacon's signed part over it, in the key condition and then the filter.
    * None gives {@link MaybeKeyId.ShouldHave}: only a beacon that needs a key then fails.
    *
-   * @throws UnsupportedRequestException if an expression uses a value the values don't hold, or
-   *     the request names more than one tenant
+   * @throws UnsupportedRequestException if an expression uses a value the values don't hold, or the
+   *     request names more than one tenant
    */
   static MaybeKeyId forQuery(
-    BeaconVersion beacons,
-    String beaconKeyField,
-    String keyExpression,
-    String filterExpression,
-    Map<String, AttributeValue> values,
-    Map<String, String> names
-  ) {
+      BeaconVersion beacons,
+      String beaconKeyField,
+      String keyExpression,
+      String filterExpression,
+      Map<String, AttributeValue> values,
+      Map<String, String> names) {
     if (values == null) {
       return new MaybeKeyId.ShouldHave();
     }
@@ -51,22 +50,20 @@ final class BeaconKeyIds {
     if (found.size() > 1) {
       // The values are tenant IDs, which can be the table's partition key values, so the message
       // leaves them out.
-      throw UnsupportedRequestException
-        .builder()
-        .message("Multiple values found for " + beaconKeyField + " in query.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Multiple values found for " + beaconKeyField + " in query.")
+          .build();
     }
     return new MaybeKeyId.Explicit(found.get(0));
   }
 
   private static void collect(
-    BeaconVersion beacons,
-    String beaconKeyField,
-    String expression,
-    Map<String, AttributeValue> values,
-    Map<String, String> names,
-    List<String> found
-  ) {
+      BeaconVersion beacons,
+      String beaconKeyField,
+      String expression,
+      Map<String, AttributeValue> values,
+      Map<String, String> names,
+      List<String> found) {
     if (expression == null) {
       return;
     }
@@ -78,10 +75,9 @@ final class BeaconKeyIds {
       Token.Value value = (Token.Value) tokens.get(position);
       AttributeValue compared = values.get(value.text());
       if (compared == null) {
-        throw UnsupportedRequestException
-          .builder()
-          .message(value.text() + " not found in ExpressionAttributeValueMap")
-          .build();
+        throw UnsupportedRequestException.builder()
+            .message(value.text() + " not found in ExpressionAttributeValueMap")
+            .build();
       }
       if (compared.type() != AttributeValue.Type.S) {
         continue;
@@ -90,7 +86,8 @@ final class BeaconKeyIds {
       if (attribute == null) {
         continue;
       }
-      Optional<String> keyId = keyIdFrom(beacons, beaconKeyField, attribute.text(), compared.s(), names);
+      Optional<String> keyId =
+          keyIdFrom(beacons, beaconKeyField, attribute.text(), compared.s(), names);
       if (keyId.isPresent() && !found.contains(keyId.get())) {
         found.add(keyId.get());
       }
@@ -100,12 +97,11 @@ final class BeaconKeyIds {
   // FilterExpr.dfy KeyIdFromAttr: the field compared directly (its name resolved through the
   // names map), or a compound beacon looked up by the token as written.
   private static Optional<String> keyIdFrom(
-    BeaconVersion beacons,
-    String beaconKeyField,
-    String attribute,
-    String value,
-    Map<String, String> names
-  ) {
+      BeaconVersion beacons,
+      String beaconKeyField,
+      String attribute,
+      String value,
+      Map<String, String> names) {
     String name = names != null ? names.getOrDefault(attribute, attribute) : attribute;
     if (beaconKeyField.equals(name)) {
       return Optional.of(value);

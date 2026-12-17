@@ -8,10 +8,10 @@ import java.util.Objects;
 import java.util.TreeSet;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
-import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.EncryptedDataKey;
 import software.amazon.cryptography.materialproviders.EncryptionContext;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
  * What an encrypted item's header says, as the item encryptor wrote it on encrypt or read it on
@@ -28,21 +28,18 @@ public final class ParsedHeader {
   private final Map<String, AttributeValue> selectorContext;
 
   private ParsedHeader(Builder builder) {
-    this.signedAttributeActions = ImmutableCopies.map(
-      Objects.requireNonNull(builder.signedAttributeActions, "signedAttributeActions")
-    );
+    this.signedAttributeActions =
+        ImmutableCopies.map(
+            Objects.requireNonNull(builder.signedAttributeActions, "signedAttributeActions"));
     this.algorithmSuite = Objects.requireNonNull(builder.algorithmSuite, "algorithmSuite");
-    this.encryptedDataKeys = ImmutableCopies.list(
-      Objects.requireNonNull(builder.encryptedDataKeys, "encryptedDataKeys")
-    );
-    this.storedEncryptionContext = Objects.requireNonNull(
-      builder.storedEncryptionContext,
-      "storedEncryptionContext"
-    );
+    this.encryptedDataKeys =
+        ImmutableCopies.list(
+            Objects.requireNonNull(builder.encryptedDataKeys, "encryptedDataKeys"));
+    this.storedEncryptionContext =
+        Objects.requireNonNull(builder.storedEncryptionContext, "storedEncryptionContext");
     this.encryptionContext = Objects.requireNonNull(builder.encryptionContext, "encryptionContext");
-    this.selectorContext = ImmutableCopies.map(
-      Objects.requireNonNull(builder.selectorContext, "selectorContext")
-    );
+    this.selectorContext =
+        ImmutableCopies.map(Objects.requireNonNull(builder.selectorContext, "selectorContext"));
   }
 
   /** A builder with no fields set; every field is required. */
@@ -53,12 +50,12 @@ public final class ParsedHeader {
   /** A builder holding this header's values. */
   public Builder toBuilder() {
     return new Builder()
-      .signedAttributeActions(signedAttributeActions)
-      .algorithmSuite(algorithmSuite)
-      .encryptedDataKeys(encryptedDataKeys)
-      .storedEncryptionContext(storedEncryptionContext)
-      .encryptionContext(encryptionContext)
-      .selectorContext(selectorContext);
+        .signedAttributeActions(signedAttributeActions)
+        .algorithmSuite(algorithmSuite)
+        .encryptedDataKeys(encryptedDataKeys)
+        .storedEncryptionContext(storedEncryptionContext)
+        .encryptionContext(encryptionContext)
+        .selectorContext(selectorContext);
   }
 
   /**
@@ -93,9 +90,9 @@ public final class ParsedHeader {
   }
 
   /**
-   * The encryption context as a branch key ID supplier sees it: the item's primary key, and, for
-   * an item whose context has signAndIncludeInEncryptionContext attributes, those attributes and
-   * the {@code aws_dbe_table_name}, {@code aws_dbe_partition_name} and {@code aws_dbe_sort_name}
+   * The encryption context as a branch key ID supplier sees it: the item's primary key, and, for an
+   * item whose context has signAndIncludeInEncryptionContext attributes, those attributes and the
+   * {@code aws_dbe_table_name}, {@code aws_dbe_partition_name} and {@code aws_dbe_sort_name}
    * entries.
    */
   public Map<String, AttributeValue> selectorContext() {
@@ -111,39 +108,34 @@ public final class ParsedHeader {
       return false;
     }
     ParsedHeader other = (ParsedHeader) o;
-    return (
-      signedAttributeActions.equals(other.signedAttributeActions) &&
-      algorithmSuite == other.algorithmSuite &&
-      encryptedDataKeys.equals(other.encryptedDataKeys) &&
-      Objects.equals(storedEncryptionContext, other.storedEncryptionContext) &&
-      Objects.equals(encryptionContext, other.encryptionContext) &&
-      selectorContext.equals(other.selectorContext)
-    );
+    return (signedAttributeActions.equals(other.signedAttributeActions)
+        && algorithmSuite == other.algorithmSuite
+        && encryptedDataKeys.equals(other.encryptedDataKeys)
+        && Objects.equals(storedEncryptionContext, other.storedEncryptionContext)
+        && Objects.equals(encryptionContext, other.encryptionContext)
+        && selectorContext.equals(other.selectorContext));
   }
 
   @Override
   public int hashCode() {
     return Objects.hash(
-      signedAttributeActions,
-      algorithmSuite,
-      encryptedDataKeys,
-      storedEncryptionContext,
-      encryptionContext,
-      selectorContext
-    );
+        signedAttributeActions,
+        algorithmSuite,
+        encryptedDataKeys,
+        storedEncryptionContext,
+        encryptionContext,
+        selectorContext);
   }
 
   @Override
   public String toString() {
-    return (
-      "ParsedHeader(algorithmSuite=" +
-      algorithmSuite +
-      ", encryptedDataKeys=" +
-      encryptedDataKeys.size() +
-      ", signedAttributes=" +
-      new TreeSet<>(signedAttributeActions.keySet()) +
-      ")"
-    );
+    return ("ParsedHeader(algorithmSuite="
+        + algorithmSuite
+        + ", encryptedDataKeys="
+        + encryptedDataKeys.size()
+        + ", signedAttributes="
+        + new TreeSet<>(signedAttributeActions.keySet())
+        + ")");
   }
 
   /** Builds a {@link ParsedHeader}. */
@@ -188,7 +180,9 @@ public final class ParsedHeader {
       return this;
     }
 
-    /** @throws NullPointerException if a field is unset */
+    /**
+     * @throws NullPointerException if a field is unset
+     */
     public ParsedHeader build() {
       return new ParsedHeader(this);
     }

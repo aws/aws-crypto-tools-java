@@ -5,9 +5,9 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 
 /**
- * The source of beacon HMAC keys for a beacon version (Dafny {@code KeySource.getKeyMap}).
- * Either keys configured directly ({@link LiteralBeaconKeyProvider}) or keys retrieved from a
- * key store and cached ({@link KeyStoreBeaconKeyProvider}).
+ * The source of beacon HMAC keys for a beacon version (Dafny {@code KeySource.getKeyMap}). Either
+ * keys configured directly ({@link LiteralBeaconKeyProvider}) or keys retrieved from a key store
+ * and cached ({@link KeyStoreBeaconKeyProvider}).
  */
 public abstract class BeaconKeyProvider {
   // Package-private: the subtypes in this package are the only ones.

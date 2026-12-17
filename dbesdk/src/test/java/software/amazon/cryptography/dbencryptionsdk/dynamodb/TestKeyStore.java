@@ -24,10 +24,7 @@ public final class TestKeyStore implements KeyStore {
   private int beaconKeyReads;
 
   private TestKeyStore(
-    byte[] beaconKey,
-    RuntimeException beaconKeyFailure,
-    RuntimeException keyStoreInfoFailure
-  ) {
+      byte[] beaconKey, RuntimeException beaconKeyFailure, RuntimeException keyStoreInfoFailure) {
     this.beaconKey = beaconKey;
     this.beaconKeyFailure = beaconKeyFailure;
     this.keyStoreInfoFailure = keyStoreInfoFailure;
@@ -54,17 +51,14 @@ public final class TestKeyStore implements KeyStore {
     if (beaconKeyFailure != null) {
       throw beaconKeyFailure;
     }
-    return GetBeaconKeyResponse
-      .builder()
-      .beaconKeyMaterials(
-        BeaconKeyMaterials
-          .builder()
-          .beaconKeyIdentifier(request.branchKeyId())
-          .encryptionContext(EncryptionContext.empty())
-          .beaconKey(beaconKey)
-          .build()
-      )
-      .build();
+    return GetBeaconKeyResponse.builder()
+        .beaconKeyMaterials(
+            BeaconKeyMaterials.builder()
+                .beaconKeyIdentifier(request.branchKeyId())
+                .encryptionContext(EncryptionContext.empty())
+                .beaconKey(beaconKey)
+                .build())
+        .build();
   }
 
   /** How many times a beacon key was read. */
@@ -77,13 +71,12 @@ public final class TestKeyStore implements KeyStore {
     if (keyStoreInfoFailure != null) {
       throw keyStoreInfoFailure;
     }
-    return GetKeyStoreInfoResponse
-      .builder()
-      .keyStoreId("id")
-      .keyStoreName("table")
-      .logicalKeyStoreName("logical")
-      .kmsConfiguration(KmsConfiguration.kmsKeyArn("arn:aws:kms:us-west-2:111122223333:key/k"))
-      .build();
+    return GetKeyStoreInfoResponse.builder()
+        .keyStoreId("id")
+        .keyStoreName("table")
+        .logicalKeyStoreName("logical")
+        .kmsConfiguration(KmsConfiguration.kmsKeyArn("arn:aws:kms:us-west-2:111122223333:key/k"))
+        .build();
   }
 
   @Override

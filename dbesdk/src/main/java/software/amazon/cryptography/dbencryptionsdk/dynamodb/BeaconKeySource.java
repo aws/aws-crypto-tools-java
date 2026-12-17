@@ -38,12 +38,12 @@ public final class BeaconKeySource {
 
   /**
    * One beacon key per tenant, for a table whose items each belong to one tenant. The table's
-   * keyring must be a hierarchical keyring, so each item has one data key; an item's beacons use the
-   * beacon key with the ID of the branch key that wraps it. A Query or Scan names its tenant by
+   * keyring must be a hierarchical keyring, so each item has one data key; an item's beacons use
+   * the beacon key with the ID of the branch key that wraps it. A Query or Scan names its tenant by
    * comparing {@code beaconKeyFieldName} with the tenant's beacon key ID, directly or through a
-   * compound beacon's signed part. A search that names two tenants is rejected; a search that
-   * names none is rejected if it needs a beacon key. Results from other tenants' branch keys are
-   * left out.
+   * compound beacon's signed part. A search that names two tenants is rejected; a search that names
+   * none is rejected if it needs a beacon key. Results from other tenants' branch keys are left
+   * out.
    *
    * <p>{@code beaconKeyFieldName} is an attribute name. When the schema signs it, it is written
    * with the item; otherwise it is removed from the item before writing. It must not be {@code
@@ -102,13 +102,11 @@ public final class BeaconKeySource {
       return false;
     }
     BeaconKeySource other = (BeaconKeySource) o;
-    return (
-      Objects.equals(beaconKeyId, other.beaconKeyId) &&
-      Objects.equals(beaconKeyFieldName, other.beaconKeyFieldName) &&
-      cacheTtl.equals(other.cacheTtl) &&
-      cache == other.cache &&
-      Objects.equals(partitionId, other.partitionId)
-    );
+    return (Objects.equals(beaconKeyId, other.beaconKeyId)
+        && Objects.equals(beaconKeyFieldName, other.beaconKeyFieldName)
+        && cacheTtl.equals(other.cacheTtl)
+        && cache == other.cache
+        && Objects.equals(partitionId, other.partitionId));
   }
 
   @Override
@@ -125,14 +123,13 @@ public final class BeaconKeySource {
   /** Names the cache by its class. */
   @Override
   public String toString() {
-    return ModelToString
-      .of("BeaconKeySource")
-      .add("beaconKeyId", beaconKeyId)
-      .add("beaconKeyFieldName", beaconKeyFieldName)
-      .add("cacheTtl", cacheTtl)
-      .addComponent("cache", cache)
-      .add("partitionId", partitionId)
-      .build();
+    return ModelToString.of("BeaconKeySource")
+        .add("beaconKeyId", beaconKeyId)
+        .add("beaconKeyFieldName", beaconKeyFieldName)
+        .add("cacheTtl", cacheTtl)
+        .addComponent("cache", cache)
+        .add("partitionId", partitionId)
+        .build();
   }
 
   /** Builds a {@link BeaconKeySource}; the cache TTL is required. */
@@ -159,9 +156,9 @@ public final class BeaconKeySource {
     }
 
     /**
-     * The cache to keep beacon keys in, such as one shared with other tables or with a
-     * hierarchical keyring. When unset, the table gets its own cache: one entry for a single
-     * beacon key, 1000 for multiple beacon keys.
+     * The cache to keep beacon keys in, such as one shared with other tables or with a hierarchical
+     * keyring. When unset, the table gets its own cache: one entry for a single beacon key, 1000
+     * for multiple beacon keys.
      */
     public Builder cache(CryptographicMaterialsCache cache) {
       this.cache = cache;
@@ -183,13 +180,17 @@ public final class BeaconKeySource {
      */
     public BeaconKeySource build() {
       Required.value(cacheTtl, "cacheTtl");
-      if (cacheTtl.getNano() != 0 || cacheTtl.getSeconds() < 1 || cacheTtl.getSeconds() > Integer.MAX_VALUE) {
-        throw InvalidConfigurationException
-          .builder()
-          .message(
-            "Beacon cacheTtl is " + cacheTtl + "; it must be whole seconds, from 1 to " + Integer.MAX_VALUE + "."
-          )
-          .build();
+      if (cacheTtl.getNano() != 0
+          || cacheTtl.getSeconds() < 1
+          || cacheTtl.getSeconds() > Integer.MAX_VALUE) {
+        throw InvalidConfigurationException.builder()
+            .message(
+                "Beacon cacheTtl is "
+                    + cacheTtl
+                    + "; it must be whole seconds, from 1 to "
+                    + Integer.MAX_VALUE
+                    + ".")
+            .build();
       }
       return new BeaconKeySource(this);
     }

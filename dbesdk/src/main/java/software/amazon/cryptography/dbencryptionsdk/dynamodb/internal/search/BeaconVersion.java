@@ -16,23 +16,24 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidI
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
- * A beacon version's write-path assembly (SearchInfo.dfy {@code BeaconVersion}): given an
- * item and the derived per-beacon HMAC keys, produce the beacon attributes to add to the
- * item. The version holds its beacons (standard and compound) and virtual fields together,
- * and emits them in two passes mirroring the Dafny source:
+ * A beacon version's write-path assembly (SearchInfo.dfy {@code BeaconVersion}): given an item and
+ * the derived per-beacon HMAC keys, produce the beacon attributes to add to the item. The version
+ * holds its beacons (standard and compound) and virtual fields together, and emits them in two
+ * passes mirroring the Dafny source:
+ *
  * <ul>
- *   <li>{@link #generateSignedBeacons} — the fully-signed compound beacons, computed from
- *       plaintext part values and signed into the item <em>before</em> encryption, each as
- *       attribute {@code <name>} ({@code GenerateSignedBeacons}).
- *   <li>{@link #generateEncryptedBeacons} — the standard beacons and the compound beacons
- *       with an encrypted part, written <em>after</em> encryption, each as
- *       {@code aws_dbe_b_<name>} ({@code GenerateEncryptedBeacons}).
+ *   <li>{@link #generateSignedBeacons} — the fully-signed compound beacons, computed from plaintext
+ *       part values and signed into the item <em>before</em> encryption, each as attribute {@code
+ *       <name>} ({@code GenerateSignedBeacons}).
+ *   <li>{@link #generateEncryptedBeacons} — the standard beacons and the compound beacons with an
+ *       encrypted part, written <em>after</em> encryption, each as {@code aws_dbe_b_<name>} ({@code
+ *       GenerateEncryptedBeacons}).
  * </ul>
  *
- * <p>The HMAC-key map is an input (derived by {@link BeaconKeyDerivation} from the beacon
- * key the MPL key store returns); retrieving that key and merging these attributes into the
- * item is the {@link software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.SearchInfo}
- * seam, not this class.
+ * <p>The HMAC-key map is an input (derived by {@link BeaconKeyDerivation} from the beacon key the
+ * MPL key store returns); retrieving that key and merging these attributes into the item is the
+ * {@link software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.SearchInfo} seam, not
+ * this class.
  */
 public final class BeaconVersion {
 
@@ -54,12 +55,11 @@ public final class BeaconVersion {
   private final List<CompoundBeaconAssembler> compoundBeaconsByName;
 
   private BeaconVersion(
-    List<Beacon> beacons,
-    Map<String, Beacon> beaconsByName,
-    Map<String, VirtualFieldEvaluator> virtualFields,
-    List<String> standardBeaconNames,
-    Set<String> encryptedFields
-  ) {
+      List<Beacon> beacons,
+      Map<String, Beacon> beaconsByName,
+      Map<String, VirtualFieldEvaluator> virtualFields,
+      List<String> standardBeaconNames,
+      Set<String> encryptedFields) {
     this.beacons = beacons;
     this.beaconsByName = beaconsByName;
     this.virtualFields = virtualFields;
@@ -80,8 +80,8 @@ public final class BeaconVersion {
   }
 
   /**
-   * Build a beacon version from standard beacons only — no compound beacons or virtual
-   * fields. Convenience for the standard-beacon write path.
+   * Build a beacon version from standard beacons only — no compound beacons or virtual fields.
+   * Convenience for the standard-beacon write path.
    *
    * @throws InvalidConfigurationException if two beacons share a name
    */
@@ -94,40 +94,36 @@ public final class BeaconVersion {
   }
 
   /**
-   * Build a beacon version from its full set of beacons (standard and compound) and the
-   * virtual fields they may read.
+   * Build a beacon version from its full set of beacons (standard and compound) and the virtual
+   * fields they may read.
    *
    * @throws InvalidConfigurationException if two beacons share a name (ConfigToInfo: "Duplicate ...
    *     name")
    */
   public static BeaconVersion create(
-    List<Beacon> beacons,
-    Map<String, VirtualFieldEvaluator> virtualFields
-  ) {
+      List<Beacon> beacons, Map<String, VirtualFieldEvaluator> virtualFields) {
     return create(beacons, virtualFields, Collections.emptySet());
   }
 
   /**
-   * Build a beacon version with its beacons, virtual fields, and every encrypted
-   * (ENCRYPT_AND_SIGN) field name, so the query rewrite can reject a query that references an
-   * encrypted field with no beacon, and require a partition for one that does.
+   * Build a beacon version with its beacons, virtual fields, and every encrypted (ENCRYPT_AND_SIGN)
+   * field name, so the query rewrite can reject a query that references an encrypted field with no
+   * beacon, and require a partition for one that does.
    *
    * @throws InvalidConfigurationException if two beacons share a name (ConfigToInfo: "Duplicate ...
    *     name")
    */
   public static BeaconVersion create(
-    List<Beacon> beacons,
-    Map<String, VirtualFieldEvaluator> virtualFields,
-    Set<String> encryptedFields
-  ) {
+      List<Beacon> beacons,
+      Map<String, VirtualFieldEvaluator> virtualFields,
+      Set<String> encryptedFields) {
     List<String> standardNames = new ArrayList<>();
     Map<String, Beacon> byName = new LinkedHashMap<>();
     for (Beacon beacon : beacons) {
       if (byName.containsKey(beacon.name())) {
-        throw InvalidConfigurationException
-          .builder()
-          .message("Duplicate beacon name : " + beacon.name())
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message("Duplicate beacon name : " + beacon.name())
+            .build();
       }
       byName.put(beacon.name(), beacon);
       if (beacon instanceof Beacon.Standard) {
@@ -135,12 +131,11 @@ public final class BeaconVersion {
       }
     }
     return new BeaconVersion(
-      ImmutableCopies.list(beacons),
-      ImmutableCopies.map(byName),
-      ImmutableCopies.map(virtualFields),
-      ImmutableCopies.list(standardNames),
-      ImmutableCopies.set(encryptedFields)
-    );
+        ImmutableCopies.list(beacons),
+        ImmutableCopies.map(byName),
+        ImmutableCopies.map(virtualFields),
+        ImmutableCopies.list(standardNames),
+        ImmutableCopies.set(encryptedFields));
   }
 
   /** Whether {@code field} names a configured beacon (SearchInfo.dfy {@code IsBeacon}). */
@@ -159,20 +154,19 @@ public final class BeaconVersion {
   }
 
   /**
-   * The standard-beacon names whose HMAC keys must be derived for this version. A compound
-   * beacon's encrypted part reuses the key of the standard beacon it references, which is
-   * itself a configured standard beacon, so this list covers every key needed.
+   * The standard-beacon names whose HMAC keys must be derived for this version. A compound beacon's
+   * encrypted part reuses the key of the standard beacon it references, which is itself a
+   * configured standard beacon, so this list covers every key needed.
    */
   public List<String> beaconNames() {
     return standardBeaconNames;
   }
 
   /**
-   * The names of the signed (non-encrypted) beacons — the fully-signed compound beacons,
-   * which {@code addSignedBeacons} writes before encryption as attribute {@code <name>}
-   * (SearchInfo.dfy {@code ListSignedBeacons}). Each must be configured SIGN_ONLY on the
-   * item encryptor so {@code EncryptItem} authenticates it (transforms Index.dfy
-   * {@code AddSignedBeaconActions}).
+   * The names of the signed (non-encrypted) beacons — the fully-signed compound beacons, which
+   * {@code addSignedBeacons} writes before encryption as attribute {@code <name>} (SearchInfo.dfy
+   * {@code ListSignedBeacons}). Each must be configured SIGN_ONLY on the item encryptor so {@code
+   * EncryptItem} authenticates it (transforms Index.dfy {@code AddSignedBeaconActions}).
    */
   public List<String> listSignedBeacons() {
     List<String> names = new ArrayList<>();
@@ -185,52 +179,45 @@ public final class BeaconVersion {
   }
 
   /**
-   * The signed beacons for an item, each as attribute {@code <name>}: the fully-signed
-   * compound beacons, from plaintext part values. Signed into the item before encryption.
+   * The signed beacons for an item, each as attribute {@code <name>}: the fully-signed compound
+   * beacons, from plaintext part values. Signed into the item before encryption.
    */
   public Map<String, AttributeValue> generateSignedBeacons(
-    Map<String, AttributeValue> item,
-    int partition
-  ) {
+      Map<String, AttributeValue> item, int partition) {
     return generate(item, null, Kind.SIGNED, partition);
   }
 
   /**
-   * The encrypted beacons for an item, each as {@code aws_dbe_b_<name>}: the standard
-   * beacons and the compound beacons with an encrypted part. Added after encryption.
+   * The encrypted beacons for an item, each as {@code aws_dbe_b_<name>}: the standard beacons and
+   * the compound beacons with an encrypted part. Added after encryption.
    *
    * @param hmacKeys beacon name -&gt; per-beacon HMAC key ({@link BeaconKeyDerivation})
    * @throws InternalException if a required HMAC key is missing from {@code hmacKeys}
    */
   public Map<String, AttributeValue> generateEncryptedBeacons(
-    Map<String, AttributeValue> item,
-    Map<String, byte[]> hmacKeys,
-    int partition
-  ) {
+      Map<String, AttributeValue> item, Map<String, byte[]> hmacKeys, int partition) {
     return generate(item, hmacKeys, Kind.ENCRYPTED, partition);
   }
 
   /**
-   * The "plain" beacons for an item — every beacon, signed and encrypted alike, computed
-   * keyless and stored under its {@code beaconName()} (SearchInfo.dfy
-   * {@code GeneratePlainBeacons} = {@code GenerateBeacons2(.., DontUseKeys, AnyBeacon, ..)}).
+   * The "plain" beacons for an item — every beacon, signed and encrypted alike, computed keyless
+   * and stored under its {@code beaconName()} (SearchInfo.dfy {@code GeneratePlainBeacons} = {@code
+   * GenerateBeacons2(.., DontUseKeys, AnyBeacon, ..)}).
    *
-   * <p>These are not written to the item; the read-path output filter recomputes them from
-   * each decrypted item and evaluates the beaconized query against {@code item + these}.
-   * Keyless here means plaintext (not hashed): the query's compared values are left
-   * plaintext under {@code DontUseKeys} too, so the re-filter reproduces the original
-   * plaintext comparison and removes the beacon query's false positives.
+   * <p>These are not written to the item; the read-path output filter recomputes them from each
+   * decrypted item and evaluates the beaconized query against {@code item + these}. Keyless here
+   * means plaintext (not hashed): the query's compared values are left plaintext under {@code
+   * DontUseKeys} too, so the re-filter reproduces the original plaintext comparison and removes the
+   * beacon query's false positives.
    */
   public Map<String, AttributeValue> generatePlainBeacons(
-    Map<String, AttributeValue> item,
-    int partition
-  ) {
+      Map<String, AttributeValue> item, int partition) {
     return generate(item, null, Kind.ANY, partition);
   }
 
   /**
-   * Every virtual field's value for an item, by field name (DDBSupport.dfy
-   * {@code GetVirtualFields}). A field whose value is absent is left out.
+   * Every virtual field's value for an item, by field name (DDBSupport.dfy {@code
+   * GetVirtualFields}). A field whose value is absent is left out.
    *
    * @throws InvalidItemException if a field's part location holds a binary, a set, a list or a map
    */
@@ -243,22 +230,19 @@ public final class BeaconVersion {
   }
 
   /**
-   * Every compound beacon's plaintext value for an item, by beacon name (DDBSupport.dfy
-   * {@code GetCompoundBeacons}, which calls {@code getNaked}): each part contributes its prefix
-   * and plaintext, encrypted parts included. A beacon no constructor can build is left out.
+   * Every compound beacon's plaintext value for an item, by beacon name (DDBSupport.dfy {@code
+   * GetCompoundBeacons}, which calls {@code getNaked}): each part contributes its prefix and
+   * plaintext, encrypted parts included. A beacon no constructor can build is left out.
    *
-   * @throws InvalidItemException if a part's value contains the beacon's split character, or a part's
-   *     location holds a binary, a set, a list or a map
+   * @throws InvalidItemException if a part's value contains the beacon's split character, or a
+   *     part's location holds a binary, a set, a list or a map
    */
-  public Map<String, String> compoundBeaconValues(
-    Map<String, AttributeValue> item,
-    int partition
-  ) {
+  public Map<String, String> compoundBeaconValues(Map<String, AttributeValue> item, int partition) {
     Map<String, String> values = new LinkedHashMap<>();
     for (CompoundBeaconAssembler beacon : compoundBeaconsByName) {
       beacon
-        .getValue(item, virtualFields, null, partition)
-        .ifPresent(value -> values.put(beacon.name(), value));
+          .getValue(item, virtualFields, null, partition)
+          .ifPresent(value -> values.put(beacon.name(), value));
     }
     return Collections.unmodifiableMap(values);
   }
@@ -274,19 +258,15 @@ public final class BeaconVersion {
   // whose value is present, add beaconName -> value. A null key map yields the keyless
   // (plaintext) value; a key map yields the keyed value.
   private Map<String, AttributeValue> generate(
-    Map<String, AttributeValue> item,
-    Map<String, byte[]> hmacKeys,
-    Kind kind,
-    int partition
-  ) {
+      Map<String, AttributeValue> item, Map<String, byte[]> hmacKeys, Kind kind, int partition) {
     Map<String, AttributeValue> result = new LinkedHashMap<>();
     for (Beacon beacon : beacons) {
       if (!kindMatches(kind, beacon) || beacon.isPartOnly()) {
         continue;
       }
       beacon
-        .attributeHash(item, virtualFields, hmacKeys, partition)
-        .ifPresent(value -> result.put(beacon.beaconName(), value));
+          .attributeHash(item, virtualFields, hmacKeys, partition)
+          .ifPresent(value -> result.put(beacon.beaconName(), value));
     }
     return result;
   }

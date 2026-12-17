@@ -18,7 +18,8 @@ public final class CompoundBeaconConstructorPart {
   private final SignedPart signedPart;
   private final boolean required;
 
-  private CompoundBeaconConstructorPart(EncryptedPart encryptedPart, SignedPart signedPart, boolean required) {
+  private CompoundBeaconConstructorPart(
+      EncryptedPart encryptedPart, SignedPart signedPart, boolean required) {
     this.encryptedPart = encryptedPart;
     this.signedPart = signedPart;
     this.required = required;
@@ -74,11 +75,9 @@ public final class CompoundBeaconConstructorPart {
       return false;
     }
     CompoundBeaconConstructorPart other = (CompoundBeaconConstructorPart) o;
-    return (
-      Objects.equals(encryptedPart, other.encryptedPart) &&
-      Objects.equals(signedPart, other.signedPart) &&
-      required == other.required
-    );
+    return (Objects.equals(encryptedPart, other.encryptedPart)
+        && Objects.equals(signedPart, other.signedPart)
+        && required == other.required);
   }
 
   @Override
@@ -92,11 +91,10 @@ public final class CompoundBeaconConstructorPart {
 
   @Override
   public String toString() {
-    return ModelToString
-      .of("CompoundBeaconConstructorPart")
-      .add("encryptedPart", encryptedPart)
-      .add("signedPart", signedPart)
-      .add("required", required)
-      .build();
+    return ModelToString.of("CompoundBeaconConstructorPart")
+        .add("encryptedPart", encryptedPart)
+        .add("signedPart", signedPart)
+        .add("required", required)
+        .build();
   }
 }

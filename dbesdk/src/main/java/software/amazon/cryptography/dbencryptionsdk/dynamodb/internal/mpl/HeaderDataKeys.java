@@ -11,14 +11,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
-import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
-import software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey;
-import software.amazon.cryptography.structuredencryption.wire.Header;
-import software.amazon.cryptography.structuredencryption.wire.PartialHeader;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.internal.EdkWrapping;
+import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
+import software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey;
+import software.amazon.cryptography.structuredencryption.wire.Header;
+import software.amazon.cryptography.structuredencryption.wire.PartialHeader;
 
 /**
  * Not public API. Reads what a header says about its encrypted data keys, as Dafny's
@@ -26,7 +26,9 @@ import software.amazon.cryptography.materialproviders.internal.EdkWrapping;
  */
 public final class HeaderDataKeys {
 
-  /** One encrypted data key's provider ID and, for the AWS KMS keyrings, its key; null when absent. */
+  /**
+   * One encrypted data key's provider ID and, for the AWS KMS keyrings, its key; null when absent.
+   */
   public static final class Described {
     private final String keyProviderId;
     private final String keyProviderInfo;
@@ -59,7 +61,9 @@ public final class HeaderDataKeys {
         return false;
       }
       Described that = (Described) other;
-      return Objects.equals(keyProviderId, that.keyProviderId) && Objects.equals(keyProviderInfo, that.keyProviderInfo) && Objects.equals(branchKeyVersion, that.branchKeyVersion);
+      return Objects.equals(keyProviderId, that.keyProviderId)
+          && Objects.equals(keyProviderInfo, that.keyProviderInfo)
+          && Objects.equals(branchKeyVersion, that.branchKeyVersion);
     }
 
     @Override
@@ -69,7 +73,13 @@ public final class HeaderDataKeys {
 
     @Override
     public String toString() {
-      return "Described[keyProviderId=" + keyProviderId + ", keyProviderInfo=" + keyProviderInfo + ", branchKeyVersion=" + branchKeyVersion + "]";
+      return "Described[keyProviderId="
+          + keyProviderId
+          + ", keyProviderInfo="
+          + keyProviderInfo
+          + ", branchKeyVersion="
+          + branchKeyVersion
+          + "]";
     }
   }
 
@@ -90,9 +100,11 @@ public final class HeaderDataKeys {
     } catch (StructuredEncryptionException e) {
       throw MplFailures.fromStructuredEncryption(e);
     }
-    AlgorithmSuite suite = parsed.flavor() == 0
-      ? DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384
-      : DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384;
+    AlgorithmSuite suite =
+        parsed.flavor() == 0
+            ? DbeAlgorithmSuite.ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_SYMSIG_HMAC_SHA384
+            : DbeAlgorithmSuite
+                .ALG_AES_256_GCM_HKDF_SHA512_COMMIT_KEY_ECDSA_P384_SYMSIG_HMAC_SHA384;
     List<Described> described = new ArrayList<>(parsed.dataKeys().size());
     for (EncryptedDataKey dataKey : parsed.dataKeys()) {
       described.add(describeDataKey(dataKey, suite));
@@ -109,7 +121,8 @@ public final class HeaderDataKeys {
       return new Described(keyProviderId, null, null);
     }
     String keyProviderInfo = utf8(dataKey.keyProviderInfo());
-    String branchKeyVersion = keyProviderId.equals(AWS_KMS_HIERARCHY) ? branchKeyVersion(dataKey, suite) : null;
+    String branchKeyVersion =
+        keyProviderId.equals(AWS_KMS_HIERARCHY) ? branchKeyVersion(dataKey, suite) : null;
     return new Described(keyProviderId, keyProviderInfo, branchKeyVersion);
   }
 
@@ -121,25 +134,28 @@ public final class HeaderDataKeys {
       throw MplFailures.fromMpl(e);
     }
     if (wrapped.length < BRANCH_KEY_VERSION_END) {
-      throw MalformedHeaderOrFooterException.builder().message("Incorrect ciphertext structure length.").build();
+      throw MalformedHeaderOrFooterException.builder()
+          .message("Incorrect ciphertext structure length.")
+          .build();
     }
-    ByteBuffer version = ByteBuffer.wrap(wrapped, BRANCH_KEY_VERSION_OFFSET, BRANCH_KEY_VERSION_END - BRANCH_KEY_VERSION_OFFSET);
+    ByteBuffer version =
+        ByteBuffer.wrap(
+            wrapped, BRANCH_KEY_VERSION_OFFSET, BRANCH_KEY_VERSION_END - BRANCH_KEY_VERSION_OFFSET);
     return new UUID(version.getLong(), version.getLong()).toString();
   }
 
   private static String utf8(byte[] bytes) {
     try {
       return StandardCharsets.UTF_8
-        .newDecoder()
-        .onMalformedInput(CodingErrorAction.REPORT)
-        .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .decode(ByteBuffer.wrap(bytes))
-        .toString();
+          .newDecoder()
+          .onMalformedInput(CodingErrorAction.REPORT)
+          .onUnmappableCharacter(CodingErrorAction.REPORT)
+          .decode(ByteBuffer.wrap(bytes))
+          .toString();
     } catch (CharacterCodingException e) {
-      throw MalformedHeaderOrFooterException
-        .builder()
-        .message("An encrypted data key's key provider info is not valid UTF-8.")
-        .build();
+      throw MalformedHeaderOrFooterException.builder()
+          .message("An encrypted data key's key provider info is not valid UTF-8.")
+          .build();
     }
   }
 }

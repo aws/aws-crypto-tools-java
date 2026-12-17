@@ -13,10 +13,10 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryp
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ItemEncryptorCore;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.CallerComponents;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.DefaultCmm;
-import software.amazon.cryptography.structuredencryption.CryptoAction;
 import software.amazon.cryptography.materialproviders.CryptographicMaterialsManager;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.Keyring;
+import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
  * Encrypts and signs one DynamoDB item, and verifies and decrypts it, without calling DynamoDB.
@@ -42,9 +42,10 @@ public final class DynamoDbItemEncryptor {
    *     if the item lacks its primary key or a signAndIncludeInEncryptionContext attribute, has an
    *     attribute that the schema gives no action, or its encryption context can't be turned back
    *     into the header's selector context
-   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException
-   *     of the failure's kind if the materials manager or encryption failed, for example a
-   *     {@code ServiceException} when an AWS call the materials manager made failed
+   * @throws
+   *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException
+   *     of the failure's kind if the materials manager or encryption failed, for example a {@code
+   *     ServiceException} when an AWS call the materials manager made failed
    */
   public EncryptItemResponse encryptItem(Map<String, AttributeValue> plaintextItem) {
     ItemEncryptorCore.Result result = core.encryptItem(plaintextItem);
@@ -54,18 +55,23 @@ public final class DynamoDbItemEncryptor {
   /**
    * Verifies the item's signature and decrypts its encrypted attributes.
    *
-   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException
+   * @throws
+   *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MissingEncryptionAttributesException
    *     if the item has no header and footer and the plaintext policy forbids reading it
-   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException
+   * @throws
+   *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException
    *     if the item has only one of the header and footer, or a header that can't be read
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException
    *     if the item lacks its primary key, or its encryption context can't be turned back into the
    *     header's selector context
-   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException
+   * @throws
+   *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException
    *     if the item, or the data key under the keyring's key, fails a cryptographic check
-   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException
+   * @throws
+   *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.NoMatchingDataKeyException
    *     if the keyring has no key for any of the item's encrypted data keys
-   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException
+   * @throws
+   *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException
    *     of the failure's kind for any other failure of the materials manager or decryption, for
    *     example a {@code ServiceException} when an AWS call failed
    */
@@ -82,7 +88,7 @@ public final class DynamoDbItemEncryptor {
     private CryptographicMaterialsManager cmm;
     private DbeAlgorithmSuite algorithmSuite;
     private PlaintextOverride plaintextOverride =
-      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ;
+        PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ;
 
     private Builder() {}
 
@@ -128,47 +134,45 @@ public final class DynamoDbItemEncryptor {
     public DynamoDbItemEncryptor build() {
       Objects.requireNonNull(schema, "schema is required");
       if (keyring != null && cmm != null) {
-        throw InvalidConfigurationException
-          .builder()
-          .message("Cannot provide both a keyring and a CMM")
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message("Cannot provide both a keyring and a CMM")
+            .build();
       }
       if (keyring == null && cmm == null) {
-        throw InvalidConfigurationException
-          .builder()
-          .message("Must provide either a keyring or a CMM")
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message("Must provide either a keyring or a CMM")
+            .build();
       }
       Map<String, CryptoAction> actions = schema.attributeActionsOnEncrypt();
-      ItemEncryptorConfig.Builder config = ItemEncryptorConfig
-        .builder()
-        .logicalTableName(logicalTableName)
-        .partitionKeyName(schema.partitionKeyName())
-        .attributeActionsOnEncrypt(actions)
-        .allowedUnsignedAttributes(doNothingAttributes(actions))
-        .plaintextOverride(plaintextOverride);
+      ItemEncryptorConfig.Builder config =
+          ItemEncryptorConfig.builder()
+              .logicalTableName(logicalTableName)
+              .partitionKeyName(schema.partitionKeyName())
+              .attributeActionsOnEncrypt(actions)
+              .allowedUnsignedAttributes(doNothingAttributes(actions))
+              .plaintextOverride(plaintextOverride);
       schema.sortKeyName().ifPresent(config::sortKeyName);
       schema.doNothingPrefix().ifPresent(config::allowedUnsignedAttributePrefix);
       return new DynamoDbItemEncryptor(
-        new ItemEncryptorCore(
-          config.build(),
-          cmm != null
-            ? CallerComponents.materialsManager(cmm)
-            : DefaultCmm.forKeyring(CallerComponents.keyring(keyring)),
-          algorithmSuite
-        )
-      );
+          new ItemEncryptorCore(
+              config.build(),
+              cmm != null
+                  ? CallerComponents.materialsManager(cmm)
+                  : DefaultCmm.forKeyring(CallerComponents.keyring(keyring)),
+              algorithmSuite));
     }
 
     // A schema gives DO_NOTHING only to the names passed to doNothing(...), and those are exactly
-    // its allowed-unsigned attributes, because the item encryptor accepts DO_NOTHING only for those.
+    // its allowed-unsigned attributes, because the item encryptor accepts DO_NOTHING only for
+    // those.
     private static Set<String> doNothingAttributes(Map<String, CryptoAction> actions) {
       Set<String> names = new LinkedHashSet<>();
-      actions.forEach((name, action) -> {
-        if (action == CryptoAction.DO_NOTHING) {
-          names.add(name);
-        }
-      });
+      actions.forEach(
+          (name, action) -> {
+            if (action == CryptoAction.DO_NOTHING) {
+              names.add(name);
+            }
+          });
       return names;
     }
   }

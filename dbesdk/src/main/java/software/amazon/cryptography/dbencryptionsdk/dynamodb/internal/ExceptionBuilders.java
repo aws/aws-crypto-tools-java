@@ -73,26 +73,24 @@ public final class ExceptionBuilders {
    * An exception of {@code failure}'s kind whose message starts with {@code context}, which says
    * where the failure happened, followed by {@code failure}'s message. {@code failure} is the
    * cause, and its service, resource, retry kind and failed attempts are kept. A {@link
-   * CustomComponentException}'s cause stays the caller's own exception, which is what a caller
-   * who catches one reads from {@code getCause()}. A {@link NoMatchingDataKeyException} keeps its
+   * CustomComponentException}'s cause stays the caller's own exception, which is what a caller who
+   * catches one reads from {@code getCause()}. A {@link NoMatchingDataKeyException} keeps its
    * encrypted data keys.
    */
   public static DynamoDbEncryptionException located(
-    DynamoDbEncryptionException failure,
-    String context
-  ) {
-    DynamoDbEncryptionException.Builder builder = failure instanceof NoMatchingDataKeyException
-      ? NoMatchingDataKeyException
-        .builder()
-        .encryptedDataKeys(((NoMatchingDataKeyException) failure).encryptedDataKeys())
-      : forKind(failure.kind());
+      DynamoDbEncryptionException failure, String context) {
+    DynamoDbEncryptionException.Builder builder =
+        failure instanceof NoMatchingDataKeyException
+            ? NoMatchingDataKeyException.builder()
+                .encryptedDataKeys(((NoMatchingDataKeyException) failure).encryptedDataKeys())
+            : forKind(failure.kind());
     return builder
-      .message(context + failure.getMessage())
-      .cause(failure instanceof CustomComponentException ? failure.getCause() : failure)
-      .service(failure.service().orElse(null))
-      .resource(failure.resource().orElse(null))
-      .retryKind(failure.retryKind().orElse(null))
-      .failures(failure.failures())
-      .build();
+        .message(context + failure.getMessage())
+        .cause(failure instanceof CustomComponentException ? failure.getCause() : failure)
+        .service(failure.service().orElse(null))
+        .resource(failure.resource().orElse(null))
+        .retryKind(failure.retryKind().orElse(null))
+        .failures(failure.failures())
+        .build();
   }
 }

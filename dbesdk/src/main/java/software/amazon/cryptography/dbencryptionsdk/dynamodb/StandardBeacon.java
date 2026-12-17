@@ -44,9 +44,9 @@ public final class StandardBeacon {
   }
 
   /**
-   * A builder holding this beacon's values. A location that defaulted to the name stays a
-   * default, so renaming the copy moves its location too; a beacon built over a virtual field keeps
-   * hashing the field.
+   * A builder holding this beacon's values. A location that defaulted to the name stays a default,
+   * so renaming the copy moves its location too; a beacon built over a virtual field keeps hashing
+   * the field.
    */
   public Builder toBuilder() {
     Builder builder = new Builder();
@@ -85,7 +85,9 @@ public final class StandardBeacon {
     return Optional.ofNullable(style);
   }
 
-  /** The virtual field the beacon was built over with {@link Builder#virtualField}; empty otherwise. */
+  /**
+   * The virtual field the beacon was built over with {@link Builder#virtualField}; empty otherwise.
+   */
   public Optional<VirtualField> virtualField() {
     return Optional.ofNullable(virtualField);
   }
@@ -116,13 +118,11 @@ public final class StandardBeacon {
       return false;
     }
     StandardBeacon other = (StandardBeacon) o;
-    return (
-      name.equals(other.name) &&
-      bitLength == other.bitLength &&
-      location().equals(other.location()) &&
-      Objects.equals(style, other.style) &&
-      Objects.equals(numberOfPartitions, other.numberOfPartitions)
-    );
+    return (name.equals(other.name)
+        && bitLength == other.bitLength
+        && location().equals(other.location())
+        && Objects.equals(style, other.style)
+        && Objects.equals(numberOfPartitions, other.numberOfPartitions));
   }
 
   @Override
@@ -139,14 +139,13 @@ public final class StandardBeacon {
   /** Prints the resolved location, as {@link #equals} compares it. */
   @Override
   public String toString() {
-    return ModelToString
-      .of("StandardBeacon")
-      .add("name", name)
-      .add("bitLength", bitLength)
-      .add("location", location())
-      .add("style", style)
-      .add("numberOfPartitions", numberOfPartitions)
-      .build();
+    return ModelToString.of("StandardBeacon")
+        .add("name", name)
+        .add("bitLength", bitLength)
+        .add("location", location())
+        .add("style", style)
+        .add("numberOfPartitions", numberOfPartitions)
+        .build();
   }
 
   /** Builds a {@link StandardBeacon}; the name and bit length are required. */
@@ -168,8 +167,8 @@ public final class StandardBeacon {
     }
 
     /**
-     * Required: how many bits of the hash to keep, 1 to 63. Fewer bits give more false positives
-     * in query results and reveal less about which items share a value.
+     * Required: how many bits of the hash to keep, 1 to 63. Fewer bits give more false positives in
+     * query results and reveal less about which items share a value.
      */
     public Builder bitLength(int bitLength) {
       this.bitLength = bitLength;
@@ -208,8 +207,8 @@ public final class StandardBeacon {
      * How many partitions to split the beacon across: at least 1 and less than {@link
      * BeaconConfig.Builder#maximumNumberOfPartitions}, which the table configuration checks when an
      * interceptor or transforms client is built from it. Defaults to {@link
-     * BeaconConfig.Builder#defaultNumberOfPartitions}; null unsets it. Don't change it once an
-     * item with this beacon has been written: the beacon value depends on it.
+     * BeaconConfig.Builder#defaultNumberOfPartitions}; null unsets it. Don't change it once an item
+     * with this beacon has been written: the beacon value depends on it.
      */
     public Builder numberOfPartitions(Integer numberOfPartitions) {
       this.numberOfPartitions = numberOfPartitions;
@@ -225,26 +224,30 @@ public final class StandardBeacon {
       Required.value(name, "name");
       Required.value(bitLength, "bitLength");
       if (bitLength < MIN_BIT_LENGTH || bitLength > MAX_BIT_LENGTH) {
-        throw InvalidConfigurationException
-          .builder()
-          .message("Beacon " + name + " has bitLength " + bitLength + "; it must be between 1 and 63.")
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message(
+                "Beacon " + name + " has bitLength " + bitLength + "; it must be between 1 and 63.")
+            .build();
       }
-      if (numberOfPartitions != null && (numberOfPartitions < MIN_NUMBER_OF_PARTITIONS || numberOfPartitions > MAX_NUMBER_OF_PARTITIONS)) {
-        throw InvalidConfigurationException
-          .builder()
-          .message(
-            "Beacon " + name + " has numberOfPartitions " + numberOfPartitions + "; it must be between 1 and 255."
-          )
-          .build();
+      if (numberOfPartitions != null
+          && (numberOfPartitions < MIN_NUMBER_OF_PARTITIONS
+              || numberOfPartitions > MAX_NUMBER_OF_PARTITIONS)) {
+        throw InvalidConfigurationException.builder()
+            .message(
+                "Beacon "
+                    + name
+                    + " has numberOfPartitions "
+                    + numberOfPartitions
+                    + "; it must be between 1 and 255.")
+            .build();
       }
       if (location != null && virtualField != null) {
-        throw InvalidConfigurationException
-          .builder()
-          .message(
-            "Beacon " + name + " is given both a virtual field and a location. Use virtualField(...) or location(...), not both."
-          )
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message(
+                "Beacon "
+                    + name
+                    + " is given both a virtual field and a location. Use virtualField(...) or location(...), not both.")
+            .build();
       }
       if (location != null) {
         Required.nonEmpty(location, "location");

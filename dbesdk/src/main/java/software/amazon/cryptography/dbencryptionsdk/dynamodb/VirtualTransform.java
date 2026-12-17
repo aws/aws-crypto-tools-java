@@ -5,8 +5,8 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 import java.util.Objects;
 
 /**
- * One step that changes the string a {@link VirtualPart} reads before it joins the virtual field.
- * A part applies its transforms in order. Create one with the static factories.
+ * One step that changes the string a {@link VirtualPart} reads before it joins the virtual field. A
+ * part applies its transforms in order. Create one with the static factories.
  *
  * <p>Positions may be negative, counting from the end: {@code -1} is the last character (or
  * segment).
@@ -31,16 +31,16 @@ public abstract class VirtualTransform {
   }
 
   /**
-   * The first {@code length} characters, or all but the last {@code -length} when negative;
-   * {@code prefix(-1)} drops the last character.
+   * The first {@code length} characters, or all but the last {@code -length} when negative; {@code
+   * prefix(-1)} drops the last character.
    */
   public static VirtualTransform prefix(int length) {
     return new Prefix(length);
   }
 
   /**
-   * The last {@code length} characters, or all but the first {@code -length} when negative;
-   * {@code suffix(-1)} drops the first character.
+   * The last {@code length} characters, or all but the first {@code -length} when negative; {@code
+   * suffix(-1)} drops the first character.
    */
   public static VirtualTransform suffix(int length) {
     return new Suffix(length);
@@ -70,8 +70,7 @@ public abstract class VirtualTransform {
   /** See {@link VirtualTransform#upper()}. */
   public static final class Upper extends VirtualTransform {
 
-    public Upper() {
-    }
+    public Upper() {}
 
     @Override
     public boolean equals(Object other) {
@@ -98,8 +97,7 @@ public abstract class VirtualTransform {
   /** See {@link VirtualTransform#lower()}. */
   public static final class Lower extends VirtualTransform {
 
-    public Lower() {
-    }
+    public Lower() {}
 
     @Override
     public boolean equals(Object other) {

@@ -8,9 +8,11 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.BeanTableSchemaAttributeTag;
 
-/** Marks a bean attribute's getter: the attribute is doNothing ({@code DO_NOTHING}). See {@link EnhancedClientSchemas}. */
-@Target({ ElementType.METHOD })
+/**
+ * Marks a bean attribute's getter: the attribute is doNothing ({@code DO_NOTHING}). See {@link
+ * EnhancedClientSchemas}.
+ */
+@Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 @BeanTableSchemaAttributeTag(EncryptionAttributeTags.class)
-public @interface DynamoDbEncryptionDoNothing {
-}
+public @interface DynamoDbEncryptionDoNothing {}

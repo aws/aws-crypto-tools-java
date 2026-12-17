@@ -17,8 +17,7 @@ public final class EncryptionAttributeTags {
   }
 
   public static StaticAttributeTag attributeTagFor(
-    DynamoDbEncryptionSignAndIncludeInEncryptionContext annotation
-  ) {
+      DynamoDbEncryptionSignAndIncludeInEncryptionContext annotation) {
     return new SignAndIncludeInEncryptionContextTag();
   }
 

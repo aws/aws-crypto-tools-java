@@ -3,9 +3,9 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.enhancedclient;
 
 /**
- * The {@link software.amazon.awssdk.enhanced.dynamodb.mapper.StaticAttributeTag} for a
- * {@code StaticTableSchema} attribute that is signAndIncludeInEncryptionContext, the counterpart of
- * {@link DynamoDbEncryptionSignAndIncludeInEncryptionContext} on a bean.
+ * The {@link software.amazon.awssdk.enhanced.dynamodb.mapper.StaticAttributeTag} for a {@code
+ * StaticTableSchema} attribute that is signAndIncludeInEncryptionContext, the counterpart of {@link
+ * DynamoDbEncryptionSignAndIncludeInEncryptionContext} on a bean.
  */
 public final class SignAndIncludeInEncryptionContextTag extends EncryptionTag {
 

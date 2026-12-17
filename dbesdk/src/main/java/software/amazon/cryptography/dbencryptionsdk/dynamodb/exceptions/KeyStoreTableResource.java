@@ -15,7 +15,9 @@ public final class KeyStoreTableResource extends Resource {
     this.name = name;
   }
 
-  /** The key store table named {@code tableName}; throws {@link NullPointerException} if it is null. */
+  /**
+   * The key store table named {@code tableName}; throws {@link NullPointerException} if it is null.
+   */
   public static KeyStoreTableResource of(String tableName) {
     return new KeyStoreTableResource(Objects.requireNonNull(tableName, "tableName"));
   }
@@ -27,7 +29,8 @@ public final class KeyStoreTableResource extends Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof KeyStoreTableResource && name.equals(((KeyStoreTableResource) other).name);
+    return other instanceof KeyStoreTableResource
+        && name.equals(((KeyStoreTableResource) other).name);
   }
 
   @Override

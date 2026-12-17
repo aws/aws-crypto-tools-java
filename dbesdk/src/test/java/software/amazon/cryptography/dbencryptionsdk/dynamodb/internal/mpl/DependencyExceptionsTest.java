@@ -37,59 +37,64 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ServiceE
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ThrottlingException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
-import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
 import software.amazon.cryptography.materialproviders.exceptions.ErrorKind;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
+import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
 
 /**
- * Every concrete {@code StructuredEncryptionException} and Material Providers Library (MPL)
- * {@code MaterialProvidersException} class, and every MPL kind, has a chosen DB-ESDK class. The classes are found from the class files, so a class
- * or kind a dependency adds later fails here until someone decides its DB-ESDK class, instead of
- * reaching callers as an {@code InternalException} nobody chose.
+ * Every concrete {@code StructuredEncryptionException} and Material Providers Library (MPL) {@code
+ * MaterialProvidersException} class, and every MPL kind, has a chosen DB-ESDK class. The classes
+ * are found from the class files, so a class or kind a dependency adds later fails here until
+ * someone decides its DB-ESDK class, instead of reaching callers as an {@code InternalException}
+ * nobody chose.
  */
 class DependencyExceptionsTest {
 
-  private static final Map<ErrorKind, Class<? extends DynamoDbEncryptionException>> MPL_KINDS = TestMaps.ofEntries(
-      TestMaps.entry(ErrorKind.VALIDATION, ValidationException.class),
-      TestMaps.entry(ErrorKind.INVALID_MATERIALS, InvalidMaterialsException.class),
-      TestMaps.entry(ErrorKind.ENCRYPTION_CONTEXT_MISMATCH, VerificationFailedException.class),
-      TestMaps.entry(ErrorKind.NO_MATCHING_DATA_KEY, NoMatchingDataKeyException.class),
-      TestMaps.entry(ErrorKind.CRYPTOGRAPHIC, VerificationFailedException.class),
-      TestMaps.entry(ErrorKind.ACCESS_DENIED, AccessDeniedException.class),
-      TestMaps.entry(ErrorKind.RESOURCE_NOT_FOUND, ResourceNotFoundException.class),
-      TestMaps.entry(ErrorKind.THROTTLING, ThrottlingException.class),
-      TestMaps.entry(ErrorKind.CONFLICT, ServiceException.class),
-      TestMaps.entry(ErrorKind.SERVICE, ServiceException.class),
-      TestMaps.entry(ErrorKind.DISPATCH, NoResponseException.class),
-      TestMaps.entry(ErrorKind.CUSTOM_COMPONENT, CustomComponentException.class),
-      TestMaps.entry(ErrorKind.INTERNAL, InternalException.class)
-  );
+  private static final Map<ErrorKind, Class<? extends DynamoDbEncryptionException>> MPL_KINDS =
+      TestMaps.ofEntries(
+          TestMaps.entry(ErrorKind.VALIDATION, ValidationException.class),
+          TestMaps.entry(ErrorKind.INVALID_MATERIALS, InvalidMaterialsException.class),
+          TestMaps.entry(ErrorKind.ENCRYPTION_CONTEXT_MISMATCH, VerificationFailedException.class),
+          TestMaps.entry(ErrorKind.NO_MATCHING_DATA_KEY, NoMatchingDataKeyException.class),
+          TestMaps.entry(ErrorKind.CRYPTOGRAPHIC, VerificationFailedException.class),
+          TestMaps.entry(ErrorKind.ACCESS_DENIED, AccessDeniedException.class),
+          TestMaps.entry(ErrorKind.RESOURCE_NOT_FOUND, ResourceNotFoundException.class),
+          TestMaps.entry(ErrorKind.THROTTLING, ThrottlingException.class),
+          TestMaps.entry(ErrorKind.CONFLICT, ServiceException.class),
+          TestMaps.entry(ErrorKind.SERVICE, ServiceException.class),
+          TestMaps.entry(ErrorKind.DISPATCH, NoResponseException.class),
+          TestMaps.entry(ErrorKind.CUSTOM_COMPONENT, CustomComponentException.class),
+          TestMaps.entry(ErrorKind.INTERNAL, InternalException.class));
 
-  private static final Map<String, Class<? extends DynamoDbEncryptionException>> STRUCTURED_ENCRYPTION_CLASSES = TestMaps.ofEntries(
-    TestMaps.entry("AccessDeniedException", AccessDeniedException.class),
-    TestMaps.entry("CustomComponentException", CustomComponentException.class),
-    TestMaps.entry("EncryptionContextMismatchException", VerificationFailedException.class),
-    TestMaps.entry("InternalException", InternalException.class),
-    TestMaps.entry("InvalidMaterialsException", InvalidMaterialsException.class),
-    TestMaps.entry("MalformedHeaderOrFooterException", MalformedHeaderOrFooterException.class),
-    TestMaps.entry("NoMatchingDataKeyException", NoMatchingDataKeyException.class),
-    TestMaps.entry("NoResponseException", NoResponseException.class),
-    TestMaps.entry("ResourceNotFoundException", ResourceNotFoundException.class),
-    TestMaps.entry("SecurityProviderException", SecurityProviderException.class),
-    TestMaps.entry("ServiceException", ServiceException.class),
-    TestMaps.entry("ThrottlingException", ThrottlingException.class),
-    TestMaps.entry("ValidationException", ValidationException.class),
-    TestMaps.entry("VerificationFailedException", VerificationFailedException.class)
-  );
+  private static final Map<String, Class<? extends DynamoDbEncryptionException>>
+      STRUCTURED_ENCRYPTION_CLASSES =
+          TestMaps.ofEntries(
+              TestMaps.entry("AccessDeniedException", AccessDeniedException.class),
+              TestMaps.entry("CustomComponentException", CustomComponentException.class),
+              TestMaps.entry(
+                  "EncryptionContextMismatchException", VerificationFailedException.class),
+              TestMaps.entry("InternalException", InternalException.class),
+              TestMaps.entry("InvalidMaterialsException", InvalidMaterialsException.class),
+              TestMaps.entry(
+                  "MalformedHeaderOrFooterException", MalformedHeaderOrFooterException.class),
+              TestMaps.entry("NoMatchingDataKeyException", NoMatchingDataKeyException.class),
+              TestMaps.entry("NoResponseException", NoResponseException.class),
+              TestMaps.entry("ResourceNotFoundException", ResourceNotFoundException.class),
+              TestMaps.entry("SecurityProviderException", SecurityProviderException.class),
+              TestMaps.entry("ServiceException", ServiceException.class),
+              TestMaps.entry("ThrottlingException", ThrottlingException.class),
+              TestMaps.entry("ValidationException", ValidationException.class),
+              TestMaps.entry("VerificationFailedException", VerificationFailedException.class));
 
   private static List<Class<?>> concreteSubclasses(Class<?> root) {
     return new ClassFileImporter()
-      .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-      .importPackages(root.getPackage().getName())
-      .stream()
-      .map(JavaClass::reflect)
-      .filter(type -> root.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()))
-      .collect(Collectors.toList());
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages(root.getPackage().getName())
+            .stream()
+            .map(JavaClass::reflect)
+            .filter(
+                type -> root.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()))
+            .collect(Collectors.toList());
   }
 
   @Test
@@ -101,7 +106,8 @@ class DependencyExceptionsTest {
   void everyMplExceptionClassConvertsToTheClassOfItsKind() throws Exception {
     Set<ErrorKind> converted = EnumSet.noneOf(ErrorKind.class);
     for (Class<?> type : concreteSubclasses(MaterialProvidersException.class)) {
-      MaterialProvidersException mpl = (MaterialProvidersException) type.getConstructor(String.class).newInstance("m");
+      MaterialProvidersException mpl =
+          (MaterialProvidersException) type.getConstructor(String.class).newInstance("m");
 
       DynamoDbEncryptionException dbEsdk = MplFailures.fromMpl(mpl);
 
@@ -117,30 +123,31 @@ class DependencyExceptionsTest {
   // error code and request ID, and carries each of them as the DB-ESDK's own types.
   @Test
   void anMplFailureKeepsItsMessageAndDetails() {
-    AwsServiceException answer = AwsServiceException
-      .builder()
-      .message("slow down")
-      .statusCode(503)
-      .requestId("r-1")
-      .awsErrorDetails(AwsErrorDetails.builder().errorCode("KMSInternalException").build())
-      .build();
+    AwsServiceException answer =
+        AwsServiceException.builder()
+            .message("slow down")
+            .statusCode(503)
+            .requestId("r-1")
+            .awsErrorDetails(AwsErrorDetails.builder().errorCode("KMSInternalException").build())
+            .build();
     software.amazon.cryptography.materialproviders.exceptions.ServiceException mpl =
-      new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
-        "KMS failed",
-        answer,
-        software.amazon.cryptography.materialproviders.exceptions.Service.KMS,
-        software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/k")
-      );
+        new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
+            "KMS failed",
+            answer,
+            software.amazon.cryptography.materialproviders.exceptions.Service.KMS,
+            software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource.of(
+                "arn:aws:kms:us-west-2:111122223333:key/k"));
 
     DynamoDbEncryptionException converted = MplFailures.fromMpl(mpl);
 
     assertSame(ServiceException.class, converted.getClass());
     assertEquals(
-      "KMS failed (AWS KMS, KMS key arn:aws:kms:us-west-2:111122223333:key/k, KMSInternalException, Request ID: r-1)",
-      converted.getMessage()
-    );
+        "KMS failed (AWS KMS, KMS key arn:aws:kms:us-west-2:111122223333:key/k, KMSInternalException, Request ID: r-1)",
+        converted.getMessage());
     assertEquals(Optional.of(Service.KMS), converted.service());
-    assertEquals(Optional.of(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/k")), converted.resource());
+    assertEquals(
+        Optional.of(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/k")),
+        converted.resource());
     assertEquals(Optional.of("KMSInternalException"), converted.errorCode());
     assertEquals(Optional.of("r-1"), converted.requestId());
     assertEquals(Optional.of(RetryKind.SERVER), converted.retryKind());
@@ -152,12 +159,15 @@ class DependencyExceptionsTest {
     for (Class<?> type : concreteSubclasses(StructuredEncryptionException.class)) {
       found.add(type.getSimpleName());
       StructuredEncryptionException.Builder<?, ?> builder =
-        (StructuredEncryptionException.Builder<?, ?>) type.getMethod("builder").invoke(null);
+          (StructuredEncryptionException.Builder<?, ?>) type.getMethod("builder").invoke(null);
       StructuredEncryptionException failure = builder.message("m").build();
 
       DynamoDbEncryptionException converted = MplFailures.fromStructuredEncryption(failure);
 
-      assertSame(STRUCTURED_ENCRYPTION_CLASSES.get(type.getSimpleName()), converted.getClass(), type.getName());
+      assertSame(
+          STRUCTURED_ENCRYPTION_CLASSES.get(type.getSimpleName()),
+          converted.getClass(),
+          type.getName());
       assertSame(failure, converted.getCause(), type.getName());
       assertEquals("m", converted.getMessage(), type.getName());
     }

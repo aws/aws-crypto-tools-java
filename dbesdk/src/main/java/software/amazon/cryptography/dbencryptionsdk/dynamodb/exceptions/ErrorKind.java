@@ -3,14 +3,13 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
 /**
- * The kind of a failed DB-ESDK operation, which {@link DynamoDbEncryptionException#kind()}
- * returns. Each kind has exactly one exception class. {@link InvalidConfigurationException},
- * {@link UnsupportedRequestException} and {@link InvalidItemException} extend {@link
- * ValidationException}, so {@code instanceof ValidationException} matches four kinds, while
- * {@code kind() == VALIDATION} matches only an exception of that class.
+ * The kind of a failed DB-ESDK operation, which {@link DynamoDbEncryptionException#kind()} returns.
+ * Each kind has exactly one exception class. {@link InvalidConfigurationException}, {@link
+ * UnsupportedRequestException} and {@link InvalidItemException} extend {@link ValidationException},
+ * so {@code instanceof ValidationException} matches four kinds, while {@code kind() == VALIDATION}
+ * matches only an exception of that class.
  *
- * <p>A later release can add kinds, so a {@code switch} over a kind needs a {@code default}
- * branch.
+ * <p>A later release can add kinds, so a {@code switch} over a kind needs a {@code default} branch.
  */
 public enum ErrorKind {
   /** {@link ValidationException}: the input is invalid. */

@@ -42,67 +42,112 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
 class BeaconKeyReadFailuresTest {
 
   private static final String TABLE = "t";
-  private static final ItemEncryptionSchema SCHEMA = ItemEncryptionSchema
-    .builder()
-    .partitionKeyName("pk")
-    .encryptAndSign("secret")
-    .build();
+  private static final ItemEncryptionSchema SCHEMA =
+      ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("secret").build();
 
   @TestFactory
   Stream<DynamicTest> aWriteGetsTheDbEsdkKindOfTheKeyStoresFailure() {
     return Stream.of(
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("m"), ThrottlingException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("m"), AccessDeniedException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.ResourceNotFoundException("m"), ResourceNotFoundException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.ServiceException("m"), ServiceException.class),
-      write(() -> new ConflictException("m"), ServiceException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.DispatchException("m"), NoResponseException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.ValidationException("m"), ValidationException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.InvalidMaterialsException("m"), InvalidMaterialsException.class),
-      write(() -> new EncryptionContextMismatchException("m"), VerificationFailedException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("m"), VerificationFailedException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.CryptographicException("m", new java.security.NoSuchAlgorithmException("m")), SecurityProviderException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException("m", Collections.emptyList()), NoMatchingDataKeyException.class),
-      write(() -> new software.amazon.cryptography.materialproviders.exceptions.InternalException("m"), InternalException.class)
-    );
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException(
+                    "m"),
+            ThrottlingException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException(
+                    "m"),
+            AccessDeniedException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions
+                    .ResourceNotFoundException("m"),
+            ResourceNotFoundException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions.ServiceException("m"),
+            ServiceException.class),
+        write(() -> new ConflictException("m"), ServiceException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions.DispatchException(
+                    "m"),
+            NoResponseException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions.ValidationException(
+                    "m"),
+            ValidationException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions
+                    .InvalidMaterialsException("m"),
+            InvalidMaterialsException.class),
+        write(() -> new EncryptionContextMismatchException("m"), VerificationFailedException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions
+                    .CryptographicException("m"),
+            VerificationFailedException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions
+                    .CryptographicException("m", new java.security.NoSuchAlgorithmException("m")),
+            SecurityProviderException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions
+                    .NoMatchingDataKeyException("m", Collections.emptyList()),
+            NoMatchingDataKeyException.class),
+        write(
+            () ->
+                new software.amazon.cryptography.materialproviders.exceptions.InternalException(
+                    "m"),
+            InternalException.class));
   }
 
-  private static DynamicTest write(Supplier<MaterialProvidersException> mpl, Class<? extends DynamoDbEncryptionException> expected) {
+  private static DynamicTest write(
+      Supplier<MaterialProvidersException> mpl,
+      Class<? extends DynamoDbEncryptionException> expected) {
     MaterialProvidersException thrown = mpl.get();
     return DynamicTest.dynamicTest(
-      thrown.kind() + " -> " + expected.getSimpleName(),
-      () -> {
-        DynamoDbEncryptionTransforms transforms = transforms(TestKeyStore.failingBeaconKeyReads(thrown));
-        PutItemRequest put = PutItemRequest
-          .builder()
-          .tableName(TABLE)
-          .item(TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
-          .build();
+        thrown.kind() + " -> " + expected.getSimpleName(),
+        () -> {
+          DynamoDbEncryptionTransforms transforms =
+              transforms(TestKeyStore.failingBeaconKeyReads(thrown));
+          PutItemRequest put =
+              PutItemRequest.builder()
+                  .tableName(TABLE)
+                  .item(
+                      TestMaps.mapOf(
+                          "pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
+                  .build();
 
-        DynamoDbEncryptionException e = assertThrows(
-          DynamoDbEncryptionException.class,
-          () -> transforms.putItemInputTransform(put)
-        );
+          DynamoDbEncryptionException e =
+              assertThrows(
+                  DynamoDbEncryptionException.class, () -> transforms.putItemInputTransform(put));
 
-        assertEquals(expected, e.getClass());
-        assertSame(thrown, e.getCause());
-        assertEquals(0, e.getSuppressed().length);
-      }
-    );
+          assertEquals(expected, e.getClass());
+          assertSame(thrown, e.getCause());
+          assertEquals(0, e.getSuppressed().length);
+        });
   }
 
   @Test
   void aQueryGetsTheDbEsdkKindOfTheKeyStoresFailure() {
-    MaterialProvidersException thrown = new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("m");
-    DynamoDbEncryptionTransforms transforms = transforms(TestKeyStore.failingBeaconKeyReads(thrown));
-    ScanRequest scan = ScanRequest
-      .builder()
-      .tableName(TABLE)
-      .filterExpression("secret = :v")
-      .expressionAttributeValues(Collections.singletonMap(":v", AttributeValue.fromS("v")))
-      .build();
+    MaterialProvidersException thrown =
+        new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("m");
+    DynamoDbEncryptionTransforms transforms =
+        transforms(TestKeyStore.failingBeaconKeyReads(thrown));
+    ScanRequest scan =
+        ScanRequest.builder()
+            .tableName(TABLE)
+            .filterExpression("secret = :v")
+            .expressionAttributeValues(Collections.singletonMap(":v", AttributeValue.fromS("v")))
+            .build();
 
-    DynamoDbEncryptionException e = assertThrows(DynamoDbEncryptionException.class, () -> transforms.scanInputTransform(scan));
+    DynamoDbEncryptionException e =
+        assertThrows(DynamoDbEncryptionException.class, () -> transforms.scanInputTransform(scan));
 
     assertEquals(ThrottlingException.class, e.getClass());
     assertSame(thrown, e.getCause());
@@ -111,12 +156,13 @@ class BeaconKeyReadFailuresTest {
 
   @Test
   void configuringATableGetsTheDbEsdkKindOfTheKeyStoresFailure() {
-    MaterialProvidersException thrown = new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("m");
+    MaterialProvidersException thrown =
+        new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("m");
 
-    DynamoDbEncryptionException e = assertThrows(
-      DynamoDbEncryptionException.class,
-      () -> transforms(TestKeyStore.failingKeyStoreInfo(thrown))
-    );
+    DynamoDbEncryptionException e =
+        assertThrows(
+            DynamoDbEncryptionException.class,
+            () -> transforms(TestKeyStore.failingKeyStoreInfo(thrown)));
 
     assertEquals(AccessDeniedException.class, e.getClass());
     assertSame(thrown, e.getCause());
@@ -124,31 +170,29 @@ class BeaconKeyReadFailuresTest {
   }
 
   private static DynamoDbEncryptionTransforms transforms(TestKeyStore keyStore) {
-    BeaconConfig beacons = BeaconConfig
-      .builder()
-      .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
-      .keyStore(keyStore)
-      .keySource(BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).build())
-      .build();
-    return DynamoDbEncryptionTransforms
-      .builder()
-      .tableConfigs(
-        DynamoDbTableEncryptionConfig
-          .builder()
-          .tableName(TABLE)
-          .schema(SCHEMA)
-          .keyring(
-            RawAesKeyring
-              .builder()
-              .keyNamespace("ns")
-              .keyName("name")
-              .wrappingKey(new byte[32])
-              .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-              .build()
-          )
-          .beaconConfig(beacons)
-          .build()
-      )
-      .build();
+    BeaconConfig beacons =
+        BeaconConfig.builder()
+            .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+            .keyStore(keyStore)
+            .keySource(
+                BeaconKeySource.singleBeaconKey("beacon-key")
+                    .cacheTtl(Duration.ofSeconds(60))
+                    .build())
+            .build();
+    return DynamoDbEncryptionTransforms.builder()
+        .tableConfigs(
+            DynamoDbTableEncryptionConfig.builder()
+                .tableName(TABLE)
+                .schema(SCHEMA)
+                .keyring(
+                    RawAesKeyring.builder()
+                        .keyNamespace("ns")
+                        .keyName("name")
+                        .wrappingKey(new byte[32])
+                        .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+                        .build())
+                .beaconConfig(beacons)
+                .build())
+        .build();
   }
 }

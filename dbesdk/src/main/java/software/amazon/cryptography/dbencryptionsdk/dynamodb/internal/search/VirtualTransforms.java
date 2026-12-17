@@ -7,7 +7,10 @@ import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualTransform;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 
-/** Applies a {@link VirtualTransform} to a string, as Dafny's {@code DdbVirtualFields} does (virtual.md). */
+/**
+ * Applies a {@link VirtualTransform} to a string, as Dafny's {@code DdbVirtualFields} does
+ * (virtual.md).
+ */
 final class VirtualTransforms {
 
   private VirtualTransforms() {}
@@ -27,14 +30,14 @@ final class VirtualTransforms {
     if (transform instanceof VirtualTransform.Prefix) {
       int length = ((VirtualTransform.Prefix) transform).length();
       return length >= 0
-        ? s.substring(0, Math.min(length, s.length()))
-        : s.substring(0, s.length() - (int) Math.min(-(long) length, s.length()));
+          ? s.substring(0, Math.min(length, s.length()))
+          : s.substring(0, s.length() - (int) Math.min(-(long) length, s.length()));
     }
     if (transform instanceof VirtualTransform.Suffix) {
       int length = ((VirtualTransform.Suffix) transform).length();
       return length >= 0
-        ? s.substring(s.length() - Math.min(length, s.length()))
-        : s.substring((int) Math.min(-(long) length, s.length()));
+          ? s.substring(s.length() - Math.min(length, s.length()))
+          : s.substring((int) Math.min(-(long) length, s.length()));
     }
     if (transform instanceof VirtualTransform.Substring) {
       VirtualTransform.Substring substring = (VirtualTransform.Substring) transform;
@@ -47,8 +50,8 @@ final class VirtualTransforms {
       List<String> parts = splitOn(s, segment.split());
       int index = segment.index();
       return index >= parts.size() || -(long) index > parts.size()
-        ? ""
-        : parts.get(clampIndex(index, parts.size()));
+          ? ""
+          : parts.get(clampIndex(index, parts.size()));
     }
     if (transform instanceof VirtualTransform.Segments) {
       VirtualTransform.Segments segments = (VirtualTransform.Segments) transform;

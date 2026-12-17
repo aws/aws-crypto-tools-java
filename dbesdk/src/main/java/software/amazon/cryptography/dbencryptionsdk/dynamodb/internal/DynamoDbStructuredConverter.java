@@ -28,11 +28,10 @@ import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
  * (DynamoToStruct.dfy): an item becomes a map of {@link Terminal}s, and each {@link AttributeValue}
  * becomes one terminal (value bytes + a 2-byte type id).
  *
- * <p>Top-level values carry no length/type prefix (the type id travels on the
- * terminal); every nested element inside a set, list, or map is prefixed with
- * its 2-byte type id and a big-endian 4-byte length. Sets and maps are
- * canonicalized on encode: string/number set entries and map keys are ordered by
- * UTF-16 binary order, binary set entries by their raw bytes; lists keep their
+ * <p>Top-level values carry no length/type prefix (the type id travels on the terminal); every
+ * nested element inside a set, list, or map is prefixed with its 2-byte type id and a big-endian
+ * 4-byte length. Sets and maps are canonicalized on encode: string/number set entries and map keys
+ * are ordered by UTF-16 binary order, binary set entries by their raw bytes; lists keep their
  * order. Numbers are DynamoDB-normalized (see {@link NumberNormalizer}).
  *
  * <p>A value that can't be converted, in either direction, throws {@link InvalidItemException},
@@ -41,16 +40,16 @@ import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
  */
 public final class DynamoDbStructuredConverter {
 
-  static final byte[] STRING = { 0x00, 0x01 };
-  static final byte[] NUMBER = { 0x00, 0x02 };
-  static final byte[] BINARY = { (byte) 0xFF, (byte) 0xFF };
-  static final byte[] BOOLEAN = { 0x00, 0x04 };
-  static final byte[] NULL = { 0x00, 0x00 };
-  static final byte[] STRING_SET = { 0x01, 0x01 };
-  static final byte[] NUMBER_SET = { 0x01, 0x02 };
-  static final byte[] BINARY_SET = { 0x01, (byte) 0xFF };
-  static final byte[] MAP = { 0x02, 0x00 };
-  static final byte[] LIST = { 0x03, 0x00 };
+  static final byte[] STRING = {0x00, 0x01};
+  static final byte[] NUMBER = {0x00, 0x02};
+  static final byte[] BINARY = {(byte) 0xFF, (byte) 0xFF};
+  static final byte[] BOOLEAN = {0x00, 0x04};
+  static final byte[] NULL = {0x00, 0x00};
+  static final byte[] STRING_SET = {0x01, 0x01};
+  static final byte[] NUMBER_SET = {0x01, 0x02};
+  static final byte[] BINARY_SET = {0x01, (byte) 0xFF};
+  static final byte[] MAP = {0x02, 0x00};
+  static final byte[] LIST = {0x03, 0x00};
 
   private static final int MAX_STRUCTURE_DEPTH = 32;
   private static final int TYPE_ID_LENGTH = 2;
@@ -71,40 +70,30 @@ public final class DynamoDbStructuredConverter {
   /** Deserialize a terminal back to a DynamoDB attribute. Rejects trailing bytes. */
   public static AttributeValue structuredToAttribute(Terminal terminal) {
     if (terminal.typeId().length != TYPE_ID_LENGTH) {
-      throw InvalidItemException
-        .builder()
-        .message("Type ID must be two bytes")
-        .build();
+      throw InvalidItemException.builder().message("Type ID must be two bytes").build();
     }
     byte[] value = terminal.value();
     Decoded decoded = decodeValue(value, 0, terminal.typeId(), value.length, 1);
     if (decoded.consumed() != value.length) {
-      throw InvalidItemException
-        .builder()
-        .message("Mismatch between length of encoded data and length of data")
-        .build();
+      throw InvalidItemException.builder()
+          .message("Mismatch between length of encoded data and length of data")
+          .build();
     }
     return decoded.value();
   }
 
   /**
-   * Convert a DynamoDB item to a terminal map for the structured-encryption
-   * pipeline (DynamoToStruct.dfy {@code ItemToStructured2}). {@code DO_NOTHING} attributes are
-   * omitted — they are neither signed nor encrypted — unless they carry the
-   * reserved prefix. Every other attribute (including those absent from
-   * {@code actions}) becomes a terminal.
+   * Convert a DynamoDB item to a terminal map for the structured-encryption pipeline
+   * (DynamoToStruct.dfy {@code ItemToStructured2}). {@code DO_NOTHING} attributes are omitted —
+   * they are neither signed nor encrypted — unless they carry the reserved prefix. Every other
+   * attribute (including those absent from {@code actions}) becomes a terminal.
    */
   public static Map<String, Terminal> itemToStructured(
-    Map<String, AttributeValue> item,
-    Map<String, CryptoAction> actions
-  ) {
+      Map<String, AttributeValue> item, Map<String, CryptoAction> actions) {
     Map<String, Terminal> structured = new LinkedHashMap<>();
     for (Map.Entry<String, AttributeValue> entry : item.entrySet()) {
       String name = entry.getKey();
-      if (
-        actions.get(name) == CryptoAction.DO_NOTHING &&
-        !name.startsWith(RESERVED_PREFIX)
-      ) {
+      if (actions.get(name) == CryptoAction.DO_NOTHING && !name.startsWith(RESERVED_PREFIX)) {
         continue;
       }
       structured.put(name, attributeToStructured(entry.getValue()));
@@ -113,26 +102,20 @@ public final class DynamoDbStructuredConverter {
   }
 
   /**
-   * Rebuild the DynamoDB item to store from an encrypted structured map
-   * (DynamoToStruct.dfy {@code StructuredToItemEncrypt}). Each {@code ENCRYPT_AND_SIGN} attribute is
-   * replaced by the encrypted terminal serialized back to an attribute; every
-   * other original attribute passes through unchanged, including a reserved
-   * {@code aws_dbe_*} one such as the beacon version tag {@code aws_dbe_v_1}
-   * (DynamoToStruct.dfy StructuredToItemEncrypt, DB-ESDK main 2c5c6d2e); the
-   * attributes the structured-encryption client added (header/footer, present
-   * in {@code structured} but not in {@code original}) are serialized in.
+   * Rebuild the DynamoDB item to store from an encrypted structured map (DynamoToStruct.dfy {@code
+   * StructuredToItemEncrypt}). Each {@code ENCRYPT_AND_SIGN} attribute is replaced by the encrypted
+   * terminal serialized back to an attribute; every other original attribute passes through
+   * unchanged, including a reserved {@code aws_dbe_*} one such as the beacon version tag {@code
+   * aws_dbe_v_1} (DynamoToStruct.dfy StructuredToItemEncrypt, DB-ESDK main 2c5c6d2e); the
+   * attributes the structured-encryption client added (header/footer, present in {@code structured}
+   * but not in {@code original}) are serialized in.
    */
   public static Map<String, AttributeValue> structuredToItemEncrypt(
-    Map<String, Terminal> structured,
-    Map<String, AttributeValue> original,
-    Map<String, CryptoAction> actions
-  ) {
-    Map<String, AttributeValue> item = convertOriginalAttributes(
-      structured,
-      original,
-      actions,
-      true
-    );
+      Map<String, Terminal> structured,
+      Map<String, AttributeValue> original,
+      Map<String, CryptoAction> actions) {
+    Map<String, AttributeValue> item =
+        convertOriginalAttributes(structured, original, actions, true);
     for (Map.Entry<String, Terminal> entry : structured.entrySet()) {
       if (!original.containsKey(entry.getKey())) {
         item.put(entry.getKey(), structuredToAttribute(entry.getValue()));
@@ -142,17 +125,16 @@ public final class DynamoDbStructuredConverter {
   }
 
   /**
-   * Rebuild the plaintext DynamoDB item from a decrypted structured map
-   * (DynamoToStruct.dfy {@code StructuredToItemDecrypt}). Each {@code ENCRYPT_AND_SIGN} attribute is
-   * replaced by its decrypted value; other original attributes pass through; the
-   * reserved header/footer attributes are dropped (they are reserved-prefix in
-   * {@code original}, and any structured entry absent from {@code original} is ignored).
+   * Rebuild the plaintext DynamoDB item from a decrypted structured map (DynamoToStruct.dfy {@code
+   * StructuredToItemDecrypt}). Each {@code ENCRYPT_AND_SIGN} attribute is replaced by its decrypted
+   * value; other original attributes pass through; the reserved header/footer attributes are
+   * dropped (they are reserved-prefix in {@code original}, and any structured entry absent from
+   * {@code original} is ignored).
    */
   public static Map<String, AttributeValue> structuredToItemDecrypt(
-    Map<String, Terminal> structured,
-    Map<String, AttributeValue> original,
-    Map<String, CryptoAction> actions
-  ) {
+      Map<String, Terminal> structured,
+      Map<String, AttributeValue> original,
+      Map<String, CryptoAction> actions) {
     return convertOriginalAttributes(structured, original, actions, false);
   }
 
@@ -161,21 +143,17 @@ public final class DynamoDbStructuredConverter {
   // Encrypt keeps reserved originals and decrypt drops them, as Dafny's
   // StructuredToItemEncrypt and StructuredToItemDecrypt do.
   private static Map<String, AttributeValue> convertOriginalAttributes(
-    Map<String, Terminal> structured,
-    Map<String, AttributeValue> original,
-    Map<String, CryptoAction> actions,
-    boolean keepReserved
-  ) {
+      Map<String, Terminal> structured,
+      Map<String, AttributeValue> original,
+      Map<String, CryptoAction> actions,
+      boolean keepReserved) {
     Map<String, AttributeValue> item = new LinkedHashMap<>();
     for (Map.Entry<String, AttributeValue> entry : original.entrySet()) {
       String name = entry.getKey();
       if (!keepReserved && name.startsWith(RESERVED_PREFIX)) {
         continue;
       }
-      if (
-        structured.containsKey(name) &&
-        actions.get(name) == CryptoAction.ENCRYPT_AND_SIGN
-      ) {
+      if (structured.containsKey(name) && actions.get(name) == CryptoAction.ENCRYPT_AND_SIGN) {
         item.put(name, structuredToAttribute(structured.get(name)));
       } else {
         item.put(name, entry.getValue());
@@ -207,34 +185,25 @@ public final class DynamoDbStructuredConverter {
       case BOOL:
         return BOOLEAN;
       default:
-        throw InvalidItemException
-          .builder()
-          .message("Unsupported attribute type: " + attribute.type())
-          .build();
+        throw InvalidItemException.builder()
+            .message("Unsupported attribute type: " + attribute.type())
+            .build();
     }
   }
 
-  private static byte[] attributeToBytes(
-    AttributeValue attribute,
-    boolean prefix,
-    int depth
-  ) {
+  private static byte[] attributeToBytes(AttributeValue attribute, boolean prefix, int depth) {
     if (depth > MAX_STRUCTURE_DEPTH) {
-      throw InvalidItemException
-        .builder()
-        .message(
-          "Depth of attribute structure to serialize exceeds limit of " +
-          MAX_STRUCTURE_DEPTH
-        )
-        .build();
+      throw InvalidItemException.builder()
+          .message(
+              "Depth of attribute structure to serialize exceeds limit of " + MAX_STRUCTURE_DEPTH)
+          .build();
     }
     byte[] base = valueBytes(attribute, depth);
     if (!prefix) {
       return base;
     }
-    ByteArrayOutputStream out = new ByteArrayOutputStream(
-      TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH + base.length
-    );
+    ByteArrayOutputStream out =
+        new ByteArrayOutputStream(TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH + base.length);
     writeAll(out, attributeToTypeId(attribute));
     writeU32(out, base.length);
     writeAll(out, base);
@@ -262,12 +231,11 @@ public final class DynamoDbStructuredConverter {
       case NUL:
         return new byte[0];
       case BOOL:
-        return new byte[] { (byte) (attribute.bool() ? 1 : 0) };
+        return new byte[] {(byte) (attribute.bool() ? 1 : 0)};
       default:
-        throw InvalidItemException
-          .builder()
-          .message("Unsupported attribute type: " + attribute.type())
-          .build();
+        throw InvalidItemException.builder()
+            .message("Unsupported attribute type: " + attribute.type())
+            .build();
     }
   }
 
@@ -289,10 +257,7 @@ public final class DynamoDbStructuredConverter {
     for (String n : numberSet) {
       normalized.add(NumberNormalizer.normalizeNumber(n));
     }
-    requireUniqueStrings(
-      normalized,
-      "Number Set had duplicate values after normalization."
-    );
+    requireUniqueStrings(normalized, "Number Set had duplicate values after normalization.");
     normalized.sort(DynamoDbStructuredConverter::utf16Order);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     writeU32(out, normalized.size());
@@ -310,10 +275,7 @@ public final class DynamoDbStructuredConverter {
     entries.sort(UnsignedBytes::compare);
     for (int i = 1; i < entries.size(); i++) {
       if (Arrays.equals(entries.get(i - 1), entries.get(i))) {
-        throw InvalidItemException
-          .builder()
-          .message("Binary Set had duplicate values")
-          .build();
+        throw InvalidItemException.builder().message("Binary Set had duplicate values").build();
       }
     }
     ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -341,10 +303,9 @@ public final class DynamoDbStructuredConverter {
     for (String key : keys) {
       byte[] keyBytes = utf8(key);
       if (keyBytes.length < 1 || keyBytes.length > MAX_ATTRIBUTE_NAME_LENGTH) {
-        throw InvalidItemException
-          .builder()
-          .message("Attribute name must be between 1 and 65535 UTF-8 bytes")
-          .build();
+        throw InvalidItemException.builder()
+            .message("Attribute name must be between 1 and 65535 UTF-8 bytes")
+            .build();
       }
       writeAll(out, STRING);
       writeU32(out, keyBytes.length);
@@ -395,62 +356,40 @@ public final class DynamoDbStructuredConverter {
   }
 
   private static Decoded decodeValue(
-    byte[] data,
-    int position,
-    byte[] typeId,
-    int valueLength,
-    int depth
-  ) {
+      byte[] data, int position, byte[] typeId, int valueLength, int depth) {
     if (depth > MAX_STRUCTURE_DEPTH) {
-      throw InvalidItemException
-        .builder()
-        .message(
-          "Depth of attribute structure to deserialize exceeds limit of " +
-          MAX_STRUCTURE_DEPTH
-        )
-        .build();
+      throw InvalidItemException.builder()
+          .message(
+              "Depth of attribute structure to deserialize exceeds limit of " + MAX_STRUCTURE_DEPTH)
+          .build();
     }
     if (valueLength < 0 || position + valueLength > data.length) {
-      throw InvalidItemException
-        .builder()
-        .message("Structured Data has too few bytes")
-        .build();
+      throw InvalidItemException.builder().message("Structured Data has too few bytes").build();
     }
     if (Arrays.equals(typeId, NULL)) {
       if (valueLength != 0) {
-        throw InvalidItemException
-          .builder()
-          .message("NULL type did not have length zero")
-          .build();
+        throw InvalidItemException.builder().message("NULL type did not have length zero").build();
       }
       return new Decoded(AttributeValue.fromNul(true), 0);
     }
     if (Arrays.equals(typeId, STRING)) {
       return new Decoded(
-        AttributeValue.fromS(utf8Decode(data, position, valueLength)),
-        valueLength
-      );
+          AttributeValue.fromS(utf8Decode(data, position, valueLength)), valueLength);
     }
     if (Arrays.equals(typeId, NUMBER)) {
       return new Decoded(
-        AttributeValue.fromN(utf8Decode(data, position, valueLength)),
-        valueLength
-      );
+          AttributeValue.fromN(utf8Decode(data, position, valueLength)), valueLength);
     }
     if (Arrays.equals(typeId, BINARY)) {
       return new Decoded(
-        AttributeValue.fromB(
-          SdkBytes.fromByteArray(slice(data, position, valueLength))
-        ),
-        valueLength
-      );
+          AttributeValue.fromB(SdkBytes.fromByteArray(slice(data, position, valueLength))),
+          valueLength);
     }
     if (Arrays.equals(typeId, BOOLEAN)) {
       if (valueLength != 1) {
-        throw InvalidItemException
-          .builder()
-          .message("Boolean Structured Data has more than one byte")
-          .build();
+        throw InvalidItemException.builder()
+            .message("Boolean Structured Data has more than one byte")
+            .build();
       }
       byte b = data[position];
       if (b == 0x00) {
@@ -459,20 +398,12 @@ public final class DynamoDbStructuredConverter {
       if (b == 0x01) {
         return new Decoded(AttributeValue.fromBool(true), 1);
       }
-      throw InvalidItemException
-        .builder()
-        .message("Boolean Structured Data had inappropriate value")
-        .build();
+      throw InvalidItemException.builder()
+          .message("Boolean Structured Data had inappropriate value")
+          .build();
     }
-    if (
-      Arrays.equals(typeId, STRING_SET) || Arrays.equals(typeId, NUMBER_SET)
-    ) {
-      return decodeStringSet(
-        data,
-        position,
-        valueLength,
-        Arrays.equals(typeId, NUMBER_SET)
-      );
+    if (Arrays.equals(typeId, STRING_SET) || Arrays.equals(typeId, NUMBER_SET)) {
+      return decodeStringSet(data, position, valueLength, Arrays.equals(typeId, NUMBER_SET));
     }
     if (Arrays.equals(typeId, BINARY_SET)) {
       return decodeBinarySet(data, position, valueLength);
@@ -483,18 +414,11 @@ public final class DynamoDbStructuredConverter {
     if (Arrays.equals(typeId, MAP)) {
       return decodeMap(data, position, valueLength, depth);
     }
-    throw InvalidItemException
-      .builder()
-      .message("Unsupported TerminalTypeId")
-      .build();
+    throw InvalidItemException.builder().message("Unsupported TerminalTypeId").build();
   }
 
   private static Decoded decodeStringSet(
-    byte[] data,
-    int position,
-    int valueLength,
-    boolean number
-  ) {
+      byte[] data, int position, int valueLength, boolean number) {
     int end = position + valueLength;
     int count = readCount(data, position, valueLength, "Set");
     int p = position + LENGTH_FIELD_LENGTH;
@@ -506,9 +430,7 @@ public final class DynamoDbStructuredConverter {
       entries.add(utf8Decode(data, p, entryLength));
       p += entryLength;
     }
-    AttributeValue value = number
-      ? AttributeValue.fromNs(entries)
-      : AttributeValue.fromSs(entries);
+    AttributeValue value = number ? AttributeValue.fromNs(entries) : AttributeValue.fromSs(entries);
     return new Decoded(value, p - position);
   }
 
@@ -527,12 +449,7 @@ public final class DynamoDbStructuredConverter {
     return new Decoded(AttributeValue.fromBs(entries), p - position);
   }
 
-  private static Decoded decodeList(
-    byte[] data,
-    int position,
-    int valueLength,
-    int depth
-  ) {
+  private static Decoded decodeList(byte[] data, int position, int valueLength, int depth) {
     int end = position + valueLength;
     int count = readCount(data, position, valueLength, "List");
     int p = position + LENGTH_FIELD_LENGTH;
@@ -542,25 +459,14 @@ public final class DynamoDbStructuredConverter {
       byte[] entryTypeId = slice(data, p, TYPE_ID_LENGTH);
       int entryLength = readU32(data, p + TYPE_ID_LENGTH);
       int valuePosition = p + TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH;
-      Decoded entry = decodeValue(
-        data,
-        valuePosition,
-        entryTypeId,
-        entryLength,
-        depth + 1
-      );
+      Decoded entry = decodeValue(data, valuePosition, entryTypeId, entryLength, depth + 1);
       entries.add(entry.value());
       p = valuePosition + entryLength;
     }
     return new Decoded(AttributeValue.fromL(entries), p - position);
   }
 
-  private static Decoded decodeMap(
-    byte[] data,
-    int position,
-    int valueLength,
-    int depth
-  ) {
+  private static Decoded decodeMap(byte[] data, int position, int valueLength, int depth) {
     int end = position + valueLength;
     int count = readCount(data, position, valueLength, "Map");
     int p = position + LENGTH_FIELD_LENGTH;
@@ -569,10 +475,7 @@ public final class DynamoDbStructuredConverter {
       requireBytes(p, TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH, end);
       byte[] keyType = slice(data, p, TYPE_ID_LENGTH);
       if (!Arrays.equals(keyType, STRING)) {
-        throw InvalidItemException
-          .builder()
-          .message("Key of Map is not String")
-          .build();
+        throw InvalidItemException.builder().message("Key of Map is not String").build();
       }
       int keyLength = readU32(data, p + TYPE_ID_LENGTH);
       int keyPosition = p + TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH;
@@ -583,30 +486,18 @@ public final class DynamoDbStructuredConverter {
       byte[] valueType = slice(data, valueTypePosition, TYPE_ID_LENGTH);
       int valueLengthField = readU32(data, valueTypePosition + TYPE_ID_LENGTH);
       int valuePosition = valueTypePosition + TYPE_ID_LENGTH + LENGTH_FIELD_LENGTH;
-      Decoded value = decodeValue(
-        data,
-        valuePosition,
-        valueType,
-        valueLengthField,
-        depth + 1
-      );
+      Decoded value = decodeValue(data, valuePosition, valueType, valueLengthField, depth + 1);
       map.put(key, value.value());
       p = valuePosition + valueLengthField;
     }
     return new Decoded(AttributeValue.fromM(map), p - position);
   }
 
-  private static int readCount(
-    byte[] data,
-    int position,
-    int valueLength,
-    String what
-  ) {
+  private static int readCount(byte[] data, int position, int valueLength, String what) {
     if (valueLength < LENGTH_FIELD_LENGTH) {
-      throw InvalidItemException
-        .builder()
-        .message(what + " Structured Data has less than 4 bytes")
-        .build();
+      throw InvalidItemException.builder()
+          .message(what + " Structured Data has less than 4 bytes")
+          .build();
     }
     return readU32(data, position);
   }
@@ -618,24 +509,18 @@ public final class DynamoDbStructuredConverter {
 
   private static void requireBytes(int position, int length, int end) {
     if (length < 0 || position + length > end) {
-      throw InvalidItemException
-        .builder()
-        .message("Structured Data has too few bytes")
-        .build();
+      throw InvalidItemException.builder().message("Structured Data has too few bytes").build();
     }
   }
 
   private static int readU32(byte[] data, int position) {
     int value =
-      ((data[position] & 0xFF) << 24) |
-      ((data[position + 1] & 0xFF) << 16) |
-      ((data[position + 2] & 0xFF) << 8) |
-      (data[position + 3] & 0xFF);
+        ((data[position] & 0xFF) << 24)
+            | ((data[position + 1] & 0xFF) << 16)
+            | ((data[position + 2] & 0xFF) << 8)
+            | (data[position + 3] & 0xFF);
     if (value < 0) {
-      throw InvalidItemException
-        .builder()
-        .message("Length was too big")
-        .build();
+      throw InvalidItemException.builder().message("Length was too big").build();
     }
     return value;
   }
@@ -647,10 +532,7 @@ public final class DynamoDbStructuredConverter {
     out.write(n & 0xFF);
   }
 
-  private static void writeLengthPrefixed(
-    ByteArrayOutputStream out,
-    byte[] bytes
-  ) {
+  private static void writeLengthPrefixed(ByteArrayOutputStream out, byte[] bytes) {
     writeU32(out, bytes.length);
     writeAll(out, bytes);
   }
@@ -663,17 +545,11 @@ public final class DynamoDbStructuredConverter {
     return a.compareTo(b);
   }
 
-  private static void requireUniqueStrings(
-    List<String> values,
-    String message
-  ) {
+  private static void requireUniqueStrings(List<String> values, String message) {
     Set<String> seen = new HashSet<>();
     for (String value : values) {
       if (!seen.add(value)) {
-        throw InvalidItemException
-          .builder()
-          .message(message)
-          .build();
+        throw InvalidItemException.builder().message(message).build();
       }
     }
   }
@@ -685,16 +561,13 @@ public final class DynamoDbStructuredConverter {
   private static String utf8Decode(byte[] data, int position, int length) {
     try {
       return StandardCharsets.UTF_8
-        .newDecoder()
-        .onMalformedInput(CodingErrorAction.REPORT)
-        .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .decode(ByteBuffer.wrap(data, position, length))
-        .toString();
+          .newDecoder()
+          .onMalformedInput(CodingErrorAction.REPORT)
+          .onUnmappableCharacter(CodingErrorAction.REPORT)
+          .decode(ByteBuffer.wrap(data, position, length))
+          .toString();
     } catch (CharacterCodingException e) {
-      throw InvalidItemException
-        .builder()
-        .message("Invalid UTF-8 in encoded value")
-        .build();
+      throw InvalidItemException.builder().message("Invalid UTF-8 in encoded value").build();
     }
   }
 

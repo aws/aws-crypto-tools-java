@@ -86,7 +86,9 @@ public final class EncryptedPart {
       return this;
     }
 
-    /** @throws InvalidConfigurationException if the beacon is unset or the prefix unset or empty */
+    /**
+     * @throws InvalidConfigurationException if the beacon is unset or the prefix unset or empty
+     */
     public EncryptedPart build() {
       Required.value(beacon, "beacon");
       Required.nonEmpty(prefix, "prefix");

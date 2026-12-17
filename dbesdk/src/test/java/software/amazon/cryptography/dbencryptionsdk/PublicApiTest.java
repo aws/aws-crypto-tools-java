@@ -29,91 +29,95 @@ import java.util.Set;
  * type that can change in any release.
  */
 @AnalyzeClasses(
-  packages = "software.amazon.cryptography.dbencryptionsdk",
-  importOptions = { ImportOption.DoNotIncludeTests.class, ImportOption.DoNotIncludeJars.class }
-)
+    packages = "software.amazon.cryptography.dbencryptionsdk",
+    importOptions = {ImportOption.DoNotIncludeTests.class, ImportOption.DoNotIncludeJars.class})
 class PublicApiTest {
 
   @ArchTest
-  static final ArchRule public_methods_and_constructors_name_no_internal_type = codeUnits()
-    .that()
-    .areDeclaredInClassesThat()
-    .arePublic()
-    .and()
-    .areDeclaredInClassesThat()
-    .resideOutsideOfPackage("..internal..")
-    .should(new ArchCondition<JavaCodeUnit>("name no type from an internal package") {
-      @Override
-      public void check(JavaCodeUnit codeUnit, ConditionEvents events) {
-        if (!isCallerVisible(codeUnit)) {
-          return;
-        }
-        List<JavaType> signature = new ArrayList<>(codeUnit.getParameterTypes());
-        signature.add(codeUnit.getReturnType());
-        signature.addAll(codeUnit.getThrowsClause().getTypes());
-        for (JavaType type : signature) {
-          reportInternalTypes(codeUnit, type, events);
-        }
-      }
-    });
+  static final ArchRule public_methods_and_constructors_name_no_internal_type =
+      codeUnits()
+          .that()
+          .areDeclaredInClassesThat()
+          .arePublic()
+          .and()
+          .areDeclaredInClassesThat()
+          .resideOutsideOfPackage("..internal..")
+          .should(
+              new ArchCondition<JavaCodeUnit>("name no type from an internal package") {
+                @Override
+                public void check(JavaCodeUnit codeUnit, ConditionEvents events) {
+                  if (!isCallerVisible(codeUnit)) {
+                    return;
+                  }
+                  List<JavaType> signature = new ArrayList<>(codeUnit.getParameterTypes());
+                  signature.add(codeUnit.getReturnType());
+                  signature.addAll(codeUnit.getThrowsClause().getTypes());
+                  for (JavaType type : signature) {
+                    reportInternalTypes(codeUnit, type, events);
+                  }
+                }
+              });
 
   @ArchTest
-  static final ArchRule public_fields_name_no_internal_type = fields()
-    .that()
-    .areDeclaredInClassesThat()
-    .arePublic()
-    .and()
-    .areDeclaredInClassesThat()
-    .resideOutsideOfPackage("..internal..")
-    .should(new ArchCondition<JavaField>("name no type from an internal package") {
-      @Override
-      public void check(JavaField field, ConditionEvents events) {
-        if (isCallerVisible(field)) {
-          reportInternalTypes(field, field.getType(), events);
-        }
-      }
-    });
+  static final ArchRule public_fields_name_no_internal_type =
+      fields()
+          .that()
+          .areDeclaredInClassesThat()
+          .arePublic()
+          .and()
+          .areDeclaredInClassesThat()
+          .resideOutsideOfPackage("..internal..")
+          .should(
+              new ArchCondition<JavaField>("name no type from an internal package") {
+                @Override
+                public void check(JavaField field, ConditionEvents events) {
+                  if (isCallerVisible(field)) {
+                    reportInternalTypes(field, field.getType(), events);
+                  }
+                }
+              });
 
   // A public class that extends or implements an internal type exposes that type and every member
   // it inherits from it, which the member rules above don't see: they read only declared members.
   @ArchTest
-  static final ArchRule public_classes_extend_and_implement_no_internal_type = classes()
-    .that()
-    .arePublic()
-    .and()
-    .resideOutsideOfPackage("..internal..")
-    .should(new ArchCondition<JavaClass>("extend and implement no type from an internal package") {
-      @Override
-      public void check(JavaClass javaClass, ConditionEvents events) {
-        List<JavaClass> supertypes = new ArrayList<>(javaClass.getRawInterfaces());
-        javaClass.getRawSuperclass().ifPresent(supertypes::add);
-        for (JavaClass supertype : supertypes) {
-          if (isInternal(supertype)) {
-            events.add(
-              SimpleConditionEvent.violated(
-                javaClass,
-                javaClass.getName() + " extends or implements " + supertype.getName()
-              )
-            );
-          }
-        }
-      }
-    });
+  static final ArchRule public_classes_extend_and_implement_no_internal_type =
+      classes()
+          .that()
+          .arePublic()
+          .and()
+          .resideOutsideOfPackage("..internal..")
+          .should(
+              new ArchCondition<JavaClass>(
+                  "extend and implement no type from an internal package") {
+                @Override
+                public void check(JavaClass javaClass, ConditionEvents events) {
+                  List<JavaClass> supertypes = new ArrayList<>(javaClass.getRawInterfaces());
+                  javaClass.getRawSuperclass().ifPresent(supertypes::add);
+                  for (JavaClass supertype : supertypes) {
+                    if (isInternal(supertype)) {
+                      events.add(
+                          SimpleConditionEvent.violated(
+                              javaClass,
+                              javaClass.getName()
+                                  + " extends or implements "
+                                  + supertype.getName()));
+                    }
+                  }
+                }
+              });
 
   private static boolean isCallerVisible(JavaMember member) {
     Set<JavaModifier> modifiers = member.getModifiers();
     return modifiers.contains(JavaModifier.PUBLIC) || modifiers.contains(JavaModifier.PROTECTED);
   }
 
-  private static void reportInternalTypes(JavaMember member, JavaType type, ConditionEvents events) {
+  private static void reportInternalTypes(
+      JavaMember member, JavaType type, ConditionEvents events) {
     for (JavaClass involved : type.getAllInvolvedRawTypes()) {
       if (isInternal(involved)) {
         events.add(
-          SimpleConditionEvent.violated(
-            member,
-            member.getFullName() + " names " + involved.getName()
-          )
-        );
+            SimpleConditionEvent.violated(
+                member, member.getFullName() + " names " + involved.getName()));
       }
     }
   }

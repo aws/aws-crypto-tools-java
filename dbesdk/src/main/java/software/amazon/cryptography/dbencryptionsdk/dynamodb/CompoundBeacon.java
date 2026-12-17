@@ -88,13 +88,11 @@ public final class CompoundBeacon {
       return false;
     }
     CompoundBeacon other = (CompoundBeacon) o;
-    return (
-      name.equals(other.name) &&
-      separator == other.separator &&
-      encrypted.equals(other.encrypted) &&
-      signed.equals(other.signed) &&
-      constructors.equals(other.constructors)
-    );
+    return (name.equals(other.name)
+        && separator == other.separator
+        && encrypted.equals(other.encrypted)
+        && signed.equals(other.signed)
+        && constructors.equals(other.constructors));
   }
 
   @Override
@@ -111,14 +109,13 @@ public final class CompoundBeacon {
   /** Leaves out the lists that were never set. */
   @Override
   public String toString() {
-    return ModelToString
-      .of("CompoundBeacon")
-      .add("name", name)
-      .add("separator", separator)
-      .add("encrypted", encrypted.isEmpty() ? null : encrypted)
-      .add("signed", signed.isEmpty() ? null : signed)
-      .add("constructors", constructors.isEmpty() ? null : constructors)
-      .build();
+    return ModelToString.of("CompoundBeacon")
+        .add("name", name)
+        .add("separator", separator)
+        .add("encrypted", encrypted.isEmpty() ? null : encrypted)
+        .add("signed", signed.isEmpty() ? null : signed)
+        .add("constructors", constructors.isEmpty() ? null : constructors)
+        .build();
   }
 
   /** Builds a {@link CompoundBeacon}; the name and separator are required. */
@@ -161,7 +158,9 @@ public final class CompoundBeacon {
       return this;
     }
 
-    /** The ways to build the value, tried in order. When never set, the default constructor is used. */
+    /**
+     * The ways to build the value, tried in order. When never set, the default constructor is used.
+     */
     public Builder constructors(CompoundBeaconConstructor... constructors) {
       return constructors(Arrays.asList(constructors));
     }

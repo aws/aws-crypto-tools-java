@@ -23,8 +23,8 @@ import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.Keyring;
 
 /**
- * How one DynamoDB table's items are encrypted: the physical table name it applies to, the
- * logical table name bound into each item, the item schema, and where materials come from.
+ * How one DynamoDB table's items are encrypted: the physical table name it applies to, the logical
+ * table name bound into each item, the item schema, and where materials come from.
  *
  * <p>Set exactly one of a keyring and a CMM. That check and the schema checks run when an
  * interceptor or transforms client is built from this configuration, not by {@link
@@ -61,8 +61,8 @@ public final class DynamoDbTableEncryptionConfig {
   }
 
   /**
-   * A builder holding this configuration's values. A logical table name that defaulted to the
-   * table name stays a default, so changing the copy's table name changes it too.
+   * A builder holding this configuration's values. A logical table name that defaulted to the table
+   * name stays a default, so changing the copy's table name changes it too.
    */
   public Builder toBuilder() {
     Builder builder = new Builder();
@@ -121,12 +121,12 @@ public final class DynamoDbTableEncryptionConfig {
    * The queries that together read every partition of the beacons {@code query}'s key condition
    * compares values against: one for each partition number from 0 to the {@linkplain
    * software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms#numberOfQueries
-   * number of queries} - 1, each {@code query} with that number in {@code :aws_dbe_partition}.
-   * Send each one and combine the results. Makes no DynamoDB call and doesn't call the key store.
+   * number of queries} - 1, each {@code query} with that number in {@code :aws_dbe_partition}. Send
+   * each one and combine the results. Makes no DynamoDB call and doesn't call the key store.
    *
    * <p>With no beacon configuration the list holds {@code query} itself. With a maximum of one
-   * partition it does too, after the key condition is checked as {@code numberOfQueries} checks
-   * it. Otherwise every query names a partition, even when one query is enough.
+   * partition it does too, after the key condition is checked as {@code numberOfQueries} checks it.
+   * Otherwise every query names a partition, even when one query is enough.
    *
    * @param query a query on this configuration's table, without {@code :aws_dbe_partition}
    * @return an unmodifiable list, in partition order
@@ -135,32 +135,39 @@ public final class DynamoDbTableEncryptionConfig {
    *     :aws_dbe_partition}
    * @throws UnsupportedRequestException if the key condition is over 4096 characters or uses a
    *     value the query's values don't hold
-   * @throws InvalidConfigurationException if the beacon configuration doesn't fit the schema, as
-   *     an interceptor built from this configuration would report
+   * @throws InvalidConfigurationException if the beacon configuration doesn't fit the schema, as an
+   *     interceptor built from this configuration would report
    */
   public List<QueryRequest> partitionQueries(QueryRequest query) {
     Objects.requireNonNull(query, "query");
     if (!tableName.equals(query.tableName())) {
-      throw ValidationException.builder().message("No table configuration for table " + query.tableName()).build();
+      throw ValidationException.builder()
+          .message("No table configuration for table " + query.tableName())
+          .build();
     }
     if (beaconConfig == null) {
       return Collections.singletonList(query);
     }
-    Map<String, AttributeValue> values = query.hasExpressionAttributeValues() ? query.expressionAttributeValues() : null;
+    Map<String, AttributeValue> values =
+        query.hasExpressionAttributeValues() ? query.expressionAttributeValues() : null;
     if (values != null && values.containsKey(PARTITION_VALUE)) {
-      throw ValidationException
-        .builder()
-        .message("The query already holds " + PARTITION_VALUE + "; partitionQueries adds it to each query it returns.")
-        .build();
+      throw ValidationException.builder()
+          .message(
+              "The query already holds "
+                  + PARTITION_VALUE
+                  + "; partitionQueries adds it to each query it returns.")
+          .build();
     }
     BeaconVersion beacons = BeaconConfigConverter.beaconVersion(this).get();
     int maximum = beaconConfig.maximumNumberOfPartitions();
-    int queries = QueryCount.numberOfQueries(beacons, maximum, query.keyConditionExpression(), values);
+    int queries =
+        QueryCount.numberOfQueries(beacons, maximum, query.keyConditionExpression(), values);
     if (maximum <= 1) {
       return Collections.singletonList(query);
     }
     // The request builder copies the map it is given, so one map serves every partition.
-    Map<String, AttributeValue> withPartition = values == null ? new LinkedHashMap<>() : new LinkedHashMap<>(values);
+    Map<String, AttributeValue> withPartition =
+        values == null ? new LinkedHashMap<>() : new LinkedHashMap<>(values);
     List<QueryRequest> partitioned = new ArrayList<>(queries);
     for (int partition = 0; partition < queries; partition++) {
       withPartition.put(PARTITION_VALUE, AttributeValue.fromN(Integer.toString(partition)));
@@ -185,16 +192,14 @@ public final class DynamoDbTableEncryptionConfig {
       return false;
     }
     DynamoDbTableEncryptionConfig other = (DynamoDbTableEncryptionConfig) o;
-    return (
-      tableName.equals(other.tableName) &&
-      logicalTableName().equals(other.logicalTableName()) &&
-      schema.equals(other.schema) &&
-      keyring == other.keyring &&
-      cmm == other.cmm &&
-      algorithmSuite == other.algorithmSuite &&
-      plaintextOverride == other.plaintextOverride &&
-      Objects.equals(beaconConfig, other.beaconConfig)
-    );
+    return (tableName.equals(other.tableName)
+        && logicalTableName().equals(other.logicalTableName())
+        && schema.equals(other.schema)
+        && keyring == other.keyring
+        && cmm == other.cmm
+        && algorithmSuite == other.algorithmSuite
+        && plaintextOverride == other.plaintextOverride
+        && Objects.equals(beaconConfig, other.beaconConfig));
   }
 
   @Override
@@ -214,17 +219,16 @@ public final class DynamoDbTableEncryptionConfig {
   /** Names the keyring and CMM by their classes; prints the resolved logical table name. */
   @Override
   public String toString() {
-    return ModelToString
-      .of("DynamoDbTableEncryptionConfig")
-      .add("tableName", tableName)
-      .add("logicalTableName", logicalTableName())
-      .add("schema", schema)
-      .addComponent("keyring", keyring)
-      .addComponent("cmm", cmm)
-      .add("algorithmSuite", algorithmSuite)
-      .add("plaintextOverride", plaintextOverride)
-      .add("beaconConfig", beaconConfig)
-      .build();
+    return ModelToString.of("DynamoDbTableEncryptionConfig")
+        .add("tableName", tableName)
+        .add("logicalTableName", logicalTableName())
+        .add("schema", schema)
+        .addComponent("keyring", keyring)
+        .addComponent("cmm", cmm)
+        .add("algorithmSuite", algorithmSuite)
+        .add("plaintextOverride", plaintextOverride)
+        .add("beaconConfig", beaconConfig)
+        .build();
   }
 
   /** Builds a {@link DynamoDbTableEncryptionConfig}; the table name and schema are required. */
@@ -237,7 +241,7 @@ public final class DynamoDbTableEncryptionConfig {
     private CryptographicMaterialsManager cmm;
     private DbeAlgorithmSuite algorithmSuite;
     private PlaintextOverride plaintextOverride =
-      PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ;
+        PlaintextOverride.FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ;
     private BeaconConfig beaconConfig;
 
     private Builder() {}
@@ -299,7 +303,9 @@ public final class DynamoDbTableEncryptionConfig {
       return this;
     }
 
-    /** @throws InvalidConfigurationException if the table name or schema is unset */
+    /**
+     * @throws InvalidConfigurationException if the table name or schema is unset
+     */
     public DynamoDbTableEncryptionConfig build() {
       return new DynamoDbTableEncryptionConfig(this);
     }

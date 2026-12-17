@@ -27,8 +27,8 @@ import software.amazon.cryptography.materialproviders.keystore.GetBeaconKeyReque
 import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 
 /**
- * Beacon keys read through the MPL key store and cache (SearchInfo.dfy {@code getKeysCache}).
- * Every MPL failure becomes the DB-ESDK exception of its kind, because a beacon key read has no
+ * Beacon keys read through the MPL key store and cache (SearchInfo.dfy {@code getKeysCache}). Every
+ * MPL failure becomes the DB-ESDK exception of its kind, because a beacon key read has no
  * StructuredEncryption level in between. A key store or cache the caller implemented can throw
  * anything; what it throws is converted as a caller's component's failure ({@link
  * CallerComponents}).
@@ -45,9 +45,10 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     this.keyStore = keyStore;
     this.cache = cache;
     this.callersKeyStore = !CallerComponents.isMaterialProvidersClass(keyStore);
-    this.callersCacheResource = CallerComponents.isMaterialProvidersClass(cache)
-      ? null
-      : CallerComponents.resourceOf(cache);
+    this.callersCacheResource =
+        CallerComponents.isMaterialProvidersClass(cache)
+            ? null
+            : CallerComponents.resourceOf(cache);
   }
 
   /**
@@ -55,13 +56,11 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
    * {@link DefaultCache} of {@code defaultEntryCapacity} entries.
    */
   public static MplBeaconKeyMaterials create(
-    KeyStore keyStore,
-    CryptographicMaterialsCache configuredCache,
-    int defaultEntryCapacity
-  ) {
-    CryptographicMaterialsCache cache = configuredCache != null
-      ? configuredCache
-      : converted(() -> DefaultCache.builder().entryCapacity(defaultEntryCapacity).build());
+      KeyStore keyStore, CryptographicMaterialsCache configuredCache, int defaultEntryCapacity) {
+    CryptographicMaterialsCache cache =
+        configuredCache != null
+            ? configuredCache
+            : converted(() -> DefaultCache.builder().entryCapacity(defaultEntryCapacity).build());
     return new MplBeaconKeyMaterials(keyStore, cache);
   }
 
@@ -71,16 +70,19 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
       return converted(() -> keyStore.getKeyStoreInfo().logicalKeyStoreName());
     }
     return CallerComponents.call(
-      () -> keyStore.getKeyStoreInfo().logicalKeyStoreName(),
-      CallerComponents.resourceOf(keyStore)
-    );
+        () -> keyStore.getKeyStoreInfo().logicalKeyStoreName(),
+        CallerComponents.resourceOf(keyStore));
   }
 
   @Override
   public Optional<CachedKeys> cached(byte[] cacheIdentifier) {
-    Optional<CacheEntry> entry = cacheCall(() ->
-      cache.getCacheEntry(GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build()).entry()
-    );
+    Optional<CacheEntry> entry =
+        cacheCall(
+            () ->
+                cache
+                    .getCacheEntry(
+                        GetCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).build())
+                    .entry());
     if (!entry.isPresent()) {
       return Optional.empty();
     }
@@ -88,36 +90,44 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     // Another user of a shared cache can store branch key materials under any identifier; the
     // provider rejects such an entry only if it is fresh enough to be used.
     return Optional.of(
-      entry
-        .get()
-        .beaconKeyMaterials()
-        .map(materials ->
-          new CachedKeys(materials.beaconKeyIdentifier(), toArrays(materials.hmacKeys()), creationTimeSeconds)
-        )
-        .orElseGet(() -> new CachedKeys(null, Collections.emptyMap(), creationTimeSeconds))
-    );
+        entry
+            .get()
+            .beaconKeyMaterials()
+            .map(
+                materials ->
+                    new CachedKeys(
+                        materials.beaconKeyIdentifier(),
+                        toArrays(materials.hmacKeys()),
+                        creationTimeSeconds))
+            .orElseGet(() -> new CachedKeys(null, Collections.emptyMap(), creationTimeSeconds)));
   }
 
   @Override
   public Map<String, byte[]> retrieve(
-    String beaconKeyId,
-    Function<byte[], Map<String, byte[]>> deriveHmacKeys,
-    byte[] cacheIdentifier,
-    long creationTimeSeconds,
-    long expiryTimeSeconds
-  ) {
+      String beaconKeyId,
+      Function<byte[], Map<String, byte[]>> deriveHmacKeys,
+      byte[] cacheIdentifier,
+      long creationTimeSeconds,
+      long expiryTimeSeconds) {
     // A failed read names the beacon key, as the MPL's key store does, unless the key store's
     // exception names a resource of its own.
-    Supplier<BeaconKeyMaterials> read = () ->
-      keyStore.getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build()).beaconKeyMaterials();
-    BeaconKeyMaterials materials = callersKeyStore
-      ? CallerComponents.call(read, BranchKeyResource.of(beaconKeyId))
-      : converted(read);
-    SecretBytes beaconKey = materials
-      .beaconKey()
-      .orElseThrow(() ->
-        InvalidMaterialsException.builder().message("beacon key unexpectedly empty").build()
-      );
+    Supplier<BeaconKeyMaterials> read =
+        () ->
+            keyStore
+                .getBeaconKey(GetBeaconKeyRequest.builder().branchKeyId(beaconKeyId).build())
+                .beaconKeyMaterials();
+    BeaconKeyMaterials materials =
+        callersKeyStore
+            ? CallerComponents.call(read, BranchKeyResource.of(beaconKeyId))
+            : converted(read);
+    SecretBytes beaconKey =
+        materials
+            .beaconKey()
+            .orElseThrow(
+                () ->
+                    InvalidMaterialsException.builder()
+                        .message("beacon key unexpectedly empty")
+                        .build());
     byte[] keyBytes = beaconKey.toByteArray();
     Map<String, byte[]> hmacKeys;
     try {
@@ -128,13 +138,19 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
     Map<String, SecretBytes> secrets = new LinkedHashMap<>();
     hmacKeys.forEach((name, key) -> secrets.put(name, SecretBytes.copyOf(key)));
     try {
-      CacheEntry entry = CacheEntry
-        .builder()
-        .beaconKeyMaterials(materials.toHmacKeysOnly(secrets))
-        .creationTime(Instant.ofEpochSecond(creationTimeSeconds))
-        .expiryTime(Instant.ofEpochSecond(expiryTimeSeconds))
-        .build();
-      cacheCall(() -> cache.putCacheEntry(PutCacheEntryRequest.builder().key(CacheKey.of(cacheIdentifier)).entry(entry).build()));
+      CacheEntry entry =
+          CacheEntry.builder()
+              .beaconKeyMaterials(materials.toHmacKeysOnly(secrets))
+              .creationTime(Instant.ofEpochSecond(creationTimeSeconds))
+              .expiryTime(Instant.ofEpochSecond(expiryTimeSeconds))
+              .build();
+      cacheCall(
+          () ->
+              cache.putCacheEntry(
+                  PutCacheEntryRequest.builder()
+                      .key(CacheKey.of(cacheIdentifier))
+                      .entry(entry)
+                      .build()));
     } catch (RuntimeException failure) {
       // The keys leave this method only on success; on failure no one else holds them.
       hmacKeys.values().forEach(key -> Arrays.fill(key, (byte) 0));
@@ -152,7 +168,9 @@ public final class MplBeaconKeyMaterials implements BeaconKeyMaterialsSource {
   }
 
   private <T> T cacheCall(Supplier<T> call) {
-    return callersCacheResource != null ? CallerComponents.call(call, callersCacheResource) : converted(call);
+    return callersCacheResource != null
+        ? CallerComponents.call(call, callersCacheResource)
+        : converted(call);
   }
 
   private static <T> T converted(Supplier<T> mplCall) {

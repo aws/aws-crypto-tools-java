@@ -51,44 +51,40 @@ class PartitionWritePathTest {
 
   private static final String TABLE = "table";
   private static final String LOGICAL_TABLE = "logical";
-  private static final byte[] BEACON_KEY = "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8);
-  private static final Map<String, AttributeValue> ITEM = TestMaps.mapOf(
-    "pk",
-    AttributeValue.fromS("key"),
-    "secret",
-    AttributeValue.fromS("alpha")
-  );
+  private static final byte[] BEACON_KEY =
+      "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8);
+  private static final Map<String, AttributeValue> ITEM =
+      TestMaps.mapOf("pk", AttributeValue.fromS("key"), "secret", AttributeValue.fromS("alpha"));
 
   private static DynamoDbEncryptionTransforms transforms(BeaconConfig.Builder beacons) {
-    return DynamoDbEncryptionTransforms
-      .builder()
-      .tableConfigs(
-        DynamoDbTableEncryptionConfig
-          .builder()
-          .tableName(TABLE)
-          .logicalTableName(LOGICAL_TABLE)
-          .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("secret").build())
-          .keyring(
-            RawAesKeyring
-              .builder()
-              .keyNamespace("ns")
-              .keyName("name")
-              .wrappingKey(new byte[32])
-              .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-              .build()
-          )
-          .beaconConfig(beacons.build())
-          .build()
-      )
-      .build();
+    return DynamoDbEncryptionTransforms.builder()
+        .tableConfigs(
+            DynamoDbTableEncryptionConfig.builder()
+                .tableName(TABLE)
+                .logicalTableName(LOGICAL_TABLE)
+                .schema(
+                    ItemEncryptionSchema.builder()
+                        .partitionKeyName("pk")
+                        .encryptAndSign("secret")
+                        .build())
+                .keyring(
+                    RawAesKeyring.builder()
+                        .keyNamespace("ns")
+                        .keyName("name")
+                        .wrappingKey(new byte[32])
+                        .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+                        .build())
+                .beaconConfig(beacons.build())
+                .build())
+        .build();
   }
 
   private static BeaconConfig.Builder beacons(StandardBeacon beacon) {
-    return BeaconConfig
-      .builder()
-      .standardBeacons(beacon)
-      .keyStore(TestKeyStore.returning(BEACON_KEY))
-      .keySource(BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).build());
+    return BeaconConfig.builder()
+        .standardBeacons(beacon)
+        .keyStore(TestKeyStore.returning(BEACON_KEY))
+        .keySource(
+            BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).build());
   }
 
   private static BeaconConfig.Builder secretBeacon() {
@@ -106,21 +102,23 @@ class PartitionWritePathTest {
   // The beacon "secret" over the item's value, hashed for {@code partition} with {@code count}
   // partitions.
   private static AttributeValue expectedBeacon(int count, int partition) {
-    return StandardBeaconHasher
-      .create("secret", 16, "secret", false, count)
-      .getHash(ITEM, BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, "secret"), partition)
-      .get();
+    return StandardBeaconHasher.create("secret", 16, "secret", false, count)
+        .getHash(ITEM, BeaconKeyDerivation.deriveBeaconKey(BEACON_KEY, "secret"), partition)
+        .get();
   }
 
   @Test
   void theSelectorsPartitionIsTheOneTheBeaconIsHashedFor() {
     List<Object[]> calls = new ArrayList<>();
-    PartitionSelector second = (item, numberOfPartitions, logicalTableName) -> {
-      calls.add(new Object[] { item, numberOfPartitions, logicalTableName });
-      return 2;
-    };
+    PartitionSelector second =
+        (item, numberOfPartitions, logicalTableName) -> {
+          calls.add(new Object[] {item, numberOfPartitions, logicalTableName});
+          return 2;
+        };
 
-    AttributeValue beacon = putBeacon(transforms(secretBeacon().maximumNumberOfPartitions(3).partitionSelector(second)));
+    AttributeValue beacon =
+        putBeacon(
+            transforms(secretBeacon().maximumNumberOfPartitions(3).partitionSelector(second)));
 
     assertEquals(expectedBeacon(3, 2), beacon);
     assertNotEquals(expectedBeacon(3, 0), beacon);
@@ -134,20 +132,25 @@ class PartitionWritePathTest {
   // constrained_partition): partition 3 of a 2-partition beacon is its partition 1.
   @Test
   void aBeaconWithItsOwnCountHashesThePartitionModuloThatCount() {
-    StandardBeacon twoPartitions = StandardBeacon.builder().name("secret").bitLength(16).numberOfPartitions(2).build();
+    StandardBeacon twoPartitions =
+        StandardBeacon.builder().name("secret").bitLength(16).numberOfPartitions(2).build();
 
-    AttributeValue beacon = putBeacon(
-      transforms(beacons(twoPartitions).maximumNumberOfPartitions(4).partitionSelector((item, count, name) -> 3))
-    );
+    AttributeValue beacon =
+        putBeacon(
+            transforms(
+                beacons(twoPartitions)
+                    .maximumNumberOfPartitions(4)
+                    .partitionSelector((item, count, name) -> 3)));
 
     assertEquals(expectedBeacon(2, 1), beacon);
   }
 
   @Test
   void withOnePartitionTheSelectorIsNotCalled() {
-    PartitionSelector failing = (item, numberOfPartitions, logicalTableName) -> {
-      throw new IllegalStateException("called");
-    };
+    PartitionSelector failing =
+        (item, numberOfPartitions, logicalTableName) -> {
+          throw new IllegalStateException("called");
+        };
 
     AttributeValue beacon = putBeacon(transforms(secretBeacon().partitionSelector(failing)));
 
@@ -156,60 +159,76 @@ class PartitionWritePathTest {
 
   @Test
   void aDeleteChoosesNoPartition() {
-    DynamoDbEncryptionTransforms transforms = transforms(
-      secretBeacon()
-        .maximumNumberOfPartitions(2)
-        .partitionSelector((item, count, name) -> {
-          throw new IllegalStateException("called");
-        })
-    );
-    WriteRequest delete = WriteRequest
-      .builder()
-      .deleteRequest(DeleteRequest.builder().key(Collections.singletonMap("pk", AttributeValue.fromS("key"))).build())
-      .build();
+    DynamoDbEncryptionTransforms transforms =
+        transforms(
+            secretBeacon()
+                .maximumNumberOfPartitions(2)
+                .partitionSelector(
+                    (item, count, name) -> {
+                      throw new IllegalStateException("called");
+                    }));
+    WriteRequest delete =
+        WriteRequest.builder()
+            .deleteRequest(
+                DeleteRequest.builder()
+                    .key(Collections.singletonMap("pk", AttributeValue.fromS("key")))
+                    .build())
+            .build();
 
-    BatchWriteItemRequest written = transforms.batchWriteItemInputTransform(
-      BatchWriteItemRequest.builder().requestItems(Collections.singletonMap(TABLE, Collections.singletonList(delete))).build()
-    );
+    BatchWriteItemRequest written =
+        transforms.batchWriteItemInputTransform(
+            BatchWriteItemRequest.builder()
+                .requestItems(Collections.singletonMap(TABLE, Collections.singletonList(delete)))
+                .build());
 
     assertEquals(Collections.singletonList(delete), written.requestItems().get(TABLE));
   }
 
   @Test
   void aPartitionNotBelowTheMaximumIsRejected() {
-    DynamoDbEncryptionTransforms transforms = transforms(
-      secretBeacon().maximumNumberOfPartitions(3).partitionSelector((item, count, name) -> count)
-    );
+    DynamoDbEncryptionTransforms transforms =
+        transforms(
+            secretBeacon()
+                .maximumNumberOfPartitions(3)
+                .partitionSelector((item, count, name) -> count));
 
-    ValidationException rejected = assertThrowsExactly(ValidationException.class, () -> transforms.putItemInputTransform(put()));
-    assertEquals("Partition Selector returned 3 which should have been less than 3.", rejected.getMessage());
+    ValidationException rejected =
+        assertThrowsExactly(
+            ValidationException.class, () -> transforms.putItemInputTransform(put()));
+    assertEquals(
+        "Partition Selector returned 3 which should have been less than 3.", rejected.getMessage());
   }
 
   @Test
   void aNegativePartitionIsRejected() {
-    DynamoDbEncryptionTransforms transforms = transforms(
-      secretBeacon().maximumNumberOfPartitions(3).partitionSelector((item, count, name) -> -1)
-    );
+    DynamoDbEncryptionTransforms transforms =
+        transforms(
+            secretBeacon()
+                .maximumNumberOfPartitions(3)
+                .partitionSelector((item, count, name) -> -1));
 
-    ValidationException rejected = assertThrowsExactly(ValidationException.class, () -> transforms.putItemInputTransform(put()));
-    assertEquals("Partition Selector returned -1 which should have been 0 or more.", rejected.getMessage());
+    ValidationException rejected =
+        assertThrowsExactly(
+            ValidationException.class, () -> transforms.putItemInputTransform(put()));
+    assertEquals(
+        "Partition Selector returned -1 which should have been 0 or more.", rejected.getMessage());
   }
 
   @Test
   void aSelectorThatThrowsFailsTheWriteAsACustomComponentOfTheTable() {
     IllegalStateException failure = new IllegalStateException("no partition for this item");
-    DynamoDbEncryptionTransforms transforms = transforms(
-      secretBeacon()
-        .maximumNumberOfPartitions(2)
-        .partitionSelector((item, count, name) -> {
-          throw failure;
-        })
-    );
+    DynamoDbEncryptionTransforms transforms =
+        transforms(
+            secretBeacon()
+                .maximumNumberOfPartitions(2)
+                .partitionSelector(
+                    (item, count, name) -> {
+                      throw failure;
+                    }));
 
-    CustomComponentException rejected = assertThrowsExactly(
-      CustomComponentException.class,
-      () -> transforms.putItemInputTransform(put())
-    );
+    CustomComponentException rejected =
+        assertThrowsExactly(
+            CustomComponentException.class, () -> transforms.putItemInputTransform(put()));
     assertSame(failure, rejected.getCause());
     assertEquals(EncryptedTableResource.of(TABLE), rejected.resource().get());
   }
@@ -217,19 +236,30 @@ class PartitionWritePathTest {
   @Test
   void eachBatchWriteAndTransactWritePutGetsItsOwnPartition() {
     AtomicInteger next = new AtomicInteger();
-    DynamoDbEncryptionTransforms transforms = transforms(
-      secretBeacon().maximumNumberOfPartitions(3).partitionSelector((item, count, name) -> next.getAndIncrement() % count)
-    );
-    WriteRequest batchPut = WriteRequest.builder().putRequest(PutRequest.builder().item(ITEM).build()).build();
-    TransactWriteItem transactPut = TransactWriteItem.builder().put(Put.builder().tableName(TABLE).item(ITEM).build()).build();
+    DynamoDbEncryptionTransforms transforms =
+        transforms(
+            secretBeacon()
+                .maximumNumberOfPartitions(3)
+                .partitionSelector((item, count, name) -> next.getAndIncrement() % count));
+    WriteRequest batchPut =
+        WriteRequest.builder().putRequest(PutRequest.builder().item(ITEM).build()).build();
+    TransactWriteItem transactPut =
+        TransactWriteItem.builder().put(Put.builder().tableName(TABLE).item(ITEM).build()).build();
 
-    List<WriteRequest> batch = transforms
-      .batchWriteItemInputTransform(BatchWriteItemRequest.builder().requestItems(Collections.singletonMap(TABLE, Arrays.asList(batchPut, batchPut))).build())
-      .requestItems()
-      .get(TABLE);
-    List<TransactWriteItem> transact = transforms
-      .transactWriteItemsInputTransform(TransactWriteItemsRequest.builder().transactItems(transactPut).build())
-      .transactItems();
+    List<WriteRequest> batch =
+        transforms
+            .batchWriteItemInputTransform(
+                BatchWriteItemRequest.builder()
+                    .requestItems(
+                        Collections.singletonMap(TABLE, Arrays.asList(batchPut, batchPut)))
+                    .build())
+            .requestItems()
+            .get(TABLE);
+    List<TransactWriteItem> transact =
+        transforms
+            .transactWriteItemsInputTransform(
+                TransactWriteItemsRequest.builder().transactItems(transactPut).build())
+            .transactItems();
 
     assertEquals(expectedBeacon(3, 0), batch.get(0).putRequest().item().get("aws_dbe_b_secret"));
     assertEquals(expectedBeacon(3, 1), batch.get(1).putRequest().item().get("aws_dbe_b_secret"));
@@ -240,18 +270,18 @@ class PartitionWritePathTest {
   @Test
   void resolvingAttributesCallsTheSelector() {
     IllegalStateException failure = new IllegalStateException("no partition for this item");
-    DynamoDbEncryptionTransforms transforms = transforms(
-      secretBeacon()
-        .maximumNumberOfPartitions(2)
-        .partitionSelector((item, count, name) -> {
-          throw failure;
-        })
-    );
+    DynamoDbEncryptionTransforms transforms =
+        transforms(
+            secretBeacon()
+                .maximumNumberOfPartitions(2)
+                .partitionSelector(
+                    (item, count, name) -> {
+                      throw failure;
+                    }));
 
-    CustomComponentException rejected = assertThrowsExactly(
-      CustomComponentException.class,
-      () -> transforms.resolveVirtualFields(TABLE, ITEM)
-    );
+    CustomComponentException rejected =
+        assertThrowsExactly(
+            CustomComponentException.class, () -> transforms.resolveVirtualFields(TABLE, ITEM));
     assertSame(failure, rejected.getCause());
   }
 

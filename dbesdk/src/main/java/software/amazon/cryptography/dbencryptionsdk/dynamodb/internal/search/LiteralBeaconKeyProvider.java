@@ -7,8 +7,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Internal
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
- * A beacon key source whose keys are configured directly, with no key store (Dafny
- * {@code LiteralLoc}). A query key id must not be supplied with a literal source.
+ * A beacon key source whose keys are configured directly, with no key store (Dafny {@code
+ * LiteralLoc}). A query key id must not be supplied with a literal source.
  */
 public final class LiteralBeaconKeyProvider extends BeaconKeyProvider {
 
@@ -21,10 +21,9 @@ public final class LiteralBeaconKeyProvider extends BeaconKeyProvider {
   @Override
   public MaybeKeyMap getKeyMap(MaybeKeyId keyId) {
     if (!(keyId instanceof MaybeKeyId.DontUse)) {
-      throw InternalException
-        .builder()
-        .message("Key ID should not be supplied with a literal key store.")
-        .build();
+      throw InternalException.builder()
+          .message("Key ID should not be supplied with a literal key store.")
+          .build();
     }
     return new MaybeKeyMap.Keys(keys);
   }

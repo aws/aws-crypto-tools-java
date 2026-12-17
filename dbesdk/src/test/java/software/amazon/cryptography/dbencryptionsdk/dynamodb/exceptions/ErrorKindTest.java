@@ -16,7 +16,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -26,9 +25,9 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.SdkClientException;
 
 /**
- * Each exception class has exactly one {@link ErrorKind}, named after the class, and every kind
- * has a class; the accessors return an empty {@code Optional} when a detail doesn't apply, and
- * read the AWS error code and request ID from the AWS SDK exception among the causes.
+ * Each exception class has exactly one {@link ErrorKind}, named after the class, and every kind has
+ * a class; the accessors return an empty {@code Optional} when a detail doesn't apply, and read the
+ * AWS error code and request ID from the AWS SDK exception among the causes.
  */
 class ErrorKindTest {
 
@@ -37,14 +36,13 @@ class ErrorKindTest {
   @Test
   void everyExceptionClassHasTheKindNamedAfterItAndEveryKindHasOneClass() throws Exception {
     Map<ErrorKind, Class<?>> classOfKind = new EnumMap<>(ErrorKind.class);
-    for (JavaClass type : new ClassFileImporter()
-      .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-      .importPackages(DynamoDbEncryptionException.class.getPackage().getName())) {
+    for (JavaClass type :
+        new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages(DynamoDbEncryptionException.class.getPackage().getName())) {
       Class<?> exceptionClass = type.reflect();
-      if (
-        !DynamoDbEncryptionException.class.isAssignableFrom(exceptionClass) ||
-        Modifier.isAbstract(exceptionClass.getModifiers())
-      ) {
+      if (!DynamoDbEncryptionException.class.isAssignableFrom(exceptionClass)
+          || Modifier.isAbstract(exceptionClass.getModifiers())) {
         continue;
       }
       DynamoDbEncryptionException built = build(exceptionClass);
@@ -85,18 +83,19 @@ class ErrorKindTest {
   @Test
   void setDetailsArePresent() {
     KmsKeyResource key = KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/k");
-    ThrottlingException throttled = ThrottlingException
-      .builder()
-      .service(Service.KMS)
-      .resource(key)
-      .retryKind(RetryKind.THROTTLING)
-      .build();
+    ThrottlingException throttled =
+        ThrottlingException.builder()
+            .service(Service.KMS)
+            .resource(key)
+            .retryKind(RetryKind.THROTTLING)
+            .build();
     assertEquals(Optional.of(Service.KMS), throttled.service());
     assertEquals(Optional.of(key), throttled.resource());
     assertEquals(Optional.of(RetryKind.THROTTLING), throttled.retryKind());
     assertTrue(throttled.retryable());
     // The builder copies the list it is given.
-    java.util.List<DynamoDbEncryptionException> attempts = new java.util.ArrayList<>(Collections.singletonList(throttled));
+    java.util.List<DynamoDbEncryptionException> attempts =
+        new java.util.ArrayList<>(Collections.singletonList(throttled));
     ServiceException several = ServiceException.builder().failures(attempts).build();
     attempts.clear();
     assertEquals(Collections.singletonList(throttled), several.failures());
@@ -109,10 +108,8 @@ class ErrorKindTest {
     ServiceException direct = ServiceException.builder().cause(aws).build();
     assertEquals(Optional.of("InvalidCiphertextException"), direct.errorCode());
     assertEquals(Optional.of("request-1"), direct.requestId());
-    ServiceException nested = ServiceException
-      .builder()
-      .cause(new IllegalStateException("between", aws))
-      .build();
+    ServiceException nested =
+        ServiceException.builder().cause(new IllegalStateException("between", aws)).build();
     assertEquals(Optional.of("InvalidCiphertextException"), nested.errorCode());
     assertEquals(Optional.of("request-1"), nested.requestId());
     assertSame(aws, nested.findCause(AwsServiceException.class).get());
@@ -122,16 +119,14 @@ class ErrorKindTest {
   // failure has neither.
   @Test
   void anAnswerWithoutErrorDetailsOrAClientFailureHasNoErrorCode() {
-    ServiceException noDetails = ServiceException
-      .builder()
-      .cause(AwsServiceException.builder().requestId("request-2").build())
-      .build();
+    ServiceException noDetails =
+        ServiceException.builder()
+            .cause(AwsServiceException.builder().requestId("request-2").build())
+            .build();
     assertEquals(Optional.empty(), noDetails.errorCode());
     assertEquals(Optional.of("request-2"), noDetails.requestId());
-    NoResponseException clientSide = NoResponseException
-      .builder()
-      .cause(SdkClientException.create("timed out"))
-      .build();
+    NoResponseException clientSide =
+        NoResponseException.builder().cause(SdkClientException.create("timed out")).build();
     assertEquals(Optional.empty(), clientSide.errorCode());
     assertEquals(Optional.empty(), clientSide.requestId());
     assertTrue(clientSide.findCause(SdkClientException.class).isPresent());
@@ -178,48 +173,50 @@ class ErrorKindTest {
   // of access to a key is not.
   @Test
   void isCredentialsIsTrueOnlyForACredentialsErrorCode() {
-    for (String code : new String[] {
-      "ExpiredTokenException",
-      "UnrecognizedClientException",
-      "InvalidSignatureException",
-      "IncompleteSignature",
-      "IncompleteSignatureException",
-      "MissingAuthenticationTokenException",
-    }) {
+    for (String code :
+        new String[] {
+          "ExpiredTokenException",
+          "UnrecognizedClientException",
+          "InvalidSignatureException",
+          "IncompleteSignature",
+          "IncompleteSignatureException",
+          "MissingAuthenticationTokenException",
+        }) {
       assertTrue(AccessDeniedException.builder().cause(aws(code)).build().isCredentials(), code);
     }
-    for (String code : new String[] { "AccessDeniedException", "NotAuthorized", "InvalidGrantTokenException" }) {
+    for (String code :
+        new String[] {"AccessDeniedException", "NotAuthorized", "InvalidGrantTokenException"}) {
       assertFalse(AccessDeniedException.builder().cause(aws(code)).build().isCredentials(), code);
     }
     assertFalse(AccessDeniedException.builder().build().isCredentials());
   }
 
   private static AwsServiceException aws(String errorCode) {
-    return AwsServiceException
-      .builder()
-      .awsErrorDetails(AwsErrorDetails.builder().errorCode(errorCode).build())
-      .requestId("request-1")
-      .build();
+    return AwsServiceException.builder()
+        .awsErrorDetails(AwsErrorDetails.builder().errorCode(errorCode).build())
+        .requestId("request-1")
+        .build();
   }
 
   // An exception built with failures() reports the service and resource its attempts share, not
   // the ones set on its builder.
   @Test
   void aFailureBuiltWithAttemptsReportsOnlyWhatTheyShare() {
-    DynamoDbEncryptionException attempt = ServiceException
-      .builder()
-      .message("a")
-      .service(Service.KMS)
-      .resource(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/a"))
-      .build();
-    DynamoDbEncryptionException other = ServiceException.builder().message("b").service(Service.KMS).build();
-    DynamoDbEncryptionException built = ServiceException
-      .builder()
-      .message("m")
-      .service(Service.DYNAMODB)
-      .resource(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/set"))
-      .failures(Arrays.asList(attempt, other))
-      .build();
+    DynamoDbEncryptionException attempt =
+        ServiceException.builder()
+            .message("a")
+            .service(Service.KMS)
+            .resource(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/a"))
+            .build();
+    DynamoDbEncryptionException other =
+        ServiceException.builder().message("b").service(Service.KMS).build();
+    DynamoDbEncryptionException built =
+        ServiceException.builder()
+            .message("m")
+            .service(Service.DYNAMODB)
+            .resource(KmsKeyResource.of("arn:aws:kms:us-west-2:111122223333:key/set"))
+            .failures(Arrays.asList(attempt, other))
+            .build();
     assertEquals(Optional.of(Service.KMS), built.service());
     assertEquals(Optional.empty(), built.resource());
   }

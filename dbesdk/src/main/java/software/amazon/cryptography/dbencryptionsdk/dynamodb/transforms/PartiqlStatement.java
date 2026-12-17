@@ -3,18 +3,16 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 /**
- * Extracts the target table name from a PartiQL statement
- * (ExecuteStatement / BatchExecuteStatement / ExecuteTransaction), a faithful
- * port of the Dafny {@code DdbStatement.TableFromStatement}.
+ * Extracts the target table name from a PartiQL statement (ExecuteStatement / BatchExecuteStatement
+ * / ExecuteTransaction), a faithful port of the Dafny {@code DdbStatement.TableFromStatement}.
  *
- * <p>Returns {@code null} when no table name can be parsed; the caller treats
- * that as a hard failure (matching the Dafny {@code :-} propagation), so a
- * statement whose table cannot be identified is never passed through.
+ * <p>Returns {@code null} when no table name can be parsed; the caller treats that as a hard
+ * failure (matching the Dafny {@code :-} propagation), so a statement whose table cannot be
+ * identified is never passed through.
  *
- * <p>Table-name validity follows the documented AWS DynamoDB constraint the
- * Dafny {@code DDB.TableName} type derives from (length 3–255, characters
- * {@code [a-zA-Z0-9_.-]}); the generated submodule source was not available
- * locally to byte-confirm.
+ * <p>Table-name validity follows the documented AWS DynamoDB constraint the Dafny {@code
+ * DDB.TableName} type derives from (length 3–255, characters {@code [a-zA-Z0-9_.-]}); the generated
+ * submodule source was not available locally to byte-confirm.
  */
 final class PartiqlStatement {
 
@@ -136,12 +134,12 @@ final class PartiqlStatement {
     for (int i = 0; i < s.length(); i++) {
       char character = s.charAt(i);
       boolean ok =
-        (character >= 'a' && character <= 'z') ||
-        (character >= 'A' && character <= 'Z') ||
-        (character >= '0' && character <= '9') ||
-        character == '_' ||
-        character == '.' ||
-        character == '-';
+          (character >= 'a' && character <= 'z')
+              || (character >= 'A' && character <= 'Z')
+              || (character >= '0' && character <= '9')
+              || character == '_'
+              || character == '.'
+              || character == '-';
       if (!ok) {
         return false;
       }

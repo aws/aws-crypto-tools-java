@@ -76,18 +76,18 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.Plain
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
- * The DynamoDB-SDK integration layer: wraps DynamoDB request/response objects,
- * encrypting items before a write reaches DynamoDB and decrypting them after a
- * read. Mirrors the Dafny {@code DynamoDbEncryptionTransforms} middleware
- * (DynamoDbEncryptionTransforms/src/, one {@code *Transform.dfy} per operation).
+ * The DynamoDB-SDK integration layer: wraps DynamoDB request/response objects, encrypting items
+ * before a write reaches DynamoDB and decrypting them after a read. Mirrors the Dafny {@code
+ * DynamoDbEncryptionTransforms} middleware (DynamoDbEncryptionTransforms/src/, one {@code
+ * *Transform.dfy} per operation).
  *
- * <p>A table with a {@link software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconConfig}
- * gets its signed beacons and version tag before encryption and its encrypted beacons after, and
- * its queries and scans are rewritten to beacon form; a table without one passes through those
- * steps unchanged.
+ * <p>A table with a {@link software.amazon.cryptography.dbencryptionsdk.dynamodb.BeaconConfig} gets
+ * its signed beacons and version tag before encryption and its encrypted beacons after, and its
+ * queries and scans are rewritten to beacon form; a table without one passes through those steps
+ * unchanged.
  *
- * <p>Each transform leaves a request/response for an unconfigured table
- * unchanged, so one client can front a mix of encrypted and plain tables.
+ * <p>Each transform leaves a request/response for an unconfigured table unchanged, so one client
+ * can front a mix of encrypted and plain tables.
  */
 public final class DynamoDbEncryptionTransforms {
 
@@ -97,9 +97,7 @@ public final class DynamoDbEncryptionTransforms {
   private final Map<String, DynamoDbItemEncryptor> itemEncryptors;
 
   DynamoDbEncryptionTransforms(
-    Map<String, TableConfig> tableConfigs,
-    Map<String, DynamoDbItemEncryptor> itemEncryptors
-  ) {
+      Map<String, TableConfig> tableConfigs, Map<String, DynamoDbItemEncryptor> itemEncryptors) {
     this.tableConfigs = ImmutableCopies.map(tableConfigs);
     this.itemEncryptors = ImmutableCopies.map(itemEncryptors);
   }
@@ -118,21 +116,20 @@ public final class DynamoDbEncryptionTransforms {
     requireTableName(tableName);
     DynamoDbItemEncryptor encryptor = itemEncryptors.get(tableName);
     if (encryptor == null) {
-      throw ValidationException
-        .builder()
-        .message("No table configuration for table " + tableName)
-        .build();
+      throw ValidationException.builder()
+          .message("No table configuration for table " + tableName)
+          .build();
     }
     return encryptor;
   }
 
   /**
-   * The values of the table's virtual fields for {@code item}, by field name, as the beacons
-   * that read them see them. A field whose source attributes are missing is left out. Empty if
-   * the table is not configured or has no beacon configuration.
+   * The values of the table's virtual fields for {@code item}, by field name, as the beacons that
+   * read them see them. A field whose source attributes are missing is left out. Empty if the table
+   * is not configured or has no beacon configuration.
    *
-   * <p>This computes the compound beacon values as well and fails if either can't be computed,
-   * so it fails for exactly the items {@link #resolveCompoundBeacons} fails for.
+   * <p>This computes the compound beacon values as well and fails if either can't be computed, so
+   * it fails for exactly the items {@link #resolveCompoundBeacons} fails for.
    *
    * @param tableName the physical table name
    * @param item a plaintext item
@@ -142,20 +139,18 @@ public final class DynamoDbEncryptionTransforms {
    *     set, a list or a map, or a compound beacon part's value contains its split character
    */
   public Map<String, String> resolveVirtualFields(
-    String tableName,
-    Map<String, AttributeValue> item
-  ) {
+      String tableName, Map<String, AttributeValue> item) {
     return resolveAttributes(tableName, item).virtualFields();
   }
 
   /**
    * The plaintext values of the table's compound beacons for {@code item}, by beacon name: each
-   * part's prefix and plaintext, joined on the beacon's split character, before encrypted parts
-   * are hashed. A beacon no constructor can build from the item is left out. Empty if the table
-   * is not configured or has no beacon configuration.
+   * part's prefix and plaintext, joined on the beacon's split character, before encrypted parts are
+   * hashed. A beacon no constructor can build from the item is left out. Empty if the table is not
+   * configured or has no beacon configuration.
    *
-   * <p>This computes the virtual field values as well and fails if either can't be computed,
-   * so it fails for exactly the items {@link #resolveVirtualFields} fails for.
+   * <p>This computes the virtual field values as well and fails if either can't be computed, so it
+   * fails for exactly the items {@link #resolveVirtualFields} fails for.
    *
    * @param tableName the physical table name
    * @param item a plaintext item
@@ -165,16 +160,12 @@ public final class DynamoDbEncryptionTransforms {
    *     set, a list or a map, or a compound beacon part's value contains its split character
    */
   public Map<String, String> resolveCompoundBeacons(
-    String tableName,
-    Map<String, AttributeValue> item
-  ) {
+      String tableName, Map<String, AttributeValue> item) {
     return resolveAttributes(tableName, item).compoundBeacons();
   }
 
   private SearchInfo.ResolvedAttributes resolveAttributes(
-    String tableName,
-    Map<String, AttributeValue> item
-  ) {
+      String tableName, Map<String, AttributeValue> item) {
     requireTableName(tableName);
     Objects.requireNonNull(item, "item");
     TableConfig table = tableConfigs.get(tableName);
@@ -192,38 +183,21 @@ public final class DynamoDbEncryptionTransforms {
       return sdkInput;
     }
     TableConfig table = tableConfigs.get(tableName);
-    rejectLegacyWriteParameters(
-      sdkInput.hasExpected(),
-      sdkInput.conditionalOperator() != null
-    );
+    rejectLegacyWriteParameters(sdkInput.hasExpected(), sdkInput.conditionalOperator() != null);
     requireWriteable(sdkInput.item());
     testConditionExpression(
-      table,
-      sdkInput.conditionExpression(),
-      sdkInput.expressionAttributeNames()
-    );
-    return sdkInput
-      .toBuilder()
-      .item(encryptForWrite(table, sdkInput.item()))
-      .build();
+        table, sdkInput.conditionExpression(), sdkInput.expressionAttributeNames());
+    return sdkInput.toBuilder().item(encryptForWrite(table, sdkInput.item())).build();
   }
 
   public PutItemResponse putItemOutputTransform(
-    PutItemRequest originalInput,
-    PutItemResponse sdkOutput
-  ) {
+      PutItemRequest originalInput, PutItemResponse sdkOutput) {
     TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
-    if (
-      table == null ||
-      !sdkOutput.hasAttributes() ||
-      sdkOutput.attributes().isEmpty()
-    ) {
+    if (table == null || !sdkOutput.hasAttributes() || sdkOutput.attributes().isEmpty()) {
       return sdkOutput;
     }
-    Map<String, AttributeValue> plaintext = removeBeacons(
-      table,
-      table.itemCryptor().decryptItem(sdkOutput.attributes()).item()
-    );
+    Map<String, AttributeValue> plaintext =
+        removeBeacons(table, table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
 
@@ -235,107 +209,77 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   public GetItemResponse getItemOutputTransform(
-    GetItemRequest originalInput,
-    GetItemResponse sdkOutput
-  ) {
+      GetItemRequest originalInput, GetItemResponse sdkOutput) {
     TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (table == null || !sdkOutput.hasItem() || sdkOutput.item().isEmpty()) {
       return sdkOutput;
     }
-    Map<String, AttributeValue> plaintext = removeBeacons(
-      table,
-      table.itemCryptor().decryptItem(sdkOutput.item()).item()
-    );
+    Map<String, AttributeValue> plaintext =
+        removeBeacons(table, table.itemCryptor().decryptItem(sdkOutput.item()).item());
     return sdkOutput.toBuilder().item(plaintext).build();
   }
 
   // --- DeleteItem ------------------------------------------------------
 
-  public DeleteItemRequest deleteItemInputTransform(
-    DeleteItemRequest sdkInput
-  ) {
+  public DeleteItemRequest deleteItemInputTransform(DeleteItemRequest sdkInput) {
     TableConfig table = tableConfigs.get(requireTableName(sdkInput.tableName()));
     if (table != null) {
-      rejectLegacyWriteParameters(
-        sdkInput.hasExpected(),
-        sdkInput.conditionalOperator() != null
-      );
+      rejectLegacyWriteParameters(sdkInput.hasExpected(), sdkInput.conditionalOperator() != null);
       testConditionExpression(
-        table,
-        sdkInput.conditionExpression(),
-        sdkInput.expressionAttributeNames()
-      );
+          table, sdkInput.conditionExpression(), sdkInput.expressionAttributeNames());
     }
     return sdkInput;
   }
 
   public DeleteItemResponse deleteItemOutputTransform(
-    DeleteItemRequest originalInput,
-    DeleteItemResponse sdkOutput
-  ) {
+      DeleteItemRequest originalInput, DeleteItemResponse sdkOutput) {
     TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
-    if (
-      table == null ||
-      !sdkOutput.hasAttributes() ||
-      sdkOutput.attributes().isEmpty()
-    ) {
+    if (table == null || !sdkOutput.hasAttributes() || sdkOutput.attributes().isEmpty()) {
       return sdkOutput;
     }
-    Map<String, AttributeValue> plaintext = removeBeacons(
-      table,
-      table.itemCryptor().decryptItem(sdkOutput.attributes()).item()
-    );
+    Map<String, AttributeValue> plaintext =
+        removeBeacons(table, table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
 
   // --- BatchGetItem ----------------------------------------------------
 
-  public BatchGetItemRequest batchGetItemInputTransform(
-    BatchGetItemRequest sdkInput
-  ) {
+  public BatchGetItemRequest batchGetItemInputTransform(BatchGetItemRequest sdkInput) {
     requireTableNameKeys(sdkInput.requestItems());
     return sdkInput;
   }
 
   public BatchGetItemResponse batchGetItemOutputTransform(
-    BatchGetItemRequest originalInput,
-    BatchGetItemResponse sdkOutput
-  ) {
+      BatchGetItemRequest originalInput, BatchGetItemResponse sdkOutput) {
     requireTableNameKeys(originalInput.requestItems());
     if (!sdkOutput.hasResponses() || sdkOutput.responses().isEmpty()) {
       return sdkOutput;
     }
-    Map<String, List<Map<String, AttributeValue>>> result =
-      new LinkedHashMap<>();
+    Map<String, List<Map<String, AttributeValue>>> result = new LinkedHashMap<>();
     sdkOutput
-      .responses()
-      .forEach((tableName, items) -> {
-        TableConfig table = tableConfigs.get(tableName);
-        if (table == null) {
-          result.put(tableName, items);
-        } else {
-          List<Map<String, AttributeValue>> decrypted = new ArrayList<>(
-            items.size()
-          );
-          for (int i = 0; i < items.size(); i++) {
-            decrypted.add(
-              removeBeacons(
-                table,
-                decryptAt(table, items.get(i), i, "BatchGetItem", tableName).item()
-              )
-            );
-          }
-          result.put(tableName, decrypted);
-        }
-      });
+        .responses()
+        .forEach(
+            (tableName, items) -> {
+              TableConfig table = tableConfigs.get(tableName);
+              if (table == null) {
+                result.put(tableName, items);
+              } else {
+                List<Map<String, AttributeValue>> decrypted = new ArrayList<>(items.size());
+                for (int i = 0; i < items.size(); i++) {
+                  decrypted.add(
+                      removeBeacons(
+                          table,
+                          decryptAt(table, items.get(i), i, "BatchGetItem", tableName).item()));
+                }
+                result.put(tableName, decrypted);
+              }
+            });
     return sdkOutput.toBuilder().responses(result).build();
   }
 
   // --- TransactGetItems ------------------------------------------------
 
-  public TransactGetItemsRequest transactGetItemsInputTransform(
-    TransactGetItemsRequest sdkInput
-  ) {
+  public TransactGetItemsRequest transactGetItemsInputTransform(TransactGetItemsRequest sdkInput) {
     for (TransactGetItem item : sdkInput.transactItems()) {
       requireTableName(item.get().tableName());
     }
@@ -343,9 +287,7 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   public TransactGetItemsResponse transactGetItemsOutputTransform(
-    TransactGetItemsRequest originalInput,
-    TransactGetItemsResponse sdkOutput
-  ) {
+      TransactGetItemsRequest originalInput, TransactGetItemsResponse sdkOutput) {
     for (TransactGetItem item : originalInput.transactItems()) {
       requireTableName(item.get().tableName());
     }
@@ -355,28 +297,23 @@ public final class DynamoDbEncryptionTransforms {
     List<ItemResponse> encrypted = sdkOutput.responses();
     List<TransactGetItem> requested = originalInput.transactItems();
     if (encrypted.size() != requested.size()) {
-      throw ServiceException
-        .builder()
-        .message(
-          "Invalid TransactGetItems response for original request: Number of items returned " +
-          "must equal number of items requested."
-        )
-        .build();
+      throw ServiceException.builder()
+          .message(
+              "Invalid TransactGetItems response for original request: Number of items returned "
+                  + "must equal number of items requested.")
+          .build();
     }
     List<ItemResponse> result = new ArrayList<>(encrypted.size());
     for (int i = 0; i < encrypted.size(); i++) {
       String tableName = requested.get(i).get().tableName();
       TableConfig table = tableConfigs.get(tableName);
       ItemResponse response = encrypted.get(i);
-      if (
-        table == null || response.item() == null || response.item().isEmpty()
-      ) {
+      if (table == null || response.item() == null || response.item().isEmpty()) {
         result.add(response);
       } else {
-        Map<String, AttributeValue> plaintext = removeBeacons(
-          table,
-          decryptAt(table, response.item(), i, "TransactGetItems", null).item()
-        );
+        Map<String, AttributeValue> plaintext =
+            removeBeacons(
+                table, decryptAt(table, response.item(), i, "TransactGetItems", null).item());
         result.add(ItemResponse.builder().item(plaintext).build());
       }
     }
@@ -385,170 +322,131 @@ public final class DynamoDbEncryptionTransforms {
 
   // --- UpdateItem ------------------------------------------------------
 
-  public UpdateItemRequest updateItemInputTransform(
-    UpdateItemRequest sdkInput
-  ) {
+  public UpdateItemRequest updateItemInputTransform(UpdateItemRequest sdkInput) {
     TableConfig table = tableConfigs.get(requireTableName(sdkInput.tableName()));
     if (table != null) {
       if (sdkInput.hasExpected()) {
-        throw UnsupportedRequestException
-          .builder()
-          .message("Legacy parameter 'Expected' not supported with Encryption.")
-          .build();
+        throw UnsupportedRequestException.builder()
+            .message("Legacy parameter 'Expected' not supported with Encryption.")
+            .build();
       }
       if (sdkInput.hasAttributeUpdates()) {
-        throw UnsupportedRequestException
-          .builder()
-          .message("Legacy parameter 'AttributeUpdates' not supported with Encryption.")
-          .build();
+        throw UnsupportedRequestException.builder()
+            .message("Legacy parameter 'AttributeUpdates' not supported with Encryption.")
+            .build();
       }
       if (sdkInput.conditionalOperator() != null) {
-        throw UnsupportedRequestException
-          .builder()
-          .message("Legacy parameter 'ConditionalOperator' not supported with Encryption.")
-          .build();
+        throw UnsupportedRequestException.builder()
+            .message("Legacy parameter 'ConditionalOperator' not supported with Encryption.")
+            .build();
       }
-      testUpdateExpression(
-        table,
-        sdkInput.updateExpression(),
-        sdkInput.expressionAttributeNames()
-      );
+      testUpdateExpression(table, sdkInput.updateExpression(), sdkInput.expressionAttributeNames());
     }
     return sdkInput;
   }
 
   public UpdateItemResponse updateItemOutputTransform(
-    UpdateItemRequest originalInput,
-    UpdateItemResponse sdkOutput
-  ) {
+      UpdateItemRequest originalInput, UpdateItemResponse sdkOutput) {
     TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
-    if (
-      table == null ||
-      !sdkOutput.hasAttributes() ||
-      sdkOutput.attributes().isEmpty()
-    ) {
+    if (table == null || !sdkOutput.hasAttributes() || sdkOutput.attributes().isEmpty()) {
       return sdkOutput;
     }
     ReturnValue returnValues = originalInput.returnValues();
-    boolean wholeItem =
-      returnValues == ReturnValue.ALL_OLD ||
-      returnValues == ReturnValue.ALL_NEW;
+    boolean wholeItem = returnValues == ReturnValue.ALL_OLD || returnValues == ReturnValue.ALL_NEW;
     if (!wholeItem) {
       // A partial item (UPDATED_OLD/UPDATED_NEW, or unset) cannot be
       // verified; a returned signed attribute is a hard error.
       for (String name : sdkOutput.attributes().keySet()) {
         if (isSigned(table, name)) {
-          throw UnsupportedRequestException
-            .builder()
-            .message(
-              "UpdateItem response contains signed attributes, but does not include the " +
-              "entire item which is required for verification."
-            )
-            .build();
+          throw UnsupportedRequestException.builder()
+              .message(
+                  "UpdateItem response contains signed attributes, but does not include the "
+                      + "entire item which is required for verification.")
+              .build();
         }
       }
       return sdkOutput;
     }
-    Map<String, AttributeValue> plaintext = removeBeacons(
-      table,
-      table.itemCryptor().decryptItem(sdkOutput.attributes()).item()
-    );
+    Map<String, AttributeValue> plaintext =
+        removeBeacons(table, table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
 
   // --- BatchWriteItem --------------------------------------------------
 
-  public BatchWriteItemRequest batchWriteItemInputTransform(
-    BatchWriteItemRequest sdkInput
-  ) {
+  public BatchWriteItemRequest batchWriteItemInputTransform(BatchWriteItemRequest sdkInput) {
     requireTableNameKeys(sdkInput.requestItems());
     Map<String, List<WriteRequest>> result = new LinkedHashMap<>();
     sdkInput
-      .requestItems()
-      .forEach((tableName, writeRequests) -> {
-        if (isPlainWrite(tableName)) {
-          result.put(tableName, writeRequests);
-          return;
-        }
-        TableConfig table = tableConfigs.get(tableName);
-        List<WriteRequest> encrypted = new ArrayList<>(writeRequests.size());
-        for (WriteRequest request : writeRequests) {
-          if (request.putRequest() == null) {
-            encrypted.add(request);
-          } else {
-            requireWriteable(request.putRequest().item());
-            Map<String, AttributeValue> item = encryptForWrite(
-              table,
-              request.putRequest().item()
-            );
-            encrypted.add(
-              request
-                .toBuilder()
-                .putRequest(PutRequest.builder().item(item).build())
-                .build()
-            );
-          }
-        }
-        result.put(tableName, encrypted);
-      });
+        .requestItems()
+        .forEach(
+            (tableName, writeRequests) -> {
+              if (isPlainWrite(tableName)) {
+                result.put(tableName, writeRequests);
+                return;
+              }
+              TableConfig table = tableConfigs.get(tableName);
+              List<WriteRequest> encrypted = new ArrayList<>(writeRequests.size());
+              for (WriteRequest request : writeRequests) {
+                if (request.putRequest() == null) {
+                  encrypted.add(request);
+                } else {
+                  requireWriteable(request.putRequest().item());
+                  Map<String, AttributeValue> item =
+                      encryptForWrite(table, request.putRequest().item());
+                  encrypted.add(
+                      request.toBuilder()
+                          .putRequest(PutRequest.builder().item(item).build())
+                          .build());
+                }
+              }
+              result.put(tableName, encrypted);
+            });
     return sdkInput.toBuilder().requestItems(result).build();
   }
 
   public BatchWriteItemResponse batchWriteItemOutputTransform(
-    BatchWriteItemRequest originalInput,
-    BatchWriteItemResponse sdkOutput
-  ) {
+      BatchWriteItemRequest originalInput, BatchWriteItemResponse sdkOutput) {
     requireTableNameKeys(originalInput.requestItems());
-    if (
-      !sdkOutput.hasUnprocessedItems() || sdkOutput.unprocessedItems().isEmpty()
-    ) {
+    if (!sdkOutput.hasUnprocessedItems() || sdkOutput.unprocessedItems().isEmpty()) {
       return sdkOutput;
     }
     Map<String, List<WriteRequest>> result = new LinkedHashMap<>();
     sdkOutput
-      .unprocessedItems()
-      .forEach((tableName, writeRequests) -> {
-        if (isPlainWrite(tableName)) {
-          result.put(tableName, writeRequests);
-          return;
-        }
-        List<WriteRequest> sourceRequests = originalInput
-          .requestItems()
-          .get(tableName);
-        if (sourceRequests == null) {
-          throw ServiceException
-            .builder()
-            .message(
-              tableName +
-              " in UnprocessedItems for BatchWriteItem response, but not in original request."
-            )
-            .build();
-        }
-        TableConfig table = tableConfigs.get(tableName);
-        List<WriteRequest> restored = new ArrayList<>(writeRequests.size());
-        for (WriteRequest request : writeRequests) {
-          if (request.putRequest() == null) {
-            restored.add(request);
-          } else {
-            restored.add(
-              originalWriteRequest(
-                table,
-                sourceRequests,
-                request.putRequest().item()
-              )
-            );
-          }
-        }
-        result.put(tableName, restored);
-      });
+        .unprocessedItems()
+        .forEach(
+            (tableName, writeRequests) -> {
+              if (isPlainWrite(tableName)) {
+                result.put(tableName, writeRequests);
+                return;
+              }
+              List<WriteRequest> sourceRequests = originalInput.requestItems().get(tableName);
+              if (sourceRequests == null) {
+                throw ServiceException.builder()
+                    .message(
+                        tableName
+                            + " in UnprocessedItems for BatchWriteItem response, but not in original request.")
+                    .build();
+              }
+              TableConfig table = tableConfigs.get(tableName);
+              List<WriteRequest> restored = new ArrayList<>(writeRequests.size());
+              for (WriteRequest request : writeRequests) {
+                if (request.putRequest() == null) {
+                  restored.add(request);
+                } else {
+                  restored.add(
+                      originalWriteRequest(table, sourceRequests, request.putRequest().item()));
+                }
+              }
+              result.put(tableName, restored);
+            });
     return sdkOutput.toBuilder().unprocessedItems(result).build();
   }
 
   // --- TransactWriteItems ----------------------------------------------
 
   public TransactWriteItemsRequest transactWriteItemsInputTransform(
-    TransactWriteItemsRequest sdkInput
-  ) {
+      TransactWriteItemsRequest sdkInput) {
     // The Dafny-compiled transforms convert the whole request before any check, so a missing table
     // name fails first. Then Dafny checks that every item names an action before it looks at any
     // item's expressions.
@@ -556,71 +454,46 @@ public final class DynamoDbEncryptionTransforms {
       requireActionTableNames(item);
     }
     for (TransactWriteItem item : sdkInput.transactItems()) {
-      if (
-        item.put() == null &&
-        item.update() == null &&
-        item.delete() == null &&
-        item.conditionCheck() == null
-      ) {
-        throw UnsupportedRequestException
-          .builder()
-          .message("Each item in TransactWriteItems must specify at least one supported operation.")
-          .build();
+      if (item.put() == null
+          && item.update() == null
+          && item.delete() == null
+          && item.conditionCheck() == null) {
+        throw UnsupportedRequestException.builder()
+            .message(
+                "Each item in TransactWriteItems must specify at least one supported operation.")
+            .build();
       }
     }
-    List<TransactWriteItem> result = new ArrayList<>(
-      sdkInput.transactItems().size()
-    );
+    List<TransactWriteItem> result = new ArrayList<>(sdkInput.transactItems().size());
     for (TransactWriteItem item : sdkInput.transactItems()) {
       ConditionCheck conditionCheck = item.conditionCheck();
-      if (
-        conditionCheck != null &&
-        tableConfigs.containsKey(conditionCheck.tableName())
-      ) {
+      if (conditionCheck != null && tableConfigs.containsKey(conditionCheck.tableName())) {
         testConditionExpression(
-          tableConfigs.get(conditionCheck.tableName()),
-          conditionCheck.conditionExpression(),
-          conditionCheck.expressionAttributeNames()
-        );
+            tableConfigs.get(conditionCheck.tableName()),
+            conditionCheck.conditionExpression(),
+            conditionCheck.expressionAttributeNames());
       }
       Delete delete = item.delete();
       if (delete != null && tableConfigs.containsKey(delete.tableName())) {
         testConditionExpression(
-          tableConfigs.get(delete.tableName()),
-          delete.conditionExpression(),
-          delete.expressionAttributeNames()
-        );
+            tableConfigs.get(delete.tableName()),
+            delete.conditionExpression(),
+            delete.expressionAttributeNames());
       }
       Update update = item.update();
       if (update != null && tableConfigs.containsKey(update.tableName())) {
         TableConfig table = tableConfigs.get(update.tableName());
-        testUpdateExpression(
-          table,
-          update.updateExpression(),
-          update.expressionAttributeNames()
-        );
+        testUpdateExpression(table, update.updateExpression(), update.expressionAttributeNames());
         testConditionExpression(
-          table,
-          update.conditionExpression(),
-          update.expressionAttributeNames()
-        );
+            table, update.conditionExpression(), update.expressionAttributeNames());
       }
       Put put = item.put();
       if (put != null && !isPlainWrite(put.tableName())) {
         TableConfig table = tableConfigs.get(put.tableName());
         requireWriteable(put.item());
-        testConditionExpression(
-          table,
-          put.conditionExpression(),
-          put.expressionAttributeNames()
-        );
-        Map<String, AttributeValue> encrypted = encryptForWrite(
-          table,
-          put.item()
-        );
-        result.add(
-          item.toBuilder().put(put.toBuilder().item(encrypted).build()).build()
-        );
+        testConditionExpression(table, put.conditionExpression(), put.expressionAttributeNames());
+        Map<String, AttributeValue> encrypted = encryptForWrite(table, put.item());
+        result.add(item.toBuilder().put(put.toBuilder().item(encrypted).build()).build());
       } else {
         result.add(item);
       }
@@ -629,9 +502,7 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   public TransactWriteItemsResponse transactWriteItemsOutputTransform(
-    TransactWriteItemsRequest originalInput,
-    TransactWriteItemsResponse sdkOutput
-  ) {
+      TransactWriteItemsRequest originalInput, TransactWriteItemsResponse sdkOutput) {
     for (TransactWriteItem item : originalInput.transactItems()) {
       requireActionTableNames(item);
     }
@@ -646,46 +517,42 @@ public final class DynamoDbEncryptionTransforms {
       return sdkInput;
     }
     rejectLegacyReadParameters(
-      sdkInput.hasAttributesToGet(),
-      sdkInput.hasKeyConditions(),
-      sdkInput.hasQueryFilter(),
-      sdkInput.conditionalOperator() != null
-    );
+        sdkInput.hasAttributesToGet(),
+        sdkInput.hasKeyConditions(),
+        sdkInput.hasQueryFilter(),
+        sdkInput.conditionalOperator() != null);
     requireExpressionLengths(sdkInput.keyConditionExpression(), sdkInput.filterExpression());
     TableConfig table = tableConfigs.get(tableName);
     Optional<SearchInfo> search = table.search();
     if (!search.isPresent()) {
-      refuseEncryptedAttribute(table, sdkInput.keyConditionExpression(), sdkInput.expressionAttributeNames());
-      refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
+      refuseEncryptedAttribute(
+          table, sdkInput.keyConditionExpression(), sdkInput.expressionAttributeNames());
+      refuseEncryptedAttribute(
+          table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
       return sdkInput;
     }
-    ExpressionContext context = new ExpressionContext(
-      sdkInput.keyConditionExpression(),
-      sdkInput.filterExpression(),
-      sdkInput.hasExpressionAttributeValues()
-        ? sdkInput.expressionAttributeValues()
-        : null,
-      sdkInput.hasExpressionAttributeNames()
-        ? sdkInput.expressionAttributeNames()
-        : null
-    );
+    ExpressionContext context =
+        new ExpressionContext(
+            sdkInput.keyConditionExpression(),
+            sdkInput.filterExpression(),
+            sdkInput.hasExpressionAttributeValues() ? sdkInput.expressionAttributeValues() : null,
+            sdkInput.hasExpressionAttributeNames() ? sdkInput.expressionAttributeNames() : null);
     ExpressionContext rewritten = search.get().beaconizeQuery(context);
-    return sdkInput
-      .toBuilder()
-      .keyConditionExpression(rewritten.keyExpression())
-      .filterExpression(rewritten.filterExpression())
-      .expressionAttributeNames(rewritten.names())
-      .expressionAttributeValues(rewritten.values())
-      .build();
+    return sdkInput.toBuilder()
+        .keyConditionExpression(rewritten.keyExpression())
+        .filterExpression(rewritten.filterExpression())
+        .expressionAttributeNames(rewritten.names())
+        .expressionAttributeValues(rewritten.values())
+        .build();
   }
 
   /**
    * How many queries {@code query} needs to read every partition of the beacons its key condition
-   * compares values against (Dafny {@code GetNumberOfQueries}). On a table whose maximum number
-   * of partitions is above 1, send the query once for each partition number from 0 to this count
-   * - 1, naming the number in {@code :aws_dbe_partition}; with a maximum of 1, send it once and
-   * don't name a partition. {@link DynamoDbTableEncryptionConfig#partitionQueries} builds those
-   * queries. Makes no DynamoDB call.
+   * compares values against (Dafny {@code GetNumberOfQueries}). On a table whose maximum number of
+   * partitions is above 1, send the query once for each partition number from 0 to this count - 1,
+   * naming the number in {@code :aws_dbe_partition}; with a maximum of 1, send it once and don't
+   * name a partition. {@link DynamoDbTableEncryptionConfig#partitionQueries} builds those queries.
+   * Makes no DynamoDB call.
    *
    * @param query a query on any table
    * @return 1 to the table's maximum number of partitions; 1 when the table is not configured or
@@ -701,18 +568,14 @@ public final class DynamoDbEncryptionTransforms {
       return 1;
     }
     return table
-      .search()
-      .get()
-      .numberOfQueries(
-        query.keyConditionExpression(),
-        query.hasExpressionAttributeValues() ? query.expressionAttributeValues() : null
-      );
+        .search()
+        .get()
+        .numberOfQueries(
+            query.keyConditionExpression(),
+            query.hasExpressionAttributeValues() ? query.expressionAttributeValues() : null);
   }
 
-  public QueryResponse queryOutputTransform(
-    QueryRequest originalInput,
-    QueryResponse sdkOutput
-  ) {
+  public QueryResponse queryOutputTransform(QueryRequest originalInput, QueryResponse sdkOutput) {
     TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (table == null || !sdkOutput.hasItems() || sdkOutput.items().isEmpty()) {
       return sdkOutput;
@@ -721,28 +584,21 @@ public final class DynamoDbEncryptionTransforms {
     if (!search.isPresent()) {
       List<Map<String, AttributeValue>> items = decryptItems(table, sdkOutput.items(), "Query");
       requireExpressionLengths(
-        originalInput.keyConditionExpression(),
-        originalInput.filterExpression()
-      );
+          originalInput.keyConditionExpression(), originalInput.filterExpression());
       return sdkOutput.toBuilder().items(items).build();
     }
-    ExpressionContext context = new ExpressionContext(
-      originalInput.keyConditionExpression(),
-      originalInput.filterExpression(),
-      originalInput.hasExpressionAttributeValues()
-        ? originalInput.expressionAttributeValues()
-        : null,
-      originalInput.hasExpressionAttributeNames()
-        ? originalInput.expressionAttributeNames()
-        : null
-    );
-    List<Map<String, AttributeValue>> items = filterAndStrip(
-      table,
-      search.get(),
-      sdkOutput.items(),
-      context,
-      "Query"
-    );
+    ExpressionContext context =
+        new ExpressionContext(
+            originalInput.keyConditionExpression(),
+            originalInput.filterExpression(),
+            originalInput.hasExpressionAttributeValues()
+                ? originalInput.expressionAttributeValues()
+                : null,
+            originalInput.hasExpressionAttributeNames()
+                ? originalInput.expressionAttributeNames()
+                : null);
+    List<Map<String, AttributeValue>> items =
+        filterAndStrip(table, search.get(), sdkOutput.items(), context, "Query");
     QueryResponse.Builder builder = sdkOutput.toBuilder().items(items);
     if (sdkOutput.count() != null) {
       builder.count(items.size());
@@ -756,41 +612,33 @@ public final class DynamoDbEncryptionTransforms {
       return sdkInput;
     }
     rejectLegacyReadParameters(
-      sdkInput.hasAttributesToGet(),
-      sdkInput.hasScanFilter(),
-      false,
-      sdkInput.conditionalOperator() != null
-    );
+        sdkInput.hasAttributesToGet(),
+        sdkInput.hasScanFilter(),
+        false,
+        sdkInput.conditionalOperator() != null);
     requireExpressionLengths(null, sdkInput.filterExpression());
     TableConfig table = tableConfigs.get(tableName);
     Optional<SearchInfo> search = table.search();
     if (!search.isPresent()) {
-      refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
+      refuseEncryptedAttribute(
+          table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
       return sdkInput;
     }
-    ExpressionContext context = new ExpressionContext(
-      null,
-      sdkInput.filterExpression(),
-      sdkInput.hasExpressionAttributeValues()
-        ? sdkInput.expressionAttributeValues()
-        : null,
-      sdkInput.hasExpressionAttributeNames()
-        ? sdkInput.expressionAttributeNames()
-        : null
-    );
+    ExpressionContext context =
+        new ExpressionContext(
+            null,
+            sdkInput.filterExpression(),
+            sdkInput.hasExpressionAttributeValues() ? sdkInput.expressionAttributeValues() : null,
+            sdkInput.hasExpressionAttributeNames() ? sdkInput.expressionAttributeNames() : null);
     ExpressionContext rewritten = search.get().beaconizeScan(context);
-    return sdkInput
-      .toBuilder()
-      .filterExpression(rewritten.filterExpression())
-      .expressionAttributeNames(rewritten.names())
-      .expressionAttributeValues(rewritten.values())
-      .build();
+    return sdkInput.toBuilder()
+        .filterExpression(rewritten.filterExpression())
+        .expressionAttributeNames(rewritten.names())
+        .expressionAttributeValues(rewritten.values())
+        .build();
   }
 
-  public ScanResponse scanOutputTransform(
-    ScanRequest originalInput,
-    ScanResponse sdkOutput
-  ) {
+  public ScanResponse scanOutputTransform(ScanRequest originalInput, ScanResponse sdkOutput) {
     TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (table == null || !sdkOutput.hasItems() || sdkOutput.items().isEmpty()) {
       return sdkOutput;
@@ -801,23 +649,18 @@ public final class DynamoDbEncryptionTransforms {
       requireExpressionLengths(null, originalInput.filterExpression());
       return sdkOutput.toBuilder().items(items).build();
     }
-    ExpressionContext context = new ExpressionContext(
-      null,
-      originalInput.filterExpression(),
-      originalInput.hasExpressionAttributeValues()
-        ? originalInput.expressionAttributeValues()
-        : null,
-      originalInput.hasExpressionAttributeNames()
-        ? originalInput.expressionAttributeNames()
-        : null
-    );
-    List<Map<String, AttributeValue>> items = filterAndStrip(
-      table,
-      search.get(),
-      sdkOutput.items(),
-      context,
-      "Scan"
-    );
+    ExpressionContext context =
+        new ExpressionContext(
+            null,
+            originalInput.filterExpression(),
+            originalInput.hasExpressionAttributeValues()
+                ? originalInput.expressionAttributeValues()
+                : null,
+            originalInput.hasExpressionAttributeNames()
+                ? originalInput.expressionAttributeNames()
+                : null);
+    List<Map<String, AttributeValue>> items =
+        filterAndStrip(table, search.get(), sdkOutput.items(), context, "Scan");
     ScanResponse.Builder builder = sdkOutput.toBuilder().items(items);
     if (sdkOutput.count() != null) {
       builder.count(items.size());
@@ -827,23 +670,18 @@ public final class DynamoDbEncryptionTransforms {
 
   // --- PartiQL (unsupported on encrypted tables) -----------------------
 
-  public ExecuteStatementRequest executeStatementInputTransform(
-    ExecuteStatementRequest sdkInput
-  ) {
+  public ExecuteStatementRequest executeStatementInputTransform(ExecuteStatementRequest sdkInput) {
     rejectEncryptedTableStatement(sdkInput.statement());
     return sdkInput;
   }
 
   public ExecuteStatementResponse executeStatementOutputTransform(
-    ExecuteStatementRequest originalInput,
-    ExecuteStatementResponse sdkOutput
-  ) {
+      ExecuteStatementRequest originalInput, ExecuteStatementResponse sdkOutput) {
     return sdkOutput;
   }
 
   public BatchExecuteStatementRequest batchExecuteStatementInputTransform(
-    BatchExecuteStatementRequest sdkInput
-  ) {
+      BatchExecuteStatementRequest sdkInput) {
     for (BatchStatementRequest request : sdkInput.statements()) {
       rejectEncryptedTableStatement(request.statement());
     }
@@ -851,15 +689,12 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   public BatchExecuteStatementResponse batchExecuteStatementOutputTransform(
-    BatchExecuteStatementRequest originalInput,
-    BatchExecuteStatementResponse sdkOutput
-  ) {
+      BatchExecuteStatementRequest originalInput, BatchExecuteStatementResponse sdkOutput) {
     return sdkOutput;
   }
 
   public ExecuteTransactionRequest executeTransactionInputTransform(
-    ExecuteTransactionRequest sdkInput
-  ) {
+      ExecuteTransactionRequest sdkInput) {
     for (ParameterizedStatement statement : sdkInput.transactStatements()) {
       rejectEncryptedTableStatement(statement.statement());
     }
@@ -867,9 +702,7 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   public ExecuteTransactionResponse executeTransactionOutputTransform(
-    ExecuteTransactionRequest originalInput,
-    ExecuteTransactionResponse sdkOutput
-  ) {
+      ExecuteTransactionRequest originalInput, ExecuteTransactionResponse sdkOutput) {
     return sdkOutput;
   }
 
@@ -878,16 +711,14 @@ public final class DynamoDbEncryptionTransforms {
   private void rejectEncryptedTableStatement(String statement) {
     String tableName = PartiqlStatement.tableFromStatement(statement);
     if (tableName == null) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("Unable to extract table name from PartiQL statement.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Unable to extract table name from PartiQL statement.")
+          .build();
     }
     if (tableConfigs.containsKey(tableName)) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("PartiQL statements are not supported on encrypted tables.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("PartiQL statements are not supported on encrypted tables.")
+          .build();
     }
   }
 
@@ -926,58 +757,44 @@ public final class DynamoDbEncryptionTransforms {
 
   private boolean isPlainWrite(String tableName) {
     TableConfig table = tableConfigs.get(tableName);
-    return (
-      table == null ||
-      table.plaintextOverride() ==
-        PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ
-    );
+    return (table == null
+        || table.plaintextOverride()
+            == PlaintextOverride.FORCE_PLAINTEXT_WRITE_ALLOW_PLAINTEXT_READ);
   }
 
   private static void rejectLegacyWriteParameters(
-    boolean hasExpected,
-    boolean hasConditionalOperator
-  ) {
+      boolean hasExpected, boolean hasConditionalOperator) {
     if (hasExpected) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("Legacy parameter 'Expected' not supported with Encryption.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Legacy parameter 'Expected' not supported with Encryption.")
+          .build();
     }
     if (hasConditionalOperator) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("Legacy parameter 'ConditionalOperator' not supported with Encryption.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Legacy parameter 'ConditionalOperator' not supported with Encryption.")
+          .build();
     }
   }
 
   // Fails if the condition expression references an encrypted attribute, per
   // Dafny TestConditionExpression. A null expression trivially passes.
   private void testConditionExpression(
-    TableConfig table,
-    String expression,
-    Map<String, String> names
-  ) {
+      TableConfig table, String expression, Map<String, String> names) {
     if (expression == null) {
       return;
     }
     List<String> encrypted = new ArrayList<>();
-    for (String attribute : ConditionExpressionParser.extractAttributes(
-      expression,
-      names
-    )) {
+    for (String attribute : ConditionExpressionParser.extractAttributes(expression, names)) {
       if (isEncrypted(table, attribute)) {
         encrypted.add(attribute);
       }
     }
     if (!encrypted.isEmpty()) {
-      throw UnsupportedRequestException
-        .builder()
-        .message(
-          "Condition Expressions forbidden on encrypted attributes : " +
-          String.join(",", encrypted)
-        )
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message(
+              "Condition Expressions forbidden on encrypted attributes : "
+                  + String.join(",", encrypted))
+          .build();
     }
   }
 
@@ -986,7 +803,8 @@ public final class DynamoDbEncryptionTransforms {
   // looked up in names when it is a key there; a document path is one token and is not an
   // attribute name. A null expression passes. Dafny's message is "Query is using encrypted field :
   // <name>."; this one says what is missing, and reads right for a Scan too.
-  private static void refuseEncryptedAttribute(TableConfig table, String expression, Map<String, String> names) {
+  private static void refuseEncryptedAttribute(
+      TableConfig table, String expression, Map<String, String> names) {
     if (expression == null) {
       return;
     }
@@ -995,10 +813,9 @@ public final class DynamoDbEncryptionTransforms {
         ExpressionTokenizer.Token.Attribute attribute = (ExpressionTokenizer.Token.Attribute) token;
         String name = names.getOrDefault(attribute.text(), attribute.text());
         if (isEncrypted(table, name)) {
-          throw UnsupportedRequestException
-            .builder()
-            .message("Field " + name + " is encrypted, and cannot be searched without a beacon.")
-            .build();
+          throw UnsupportedRequestException.builder()
+              .message("Field " + name + " is encrypted, and cannot be searched without a beacon.")
+              .build();
         }
       }
     }
@@ -1007,10 +824,7 @@ public final class DynamoDbEncryptionTransforms {
   // Fails if the update expression references a signed attribute, per Dafny
   // TestUpdateExpression. A null expression trivially passes.
   private void testUpdateExpression(
-    TableConfig table,
-    String expression,
-    Map<String, String> names
-  ) {
+      TableConfig table, String expression, Map<String, String> names) {
     if (expression == null) {
       return;
     }
@@ -1021,21 +835,15 @@ public final class DynamoDbEncryptionTransforms {
       }
     }
     if (!signed.isEmpty()) {
-      throw UnsupportedRequestException
-        .builder()
-        .message(
-          "Update Expressions forbidden on signed attributes : " +
-          String.join(",", signed)
-        )
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message(
+              "Update Expressions forbidden on signed attributes : " + String.join(",", signed))
+          .build();
     }
   }
 
   private static boolean isEncrypted(TableConfig table, String attribute) {
-    return (
-      table.attributeActionsOnEncrypt().get(attribute) ==
-      CryptoAction.ENCRYPT_AND_SIGN
-    );
+    return (table.attributeActionsOnEncrypt().get(attribute) == CryptoAction.ENCRYPT_AND_SIGN);
   }
 
   private static boolean isSigned(TableConfig table, String attribute) {
@@ -1048,14 +856,12 @@ public final class DynamoDbEncryptionTransforms {
   private static void requireWriteable(Map<String, AttributeValue> item) {
     for (String name : item.keySet()) {
       if (name.startsWith(BEACON_PREFIX)) {
-        throw InvalidItemException
-          .builder()
-          .message(
-            "Attribute name " +
-            name +
-            " not allowed; names starting with \"aws_dbe_\" are reserved."
-          )
-          .build();
+        throw InvalidItemException.builder()
+            .message(
+                "Attribute name "
+                    + name
+                    + " not allowed; names starting with \"aws_dbe_\" are reserved.")
+            .build();
       }
     }
   }
@@ -1064,28 +870,24 @@ public final class DynamoDbEncryptionTransforms {
   // item's partition, add the signed beacons, encrypt, then append the encrypted beacons, both
   // computed for that partition.
   private Map<String, AttributeValue> encryptForWrite(
-    TableConfig table,
-    Map<String, AttributeValue> item
-  ) {
+      TableConfig table, Map<String, AttributeValue> item) {
     if (!table.search().isPresent()) {
       return table.itemCryptor().encryptItem(item).item();
     }
     SearchInfo search = table.search().get();
     int partition = search.writePartition(item);
-    ItemCryptor.Result encrypted = table
-      .itemCryptor()
-      .encryptItem(search.addSignedBeacons(item, partition));
-    return merge(encrypted.item(), search.encryptedBeacons(item, partition, encrypted.parsedHeader()));
+    ItemCryptor.Result encrypted =
+        table.itemCryptor().encryptItem(search.addSignedBeacons(item, partition));
+    return merge(
+        encrypted.item(), search.encryptedBeacons(item, partition, encrypted.parsedHeader()));
   }
 
   private List<Map<String, AttributeValue>> decryptItems(
-    TableConfig table,
-    List<Map<String, AttributeValue>> items,
-    String operation
-  ) {
+      TableConfig table, List<Map<String, AttributeValue>> items, String operation) {
     List<Map<String, AttributeValue>> decrypted = new ArrayList<>(items.size());
     for (int i = 0; i < items.size(); i++) {
-      decrypted.add(removeBeacons(table, decryptAt(table, items.get(i), i, operation, null).item()));
+      decrypted.add(
+          removeBeacons(table, decryptAt(table, items.get(i), i, operation, null).item()));
     }
     return decrypted;
   }
@@ -1094,21 +896,24 @@ public final class DynamoDbEncryptionTransforms {
   // values, which can be secret; the exception keeps the item's kind and details. The message is
   // built only when an item fails.
   private static ItemCryptor.Result decryptAt(
-    TableConfig table,
-    Map<String, AttributeValue> item,
-    int index,
-    String operation,
-    String tableName
-  ) {
+      TableConfig table,
+      Map<String, AttributeValue> item,
+      int index,
+      String operation,
+      String tableName) {
     try {
       return table.itemCryptor().decryptItem(item);
     } catch (DynamoDbEncryptionException e) {
       String inTable = tableName == null ? "" : "for table " + tableName + " ";
       throw ExceptionBuilders.located(
-        e,
-        "Failed to decrypt item at index " + index + " " + inTable + "of the " + operation +
-        " response: "
-      );
+          e,
+          "Failed to decrypt item at index "
+              + index
+              + " "
+              + inTable
+              + "of the "
+              + operation
+              + " response: ");
     }
   }
 
@@ -1118,30 +923,25 @@ public final class DynamoDbEncryptionTransforms {
   // multi-tenant table, an item of another tenant than the one the request names is left out
   // (QueryTransform.dfy and ScanTransform.dfy Output).
   private List<Map<String, AttributeValue>> filterAndStrip(
-    TableConfig table,
-    SearchInfo search,
-    List<Map<String, AttributeValue>> encrypted,
-    ExpressionContext originalContext,
-    String operation
-  ) {
-    Optional<byte[]> tenant = search.resultBeaconKeyId(originalContext).map(id -> id.getBytes(StandardCharsets.UTF_8));
-    List<Map<String, AttributeValue>> decrypted = new ArrayList<>(
-      encrypted.size()
-    );
+      TableConfig table,
+      SearchInfo search,
+      List<Map<String, AttributeValue>> encrypted,
+      ExpressionContext originalContext,
+      String operation) {
+    Optional<byte[]> tenant =
+        search.resultBeaconKeyId(originalContext).map(id -> id.getBytes(StandardCharsets.UTF_8));
+    List<Map<String, AttributeValue>> decrypted = new ArrayList<>(encrypted.size());
     for (int i = 0; i < encrypted.size(); i++) {
       ItemCryptor.Result result = decryptAt(table, encrypted.get(i), i, operation, null);
-      if (!tenant.isPresent() || !result.parsedHeader().isPresent() || belongsToTenant(result.parsedHeader().get(), tenant.get(), i, operation)) {
+      if (!tenant.isPresent()
+          || !result.parsedHeader().isPresent()
+          || belongsToTenant(result.parsedHeader().get(), tenant.get(), i, operation)) {
         decrypted.add(result.item());
       }
     }
     requireExpressionLengths(originalContext.keyExpression(), originalContext.filterExpression());
-    List<Map<String, AttributeValue>> filtered = search.filterResults(
-      originalContext,
-      decrypted
-    );
-    List<Map<String, AttributeValue>> trimmed = new ArrayList<>(
-      filtered.size()
-    );
+    List<Map<String, AttributeValue>> filtered = search.filterResults(originalContext, decrypted);
+    List<Map<String, AttributeValue>> trimmed = new ArrayList<>(filtered.size());
     for (Map<String, AttributeValue> item : filtered) {
       trimmed.add(removeBeacons(table, item));
     }
@@ -1150,13 +950,17 @@ public final class DynamoDbEncryptionTransforms {
 
   // Whether a decrypted item's one data key is wrapped with the tenant's branch key: its key
   // provider info is the branch key ID.
-  private static boolean belongsToTenant(ParsedHeader header, byte[] tenant, int index, String operation) {
+  private static boolean belongsToTenant(
+      ParsedHeader header, byte[] tenant, int index, String operation) {
     Optional<byte[]> keyProviderInfo = DataKeyBranchKeyIds.onlyKeyProviderInfo(header);
     if (!keyProviderInfo.isPresent()) {
-      throw InvalidItemException
-        .builder()
-        .message(operation + " result item at index " + index + " has more than one Encrypted Data Key")
-        .build();
+      throw InvalidItemException.builder()
+          .message(
+              operation
+                  + " result item at index "
+                  + index
+                  + " has more than one Encrypted Data Key")
+          .build();
     }
     return Arrays.equals(keyProviderInfo.get(), tenant);
   }
@@ -1171,51 +975,44 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   private static void rejectLegacyReadParameters(
-    boolean hasAttributesToGet,
-    boolean hasConditions,
-    boolean hasFilter,
-    boolean hasConditionalOperator
-  ) {
+      boolean hasAttributesToGet,
+      boolean hasConditions,
+      boolean hasFilter,
+      boolean hasConditionalOperator) {
     if (hasAttributesToGet) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("Legacy parameter 'AttributesToGet' not supported with Encryption.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Legacy parameter 'AttributesToGet' not supported with Encryption.")
+          .build();
     }
     if (hasConditions) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("Legacy KeyConditions/ScanFilter parameter not supported with Encryption.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Legacy KeyConditions/ScanFilter parameter not supported with Encryption.")
+          .build();
     }
     if (hasFilter) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("Legacy parameter 'QueryFilter' not supported with Encryption.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Legacy parameter 'QueryFilter' not supported with Encryption.")
+          .build();
     }
     if (hasConditionalOperator) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("Legacy parameter 'ConditionalOperator' not supported with Encryption.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Legacy parameter 'ConditionalOperator' not supported with Encryption.")
+          .build();
     }
   }
 
   // Finds the original (plaintext) request matching an unprocessed put by
   // partition (and sort) key, so an unprocessed put is restored to plaintext.
   private static WriteRequest originalWriteRequest(
-    TableConfig table,
-    List<WriteRequest> sourceRequests,
-    Map<String, AttributeValue> unprocessedItem
-  ) {
+      TableConfig table,
+      List<WriteRequest> sourceRequests,
+      Map<String, AttributeValue> unprocessedItem) {
     String partitionKey = table.partitionKeyName();
     AttributeValue partitionValue = unprocessedItem.get(partitionKey);
     if (partitionValue == null) {
-      throw ServiceException
-        .builder()
-        .message("Required partition key not in unprocessed item.")
-        .build();
+      throw ServiceException.builder()
+          .message("Required partition key not in unprocessed item.")
+          .build();
     }
     Optional<String> sortKey = table.sortKeyName();
     for (WriteRequest candidate : sourceRequests) {
@@ -1225,17 +1022,16 @@ public final class DynamoDbEncryptionTransforms {
       Map<String, AttributeValue> item = candidate.putRequest().item();
       boolean partitionMatches = partitionValue.equals(item.get(partitionKey));
       boolean sortMatches =
-        !sortKey.isPresent() ||
-        (unprocessedItem.get(sortKey.get()) != null &&
-          unprocessedItem.get(sortKey.get()).equals(item.get(sortKey.get())));
+          !sortKey.isPresent()
+              || (unprocessedItem.get(sortKey.get()) != null
+                  && unprocessedItem.get(sortKey.get()).equals(item.get(sortKey.get())));
       if (partitionMatches && sortMatches) {
         return candidate;
       }
     }
-    throw ServiceException
-      .builder()
-      .message("Item in UnprocessedItems not found in original request.")
-      .build();
+    throw ServiceException.builder()
+        .message("Item in UnprocessedItems not found in original request.")
+        .build();
   }
 
   // Strips every attribute whose name begins with the reserved "aws_dbe_"
@@ -1243,9 +1039,7 @@ public final class DynamoDbEncryptionTransforms {
   // Search-independent: a decrypted item still carries any stored beacon
   // attributes, which the caller must not see.
   private static Map<String, AttributeValue> removeBeacons(
-    TableConfig table,
-    Map<String, AttributeValue> item
-  ) {
+      TableConfig table, Map<String, AttributeValue> item) {
     Map<String, AttributeValue> out = new LinkedHashMap<>();
     for (Map.Entry<String, AttributeValue> entry : item.entrySet()) {
       if (!entry.getKey().startsWith(BEACON_PREFIX)) {
@@ -1256,9 +1050,7 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   private static Map<String, AttributeValue> merge(
-    Map<String, AttributeValue> base,
-    Map<String, AttributeValue> additions
-  ) {
+      Map<String, AttributeValue> base, Map<String, AttributeValue> additions) {
     if (additions.isEmpty()) {
       return base;
     }
@@ -1286,22 +1078,22 @@ public final class DynamoDbEncryptionTransforms {
 
     /** As {@link #tableConfigs(DynamoDbTableEncryptionConfig...)}. */
     public Builder tableConfigs(Collection<DynamoDbTableEncryptionConfig> tableConfigs) {
-      this.tableConfigs = ImmutableCopies.list(Objects.requireNonNull(tableConfigs, "tableConfigs"));
+      this.tableConfigs =
+          ImmutableCopies.list(Objects.requireNonNull(tableConfigs, "tableConfigs"));
       return this;
     }
 
     /**
      * @throws InvalidConfigurationException if {@code tableConfigs} was never set, if two
-     *     configurations name the same table or the same
-     *     logical table name, if a table's beacon configuration doesn't fit its schema, or if a
-     *     table's schema or keyring and CMM choice is invalid
+     *     configurations name the same table or the same logical table name, if a table's beacon
+     *     configuration doesn't fit its schema, or if a table's schema or keyring and CMM choice is
+     *     invalid
      */
     public DynamoDbEncryptionTransforms build() {
       if (tableConfigs == null) {
-        throw InvalidConfigurationException
-          .builder()
-          .message("Missing value for required field `tableConfigs`")
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message("Missing value for required field `tableConfigs`")
+            .build();
       }
       // Dafny visits the tables in an unspecified order (SortedSets.SetToSequence is the set's
       // iteration order), so with several bad tables any one may be reported; this uses the
@@ -1311,22 +1103,20 @@ public final class DynamoDbEncryptionTransforms {
       Set<String> logicalTableNames = new HashSet<>();
       for (DynamoDbTableEncryptionConfig config : tableConfigs) {
         if (tables.containsKey(config.tableName())) {
-          throw InvalidConfigurationException
-            .builder()
-            .message("Duplicate configuration for table " + config.tableName())
-            .build();
+          throw InvalidConfigurationException.builder()
+              .message("Duplicate configuration for table " + config.tableName())
+              .build();
         }
         // Dafny checks the logical name before it builds that table's item encryptor.
         if (!logicalTableNames.add(config.logicalTableName())) {
-          throw InvalidConfigurationException
-            .builder()
-            .message(
-              "Duplicate logical table mapped to multiple physical tables: " +
-              config.logicalTableName()
-            )
-            .build();
+          throw InvalidConfigurationException.builder()
+              .message(
+                  "Duplicate logical table mapped to multiple physical tables: "
+                      + config.logicalTableName())
+              .build();
         }
-        Optional<BeaconConfigConverter.SearchBeacons> search = BeaconConfigConverter.convert(config);
+        Optional<BeaconConfigConverter.SearchBeacons> search =
+            BeaconConfigConverter.convert(config);
         ItemEncryptionSchema schema = BeaconConfigConverter.itemEncryptionSchema(config);
         DynamoDbItemEncryptor itemEncryptor = itemEncryptor(config, schema);
         itemEncryptors.put(config.tableName(), itemEncryptor);
@@ -1336,14 +1126,12 @@ public final class DynamoDbEncryptionTransforms {
     }
 
     private static DynamoDbItemEncryptor itemEncryptor(
-      DynamoDbTableEncryptionConfig config,
-      ItemEncryptionSchema schema
-    ) {
-      DynamoDbItemEncryptor.Builder encryptor = DynamoDbItemEncryptor
-        .builder()
-        .logicalTableName(config.logicalTableName())
-        .schema(schema)
-        .plaintextOverride(config.plaintextOverride());
+        DynamoDbTableEncryptionConfig config, ItemEncryptionSchema schema) {
+      DynamoDbItemEncryptor.Builder encryptor =
+          DynamoDbItemEncryptor.builder()
+              .logicalTableName(config.logicalTableName())
+              .schema(schema)
+              .plaintextOverride(config.plaintextOverride());
       config.keyring().ifPresent(encryptor::keyring);
       config.cmm().ifPresent(encryptor::cmm);
       config.algorithmSuite().ifPresent(encryptor::algorithmSuite);
@@ -1353,49 +1141,46 @@ public final class DynamoDbEncryptionTransforms {
     private static WritePartitions writePartitions(DynamoDbTableEncryptionConfig config) {
       BeaconConfig beacons = config.beaconConfig().get();
       return new WritePartitions(
-        beacons.maximumNumberOfPartitions(),
-        beacons.partitionSelector().orElse(null),
-        config.logicalTableName(),
-        config.tableName()
-      );
+          beacons.maximumNumberOfPartitions(),
+          beacons.partitionSelector().orElse(null),
+          config.logicalTableName(),
+          config.tableName());
     }
 
     private static TableConfig tableConfig(
-      DynamoDbTableEncryptionConfig config,
-      ItemEncryptionSchema schema,
-      DynamoDbItemEncryptor itemEncryptor,
-      Optional<BeaconConfigConverter.SearchBeacons> search
-    ) {
-      TableConfig.Builder table = TableConfig
-        .builder()
-        .logicalTableName(config.logicalTableName())
-        .partitionKeyName(schema.partitionKeyName())
-        .attributeActionsOnEncrypt(schema.attributeActionsOnEncrypt())
-        .plaintextOverride(config.plaintextOverride())
-        .itemCryptor(new ItemCryptor() {
-          @Override
-          public Result encryptItem(Map<String, AttributeValue> item) {
-            EncryptItemResponse encrypted = itemEncryptor.encryptItem(item);
-            return new Result(encrypted.encryptedItem(), encrypted.parsedHeader());
-          }
+        DynamoDbTableEncryptionConfig config,
+        ItemEncryptionSchema schema,
+        DynamoDbItemEncryptor itemEncryptor,
+        Optional<BeaconConfigConverter.SearchBeacons> search) {
+      TableConfig.Builder table =
+          TableConfig.builder()
+              .logicalTableName(config.logicalTableName())
+              .partitionKeyName(schema.partitionKeyName())
+              .attributeActionsOnEncrypt(schema.attributeActionsOnEncrypt())
+              .plaintextOverride(config.plaintextOverride())
+              .itemCryptor(
+                  new ItemCryptor() {
+                    @Override
+                    public Result encryptItem(Map<String, AttributeValue> item) {
+                      EncryptItemResponse encrypted = itemEncryptor.encryptItem(item);
+                      return new Result(encrypted.encryptedItem(), encrypted.parsedHeader());
+                    }
 
-          @Override
-          public Result decryptItem(Map<String, AttributeValue> item) {
-            DecryptItemResponse decrypted = itemEncryptor.decryptItem(item);
-            return new Result(decrypted.plaintextItem(), decrypted.parsedHeader());
-          }
-        });
+                    @Override
+                    public Result decryptItem(Map<String, AttributeValue> item) {
+                      DecryptItemResponse decrypted = itemEncryptor.decryptItem(item);
+                      return new Result(decrypted.plaintextItem(), decrypted.parsedHeader());
+                    }
+                  });
       schema.sortKeyName().ifPresent(table::sortKeyName);
-      search.ifPresent(beacons ->
-        table.search(
-          new SearchInfo(
-            beacons.beaconVersion(),
-            beacons.keyProvider(),
-            beacons.beaconKeyField(),
-            writePartitions(config)
-          )
-        )
-      );
+      search.ifPresent(
+          beacons ->
+              table.search(
+                  new SearchInfo(
+                      beacons.beaconVersion(),
+                      beacons.keyProvider(),
+                      beacons.beaconKeyField(),
+                      writePartitions(config))));
       return table.build();
     }
   }

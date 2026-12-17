@@ -38,34 +38,23 @@ class NumberNormalizerTest {
 
   @Test
   void rejectsEmptyString() {
-    InvalidItemException thrown = assertThrows(
-      InvalidItemException.class,
-      () -> NumberNormalizer.normalizeNumber("")
-    );
-    assertEquals(
-      "An empty string is not a valid number.",
-      thrown.getMessage()
-    );
+    InvalidItemException thrown =
+        assertThrows(InvalidItemException.class, () -> NumberNormalizer.normalizeNumber(""));
+    assertEquals("An empty string is not a valid number.", thrown.getMessage());
   }
 
   @Test
   void rejectsNonDigitCharacter() {
-    assertThrows(
-      InvalidItemException.class,
-      () -> NumberNormalizer.normalizeNumber("12a3")
-    );
+    assertThrows(InvalidItemException.class, () -> NumberNormalizer.normalizeNumber("12a3"));
   }
 
   @Test
   void rejectsMoreThan38SignificantDigits() {
     String thirtyNine = TestStrings.repeat("1", 39);
-    InvalidItemException thrown = assertThrows(
-      InvalidItemException.class,
-      () -> NumberNormalizer.normalizeNumber(thirtyNine)
-    );
+    InvalidItemException thrown =
+        assertThrows(
+            InvalidItemException.class, () -> NumberNormalizer.normalizeNumber(thirtyNine));
     assertEquals(
-      "Attempting to store more than 38 significant digits in a Number.",
-      thrown.getMessage()
-    );
+        "Attempting to store more than 38 significant digits in a Number.", thrown.getMessage());
   }
 }

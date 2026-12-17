@@ -12,14 +12,16 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 
 /**
- * One part of a compound beacon (CompoundBeacon.dfy {@code BeaconPart}). A part has a
- * non-empty prefix and a source location, and contributes {@code prefix + partValue} to
- * the assembled compound value:
+ * One part of a compound beacon (CompoundBeacon.dfy {@code BeaconPart}). A part has a non-empty
+ * prefix and a source location, and contributes {@code prefix + partValue} to the assembled
+ * compound value:
+ *
  * <ul>
  *   <li>a {@link Signed} part contributes {@code prefix + plaintext};
- *   <li>an {@link Encrypted} part contributes {@code prefix + beaconHash(plaintext)}
- *       (the standard-beacon hash of the UTF-8 value under the part's key).
+ *   <li>an {@link Encrypted} part contributes {@code prefix + beaconHash(plaintext)} (the
+ *       standard-beacon hash of the UTF-8 value under the part's key).
  * </ul>
+ *
  * A part's location may name a virtual field, so {@link #getString} is virtual-field aware.
  */
 public abstract class BeaconPart {
@@ -32,30 +34,27 @@ public abstract class BeaconPart {
 
   /** The part's located source string (virtual-field aware), or empty if absent. */
   public abstract Optional<String> getString(
-    Map<String, AttributeValue> item,
-    Map<String, VirtualFieldEvaluator> virtualFields
-  );
+      Map<String, AttributeValue> item, Map<String, VirtualFieldEvaluator> virtualFields);
 
   /**
-   * The stored attributes this part reads (CompoundBeacon.dfy {@code BeaconPart.GetFields}):
-   * the location's root key, or that root's virtual-field roots when it names one.
+   * The stored attributes this part reads (CompoundBeacon.dfy {@code BeaconPart.GetFields}): the
+   * location's root key, or that root's virtual-field roots when it names one.
    */
   public abstract List<String> getFields(Map<String, VirtualFieldEvaluator> virtualFields);
 
   /**
-   * The keyed part value: {@code prefix + plaintext} for a signed part,
-   * {@code prefix + hash} for an encrypted part. The keyless "naked" value is just
-   * {@code prefix + plaintext} for every part and is handled by the caller.
+   * The keyed part value: {@code prefix + plaintext} for a signed part, {@code prefix + hash} for
+   * an encrypted part. The keyless "naked" value is just {@code prefix + plaintext} for every part
+   * and is handled by the caller.
    */
   public abstract String partValue(String data, Map<String, byte[]> hmacKeys, int partition);
 
   // Resolve a location to its string value, treating a single-segment location that
   // names a virtual field as that field.
   private static Optional<String> locationToString(
-    TerminalLocation location,
-    Map<String, AttributeValue> item,
-    Map<String, VirtualFieldEvaluator> virtualFields
-  ) {
+      TerminalLocation location,
+      Map<String, AttributeValue> item,
+      Map<String, VirtualFieldEvaluator> virtualFields) {
     Optional<String> key = location.singleSegmentKey();
     if (key.isPresent() && virtualFields.containsKey(key.get())) {
       return virtualFields.get(key.get()).getValue(item);
@@ -110,9 +109,7 @@ public abstract class BeaconPart {
 
     @Override
     public Optional<String> getString(
-      Map<String, AttributeValue> item,
-      Map<String, VirtualFieldEvaluator> virtualFields
-    ) {
+        Map<String, AttributeValue> item, Map<String, VirtualFieldEvaluator> virtualFields) {
       return locationToString(beacon.location(), item, virtualFields);
     }
 
@@ -122,24 +119,15 @@ public abstract class BeaconPart {
     }
 
     @Override
-    public String partValue(
-      String data,
-      Map<String, byte[]> hmacKeys,
-      int partition
-    ) {
+    public String partValue(String data, Map<String, byte[]> hmacKeys, int partition) {
       byte[] key = hmacKeys.get(beacon.keyName());
       if (key == null) {
-        throw InternalException
-          .builder()
-          .message("Internal error, no key for " + beacon.keyName())
-          .build();
+        throw InternalException.builder()
+            .message("Internal error, no key for " + beacon.keyName())
+            .build();
       }
-      return (
-        prefix +
-        beacon.hash(data.getBytes(StandardCharsets.UTF_8), key, partition)
-      );
+      return (prefix + beacon.hash(data.getBytes(StandardCharsets.UTF_8), key, partition));
     }
-
   }
 
   /** A signed part: its value is the plaintext (no key needed). */
@@ -175,7 +163,9 @@ public abstract class BeaconPart {
         return false;
       }
       Signed that = (Signed) other;
-      return Objects.equals(prefix, that.prefix) && Objects.equals(name, that.name) && Objects.equals(location, that.location);
+      return Objects.equals(prefix, that.prefix)
+          && Objects.equals(name, that.name)
+          && Objects.equals(location, that.location);
     }
 
     @Override
@@ -190,9 +180,7 @@ public abstract class BeaconPart {
 
     @Override
     public Optional<String> getString(
-      Map<String, AttributeValue> item,
-      Map<String, VirtualFieldEvaluator> virtualFields
-    ) {
+        Map<String, AttributeValue> item, Map<String, VirtualFieldEvaluator> virtualFields) {
       return locationToString(location, item, virtualFields);
     }
 
@@ -204,13 +192,8 @@ public abstract class BeaconPart {
     }
 
     @Override
-    public String partValue(
-      String data,
-      Map<String, byte[]> hmacKeys,
-      int partition
-    ) {
+    public String partValue(String data, Map<String, byte[]> hmacKeys, int partition) {
       return prefix + data;
     }
-
   }
 }

@@ -17,9 +17,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.mpl.Header
 
 /**
  * What an encrypted item's header says about one of its encrypted data keys: which key provider
- * wrapped it and, for the AWS KMS keyrings, which key. It holds no key material, and reading it needs
- * no keyring and no network call. Read the descriptions of a stored item with {@link #fromItem}, of
- * its header bytes with {@link #fromHeader}, or from {@link
+ * wrapped it and, for the AWS KMS keyrings, which key. It holds no key material, and reading it
+ * needs no keyring and no network call. Read the descriptions of a stored item with {@link
+ * #fromItem}, of its header bytes with {@link #fromHeader}, or from {@link
  * NoMatchingDataKeyException#encryptedDataKeys()} when an item could not be decrypted.
  */
 public final class EncryptedDataKeyDescription implements Serializable {
@@ -34,7 +34,8 @@ public final class EncryptedDataKeyDescription implements Serializable {
   private final String keyProviderInfo;
   private final String branchKeyVersion;
 
-  private EncryptedDataKeyDescription(String keyProviderId, String keyProviderInfo, String branchKeyVersion) {
+  private EncryptedDataKeyDescription(
+      String keyProviderId, String keyProviderInfo, String branchKeyVersion) {
     this.keyProviderId = keyProviderId;
     this.keyProviderInfo = keyProviderInfo;
     this.branchKeyVersion = branchKeyVersion;
@@ -52,13 +53,14 @@ public final class EncryptedDataKeyDescription implements Serializable {
     Objects.requireNonNull(item, "item");
     AttributeValue header = item.get(HEADER_ATTRIBUTE);
     if (header == null) {
-      throw MissingEncryptionAttributesException.builder().message("Header not found in the DynamoDB item.").build();
+      throw MissingEncryptionAttributesException.builder()
+          .message("Header not found in the DynamoDB item.")
+          .build();
     }
     if (header.b() == null) {
-      throw MalformedHeaderOrFooterException
-        .builder()
-        .message("The " + HEADER_ATTRIBUTE + " attribute is not a binary value.")
-        .build();
+      throw MalformedHeaderOrFooterException.builder()
+          .message("The " + HEADER_ATTRIBUTE + " attribute is not a binary value.")
+          .build();
     }
     // The header is only read, so its bytes need no copy.
     return fromHeader(header.b().asByteArrayUnsafe());
@@ -76,13 +78,16 @@ public final class EncryptedDataKeyDescription implements Serializable {
     List<EncryptedDataKeyDescription> descriptions = new ArrayList<>(described.size());
     for (HeaderDataKeys.Described dataKey : described) {
       descriptions.add(
-        new EncryptedDataKeyDescription(dataKey.keyProviderId(), dataKey.keyProviderInfo(), dataKey.branchKeyVersion())
-      );
+          new EncryptedDataKeyDescription(
+              dataKey.keyProviderId(), dataKey.keyProviderInfo(), dataKey.branchKeyVersion()));
     }
     return Collections.unmodifiableList(descriptions);
   }
 
-  /** The key provider ID, such as {@code aws-kms}, {@code aws-kms-hierarchy} or a raw keyring's namespace. */
+  /**
+   * The key provider ID, such as {@code aws-kms}, {@code aws-kms-hierarchy} or a raw keyring's
+   * namespace.
+   */
   public String keyProviderId() {
     return keyProviderId;
   }
@@ -128,11 +133,9 @@ public final class EncryptedDataKeyDescription implements Serializable {
       return false;
     }
     EncryptedDataKeyDescription that = (EncryptedDataKeyDescription) other;
-    return (
-      keyProviderId.equals(that.keyProviderId) &&
-      Objects.equals(keyProviderInfo, that.keyProviderInfo) &&
-      Objects.equals(branchKeyVersion, that.branchKeyVersion)
-    );
+    return (keyProviderId.equals(that.keyProviderId)
+        && Objects.equals(keyProviderInfo, that.keyProviderInfo)
+        && Objects.equals(branchKeyVersion, that.branchKeyVersion));
   }
 
   @Override
@@ -142,11 +145,10 @@ public final class EncryptedDataKeyDescription implements Serializable {
 
   @Override
   public String toString() {
-    return (
-      "EncryptedDataKeyDescription(keyProviderId=" + keyProviderId +
-      (keyProviderInfo == null ? "" : ", keyProviderInfo=" + keyProviderInfo) +
-      (branchKeyVersion == null ? "" : ", branchKeyVersion=" + branchKeyVersion) +
-      ")"
-    );
+    return ("EncryptedDataKeyDescription(keyProviderId="
+        + keyProviderId
+        + (keyProviderInfo == null ? "" : ", keyProviderInfo=" + keyProviderInfo)
+        + (branchKeyVersion == null ? "" : ", branchKeyVersion=" + branchKeyVersion)
+        + ")");
   }
 }

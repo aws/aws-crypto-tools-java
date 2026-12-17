@@ -4,7 +4,10 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions;
 
 import java.util.Objects;
 
-/** A DynamoDB table configured for encryption, such as the table whose configuration holds a failing partition selector. */
+/**
+ * A DynamoDB table configured for encryption, such as the table whose configuration holds a failing
+ * partition selector.
+ */
 public final class EncryptedTableResource extends Resource {
 
   private static final long serialVersionUID = 1L;
@@ -15,7 +18,9 @@ public final class EncryptedTableResource extends Resource {
     this.name = name;
   }
 
-  /** The encrypted table named {@code tableName}; throws {@link NullPointerException} if it is null. */
+  /**
+   * The encrypted table named {@code tableName}; throws {@link NullPointerException} if it is null.
+   */
   public static EncryptedTableResource of(String tableName) {
     return new EncryptedTableResource(Objects.requireNonNull(tableName, "tableName"));
   }
@@ -27,7 +32,8 @@ public final class EncryptedTableResource extends Resource {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof EncryptedTableResource && name.equals(((EncryptedTableResource) other).name);
+    return other instanceof EncryptedTableResource
+        && name.equals(((EncryptedTableResource) other).name);
   }
 
   @Override

@@ -21,10 +21,10 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDb
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms.DynamoDbEncryptionTransforms;
-import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
 import software.amazon.cryptography.materialproviders.Keyring;
 import software.amazon.cryptography.materialproviders.keyrings.AesWrappingAlg;
 import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
+import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
 
 /**
  * An exception the DB-ESDK converts from a dependency's exception has that exception's own message,
@@ -32,32 +32,33 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  */
 class ConvertedMessagesTest {
 
-  private static final ItemEncryptionSchema SCHEMA = ItemEncryptionSchema
-    .builder()
-    .partitionKeyName("pk")
-    .encryptAndSign("secret")
-    .build();
+  private static final ItemEncryptionSchema SCHEMA =
+      ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("secret").build();
 
   private static Keyring rawAes(byte fill) {
     byte[] key = new byte[32];
     Arrays.fill(key, fill);
-    return RawAesKeyring
-      .builder()
-      .keyNamespace("namespace")
-      .keyName("name")
-      .wrappingKey(key)
-      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-      .build();
+    return RawAesKeyring.builder()
+        .keyNamespace("namespace")
+        .keyName("name")
+        .wrappingKey(key)
+        .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+        .build();
   }
 
   private static DynamoDbItemEncryptor encryptor(Keyring keyring) {
-    return DynamoDbItemEncryptor.builder().logicalTableName("table").schema(SCHEMA).keyring(keyring).build();
+    return DynamoDbItemEncryptor.builder()
+        .logicalTableName("table")
+        .schema(SCHEMA)
+        .keyring(keyring)
+        .build();
   }
 
   private static Map<String, AttributeValue> encrypted() {
     return encryptor(rawAes((byte) 1))
-      .encryptItem(TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
-      .encryptedItem();
+        .encryptItem(
+            TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
+        .encryptedItem();
   }
 
   @Test
@@ -67,12 +68,14 @@ class ConvertedMessagesTest {
     ciphertext[ciphertext.length - 1] ^= 1;
     tampered.put("secret", AttributeValue.fromB(SdkBytes.fromByteArray(ciphertext)));
 
-    VerificationFailedException thrown = assertThrows(
-      VerificationFailedException.class,
-      () -> encryptor(rawAes((byte) 1)).decryptItem(tampered)
-    );
+    VerificationFailedException thrown =
+        assertThrows(
+            VerificationFailedException.class,
+            () -> encryptor(rawAes((byte) 1)).decryptItem(tampered));
 
-    assertTrue(thrown.getCause() instanceof StructuredEncryptionException, String.valueOf(thrown.getCause()));
+    assertTrue(
+        thrown.getCause() instanceof StructuredEncryptionException,
+        String.valueOf(thrown.getCause()));
     assertEquals(thrown.getCause().getMessage(), thrown.getMessage());
   }
 
@@ -81,13 +84,15 @@ class ConvertedMessagesTest {
   void aFailedDecryptOfTheDataKeyGivesTheNextLayersMessage() {
     Map<String, AttributeValue> stored = encrypted();
 
-    VerificationFailedException thrown = assertThrows(
-      VerificationFailedException.class,
-      () -> encryptor(rawAes((byte) 2)).decryptItem(stored)
-    );
+    VerificationFailedException thrown =
+        assertThrows(
+            VerificationFailedException.class,
+            () -> encryptor(rawAes((byte) 2)).decryptItem(stored));
 
     Throwable structuredEncryption = thrown.getCause();
-    assertTrue(structuredEncryption instanceof StructuredEncryptionException, String.valueOf(structuredEncryption));
+    assertTrue(
+        structuredEncryption instanceof StructuredEncryptionException,
+        String.valueOf(structuredEncryption));
     assertEquals(structuredEncryption.getMessage(), thrown.getMessage());
     assertFalse(thrown.failures().isEmpty());
     for (DynamoDbEncryptionException attempt : thrown.failures()) {
@@ -98,32 +103,37 @@ class ConvertedMessagesTest {
   @Test
   void aBeaconKeyReadFailureGivesTheMplMessage() {
     software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException denied =
-      new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException("the key store said no");
-    BeaconConfig beacons = BeaconConfig
-      .builder()
-      .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
-      .keyStore(TestKeyStore.failingBeaconKeyReads(denied))
-      .keySource(BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).build())
-      .build();
-    DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
-      .builder()
-      .tableConfigs(
-        DynamoDbTableEncryptionConfig
-          .builder()
-          .tableName("t")
-          .schema(SCHEMA)
-          .keyring(rawAes((byte) 1))
-          .beaconConfig(beacons)
-          .build()
-      )
-      .build();
-    PutItemRequest put = PutItemRequest
-      .builder()
-      .tableName("t")
-      .item(TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
-      .build();
+        new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException(
+            "the key store said no");
+    BeaconConfig beacons =
+        BeaconConfig.builder()
+            .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+            .keyStore(TestKeyStore.failingBeaconKeyReads(denied))
+            .keySource(
+                BeaconKeySource.singleBeaconKey("beacon-key")
+                    .cacheTtl(Duration.ofSeconds(60))
+                    .build())
+            .build();
+    DynamoDbEncryptionTransforms transforms =
+        DynamoDbEncryptionTransforms.builder()
+            .tableConfigs(
+                DynamoDbTableEncryptionConfig.builder()
+                    .tableName("t")
+                    .schema(SCHEMA)
+                    .keyring(rawAes((byte) 1))
+                    .beaconConfig(beacons)
+                    .build())
+            .build();
+    PutItemRequest put =
+        PutItemRequest.builder()
+            .tableName("t")
+            .item(
+                TestMaps.mapOf(
+                    "pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
+            .build();
 
-    AccessDeniedException thrown = assertThrows(AccessDeniedException.class, () -> transforms.putItemInputTransform(put));
+    AccessDeniedException thrown =
+        assertThrows(AccessDeniedException.class, () -> transforms.putItemInputTransform(put));
 
     assertSame(denied, thrown.getCause());
     assertEquals("the key store said no", thrown.getMessage());

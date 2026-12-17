@@ -15,41 +15,25 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.DynamoDbStructuredConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.DynamoDbStructuredConverter;
 
 class StandardBeaconHasherTest {
 
   // The HMAC-SHA384-first-8 of value [1,2,3] under key [1,2], from test/Beacon.dfy.
   private static final byte[] HMAC_OF_123 = {
-    0x27,
-    (byte) 0x93,
-    (byte) 0x93,
-    (byte) 0x8b,
-    0x26,
-    (byte) 0xe9,
-    0x52,
-    0x7e,
+    0x27, (byte) 0x93, (byte) 0x93, (byte) 0x8b, 0x26, (byte) 0xe9, 0x52, 0x7e,
   };
-  private static final byte[] VALUE_123 = { 1, 2, 3 };
-  private static final byte[] KEY = { 1, 2 };
+  private static final byte[] VALUE_123 = {1, 2, 3};
+  private static final byte[] KEY = {1, 2};
   // test/Beacon.dfy TestOneBeaconValue uses this base key for the end-to-end vectors.
-  private static final byte[] BASE_KEY = { 1, 2, 3, 4, 5 };
+  private static final byte[] BASE_KEY = {1, 2, 3, 4, 5};
 
-  private static StandardBeaconHasher primitive(
-    int lengthBits,
-    int numberOfPartitions
-  ) {
-    return StandardBeaconHasher.create(
-      "test",
-      lengthBits,
-      "field",
-      false,
-      numberOfPartitions
-    );
+  private static StandardBeaconHasher primitive(int lengthBits, int numberOfPartitions) {
+    return StandardBeaconHasher.create("test", lengthBits, "field", false, numberOfPartitions);
   }
 
   @Test
@@ -57,22 +41,13 @@ class StandardBeaconHasherTest {
     assertArrayEquals(HMAC_OF_123, StandardBeaconHasher.getHmac(VALUE_123, KEY));
     // Partition byte appended before hashing (Beacon.dfy BeaconBase.hash):
     assertArrayEquals(
-      new byte[] { 42, 100, (byte) 242, 20, (byte) 188, 0, 33, 0x1d },
-      StandardBeaconHasher.getHmac(new byte[] { 1, 2, 3, 1 }, KEY)
-    );
+        new byte[] {42, 100, (byte) 242, 20, (byte) 188, 0, 33, 0x1d},
+        StandardBeaconHasher.getHmac(new byte[] {1, 2, 3, 1}, KEY));
     assertArrayEquals(
-      new byte[] {
-        53,
-        (byte) 151,
-        (byte) 144,
-        34,
-        49,
-        19,
-        (byte) 169,
-        (byte) 0xef,
-      },
-      StandardBeaconHasher.getHmac(new byte[] { 1, 2, 3, 2 }, KEY)
-    );
+        new byte[] {
+          53, (byte) 151, (byte) 144, 34, 49, 19, (byte) 169, (byte) 0xef,
+        },
+        StandardBeaconHasher.getHmac(new byte[] {1, 2, 3, 2}, KEY));
   }
 
   @Test
@@ -153,11 +128,8 @@ class StandardBeaconHasherTest {
     // the test/Beacon.dfy TestOneBeaconValue std4 golden (len 24, base key [1,2,3,4,5]).
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "std4");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 24, "std4", false, 0);
-    Optional<AttributeValue> result = beacon.getHash(
-      Collections.singletonMap("std4", AttributeValue.fromS("abc")),
-      key,
-      0
-    );
+    Optional<AttributeValue> result =
+        beacon.getHash(Collections.singletonMap("std4", AttributeValue.fromS("abc")), key, 0);
     assertEquals(Optional.of(AttributeValue.fromS("0e9064")), result);
   }
 
@@ -167,12 +139,10 @@ class StandardBeaconHasherTest {
     // the located value's bytes to the hash unchanged.
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "std4");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("std4", 24, "a.b", false, 0);
-    Map<String, AttributeValue> item = Collections.singletonMap("a",
-      AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("abc"))));
-    assertEquals(
-      Optional.of(AttributeValue.fromS("0e9064")),
-      beacon.getHash(item, key, 0)
-    );
+    Map<String, AttributeValue> item =
+        Collections.singletonMap(
+            "a", AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("abc"))));
+    assertEquals(Optional.of(AttributeValue.fromS("0e9064")), beacon.getHash(item, key, 0));
   }
 
   @Test
@@ -188,25 +158,22 @@ class StandardBeaconHasherTest {
     StandardBeaconHasher beacon = StandardBeaconHasher.create("setb", 32, "s", true, 0);
     // The two elements beacon to distinct 32-bit values, computed via the primitive on
     // each single-element serialization — the set path must reproduce them, in order.
-    String first = beacon.hash(
-      DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromS("abc")).value(),
-      key,
-      0
-    );
-    String second = beacon.hash(
-      DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromS("xyz")).value(),
-      key,
-      0
-    );
-    Optional<AttributeValue> result = beacon.getHash(
-      Collections.singletonMap("s", AttributeValue.fromSs(Arrays.asList("abc", "xyz"))),
-      key,
-      0
-    );
-    assertEquals(
-      Optional.of(AttributeValue.fromSs(Arrays.asList(first, second))),
-      result
-    );
+    String first =
+        beacon.hash(
+            DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromS("abc")).value(),
+            key,
+            0);
+    String second =
+        beacon.hash(
+            DynamoDbStructuredConverter.attributeToStructured(AttributeValue.fromS("xyz")).value(),
+            key,
+            0);
+    Optional<AttributeValue> result =
+        beacon.getHash(
+            Collections.singletonMap("s", AttributeValue.fromSs(Arrays.asList("abc", "xyz"))),
+            key,
+            0);
+    assertEquals(Optional.of(AttributeValue.fromSs(Arrays.asList(first, second))), result);
   }
 
   @Test
@@ -216,11 +183,11 @@ class StandardBeaconHasherTest {
     // dedup the result would carry all three).
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "setd");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("setd", 1, "s", true, 0);
-    Optional<AttributeValue> result = beacon.getHash(
-      Collections.singletonMap("s", AttributeValue.fromSs(Arrays.asList("a", "b", "c"))),
-      key,
-      0
-    );
+    Optional<AttributeValue> result =
+        beacon.getHash(
+            Collections.singletonMap("s", AttributeValue.fromSs(Arrays.asList("a", "b", "c"))),
+            key,
+            0);
     assertTrue(result.isPresent());
     assertTrue(result.get().ss().size() < 3);
   }
@@ -229,8 +196,8 @@ class StandardBeaconHasherTest {
   void getHashOfSetBeaconOverNonSetValueFails() {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "setb");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("setb", 32, "s", true, 0);
-    Map<String, AttributeValue> item = Collections.singletonMap("s",
-      AttributeValue.fromS("notaset"));
+    Map<String, AttributeValue> item =
+        Collections.singletonMap("s", AttributeValue.fromS("notaset"));
     assertThrows(InvalidItemException.class, () -> beacon.getHash(item, key, 0));
   }
 
@@ -242,20 +209,21 @@ class StandardBeaconHasherTest {
     byte[] key = BeaconKeyDerivation.deriveBeaconKey(BASE_KEY, "setb");
     StandardBeaconHasher beacon = StandardBeaconHasher.create("setb", 32, "s", true, 0);
     assertEquals(
-      AttributeValue.Type.SS,
-      beacon.getBeaconValue(AttributeValue.fromSs(Collections.singletonList("abc")), key, false, 0).type()
-    );
+        AttributeValue.Type.SS,
+        beacon
+            .getBeaconValue(AttributeValue.fromSs(Collections.singletonList("abc")), key, false, 0)
+            .type());
 
-    UnsupportedRequestException notASet = assertThrowsExactly(
-      UnsupportedRequestException.class,
-      () -> beacon.getBeaconValue(AttributeValue.fromBool(true), key, false, 0)
-    );
+    UnsupportedRequestException notASet =
+        assertThrowsExactly(
+            UnsupportedRequestException.class,
+            () -> beacon.getBeaconValue(AttributeValue.fromBool(true), key, false, 0));
     assertEquals("Beacon setb has style AsSet, but attribute has type BOOL.", notASet.getMessage());
     assertInstanceOf(InvalidItemException.class, notASet.getCause());
-    UnsupportedRequestException noMember = assertThrowsExactly(
-      UnsupportedRequestException.class,
-      () -> primitive(32, 0).getBeaconValue(AttributeValue.builder().build(), key, false, 0)
-    );
+    UnsupportedRequestException noMember =
+        assertThrowsExactly(
+            UnsupportedRequestException.class,
+            () -> primitive(32, 0).getBeaconValue(AttributeValue.builder().build(), key, false, 0));
     assertEquals("Unsupported attribute type: UNKNOWN_TO_SDK_VERSION", noMember.getMessage());
   }
 

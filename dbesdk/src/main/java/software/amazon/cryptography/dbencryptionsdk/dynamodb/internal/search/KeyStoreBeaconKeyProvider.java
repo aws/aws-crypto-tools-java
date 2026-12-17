@@ -17,9 +17,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Security
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
- * A beacon key source that retrieves a branch key from a key store, derives the per-beacon
- * HMAC keys, and caches the result (Dafny {@code KeySource} over {@code SingleLoc}/
- * {@code MultiLoc}, {@code getKeysCache}/{@code getKeyMaterials}).
+ * A beacon key source that retrieves a branch key from a key store, derives the per-beacon HMAC
+ * keys, and caches the result (Dafny {@code KeySource} over {@code SingleLoc}/ {@code MultiLoc},
+ * {@code getKeysCache}/{@code getKeyMaterials}).
  *
  * <p>The key store and cache are reached through {@link BeaconKeyMaterialsSource}; the cache
  * identifier bytes, the per-source TTL check, and the HKDF derivation are computed here.
@@ -69,8 +69,7 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
     /** Multi-tenant: the branch-key id is taken from the query/item. */
     public static final class Multi extends KeyLocation {
 
-      public Multi() {
-      }
+      public Multi() {}
 
       @Override
       public boolean equals(Object other) {
@@ -95,7 +94,9 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
     }
   }
 
-  /** What every lookup shares: the key store and cache, the TTL, and the cache identifier inputs. */
+  /**
+   * What every lookup shares: the key store and cache, the TTL, and the cache identifier inputs.
+   */
   public static final class Context {
     private final BeaconKeyMaterialsSource materials;
     private final long cacheTtlSeconds;
@@ -103,7 +104,12 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
     private final byte[] logicalKeyStoreNameBytes;
     private final Clock clock;
 
-    public Context(BeaconKeyMaterialsSource materials, long cacheTtlSeconds, byte[] partitionIdBytes, byte[] logicalKeyStoreNameBytes, Clock clock) {
+    public Context(
+        BeaconKeyMaterialsSource materials,
+        long cacheTtlSeconds,
+        byte[] partitionIdBytes,
+        byte[] logicalKeyStoreNameBytes,
+        Clock clock) {
       this.materials = materials;
       this.cacheTtlSeconds = cacheTtlSeconds;
       this.partitionIdBytes = partitionIdBytes;
@@ -140,17 +146,32 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
         return false;
       }
       Context that = (Context) other;
-      return Objects.equals(materials, that.materials) && cacheTtlSeconds == that.cacheTtlSeconds && Objects.equals(partitionIdBytes, that.partitionIdBytes) && Objects.equals(logicalKeyStoreNameBytes, that.logicalKeyStoreNameBytes) && Objects.equals(clock, that.clock);
+      return Objects.equals(materials, that.materials)
+          && cacheTtlSeconds == that.cacheTtlSeconds
+          && Objects.equals(partitionIdBytes, that.partitionIdBytes)
+          && Objects.equals(logicalKeyStoreNameBytes, that.logicalKeyStoreNameBytes)
+          && Objects.equals(clock, that.clock);
     }
 
     @Override
     public int hashCode() {
-      return Objects.hash(materials, cacheTtlSeconds, partitionIdBytes, logicalKeyStoreNameBytes, clock);
+      return Objects.hash(
+          materials, cacheTtlSeconds, partitionIdBytes, logicalKeyStoreNameBytes, clock);
     }
 
     @Override
     public String toString() {
-      return "Context[materials=" + materials + ", cacheTtlSeconds=" + cacheTtlSeconds + ", partitionIdBytes=" + partitionIdBytes + ", logicalKeyStoreNameBytes=" + logicalKeyStoreNameBytes + ", clock=" + clock + "]";
+      return "Context[materials="
+          + materials
+          + ", cacheTtlSeconds="
+          + cacheTtlSeconds
+          + ", partitionIdBytes="
+          + partitionIdBytes
+          + ", logicalKeyStoreNameBytes="
+          + logicalKeyStoreNameBytes
+          + ", clock="
+          + clock
+          + "]";
     }
   }
 
@@ -164,10 +185,7 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
   private final Context context;
 
   public KeyStoreBeaconKeyProvider(
-    KeyLocation location,
-    List<String> beaconNames,
-    Context context
-  ) {
+      KeyLocation location, List<String> beaconNames, Context context) {
     this.location = location;
     this.beaconNames = ImmutableCopies.list(beaconNames);
     this.context = context;
@@ -177,10 +195,9 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
   public MaybeKeyMap getKeyMap(MaybeKeyId keyId) {
     if (location instanceof KeyLocation.Single) {
       if (!(keyId instanceof MaybeKeyId.DontUse)) {
-        throw InternalException
-          .builder()
-          .message("Key ID should not be supplied with a single-tenant key store.")
-          .build();
+        throw InternalException.builder()
+            .message("Key ID should not be supplied with a single-tenant key store.")
+            .build();
       }
       return new MaybeKeyMap.Keys(keysFor(((KeyLocation.Single) location).keyId()));
     }
@@ -188,10 +205,9 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
       throw InternalException.builder().message("Unknown key location " + location).build();
     }
     if (keyId instanceof MaybeKeyId.DontUse) {
-      throw InternalException
-        .builder()
-        .message("A key ID is required for a multi-tenant key store.")
-        .build();
+      throw InternalException.builder()
+          .message("A key ID is required for a multi-tenant key store.")
+          .build();
     }
     if (keyId instanceof MaybeKeyId.ShouldHave) {
       return new MaybeKeyMap.ShouldHaveKeys();
@@ -206,24 +222,21 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
     byte[] cacheId = cacheIdentifier(keyId);
     long now = context.clock().instant().getEpochSecond();
     Optional<BeaconKeyMaterialsSource.CachedKeys> cached = context.materials().cached(cacheId);
-    if (cached.isPresent() && now - cached.get().creationTimeSeconds() <= context.cacheTtlSeconds()) {
+    if (cached.isPresent()
+        && now - cached.get().creationTimeSeconds() <= context.cacheTtlSeconds()) {
       if (cached.get().hmacKeys().isEmpty() || !keyId.equals(cached.get().beaconKeyId())) {
-        throw InvalidMaterialsException
-          .builder()
-          .message("Invalid Material Type.")
-          .build();
+        throw InvalidMaterialsException.builder().message("Invalid Material Type.").build();
       }
       return cached.get().hmacKeys();
     }
     return context
-      .materials()
-      .retrieve(
-        keyId,
-        beaconKey -> BeaconKeyDerivation.deriveHmacKeys(beaconKey, beaconNames),
-        cacheId,
-        now,
-        now + context.cacheTtlSeconds()
-      );
+        .materials()
+        .retrieve(
+            keyId,
+            beaconKey -> BeaconKeyDerivation.deriveHmacKeys(beaconKey, beaconNames),
+            cacheId,
+            now,
+            now + context.cacheTtlSeconds());
   }
 
   // SHA-384 of resourceId · NULL · scopeId · NULL · partitionId · NULL · logicalKeyStoreName
@@ -250,11 +263,7 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
     try {
       return MessageDigest.getInstance("SHA-384").digest(input);
     } catch (NoSuchAlgorithmException e) {
-      throw SecurityProviderException
-        .builder()
-        .message(e.getMessage())
-        .cause(e)
-        .build();
+      throw SecurityProviderException.builder().message(e.getMessage()).cause(e).build();
     }
   }
 }

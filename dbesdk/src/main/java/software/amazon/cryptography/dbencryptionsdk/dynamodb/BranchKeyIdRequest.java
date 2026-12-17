@@ -9,8 +9,8 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
- * The item an {@link ItemBranchKeyIdSupplier} chooses a branch key for. Immutable. {@code
- * toString} names the attributes but not their values.
+ * The item an {@link ItemBranchKeyIdSupplier} chooses a branch key for. Immutable. {@code toString}
+ * names the attributes but not their values.
  */
 public final class BranchKeyIdRequest {
 
@@ -35,11 +35,11 @@ public final class BranchKeyIdRequest {
    * marks signAndIncludeInEncryptionContext, by attribute name.
    *
    * <p>For version-2 items only (items whose schema marks at least one attribute
-   * signAndIncludeInEncryptionContext), the table name and the key attribute names are in this
-   * map too, each as a string attribute value: the logical table name under {@code
-   * aws_dbe_table_name}, the partition key name under {@code aws_dbe_partition_name}, and, when the
-   * table has a sort key, the sort key name under {@code aws_dbe_sort_name}. Version-1 items
-   * carry none of these three entries.
+   * signAndIncludeInEncryptionContext), the table name and the key attribute names are in this map
+   * too, each as a string attribute value: the logical table name under {@code aws_dbe_table_name},
+   * the partition key name under {@code aws_dbe_partition_name}, and, when the table has a sort
+   * key, the sort key name under {@code aws_dbe_sort_name}. Version-1 items carry none of these
+   * three entries.
    */
   public Map<String, AttributeValue> attributes() {
     return attributes;
@@ -47,7 +47,8 @@ public final class BranchKeyIdRequest {
 
   @Override
   public boolean equals(Object o) {
-    return o instanceof BranchKeyIdRequest && attributes.equals(((BranchKeyIdRequest) o).attributes);
+    return o instanceof BranchKeyIdRequest
+        && attributes.equals(((BranchKeyIdRequest) o).attributes);
   }
 
   @Override
@@ -78,7 +79,9 @@ public final class BranchKeyIdRequest {
       return this;
     }
 
-    /** @throws NullPointerException if {@code attributes} is unset */
+    /**
+     * @throws NullPointerException if {@code attributes} is unset
+     */
     public BranchKeyIdRequest build() {
       return new BranchKeyIdRequest(this);
     }

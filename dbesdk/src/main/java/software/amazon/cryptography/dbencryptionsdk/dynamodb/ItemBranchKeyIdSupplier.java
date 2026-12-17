@@ -8,12 +8,12 @@ import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdReq
 import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdResponse;
 
 /**
- * Chooses the branch key for an item from its primary key and its
- * signAndIncludeInEncryptionContext attributes. Pass it to a hierarchical keyring's {@code
- * branchKeyIdSupplier}; implement only {@link #getBranchKeyId(BranchKeyIdRequest)}.
+ * Chooses the branch key for an item from its primary key and its signAndIncludeInEncryptionContext
+ * attributes. Pass it to a hierarchical keyring's {@code branchKeyIdSupplier}; implement only
+ * {@link #getBranchKeyId(BranchKeyIdRequest)}.
  *
- * <p>The keyring calls it for every item it encrypts or decrypts, possibly from several threads
- * at once, so an implementation must be thread-safe. It is called on the thread that calls the
+ * <p>The keyring calls it for every item it encrypts or decrypts, possibly from several threads at
+ * once, so an implementation must be thread-safe. It is called on the thread that calls the
  * library; through the interceptor, which accepts only the synchronous client, that is the thread
  * that makes the DynamoDB call.
  */
@@ -28,9 +28,11 @@ public interface ItemBranchKeyIdSupplier extends BranchKeyIdSupplier {
    *
    * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException
    *     if the encryption context does not hold the item's key or does not decode
-   * @throws software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException
+   * @throws
+   *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.DynamoDbEncryptionException
    *     if {@link #getBranchKeyId(BranchKeyIdRequest)} throws: a DB-ESDK exception unchanged, the
-   *     same kind for an MPL exception, the AWS kind for an AWS SDK exception, and otherwise a {@link
+   *     same kind for an MPL exception, the AWS kind for an AWS SDK exception, and otherwise a
+   *     {@link
    *     software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException}
    *     whose cause is that exception; none of these names a resource
    */

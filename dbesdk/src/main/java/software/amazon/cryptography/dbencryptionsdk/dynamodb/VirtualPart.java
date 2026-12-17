@@ -8,7 +8,9 @@ import java.util.List;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
-/** One piece of a {@link VirtualField}: a string attribute's value, changed by its transformations. */
+/**
+ * One piece of a {@link VirtualField}: a string attribute's value, changed by its transformations.
+ */
 public final class VirtualPart {
 
   private final String location;
@@ -65,11 +67,10 @@ public final class VirtualPart {
   /** Leaves out transformations that were never set. */
   @Override
   public String toString() {
-    return ModelToString
-      .of("VirtualPart")
-      .add("location", location)
-      .add("transformations", transformations.isEmpty() ? null : transformations)
-      .build();
+    return ModelToString.of("VirtualPart")
+        .add("location", location)
+        .add("transformations", transformations.isEmpty() ? null : transformations)
+        .build();
   }
 
   /** Builds a {@link VirtualPart}; the location is required. */

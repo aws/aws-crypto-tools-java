@@ -9,18 +9,16 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
 
 /**
- * The per-table item encrypt/decrypt capability the transforms middleware
- * composes over, mirroring the Dafny {@code itemEncryptor.EncryptItem} /
- * {@code .DecryptItem} call site.
+ * The per-table item encrypt/decrypt capability the transforms middleware composes over, mirroring
+ * the Dafny {@code itemEncryptor.EncryptItem} / {@code .DecryptItem} call site.
  *
  * <p>The builder supplies one over the table's {@code DynamoDbItemEncryptor}; tests supply their
  * own. A failure is raised as an unchecked exception; the transforms middleware lets it propagate.
  */
 interface ItemCryptor {
   /**
-   * An encrypted or decrypted item and its header. The header is empty when the item passed
-   * through as plaintext under the table's plaintext policy; a multi-tenant table reads its data
-   * keys.
+   * An encrypted or decrypted item and its header. The header is empty when the item passed through
+   * as plaintext under the table's plaintext policy; a multi-tenant table reads its data keys.
    */
   static final class Result {
     private final Map<String, AttributeValue> item;

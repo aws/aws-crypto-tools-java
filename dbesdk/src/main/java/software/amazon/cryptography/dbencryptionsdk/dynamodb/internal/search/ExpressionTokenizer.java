@@ -8,14 +8,13 @@ import java.util.Objects;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 
 /**
- * The parsed-token model and tokenizer for DynamoDB condition / key-condition expressions,
- * a faithful port of {@code DynamoDBFilterExpr}'s {@code Token} datatype and
- * {@code ParseExpr}/{@code FindIndexToken}.
+ * The parsed-token model and tokenizer for DynamoDB condition / key-condition expressions, a
+ * faithful port of {@code DynamoDBFilterExpr}'s {@code Token} datatype and {@code ParseExpr}/{@code
+ * FindIndexToken}.
  *
- * <p>Keyword matching deliberately does not require a word boundary (Dafny {@code PrefixLower}
- * does not), so a token beginning with a keyword's letters is lexed as that keyword
- * (e.g. {@code info} lexes as {@code IN} then {@code fo}). This quirk is replicated exactly
- * for behavioral parity.
+ * <p>Keyword matching deliberately does not require a word boundary (Dafny {@code PrefixLower} does
+ * not), so a token beginning with a keyword's letters is lexed as that keyword (e.g. {@code info}
+ * lexes as {@code IN} then {@code fo}). This quirk is replicated exactly for behavioral parity.
  */
 public final class ExpressionTokenizer {
 
@@ -156,7 +155,10 @@ public final class ExpressionTokenizer {
     return tokens;
   }
 
-  /** Rebuild an expression from tokens, joined with single spaces (Dafny {@code ParsedExprToString}). */
+  /**
+   * Rebuild an expression from tokens, joined with single spaces (Dafny {@code
+   * ParsedExprToString}).
+   */
   public static String toExpression(List<Token> tokens) {
     StringBuilder out = new StringBuilder();
     for (int i = 0; i < tokens.size(); i++) {
@@ -244,17 +246,15 @@ public final class ExpressionTokenizer {
       if (next == '=') {
         return new Lexed(2, Token.Symbol.LE);
       }
-      return next == '>'
-        ? new Lexed(2, Token.Symbol.NE)
-        : new Lexed(1, Token.Symbol.LT);
+      return next == '>' ? new Lexed(2, Token.Symbol.NE) : new Lexed(1, Token.Symbol.LT);
     }
     if (character == '>') {
       if (remaining == 1) {
         return new Lexed(1, Token.Symbol.GT);
       }
       return s.charAt(position + 1) == '='
-        ? new Lexed(2, Token.Symbol.GE)
-        : new Lexed(1, Token.Symbol.GT);
+          ? new Lexed(2, Token.Symbol.GE)
+          : new Lexed(1, Token.Symbol.GT);
     }
     if (prefixLower("in", s, position)) {
       return new Lexed(2, Token.Symbol.IN);
@@ -337,23 +337,19 @@ public final class ExpressionTokenizer {
   }
 
   public static boolean valueChar(char character) {
-    return (
-      (character >= 'a' && character <= 'z') ||
-      (character >= 'A' && character <= 'Z') ||
-      (character >= '0' && character <= '9') ||
-      character == '_'
-    );
+    return ((character >= 'a' && character <= 'z')
+        || (character >= 'A' && character <= 'Z')
+        || (character >= '0' && character <= '9')
+        || character == '_');
   }
 
   private static boolean attributeChar(char character) {
-    return (
-      valueChar(character) ||
-      character == ':' ||
-      character == '[' ||
-      character == ']' ||
-      character == '.' ||
-      character == '#'
-    );
+    return (valueChar(character)
+        || character == ':'
+        || character == '['
+        || character == ']'
+        || character == '.'
+        || character == '#');
   }
 
   private static int valueLength(String s, int position) {

@@ -25,11 +25,10 @@ class PartitionConfigurationTest {
   }
 
   private static BeaconConfig.Builder beaconConfig() {
-    return BeaconConfig
-      .builder()
-      .standardBeacons(beacon().build())
-      .keyStore(TestKeyStore.returning(new byte[32]))
-      .keySource(BeaconKeySource.singleBeaconKey("k").cacheTtl(Duration.ofSeconds(1)).build());
+    return BeaconConfig.builder()
+        .standardBeacons(beacon().build())
+        .keyStore(TestKeyStore.returning(new byte[32]))
+        .keySource(BeaconKeySource.singleBeaconKey("k").cacheTtl(Duration.ofSeconds(1)).build());
   }
 
   private static String rejection(BeaconConfig.Builder config) {
@@ -39,11 +38,14 @@ class PartitionConfigurationTest {
   @Test
   void aBeaconsNumberOfPartitionsMustBeOneTo255() {
     assertEquals(
-      "Beacon b has numberOfPartitions 0; it must be between 1 and 255.",
-      assertThrowsExactly(InvalidConfigurationException.class, () -> beacon().numberOfPartitions(0).build()).getMessage()
-    );
-    assertThrowsExactly(InvalidConfigurationException.class, () -> beacon().numberOfPartitions(256).build());
-    assertEquals(OptionalInt.of(255), beacon().numberOfPartitions(255).build().numberOfPartitions());
+        "Beacon b has numberOfPartitions 0; it must be between 1 and 255.",
+        assertThrowsExactly(
+                InvalidConfigurationException.class, () -> beacon().numberOfPartitions(0).build())
+            .getMessage());
+    assertThrowsExactly(
+        InvalidConfigurationException.class, () -> beacon().numberOfPartitions(256).build());
+    assertEquals(
+        OptionalInt.of(255), beacon().numberOfPartitions(255).build().numberOfPartitions());
     assertEquals(OptionalInt.of(1), beacon().numberOfPartitions(1).build().numberOfPartitions());
     assertEquals(OptionalInt.empty(), beacon().build().numberOfPartitions());
   }
@@ -64,38 +66,49 @@ class PartitionConfigurationTest {
   // values below 1, so 1 to 254 are the values that work.
   @Test
   void theMaximumNumberOfPartitionsMustBeOneTo254() {
-    String message = "Invalid maximumNumberOfPartitions specified, 255, must be 0 < maximumNumberOfPartitions < 255.";
+    String message =
+        "Invalid maximumNumberOfPartitions specified, 255, must be 0 < maximumNumberOfPartitions < 255.";
     assertEquals(message, rejection(beaconConfig().maximumNumberOfPartitions(255)));
-    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().maximumNumberOfPartitions(0).build());
-    assertEquals(254, beaconConfig().maximumNumberOfPartitions(254).build().maximumNumberOfPartitions());
-    assertEquals(2, beaconConfig().maximumNumberOfPartitions(2).build().maximumNumberOfPartitions());
+    assertThrowsExactly(
+        InvalidConfigurationException.class,
+        () -> beaconConfig().maximumNumberOfPartitions(0).build());
+    assertEquals(
+        254, beaconConfig().maximumNumberOfPartitions(254).build().maximumNumberOfPartitions());
+    assertEquals(
+        2, beaconConfig().maximumNumberOfPartitions(2).build().maximumNumberOfPartitions());
     assertEquals(1, beaconConfig().build().maximumNumberOfPartitions());
   }
 
   @Test
   void theDefaultNumberOfPartitionsMustBeBelowTheMaximum() {
-    String message = "Invalid defaultNumberOfPartitions specified, 3, must be 0 < defaultNumberOfPartitions < maximumNumberOfPartitions.";
-    assertEquals(message, rejection(beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(3)));
+    String message =
+        "Invalid defaultNumberOfPartitions specified, 3, must be 0 < defaultNumberOfPartitions < maximumNumberOfPartitions.";
+    assertEquals(
+        message,
+        rejection(beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(3)));
     assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(4).build()
-    );
+        InvalidConfigurationException.class,
+        () -> beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(4).build());
     // With no maximum, the maximum is 1, so no default fits.
-    assertThrowsExactly(InvalidConfigurationException.class, () -> beaconConfig().defaultNumberOfPartitions(1).build());
     assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(0).build()
-    );
-    BeaconConfig config = beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(2).build();
+        InvalidConfigurationException.class,
+        () -> beaconConfig().defaultNumberOfPartitions(1).build());
+    assertThrowsExactly(
+        InvalidConfigurationException.class,
+        () -> beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(0).build());
+    BeaconConfig config =
+        beaconConfig().maximumNumberOfPartitions(3).defaultNumberOfPartitions(2).build();
     assertEquals(2, config.defaultNumberOfPartitions());
-    assertEquals(3, beaconConfig().maximumNumberOfPartitions(3).build().defaultNumberOfPartitions());
+    assertEquals(
+        3, beaconConfig().maximumNumberOfPartitions(3).build().defaultNumberOfPartitions());
   }
 
   @Test
   void thePartitionSelectorIsKeptAndComparedByIdentity() {
     PartitionSelector first = (item, numberOfPartitions, logicalTableName) -> 0;
     PartitionSelector second = (item, numberOfPartitions, logicalTableName) -> 0;
-    BeaconConfig config = beaconConfig().maximumNumberOfPartitions(2).partitionSelector(first).build();
+    BeaconConfig config =
+        beaconConfig().maximumNumberOfPartitions(2).partitionSelector(first).build();
 
     assertSame(first, config.partitionSelector().get());
     assertEquals(config, config.toBuilder().build());
@@ -105,7 +118,8 @@ class PartitionConfigurationTest {
 
   @Test
   void beaconConfigsWithDifferentPartitionCountsDiffer() {
-    BeaconConfig config = beaconConfig().maximumNumberOfPartitions(4).defaultNumberOfPartitions(2).build();
+    BeaconConfig config =
+        beaconConfig().maximumNumberOfPartitions(4).defaultNumberOfPartitions(2).build();
 
     assertEquals(config, config.toBuilder().build());
     assertEquals(config.hashCode(), config.toBuilder().build().hashCode());
@@ -150,7 +164,8 @@ class PartitionConfigurationTest {
   // With the default unset again it follows the maximum.
   @Test
   void aNullDefaultUnsetsIt() {
-    BeaconConfig withDefault = beaconConfig().maximumNumberOfPartitions(5).defaultNumberOfPartitions(2).build();
+    BeaconConfig withDefault =
+        beaconConfig().maximumNumberOfPartitions(5).defaultNumberOfPartitions(2).build();
 
     BeaconConfig unset = withDefault.toBuilder().defaultNumberOfPartitions(null).build();
 

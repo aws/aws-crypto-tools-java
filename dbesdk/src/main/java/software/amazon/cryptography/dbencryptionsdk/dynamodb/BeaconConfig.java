@@ -12,7 +12,8 @@ import software.amazon.cryptography.materialproviders.keystore.KeyStore;
 
 /**
  * A table's searchable encryption: its beacons, the virtual fields and shared parts they use, and
- * where the beacon key comes from. Set it with {@link DynamoDbTableEncryptionConfig.Builder#beaconConfig}.
+ * where the beacon key comes from. Set it with {@link
+ * DynamoDbTableEncryptionConfig.Builder#beaconConfig}.
  *
  * <p>The checks that need the table's {@link ItemEncryptionSchema}, such as that a standard beacon
  * covers an encrypted attribute, run when an interceptor or transforms client is built from the
@@ -113,7 +114,9 @@ public final class BeaconConfig {
    * is split across: the value set, else {@link #maximumNumberOfPartitions()}.
    */
   public int defaultNumberOfPartitions() {
-    return defaultNumberOfPartitions == null ? maximumNumberOfPartitions() : defaultNumberOfPartitions;
+    return defaultNumberOfPartitions == null
+        ? maximumNumberOfPartitions()
+        : defaultNumberOfPartitions;
   }
 
   /**
@@ -125,10 +128,10 @@ public final class BeaconConfig {
   }
 
   /**
-   * Equal when the lists, in order, the key sources and the {@linkplain #maximumNumberOfPartitions()
-   * partition counts} are equal, and the key store and partition selector are the same objects:
-   * neither has value equality of its own, so they compare by identity. The counts are compared as
-   * resolved, so an unset maximum equals a maximum of 1.
+   * Equal when the lists, in order, the key sources and the {@linkplain
+   * #maximumNumberOfPartitions() partition counts} are equal, and the key store and partition
+   * selector are the same objects: neither has value equality of its own, so they compare by
+   * identity. The counts are compared as resolved, so an unset maximum equals a maximum of 1.
    */
   @Override
   public boolean equals(Object o) {
@@ -139,18 +142,16 @@ public final class BeaconConfig {
       return false;
     }
     BeaconConfig other = (BeaconConfig) o;
-    return (
-      standardBeacons.equals(other.standardBeacons) &&
-      compoundBeacons.equals(other.compoundBeacons) &&
-      virtualFields.equals(other.virtualFields) &&
-      encryptedParts.equals(other.encryptedParts) &&
-      signedParts.equals(other.signedParts) &&
-      keyStore == other.keyStore &&
-      keySource.equals(other.keySource) &&
-      maximumNumberOfPartitions() == other.maximumNumberOfPartitions() &&
-      defaultNumberOfPartitions() == other.defaultNumberOfPartitions() &&
-      partitionSelector == other.partitionSelector
-    );
+    return (standardBeacons.equals(other.standardBeacons)
+        && compoundBeacons.equals(other.compoundBeacons)
+        && virtualFields.equals(other.virtualFields)
+        && encryptedParts.equals(other.encryptedParts)
+        && signedParts.equals(other.signedParts)
+        && keyStore == other.keyStore
+        && keySource.equals(other.keySource)
+        && maximumNumberOfPartitions() == other.maximumNumberOfPartitions()
+        && defaultNumberOfPartitions() == other.defaultNumberOfPartitions()
+        && partitionSelector == other.partitionSelector);
   }
 
   @Override
@@ -175,22 +176,24 @@ public final class BeaconConfig {
    */
   @Override
   public String toString() {
-    return ModelToString
-      .of("BeaconConfig")
-      .add("standardBeacons", standardBeacons)
-      .add("compoundBeacons", compoundBeacons.isEmpty() ? null : compoundBeacons)
-      .add("virtualFields", virtualFields.isEmpty() ? null : virtualFields)
-      .add("encryptedParts", encryptedParts.isEmpty() ? null : encryptedParts)
-      .add("signedParts", signedParts.isEmpty() ? null : signedParts)
-      .addComponent("keyStore", keyStore)
-      .add("keySource", keySource)
-      .add("maximumNumberOfPartitions", maximumNumberOfPartitions())
-      .add("defaultNumberOfPartitions", defaultNumberOfPartitions())
-      .addComponent("partitionSelector", partitionSelector)
-      .build();
+    return ModelToString.of("BeaconConfig")
+        .add("standardBeacons", standardBeacons)
+        .add("compoundBeacons", compoundBeacons.isEmpty() ? null : compoundBeacons)
+        .add("virtualFields", virtualFields.isEmpty() ? null : virtualFields)
+        .add("encryptedParts", encryptedParts.isEmpty() ? null : encryptedParts)
+        .add("signedParts", signedParts.isEmpty() ? null : signedParts)
+        .addComponent("keyStore", keyStore)
+        .add("keySource", keySource)
+        .add("maximumNumberOfPartitions", maximumNumberOfPartitions())
+        .add("defaultNumberOfPartitions", defaultNumberOfPartitions())
+        .addComponent("partitionSelector", partitionSelector)
+        .build();
   }
 
-  /** Builds a {@link BeaconConfig}; a standard beacon, the key store and the key source are required. */
+  /**
+   * Builds a {@link BeaconConfig}; a standard beacon, the key store and the key source are
+   * required.
+   */
   public static final class Builder {
 
     private List<StandardBeacon> standardBeacons;
@@ -269,8 +272,8 @@ public final class BeaconConfig {
     /**
      * How many partitions each item's beacons can be written to, 1 to 254; defaults to 1. More
      * partitions spread the items that share a beacon value across more beacon values, and a query
-     * on a beacon split across several partitions has to be sent once for each of them. Null
-     * unsets it.
+     * on a beacon split across several partitions has to be sent once for each of them. Null unsets
+     * it.
      */
     public Builder maximumNumberOfPartitions(Integer maximumNumberOfPartitions) {
       this.maximumNumberOfPartitions = maximumNumberOfPartitions;
@@ -278,9 +281,9 @@ public final class BeaconConfig {
     }
 
     /**
-     * How many partitions a beacon that doesn't set {@link StandardBeacon.Builder#numberOfPartitions}
-     * is split across: at least 1 and less than {@link #maximumNumberOfPartitions}. Defaults to the
-     * maximum; null unsets it.
+     * How many partitions a beacon that doesn't set {@link
+     * StandardBeacon.Builder#numberOfPartitions} is split across: at least 1 and less than {@link
+     * #maximumNumberOfPartitions}. Defaults to the maximum; null unsets it.
      */
     public Builder defaultNumberOfPartitions(Integer defaultNumberOfPartitions) {
       this.defaultNumberOfPartitions = defaultNumberOfPartitions;
@@ -296,12 +299,12 @@ public final class BeaconConfig {
     /**
      * @throws InvalidConfigurationException if there is no standard beacon; the maximum number of
      *     partitions is outside 1 to 254; the default number of partitions is less than 1 or not
-     *     less than the maximum (which is 1 when unset); the key store or key
-     *     source is unset; another list was set empty; a beacon or part passed to a style, an
-     *     encrypted part or a constructor differs from the one listed here under its name; a field
-     *     passed to {@link StandardBeacon.Builder#virtualField} is not listed in
-     *     {@link #virtualFields} or differs from the one listed there under its name; or a beacon is shared with itself or with a beacon
-     *     that is itself shared
+     *     less than the maximum (which is 1 when unset); the key store or key source is unset;
+     *     another list was set empty; a beacon or part passed to a style, an encrypted part or a
+     *     constructor differs from the one listed here under its name; a field passed to {@link
+     *     StandardBeacon.Builder#virtualField} is not listed in {@link #virtualFields} or differs
+     *     from the one listed there under its name; or a beacon is shared with itself or with a
+     *     beacon that is itself shared
      */
     public BeaconConfig build() {
       Required.nonEmpty(standardBeacons, "standardBeacons");
@@ -318,15 +321,16 @@ public final class BeaconConfig {
       int maximum = maximumNumberOfPartitions == null ? 1 : maximumNumberOfPartitions;
       if (maximum < 1 || maximum > LARGEST_MAXIMUM_NUMBER_OF_PARTITIONS) {
         throw invalid(
-          "Invalid maximumNumberOfPartitions specified, " + maximum +
-          ", must be 0 < maximumNumberOfPartitions < 255."
-        );
+            "Invalid maximumNumberOfPartitions specified, "
+                + maximum
+                + ", must be 0 < maximumNumberOfPartitions < 255.");
       }
-      if (defaultNumberOfPartitions != null && (defaultNumberOfPartitions < 1 || defaultNumberOfPartitions >= maximum)) {
+      if (defaultNumberOfPartitions != null
+          && (defaultNumberOfPartitions < 1 || defaultNumberOfPartitions >= maximum)) {
         throw invalid(
-          "Invalid defaultNumberOfPartitions specified, " + defaultNumberOfPartitions +
-          ", must be 0 < defaultNumberOfPartitions < maximumNumberOfPartitions."
-        );
+            "Invalid defaultNumberOfPartitions specified, "
+                + defaultNumberOfPartitions
+                + ", must be 0 < defaultNumberOfPartitions < maximumNumberOfPartitions.");
       }
     }
 

@@ -15,14 +15,13 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Unsuppor
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
- * A compound beacon (CompoundBeacon.dfy): a value assembled from ordered {@link BeaconPart}s,
- * each contributing {@code prefix + partValue}, joined on a split character, choosing the
- * first {@code constructor} whose required parts are all available.
+ * A compound beacon (CompoundBeacon.dfy): a value assembled from ordered {@link BeaconPart}s, each
+ * contributing {@code prefix + partValue}, joined on a split character, choosing the first {@code
+ * constructor} whose required parts are all available.
  *
- * <p>This is the write-value core (the Dafny {@code hash}/{@code TryConstructors}/
- * {@code TryConstructor}/{@code PartValueCalc}). The read-path query helpers
- * ({@code GetBeaconValue}, prefix-based part parsing) are a separate slice
- * (CompoundBeacon.dfy).
+ * <p>This is the write-value core (the Dafny {@code hash}/{@code TryConstructors}/ {@code
+ * TryConstructor}/{@code PartValueCalc}). The read-path query helpers ({@code GetBeaconValue},
+ * prefix-based part parsing) are a separate slice (CompoundBeacon.dfy).
  */
 public final class CompoundBeaconAssembler {
 
@@ -73,11 +72,7 @@ public final class CompoundBeaconAssembler {
   private final List<List<ConstructorPart>> constructors;
 
   private CompoundBeaconAssembler(
-    String name,
-    char split,
-    List<BeaconPart> parts,
-    List<List<ConstructorPart>> constructors
-  ) {
+      String name, char split, List<BeaconPart> parts, List<List<ConstructorPart>> constructors) {
     this.name = name;
     this.split = split;
     this.parts = parts;
@@ -85,19 +80,14 @@ public final class CompoundBeaconAssembler {
   }
 
   /**
-   * Build a compound beacon. Every part prefix must be non-empty and no prefix may be a
-   * prefix of another (so a value's prefix maps to exactly one part). An empty
-   * constructor list defaults to a single constructor of all parts, each required, in
-   * order.
+   * Build a compound beacon. Every part prefix must be non-empty and no prefix may be a prefix of
+   * another (so a value's prefix maps to exactly one part). An empty constructor list defaults to a
+   * single constructor of all parts, each required, in order.
    *
    * @throws InvalidConfigurationException if a prefix is empty or one prefix is a prefix of another
    */
   public static CompoundBeaconAssembler create(
-    String name,
-    char split,
-    List<BeaconPart> parts,
-    List<List<ConstructorPart>> constructors
-  ) {
+      String name, char split, List<BeaconPart> parts, List<List<ConstructorPart>> constructors) {
     validatePrefixes(parts);
     List<List<ConstructorPart>> cons = new ArrayList<>();
     if (constructors.isEmpty()) {
@@ -108,18 +98,16 @@ public final class CompoundBeaconAssembler {
       }
     }
     return new CompoundBeaconAssembler(
-      name,
-      split,
-      ImmutableCopies.list(parts),
-      ImmutableCopies.list(cons)
-    );
+        name, split, ImmutableCopies.list(parts), ImmutableCopies.list(cons));
   }
 
   public String name() {
     return name;
   }
 
-  /** Whether one of this beacon's parts is named {@code partName} (CompoundBeacon.dfy HasBeacon). */
+  /**
+   * Whether one of this beacon's parts is named {@code partName} (CompoundBeacon.dfy HasBeacon).
+   */
   public boolean hasPart(String partName) {
     for (BeaconPart part : parts) {
       if (part.name().equals(partName)) {
@@ -131,35 +119,31 @@ public final class CompoundBeaconAssembler {
 
   /**
    * Whether a query value is comparable with {@code <}/{@code <=}/{@code >}/{@code >=}
-   * (CompoundBeacon.dfy {@code IsLessThanComparable} over {@code Split}): after skipping
-   * leading signed pieces, at most one piece may remain, and if one remains it must be a
-   * bare prefix. An inequality that would compare across an encrypted part's truncated
-   * hash is not well-ordered, so such a query is rejected.
+   * (CompoundBeacon.dfy {@code IsLessThanComparable} over {@code Split}): after skipping leading
+   * signed pieces, at most one piece may remain, and if one remains it must be a bare prefix. An
+   * inequality that would compare across an encrypted part's truncated hash is not well-ordered, so
+   * such a query is rejected.
    */
   public boolean isLessThanComparable(String value) {
     return isLessThanComparable(VirtualTransforms.splitOn(value, split));
   }
 
   /**
-   * Whether two query values are BETWEEN-comparable (CompoundBeacon.dfy {@code CanBetween}):
-   * drop the parts common to both, then require each remainder to be
-   * {@link #isLessThanComparable(String) LessThanComparable}.
+   * Whether two query values are BETWEEN-comparable (CompoundBeacon.dfy {@code CanBetween}): drop
+   * the parts common to both, then require each remainder to be {@link
+   * #isLessThanComparable(String) LessThanComparable}.
    */
   public boolean isBetweenComparable(String leftValue, String rightValue) {
     List<String> left = VirtualTransforms.splitOn(leftValue, split);
     List<String> right = VirtualTransforms.splitOn(rightValue, split);
     int common = 0;
-    while (
-      common < left.size() &&
-      common < right.size() &&
-      left.get(common).equals(right.get(common))
-    ) {
+    while (common < left.size()
+        && common < right.size()
+        && left.get(common).equals(right.get(common))) {
       common++;
     }
-    return (
-      isLessThanComparable(left.subList(common, left.size())) &&
-      isLessThanComparable(right.subList(common, right.size()))
-    );
+    return (isLessThanComparable(left.subList(common, left.size()))
+        && isLessThanComparable(right.subList(common, right.size())));
   }
 
   private boolean isLessThanComparable(List<String> pieces) {
@@ -176,31 +160,26 @@ public final class CompoundBeaconAssembler {
   // Drop leading pieces belonging to signed parts; stop at the first encrypted part.
   private List<String> skipSignedPieces(List<String> pieces) {
     int i = 0;
-    while (
-      i < pieces.size() &&
-      !(findPart(pieces.get(i)) instanceof BeaconPart.Encrypted)
-    ) {
+    while (i < pieces.size() && !(findPart(pieces.get(i)) instanceof BeaconPart.Encrypted)) {
       i++;
     }
     return pieces.subList(i, pieces.size());
   }
 
   /**
-   * Whether this compound beacon has any encrypted part (CompoundBeacon.dfy
-   * {@code isEncrypted}, i.e. {@code numSigned < |parts|}). An encrypted compound beacon
-   * is written to the encrypted output as {@code aws_dbe_b_<name>}; a fully-signed one is
-   * signed in before encryption as {@code <name>}.
+   * Whether this compound beacon has any encrypted part (CompoundBeacon.dfy {@code isEncrypted},
+   * i.e. {@code numSigned < |parts|}). An encrypted compound beacon is written to the encrypted
+   * output as {@code aws_dbe_b_<name>}; a fully-signed one is signed in before encryption as {@code
+   * <name>}.
    */
   public boolean isEncrypted() {
-    return parts
-      .stream()
-      .anyMatch(part -> part instanceof BeaconPart.Encrypted);
+    return parts.stream().anyMatch(part -> part instanceof BeaconPart.Encrypted);
   }
 
   /**
    * The stored attributes this compound beacon reads: every part's fields in order
-   * (CompoundBeacon.dfy {@code GetFields}, a flatten over the parts). Duplicates and
-   * order are preserved.
+   * (CompoundBeacon.dfy {@code GetFields}, a flatten over the parts). Duplicates and order are
+   * preserved.
    */
   public List<String> getFields(Map<String, VirtualFieldEvaluator> virtualFields) {
     List<String> fields = new ArrayList<>();
@@ -211,26 +190,20 @@ public final class CompoundBeaconAssembler {
   }
 
   /**
-   * The compound beacon value for an item: the first constructor whose required parts are
-   * all present, assembled; empty if no constructor succeeds (no beacon written).
+   * The compound beacon value for an item: the first constructor whose required parts are all
+   * present, assembled; empty if no constructor succeeds (no beacon written).
    *
-   * @param hmacKeys per-beacon HMAC keys for encrypted parts, or {@code null} for the
-   *                 keyless "naked" value (all parts contribute {@code prefix + plaintext})
+   * @param hmacKeys per-beacon HMAC keys for encrypted parts, or {@code null} for the keyless
+   *     "naked" value (all parts contribute {@code prefix + plaintext})
    */
   public Optional<String> getValue(
-    Map<String, AttributeValue> item,
-    Map<String, VirtualFieldEvaluator> virtualFields,
-    Map<String, byte[]> hmacKeys,
-    int partition
-  ) {
+      Map<String, AttributeValue> item,
+      Map<String, VirtualFieldEvaluator> virtualFields,
+      Map<String, byte[]> hmacKeys,
+      int partition) {
     for (List<ConstructorPart> constructor : constructors) {
-      Optional<String> value = tryConstructor(
-        constructor,
-        item,
-        virtualFields,
-        hmacKeys,
-        partition
-      );
+      Optional<String> value =
+          tryConstructor(constructor, item, virtualFields, hmacKeys, partition);
       if (value.isPresent()) {
         return value;
       }
@@ -240,12 +213,11 @@ public final class CompoundBeaconAssembler {
 
   // Assemble one constructor, or empty if a required part is absent (try the next one).
   private Optional<String> tryConstructor(
-    List<ConstructorPart> constructor,
-    Map<String, AttributeValue> item,
-    Map<String, VirtualFieldEvaluator> virtualFields,
-    Map<String, byte[]> hmacKeys,
-    int partition
-  ) {
+      List<ConstructorPart> constructor,
+      Map<String, AttributeValue> item,
+      Map<String, VirtualFieldEvaluator> virtualFields,
+      Map<String, byte[]> hmacKeys,
+      int partition) {
     StringBuilder beaconValue = new StringBuilder();
     boolean any = false;
     for (ConstructorPart constructorPart : constructor) {
@@ -254,20 +226,17 @@ public final class CompoundBeaconAssembler {
       if (located.isPresent()) {
         String value = located.get();
         if (value.indexOf(split) >= 0) {
-          throw InvalidItemException
-            .builder()
-            .message(
-              "A value for beacon part " +
-              part.name() +
-              " contains the split character '" +
-              split +
-              "'."
-            )
-            .build();
+          throw InvalidItemException.builder()
+              .message(
+                  "A value for beacon part "
+                      + part.name()
+                      + " contains the split character '"
+                      + split
+                      + "'.")
+              .build();
         }
-        String partValue = hmacKeys == null
-          ? part.prefix() + value
-          : part.partValue(value, hmacKeys, partition);
+        String partValue =
+            hmacKeys == null ? part.prefix() + value : part.partValue(value, hmacKeys, partition);
         if (any) {
           beaconValue.append(split);
         }
@@ -278,10 +247,7 @@ public final class CompoundBeaconAssembler {
       }
     }
     if (!any) {
-      throw InternalException
-        .builder()
-        .message("Internal Error : Empty beacon created.")
-        .build();
+      throw InternalException.builder().message("Internal Error : Empty beacon created.").build();
     }
     return Optional.of(beaconValue.toString());
   }
@@ -291,10 +257,9 @@ public final class CompoundBeaconAssembler {
   private static void validatePrefixes(List<BeaconPart> parts) {
     for (BeaconPart part : parts) {
       if (part.prefix().isEmpty()) {
-        throw InvalidConfigurationException
-          .builder()
-          .message("Beacon part " + part.name() + " has an empty prefix.")
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message("Beacon part " + part.name() + " has an empty prefix.")
+            .build();
       }
     }
     for (int i = 0; i < parts.size(); i++) {
@@ -302,25 +267,21 @@ public final class CompoundBeaconAssembler {
         String a = parts.get(i).prefix();
         String b = parts.get(j).prefix();
         if (a.startsWith(b) || b.startsWith(a)) {
-          throw InvalidConfigurationException
-            .builder()
-            .message(
-              "Compound beacon prefixes '" +
-              a +
-              "' and '" +
-              b +
-              "' overlap; " +
-              "no prefix may be a prefix of another."
-            )
-            .build();
+          throw InvalidConfigurationException.builder()
+              .message(
+                  "Compound beacon prefixes '"
+                      + a
+                      + "' and '"
+                      + b
+                      + "' overlap; "
+                      + "no prefix may be a prefix of another.")
+              .build();
         }
       }
     }
   }
 
-  private static List<ConstructorPart> defaultConstructor(
-    List<BeaconPart> parts
-  ) {
+  private static List<ConstructorPart> defaultConstructor(List<BeaconPart> parts) {
     List<ConstructorPart> constructor = new ArrayList<>(parts.size());
     for (BeaconPart part : parts) {
       constructor.add(new ConstructorPart(part, true));
@@ -331,11 +292,11 @@ public final class CompoundBeaconAssembler {
   // --- read path (query) -----------------------------------------------
 
   /**
-   * The beaconized form of a compound query value (CompoundBeacon.dfy GetBeaconValue):
-   * split on the split char, replace each piece's value with its part value (encrypted
-   * pieces hashed, signed pieces plaintext, each keeping its prefix), and rejoin. For a
-   * non-equality query whose last piece is a bare prefix (e.g. begins_with), the last
-   * piece is kept raw so the DB can still range/prefix match it.
+   * The beaconized form of a compound query value (CompoundBeacon.dfy GetBeaconValue): split on the
+   * split char, replace each piece's value with its part value (encrypted pieces hashed, signed
+   * pieces plaintext, each keeping its prefix), and rejoin. For a non-equality query whose last
+   * piece is a bare prefix (e.g. begins_with), the last piece is kept raw so the DB can still
+   * range/prefix match it.
    *
    * @param keys the beacon keys, or {@link MaybeKeyMap.ShouldHaveKeys} for a multi-tenant query
    *     that names no tenant
@@ -344,16 +305,11 @@ public final class CompoundBeaconAssembler {
    *     query has none for
    */
   public AttributeValue getBeaconValue(
-    AttributeValue value,
-    MaybeKeyMap keys,
-    boolean forEquality,
-    int partition
-  ) {
+      AttributeValue value, MaybeKeyMap keys, boolean forEquality, int partition) {
     if (value.type() != AttributeValue.Type.S) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("CompoundBeacon " + name + " can only be queried as a string.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("CompoundBeacon " + name + " can only be queried as a string.")
+          .build();
     }
     List<String> pieces = VirtualTransforms.splitOn(value.s(), split);
     List<BeaconPart> partsUsed = new ArrayList<>(pieces.size());
@@ -369,9 +325,7 @@ public final class CompoundBeaconAssembler {
     if (!forEquality && lastPiece.equals(findPart(lastPiece).prefix())) {
       beaconPieces.set(beaconPieces.size() - 1, lastPiece);
     }
-    return AttributeValue.fromS(
-      String.join(String.valueOf(split), beaconPieces)
-    );
+    return AttributeValue.fromS(String.join(String.valueOf(split), beaconPieces));
   }
 
   /**
@@ -397,7 +351,8 @@ public final class CompoundBeaconAssembler {
     for (BeaconPart part : partsUsed) {
       if (part instanceof BeaconPart.Encrypted) {
         BeaconPart.Encrypted encrypted = (BeaconPart.Encrypted) part;
-        int partitions = PartitionCounts.queriesFor(encrypted.beacon().numberOfPartitions(), maximum);
+        int partitions =
+            PartitionCounts.queriesFor(encrypted.beacon().numberOfPartitions(), maximum);
         queries = PartitionCounts.combine(queries, partitions, maximum);
       }
     }
@@ -421,45 +376,36 @@ public final class CompoundBeaconAssembler {
     for (BeaconPart part : parts) {
       if (value.startsWith(part.prefix())) {
         if (found != null) {
-          throw InternalException
-            .builder()
-            .message(
-              "Internal error. Multiple parts for beacon " +
-              name +
-              " matched the prefix of a value."
-            )
-            .build();
+          throw InternalException.builder()
+              .message(
+                  "Internal error. Multiple parts for beacon "
+                      + name
+                      + " matched the prefix of a value.")
+              .build();
         }
         found = part;
       }
     }
     if (found == null) {
-      throw UnsupportedRequestException
-        .builder()
-        .message(
-          "A value for beacon " +
-          name +
-          " does not match the prefix of any configured part."
-        )
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message(
+              "A value for beacon " + name + " does not match the prefix of any configured part.")
+          .build();
     }
     return found;
   }
 
   /**
-   * The key id a multi-tenant query embeds in this beacon (FilterExpr.dfy
-   * {@code KeyIdFromPart}): if exactly one signed part reads {@code keyIdField} and the
-   * query value has exactly one piece carrying that part's prefix, return that piece
-   * with the prefix stripped; otherwise empty. The caller supplies the key-id field from
-   * the beacon version's key source.
+   * The key id a multi-tenant query embeds in this beacon (FilterExpr.dfy {@code KeyIdFromPart}):
+   * if exactly one signed part reads {@code keyIdField} and the query value has exactly one piece
+   * carrying that part's prefix, return that piece with the prefix stripped; otherwise empty. The
+   * caller supplies the key-id field from the beacon version's key source.
    */
   public Optional<String> keyIdFromValue(String keyIdField, String value) {
     BeaconPart.Signed keyPart = null;
     for (BeaconPart part : parts) {
-      if (
-        part instanceof BeaconPart.Signed &&
-        ((BeaconPart.Signed) part).location().rootKey().equals(keyIdField)
-      ) {
+      if (part instanceof BeaconPart.Signed
+          && ((BeaconPart.Signed) part).location().rootKey().equals(keyIdField)) {
         if (keyPart != null) {
           return Optional.empty();
         }
@@ -479,32 +425,22 @@ public final class CompoundBeaconAssembler {
         match = piece;
       }
     }
-    return match == null
-      ? Optional.empty()
-      : Optional.of(match.substring(prefix.length()));
+    return match == null ? Optional.empty() : Optional.of(match.substring(prefix.length()));
   }
 
   // The part value for a query piece: strip the matched prefix, then prefix + (hash|plaintext). A
   // multi-tenant query that names no tenant has no keys, which only an encrypted part needs
   // (CompoundBeacon.dfy PartValueCalc).
-  private String calcPiece(
-    String piece,
-    MaybeKeyMap keys,
-    int partition
-  ) {
+  private String calcPiece(String piece, MaybeKeyMap keys, int partition) {
     BeaconPart part = findPart(piece);
-    Map<String, byte[]> hmacKeys = keys instanceof MaybeKeyMap.Keys ? ((MaybeKeyMap.Keys) keys).keys() : null;
+    Map<String, byte[]> hmacKeys =
+        keys instanceof MaybeKeyMap.Keys ? ((MaybeKeyMap.Keys) keys).keys() : null;
     if (hmacKeys == null && part instanceof BeaconPart.Encrypted) {
-      throw UnsupportedRequestException
-        .builder()
-        .message("Need KeyId for beacon " + part.name() + " but no KeyId found in query.")
-        .build();
+      throw UnsupportedRequestException.builder()
+          .message("Need KeyId for beacon " + part.name() + " but no KeyId found in query.")
+          .build();
     }
-    return part.partValue(
-      piece.substring(part.prefix().length()),
-      hmacKeys,
-      partition
-    );
+    return part.partValue(piece.substring(part.prefix().length()), hmacKeys, partition);
   }
 
   // The parsed sequence of parts must match some constructor's order; optional parts may
@@ -513,14 +449,12 @@ public final class CompoundBeaconAssembler {
     if (fitsAConstructor(inParts)) {
       return;
     }
-    throw UnsupportedRequestException
-      .builder()
-      .message(
-        "A value for compound beacon " +
-        name +
-        " cannot be constructed from any available constructor."
-      )
-      .build();
+    throw UnsupportedRequestException.builder()
+        .message(
+            "A value for compound beacon "
+                + name
+                + " cannot be constructed from any available constructor.")
+        .build();
   }
 
   private boolean fitsAConstructor(List<BeaconPart> inParts) {
@@ -533,12 +467,11 @@ public final class CompoundBeaconAssembler {
   }
 
   private static boolean canConstruct(
-    List<ConstructorPart> constructor,
-    int ci,
-    List<BeaconPart> inParts,
-    int pi,
-    boolean matched
-  ) {
+      List<ConstructorPart> constructor,
+      int ci,
+      List<BeaconPart> inParts,
+      int pi,
+      boolean matched) {
     if (pi == inParts.size()) {
       return true;
     }

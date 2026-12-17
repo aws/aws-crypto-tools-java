@@ -31,11 +31,11 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.Throttli
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.VerificationFailedException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ExceptionBuilders;
-import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
-import software.amazon.cryptography.structuredencryption.internal.mpl.MplCryptographicFailures;
 import software.amazon.cryptography.materialproviders.exceptions.CryptographicException;
 import software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException;
 import software.amazon.cryptography.materialproviders.internal.AwsErrors;
+import software.amazon.cryptography.structuredencryption.exceptions.StructuredEncryptionException;
+import software.amazon.cryptography.structuredencryption.internal.mpl.MplCryptographicFailures;
 
 /**
  * Turns a StructuredEncryption failure, including the MPL failures StructuredEncryption reports,
@@ -52,77 +52,103 @@ public final class MplFailures {
 
   /** The DB-ESDK exception for {@code failure}, which a StructuredEncryption operation threw. */
   public static DynamoDbEncryptionException fromStructuredEncryption(
-    StructuredEncryptionException failure
-  ) {
+      StructuredEncryptionException failure) {
     MaterialProvidersException attempts = mplBelow(failure);
-    if (
-      failure instanceof software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException &&
-      attempts != null
-    ) {
+    if (failure
+            instanceof
+            software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException
+        && attempts != null) {
       return decryptMaterialsFailure(failure, attempts);
     }
     // A caller's component under an MPL keyring or materials manager, which pass its exceptions
     // through, threw the MPL's exception for its own failure. That exception, not
-    // StructuredEncryption's, is the cause, so the caller reads their own exception from getCause().
-    if (
-      failure instanceof software.amazon.cryptography.structuredencryption.exceptions.CustomComponentException &&
-      failure.getCause() != null
-    ) {
+    // StructuredEncryption's, is the cause, so the caller reads their own exception from
+    // getCause().
+    if (failure
+            instanceof
+            software.amazon.cryptography.structuredencryption.exceptions.CustomComponentException
+        && failure.getCause() != null) {
       return fromComponent(failure.getCause(), null);
     }
     return builderFor(failure)
-      .message(failure.getMessage())
-      .cause(failure)
-      .service(service(failure.service().orElse(null)))
-      .resource(resource(failure.resource().orElse(null)))
-      .retryKind(retryKind(failure))
-      .build();
+        .message(failure.getMessage())
+        .cause(failure)
+        .service(service(failure.service().orElse(null)))
+        .resource(resource(failure.resource().orElse(null)))
+        .retryKind(retryKind(failure))
+        .build();
   }
 
   // In the order of StructuredEncryption's exception classes; the first match wins.
   private static DynamoDbEncryptionException.Builder builderFor(
-    StructuredEncryptionException failure
-  ) {
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException) {
+      StructuredEncryptionException failure) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.NoMatchingDataKeyException) {
       return NoMatchingDataKeyException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.ServiceException) {
+    if (failure
+        instanceof software.amazon.cryptography.structuredencryption.exceptions.ServiceException) {
       return ServiceException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.ThrottlingException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.ThrottlingException) {
       return ThrottlingException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.AccessDeniedException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.AccessDeniedException) {
       return AccessDeniedException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.ResourceNotFoundException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.ResourceNotFoundException) {
       return ResourceNotFoundException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.NoResponseException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.NoResponseException) {
       return NoResponseException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.ValidationException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.ValidationException) {
       return ValidationException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.InvalidMaterialsException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.InvalidMaterialsException) {
       return InvalidMaterialsException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.MalformedHeaderOrFooterException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions
+            .MalformedHeaderOrFooterException) {
       return MalformedHeaderOrFooterException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.SecurityProviderException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.SecurityProviderException) {
       return SecurityProviderException.builder();
     }
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.VerificationFailedException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.VerificationFailedException) {
       return VerificationFailedException.builder();
     }
     // Without a cause, StructuredEncryption's exception is all there is to keep.
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.CustomComponentException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions.CustomComponentException) {
       return CustomComponentException.builder();
     }
     // The DB-ESDK has no mismatch kind; a reproduced context that disagrees with the stored one
     // is a verification failure.
-    if (failure instanceof software.amazon.cryptography.structuredencryption.exceptions.EncryptionContextMismatchException) {
+    if (failure
+        instanceof
+        software.amazon.cryptography.structuredencryption.exceptions
+            .EncryptionContextMismatchException) {
       return VerificationFailedException.builder();
     }
     // InternalException, and any kind StructuredEncryption adds later.
@@ -135,7 +161,8 @@ public final class MplFailures {
    * the caller can tell which keys the item needs. When the header doesn't describe them, the
    * failure is returned without them; describing never replaces the decrypt failure.
    */
-  public static DynamoDbEncryptionException fromItemDecrypt(StructuredEncryptionException failure, byte[] header) {
+  public static DynamoDbEncryptionException fromItemDecrypt(
+      StructuredEncryptionException failure, byte[] header) {
     DynamoDbEncryptionException converted = fromStructuredEncryption(failure);
     if (!(converted instanceof NoMatchingDataKeyException)) {
       return converted;
@@ -147,16 +174,16 @@ public final class MplFailures {
     } catch (DynamoDbEncryptionException undescribable) {
       return converted;
     }
-    NoMatchingDataKeyException described = NoMatchingDataKeyException
-      .builder()
-      .message(noMatch.getMessage())
-      .cause(noMatch.getCause())
-      .service(noMatch.service().orElse(null))
-      .resource(noMatch.resource().orElse(null))
-      .retryKind(noMatch.retryKind().orElse(null))
-      .failures(noMatch.failures())
-      .encryptedDataKeys(encryptedDataKeys)
-      .build();
+    NoMatchingDataKeyException described =
+        NoMatchingDataKeyException.builder()
+            .message(noMatch.getMessage())
+            .cause(noMatch.getCause())
+            .service(noMatch.service().orElse(null))
+            .resource(noMatch.resource().orElse(null))
+            .retryKind(noMatch.retryKind().orElse(null))
+            .failures(noMatch.failures())
+            .encryptedDataKeys(encryptedDataKeys)
+            .build();
     described.setStackTrace(noMatch.getStackTrace());
     return described;
   }
@@ -167,12 +194,12 @@ public final class MplFailures {
    */
   public static DynamoDbEncryptionException fromMpl(MaterialProvidersException failure) {
     return sameKind(failure)
-      .message(failure.getMessage())
-      .cause(failure)
-      .service(service(failure.service().orElse(null)))
-      .resource(resource(failure.resource().orElse(null)))
-      .retryKind(retryKind(failure))
-      .build();
+        .message(failure.getMessage())
+        .cause(failure)
+        .service(service(failure.service().orElse(null)))
+        .resource(resource(failure.resource().orElse(null)))
+        .retryKind(retryKind(failure))
+        .build();
   }
 
   // StructuredEncryption keeps the MPL failure as its cause, and the MPL decides whether it, or any
@@ -195,7 +222,8 @@ public final class MplFailures {
     return failure.retryKind().map(MplFailures::retryKind).orElse(null);
   }
 
-  private static RetryKind retryKind(software.amazon.cryptography.materialproviders.exceptions.RetryKind mpl) {
+  private static RetryKind retryKind(
+      software.amazon.cryptography.materialproviders.exceptions.RetryKind mpl) {
     switch (mpl) {
       case THROTTLING:
         return RetryKind.THROTTLING;
@@ -209,7 +237,8 @@ public final class MplFailures {
     }
   }
 
-  private static Service service(software.amazon.cryptography.materialproviders.exceptions.Service mpl) {
+  private static Service service(
+      software.amazon.cryptography.materialproviders.exceptions.Service mpl) {
     if (mpl == null) {
       return null;
     }
@@ -225,18 +254,27 @@ public final class MplFailures {
 
   // The MPL's Resource has exactly these four subclasses, so only a null resource returns null.
   // The compiler can't see that: the MPL targets Java 8, so Resource isn't declared sealed.
-  private static Resource resource(software.amazon.cryptography.materialproviders.exceptions.Resource mpl) {
+  private static Resource resource(
+      software.amazon.cryptography.materialproviders.exceptions.Resource mpl) {
     if (mpl instanceof software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource) {
-      return KmsKeyResource.of(((software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource) mpl).keyId());
+      return KmsKeyResource.of(
+          ((software.amazon.cryptography.materialproviders.exceptions.KmsKeyResource) mpl).keyId());
     }
-    if (mpl instanceof software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource) {
-      return BranchKeyResource.of(((software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource) mpl).id());
+    if (mpl
+        instanceof software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource) {
+      return BranchKeyResource.of(
+          ((software.amazon.cryptography.materialproviders.exceptions.BranchKeyResource) mpl).id());
     }
-    if (mpl instanceof software.amazon.cryptography.materialproviders.exceptions.KeyStoreTableResource) {
-      return KeyStoreTableResource.of(((software.amazon.cryptography.materialproviders.exceptions.KeyStoreTableResource) mpl).name());
+    if (mpl
+        instanceof
+        software.amazon.cryptography.materialproviders.exceptions.KeyStoreTableResource) {
+      return KeyStoreTableResource.of(
+          ((software.amazon.cryptography.materialproviders.exceptions.KeyStoreTableResource) mpl)
+              .name());
     }
     if (mpl instanceof software.amazon.cryptography.materialproviders.exceptions.KeyringResource) {
-      return KeyringResource.of(((software.amazon.cryptography.materialproviders.exceptions.KeyringResource) mpl).name());
+      return KeyringResource.of(
+          ((software.amazon.cryptography.materialproviders.exceptions.KeyringResource) mpl).name());
     }
     return null;
   }
@@ -245,21 +283,22 @@ public final class MplFailures {
    * The order in which a kind decides for several failed attempts that are not retryable and do not
    * share one kind: the first kind in this list that any attempt has. A kind not listed comes after
    * every listed one, in the order tried. It is the native Rust MPL's {@code AGGREGATE_PRIORITY}
-   * (aws-crypto-tools-rust {@code mpl/src/error.rs:370-380} at ffed590e), with
-   * {@code SECURITY_PROVIDER}, which the Rust MPL doesn't have, after {@code VERIFICATION_FAILED}.
-   * It can change in a minor release.
+   * (aws-crypto-tools-rust {@code mpl/src/error.rs:370-380} at ffed590e), with {@code
+   * SECURITY_PROVIDER}, which the Rust MPL doesn't have, after {@code VERIFICATION_FAILED}. It can
+   * change in a minor release.
    */
-  private static final List<ErrorKind> KIND_PRIORITY = Collections.unmodifiableList(Arrays.asList(
-    ErrorKind.ACCESS_DENIED,
-    ErrorKind.RESOURCE_NOT_FOUND,
-    ErrorKind.THROTTLING,
-    ErrorKind.NO_RESPONSE,
-    ErrorKind.SERVICE,
-    ErrorKind.INVALID_MATERIALS,
-    ErrorKind.VERIFICATION_FAILED,
-    ErrorKind.SECURITY_PROVIDER,
-    ErrorKind.NO_MATCHING_DATA_KEY
-  ));
+  private static final List<ErrorKind> KIND_PRIORITY =
+      Collections.unmodifiableList(
+          Arrays.asList(
+              ErrorKind.ACCESS_DENIED,
+              ErrorKind.RESOURCE_NOT_FOUND,
+              ErrorKind.THROTTLING,
+              ErrorKind.NO_RESPONSE,
+              ErrorKind.SERVICE,
+              ErrorKind.INVALID_MATERIALS,
+              ErrorKind.VERIFICATION_FAILED,
+              ErrorKind.SECURITY_PROVIDER,
+              ErrorKind.NO_MATCHING_DATA_KEY));
 
   // A failed decrypt-materials call reports every attempt behind it, nested ones in place, and each
   // becomes the DB-ESDK exception of its own kind in failures(). The deciding attempt is, in order:
@@ -267,7 +306,8 @@ public final class MplFailures {
   // kind in KIND_PRIORITY. The thrown exception has the deciding attempt's kind and retry kind, so
   // it is retryable exactly when an attempt is; DynamoDbEncryptionException reads its other
   // details from failures(). Its cause, except as below, is the StructuredEncryption exception,
-  // whose cause is the MPL exception: a single attempt is that exception's cause, several are its suppressed
+  // whose cause is the MPL exception: a single attempt is that exception's cause, several are its
+  // suppressed
   // exceptions.
   //
   // A caller's exception that wraps a retryable AWS SDK exception is not a retryable attempt,
@@ -275,9 +315,7 @@ public final class MplFailures {
   // exception is a caller's keyring failing on its own: a CustomComponentException in failures(),
   // and the kind thrown when it decides, with that exception as the cause.
   private static DynamoDbEncryptionException decryptMaterialsFailure(
-    StructuredEncryptionException failure,
-    MaterialProvidersException attempts
-  ) {
+      StructuredEncryptionException failure, MaterialProvidersException attempts) {
     List<Throwable> leaves = new ArrayList<>();
     // A NoMatchingDataKeyException with no failures at the top means the keyring tried nothing.
     if (!isEmptyAttempts(attempts)) {
@@ -288,18 +326,21 @@ public final class MplFailures {
       converted.add(attempt(leaf));
     }
     if (converted.isEmpty()) {
-      return NoMatchingDataKeyException.builder().message(failure.getMessage()).cause(failure).build();
+      return NoMatchingDataKeyException.builder()
+          .message(failure.getMessage())
+          .cause(failure)
+          .build();
     }
     DynamoDbEncryptionException deciding = converted.get(deciding(converted));
     // A CustomComponentException's cause is the caller's own exception, however many libraries
     // were in between, so a caller who catches it reads their exception from getCause().
     Throwable cause = deciding instanceof CustomComponentException ? deciding.getCause() : failure;
     return ExceptionBuilders.forKind(deciding.kind())
-      .message(failure.getMessage())
-      .cause(cause)
-      .retryKind(deciding.retryKind().orElse(null))
-      .failures(converted)
-      .build();
+        .message(failure.getMessage())
+        .cause(cause)
+        .retryKind(deciding.retryKind().orElse(null))
+        .failures(converted)
+        .build();
   }
 
   private static int deciding(List<DynamoDbEncryptionException> attempts) {
@@ -325,39 +366,45 @@ public final class MplFailures {
   // supplier under a multi keyring, and was converted there.
   private static DynamoDbEncryptionException attempt(Throwable leaf) {
     return leaf instanceof DynamoDbEncryptionException
-      ? (DynamoDbEncryptionException) leaf
-      : fromComponent(leaf, null);
+        ? (DynamoDbEncryptionException) leaf
+        : fromComponent(leaf, null);
   }
 
   /**
-   * The DB-ESDK exception for {@code failure}, which a component the caller implemented threw,
-   * with {@code failure} as the cause: the same kind for an MPL exception; for an AWS SDK
-   * exception, the kind the MPL gives that AWS error in its own calls; otherwise a {@link
+   * The DB-ESDK exception for {@code failure}, which a component the caller implemented threw, with
+   * {@code failure} as the cause: the same kind for an MPL exception; for an AWS SDK exception, the
+   * kind the MPL gives that AWS error in its own calls; otherwise a {@link
    * CustomComponentException}. Its resource is the MPL exception's when it names one, because that
    * is more specific than the component, and else {@code component}. A DB-ESDK exception is
    * returned unchanged.
    */
-  static DynamoDbEncryptionException fromCallersComponent(RuntimeException failure, Resource component) {
+  static DynamoDbEncryptionException fromCallersComponent(
+      RuntimeException failure, Resource component) {
     return failure instanceof DynamoDbEncryptionException
-      ? (DynamoDbEncryptionException) failure
-      : fromComponent(failure, component);
+        ? (DynamoDbEncryptionException) failure
+        : fromComponent(failure, component);
   }
 
   private static DynamoDbEncryptionException fromComponent(Throwable failure, Resource component) {
     if (!(failure instanceof MaterialProvidersException) && !(failure instanceof SdkException)) {
-      return CustomComponentException.builder().message(failure.getMessage()).cause(failure).resource(component).build();
+      return CustomComponentException.builder()
+          .message(failure.getMessage())
+          .cause(failure)
+          .resource(component)
+          .build();
     }
-    MaterialProvidersException mpl = failure instanceof MaterialProvidersException
-      ? (MaterialProvidersException) failure
-      : AwsErrors.from((SdkException) failure, null, null);
+    MaterialProvidersException mpl =
+        failure instanceof MaterialProvidersException
+            ? (MaterialProvidersException) failure
+            : AwsErrors.from((SdkException) failure, null, null);
     Resource own = resource(mpl.resource().orElse(null));
     return sameKind(mpl)
-      .message(failure.getMessage())
-      .cause(failure)
-      .service(service(mpl.service().orElse(null)))
-      .resource(own != null ? own : component)
-      .retryKind(retryKind(mpl))
-      .build();
+        .message(failure.getMessage())
+        .cause(failure)
+        .service(service(mpl.service().orElse(null)))
+        .resource(own != null ? own : component)
+        .retryKind(retryKind(mpl))
+        .build();
   }
 
   // The DB-ESDK kind of an MPL failure, for one MPL call or for each keyring attempt.
@@ -366,8 +413,8 @@ public final class MplFailures {
       case CRYPTOGRAPHIC:
         // One MPL kind for a failed check and for a provider that can't run an operation.
         return MplCryptographicFailures.isFailedCheck((CryptographicException) attempt)
-          ? VerificationFailedException.builder()
-          : SecurityProviderException.builder();
+            ? VerificationFailedException.builder()
+            : SecurityProviderException.builder();
       case NO_MATCHING_DATA_KEY:
         return NoMatchingDataKeyException.builder();
       case ACCESS_DENIED:
@@ -397,16 +444,25 @@ public final class MplFailures {
   }
 
   private static boolean isEmptyAttempts(MaterialProvidersException attempts) {
-    return (
-      attempts instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException &&
-      ((software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException) attempts).failures().isEmpty()
-    );
+    return (attempts
+            instanceof
+            software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException
+        && ((software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException)
+                attempts)
+            .failures()
+            .isEmpty());
   }
 
   private static void collectLeaves(Throwable failure, List<Throwable> leaves) {
-    List<Throwable> attempts = failure instanceof software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException
-      ? ((software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException) failure).failures()
-      : Collections.emptyList();
+    List<Throwable> attempts =
+        failure
+                instanceof
+                software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataKeyException
+            ? ((software.amazon.cryptography.materialproviders.exceptions
+                        .NoMatchingDataKeyException)
+                    failure)
+                .failures()
+            : Collections.emptyList();
     if (!attempts.isEmpty()) {
       for (Throwable attempt : attempts) {
         collectLeaves(attempt, leaves);

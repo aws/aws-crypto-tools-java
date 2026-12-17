@@ -14,9 +14,9 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
- * Parent of the DB-ESDK's exception kinds. Unchecked, with one subclass per {@link ErrorKind};
- * test the subclass or switch on {@link #kind()}, never parse the message, which can change in
- * any release.
+ * Parent of the DB-ESDK's exception kinds. Unchecked, with one subclass per {@link ErrorKind}; test
+ * the subclass or switch on {@link #kind()}, never parse the message, which can change in any
+ * release.
  *
  * <p>{@code catch (DynamoDbEncryptionException e)} catches these kinds without also catching
  * unrelated bugs such as a {@link NullPointerException}.
@@ -25,34 +25,32 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableC
  * each cause keeps its own, so a printed stack trace goes down to where the failure started. A
  * failure in a library the DB-ESDK calls, such as StructuredEncryption or the Material Providers
  * Library (MPL), is reported as the DB-ESDK exception of the same kind, with that library's
- * exception as the cause. For example, AWS KMS denying access while an item is decrypted arrives
- * as this library's {@link AccessDeniedException}, caused by a StructuredEncryption exception,
- * caused by MPL exceptions, caused by the AWS SDK's {@code KmsException}.
+ * exception as the cause. For example, AWS KMS denying access while an item is decrypted arrives as
+ * this library's {@link AccessDeniedException}, caused by a StructuredEncryption exception, caused
+ * by MPL exceptions, caused by the AWS SDK's {@code KmsException}.
  *
  * <p>An exception made from another library's exception has that exception's message. The message
  * of an exception from your own component, and the text an AWS service returned, are copied as they
- * are, so whatever they say reaches this exception or the entry of {@link #failures()} made from it.
- * The AWS SDK's own additions, such as the status code and the attempt count, stay in the message
- * of the SDK exception, the last cause. This exception's
- * accessors, and the messages the DB-ESDK writes itself, carry no key material, plaintext or item
- * values.
+ * are, so whatever they say reaches this exception or the entry of {@link #failures()} made from
+ * it. The AWS SDK's own additions, such as the status code and the attempt count, stay in the
+ * message of the SDK exception, the last cause. This exception's accessors, and the messages the
+ * DB-ESDK writes itself, carry no key material, plaintext or item values.
  *
  * <p>The details a caller acts on are this exception's accessors: {@link #service()}, {@link
  * #resource()} and {@link #retryKind()}, copied from the level below, and {@link #errorCode()} and
  * {@link #requestId()}, read from the AWS SDK exception behind the failure; for several attempts,
- * see below. Each returns an empty
- * {@code Optional} when the failure doesn't carry that detail. To reach a particular exception
- * below, such as one that a component you implemented threw, call {@link #findCause} with its
- * class.
+ * see below. Each returns an empty {@code Optional} when the failure doesn't carry that detail. To
+ * reach a particular exception below, such as one that a component you implemented threw, call
+ * {@link #findCause} with its class.
  *
  * <p>When a keyring tried several encrypted data keys, or a multi keyring several keyrings, and
  * every attempt failed, {@link #failures()} lists each attempt as a DB-ESDK exception of its own
- * kind, and the exception thrown has: the kind of the first retryable attempt, if any is
- * retryable; otherwise the kind all the attempts share, if they share one; otherwise the first
- * kind present in a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its
- * {@link #retryKind()} is that of the attempt that decided the kind (the first retryable one, or
- * the first of the chosen kind), so for a failure the DB-ESDK reports, {@link #retryable()} is
- * true exactly when an attempt is retryable. {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link
+ * kind, and the exception thrown has: the kind of the first retryable attempt, if any is retryable;
+ * otherwise the kind all the attempts share, if they share one; otherwise the first kind present in
+ * a fixed priority order that starts with {@link ErrorKind#ACCESS_DENIED}. Its {@link #retryKind()}
+ * is that of the attempt that decided the kind (the first retryable one, or the first of the chosen
+ * kind), so for a failure the DB-ESDK reports, {@link #retryable()} is true exactly when an attempt
+ * is retryable. {@link #service()}, {@link #resource()}, {@link #errorCode()} and {@link
  * #requestId()} have a value only when every attempt has the same one. Several attempts are not in
  * the cause chain: the MPL keeps them as suppressed exceptions, so read them through {@link
  * #failures()}. Which kind several attempts resolve to can change in a minor release.
@@ -91,8 +89,8 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   /**
    * What the failure is about, such as a KMS key or a key store table. Test it with {@code
-   * instanceof}. For a failure in a component you implemented, the resource its exception names,
-   * or else the keyring ({@link KeyringResource}), the beacon key a key store was reading ({@link
+   * instanceof}. For a failure in a component you implemented, the resource its exception names, or
+   * else the keyring ({@link KeyringResource}), the beacon key a key store was reading ({@link
    * BranchKeyResource}), or the component itself ({@link CustomComponentResource}). For a failure
    * made of {@link #failures()}, the resource every attempt has, or empty when they differ.
    */
@@ -105,17 +103,17 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   /**
    * The error code AWS returned, such as {@code InvalidCiphertextException}, read from the first
-   * AWS SDK service exception in the cause chain. Empty when AWS didn't answer, and when it answered
-   * with no error code. For a failure made of {@link #failures()}, the code every attempt has, or
-   * empty when they differ.
+   * AWS SDK service exception in the cause chain. Empty when AWS didn't answer, and when it
+   * answered with no error code. For a failure made of {@link #failures()}, the code every attempt
+   * has, or empty when they differ.
    */
   public Optional<String> errorCode() {
     if (!failures.isEmpty()) {
       return shared(failures, DynamoDbEncryptionException::errorCode);
     }
     return findCause(AwsServiceException.class)
-      .map(AwsServiceException::awsErrorDetails)
-      .map(AwsErrorDetails::errorCode);
+        .map(AwsServiceException::awsErrorDetails)
+        .map(AwsErrorDetails::errorCode);
   }
 
   /**
@@ -132,9 +130,8 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
 
   // The value every attempt has: empty when any attempt has none or a different one.
   private static <T> Optional<T> shared(
-    List<DynamoDbEncryptionException> attempts,
-    Function<DynamoDbEncryptionException, Optional<T>> detail
-  ) {
+      List<DynamoDbEncryptionException> attempts,
+      Function<DynamoDbEncryptionException, Optional<T>> detail) {
     Optional<T> first = detail.apply(attempts.get(0));
     for (int i = 1; i < attempts.size() && first.isPresent(); i++) {
       if (!first.equals(detail.apply(attempts.get(i)))) {
@@ -164,8 +161,8 @@ public abstract class DynamoDbEncryptionException extends RuntimeException {
   /**
    * Every attempt that failed behind this exception, in the order tried, each as the DB-ESDK
    * exception of its own kind; for example each encrypted data key a keyring, or each keyring a
-   * multi keyring, tried while decrypting an item. Attempts nested inside one another are listed
-   * in place, in one list. Empty when the failure was not a set of attempts.
+   * multi keyring, tried while decrypting an item. Attempts nested inside one another are listed in
+   * place, in one list. Empty when the failure was not a set of attempts.
    */
   public List<DynamoDbEncryptionException> failures() {
     return failures;

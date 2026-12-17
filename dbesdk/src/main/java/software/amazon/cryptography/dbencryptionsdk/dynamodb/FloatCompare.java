@@ -5,12 +5,11 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 import java.util.Objects;
 
 /**
- * Compare two numbers held as decimal strings, as the query output filter must to evaluate
- * numeric key/sort conditions (a DynamoDB Number is stored as text). A faithful port of the
- * MPL StandardLibrary {@code FloatCompare} module: it never fails — for any two strings it
- * produces an ordering — and understands sign, a decimal point, and an {@code e}/{@code E}
- * exponent, so it orders numerically rather than lexically ({@code "9" < "10"},
- * {@code "1e3" == "1000"}).
+ * Compare two numbers held as decimal strings, as the query output filter must to evaluate numeric
+ * key/sort conditions (a DynamoDB Number is stored as text). A faithful port of the MPL
+ * StandardLibrary {@code FloatCompare} module: it never fails — for any two strings it produces an
+ * ordering — and understands sign, a decimal point, and an {@code e}/{@code E} exponent, so it
+ * orders numerically rather than lexically ({@code "9" < "10"}, {@code "1e3" == "1000"}).
  */
 public final class FloatCompare {
 
@@ -100,7 +99,9 @@ public final class FloatCompare {
         return false;
       }
       Split that = (Split) other;
-      return Objects.equals(head, that.head) && Objects.equals(tail, that.tail) && exponent == that.exponent;
+      return Objects.equals(head, that.head)
+          && Objects.equals(tail, that.tail)
+          && exponent == that.exponent;
     }
 
     @Override
@@ -134,10 +135,7 @@ public final class FloatCompare {
       return new Split(skipLeadingZeros(x), "", 0);
     }
     return new Split(
-      skipLeadingZeros(x.substring(0, dot)),
-      skipTrailingZeros(x.substring(dot + 1)),
-      0
-    );
+        skipLeadingZeros(x.substring(0, dot)), skipTrailingZeros(x.substring(dot + 1)), 0);
   }
 
   // Lexicographic compare by UTF-16 code unit; a shorter prefix sorts first.

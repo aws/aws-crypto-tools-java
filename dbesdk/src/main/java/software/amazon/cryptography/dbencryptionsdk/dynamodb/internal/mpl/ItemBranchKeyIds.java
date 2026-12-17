@@ -11,25 +11,26 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.SelectorCo
 import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdRequest;
 import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdResponse;
 
-/** The MPL side of {@link ItemBranchKeyIdSupplier} (Dafny {@code DynamoDbEncryptionBranchKeyIdSupplier}). */
+/**
+ * The MPL side of {@link ItemBranchKeyIdSupplier} (Dafny {@code
+ * DynamoDbEncryptionBranchKeyIdSupplier}).
+ */
 public final class ItemBranchKeyIds {
 
   private ItemBranchKeyIds() {}
 
   public static GetBranchKeyIdResponse getBranchKeyId(
-    ItemBranchKeyIdSupplier supplier,
-    GetBranchKeyIdRequest request
-  ) {
+      ItemBranchKeyIdSupplier supplier, GetBranchKeyIdRequest request) {
     Map<String, String> context = request.encryptionContext();
     Map<String, byte[]> utf8 = new HashMap<>(context.size() * 2);
     for (Map.Entry<String, String> entry : context.entrySet()) {
       utf8.put(entry.getKey(), entry.getValue().getBytes(StandardCharsets.UTF_8));
     }
-    BranchKeyIdRequest itemRequest = BranchKeyIdRequest.builder().attributes(SelectorContext.of(utf8)).build();
-    String branchKeyId = CallerComponents.call(
-      () -> supplier.getBranchKeyId(itemRequest),
-      CallerComponents.resourceOf(supplier)
-    );
+    BranchKeyIdRequest itemRequest =
+        BranchKeyIdRequest.builder().attributes(SelectorContext.of(utf8)).build();
+    String branchKeyId =
+        CallerComponents.call(
+            () -> supplier.getBranchKeyId(itemRequest), CallerComponents.resourceOf(supplier));
     return GetBranchKeyIdResponse.builder().branchKeyId(branchKeyId).build();
   }
 }

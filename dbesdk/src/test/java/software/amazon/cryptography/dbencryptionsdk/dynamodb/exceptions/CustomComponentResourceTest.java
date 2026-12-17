@@ -16,7 +16,8 @@ class CustomComponentResourceTest {
     CustomComponentResource supplier = CustomComponentResource.of("com.example.TenantSupplier");
 
     assertEquals(CustomComponentResource.of("com.example.TenantSupplier"), supplier);
-    assertEquals(CustomComponentResource.of("com.example.TenantSupplier").hashCode(), supplier.hashCode());
+    assertEquals(
+        CustomComponentResource.of("com.example.TenantSupplier").hashCode(), supplier.hashCode());
     assertNotEquals(CustomComponentResource.of("com.example.OtherSupplier"), supplier);
     assertNotEquals(KeyringResource.of("com.example.TenantSupplier"), supplier);
     assertEquals("com.example.TenantSupplier", supplier.name());
@@ -25,6 +26,9 @@ class CustomComponentResourceTest {
 
   @Test
   void aNullNameIsRejected() {
-    assertEquals("name", assertThrowsExactly(NullPointerException.class, () -> CustomComponentResource.of(null)).getMessage());
+    assertEquals(
+        "name",
+        assertThrowsExactly(NullPointerException.class, () -> CustomComponentResource.of(null))
+            .getMessage());
   }
 }

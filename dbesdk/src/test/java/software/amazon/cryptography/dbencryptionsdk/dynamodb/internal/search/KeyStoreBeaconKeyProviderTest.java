@@ -30,103 +30,72 @@ class KeyStoreBeaconKeyProviderTest {
 
   private static final List<String> BEACON_NAMES = Arrays.asList("b1", "b2");
   private static final byte[] RAW_KEY =
-    "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8);
-  private static final byte[] PARTITION =
-    "part".getBytes(StandardCharsets.UTF_8);
-  private static final byte[] LOGICAL =
-    "logical".getBytes(StandardCharsets.UTF_8);
+      "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8);
+  private static final byte[] PARTITION = "part".getBytes(StandardCharsets.UTF_8);
+  private static final byte[] LOGICAL = "logical".getBytes(StandardCharsets.UTF_8);
   private static final long TTL_SECONDS = 100;
 
   @Test
   void literalReturnsConfiguredKeysAndRejectsAKeyId() {
-    LiteralBeaconKeyProvider source = new LiteralBeaconKeyProvider(
-      Collections.singletonMap("b1", RAW_KEY)
-    );
+    LiteralBeaconKeyProvider source =
+        new LiteralBeaconKeyProvider(Collections.singletonMap("b1", RAW_KEY));
 
-    assertInstanceOf(
-      MaybeKeyMap.Keys.class,
-      source.getKeyMap(new MaybeKeyId.DontUse())
-    );
-    assertThrows(
-      InternalException.class,
-      () -> source.getKeyMap(new MaybeKeyId.Explicit("x"))
-    );
+    assertInstanceOf(MaybeKeyMap.Keys.class, source.getKeyMap(new MaybeKeyId.DontUse()));
+    assertThrows(InternalException.class, () -> source.getKeyMap(new MaybeKeyId.Explicit("x")));
   }
 
   @Test
   void singleTenantDerivesKeysThenServesFromCacheWithinTtl() {
     FakeMaterials retriever = new FakeMaterials(RAW_KEY);
-    KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
-      BEACON_NAMES,
-      context(retriever, new MutableClock(1000))
-    );
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
+            BEACON_NAMES,
+            context(retriever, new MutableClock(1000)));
 
     MaybeKeyMap first = source.getKeyMap(new MaybeKeyId.DontUse());
     source.getKeyMap(new MaybeKeyId.DontUse());
 
-    Map<String, byte[]> keys = assertInstanceOf(MaybeKeyMap.Keys.class, first)
-      .keys();
-    assertArrayEquals(
-      BeaconKeyDerivation.deriveBeaconKey(RAW_KEY, "b1"),
-      keys.get("b1")
-    );
-    assertArrayEquals(
-      BeaconKeyDerivation.deriveBeaconKey(RAW_KEY, "b2"),
-      keys.get("b2")
-    );
-    assertEquals(
-      1,
-      retriever.calls,
-      "second lookup within TTL must hit the cache"
-    );
+    Map<String, byte[]> keys = assertInstanceOf(MaybeKeyMap.Keys.class, first).keys();
+    assertArrayEquals(BeaconKeyDerivation.deriveBeaconKey(RAW_KEY, "b1"), keys.get("b1"));
+    assertArrayEquals(BeaconKeyDerivation.deriveBeaconKey(RAW_KEY, "b2"), keys.get("b2"));
+    assertEquals(1, retriever.calls, "second lookup within TTL must hit the cache");
   }
 
   @Test
   void singleTenantRejectsASuppliedKeyId() {
-    KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
-      BEACON_NAMES,
-      context(new FakeMaterials(RAW_KEY), new MutableClock(1000))
-    );
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
+            BEACON_NAMES,
+            context(new FakeMaterials(RAW_KEY), new MutableClock(1000)));
 
-    assertThrows(
-      InternalException.class,
-      () -> source.getKeyMap(new MaybeKeyId.Explicit("x"))
-    );
+    assertThrows(InternalException.class, () -> source.getKeyMap(new MaybeKeyId.Explicit("x")));
   }
 
   @Test
   void multiTenantDispatchesOnTheKeyIdTriState() {
-    KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Multi(),
-      BEACON_NAMES,
-      context(new FakeMaterials(RAW_KEY), new MutableClock(1000))
-    );
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Multi(),
+            BEACON_NAMES,
+            context(new FakeMaterials(RAW_KEY), new MutableClock(1000)));
 
-    assertThrows(
-      InternalException.class,
-      () -> source.getKeyMap(new MaybeKeyId.DontUse())
-    );
+    assertThrows(InternalException.class, () -> source.getKeyMap(new MaybeKeyId.DontUse()));
     assertInstanceOf(
-      MaybeKeyMap.ShouldHaveKeys.class,
-      source.getKeyMap(new MaybeKeyId.ShouldHave())
-    );
-    assertInstanceOf(
-      MaybeKeyMap.Keys.class,
-      source.getKeyMap(new MaybeKeyId.Explicit("tenant1"))
-    );
+        MaybeKeyMap.ShouldHaveKeys.class, source.getKeyMap(new MaybeKeyId.ShouldHave()));
+    assertInstanceOf(MaybeKeyMap.Keys.class, source.getKeyMap(new MaybeKeyId.Explicit("tenant1")));
   }
 
   @Test
   void expiredCacheEntryIsRefetched() {
     FakeMaterials retriever = new FakeMaterials(RAW_KEY);
     MutableClock clock = new MutableClock(1000);
-    KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
-      BEACON_NAMES,
-      context(retriever, clock)
-    );
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
+            BEACON_NAMES,
+            context(retriever, clock));
 
     source.getKeyMap(new MaybeKeyId.DontUse());
     clock.advanceSeconds(TTL_SECONDS + 1);
@@ -139,11 +108,11 @@ class KeyStoreBeaconKeyProviderTest {
   void anEntryExactlyTtlOldIsStillUsed() {
     FakeMaterials retriever = new FakeMaterials(RAW_KEY);
     MutableClock clock = new MutableClock(1000);
-    KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
-      BEACON_NAMES,
-      context(retriever, clock)
-    );
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
+            BEACON_NAMES,
+            context(retriever, clock));
 
     source.getKeyMap(new MaybeKeyId.DontUse());
     clock.advanceSeconds(TTL_SECONDS);
@@ -155,11 +124,11 @@ class KeyStoreBeaconKeyProviderTest {
   @Test
   void cacheIdentifierMatchesTheDafnyByteLayout() {
     FakeMaterials cache = new FakeMaterials(RAW_KEY);
-    KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
-      BEACON_NAMES,
-      context(cache, new MutableClock(1000))
-    );
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
+            BEACON_NAMES,
+            context(cache, new MutableClock(1000)));
 
     source.getKeyMap(new MaybeKeyId.DontUse());
 
@@ -170,16 +139,18 @@ class KeyStoreBeaconKeyProviderTest {
   void aFreshEntryForAnotherBeaconKeyIsRejected() {
     FakeMaterials cache = new FakeMaterials(RAW_KEY);
     cache.store.put(
-      TestStrings.hex(expectedCacheIdentifier("key1")),
-      new BeaconKeyMaterialsSource.CachedKeys("other", Collections.singletonMap("b1", RAW_KEY), 1000)
-    );
-    KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
-      BEACON_NAMES,
-      context(cache, new MutableClock(1000))
-    );
+        TestStrings.hex(expectedCacheIdentifier("key1")),
+        new BeaconKeyMaterialsSource.CachedKeys(
+            "other", Collections.singletonMap("b1", RAW_KEY), 1000));
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
+            BEACON_NAMES,
+            context(cache, new MutableClock(1000)));
 
-    InvalidMaterialsException e = assertThrows(InvalidMaterialsException.class, () -> source.getKeyMap(new MaybeKeyId.DontUse()));
+    InvalidMaterialsException e =
+        assertThrows(
+            InvalidMaterialsException.class, () -> source.getKeyMap(new MaybeKeyId.DontUse()));
     assertEquals("Invalid Material Type.", e.getMessage());
   }
 
@@ -187,14 +158,14 @@ class KeyStoreBeaconKeyProviderTest {
   void anExpiredEntryOfAnotherTypeIsReplaced() {
     FakeMaterials cache = new FakeMaterials(RAW_KEY);
     cache.store.put(
-      TestStrings.hex(expectedCacheIdentifier("key1")),
-      new BeaconKeyMaterialsSource.CachedKeys(null, Collections.emptyMap(), 1000 - TTL_SECONDS - 1)
-    );
-    KeyStoreBeaconKeyProvider source = new KeyStoreBeaconKeyProvider(
-      new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
-      BEACON_NAMES,
-      context(cache, new MutableClock(1000))
-    );
+        TestStrings.hex(expectedCacheIdentifier("key1")),
+        new BeaconKeyMaterialsSource.CachedKeys(
+            null, Collections.emptyMap(), 1000 - TTL_SECONDS - 1));
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key1"),
+            BEACON_NAMES,
+            context(cache, new MutableClock(1000)));
 
     source.getKeyMap(new MaybeKeyId.DontUse());
 
@@ -202,16 +173,8 @@ class KeyStoreBeaconKeyProviderTest {
   }
 
   private static KeyStoreBeaconKeyProvider.Context context(
-    BeaconKeyMaterialsSource materials,
-    Clock clock
-  ) {
-    return new KeyStoreBeaconKeyProvider.Context(
-      materials,
-      TTL_SECONDS,
-      PARTITION,
-      LOGICAL,
-      clock
-    );
+      BeaconKeyMaterialsSource materials, Clock clock) {
+    return new KeyStoreBeaconKeyProvider.Context(materials, TTL_SECONDS, PARTITION, LOGICAL, clock);
   }
 
   // Independent oracle for the cache identifier: SHA-384 of 0x02 0x00 0x03 0x00 · partition
@@ -219,7 +182,7 @@ class KeyStoreBeaconKeyProviderTest {
   private static byte[] expectedCacheIdentifier(String keyId) {
     try {
       ByteArrayOutputStream out = new ByteArrayOutputStream();
-      out.write(new byte[] { 0x02, 0x00, 0x03, 0x00 });
+      out.write(new byte[] {0x02, 0x00, 0x03, 0x00});
       out.write(PARTITION);
       out.write(0x00);
       out.write(LOGICAL);
@@ -251,18 +214,15 @@ class KeyStoreBeaconKeyProviderTest {
 
     @Override
     public Map<String, byte[]> retrieve(
-      String beaconKeyId,
-      Function<byte[], Map<String, byte[]>> deriveHmacKeys,
-      byte[] cacheIdentifier,
-      long creationTimeSeconds,
-      long expiryTimeSeconds
-    ) {
+        String beaconKeyId,
+        Function<byte[], Map<String, byte[]>> deriveHmacKeys,
+        byte[] cacheIdentifier,
+        long creationTimeSeconds,
+        long expiryTimeSeconds) {
       calls++;
       Map<String, byte[]> keys = deriveHmacKeys.apply(key);
       store.put(
-        TestStrings.hex(cacheIdentifier),
-        new CachedKeys(beaconKeyId, keys, creationTimeSeconds)
-      );
+          TestStrings.hex(cacheIdentifier), new CachedKeys(beaconKeyId, keys, creationTimeSeconds));
       return keys;
     }
   }

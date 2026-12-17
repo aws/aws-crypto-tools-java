@@ -17,8 +17,8 @@ import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
 
 /**
  * Turns an item's encryption context back into DynamoDB attribute values, the way a branch key ID
- * supplier is shown it (Dafny {@code ConvertContextForSelector}, DynamoDbItemEncryptor
- * {@code Util.dfy}; spec {@code ddb-encryption-branch-key-id-supplier.md#behavior}).
+ * supplier is shown it (Dafny {@code ConvertContextForSelector}, DynamoDbItemEncryptor {@code
+ * Util.dfy}; spec {@code ddb-encryption-branch-key-id-supplier.md#behavior}).
  */
 public final class SelectorContext {
 
@@ -41,8 +41,8 @@ public final class SelectorContext {
   /**
    * The selector context of {@code context}, in a new mutable map.
    *
-   * @throws InvalidItemException if the context lacks the partition name or value, names
-   *     a sort key without its value, or holds a value that does not deserialize
+   * @throws InvalidItemException if the context lacks the partition name or value, names a sort key
+   *     without its value, or holds a value that does not deserialize
    */
   public static Map<String, AttributeValue> of(Map<String, byte[]> context) {
     byte[] partitionName = context.get(PARTITION_NAME);
@@ -84,14 +84,15 @@ public final class SelectorContext {
 
   // GetV2AttrMap: the legend has one character per attribute entry, in the order of the entries'
   // keys sorted by their UTF-8 bytes.
-  private static Map<String, AttributeValue> v2Attributes(Map<String, byte[]> context, String legend) {
-    byte[][] attributeKeys = context
-      .keySet()
-      .stream()
-      .filter(key -> key.length() > ATTRIBUTE_PREFIX.length() && key.startsWith(ATTRIBUTE_PREFIX))
-      .map(key -> key.getBytes(StandardCharsets.UTF_8))
-      .sorted(UnsignedBytes::compare)
-      .toArray(byte[][]::new);
+  private static Map<String, AttributeValue> v2Attributes(
+      Map<String, byte[]> context, String legend) {
+    byte[][] attributeKeys =
+        context.keySet().stream()
+            .filter(
+                key -> key.length() > ATTRIBUTE_PREFIX.length() && key.startsWith(ATTRIBUTE_PREFIX))
+            .map(key -> key.getBytes(StandardCharsets.UTF_8))
+            .sorted(UnsignedBytes::compare)
+            .toArray(byte[][]::new);
     Map<String, AttributeValue> attributes = new HashMap<>();
     for (int i = 0; i < attributeKeys.length; i++) {
       if (i >= legend.length()) {
@@ -134,7 +135,8 @@ public final class SelectorContext {
     }
   }
 
-  private static void addTerminal(Map<String, AttributeValue> key, String contextKey, byte[] value) {
+  private static void addTerminal(
+      Map<String, AttributeValue> key, String contextKey, byte[] value) {
     key.put(attributeName(contextKey), terminalValue(value));
   }
 
@@ -155,10 +157,10 @@ public final class SelectorContext {
     if (serialized.length < 2) {
       throw failure("Invalid serialization of DDB Attribute in encryption context.");
     }
-    Terminal terminal = new Terminal(
-      Arrays.copyOfRange(serialized, 2, serialized.length),
-      Arrays.copyOfRange(serialized, 0, 2)
-    );
+    Terminal terminal =
+        new Terminal(
+            Arrays.copyOfRange(serialized, 2, serialized.length),
+            Arrays.copyOfRange(serialized, 0, 2));
     return DynamoDbStructuredConverter.structuredToAttribute(terminal);
   }
 
@@ -174,11 +176,11 @@ public final class SelectorContext {
   private static String decode(byte[] utf8) {
     try {
       return StandardCharsets.UTF_8
-        .newDecoder()
-        .onMalformedInput(CodingErrorAction.REPORT)
-        .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .decode(ByteBuffer.wrap(utf8))
-        .toString();
+          .newDecoder()
+          .onMalformedInput(CodingErrorAction.REPORT)
+          .onUnmappableCharacter(CodingErrorAction.REPORT)
+          .decode(ByteBuffer.wrap(utf8))
+          .toString();
     } catch (CharacterCodingException e) {
       throw failure("Invalid UTF-8 in encryption context.");
     }

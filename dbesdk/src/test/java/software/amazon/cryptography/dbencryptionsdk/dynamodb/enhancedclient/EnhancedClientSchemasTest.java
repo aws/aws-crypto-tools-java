@@ -25,40 +25,36 @@ class EnhancedClientSchemasTest {
   // is ENCRYPT_AND_SIGN, and a doNothing mark gives DO_NOTHING.
   @Test
   void annotationsGiveTheActions() {
-    ItemEncryptionSchema schema = EnhancedClientSchemas
-      .fromTableSchemas(TableSchema.fromBean(Marked.class))
-      .doNothingPrefix(":")
-      .build();
+    ItemEncryptionSchema schema =
+        EnhancedClientSchemas.fromTableSchemas(TableSchema.fromBean(Marked.class))
+            .doNothingPrefix(":")
+            .build();
     assertEquals("pk", schema.partitionKeyName());
     assertEquals("sk", schema.sortKeyName().get());
     assertEquals(
-      TestMaps.mapOf(
-        "pk", CryptoAction.SIGN_ONLY,
-        "sk", CryptoAction.SIGN_ONLY,
-        "plain", CryptoAction.ENCRYPT_AND_SIGN,
-        "signed", CryptoAction.SIGN_ONLY,
-        "ignored", CryptoAction.DO_NOTHING,
-        "indexKey", CryptoAction.SIGN_ONLY
-      ),
-      schema.attributeActionsOnEncrypt()
-    );
+        TestMaps.mapOf(
+            "pk", CryptoAction.SIGN_ONLY,
+            "sk", CryptoAction.SIGN_ONLY,
+            "plain", CryptoAction.ENCRYPT_AND_SIGN,
+            "signed", CryptoAction.SIGN_ONLY,
+            "ignored", CryptoAction.DO_NOTHING,
+            "indexKey", CryptoAction.SIGN_ONLY),
+        schema.attributeActionsOnEncrypt());
     assertEquals(":", schema.doNothingPrefix().get());
   }
 
   // With the key flag, the keys and the marked attribute are all SIGN_AND_INCLUDE.
   @Test
   void signAndIncludeWithTheKeyFlag() {
-    ItemEncryptionSchema schema = EnhancedClientSchemas
-      .fromTableSchemas(TableSchema.fromBean(WithContext.class))
-      .signAndIncludePrimaryKeysInEncryptionContext(true)
-      .build();
+    ItemEncryptionSchema schema =
+        EnhancedClientSchemas.fromTableSchemas(TableSchema.fromBean(WithContext.class))
+            .signAndIncludePrimaryKeysInEncryptionContext(true)
+            .build();
     assertEquals(
-      TestMaps.mapOf(
-        "pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
-        "tenant", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
-      ),
-      schema.attributeActionsOnEncrypt()
-    );
+        TestMaps.mapOf(
+            "pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
+            "tenant", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT),
+        schema.attributeActionsOnEncrypt());
   }
 
   // A key may carry the mark of the key action it gets, and no other (Dafny-era
@@ -66,37 +62,34 @@ class EnhancedClientSchemasTest {
   @Test
   void keyMarkMustMatchTheKeyAction() {
     TableSchema<KeyMarked> table = TableSchema.fromBean(KeyMarked.class);
-    ItemEncryptionSchema schema = EnhancedClientSchemas
-      .fromTableSchemas(table)
-      .signAndIncludePrimaryKeysInEncryptionContext(true)
-      .build();
+    ItemEncryptionSchema schema =
+        EnhancedClientSchemas.fromTableSchemas(table)
+            .signAndIncludePrimaryKeysInEncryptionContext(true)
+            .build();
     assertEquals(
-      CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
-      schema.attributeActionsOnEncrypt().get("pk")
-    );
-    InvalidConfigurationException error = assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> EnhancedClientSchemas.fromTableSchemas(table).build()
-    );
+        CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
+        schema.attributeActionsOnEncrypt().get("pk"));
+    InvalidConfigurationException error =
+        assertThrowsExactly(
+            InvalidConfigurationException.class,
+            () -> EnhancedClientSchemas.fromTableSchemas(table).build());
     assertEquals(
-      "Attribute pk of table KeyMarked is used as both a primary key and" +
-      " @DynamoDbEncryptionSignAndIncludeInEncryptionContext.",
-      error.getMessage()
-    );
+        "Attribute pk of table KeyMarked is used as both a primary key and"
+            + " @DynamoDbEncryptionSignAndIncludeInEncryptionContext.",
+        error.getMessage());
   }
 
   @Test
   void attributeWithTwoMarksIsRejected() {
     TableSchema<TwoMarks> table = TableSchema.fromBean(TwoMarks.class);
-    InvalidConfigurationException error = assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> EnhancedClientSchemas.fromTableSchemas(table).build()
-    );
+    InvalidConfigurationException error =
+        assertThrowsExactly(
+            InvalidConfigurationException.class,
+            () -> EnhancedClientSchemas.fromTableSchemas(table).build());
     assertEquals(
-      "Attribute both of table TwoMarks is used as both @DynamoDbEncryptionSignOnly" +
-      " and @DynamoDbEncryptionDoNothing.",
-      error.getMessage()
-    );
+        "Attribute both of table TwoMarks is used as both @DynamoDbEncryptionSignOnly"
+            + " and @DynamoDbEncryptionDoNothing.",
+        error.getMessage());
   }
 
   // Two schemas for one table must agree on a shared attribute's action.
@@ -104,14 +97,13 @@ class EnhancedClientSchemasTest {
   void schemasThatDisagreeAreRejected() {
     TableSchema<Marked> marked = TableSchema.fromBean(Marked.class);
     TableSchema<Remarked> remarked = TableSchema.fromBean(Remarked.class);
-    InvalidConfigurationException error = assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> EnhancedClientSchemas.fromTableSchemas(marked, remarked).build()
-    );
+    InvalidConfigurationException error =
+        assertThrowsExactly(
+            InvalidConfigurationException.class,
+            () -> EnhancedClientSchemas.fromTableSchemas(marked, remarked).build());
     assertEquals(
-      "Attribute signed set to SIGN_ONLY in one table and ENCRYPT_AND_SIGN in another.",
-      error.getMessage()
-    );
+        "Attribute signed set to SIGN_ONLY in one table and ENCRYPT_AND_SIGN in another.",
+        error.getMessage());
   }
 
   // Two schemas for one table must have the same primary key.
@@ -119,31 +111,34 @@ class EnhancedClientSchemasTest {
   void schemasWithDifferentKeysAreRejected() {
     TableSchema<Marked> marked = TableSchema.fromBean(Marked.class);
     TableSchema<WithContext> other = TableSchema.fromBean(WithContext.class);
-    InvalidConfigurationException error = assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> EnhancedClientSchemas.fromTableSchemas(marked, other).build()
-    );
+    InvalidConfigurationException error =
+        assertThrowsExactly(
+            InvalidConfigurationException.class,
+            () -> EnhancedClientSchemas.fromTableSchemas(marked, other).build());
     assertEquals(
-      "Primary Key set to Optional[sk] in one table and Optional.empty in another.",
-      error.getMessage()
-    );
+        "Primary Key set to Optional[sk] in one table and Optional.empty in another.",
+        error.getMessage());
   }
 
   // The schemas agree on having no sort key, so only the partition key check can catch this.
   @Test
   void schemasWithDifferentPartitionKeysAreRejected() {
     TableSchema<WithContext> byPk = TableSchema.fromBean(WithContext.class);
-    TableSchema<WithContext> byId = StaticTableSchema
-      .builder(WithContext.class)
-      .newItemSupplier(WithContext::new)
-      .addAttribute(String.class, a ->
-        a.name("id").getter(WithContext::getPk).setter(WithContext::setPk).tags(primaryPartitionKey())
-      )
-      .build();
-    InvalidConfigurationException error = assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> EnhancedClientSchemas.fromTableSchemas(byPk, byId).build()
-    );
+    TableSchema<WithContext> byId =
+        StaticTableSchema.builder(WithContext.class)
+            .newItemSupplier(WithContext::new)
+            .addAttribute(
+                String.class,
+                a ->
+                    a.name("id")
+                        .getter(WithContext::getPk)
+                        .setter(WithContext::setPk)
+                        .tags(primaryPartitionKey()))
+            .build();
+    InvalidConfigurationException error =
+        assertThrowsExactly(
+            InvalidConfigurationException.class,
+            () -> EnhancedClientSchemas.fromTableSchemas(byPk, byId).build());
     assertEquals("Primary Key set to pk in one table and id in another.", error.getMessage());
   }
 
@@ -151,34 +146,37 @@ class EnhancedClientSchemasTest {
   @Test
   void markOnANestedBeanIsRejected() {
     TableSchema<Outer> table = TableSchema.fromBean(Outer.class);
-    InvalidConfigurationException error = assertThrowsExactly(
-      InvalidConfigurationException.class,
-      () -> EnhancedClientSchemas.fromTableSchemas(table).build()
-    );
+    InvalidConfigurationException error =
+        assertThrowsExactly(
+            InvalidConfigurationException.class,
+            () -> EnhancedClientSchemas.fromTableSchemas(table).build());
     assertEquals(
-      "Detected DynamoDbEncryption Tag DynamoDbEncryption:SortOnly on a nested attribute with" +
-      " Path Outer.inner.signed. This is NOT Supported at this time!",
-      error.getMessage()
-    );
+        "Detected DynamoDbEncryption Tag DynamoDbEncryption:SortOnly on a nested attribute with"
+            + " Path Outer.inner.signed. This is NOT Supported at this time!",
+        error.getMessage());
   }
 
   // The tags work on a StaticTableSchema as the annotations do on a bean.
   @Test
   void staticSchemaTags() {
-    TableSchema<WithContext> table = StaticTableSchema
-      .builder(WithContext.class)
-      .newItemSupplier(WithContext::new)
-      .addAttribute(String.class, a ->
-        a.name("pk").getter(WithContext::getPk).setter(WithContext::setPk).tags(primaryPartitionKey())
-      )
-      .addAttribute(String.class, a ->
-        a
-          .name("tenant")
-          .getter(WithContext::getTenant)
-          .setter(WithContext::setTenant)
-          .tags(new DoNothingTag())
-      )
-      .build();
+    TableSchema<WithContext> table =
+        StaticTableSchema.builder(WithContext.class)
+            .newItemSupplier(WithContext::new)
+            .addAttribute(
+                String.class,
+                a ->
+                    a.name("pk")
+                        .getter(WithContext::getPk)
+                        .setter(WithContext::setPk)
+                        .tags(primaryPartitionKey()))
+            .addAttribute(
+                String.class,
+                a ->
+                    a.name("tenant")
+                        .getter(WithContext::getTenant)
+                        .setter(WithContext::setTenant)
+                        .tags(new DoNothingTag()))
+            .build();
     ItemEncryptionSchema schema = EnhancedClientSchemas.fromTableSchemas(table).build();
     assertEquals(CryptoAction.DO_NOTHING, schema.attributeActionsOnEncrypt().get("tenant"));
   }

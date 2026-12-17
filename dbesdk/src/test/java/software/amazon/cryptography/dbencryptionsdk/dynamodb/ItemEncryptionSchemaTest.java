@@ -15,22 +15,23 @@ import software.amazon.cryptography.structuredencryption.CryptoAction;
 class ItemEncryptionSchemaTest {
 
   // The keys get SIGN_ONLY by default and SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT with the flag,
-  // the only actions the item encryptor accepts for them (Dafny KeyActionFromVersion, checked in Index.dfy DynamoDbItemEncryptor).
+  // the only actions the item encryptor accepts for them (Dafny KeyActionFromVersion, checked in
+  // Index.dfy DynamoDbItemEncryptor).
   @Test
   void keysTakeTheActionTheFlagSelects() {
-    ItemEncryptionSchema signOnly = ItemEncryptionSchema
-      .builder()
-      .partitionKeyName("pk")
-      .sortKeyName("sk")
-      .encryptAndSign("a")
-      .build();
-    ItemEncryptionSchema included = ItemEncryptionSchema
-      .builder()
-      .partitionKeyName("pk")
-      .sortKeyName("sk")
-      .signAndIncludePrimaryKeysInEncryptionContext(true)
-      .signAndIncludeInEncryptionContext("c")
-      .build();
+    ItemEncryptionSchema signOnly =
+        ItemEncryptionSchema.builder()
+            .partitionKeyName("pk")
+            .sortKeyName("sk")
+            .encryptAndSign("a")
+            .build();
+    ItemEncryptionSchema included =
+        ItemEncryptionSchema.builder()
+            .partitionKeyName("pk")
+            .sortKeyName("sk")
+            .signAndIncludePrimaryKeysInEncryptionContext(true)
+            .signAndIncludeInEncryptionContext("c")
+            .build();
 
     Map<String, CryptoAction> expectedSignOnly = new LinkedHashMap<>();
     expectedSignOnly.put("pk", CryptoAction.SIGN_ONLY);
@@ -38,24 +39,19 @@ class ItemEncryptionSchemaTest {
     expectedSignOnly.put("a", CryptoAction.ENCRYPT_AND_SIGN);
     assertEquals(expectedSignOnly, signOnly.attributeActionsOnEncrypt());
     assertEquals(
-      TestMaps.mapOf(
-        "pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
-        "sk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
-        "c", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
-      ),
-      included.attributeActionsOnEncrypt()
-    );
+        TestMaps.mapOf(
+            "pk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
+            "sk", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
+            "c", CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT),
+        included.attributeActionsOnEncrypt());
   }
 
   // A key named in a list keeps that action, so the item encryptor can reject it as Dafny does,
   // rather than the schema silently replacing it with the default key action.
   @Test
   void keyNamedInAListKeepsThatAction() {
-    ItemEncryptionSchema schema = ItemEncryptionSchema
-      .builder()
-      .partitionKeyName("pk")
-      .encryptAndSign("pk")
-      .build();
+    ItemEncryptionSchema schema =
+        ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("pk").build();
     assertEquals(CryptoAction.ENCRYPT_AND_SIGN, schema.attributeActionsOnEncrypt().get("pk"));
   }
 
@@ -63,12 +59,12 @@ class ItemEncryptionSchemaTest {
   // (DynamoDbItemEncryptorTest.aDoNothingAttributeIsLeftUnsigned).
   @Test
   void doNothingAttributesGetDoNothing() {
-    ItemEncryptionSchema schema = ItemEncryptionSchema
-      .builder()
-      .partitionKeyName("pk")
-      .doNothing("d")
-      .doNothingPrefix(":")
-      .build();
+    ItemEncryptionSchema schema =
+        ItemEncryptionSchema.builder()
+            .partitionKeyName("pk")
+            .doNothing("d")
+            .doNothingPrefix(":")
+            .build();
     assertEquals(CryptoAction.DO_NOTHING, schema.attributeActionsOnEncrypt().get("d"));
     assertEquals(":", schema.doNothingPrefix().get());
   }
@@ -79,35 +75,27 @@ class ItemEncryptionSchemaTest {
     ItemEncryptionSchema schema = ItemEncryptionSchema.builder().partitionKeyName("pk").build();
     Map<String, CryptoAction> actions = schema.attributeActionsOnEncrypt();
     assertThrowsExactly(
-      UnsupportedOperationException.class,
-      () -> actions.put("x", CryptoAction.ENCRYPT_AND_SIGN)
-    );
-    assertEquals(Collections.singletonMap("pk", CryptoAction.SIGN_ONLY), schema.attributeActionsOnEncrypt());
+        UnsupportedOperationException.class, () -> actions.put("x", CryptoAction.ENCRYPT_AND_SIGN));
+    assertEquals(
+        Collections.singletonMap("pk", CryptoAction.SIGN_ONLY), schema.attributeActionsOnEncrypt());
   }
 
   @Test
   void attributeWithTwoActionsIsRejected() {
-    ItemEncryptionSchema.Builder builder = ItemEncryptionSchema
-      .builder()
-      .partitionKeyName("pk")
-      .encryptAndSign("a");
+    ItemEncryptionSchema.Builder builder =
+        ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("a");
     assertThrowsExactly(InvalidConfigurationException.class, () -> builder.signOnly("b", "a"));
     // The rejected call added nothing, so "b" is still unconfigured.
     assertEquals(
-      TestMaps.mapOf("pk", CryptoAction.SIGN_ONLY, "a", CryptoAction.ENCRYPT_AND_SIGN),
-      builder.build().attributeActionsOnEncrypt()
-    );
+        TestMaps.mapOf("pk", CryptoAction.SIGN_ONLY, "a", CryptoAction.ENCRYPT_AND_SIGN),
+        builder.build().attributeActionsOnEncrypt());
   }
 
   // Naming an attribute twice under the same action is not a conflict.
   @Test
   void sameActionTwiceIsAccepted() {
-    ItemEncryptionSchema schema = ItemEncryptionSchema
-      .builder()
-      .partitionKeyName("pk")
-      .signOnly("a")
-      .signOnly("a")
-      .build();
+    ItemEncryptionSchema schema =
+        ItemEncryptionSchema.builder().partitionKeyName("pk").signOnly("a").signOnly("a").build();
     assertEquals(CryptoAction.SIGN_ONLY, schema.attributeActionsOnEncrypt().get("a"));
   }
 
@@ -117,6 +105,7 @@ class ItemEncryptionSchemaTest {
     ItemEncryptionSchema.Builder builder = ItemEncryptionSchema.builder().partitionKeyName("pk");
     ItemEncryptionSchema schema = builder.build();
     builder.signOnly("x");
-    assertEquals(Collections.singletonMap("pk", CryptoAction.SIGN_ONLY), schema.attributeActionsOnEncrypt());
+    assertEquals(
+        Collections.singletonMap("pk", CryptoAction.SIGN_ONLY), schema.attributeActionsOnEncrypt());
   }
 }

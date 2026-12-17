@@ -7,10 +7,10 @@ import java.util.Objects;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableCopies;
 
 /**
- * The outcome of resolving beacon HMAC keys (Dafny {@code MaybeKeyMap}): the per-beacon
- * keys ({@link Keys}), the keyless path where beacons are computed as plaintext
- * ({@link DontUseKeys}, the "naked" value), or a query-planning marker that a key id is
- * required but not yet resolved ({@link ShouldHaveKeys}).
+ * The outcome of resolving beacon HMAC keys (Dafny {@code MaybeKeyMap}): the per-beacon keys
+ * ({@link Keys}), the keyless path where beacons are computed as plaintext ({@link DontUseKeys},
+ * the "naked" value), or a query-planning marker that a key id is required but not yet resolved
+ * ({@link ShouldHaveKeys}).
  */
 public abstract class MaybeKeyMap {
   // Package-private: the subtypes in this package are the only ones.
@@ -52,8 +52,7 @@ public abstract class MaybeKeyMap {
 
   public static final class DontUseKeys extends MaybeKeyMap {
 
-    public DontUseKeys() {
-    }
+    public DontUseKeys() {}
 
     @Override
     public boolean equals(Object other) {
@@ -79,8 +78,7 @@ public abstract class MaybeKeyMap {
 
   public static final class ShouldHaveKeys extends MaybeKeyMap {
 
-    public ShouldHaveKeys() {
-    }
+    public ShouldHaveKeys() {}
 
     @Override
     public boolean equals(Object other) {

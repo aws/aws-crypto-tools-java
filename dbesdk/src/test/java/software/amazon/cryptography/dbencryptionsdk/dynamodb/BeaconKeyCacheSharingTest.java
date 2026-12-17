@@ -40,56 +40,48 @@ class BeaconKeyCacheSharingTest {
     assertEquals(2, keyStore.beaconKeyReads());
   }
 
-  private static void writeToBoth(TestKeyStore keyStore, CryptographicMaterialsCache cache, String firstId, String secondId) {
-    DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
-      .builder()
-      .tableConfigs(table("a", keyStore, cache, firstId), table("b", keyStore, cache, secondId))
-      .build();
-    for (String table : new String[] { "a", "b" }) {
+  private static void writeToBoth(
+      TestKeyStore keyStore, CryptographicMaterialsCache cache, String firstId, String secondId) {
+    DynamoDbEncryptionTransforms transforms =
+        DynamoDbEncryptionTransforms.builder()
+            .tableConfigs(
+                table("a", keyStore, cache, firstId), table("b", keyStore, cache, secondId))
+            .build();
+    for (String table : new String[] {"a", "b"}) {
       transforms.putItemInputTransform(
-        PutItemRequest
-          .builder()
-          .tableName(table)
-          .item(TestMaps.mapOf("pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
-          .build()
-      );
+          PutItemRequest.builder()
+              .tableName(table)
+              .item(
+                  TestMaps.mapOf(
+                      "pk", AttributeValue.fromS("k"), "secret", AttributeValue.fromS("v")))
+              .build());
     }
   }
 
   private static DynamoDbTableEncryptionConfig table(
-    String name,
-    TestKeyStore keyStore,
-    CryptographicMaterialsCache cache,
-    String partitionId
-  ) {
-    return DynamoDbTableEncryptionConfig
-      .builder()
-      .tableName(name)
-      .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("secret").build())
-      .keyring(
-        RawAesKeyring
-          .builder()
-          .keyNamespace("ns")
-          .keyName("name")
-          .wrappingKey(new byte[32])
-          .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-          .build()
-      )
-      .beaconConfig(
-        BeaconConfig
-          .builder()
-          .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
-          .keyStore(keyStore)
-          .keySource(
-            BeaconKeySource
-              .singleBeaconKey("beacon-key")
-              .cacheTtl(Duration.ofSeconds(60))
-              .cache(cache)
-              .partitionId(partitionId)
-              .build()
-          )
-          .build()
-      )
-      .build();
+      String name, TestKeyStore keyStore, CryptographicMaterialsCache cache, String partitionId) {
+    return DynamoDbTableEncryptionConfig.builder()
+        .tableName(name)
+        .schema(
+            ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("secret").build())
+        .keyring(
+            RawAesKeyring.builder()
+                .keyNamespace("ns")
+                .keyName("name")
+                .wrappingKey(new byte[32])
+                .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+                .build())
+        .beaconConfig(
+            BeaconConfig.builder()
+                .standardBeacons(StandardBeacon.builder().name("secret").bitLength(16).build())
+                .keyStore(keyStore)
+                .keySource(
+                    BeaconKeySource.singleBeaconKey("beacon-key")
+                        .cacheTtl(Duration.ofSeconds(60))
+                        .cache(cache)
+                        .partitionId(partitionId)
+                        .build())
+                .build())
+        .build();
   }
 }

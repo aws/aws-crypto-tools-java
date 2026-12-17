@@ -8,9 +8,11 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.BeanTableSchemaAttributeTag;
 
-/** Marks a bean attribute's getter: the attribute is signAndIncludeInEncryptionContext ({@code SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT}). See {@link EnhancedClientSchemas}. */
-@Target({ ElementType.METHOD })
+/**
+ * Marks a bean attribute's getter: the attribute is signAndIncludeInEncryptionContext ({@code
+ * SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT}). See {@link EnhancedClientSchemas}.
+ */
+@Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 @BeanTableSchemaAttributeTag(EncryptionAttributeTags.class)
-public @interface DynamoDbEncryptionSignAndIncludeInEncryptionContext {
-}
+public @interface DynamoDbEncryptionSignAndIncludeInEncryptionContext {}

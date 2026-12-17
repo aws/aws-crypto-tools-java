@@ -10,13 +10,12 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.Plain
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 
 /**
- * One table's transforms configuration: the names that identify its primary
- * key, its plaintext policy, its attribute actions, and the item cryptor that
- * encrypts/decrypts its items. Mirrors the Dafny transforms internal
- * {@code TableConfig}.
+ * One table's transforms configuration: the names that identify its primary key, its plaintext
+ * policy, its attribute actions, and the item cryptor that encrypts/decrypts its items. Mirrors the
+ * Dafny transforms internal {@code TableConfig}.
  *
- * <p>A table with no {@code search} config makes every beacon-support step a
- * no-op; a table with a {@code search} config runs the beacon write path.
+ * <p>A table with no {@code search} config makes every beacon-support step a no-op; a table with a
+ * {@code search} config runs the beacon write path.
  */
 final class TableConfig {
 
@@ -29,22 +28,14 @@ final class TableConfig {
   private final Optional<SearchInfo> search;
 
   private TableConfig(Builder builder) {
-    this.logicalTableName =
-      Objects.requireNonNull(builder.logicalTableName, "logicalTableName");
-    this.partitionKeyName =
-      Objects.requireNonNull(builder.partitionKeyName, "partitionKeyName");
+    this.logicalTableName = Objects.requireNonNull(builder.logicalTableName, "logicalTableName");
+    this.partitionKeyName = Objects.requireNonNull(builder.partitionKeyName, "partitionKeyName");
     this.sortKeyName = Optional.ofNullable(builder.sortKeyName);
-    this.plaintextOverride =
-      Objects.requireNonNull(builder.plaintextOverride, "plaintextOverride");
+    this.plaintextOverride = Objects.requireNonNull(builder.plaintextOverride, "plaintextOverride");
     this.attributeActionsOnEncrypt =
-      ImmutableCopies.map(
-        Objects.requireNonNull(
-          builder.attributeActionsOnEncrypt,
-          "attributeActionsOnEncrypt"
-        )
-      );
-    this.itemCryptor =
-      Objects.requireNonNull(builder.itemCryptor, "itemCryptor");
+        ImmutableCopies.map(
+            Objects.requireNonNull(builder.attributeActionsOnEncrypt, "attributeActionsOnEncrypt"));
+    this.itemCryptor = Objects.requireNonNull(builder.itemCryptor, "itemCryptor");
     this.search = Optional.ofNullable(builder.search);
   }
 
@@ -111,9 +102,7 @@ final class TableConfig {
       return this;
     }
 
-    Builder attributeActionsOnEncrypt(
-      Map<String, CryptoAction> attributeActionsOnEncrypt
-    ) {
+    Builder attributeActionsOnEncrypt(Map<String, CryptoAction> attributeActionsOnEncrypt) {
       this.attributeActionsOnEncrypt = attributeActionsOnEncrypt;
       return this;
     }

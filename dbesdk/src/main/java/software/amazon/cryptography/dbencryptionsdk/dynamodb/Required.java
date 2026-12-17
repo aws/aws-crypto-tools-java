@@ -15,30 +15,27 @@ final class Required {
 
   static <T> T value(T value, String field) {
     if (value == null) {
-      throw InvalidConfigurationException
-        .builder()
-        .message("Missing value for required field `" + field + "`")
-        .build();
+      throw InvalidConfigurationException.builder()
+          .message("Missing value for required field `" + field + "`")
+          .build();
     }
     return value;
   }
 
   static String nonEmpty(String value, String field) {
     if (value(value, field).isEmpty()) {
-      throw InvalidConfigurationException
-        .builder()
-        .message("The value of `" + field + "` must not be empty")
-        .build();
+      throw InvalidConfigurationException.builder()
+          .message("The value of `" + field + "` must not be empty")
+          .build();
     }
     return value;
   }
 
   static <T extends Collection<?>> T nonEmpty(T values, String field) {
     if (value(values, field).isEmpty()) {
-      throw InvalidConfigurationException
-        .builder()
-        .message("The list `" + field + "` must not be empty")
-        .build();
+      throw InvalidConfigurationException.builder()
+          .message("The list `" + field + "` must not be empty")
+          .build();
     }
     return values;
   }

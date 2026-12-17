@@ -41,12 +41,14 @@ class SelectorContextTest {
   }
 
   private static String failure(Map<String, byte[]> context) {
-    return assertThrowsExactly(InvalidItemException.class, () -> SelectorContext.of(context)).getMessage();
+    return assertThrowsExactly(InvalidItemException.class, () -> SelectorContext.of(context))
+        .getMessage();
   }
 
   @Test
   void versionOneKeys() {
-    assertEquals(Collections.singletonMap("pk", AttributeValue.fromS("key")), SelectorContext.of(v1()));
+    assertEquals(
+        Collections.singletonMap("pk", AttributeValue.fromS("key")), SelectorContext.of(v1()));
   }
 
   @Test
@@ -70,14 +72,12 @@ class SelectorContextTest {
     v2.put("aws-crypto-attr.c", utf8("null"));
     v2.put("aws-crypto-legend", utf8("LS"));
     assertEquals(
-      TestMaps.mapOf(
-        "pk", AttributeValue.fromS("key"),
-        "c", AttributeValue.fromNul(true),
-        "aws_dbe_table_name", AttributeValue.fromS("t"),
-        "aws_dbe_partition_name", AttributeValue.fromS("pk")
-      ),
-      SelectorContext.of(v2)
-    );
+        TestMaps.mapOf(
+            "pk", AttributeValue.fromS("key"),
+            "c", AttributeValue.fromNul(true),
+            "aws_dbe_table_name", AttributeValue.fromS("t"),
+            "aws_dbe_partition_name", AttributeValue.fromS("pk")),
+        SelectorContext.of(v2));
     v2.put("aws-crypto-legend", utf8("L"));
     assertEquals("Encryption Context Legend is too short.", failure(v2));
     v2.put("aws-crypto-legend", utf8("LSS"));
@@ -99,8 +99,9 @@ class SelectorContextTest {
     paddingBits.put("aws-crypto-attr.pk", utf8("AAF="));
     assertEquals("The encoding is malformed", failure(paddingBits));
     Map<String, byte[]> tooShort = v1();
-    tooShort.put("aws-crypto-attr.pk", Base64.getEncoder().encode(new byte[] { 0x00 }));
-    assertEquals("Invalid serialization of DDB Attribute in encryption context.", failure(tooShort));
+    tooShort.put("aws-crypto-attr.pk", Base64.getEncoder().encode(new byte[] {0x00}));
+    assertEquals(
+        "Invalid serialization of DDB Attribute in encryption context.", failure(tooShort));
   }
 
   // Dafny's attribute names may be empty (DDB.IsValid_AttributeName is 0 to 65535 characters).

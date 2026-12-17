@@ -10,8 +10,8 @@ import java.util.Objects;
 
 /**
  * Map literals for tests, which compile on Java 8 where {@code Map.of} does not exist. Like {@code
- * Map.of}, they reject a null key or value and a repeated key, and the result is unmodifiable; unlike
- * it, they iterate in the order written.
+ * Map.of}, they reject a null key or value and a repeated key, and the result is unmodifiable;
+ * unlike it, they iterate in the order written.
  */
 public final class TestMaps {
 
@@ -52,8 +52,7 @@ public final class TestMaps {
   }
 
   public static <K, V> Map<K, V> mapOf(
-    K k1, V v1, K k2, V v2, K k3, V v3, K k4, V v4, K k5, V v5, K k6, V v6
-  ) {
+      K k1, V v1, K k2, V v2, K k3, V v3, K k4, V v4, K k5, V v5, K k6, V v6) {
     Map<K, V> map = new LinkedHashMap<>();
     put(map, k1, v1);
     put(map, k2, v2);
@@ -66,9 +65,7 @@ public final class TestMaps {
 
   public static <K, V> Map.Entry<K, V> entry(K key, V value) {
     return new AbstractMap.SimpleImmutableEntry<>(
-      Objects.requireNonNull(key),
-      Objects.requireNonNull(value)
-    );
+        Objects.requireNonNull(key), Objects.requireNonNull(value));
   }
 
   @SafeVarargs

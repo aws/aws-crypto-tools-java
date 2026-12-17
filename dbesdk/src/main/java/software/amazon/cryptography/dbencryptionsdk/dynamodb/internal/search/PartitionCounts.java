@@ -3,10 +3,10 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 /**
- * How many queries cover every partition of several beacons, capped at the table's maximum
- * number of partitions (DynamoDbEncryptionUtil {@code lcmPartition} and {@code lcmSeq}, Util.dfy).
- * A query for partition {@code p} of a beacon with {@code n} partitions hashes with {@code p % n},
- * so the least common multiple of the counts is the number of distinct queries.
+ * How many queries cover every partition of several beacons, capped at the table's maximum number
+ * of partitions (DynamoDbEncryptionUtil {@code lcmPartition} and {@code lcmSeq}, Util.dfy). A query
+ * for partition {@code p} of a beacon with {@code n} partitions hashes with {@code p % n}, so the
+ * least common multiple of the counts is the number of distinct queries.
  */
 public final class PartitionCounts {
 

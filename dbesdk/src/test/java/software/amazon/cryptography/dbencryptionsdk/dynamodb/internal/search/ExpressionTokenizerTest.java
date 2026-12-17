@@ -15,7 +15,9 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search.Exp
 class ExpressionTokenizerTest {
 
   private static List<String> texts(String expression) {
-    return ExpressionTokenizer.parse(expression).stream().map(Token::text).collect(Collectors.toList());
+    return ExpressionTokenizer.parse(expression).stream()
+        .map(Token::text)
+        .collect(Collectors.toList());
   }
 
   @Test
@@ -23,9 +25,8 @@ class ExpressionTokenizerTest {
     List<Token> tokens = ExpressionTokenizer.parse("#a = :v AND b < :w");
 
     assertEquals(
-      Arrays.asList("#a", "=", ":v", "AND", "b", "<", ":w"),
-      tokens.stream().map(Token::text).collect(Collectors.toList())
-    );
+        Arrays.asList("#a", "=", ":v", "AND", "b", "<", ":w"),
+        tokens.stream().map(Token::text).collect(Collectors.toList()));
     assertInstanceOf(Token.Attribute.class, tokens.get(0));
     assertEquals(Token.Symbol.EQ, tokens.get(1));
     assertInstanceOf(Token.Value.class, tokens.get(2));
@@ -45,17 +46,15 @@ class ExpressionTokenizerTest {
   @Test
   void aLongRunOfSpacesBeforeATokenIsSkipped() {
     assertEquals(
-      Arrays.asList("a", "=", ":v"),
-      ExpressionTokenizer.parse(TestStrings.repeat(" ", 100_000) + "a = :v").stream().map(Token::text).collect(Collectors.toList())
-    );
+        Arrays.asList("a", "=", ":v"),
+        ExpressionTokenizer.parse(TestStrings.repeat(" ", 100_000) + "a = :v").stream()
+            .map(Token::text)
+            .collect(Collectors.toList()));
   }
 
   @Test
   void lexesTwoCharComparators() {
-    assertEquals(
-      Arrays.asList("x", "<=", "y", ">=", "z", "<>", "w"),
-      texts("x <= y >= z <> w")
-    );
+    assertEquals(Arrays.asList("x", "<=", "y", ">=", "z", "<>", "w"), texts("x <= y >= z <> w"));
   }
 
   @Test
@@ -78,9 +77,6 @@ class ExpressionTokenizerTest {
 
   @Test
   void toExpressionRejoinsOnSingleSpaces() {
-    assertEquals(
-      "#a = :v",
-      ExpressionTokenizer.toExpression(ExpressionTokenizer.parse("#a=:v"))
-    );
+    assertEquals("#a = :v", ExpressionTokenizer.toExpression(ExpressionTokenizer.parse("#a=:v")));
   }
 }

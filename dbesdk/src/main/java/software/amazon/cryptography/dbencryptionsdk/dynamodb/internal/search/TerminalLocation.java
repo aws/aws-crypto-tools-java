@@ -9,21 +9,21 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.DynamoDbStructuredConverter;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.DynamoDbStructuredConverter;
 
 /**
- * A terminal location: the parsed form of a beacon's source-value path into a DynamoDB
- * item (TermLoc.dfy {@code MakeTermLoc}, {@code TermToAttr}). A location string like
- * {@code "a.b[3].c"} parses to a list of {@link Selector}s whose first element is always
- * a map key; locating a value walks the item along those selectors.
+ * A terminal location: the parsed form of a beacon's source-value path into a DynamoDB item
+ * (TermLoc.dfy {@code MakeTermLoc}, {@code TermToAttr}). A location string like {@code "a.b[3].c"}
+ * parses to a list of {@link Selector}s whose first element is always a map key; locating a value
+ * walks the item along those selectors.
  *
  * <p>Behavioral parity target: {@code TermLoc} in
- * DynamoDbEncryption/dafny/DynamoDbEncryption/src/TermLoc.dfy. Expression-attribute-name
- * alias resolution (the {@code names} argument in Dafny) is a query-rewrite concern; the
- * write-time path never supplies aliases, so it is not ported here.
+ * DynamoDbEncryption/dafny/DynamoDbEncryption/src/TermLoc.dfy. Expression-attribute-name alias
+ * resolution (the {@code names} argument in Dafny) is a query-rewrite concern; the write-time path
+ * never supplies aliases, so it is not ported here.
  */
 public final class TerminalLocation {
 
@@ -112,20 +112,18 @@ public final class TerminalLocation {
   }
 
   /**
-   * Parse a terminal-location string. The first segment is a bare field name (up to the
-   * first {@code .} or {@code [}); {@code .name} is a map lookup; {@code [n]} is a list
-   * index. The result always begins with a map key, so a bare {@code "foo"} parses to a
-   * single map selector.
+   * Parse a terminal-location string. The first segment is a bare field name (up to the first
+   * {@code .} or {@code [}); {@code .name} is a map lookup; {@code [n]} is a list index. The result
+   * always begins with a map key, so a bare {@code "foo"} parses to a single map selector.
    *
    * @throws InvalidConfigurationException if the string is empty, a {@code [} segment is
    *     unterminated, or a list index is non-numeric or exceeds the maximum
    */
   public static TerminalLocation make(String location) {
     if (location.isEmpty()) {
-      throw InvalidConfigurationException
-        .builder()
-        .message("Path specification must not be empty.")
-        .build();
+      throw InvalidConfigurationException.builder()
+          .message("Path specification must not be empty.")
+          .build();
     }
     int position = findStartOfNext(location);
     if (position < 0) {
@@ -138,19 +136,19 @@ public final class TerminalLocation {
   }
 
   /**
-   * A location of a single map key (Dafny {@code TermLocMap}): the beacon query rewrite uses
-   * it for a rewritten {@code aws_dbe_b_<name>} attribute, and the tokenizer uses it as the
-   * fallback for an attribute token that is not a parseable path.
+   * A location of a single map key (Dafny {@code TermLocMap}): the beacon query rewrite uses it for
+   * a rewritten {@code aws_dbe_b_<name>} attribute, and the tokenizer uses it as the fallback for
+   * an attribute token that is not a parseable path.
    */
   public static TerminalLocation ofKey(String key) {
     return new TerminalLocation(Collections.singletonList(new MapKey(key)));
   }
 
   /**
-   * The located attribute value, or empty if it is absent. Every navigation miss — a
-   * missing key, an out-of-range index, or a selector that does not match the value's
-   * shape — is reported as absent, not an error (TermLoc.dfy {@code GetTerminal}): a beacon
-   * is simply not written for an item that lacks the field.
+   * The located attribute value, or empty if it is absent. Every navigation miss — a missing key,
+   * an out-of-range index, or a selector that does not match the value's shape — is reported as
+   * absent, not an error (TermLoc.dfy {@code GetTerminal}): a beacon is simply not written for an
+   * item that lacks the field.
    */
   public Optional<AttributeValue> terminalToAttribute(Map<String, AttributeValue> item) {
     AttributeValue current = item.get(firstKey());
@@ -161,13 +159,13 @@ public final class TerminalLocation {
   }
 
   /**
-   * The located attribute serialized to its top-level value bytes (via
-   * {@link DynamoDbStructuredConverter}), or empty if the attribute is absent. A value that can't be
+   * The located attribute serialized to its top-level value bytes (via {@link
+   * DynamoDbStructuredConverter}), or empty if the attribute is absent. A value that can't be
    * serialized throws {@link InvalidItemException} instead of returning empty.
    */
   public Optional<byte[]> terminalToBytes(Map<String, AttributeValue> item) {
     return terminalToAttribute(item)
-      .map(attribute -> DynamoDbStructuredConverter.attributeToStructured(attribute).value());
+        .map(attribute -> DynamoDbStructuredConverter.attributeToStructured(attribute).value());
   }
 
   private String firstKey() {
@@ -181,9 +179,9 @@ public final class TerminalLocation {
   }
 
   /**
-   * The located value as a string, or empty if absent (TermLoc.dfy {@code TermToString}): a
-   * string as is, a number as its stored text, a boolean as {@code "true"} or {@code "false"},
-   * and null as {@code "null"}.
+   * The located value as a string, or empty if absent (TermLoc.dfy {@code TermToString}): a string
+   * as is, a number as its stored text, a boolean as {@code "true"} or {@code "false"}, and null as
+   * {@code "null"}.
    *
    * @throws InvalidItemException if the located value is a binary, a set, a list, a map or has no
    *     member set
@@ -216,9 +214,7 @@ public final class TerminalLocation {
       case M:
         throw notAString("Can't convert Map to string.");
       case UNKNOWN_TO_SDK_VERSION:
-        throw notAString(
-          "Can't convert an attribute of unknown type to string."
-        );
+        throw notAString("Can't convert an attribute of unknown type to string.");
       default:
         throw InternalException.builder().message("Unknown attribute type " + value.type()).build();
     }
@@ -232,14 +228,15 @@ public final class TerminalLocation {
   // detect a location that names a virtual field rather than a stored attribute.
   Optional<String> singleSegmentKey() {
     return selectors.size() == 1 && selectors.get(0) instanceof MapKey
-      ? Optional.of(((MapKey) selectors.get(0)).key())
-      : Optional.empty();
+        ? Optional.of(((MapKey) selectors.get(0)).key())
+        : Optional.empty();
   }
 
   // Two locations are equal when they select the same path; configuration checks compare them.
   @Override
   public boolean equals(Object other) {
-    return other instanceof TerminalLocation && selectors.equals(((TerminalLocation) other).selectors);
+    return other instanceof TerminalLocation
+        && selectors.equals(((TerminalLocation) other).selectors);
   }
 
   @Override
@@ -300,10 +297,7 @@ public final class TerminalLocation {
       return new MapKey(s.substring(1));
     }
     if (s.charAt(s.length() - 1) != ']') {
-      throw InvalidConfigurationException
-        .builder()
-        .message("List index must end with ]")
-        .build();
+      throw InvalidConfigurationException.builder().message("List index must end with ]").build();
     }
     return new ListIndex(parseIndex(s.substring(1, s.length() - 1)));
   }
@@ -313,18 +307,16 @@ public final class TerminalLocation {
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (c < '0' || c > '9') {
-        throw InvalidConfigurationException
-          .builder()
-          .message("Unexpected character in number : " + c)
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message("Unexpected character in number : " + c)
+            .build();
       }
       // Dafny accumulates in uint64; compare unsigned so a value past the signed
       // long range is still bounded by MAX_LIST_INDEX rather than wrapping negative.
       if (Long.compareUnsigned(value, MAX_LIST_INDEX) >= 0) {
-        throw InvalidConfigurationException
-          .builder()
-          .message("Number is too big for list index : " + s)
-          .build();
+        throw InvalidConfigurationException.builder()
+            .message("Number is too big for list index : " + s)
+            .build();
       }
       value = value * 10 + (c - '0');
     }

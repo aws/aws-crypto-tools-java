@@ -8,21 +8,17 @@ import java.util.Objects;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
- * DynamoDB number normalization, ported from {@code NormalizeNumber.dfy}. A DynamoDB
- * Number is stored as its normalized decimal string: the exponent is folded into the decimal point,
- * insignificant leading/trailing zeros are dropped, and the result is bounded to
- * 38 significant digits and DynamoDB's supported magnitude range. Zero
- * normalizes to {@code "0"} (its sign dropped); other values keep their sign.
+ * DynamoDB number normalization, ported from {@code NormalizeNumber.dfy}. A DynamoDB Number is
+ * stored as its normalized decimal string: the exponent is folded into the decimal point,
+ * insignificant leading/trailing zeros are dropped, and the result is bounded to 38 significant
+ * digits and DynamoDB's supported magnitude range. Zero normalizes to {@code "0"} (its sign
+ * dropped); other values keep their sign.
  */
 public final class NumberNormalizer {
 
   private static final int MAX_SIGNIFICANT_DIGITS = 38;
-  private static final BigInteger MIN_EXPONENT_MAGNITUDE = BigInteger.valueOf(
-    -129
-  );
-  private static final BigInteger MAX_EXPONENT_MAGNITUDE = BigInteger.valueOf(
-    126
-  );
+  private static final BigInteger MIN_EXPONENT_MAGNITUDE = BigInteger.valueOf(-129);
+  private static final BigInteger MAX_EXPONENT_MAGNITUDE = BigInteger.valueOf(126);
 
   private NumberNormalizer() {}
 
@@ -34,10 +30,9 @@ public final class NumberNormalizer {
    */
   public static String normalizeNumber(String input) {
     if (input.isEmpty()) {
-      throw InvalidItemException
-        .builder()
-        .message("An empty string is not a valid number.")
-        .build();
+      throw InvalidItemException.builder()
+          .message("An empty string is not a valid number.")
+          .build();
     }
     boolean negative = false;
     String n = input;
@@ -49,15 +44,12 @@ public final class NumberNormalizer {
       n = n.substring(1);
     }
     if (n.isEmpty()) {
-      throw InvalidItemException
-        .builder()
-        .message("An empty string is not a valid number.")
-        .build();
+      throw InvalidItemException.builder()
+          .message("An empty string is not a valid number.")
+          .build();
     }
     String normalized = trimZerosFromValidNumber(normalizePositive(n));
-    return (negative && !normalized.equals("0"))
-      ? "-" + normalized
-      : normalized;
+    return (negative && !normalized.equals("0")) ? "-" + normalized : normalized;
   }
 
   // Parsed form of AAA.BBBeCCC: digits = "AAABBB", pointPosition = index of the decimal
@@ -94,7 +86,9 @@ public final class NumberNormalizer {
         return false;
       }
       Parsed that = (Parsed) other;
-      return Objects.equals(digits, that.digits) && pointPosition == that.pointPosition && Objects.equals(exponent, that.exponent);
+      return Objects.equals(digits, that.digits)
+          && pointPosition == that.pointPosition
+          && Objects.equals(exponent, that.exponent);
     }
 
     @Override
@@ -104,7 +98,13 @@ public final class NumberNormalizer {
 
     @Override
     public String toString() {
-      return "Parsed[digits=" + digits + ", pointPosition=" + pointPosition + ", exponent=" + exponent + "]";
+      return "Parsed[digits="
+          + digits
+          + ", pointPosition="
+          + pointPosition
+          + ", exponent="
+          + exponent
+          + "]";
     }
   }
 
@@ -117,9 +117,7 @@ public final class NumberNormalizer {
       if (value.charAt(0) == '0' && position > 0) {
         value = value.substring(1);
         position--;
-      } else if (
-        value.charAt(value.length() - 1) == '0' && position < value.length()
-      ) {
+      } else if (value.charAt(value.length() - 1) == '0' && position < value.length()) {
         value = value.substring(0, value.length() - 1);
       } else {
         break;
@@ -128,10 +126,9 @@ public final class NumberNormalizer {
 
     String digitsOfPrecision = skipAllTrailingZeros(skipLeadingZeros(value));
     if (digitsOfPrecision.length() > MAX_SIGNIFICANT_DIGITS) {
-      throw InvalidItemException
-        .builder()
-        .message("Attempting to store more than 38 significant digits in a Number.")
-        .build();
+      throw InvalidItemException.builder()
+          .message("Attempting to store more than 38 significant digits in a Number.")
+          .build();
     }
     if (digitsOfPrecision.isEmpty()) {
       return "0";
@@ -141,18 +138,16 @@ public final class NumberNormalizer {
     BigInteger leadingZeros = BigInteger.valueOf(countZeros(value));
     if (newPosition.signum() <= 0) {
       if (newPosition.subtract(leadingZeros).compareTo(MIN_EXPONENT_MAGNITUDE) < 0) {
-        throw InvalidItemException
-          .builder()
-          .message("Attempting to store a number with magnitude smaller than supported range.")
-          .build();
+        throw InvalidItemException.builder()
+            .message("Attempting to store a number with magnitude smaller than supported range.")
+            .build();
       }
       return "0." + zeros(newPosition.negate().intValueExact()) + value;
     } else if (newPosition.compareTo(BigInteger.valueOf(value.length())) >= 0) {
       if (newPosition.subtract(leadingZeros).compareTo(MAX_EXPONENT_MAGNITUDE) > 0) {
-        throw InvalidItemException
-          .builder()
-          .message("Attempting to store a number with magnitude larger than supported range.")
-          .build();
+        throw InvalidItemException.builder()
+            .message("Attempting to store a number with magnitude larger than supported range.")
+            .build();
       }
       return value + zeros(newPosition.intValueExact() - value.length());
     } else {
@@ -169,10 +164,9 @@ public final class NumberNormalizer {
     if (n.charAt(preDot) == '.') {
       int postDot = countDigits(n, preDot + 1);
       if (preDot + postDot == 0) {
-        throw InvalidItemException
-          .builder()
-          .message("Number needs digits either before or after the decimal point.")
-          .build();
+        throw InvalidItemException.builder()
+            .message("Number needs digits either before or after the decimal point.")
+            .build();
       }
       int length = preDot + postDot + 1;
       String digits = n.substring(0, preDot) + n.substring(preDot + 1, length);
@@ -182,28 +176,17 @@ public final class NumberNormalizer {
       if (isExponent(n.charAt(length))) {
         return new Parsed(digits, preDot, stringToInt(n.substring(length + 1)));
       }
-      throw InvalidItemException
-        .builder()
-        .message("Invalid character in number.")
-        .build();
+      throw InvalidItemException.builder().message("Invalid character in number.").build();
     }
     if (preDot == 0) {
-      throw InvalidItemException
-        .builder()
-        .message("Number needs digits either before or after the decimal point.")
-        .build();
+      throw InvalidItemException.builder()
+          .message("Number needs digits either before or after the decimal point.")
+          .build();
     }
     if (isExponent(n.charAt(preDot))) {
-      return new Parsed(
-        n.substring(0, preDot),
-        preDot,
-        stringToInt(n.substring(preDot + 1))
-      );
+      return new Parsed(n.substring(0, preDot), preDot, stringToInt(n.substring(preDot + 1)));
     }
-    throw InvalidItemException
-      .builder()
-      .message("Invalid character in number.")
-      .build();
+    throw InvalidItemException.builder().message("Invalid character in number.").build();
   }
 
   private static String trimZerosFromValidNumber(String value) {
@@ -258,18 +241,16 @@ public final class NumberNormalizer {
 
   private static BigInteger stringToInt(String s) {
     if (s.isEmpty()) {
-      throw InvalidItemException
-        .builder()
-        .message("An empty string is not a valid number.")
-        .build();
+      throw InvalidItemException.builder()
+          .message("An empty string is not a valid number.")
+          .build();
     }
     char first = s.charAt(0);
     if (first == '-' || first == '+') {
       if (s.length() <= 1) {
-        throw InvalidItemException
-          .builder()
-          .message("An empty string is not a valid number.")
-          .build();
+        throw InvalidItemException.builder()
+            .message("An empty string is not a valid number.")
+            .build();
       }
       BigInteger magnitude = stringToIntInner(s.substring(1));
       return first == '-' ? magnitude.negate() : magnitude;
@@ -282,10 +263,9 @@ public final class NumberNormalizer {
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (!isDecimalDigit(c)) {
-        throw InvalidItemException
-          .builder()
-          .message("The exponent has a character that is not a decimal digit.")
-          .build();
+        throw InvalidItemException.builder()
+            .message("The exponent has a character that is not a decimal digit.")
+            .build();
       }
       value = value.multiply(BigInteger.TEN).add(BigInteger.valueOf(c - '0'));
     }

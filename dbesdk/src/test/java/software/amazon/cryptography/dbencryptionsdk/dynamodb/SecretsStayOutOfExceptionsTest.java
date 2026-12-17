@@ -58,8 +58,8 @@ import software.amazon.cryptography.materialproviders.keyrings.RawAesKeyring;
  * library handles never reach an exception it throws: not its message, {@code toString}, accessors,
  * causes, suppressed exceptions or {@code failures()}, at any depth, as text, hex or Base64. Each
  * test drives recognizable values through one failure path. A secret that a dependency puts in its
- * own exception's message is a separate case: it is in the copied messages, but in no accessor
- * and in no message the library writes itself.
+ * own exception's message is a separate case: it is in the copied messages, but in no accessor and
+ * in no message the library writes itself.
  */
 class SecretsStayOutOfExceptionsTest {
 
@@ -69,39 +69,43 @@ class SecretsStayOutOfExceptionsTest {
   private static final String CONTEXT_VALUE = "context-7q9-secret";
   private static final String PLAINTEXT = "plaintext-7q9-secret";
   private static final String NUMBER_DIGITS = "271828182845";
-  private static final byte[] WRAPPING_KEY = "wrapping-key-7q9-secret-32-bytes".getBytes(StandardCharsets.US_ASCII);
-  private static final byte[] OTHER_WRAPPING_KEY = "another-key-7q9-secret-32-bytes!".getBytes(StandardCharsets.US_ASCII);
-  private static final ItemEncryptionSchema SCHEMA = ItemEncryptionSchema
-    .builder()
-    .partitionKeyName("pk")
-    .sortKeyName("sk")
-    .signAndIncludePrimaryKeysInEncryptionContext(true)
-    .signAndIncludeInEncryptionContext("context")
-    .encryptAndSign("secret", "number")
-    .build();
+  private static final byte[] WRAPPING_KEY =
+      "wrapping-key-7q9-secret-32-bytes".getBytes(StandardCharsets.US_ASCII);
+  private static final byte[] OTHER_WRAPPING_KEY =
+      "another-key-7q9-secret-32-bytes!".getBytes(StandardCharsets.US_ASCII);
+  private static final ItemEncryptionSchema SCHEMA =
+      ItemEncryptionSchema.builder()
+          .partitionKeyName("pk")
+          .sortKeyName("sk")
+          .signAndIncludePrimaryKeysInEncryptionContext(true)
+          .signAndIncludeInEncryptionContext("context")
+          .encryptAndSign("secret", "number")
+          .build();
 
   private static Keyring rawAes(byte[] key) {
-    return RawAesKeyring
-      .builder()
-      .keyNamespace("namespace")
-      .keyName("name")
-      .wrappingKey(key)
-      .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-      .build();
+    return RawAesKeyring.builder()
+        .keyNamespace("namespace")
+        .keyName("name")
+        .wrappingKey(key)
+        .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+        .build();
   }
 
   private static DynamoDbItemEncryptor encryptor(Keyring keyring) {
-    return DynamoDbItemEncryptor.builder().logicalTableName(TABLE).schema(SCHEMA).keyring(keyring).build();
+    return DynamoDbItemEncryptor.builder()
+        .logicalTableName(TABLE)
+        .schema(SCHEMA)
+        .keyring(keyring)
+        .build();
   }
 
   private static Map<String, AttributeValue> item(String number) {
     return TestMaps.mapOf(
-      "pk", AttributeValue.fromS(PARTITION_VALUE),
-      "sk", AttributeValue.fromS(SORT_VALUE),
-      "context", AttributeValue.fromS(CONTEXT_VALUE),
-      "secret", AttributeValue.fromS(PLAINTEXT),
-      "number", AttributeValue.fromN(number)
-    );
+        "pk", AttributeValue.fromS(PARTITION_VALUE),
+        "sk", AttributeValue.fromS(SORT_VALUE),
+        "context", AttributeValue.fromS(CONTEXT_VALUE),
+        "secret", AttributeValue.fromS(PLAINTEXT),
+        "number", AttributeValue.fromN(number));
   }
 
   private static Map<String, AttributeValue> encrypted() {
@@ -109,9 +113,9 @@ class SecretsStayOutOfExceptionsTest {
   }
 
   private static List<String> secretsOf(Map<String, AttributeValue> encryptedItem) {
-    List<String> secrets = new ArrayList<>(
-      Arrays.asList(PARTITION_VALUE, SORT_VALUE, CONTEXT_VALUE, PLAINTEXT, NUMBER_DIGITS)
-    );
+    List<String> secrets =
+        new ArrayList<>(
+            Arrays.asList(PARTITION_VALUE, SORT_VALUE, CONTEXT_VALUE, PLAINTEXT, NUMBER_DIGITS));
     for (byte[] key : Arrays.asList(WRAPPING_KEY, OTHER_WRAPPING_KEY)) {
       addForms(secrets, key);
     }
@@ -136,19 +140,17 @@ class SecretsStayOutOfExceptionsTest {
   @Test
   void anInvalidCharacterDoesNotShowTheRestOfTheNumber() {
     assertNoSecret(
-      secretsOf(Collections.emptyMap()),
-      InvalidItemException.class,
-      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1x" + NUMBER_DIGITS))
-    );
+        secretsOf(Collections.emptyMap()),
+        InvalidItemException.class,
+        () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1x" + NUMBER_DIGITS)));
   }
 
   @Test
   void anInvalidCharacterAfterTheDecimalPointDoesNotShowTheRestOfTheNumber() {
     assertNoSecret(
-      secretsOf(Collections.emptyMap()),
-      InvalidItemException.class,
-      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1.5x" + NUMBER_DIGITS))
-    );
+        secretsOf(Collections.emptyMap()),
+        InvalidItemException.class,
+        () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1.5x" + NUMBER_DIGITS)));
   }
 
   @Test
@@ -156,19 +158,19 @@ class SecretsStayOutOfExceptionsTest {
     List<String> secrets = secretsOf(Collections.emptyMap());
     secrets.add("'x'");
     assertNoSecret(
-      secrets,
-      InvalidItemException.class,
-      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1e1x" + NUMBER_DIGITS))
-    );
+        secrets,
+        InvalidItemException.class,
+        () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item("1e1x" + NUMBER_DIGITS)));
   }
 
   @Test
   void aNumberWithTooManyDigitsDoesNotShowTheNumber() {
     assertNoSecret(
-      secretsOf(Collections.emptyMap()),
-      InvalidItemException.class,
-      () -> encryptor(rawAes(WRAPPING_KEY)).encryptItem(item(TestStrings.repeat(NUMBER_DIGITS, 4)))
-    );
+        secretsOf(Collections.emptyMap()),
+        InvalidItemException.class,
+        () ->
+            encryptor(rawAes(WRAPPING_KEY))
+                .encryptItem(item(TestStrings.repeat(NUMBER_DIGITS, 4))));
   }
 
   @Test
@@ -181,7 +183,10 @@ class SecretsStayOutOfExceptionsTest {
     List<String> secrets = secretsOf(stored);
     addForms(secrets, ciphertext);
 
-    assertNoSecret(secrets, VerificationFailedException.class, () -> encryptor(rawAes(WRAPPING_KEY)).decryptItem(tampered));
+    assertNoSecret(
+        secrets,
+        VerificationFailedException.class,
+        () -> encryptor(rawAes(WRAPPING_KEY)).decryptItem(tampered));
   }
 
   // A failed item in a Query response is named by its position, so its key values stay out.
@@ -194,29 +199,35 @@ class SecretsStayOutOfExceptionsTest {
     tampered.put("secret", AttributeValue.fromB(SdkBytes.fromByteArray(ciphertext)));
     List<String> secrets = secretsOf(stored);
     addForms(secrets, ciphertext);
-    DynamoDbEncryptionTransforms transforms = DynamoDbEncryptionTransforms
-      .builder()
-      .tableConfigs(
-        DynamoDbTableEncryptionConfig.builder().tableName(TABLE).schema(SCHEMA).keyring(rawAes(WRAPPING_KEY)).build()
-      )
-      .build();
+    DynamoDbEncryptionTransforms transforms =
+        DynamoDbEncryptionTransforms.builder()
+            .tableConfigs(
+                DynamoDbTableEncryptionConfig.builder()
+                    .tableName(TABLE)
+                    .schema(SCHEMA)
+                    .keyring(rawAes(WRAPPING_KEY))
+                    .build())
+            .build();
 
-    String message = assertNoSecret(
-      secrets,
-      VerificationFailedException.class,
-      () ->
-        transforms.queryOutputTransform(
-          QueryRequest.builder().tableName(TABLE).build(),
-          QueryResponse.builder().items(Arrays.asList(stored, tampered)).build()
-        )
-    );
-    assertTrue(message.startsWith("Failed to decrypt item at index 1 of the Query response: "), message);
+    String message =
+        assertNoSecret(
+            secrets,
+            VerificationFailedException.class,
+            () ->
+                transforms.queryOutputTransform(
+                    QueryRequest.builder().tableName(TABLE).build(),
+                    QueryResponse.builder().items(Arrays.asList(stored, tampered)).build()));
+    assertTrue(
+        message.startsWith("Failed to decrypt item at index 1 of the Query response: "), message);
   }
 
   @Test
   void aWrongWrappingKeyDoesNotShowEitherKey() {
     Map<String, AttributeValue> stored = encrypted();
-    assertNoSecret(secretsOf(stored), VerificationFailedException.class, () -> encryptor(rawAes(OTHER_WRAPPING_KEY)).decryptItem(stored));
+    assertNoSecret(
+        secretsOf(stored),
+        VerificationFailedException.class,
+        () -> encryptor(rawAes(OTHER_WRAPPING_KEY)).decryptItem(stored));
   }
 
   @Test
@@ -227,123 +238,159 @@ class SecretsStayOutOfExceptionsTest {
     context.put("aws-crypto-attr.pk", CONTEXT_VALUE.getBytes(StandardCharsets.UTF_8));
     context.put("aws-crypto-legend", "L".getBytes(StandardCharsets.UTF_8));
 
-    String message = assertNoSecret(secretsOf(Collections.emptyMap()), InvalidItemException.class, () -> SelectorContext.of(context));
+    String message =
+        assertNoSecret(
+            secretsOf(Collections.emptyMap()),
+            InvalidItemException.class,
+            () -> SelectorContext.of(context));
     assertTrue(message.contains("is not true, false or null"), message);
   }
 
   // The compound beacon of the CompoundBeacon example: L-<last4>.U-<unit>.
   private static DynamoDbEncryptionTransforms compoundBeaconTransforms() {
-    StandardBeacon last4 = StandardBeacon
-      .builder()
-      .name("inspector_id_last4")
-      .bitLength(10)
-      .style(BeaconStyle.partOnly())
-      .build();
-    StandardBeacon unit = StandardBeacon.builder().name("unit").bitLength(30).style(BeaconStyle.partOnly()).build();
+    StandardBeacon last4 =
+        StandardBeacon.builder()
+            .name("inspector_id_last4")
+            .bitLength(10)
+            .style(BeaconStyle.partOnly())
+            .build();
+    StandardBeacon unit =
+        StandardBeacon.builder().name("unit").bitLength(30).style(BeaconStyle.partOnly()).build();
     EncryptedPart last4Part = EncryptedPart.builder().beacon(last4).prefix("L-").build();
     EncryptedPart unitPart = EncryptedPart.builder().beacon(unit).prefix("U-").build();
-    CompoundBeacon compound = CompoundBeacon
-      .builder()
-      .name("last4UnitCompound")
-      .constructors(
-        CompoundBeaconConstructor.of(
-          CompoundBeaconConstructorPart.required(last4Part),
-          CompoundBeaconConstructorPart.required(unitPart)
-        )
-      )
-      .separator('.')
-      .build();
-    BeaconConfig beacons = BeaconConfig
-      .builder()
-      .keyStore(TestKeyStore.returning(new byte[32]))
-      .keySource(BeaconKeySource.singleBeaconKey("beacon-key").cacheTtl(Duration.ofSeconds(60)).build())
-      .encryptedParts(last4Part, unitPart)
-      .standardBeacons(last4, unit)
-      .compoundBeacons(compound)
-      .build();
-    return DynamoDbEncryptionTransforms
-      .builder()
-      .tableConfigs(
-        DynamoDbTableEncryptionConfig
-          .builder()
-          .tableName(TABLE)
-          .schema(ItemEncryptionSchema.builder().partitionKeyName("pk").encryptAndSign("inspector_id_last4", "unit").build())
-          .keyring(rawAes(WRAPPING_KEY))
-          .beaconConfig(beacons)
-          .build()
-      )
-      .build();
+    CompoundBeacon compound =
+        CompoundBeacon.builder()
+            .name("last4UnitCompound")
+            .constructors(
+                CompoundBeaconConstructor.of(
+                    CompoundBeaconConstructorPart.required(last4Part),
+                    CompoundBeaconConstructorPart.required(unitPart)))
+            .separator('.')
+            .build();
+    BeaconConfig beacons =
+        BeaconConfig.builder()
+            .keyStore(TestKeyStore.returning(new byte[32]))
+            .keySource(
+                BeaconKeySource.singleBeaconKey("beacon-key")
+                    .cacheTtl(Duration.ofSeconds(60))
+                    .build())
+            .encryptedParts(last4Part, unitPart)
+            .standardBeacons(last4, unit)
+            .compoundBeacons(compound)
+            .build();
+    return DynamoDbEncryptionTransforms.builder()
+        .tableConfigs(
+            DynamoDbTableEncryptionConfig.builder()
+                .tableName(TABLE)
+                .schema(
+                    ItemEncryptionSchema.builder()
+                        .partitionKeyName("pk")
+                        .encryptAndSign("inspector_id_last4", "unit")
+                        .build())
+                .keyring(rawAes(WRAPPING_KEY))
+                .beaconConfig(beacons)
+                .build())
+        .build();
   }
 
   @Test
   void aPartValueWithTheSplitCharacterIsNotShown() {
-    PutItemRequest put = PutItemRequest
-      .builder()
-      .tableName(TABLE)
-      .item(
-        TestMaps.mapOf(
-          "pk", AttributeValue.fromS(PARTITION_VALUE),
-          "inspector_id_last4", AttributeValue.fromS(PLAINTEXT + ".x"),
-          "unit", AttributeValue.fromS("1")
-        )
-      )
-      .build();
-    String message = assertNoSecret(secretsOf(Collections.emptyMap()), InvalidItemException.class, () -> compoundBeaconTransforms().putItemInputTransform(put));
+    PutItemRequest put =
+        PutItemRequest.builder()
+            .tableName(TABLE)
+            .item(
+                TestMaps.mapOf(
+                    "pk", AttributeValue.fromS(PARTITION_VALUE),
+                    "inspector_id_last4", AttributeValue.fromS(PLAINTEXT + ".x"),
+                    "unit", AttributeValue.fromS("1")))
+            .build();
+    String message =
+        assertNoSecret(
+            secretsOf(Collections.emptyMap()),
+            InvalidItemException.class,
+            () -> compoundBeaconTransforms().putItemInputTransform(put));
     assertTrue(message.contains("contains the split character"), message);
   }
 
   private static QueryRequest query(String condition, Map<String, AttributeValue> values) {
-    return QueryRequest
-      .builder()
-      .tableName(TABLE)
-      .keyConditionExpression("pk = :pk")
-      .filterExpression(condition)
-      .expressionAttributeValues(values)
-      .build();
+    return QueryRequest.builder()
+        .tableName(TABLE)
+        .keyConditionExpression("pk = :pk")
+        .filterExpression(condition)
+        .expressionAttributeValues(values)
+        .build();
   }
 
   @Test
   void aQueryValueMatchingNoPrefixIsNotShown() {
-    QueryRequest request = query(
-      "last4UnitCompound = :v",
-      TestMaps.mapOf(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("X-" + PLAINTEXT))
-    );
-    String message = assertNoSecret(secretsOf(Collections.emptyMap()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    QueryRequest request =
+        query(
+            "last4UnitCompound = :v",
+            TestMaps.mapOf(
+                ":pk",
+                AttributeValue.fromS(PARTITION_VALUE),
+                ":v",
+                AttributeValue.fromS("X-" + PLAINTEXT)));
+    String message =
+        assertNoSecret(
+            secretsOf(Collections.emptyMap()),
+            UnsupportedRequestException.class,
+            () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("does not match the prefix of any configured part"), message);
   }
 
   @Test
   void aQueryValueInAnOrderNoConstructorHasIsNotShown() {
-    QueryRequest request = query(
-      "last4UnitCompound = :v",
-      TestMaps.mapOf(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("U-" + PLAINTEXT + ".L-1"))
-    );
-    String message = assertNoSecret(secretsOf(Collections.emptyMap()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    QueryRequest request =
+        query(
+            "last4UnitCompound = :v",
+            TestMaps.mapOf(
+                ":pk",
+                AttributeValue.fromS(PARTITION_VALUE),
+                ":v",
+                AttributeValue.fromS("U-" + PLAINTEXT + ".L-1")));
+    String message =
+        assertNoSecret(
+            secretsOf(Collections.emptyMap()),
+            UnsupportedRequestException.class,
+            () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("cannot be constructed from any available constructor"), message);
   }
 
   @Test
   void aComparedValueThatIsNotLessThanComparableIsNotShown() {
-    QueryRequest request = query(
-      "last4UnitCompound < :v",
-      TestMaps.mapOf(":pk", AttributeValue.fromS(PARTITION_VALUE), ":v", AttributeValue.fromS("L-" + PLAINTEXT))
-    );
-    String message = assertNoSecret(secretsOf(Collections.emptyMap()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
+    QueryRequest request =
+        query(
+            "last4UnitCompound < :v",
+            TestMaps.mapOf(
+                ":pk",
+                AttributeValue.fromS(PARTITION_VALUE),
+                ":v",
+                AttributeValue.fromS("L-" + PLAINTEXT)));
+    String message =
+        assertNoSecret(
+            secretsOf(Collections.emptyMap()),
+            UnsupportedRequestException.class,
+            () -> compoundBeaconTransforms().queryInputTransform(request));
     assertTrue(message.contains("unless the value is LessThanComparable"), message);
   }
 
   @Test
   void betweenBoundsThatAreNotLessThanComparableAreNotShown() {
-    QueryRequest request = query(
-      "last4UnitCompound BETWEEN :lo AND :hi",
-      TestMaps.mapOf(
-        ":pk", AttributeValue.fromS(PARTITION_VALUE),
-        ":lo", AttributeValue.fromS("L-" + PLAINTEXT),
-        ":hi", AttributeValue.fromS("L-" + PLAINTEXT + "z")
-      )
-    );
-    String message = assertNoSecret(secretsOf(Collections.emptyMap()), UnsupportedRequestException.class, () -> compoundBeaconTransforms().queryInputTransform(request));
-    assertTrue(message.contains("the part after any common prefix must be LessThanComparable"), message);
+    QueryRequest request =
+        query(
+            "last4UnitCompound BETWEEN :lo AND :hi",
+            TestMaps.mapOf(
+                ":pk", AttributeValue.fromS(PARTITION_VALUE),
+                ":lo", AttributeValue.fromS("L-" + PLAINTEXT),
+                ":hi", AttributeValue.fromS("L-" + PLAINTEXT + "z")));
+    String message =
+        assertNoSecret(
+            secretsOf(Collections.emptyMap()),
+            UnsupportedRequestException.class,
+            () -> compoundBeaconTransforms().queryInputTransform(request));
+    assertTrue(
+        message.contains("the part after any common prefix must be LessThanComparable"), message);
   }
 
   // A keyring that fails every decrypt with the given exception.
@@ -368,22 +415,25 @@ class SecretsStayOutOfExceptionsTest {
   @Test
   void aDependencysMessageIsCopiedAsItIsButReachesNoAccessor() {
     Map<String, AttributeValue> stored = encrypted();
-    AwsServiceException aws = AwsServiceException
-      .builder()
-      .message("aws says " + PLAINTEXT)
-      .awsErrorDetails(AwsErrorDetails.builder().errorCode("KMSInternalException").errorMessage("aws says " + PLAINTEXT).build())
-      .build();
+    AwsServiceException aws =
+        AwsServiceException.builder()
+            .message("aws says " + PLAINTEXT)
+            .awsErrorDetails(
+                AwsErrorDetails.builder()
+                    .errorCode("KMSInternalException")
+                    .errorMessage("aws says " + PLAINTEXT)
+                    .build())
+            .build();
     RuntimeException callers = new IllegalStateException("caller says " + PLAINTEXT);
-    Keyring reader = MultiKeyring
-      .builder()
-      .generator(rawAes(OTHER_WRAPPING_KEY))
-      .childKeyrings(failingOnDecrypt(aws), failingOnDecrypt(callers))
-      .build();
+    Keyring reader =
+        MultiKeyring.builder()
+            .generator(rawAes(OTHER_WRAPPING_KEY))
+            .childKeyrings(failingOnDecrypt(aws), failingOnDecrypt(callers))
+            .build();
 
-    DynamoDbEncryptionException thrown = assertThrows(
-      DynamoDbEncryptionException.class,
-      () -> encryptor(reader).decryptItem(stored)
-    );
+    DynamoDbEncryptionException thrown =
+        assertThrows(
+            DynamoDbEncryptionException.class, () -> encryptor(reader).decryptItem(stored));
 
     assertEquals(3, thrown.failures().size(), thrown.toString());
     assertSame(aws, thrown.failures().get(1).getCause());
@@ -396,13 +446,15 @@ class SecretsStayOutOfExceptionsTest {
     assertNoSecret(others, thrown);
     for (Throwable each : graph(thrown)) {
       for (String accessorText : accessorTexts(each)) {
-        assertFalse(accessorText.contains(PLAINTEXT), each.getClass().getName() + ": " + accessorText);
+        assertFalse(
+            accessorText.contains(PLAINTEXT), each.getClass().getName() + ": " + accessorText);
       }
     }
   }
 
   // Returns the message, so a test can check which check failed.
-  private static String assertNoSecret(List<String> secrets, Class<? extends Throwable> expected, Executable operation) {
+  private static String assertNoSecret(
+      List<String> secrets, Class<? extends Throwable> expected, Executable operation) {
     try {
       operation.execute();
     } catch (Throwable thrown) {
@@ -432,7 +484,8 @@ class SecretsStayOutOfExceptionsTest {
     }
   }
 
-  // The exception, its causes and suppressed exceptions, and any exception an accessor returns, such
+  // The exception, its causes and suppressed exceptions, and any exception an accessor returns,
+  // such
   // as the entries of failures().
   private static Collection<Throwable> graph(Throwable root) {
     Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -471,18 +524,18 @@ class SecretsStayOutOfExceptionsTest {
     if (!thrown.getClass().getName().startsWith("software.amazon.cryptography.")) {
       return values;
     }
-    for (Class<?> type = thrown.getClass(); type != Throwable.class && type != null; type = type.getSuperclass()) {
+    for (Class<?> type = thrown.getClass();
+        type != Throwable.class && type != null;
+        type = type.getSuperclass()) {
       if (!type.getName().startsWith("software.amazon.cryptography.")) {
         continue;
       }
       for (Method method : type.getDeclaredMethods()) {
-        if (
-          !Modifier.isPublic(method.getModifiers()) ||
-          Modifier.isStatic(method.getModifiers()) ||
-          method.getParameterCount() != 0 ||
-          method.getReturnType() == void.class ||
-          method.getName().equals("toBuilder")
-        ) {
+        if (!Modifier.isPublic(method.getModifiers())
+            || Modifier.isStatic(method.getModifiers())
+            || method.getParameterCount() != 0
+            || method.getReturnType() == void.class
+            || method.getName().equals("toBuilder")) {
           continue;
         }
         Object value;

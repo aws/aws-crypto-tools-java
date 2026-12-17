@@ -39,7 +39,9 @@ public final class CompoundBeaconConstructor {
   /** Equal when the parts are equal, in order. */
   @Override
   public boolean equals(Object o) {
-    return this == o || (o instanceof CompoundBeaconConstructor && parts.equals(((CompoundBeaconConstructor) o).parts));
+    return this == o
+        || (o instanceof CompoundBeaconConstructor
+            && parts.equals(((CompoundBeaconConstructor) o).parts));
   }
 
   @Override

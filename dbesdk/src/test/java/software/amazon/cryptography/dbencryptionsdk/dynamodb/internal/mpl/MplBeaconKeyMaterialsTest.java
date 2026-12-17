@@ -26,30 +26,38 @@ class MplBeaconKeyMaterialsTest {
   @Test
   void derivedKeysAreClearedWhenTheCachePutFails() {
     IllegalStateException failure = new IllegalStateException("cache full");
-    CryptographicMaterialsCache cache = new CryptographicMaterialsCache() {
-      @Override
-      public GetCacheEntryResponse getCacheEntry(GetCacheEntryRequest request) {
-        return GetCacheEntryResponse.builder().build();
-      }
+    CryptographicMaterialsCache cache =
+        new CryptographicMaterialsCache() {
+          @Override
+          public GetCacheEntryResponse getCacheEntry(GetCacheEntryRequest request) {
+            return GetCacheEntryResponse.builder().build();
+          }
 
-      @Override
-      public PutCacheEntryResponse putCacheEntry(PutCacheEntryRequest request) {
-        throw failure;
-      }
+          @Override
+          public PutCacheEntryResponse putCacheEntry(PutCacheEntryRequest request) {
+            throw failure;
+          }
 
-      @Override
-      public DeleteCacheEntryResponse deleteCacheEntry(DeleteCacheEntryRequest request) {
-        throw new UnsupportedOperationException();
-      }
-    };
+          @Override
+          public DeleteCacheEntryResponse deleteCacheEntry(DeleteCacheEntryRequest request) {
+            throw new UnsupportedOperationException();
+          }
+        };
     byte[] derived = new byte[32];
     Arrays.fill(derived, (byte) 7);
-    MplBeaconKeyMaterials materials = MplBeaconKeyMaterials.create(TestKeyStore.returning(new byte[32]), cache, 1);
+    MplBeaconKeyMaterials materials =
+        MplBeaconKeyMaterials.create(TestKeyStore.returning(new byte[32]), cache, 1);
 
-    CustomComponentException thrown = assertThrowsExactly(
-      CustomComponentException.class,
-      () -> materials.retrieve("beacon-key", key -> Collections.singletonMap("secret", derived), new byte[48], 0, 60)
-    );
+    CustomComponentException thrown =
+        assertThrowsExactly(
+            CustomComponentException.class,
+            () ->
+                materials.retrieve(
+                    "beacon-key",
+                    key -> Collections.singletonMap("secret", derived),
+                    new byte[48],
+                    0,
+                    60));
 
     assertSame(failure, thrown.getCause());
     assertArrayEquals(new byte[32], derived);

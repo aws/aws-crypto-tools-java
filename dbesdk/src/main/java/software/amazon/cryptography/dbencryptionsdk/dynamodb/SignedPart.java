@@ -46,7 +46,9 @@ public final class SignedPart {
     return prefix;
   }
 
-  /** The document path of the value; empty when the value is the attribute named {@link #name()}. */
+  /**
+   * The document path of the value; empty when the value is the attribute named {@link #name()}.
+   */
   public Optional<String> location() {
     return Optional.ofNullable(location);
   }
@@ -65,7 +67,9 @@ public final class SignedPart {
       return false;
     }
     SignedPart other = (SignedPart) o;
-    return name.equals(other.name) && prefix.equals(other.prefix) && Objects.equals(location, other.location);
+    return name.equals(other.name)
+        && prefix.equals(other.prefix)
+        && Objects.equals(location, other.location);
   }
 
   @Override
@@ -79,7 +83,11 @@ public final class SignedPart {
 
   @Override
   public String toString() {
-    return ModelToString.of("SignedPart").add("name", name).add("prefix", prefix).add("location", location).build();
+    return ModelToString.of("SignedPart")
+        .add("name", name)
+        .add("prefix", prefix)
+        .add("location", location)
+        .build();
   }
 
   /** Builds a {@link SignedPart}; the name and prefix are required. */

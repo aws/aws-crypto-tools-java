@@ -21,8 +21,8 @@ public final class KmsKeyResource extends Resource {
   }
 
   /**
-   * The key named by {@code keyId}: a key ARN, an alias ARN, a bare key ID or an alias name.
-   * Throws {@link NullPointerException} if it is null.
+   * The key named by {@code keyId}: a key ARN, an alias ARN, a bare key ID or an alias name. Throws
+   * {@link NullPointerException} if it is null.
    */
   public static KmsKeyResource of(String keyId) {
     Objects.requireNonNull(keyId, "keyId");
@@ -35,8 +35,8 @@ public final class KmsKeyResource extends Resource {
     }
     String[] parts = keyId.split(":", ARN_REGION_INDEX + 2);
     return parts.length > ARN_REGION_INDEX + 1 && !parts[ARN_REGION_INDEX].isEmpty()
-      ? parts[ARN_REGION_INDEX]
-      : null;
+        ? parts[ARN_REGION_INDEX]
+        : null;
   }
 
   /** The key ARN, alias ARN, key ID or alias name, as passed to AWS KMS. */

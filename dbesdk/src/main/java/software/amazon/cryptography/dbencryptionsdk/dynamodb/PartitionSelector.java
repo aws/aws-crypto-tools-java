@@ -17,13 +17,13 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
  * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.ValidationException}, and a
  * write is not sent. An exception the selector throws fails the call as for the other components
  * you implement: a DB-ESDK exception reaches the caller unchanged; an MPL or AWS SDK exception
- * becomes the DB-ESDK exception of the same kind, with it as the cause; any other exception
- * becomes the cause of a {@link
+ * becomes the DB-ESDK exception of the same kind, with it as the cause; any other exception becomes
+ * the cause of a {@link
  * software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.CustomComponentException} whose
  * resource is the table.
  *
- * <p>It may be called from several threads at once, so an implementation must be thread-safe. It
- * is called on the thread that calls the library; through the interceptor, which accepts only the
+ * <p>It may be called from several threads at once, so an implementation must be thread-safe. It is
+ * called on the thread that calls the library; through the interceptor, which accepts only the
  * synchronous client, that is the thread that makes the DynamoDB call.
  */
 @FunctionalInterface
@@ -37,5 +37,6 @@ public interface PartitionSelector {
    * @param logicalTableName the table's logical name
    * @return a partition from 0 to {@code numberOfPartitions - 1}
    */
-  int partitionNumber(Map<String, AttributeValue> item, int numberOfPartitions, String logicalTableName);
+  int partitionNumber(
+      Map<String, AttributeValue> item, int numberOfPartitions, String logicalTableName);
 }

@@ -23,10 +23,10 @@ import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataK
 
 /**
  * Converts what a component the caller implemented throws, at the call where the DB-ESDK hands
- * control to it. Only there does the DB-ESDK know that an exception came from the caller's code
- * and which component threw it. The conversion rules are {@link
- * MplFailures#fromCallersComponent}. The MPL and StructuredEncryption pass a DB-ESDK exception
- * through, so the converted exception reaches the caller as it is.
+ * control to it. Only there does the DB-ESDK know that an exception came from the caller's code and
+ * which component threw it. The conversion rules are {@link MplFailures#fromCallersComponent}. The
+ * MPL and StructuredEncryption pass a DB-ESDK exception through, so the converted exception reaches
+ * the caller as it is.
  *
  * <p>A keyring's or materials manager's {@link NoMatchingDataKeyException} passes unconverted, so
  * that StructuredEncryption and the DB-ESDK classify the decrypt-materials failure by its attempts,
@@ -34,7 +34,8 @@ import software.amazon.cryptography.materialproviders.exceptions.NoMatchingDataK
  */
 public final class CallerComponents {
 
-  private static final String MATERIAL_PROVIDERS_PACKAGE = "software.amazon.cryptography.materialproviders.";
+  private static final String MATERIAL_PROVIDERS_PACKAGE =
+      "software.amazon.cryptography.materialproviders.";
 
   private CallerComponents() {}
 
@@ -50,8 +51,11 @@ public final class CallerComponents {
    * Returns {@code materialsManager} itself when it is one of the MPL's, and otherwise a materials
    * manager that calls it and converts what it throws.
    */
-  public static CryptographicMaterialsManager materialsManager(CryptographicMaterialsManager materialsManager) {
-    return isMaterialProvidersClass(materialsManager) ? materialsManager : new CallersMaterialsManager(materialsManager);
+  public static CryptographicMaterialsManager materialsManager(
+      CryptographicMaterialsManager materialsManager) {
+    return isMaterialProvidersClass(materialsManager)
+        ? materialsManager
+        : new CallersMaterialsManager(materialsManager);
   }
 
   // The MPL's own classes throw only MPL exceptions, which the usual conversions handle.
@@ -60,7 +64,8 @@ public final class CallerComponents {
   }
 
   /**
-   * A component the DB-ESDK has no resource type for, named by its class, as the MPL names a keyring.
+   * A component the DB-ESDK has no resource type for, named by its class, as the MPL names a
+   * keyring.
    */
   static CustomComponentResource resourceOf(Object component) {
     return CustomComponentResource.of(component.getClass().getName());
@@ -71,12 +76,11 @@ public final class CallerComponents {
    * configuration holds the selector, as the resource.
    */
   public static int partitionNumber(
-    PartitionSelector selector,
-    Map<String, AttributeValue> item,
-    int numberOfPartitions,
-    String logicalTableName,
-    Resource table
-  ) {
+      PartitionSelector selector,
+      Map<String, AttributeValue> item,
+      int numberOfPartitions,
+      String logicalTableName,
+      Resource table) {
     try {
       return selector.partitionNumber(item, numberOfPartitions, logicalTableName);
     } catch (RuntimeException failure) {
@@ -110,7 +114,8 @@ public final class CallerComponents {
 
     CallersKeyring(Keyring delegate) {
       this.delegate = delegate;
-      // The Keyring interface has no name, so a keyring is named by its class, as the MPL names one.
+      // The Keyring interface has no name, so a keyring is named by its class, as the MPL names
+      // one.
       this.resource = KeyringResource.of(delegate.getClass().getName());
     }
 
@@ -136,7 +141,8 @@ public final class CallerComponents {
     }
 
     @Override
-    public GetEncryptionMaterialsResponse getEncryptionMaterials(GetEncryptionMaterialsRequest request) {
+    public GetEncryptionMaterialsResponse getEncryptionMaterials(
+        GetEncryptionMaterialsRequest request) {
       return materialsCall(() -> delegate.getEncryptionMaterials(request), resource);
     }
 

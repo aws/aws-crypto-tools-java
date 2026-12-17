@@ -15,11 +15,11 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.StaticTableMetadata;
  */
 abstract class EncryptionTag implements StaticAttributeTag {
 
-  // "SortOnly" is the Dafny-era Java value (SignOnlyTag.CUSTOM_DDB_ENCRYPTION_SIGN_ONLY_PREFIX), kept
+  // "SortOnly" is the Dafny-era Java value (SignOnlyTag.CUSTOM_DDB_ENCRYPTION_SIGN_ONLY_PREFIX),
+  // kept
   // so a schema tagged with the same key reads the same way.
   static final String SIGN_ONLY_KEY = "DynamoDbEncryption:SortOnly";
-  static final String SIGN_AND_INCLUDE_KEY =
-    "DynamoDbEncryption:SignAndIncludeInEncryptionContext";
+  static final String SIGN_AND_INCLUDE_KEY = "DynamoDbEncryption:SignAndIncludeInEncryptionContext";
   static final String DO_NOTHING_KEY = "DynamoDbEncryption:DoNothing";
 
   private final String metadataKey;
@@ -30,10 +30,8 @@ abstract class EncryptionTag implements StaticAttributeTag {
 
   @Override
   public Consumer<StaticTableMetadata.Builder> modifyMetadata(
-    String attributeName,
-    AttributeValueType attributeValueType
-  ) {
+      String attributeName, AttributeValueType attributeValueType) {
     return metadata ->
-      metadata.addCustomMetadataObject(metadataKey, Collections.singleton(attributeName));
+        metadata.addCustomMetadataObject(metadataKey, Collections.singleton(attributeName));
   }
 }

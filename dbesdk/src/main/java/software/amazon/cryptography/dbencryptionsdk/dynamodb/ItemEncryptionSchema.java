@@ -17,16 +17,16 @@ import software.amazon.cryptography.structuredencryption.CryptoAction;
  * How each attribute of an item is protected: the table's primary key names, the action for each
  * other attribute, and which attributes are left out of the signature.
  *
- * <p>Leave the partition and sort keys out of the action lists. The schema gives them
- * {@code SIGN_ONLY}, or {@code SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT} when
- * {@link Builder#signAndIncludePrimaryKeysInEncryptionContext(boolean)} is set, which is the only
- * action the item encryptor accepts for them. A key named in a list keeps that action instead, and
- * the item encryptor then rejects any action other than the one above.
+ * <p>Leave the partition and sort keys out of the action lists. The schema gives them {@code
+ * SIGN_ONLY}, or {@code SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT} when {@link
+ * Builder#signAndIncludePrimaryKeysInEncryptionContext(boolean)} is set, which is the only action
+ * the item encryptor accepts for them. A key named in a list keeps that action instead, and the
+ * item encryptor then rejects any action other than the one above.
  *
  * <p>An attribute named with {@link Builder#doNothing(String...)} gets the {@code DO_NOTHING}
- * action and is also an allowed-unsigned attribute, because the item encryptor accepts
- * {@code DO_NOTHING} only for those. An attribute whose name starts with the
- * {@link Builder#doNothingPrefix(String) prefix} is unsigned without being listed.
+ * action and is also an allowed-unsigned attribute, because the item encryptor accepts {@code
+ * DO_NOTHING} only for those. An attribute whose name starts with the {@link
+ * Builder#doNothingPrefix(String) prefix} is unsigned without being listed.
  */
 public final class ItemEncryptionSchema {
 
@@ -44,11 +44,13 @@ public final class ItemEncryptionSchema {
     this.sortKeyName = builder.sortKeyName;
     this.doNothingPrefix = builder.doNothingPrefix;
     this.configuredActions = Collections.unmodifiableMap(new LinkedHashMap<>(builder.actions));
-    this.signAndIncludePrimaryKeysInEncryptionContext = builder.signAndIncludePrimaryKeysInEncryptionContext;
+    this.signAndIncludePrimaryKeysInEncryptionContext =
+        builder.signAndIncludePrimaryKeysInEncryptionContext;
 
-    CryptoAction keyAction = signAndIncludePrimaryKeysInEncryptionContext
-      ? CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
-      : CryptoAction.SIGN_ONLY;
+    CryptoAction keyAction =
+        signAndIncludePrimaryKeysInEncryptionContext
+            ? CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
+            : CryptoAction.SIGN_ONLY;
     Map<String, CryptoAction> actions = new LinkedHashMap<>();
     actions.put(partitionKeyName, keyAction);
     if (sortKeyName != null) {
@@ -72,7 +74,8 @@ public final class ItemEncryptionSchema {
     builder.sortKeyName = sortKeyName;
     builder.actions.putAll(configuredActions);
     builder.doNothingPrefix = doNothingPrefix;
-    builder.signAndIncludePrimaryKeysInEncryptionContext = signAndIncludePrimaryKeysInEncryptionContext;
+    builder.signAndIncludePrimaryKeysInEncryptionContext =
+        signAndIncludePrimaryKeysInEncryptionContext;
     return builder;
   }
 
@@ -92,8 +95,8 @@ public final class ItemEncryptionSchema {
   }
 
   /**
-   * The action for every attribute this schema configures: the partition and sort keys first,
-   * then the other attributes in the order they were configured. Unmodifiable; configure a schema
+   * The action for every attribute this schema configures: the partition and sort keys first, then
+   * the other attributes in the order they were configured. Unmodifiable; configure a schema
    * through its builder.
    */
   public Map<String, CryptoAction> attributeActionsOnEncrypt() {
@@ -101,11 +104,11 @@ public final class ItemEncryptionSchema {
   }
 
   /**
-   * Equal when the key names, the prefixes and the {@linkplain #attributeActionsOnEncrypt() actions}
-   * are equal, the actions compared as a map, without their order. The actions are compared as
-   * resolved, so a key given its action by
-   * {@link Builder#signAndIncludePrimaryKeysInEncryptionContext(boolean)} or by default equals one
-   * listed with the same action.
+   * Equal when the key names, the prefixes and the {@linkplain #attributeActionsOnEncrypt()
+   * actions} are equal, the actions compared as a map, without their order. The actions are
+   * compared as resolved, so a key given its action by {@link
+   * Builder#signAndIncludePrimaryKeysInEncryptionContext(boolean)} or by default equals one listed
+   * with the same action.
    */
   @Override
   public boolean equals(Object o) {
@@ -116,12 +119,10 @@ public final class ItemEncryptionSchema {
       return false;
     }
     ItemEncryptionSchema other = (ItemEncryptionSchema) o;
-    return (
-      partitionKeyName.equals(other.partitionKeyName) &&
-      Objects.equals(sortKeyName, other.sortKeyName) &&
-      Objects.equals(doNothingPrefix, other.doNothingPrefix) &&
-      attributeActionsOnEncrypt.equals(other.attributeActionsOnEncrypt)
-    );
+    return (partitionKeyName.equals(other.partitionKeyName)
+        && Objects.equals(sortKeyName, other.sortKeyName)
+        && Objects.equals(doNothingPrefix, other.doNothingPrefix)
+        && attributeActionsOnEncrypt.equals(other.attributeActionsOnEncrypt));
   }
 
   @Override
@@ -137,13 +138,12 @@ public final class ItemEncryptionSchema {
   /** Lists the resolved actions in attribute-name order, so equal schemas print alike. */
   @Override
   public String toString() {
-    return ModelToString
-      .of("ItemEncryptionSchema")
-      .add("partitionKeyName", partitionKeyName)
-      .add("sortKeyName", sortKeyName)
-      .add("attributeActionsOnEncrypt", new TreeMap<>(attributeActionsOnEncrypt))
-      .add("doNothingPrefix", doNothingPrefix)
-      .build();
+    return ModelToString.of("ItemEncryptionSchema")
+        .add("partitionKeyName", partitionKeyName)
+        .add("sortKeyName", sortKeyName)
+        .add("attributeActionsOnEncrypt", new TreeMap<>(attributeActionsOnEncrypt))
+        .add("doNothingPrefix", doNothingPrefix)
+        .build();
   }
 
   /** Builds an {@link ItemEncryptionSchema}; the partition key name is required. */
@@ -187,13 +187,8 @@ public final class ItemEncryptionSchema {
       return signAndIncludeInEncryptionContext(Arrays.asList(attributeNames));
     }
 
-    public Builder signAndIncludeInEncryptionContext(
-      Collection<String> attributeNames
-    ) {
-      return add(
-        attributeNames,
-        CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
-      );
+    public Builder signAndIncludeInEncryptionContext(Collection<String> attributeNames) {
+      return add(attributeNames, CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT);
     }
 
     public Builder doNothing(String... attributeNames) {
@@ -232,10 +227,9 @@ public final class ItemEncryptionSchema {
         Objects.requireNonNull(name, "attribute name");
         CryptoAction previous = actions.get(name);
         if (previous != null && previous != action) {
-          throw InvalidConfigurationException
-            .builder()
-            .message("Attribute " + name + " is given both " + previous + " and " + action)
-            .build();
+          throw InvalidConfigurationException.builder()
+              .message("Attribute " + name + " is given both " + previous + " and " + action)
+              .build();
         }
       }
       for (String name : attributeNames) {

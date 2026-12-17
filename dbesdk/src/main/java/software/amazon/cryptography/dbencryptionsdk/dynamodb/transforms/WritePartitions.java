@@ -27,7 +27,11 @@ final class WritePartitions {
    *     maximum number of partitions}
    * @param selector the caller's selector; null for the default, a random partition
    */
-  WritePartitions(int numberOfPartitions, PartitionSelector selector, String logicalTableName, String tableName) {
+  WritePartitions(
+      int numberOfPartitions,
+      PartitionSelector selector,
+      String logicalTableName,
+      String tableName) {
     this.numberOfPartitions = numberOfPartitions;
     this.selector = selector;
     this.logicalTableName = logicalTableName;
@@ -53,7 +57,9 @@ final class WritePartitions {
     if (selector == null) {
       return randomPartition();
     }
-    int partition = CallerComponents.partitionNumber(selector, item, numberOfPartitions, logicalTableName, table);
+    int partition =
+        CallerComponents.partitionNumber(
+            selector, item, numberOfPartitions, logicalTableName, table);
     if (partition >= numberOfPartitions) {
       throw outOfRange(partition + " which should have been less than " + numberOfPartitions + ".");
     }

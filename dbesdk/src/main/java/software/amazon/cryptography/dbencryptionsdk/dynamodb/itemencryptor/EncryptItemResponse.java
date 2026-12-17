@@ -23,7 +23,9 @@ public final class EncryptItemResponse {
     return encryptedItem;
   }
 
-  /** The item's header; empty when the item passed through as plaintext under the plaintext policy. */
+  /**
+   * The item's header; empty when the item passed through as plaintext under the plaintext policy.
+   */
   public Optional<ParsedHeader> parsedHeader() {
     return Optional.ofNullable(parsedHeader);
   }

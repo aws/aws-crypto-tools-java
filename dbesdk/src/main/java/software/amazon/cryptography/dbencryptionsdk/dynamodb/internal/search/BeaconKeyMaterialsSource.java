@@ -10,8 +10,8 @@ import java.util.function.Function;
 /**
  * The key store and cache a {@link KeyStoreBeaconKeyProvider} reads beacon keys through, so this
  * package makes no MPL calls (they stay in {@code internal.mpl}). The provider decides the cache
- * identifier, whether an entry is fresh enough, and how HMAC keys are derived; this does the
- * reads and writes.
+ * identifier, whether an entry is fresh enough, and how HMAC keys are derived; this does the reads
+ * and writes.
  */
 public interface BeaconKeyMaterialsSource {
   /**
@@ -50,7 +50,9 @@ public interface BeaconKeyMaterialsSource {
         return false;
       }
       CachedKeys that = (CachedKeys) other;
-      return Objects.equals(beaconKeyId, that.beaconKeyId) && Objects.equals(hmacKeys, that.hmacKeys) && creationTimeSeconds == that.creationTimeSeconds;
+      return Objects.equals(beaconKeyId, that.beaconKeyId)
+          && Objects.equals(hmacKeys, that.hmacKeys)
+          && creationTimeSeconds == that.creationTimeSeconds;
     }
 
     @Override
@@ -60,7 +62,13 @@ public interface BeaconKeyMaterialsSource {
 
     @Override
     public String toString() {
-      return "CachedKeys[beaconKeyId=" + beaconKeyId + ", hmacKeys=" + hmacKeys + ", creationTimeSeconds=" + creationTimeSeconds + "]";
+      return "CachedKeys[beaconKeyId="
+          + beaconKeyId
+          + ", hmacKeys="
+          + hmacKeys
+          + ", creationTimeSeconds="
+          + creationTimeSeconds
+          + "]";
     }
   }
 
@@ -73,10 +81,9 @@ public interface BeaconKeyMaterialsSource {
    * them.
    */
   Map<String, byte[]> retrieve(
-    String beaconKeyId,
-    Function<byte[], Map<String, byte[]>> deriveHmacKeys,
-    byte[] cacheIdentifier,
-    long creationTimeSeconds,
-    long expiryTimeSeconds
-  );
+      String beaconKeyId,
+      Function<byte[], Map<String, byte[]>> deriveHmacKeys,
+      byte[] cacheIdentifier,
+      long creationTimeSeconds,
+      long expiryTimeSeconds);
 }

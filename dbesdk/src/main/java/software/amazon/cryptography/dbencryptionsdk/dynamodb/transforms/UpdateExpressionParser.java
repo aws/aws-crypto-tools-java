@@ -11,31 +11,24 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Extracts the root attribute names referenced in a DynamoDB update expression,
- * resolving {@code #name} placeholders. A faithful port of the Dafny
- * {@code DynamoDbUpdateExpr.ExtractAttributes} path.
+ * Extracts the root attribute names referenced in a DynamoDB update expression, resolving {@code
+ * #name} placeholders. A faithful port of the Dafny {@code DynamoDbUpdateExpr.ExtractAttributes}
+ * path.
  *
- * <p>Each found name is chopped to its root attribute (before the first
- * {@code .} or {@code [}); the SET / REMOVE / ADD / DELETE clause keywords and
- * the {@code list_append} / {@code if_not_exists} functions are ignored.
+ * <p>Each found name is chopped to its root attribute (before the first {@code .} or {@code [});
+ * the SET / REMOVE / ADD / DELETE clause keywords and the {@code list_append} / {@code
+ * if_not_exists} functions are ignored.
  */
 final class UpdateExpressionParser {
 
-  private static final Set<String> IGNORED = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-    "SET",
-    "REMOVE",
-    "ADD",
-    "DELETE",
-    "list_append",
-    "if_not_exists"
-  )));
+  private static final Set<String> IGNORED =
+      Collections.unmodifiableSet(
+          new HashSet<>(
+              Arrays.asList("SET", "REMOVE", "ADD", "DELETE", "list_append", "if_not_exists")));
 
   private UpdateExpressionParser() {}
 
-  static List<String> extractAttributes(
-    String expression,
-    Map<String, String> names
-  ) {
+  static List<String> extractAttributes(String expression, Map<String, String> names) {
     List<String> raw = extractAttributes(expression);
     if (names == null) {
       return raw;
@@ -106,22 +99,18 @@ final class UpdateExpressionParser {
   }
 
   private static boolean attributeStart(char character) {
-    return (
-      (character >= 'a' && character <= 'z') ||
-      (character >= 'A' && character <= 'Z') ||
-      character == '#' ||
-      character == '_'
-    );
+    return ((character >= 'a' && character <= 'z')
+        || (character >= 'A' && character <= 'Z')
+        || character == '#'
+        || character == '_');
   }
 
   private static boolean attributeCharacter(char character) {
-    return (
-      attributeStart(character) ||
-      (character >= '0' && character <= '9') ||
-      character == '[' ||
-      character == ']' ||
-      character == '.'
-    );
+    return (attributeStart(character)
+        || (character >= '0' && character <= '9')
+        || character == '['
+        || character == ']'
+        || character == '.');
   }
 
   private static int attributeLength(String s, int position) {

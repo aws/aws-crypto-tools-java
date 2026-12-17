@@ -10,7 +10,8 @@ import java.util.Set;
 
 /**
  * AWS denied a call made for this operation, such as AWS KMS refusing the keyring access to a KMS
- * key, or DynamoDB refusing access to the key store table. {@link #resource()} says what was denied.
+ * key, or DynamoDB refusing access to the key store table. {@link #resource()} says what was
+ * denied.
  */
 public final class AccessDeniedException extends DynamoDbEncryptionException {
 
@@ -19,14 +20,16 @@ public final class AccessDeniedException extends DynamoDbEncryptionException {
   // The error codes with which AWS KMS and DynamoDB reject the request's credentials rather than
   // its access to a resource: an unknown access key, a wrong secret key or a malformed signature,
   // no credentials on the request, or an expired session token.
-  private static final Set<String> CREDENTIALS_ERROR_CODES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-    "UnrecognizedClientException",
-    "InvalidSignatureException",
-    "IncompleteSignature",
-    "IncompleteSignatureException",
-    "MissingAuthenticationTokenException",
-    "ExpiredTokenException"
-  )));
+  private static final Set<String> CREDENTIALS_ERROR_CODES =
+      Collections.unmodifiableSet(
+          new HashSet<>(
+              Arrays.asList(
+                  "UnrecognizedClientException",
+                  "InvalidSignatureException",
+                  "IncompleteSignature",
+                  "IncompleteSignatureException",
+                  "MissingAuthenticationTokenException",
+                  "ExpiredTokenException")));
 
   private AccessDeniedException(DynamoDbEncryptionException.BuilderImpl builder) {
     super(builder);
@@ -74,9 +77,8 @@ public final class AccessDeniedException extends DynamoDbEncryptionException {
     AccessDeniedException build();
   }
 
-  private static final class BuilderImpl
-    extends DynamoDbEncryptionException.BuilderImpl
-    implements Builder {
+  private static final class BuilderImpl extends DynamoDbEncryptionException.BuilderImpl
+      implements Builder {
 
     @Override
     public Builder message(String message) {

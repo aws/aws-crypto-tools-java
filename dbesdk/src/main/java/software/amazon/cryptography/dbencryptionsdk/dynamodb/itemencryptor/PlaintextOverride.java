@@ -3,8 +3,9 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor;
 
 /**
- * Whether items may be written/read in plaintext (DynamoDbEncryption.smithy
- * {@code PlaintextOverride}). The default when unspecified is {@code FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ}.
+ * Whether items may be written/read in plaintext (DynamoDbEncryption.smithy {@code
+ * PlaintextOverride}). The default when unspecified is {@code
+ * FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ}.
  */
 public enum PlaintextOverride {
   FORBID_PLAINTEXT_WRITE_FORBID_PLAINTEXT_READ,

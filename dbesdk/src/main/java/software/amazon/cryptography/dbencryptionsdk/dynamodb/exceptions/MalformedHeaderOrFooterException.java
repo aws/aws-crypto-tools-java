@@ -50,9 +50,8 @@ public final class MalformedHeaderOrFooterException extends DynamoDbEncryptionEx
     MalformedHeaderOrFooterException build();
   }
 
-  private static final class BuilderImpl
-    extends DynamoDbEncryptionException.BuilderImpl
-    implements Builder {
+  private static final class BuilderImpl extends DynamoDbEncryptionException.BuilderImpl
+      implements Builder {
 
     @Override
     public Builder message(String message) {

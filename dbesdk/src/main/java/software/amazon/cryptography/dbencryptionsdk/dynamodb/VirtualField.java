@@ -10,8 +10,8 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.ImmutableC
 
 /**
  * A value built from parts of signed attributes, for a beacon to hash; it is never written to the
- * item. List it in {@link BeaconConfig.Builder#virtualFields}, and point a beacon at it with
- * {@link StandardBeacon.Builder#virtualField}.
+ * item. List it in {@link BeaconConfig.Builder#virtualFields}, and point a beacon at it with {@link
+ * StandardBeacon.Builder#virtualField}.
  */
 public final class VirtualField {
 
@@ -92,7 +92,9 @@ public final class VirtualField {
       return this;
     }
 
-    /** @throws InvalidConfigurationException if the name is unset or there are no parts */
+    /**
+     * @throws InvalidConfigurationException if the name is unset or there are no parts
+     */
     public VirtualField build() {
       Required.value(name, "name");
       Required.nonEmpty(parts, "parts");

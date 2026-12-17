@@ -18,16 +18,14 @@ class ImmutableCopiesTest {
 
   @Test
   void aNullElementKeyOrValueFailsTheCopy() {
-    assertThrowsExactly(NullPointerException.class, () -> ImmutableCopies.list(Arrays.asList("a", null)));
-    assertThrowsExactly(NullPointerException.class, () -> ImmutableCopies.set(Arrays.asList("a", null)));
     assertThrowsExactly(
-      NullPointerException.class,
-      () -> ImmutableCopies.map(Collections.singletonMap(null, "v"))
-    );
+        NullPointerException.class, () -> ImmutableCopies.list(Arrays.asList("a", null)));
     assertThrowsExactly(
-      NullPointerException.class,
-      () -> ImmutableCopies.map(Collections.singletonMap("k", null))
-    );
+        NullPointerException.class, () -> ImmutableCopies.set(Arrays.asList("a", null)));
+    assertThrowsExactly(
+        NullPointerException.class, () -> ImmutableCopies.map(Collections.singletonMap(null, "v")));
+    assertThrowsExactly(
+        NullPointerException.class, () -> ImmutableCopies.map(Collections.singletonMap("k", null)));
   }
 
   @Test
@@ -58,9 +56,7 @@ class ImmutableCopiesTest {
     assertThrowsExactly(UnsupportedOperationException.class, () -> list.add("c"));
     assertThrowsExactly(UnsupportedOperationException.class, () -> map.put("z", "3"));
     assertThrowsExactly(
-      UnsupportedOperationException.class,
-      () -> map.entrySet().iterator().next().setValue("3")
-    );
+        UnsupportedOperationException.class, () -> map.entrySet().iterator().next().setValue("3"));
     assertEquals(2, map.size());
   }
 }
