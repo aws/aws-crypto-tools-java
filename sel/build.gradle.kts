@@ -6,24 +6,16 @@
 // header and footer format, calls the CMM itself, and knows nothing about DynamoDB;
 // the DB-ESDK for DynamoDB (../dbesdk) depends on it.
 //
-// The toolchain is pinned to Java 8 so both compilation and tests prove Java 8 support.
+// crypto-tools.java-library (../build-logic) sets the Java 8 target, the tests on Java 8, format,
+// lint, coverage, mutation testing and the API report.
 
 plugins {
-    `java-library`
+    id("crypto-tools.java-library")
 }
 
 group = "software.amazon.cryptography"
 version = "0.1.0-SNAPSHOT"
 
-java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(8))
-}
-
-repositories {
-    mavenCentral()
-}
-
-val junitVersion: String by project
 val dbeVersion: String by project
 val materialProvidersVersion: String by project
 val archunitVersion: String by project
@@ -43,17 +35,9 @@ dependencies {
     // structuredencryption.internal.mpl (ArchitectureTest).
     api("software.amazon.cryptography:aws-cryptographic-material-providers:$materialProvidersVersion")
 
-    testImplementation(platform("org.junit:junit-bom:$junitVersion"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("com.tngtech.archunit:archunit-junit5:$archunitVersion")
 
     dafnyOracle("software.amazon.cryptography:aws-database-encryption-sdk-dynamodb:$dbeVersion")
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.encoding = "UTF-8"
-    options.compilerArgs.addAll(listOf("-Xlint:all,-serial", "-Werror"))
 }
 
 tasks.test {

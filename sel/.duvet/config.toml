@@ -2,9 +2,11 @@
 
 [[source]]
 pattern = "./src/main/java/**/*.java"
+comment-style = { meta = "// =", content = "// #" }
 
 [[source]]
 pattern = "./src/test/java/**/*.java"
+comment-style = { meta = "// =", content = "// #" }
 
 [[specification]]
 source = "spec/decrypt-path-structure.md"
