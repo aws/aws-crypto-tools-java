@@ -293,7 +293,7 @@ public final class DynamoDbEncryptionTransforms {
   public BatchGetItemRequest batchGetItemInputTransform(
     BatchGetItemRequest sdkInput
   ) {
-    requireTableNames(sdkInput.requestItems());
+    requireTableNameKeys(sdkInput.requestItems());
     return sdkInput;
   }
 
@@ -301,7 +301,7 @@ public final class DynamoDbEncryptionTransforms {
     BatchGetItemRequest originalInput,
     BatchGetItemResponse sdkOutput
   ) {
-    requireTableNames(originalInput.requestItems());
+    requireTableNameKeys(originalInput.requestItems());
     if (!sdkOutput.hasResponses() || sdkOutput.responses().isEmpty()) {
       return sdkOutput;
     }
@@ -461,7 +461,7 @@ public final class DynamoDbEncryptionTransforms {
   public BatchWriteItemRequest batchWriteItemInputTransform(
     BatchWriteItemRequest sdkInput
   ) {
-    requireTableNames(sdkInput.requestItems());
+    requireTableNameKeys(sdkInput.requestItems());
     Map<String, List<WriteRequest>> result = new LinkedHashMap<>();
     sdkInput
       .requestItems()
@@ -498,7 +498,7 @@ public final class DynamoDbEncryptionTransforms {
     BatchWriteItemRequest originalInput,
     BatchWriteItemResponse sdkOutput
   ) {
-    requireTableNames(originalInput.requestItems());
+    requireTableNameKeys(originalInput.requestItems());
     if (
       !sdkOutput.hasUnprocessedItems() || sdkOutput.unprocessedItems().isEmpty()
     ) {
@@ -553,7 +553,7 @@ public final class DynamoDbEncryptionTransforms {
     // name fails first. Then Dafny checks that every item names an action before it looks at any
     // item's expressions.
     for (TransactWriteItem item : sdkInput.transactItems()) {
-      requireTableNames(item);
+      requireActionTableNames(item);
     }
     for (TransactWriteItem item : sdkInput.transactItems()) {
       if (
@@ -633,7 +633,7 @@ public final class DynamoDbEncryptionTransforms {
     TransactWriteItemsResponse sdkOutput
   ) {
     for (TransactWriteItem item : originalInput.transactItems()) {
-      requireTableNames(item);
+      requireActionTableNames(item);
     }
     return sdkOutput;
   }
@@ -894,22 +894,22 @@ public final class DynamoDbEncryptionTransforms {
   // --- shared helpers --------------------------------------------------
 
   // Dafny can't express a request with no table name: TableName is a required member. The
-  // Dafny-compiled transforms convert the whole request to Dafny first, which throws
-  // NullPointerException for one; this fails the same way before any table lookup, so a missing
-  // name never reads as a table with no configuration.
+  // Dafny-compiled transforms convert the whole request to Dafny first, and that conversion throws
+  // NullPointerException for a missing table name. This fails the same way before any table
+  // lookup, so a missing name never reads as a table with no configuration.
   private static String requireTableName(String tableName) {
     return Objects.requireNonNull(tableName, "tableName must not be null.");
   }
 
   // The batch operations key their requests by table name, and the SDK's copy of the map keeps a
   // null key.
-  private static void requireTableNames(Map<String, ?> requestsByTable) {
+  private static void requireTableNameKeys(Map<String, ?> requestsByTable) {
     for (String tableName : requestsByTable.keySet()) {
       requireTableName(tableName);
     }
   }
 
-  private static void requireTableNames(TransactWriteItem item) {
+  private static void requireActionTableNames(TransactWriteItem item) {
     if (item.conditionCheck() != null) {
       requireTableName(item.conditionCheck().tableName());
     }

@@ -853,11 +853,17 @@ class DynamoDbEncryptionTransformsTest {
         TransactGetItem.builder().get(Get.builder().key(item).build()).build()
       )
       .build();
-    // The batch operations key their requests by table name; the SDK keeps a null key.
+    // The batch operations key their requests by table name; the SDK keeps a null key. The named
+    // key comes first, so a check of the first key alone misses the null one.
     Map<String, KeysAndAttributes> getsByTable = new LinkedHashMap<>();
+    getsByTable.put(TABLE, KeysAndAttributes.builder().keys(Collections.singletonList(item)).build());
     getsByTable.put(null, KeysAndAttributes.builder().keys(Collections.singletonList(item)).build());
     BatchGetItemRequest batchGet = BatchGetItemRequest.builder().requestItems(getsByTable).build();
     Map<String, List<WriteRequest>> writesByTable = new LinkedHashMap<>();
+    writesByTable.put(
+      TABLE,
+      Collections.singletonList(WriteRequest.builder().putRequest(PutRequest.builder().item(item).build()).build())
+    );
     writesByTable.put(
       null,
       Collections.singletonList(WriteRequest.builder().putRequest(PutRequest.builder().item(item).build()).build())
@@ -928,6 +934,17 @@ class DynamoDbEncryptionTransformsTest {
       () -> client.transactWriteItemsOutputTransform(
         transactWrite(TransactWriteItem.builder().put(Put.builder().item(item).build())),
         TransactWriteItemsResponse.builder().build()
+      )
+    );
+    transforms.put(
+      "TransactWriteItems, second action of an item",
+      () -> client.transactWriteItemsInputTransform(
+        transactWrite(
+          TransactWriteItem
+            .builder()
+            .put(Put.builder().tableName(TABLE).item(item).build())
+            .delete(Delete.builder().key(item).build())
+        )
       )
     );
     transforms.put(
