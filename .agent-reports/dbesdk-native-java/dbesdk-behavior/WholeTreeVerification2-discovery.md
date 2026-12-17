@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: not applicable, DB-ESDK origin/main b2ae6f06.
+- [x] 2. Smithy models: none.
+- [x] 3. .dfy files: none.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: none added; every suite run (run report).
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: mpl unchanged, so its jobs were skipped.
+- [x] 8. Non-goals: ci.yml's mpl jobs.
+- [x] 9. Spec written: WholeTreeVerification2.md.
+- [x] 10. Source pointers: `.github/workflows/*.yml`.
+- [x] 11. Decisions: none new.
