@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
@@ -118,6 +119,15 @@ class StructuredEncryptionClientTest {
         "At least one field in the Crypto Schema must be ENCRYPT_AND_SIGN, "
             + "SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT or SIGN_ONLY.",
         thrown.getMessage());
+  }
+
+  // StructuredEncryption.smithy TerminalTypeId: "A Terminal Type ID MUST be a 2 byte value".
+  @Test
+  void aTerminalTypeIdThatIsNotTwoBytesIsRejected() {
+    byte[] value = "alpha".getBytes(StandardCharsets.UTF_8);
+    assertThrowsExactly(ValidationException.class, () -> new Terminal(value, new byte[] {0, 1, 2}));
+    assertThrowsExactly(ValidationException.class, () -> new Terminal(value, new byte[] {1}));
+    assertArrayEquals(TYPE_ID, new Terminal(value, TYPE_ID).typeId());
   }
 
   @Test

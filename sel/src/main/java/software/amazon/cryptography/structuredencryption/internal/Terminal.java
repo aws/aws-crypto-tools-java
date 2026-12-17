@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.structuredencryption.internal;
 
+import software.amazon.cryptography.structuredencryption.exceptions.ValidationException;
+
 /**
  * A single structured-data value: its raw bytes and a 2-byte type id (StructuredEncryption.smithy
  * {@code StructuredDataTerminal}). An encrypted terminal carries the reserved binary type id {@code
@@ -14,7 +16,15 @@ public final class Terminal {
   private final byte[] value;
   private final byte[] typeId;
 
+  /**
+   * @throws ValidationException if {@code typeId} is not 2 bytes long
+   */
   public Terminal(byte[] value, byte[] typeId) {
+    if (typeId.length != 2) {
+      throw ValidationException.builder()
+          .message("A Terminal Type ID must be 2 bytes, got " + typeId.length + ".")
+          .build();
+    }
     this.value = value;
     this.typeId = typeId;
   }
