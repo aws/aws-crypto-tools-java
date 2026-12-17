@@ -12,7 +12,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -72,36 +71,6 @@ public final class BeaconConfigConverter {
     public Optional<BeaconKeyField> beaconKeyField() {
       return beaconKeyField;
     }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof SearchBeacons)) {
-        return false;
-      }
-      SearchBeacons that = (SearchBeacons) other;
-      return Objects.equals(beaconVersion, that.beaconVersion)
-          && Objects.equals(keyProvider, that.keyProvider)
-          && Objects.equals(beaconKeyField, that.beaconKeyField);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(beaconVersion, keyProvider, beaconKeyField);
-    }
-
-    @Override
-    public String toString() {
-      return "SearchBeacons[beaconVersion="
-          + beaconVersion
-          + ", keyProvider="
-          + keyProvider
-          + ", beaconKeyField="
-          + beaconKeyField
-          + "]";
-    }
   }
 
   /**
@@ -124,28 +93,6 @@ public final class BeaconConfigConverter {
 
     public boolean written() {
       return written;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof BeaconKeyField)) {
-        return false;
-      }
-      BeaconKeyField that = (BeaconKeyField) other;
-      return Objects.equals(name, that.name) && written == that.written;
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(name, written);
-    }
-
-    @Override
-    public String toString() {
-      return "BeaconKeyField[name=" + name + ", written=" + written + "]";
     }
   }
 
@@ -310,7 +257,7 @@ public final class BeaconConfigConverter {
         standardBeaconNames,
         new KeyStoreBeaconKeyProvider.Context(
             materials,
-            source.cacheTtl().getSeconds(),
+            cacheTtlSeconds(source),
             partitionId,
             logicalKeyStoreName,
             Clock.systemUTC()));
@@ -353,7 +300,7 @@ public final class BeaconConfigConverter {
     PartList sharedEncrypted = encryptedParts(config.encryptedParts(), standard, GLOBAL_PARTS);
     for (CompoundBeacon beacon : config.compoundBeacons()) {
       CompoundBeaconAssembler compound =
-          compoundBeacon(beacon, virtualFields, beacons, standard, sharedSigned, sharedEncrypted);
+          compoundBeacon(beacon, beacons, standard, sharedSigned, sharedEncrypted);
       beacons.put(beacon.name(), new Beacon.Compound(compound));
     }
     checkBeacons(beacons);
@@ -547,10 +494,16 @@ public final class BeaconConfigConverter {
     return parts;
   }
 
+  // BeaconKeySource.build accepts only whole seconds, so this drops nothing. Duration.toSeconds,
+  // which Error Prone prefers, is Java 9.
+  @SuppressWarnings("JavaDurationGetSecondsToToSeconds")
+  private static long cacheTtlSeconds(BeaconKeySource source) {
+    return source.cacheTtl().getSeconds();
+  }
+
   // CreateCompoundBeacon
   private CompoundBeaconAssembler compoundBeacon(
       CompoundBeacon beacon,
-      Map<String, VirtualFieldEvaluator> virtualFields,
       Map<String, Beacon> beacons,
       Map<String, StandardBeaconHasher> standard,
       PartList sharedSigned,

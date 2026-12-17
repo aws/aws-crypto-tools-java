@@ -133,6 +133,8 @@ public final class BeaconConfig {
    * selector are the same objects: neither has value equality of its own, so they compare by
    * identity. The counts are compared as resolved, so an unset maximum equals a maximum of 1.
    */
+  // The key store and partition selector compare by identity on purpose, as documented above.
+  @SuppressWarnings("ReferenceEquality")
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -297,6 +299,8 @@ public final class BeaconConfig {
     }
 
     /**
+     * Builds the {@code BeaconConfig}.
+     *
      * @throws InvalidConfigurationException if there is no standard beacon; the maximum number of
      *     partitions is outside 1 to 254; the default number of partitions is less than 1 or not
      *     less than the maximum (which is 1 when unset); the key store or key source is unset;

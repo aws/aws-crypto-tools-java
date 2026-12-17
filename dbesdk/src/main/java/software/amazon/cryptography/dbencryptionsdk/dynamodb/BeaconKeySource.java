@@ -93,6 +93,8 @@ public final class BeaconKeySource {
    * and the cache is the same object, or both are unset: a cache has no value equality of its own,
    * so it compares by identity.
    */
+  // The cache compares by identity on purpose, as documented above.
+  @SuppressWarnings("ReferenceEquality")
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -175,6 +177,8 @@ public final class BeaconKeySource {
     }
 
     /**
+     * Builds the {@code BeaconKeySource}.
+     *
      * @throws InvalidConfigurationException if the cache TTL is unset, not whole seconds, shorter
      *     than one second, or longer than {@link Integer#MAX_VALUE} seconds
      */

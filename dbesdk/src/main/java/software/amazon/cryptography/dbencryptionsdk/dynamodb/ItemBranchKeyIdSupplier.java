@@ -17,6 +17,10 @@ import software.amazon.cryptography.materialproviders.keyrings.GetBranchKeyIdRes
  * library; through the interceptor, which accepts only the synchronous client, that is the thread
  * that makes the DynamoDB call.
  */
+// A lambda for this interface implements getBranchKeyId(BranchKeyIdRequest); the default method
+// that adapts it to the MPL's BranchKeyIdSupplier is the point of the interface, so the change of
+// functional method that Error Prone warns about is the design.
+@SuppressWarnings("FunctionalInterfaceMethodChanged")
 @FunctionalInterface
 public interface ItemBranchKeyIdSupplier extends BranchKeyIdSupplier {
   /** The branch key ID to use for the item that {@code request} describes. */
