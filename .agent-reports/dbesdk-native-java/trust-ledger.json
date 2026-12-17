@@ -6913,6 +6913,13 @@
       "component": "CoverGapReview",
       "status": "TRUSTED",
       "probe": "no length check in Terminal; failed before the fix"
+    },
+    {
+      "path": "test-server/dbesdk/src/test/java/aws/cryptography/dbesdk/testserver/server/config/ItemEncryptorFactoryTest.java",
+      "test": "aHierarchicalKeyringWithASupplierRoutesByTheKeyAttribute",
+      "component": "DeclareKmsAndSearchFeatures",
+      "status": "TRUSTED",
+      "probe": "supplier returned the first route for every value; failed. Before the fix the keyring build failed (no supplier)."
     }
   ]
 }
