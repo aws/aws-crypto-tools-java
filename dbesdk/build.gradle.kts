@@ -9,28 +9,21 @@
 //   software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms       DynamoDbEncryptionTransforms
 //   software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor    DynamoDbItemEncryptor
 //
-// The toolchain is pinned to Java 8 so both compilation and tests prove Java 8 support.
+// crypto-tools.java-library (../build-logic) sets the Java 8 target, the tests on Java 8, format,
+// lint, coverage, mutation testing and the API report.
 
 import java.util.Properties
+import net.ltgt.gradle.errorprone.errorprone
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 plugins {
-    `java-library`
+    id("crypto-tools.java-library")
 }
 
 group = "software.amazon.cryptography"
 version = "5.0.0-SNAPSHOT"
 
-java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(8))
-}
-
-repositories {
-    mavenCentral()
-}
-
 val jqwikVersion: String by project
-val junitVersion: String by project
 val materialProvidersVersion: String by project
 val awsSdkVersion: String by project
 val archunitVersion: String by project
@@ -77,9 +70,6 @@ dependencies {
     "examplesCompileOnly"("org.projectlombok:lombok:$lombokVersion")
     "examplesAnnotationProcessor"("org.projectlombok:lombok:$lombokVersion")
 
-    testImplementation(platform("org.junit:junit-bom:$junitVersion"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("net.jqwik:jqwik:$jqwikVersion")
 
     // Enforces the MPL-call confinement invariant above (architecture test).
@@ -128,16 +118,19 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-tasks.withType<JavaCompile>().configureEach {
-    options.encoding = "UTF-8"
-    options.compilerArgs.addAll(listOf("-Xlint:all,-serial", "-Werror"))
+// The library is Java 8; the examples are not held to it, so they compile for Java 17 against the
+// library's Java 8 classes, on the plugin's javac 21. Lombok is their only annotation processor and
+// leaves the SDK's and this library's annotations unclaimed, which -Xlint:processing reports; this
+// follows the plugin's -Xlint:all. The examples are main's customer-facing files, so the plugin's
+// Error Prone and google-java-format checks cover only the library and its tests.
+tasks.named<JavaCompile>(examples.compileJavaTaskName) {
+    options.release = 17
+    options.compilerArgs.add("-Xlint:-processing")
+    options.errorprone.enabled = false
 }
 
-// The library is Java 8; the examples are not held to it, so they compile with JDK 17, which
-// dbesdk-native-java.yml installs alongside 8, against the library's Java 8 classes. Lombok is
-// their only annotation processor and leaves the SDK's and this library's annotations unclaimed,
-// which -Xlint:processing reports; this follows the -Xlint:all above.
-tasks.named<JavaCompile>(examples.compileJavaTaskName) {
-    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(17)) })
-    options.compilerArgs.add("-Xlint:-processing")
+spotless {
+    java {
+        target("src/main/java/**/*.java", "src/test/java/**/*.java")
+    }
 }
