@@ -8,7 +8,8 @@ import org.junit.jupiter.api.Test;
 
 class PathTest {
 
-  // A path segment is an attribute name; a null one would reach the canonical path as "null".
+  // The single-attribute path is built without the list constructor's copy, so it checks the name
+  // itself.
   @Test
   void aNullAttributeNameIsRejected() {
     assertThrowsExactly(NullPointerException.class, () -> Path.ofAttribute(null));
