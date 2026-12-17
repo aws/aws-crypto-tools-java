@@ -917,8 +917,7 @@
     "TableNameGuard": {
       "attempts": {
         "independent-review:TransactGetItems output checks table name after response checks": 1,
-        "independent-review:TransactWriteItems output has no table-name guard": 1,
-        "independent-review:second-action case vacuous": 1
+        "independent-review:TransactWriteItems output has no table-name guard": 1
       },
       "base": "b67db11c58ddd8f2870b84e24f17aadfa0271008",
       "features": [
