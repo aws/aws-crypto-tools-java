@@ -1,5 +1,6 @@
 // The checks every Java library in this repository gets: Java 8 support, JUnit 5,
-// format and lint, line and branch coverage, per-test coverage, mutation testing and an API report.
+// format and lint, line and branch coverage, per-test coverage, mutation testing, an API report
+// and the public API list that the Smithy conformance check reads.
 // A library applies this plugin and sets only its own group, version and dependencies.
 
 import me.champeau.gradle.japicmp.JapicmpTask
@@ -121,4 +122,30 @@ tasks.register<JapicmpTask>("apiCompatibility") {
     failOnModification = false
     htmlOutputFile = layout.buildDirectory.file("reports/api-compatibility.html")
     txtOutputFile = layout.buildDirectory.file("reports/api-compatibility.txt")
+}
+
+// build-logic's java-surface, built from source like per-test-coverage.
+val javaSurfaceTool = configurations.create("javaSurfaceTool")
+dependencies {
+    javaSurfaceTool("software.amazon.cryptography.build:java-surface")
+}
+
+// Writes build/smithy-conformance/surface.json, the public API that scripts/smithy-conformance
+// compares with the Smithy models.
+tasks.register<JavaExec>("javaSurface") {
+    val sources = sourceSets.main.map { it.java.srcDirs }
+    val compileClasspath = sourceSets.main.map { it.compileClasspath }
+    val repositoryRoot = generateSequence(rootDir) { it.parentFile }.first { File(it, ".git").exists() }
+    val surface = layout.buildDirectory.file("smithy-conformance/surface.json")
+    inputs.files(sources)
+    inputs.files(compileClasspath)
+    outputs.file(surface)
+    classpath = javaSurfaceTool
+    mainClass = "software.amazon.cryptography.build.JavaSurface"
+    // JavaSurface uses the javac API from Java 9 and later.
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    argumentProviders.add {
+        listOf(projectDir.name, repositoryRoot.path, surface.get().asFile.path, compileClasspath.get().asPath) +
+            sources.get().map { it.path }
+    }
 }
