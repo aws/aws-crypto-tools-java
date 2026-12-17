@@ -224,5 +224,11 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-168 | Ask the MPL owners for an explicit failed-check signal; keep the cause-less rule meanwhile (run 2026-12-16-2 decision R3) | approved (2026-12-17) |
 | D-169 | Accept the abstract-class form of `VirtualTransform` and `Resource` (run 2026-12-16-2 decision R4) | approved (2026-12-17) |
 | D-170 | Fold the unused generated members and long lines into Q1's formatter component (run 2026-12-16-2 decision R5) | approved (2026-12-17) |
+| D-171 | `NumberNormalizer` and `FloatCompare` move to `dynamodb.internal` (run 2026-12-17-1 decision T1) | approved (2026-12-17) |
+| D-172 | `MapStructureOutput` and `PathStructureOutput` drop `equals`/`hashCode` (run 2026-12-17-1 decision T2) | approved (2026-12-17) |
+| D-173 | Javadoc on every public transform method is Phase 7 work (run 2026-12-17-1 decision T3) | approved (2026-12-17) |
+| D-174 | The examples stay outside spotless and Error Prone for now (run 2026-12-17-1 decision T4) | approved (2026-12-17) |
+| D-175 | Keep dbesdk's three Error Prone suppressions (run 2026-12-17-1 decision T5) | approved (2026-12-17) |
+| D-176 | Keep the catalog's JUnit 5.11.3 (run 2026-12-17-1 decision T6) | approved (2026-12-17) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
