@@ -4,6 +4,9 @@ package aws.cryptography.dbesdk.testserver.server.config;
 
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsDiscoveryKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsHierarchicalKeyringConfig;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemBranchKeyIdSupplier;
+import aws.cryptography.dbesdk.testserver.server.model.DdbKeyBranchKeyIdSupplier;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMrkDiscoveryKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMrkKeyringConfig;
@@ -455,14 +458,45 @@ public final class ItemEncryptorFactory {
         .ddbClient(DynamoDbClient.builder().region(Region.of(resolveRegion())).build())
         .kmsClient(kmsClient())
         .build();
-      return AwsKmsHierarchicalKeyring
+      AwsKmsHierarchicalKeyring.Builder builder = AwsKmsHierarchicalKeyring
         .builder()
         .keyStore(keyStore)
-        .branchKeyId(awsKmsHierarchical.getBranchKeyId())
-        .ttl(Duration.ofSeconds(awsKmsHierarchical.getTtlSeconds()))
-        .build();
+        .ttl(Duration.ofSeconds(awsKmsHierarchical.getTtlSeconds()));
+      // The model sets exactly one of branchKeyId and branchKeyIdSupplier.
+      DdbKeyBranchKeyIdSupplier supplier = awsKmsHierarchical.getBranchKeyIdSupplier();
+      if (supplier != null) {
+        builder.branchKeyIdSupplier(routingSupplier(supplier));
+      } else {
+        builder.branchKeyId(awsKmsHierarchical.getBranchKeyId());
+      }
+      return builder.build();
     }
     throw new IllegalArgumentException("Keyring had no variant member set");
+  }
+
+  /**
+   * A supplier that reads the String value of {@code routeAttribute} from the item's key and maps
+   * it through {@code routes}, as the Dafny servers' {@code DdbKeyBranchKeyIdSupplier} does. A
+   * missing or non-String route attribute, or a value with no route, fails the item.
+   */
+  private static ItemBranchKeyIdSupplier routingSupplier(DdbKeyBranchKeyIdSupplier config) {
+    String routeAttribute = config.getRouteAttribute();
+    Map<String, String> routes = Map.copyOf(config.getRoutes());
+    return request -> {
+      AttributeValue route = request.attributes().get(routeAttribute);
+      if (route == null || route.s() == null) {
+        throw new IllegalArgumentException(
+          "DdbKeyBranchKeyIdSupplier: route attribute '" + routeAttribute
+            + "' is absent from the DynamoDB key or is not a String value");
+      }
+      String branchKeyId = routes.get(route.s());
+      if (branchKeyId == null) {
+        throw new IllegalArgumentException(
+          "DdbKeyBranchKeyIdSupplier: no route mapping for value '" + route.s()
+            + "' of route attribute '" + routeAttribute + "'");
+      }
+      return branchKeyId;
+    };
   }
 
   /**

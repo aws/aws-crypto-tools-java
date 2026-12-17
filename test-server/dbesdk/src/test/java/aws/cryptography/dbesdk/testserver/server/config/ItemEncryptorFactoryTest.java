@@ -9,8 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import aws.cryptography.dbesdk.testserver.server.model.AesWrappingAlg;
+import aws.cryptography.dbesdk.testserver.server.model.AwsKmsHierarchicalKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.CryptoAction;
 import aws.cryptography.dbesdk.testserver.server.model.DBEClientConfig;
+import aws.cryptography.dbesdk.testserver.server.model.DdbKeyBranchKeyIdSupplier;
 import aws.cryptography.dbesdk.testserver.server.model.Keyring;
 import aws.cryptography.dbesdk.testserver.server.model.RawAesKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.registry.DbesdkClient;
@@ -20,7 +22,10 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.BranchKeyIdRequest;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemBranchKeyIdSupplier;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.materialproviders.keyrings.AwsKmsHierarchicalKeyring;
 
 class ItemEncryptorFactoryTest {
 
@@ -52,6 +57,45 @@ class ItemEncryptorFactoryTest {
       )
       .allowedUnsignedAttributes(allowedUnsigned)
       .build();
+  }
+
+  // A hierarchical keyring configured with a branchKeyIdSupplier routes each item by the String
+  // value of routeAttribute in its key, as the Dafny Java server's buildBranchKeyIdSupplier does,
+  // and fails for a value with no route.
+  @Test
+  void aHierarchicalKeyringWithASupplierRoutesByTheKeyAttribute() {
+    Keyring modeled = Keyring
+      .builder()
+      .awsKmsHierarchical(
+        AwsKmsHierarchicalKeyringConfig
+          .builder()
+          .branchKeyIdSupplier(
+            DdbKeyBranchKeyIdSupplier
+              .builder()
+              .routeAttribute("pk")
+              .routes(Map.of("route-A", "branch-A", "route-B", "branch-B"))
+              .build()
+          )
+          .keyStoreTableName("table")
+          .logicalKeyStoreName("table")
+          .kmsKeyArn("arn:aws:kms:us-west-2:111122223333:key/example")
+          .ttlSeconds(60)
+          .build()
+      )
+      .build();
+
+    AwsKmsHierarchicalKeyring keyring =
+      (AwsKmsHierarchicalKeyring) new ItemEncryptorFactory().buildKeyring(modeled);
+    ItemBranchKeyIdSupplier supplier =
+      (ItemBranchKeyIdSupplier) keyring.branchKeyIdSupplier().orElseThrow();
+
+    assertEquals("branch-A", supplier.getBranchKeyId(request("route-A")));
+    assertEquals("branch-B", supplier.getBranchKeyId(request("route-B")));
+    assertThrowsExactly(IllegalArgumentException.class, () -> supplier.getBranchKeyId(request("route-C")));
+  }
+
+  private static BranchKeyIdRequest request(String partitionKey) {
+    return BranchKeyIdRequest.builder().attributes(Map.of("pk", AttributeValue.fromS(partitionKey))).build();
   }
 
   // Dafny gives an unlisted allowed-unsigned attribute DO_NOTHING: an item carrying it encrypts
