@@ -6724,6 +6724,20 @@
       "component": "SeRequestIdFromChain",
       "status": "TRUSTED",
       "probe": "returned a request ID whenever a cause exists; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "everyTransformRefusesARequestWithNoTableName",
+      "component": "TableNameGuard",
+      "status": "TRUSTED",
+      "probe": "dropped the GetItem input guard; failed on 'GetItem input' (and failed on the message before the change)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
+      "test": "aTransactWriteTableNameIsCheckedBeforeAnyItemsAction",
+      "component": "TableNameGuard",
+      "status": "TRUSTED",
+      "probe": "dropped the TransactWriteItems table-name pass; failed"
     }
   ]
 }

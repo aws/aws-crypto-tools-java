@@ -1,0 +1,25 @@
+# TableNameGuard (D-166)
+
+Every transform of a single-table request, input and output, and `numberOfQueries`, throws
+`NullPointerException("tableName must not be null.")` for a request with no table name, before any table lookup.
+TransactGetItems checks each item's `Get`; TransactWriteItems checks the table name of every action of every item
+before its check that each item names an action. Before this change the same requests failed through the table map's
+null-key rejection, with no message (run 2026-12-16-2 decision R1).
+
+## 1. What Dafny does (checked as D-166 asks)
+- Dafny can't express the request: `TableName` is a required member, e.g. `datatype PutItemInput` with
+  `nameonly TableName: TableArn` (MPL origin/main e22395add, `ComAmazonawsDynamodb/Model/ComAmazonawsDynamodbTypes.dfy`
+  2170-2171; `GetItemInput` 1707-1708). So no DB-ESDK error kind or message exists for it.
+- The Dafny-compiled Java converts the whole request first: `ToDafny.PutItemInput` calls
+  `ToDafny.Simple.CharacterSequence(nativeValue.tableName())` (MPL e22395add,
+  `ComAmazonawsDynamodb/runtimes/java/src/main/smithy-generated/.../dynamodb/internaldafny/ToDafny.java` 7119-7124), which
+  is `DafnySequence.asString(aString)` (smithy-dafny conversion 0.1.1, `ToDafny.java` 114-116) and throws
+  `NullPointerException` for null. That happens before any Dafny check, which is why TransactWriteItems checks table
+  names first.
+- `NullPointerException` with `"<name> must not be null."` is the SDK v2 form (`Validate.paramNotNull`, utils 2.31.48,
+  `Validate.java` 154-159).
+
+## 2. Not covered
+- BatchGetItem and BatchWriteItem key their requests by table name in a map; a null key there is not checked
+  (the SDK builders' maps hold the caller's keys; not tried).
+- TransactWriteItems output returns the response unchanged and reads no table name.

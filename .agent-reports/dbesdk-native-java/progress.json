@@ -914,6 +914,18 @@
       "status": "done",
       "updated": "2026-11-30T23:13:19Z"
     },
+    "TableNameGuard": {
+      "attempts": {},
+      "base": "b67db11c58ddd8f2870b84e24f17aadfa0271008",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/transforms/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T00:49:35Z"
+    },
     "TransactWriteDelete": {
       "attempts": {},
       "base": "9d0aaa725f55dfa7071c28cdd513ba2061b7de4c",

@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06, MPL origin/main e22395add (fetched 2026-12-17).
+- [x] 2. Smithy models: TableName is `@required` on every single-table input (Dafny types, §1).
+- [x] 3. .dfy files: `PutItemTransform.dfy` reads `input.sdkInput.TableName` as a value; `ComAmazonawsDynamodbTypes.dfy` §1.
+- [x] 4. Contracts: none beyond the required member.
+- [x] 5. Tests: `everyTransformRefusesARequestWithNoTableName`, `aTransactWriteTableNameIsCheckedBeforeAnyItemsAction`.
+- [x] 6. Spec prose: `ddb-sdk-integration.md` assumes a TableName; silent on a missing one.
+- [x] 7. Non-obvious: conversion precedes Dafny's checks (§1, TransactWriteItems order).
+- [x] 8. Non-goals: batch map keys (§2).
+- [x] 9. Spec written: TableNameGuard.md.
+- [x] 10. Source pointers: `dbesdk/.../transforms/DynamoDbEncryptionTransforms.java` `requireTableName`, `requireTableNames`.
+- [x] 11. Decisions: D-166 approved; none new.
