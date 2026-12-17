@@ -295,8 +295,8 @@ public final class CmmMaterialResolver {
   }
 
   // base first, then the version-2 contribution. The DB-ESDK's base carries table and key names,
-  // plus key values only for version 1: on encrypt when no field is SIGN_AND_INCLUDE, on decrypt
-  // for a version-1 header, which adds no version-2 entries. The version-2 map carries
+  // plus key values only for version 1: on encrypt when no field is SIGN_AND_INCLUDE, and on
+  // decrypt for a version-1 header. Neither case adds version-2 entries. The version-2 map carries
   // aws-crypto-attr.<field> and the legend, so no DB-ESDK input shares a key; Dafny's
   // StructuredEncryption checks it anyway (Operations.dfy:798,1157).
   private static Map<String, byte[]> merge(

@@ -78,7 +78,8 @@ import software.amazon.cryptography.structuredencryption.wire.PartialHeader;
  *
  * <p>Covered paths: the non-signing suite, the ECDSA P-384 signing suite (whose keys arrive as
  * MPL-decoded JCA keys), and a version-2 SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT field (which routes
- * through the Required-Encryption-Context CMM in both directions).
+ * through the Required-Encryption-Context CMM in both directions). Other tests check the requests
+ * the bridge sends, such as the context it reproduces for a version-1 header, and its failures.
  */
 class CmmMaterialResolverRoundTripTest {
 
@@ -207,6 +208,7 @@ class CmmMaterialResolverRoundTripTest {
         .forDecrypt(TABLE, authItems(encrypted, authSchema), versionOneHeader, baseContext);
 
     assertEquals(1, requests.size());
+    assertTrue(requests.get(0).reproducedEncryptionContext().isPresent());
     assertEquals(
         EncryptionContext.fromUtf8(baseContext),
         requests.get(0).reproducedEncryptionContext().get());
