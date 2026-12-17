@@ -27,6 +27,15 @@ class V2EncryptionContextTest {
   private static final byte[] BINARY = {(byte) 0xFF, (byte) 0xFF};
 
   @Test
+  void theContextCannotBeChanged() {
+    Map<String, byte[]> context =
+        V2EncryptionContext.build(
+            Arrays.asList(signInclude("str", STRING, "hello".getBytes(StandardCharsets.UTF_8))));
+
+    assertThrows(UnsupportedOperationException.class, () -> context.put("other", new byte[0]));
+  }
+
+  @Test
   void buildsAttributeEntriesWithLegendSortedByKeyUtf8() {
     List<CryptoItem> fields =
         Arrays.asList(
