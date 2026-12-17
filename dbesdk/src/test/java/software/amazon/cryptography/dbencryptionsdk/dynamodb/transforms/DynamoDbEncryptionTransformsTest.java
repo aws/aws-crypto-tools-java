@@ -18,6 +18,12 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.Update;
+import software.amazon.awssdk.services.dynamodb.model.PutItemResponse;
+import software.amazon.awssdk.services.dynamodb.model.DeleteItemResponse;
+import software.amazon.awssdk.services.dynamodb.model.DeleteItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.Delete;
+import software.amazon.awssdk.services.dynamodb.model.ConditionCheck;
 import software.amazon.awssdk.services.dynamodb.model.BatchGetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.BatchGetItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.BatchWriteItemRequest;
@@ -819,14 +825,98 @@ class DynamoDbEncryptionTransformsTest {
   }
 
   // A request with no table name fails before the table lookup; it never reads as a table with no
-  // configuration, whose items would pass through unencrypted.
+  // configuration, whose items would pass through unencrypted. The Dafny-compiled transforms fail
+  // the same way: converting a request with no TableName to Dafny throws NullPointerException.
   @Test
-  void aPutWithNoTableNameFailsInsteadOfPassingThrough() {
-    PutItemRequest put = PutItemRequest
+  void everyTransformRefusesARequestWithNoTableName() {
+    DynamoDbEncryptionTransforms client = client();
+    Map<String, AttributeValue> item = Collections.singletonMap("secret", AttributeValue.fromS("value"));
+    PutItemRequest put = PutItemRequest.builder().item(item).build();
+    GetItemRequest get = GetItemRequest.builder().key(item).build();
+    DeleteItemRequest delete = DeleteItemRequest.builder().key(item).build();
+    UpdateItemRequest update = UpdateItemRequest.builder().key(item).build();
+    QueryRequest query = QueryRequest.builder().build();
+    ScanRequest scan = ScanRequest.builder().build();
+    TransactGetItemsRequest transactGet = TransactGetItemsRequest
       .builder()
-      .item(Collections.singletonMap("secret", AttributeValue.fromS("value")))
+      .transactItems(TransactGetItem.builder().get(Get.builder().key(item).build()).build())
       .build();
-    assertThrowsExactly(NullPointerException.class, () -> client().putItemInputTransform(put));
+    Map<String, Executable> transforms = new LinkedHashMap<>();
+    transforms.put("PutItem input", () -> client.putItemInputTransform(put));
+    transforms.put("PutItem output", () -> client.putItemOutputTransform(put, PutItemResponse.builder().build()));
+    transforms.put("GetItem input", () -> client.getItemInputTransform(get));
+    transforms.put("GetItem output", () -> client.getItemOutputTransform(get, GetItemResponse.builder().build()));
+    transforms.put("DeleteItem input", () -> client.deleteItemInputTransform(delete));
+    transforms.put(
+      "DeleteItem output",
+      () -> client.deleteItemOutputTransform(delete, DeleteItemResponse.builder().build())
+    );
+    transforms.put("UpdateItem input", () -> client.updateItemInputTransform(update));
+    transforms.put(
+      "UpdateItem output",
+      () -> client.updateItemOutputTransform(update, UpdateItemResponse.builder().build())
+    );
+    transforms.put("Query input", () -> client.queryInputTransform(query));
+    transforms.put("Query output", () -> client.queryOutputTransform(query, QueryResponse.builder().build()));
+    transforms.put("numberOfQueries", () -> client.numberOfQueries(query));
+    transforms.put("Scan input", () -> client.scanInputTransform(scan));
+    transforms.put("Scan output", () -> client.scanOutputTransform(scan, ScanResponse.builder().build()));
+    transforms.put("TransactGetItems input", () -> client.transactGetItemsInputTransform(transactGet));
+    transforms.put(
+      "TransactGetItems output",
+      () -> client.transactGetItemsOutputTransform(
+        transactGet,
+        TransactGetItemsResponse.builder().responses(ItemResponse.builder().build()).build()
+      )
+    );
+    transforms.put(
+      "TransactWriteItems put",
+      () -> client.transactWriteItemsInputTransform(transactWrite(TransactWriteItem.builder().put(Put.builder().item(item).build())))
+    );
+    transforms.put(
+      "TransactWriteItems update",
+      () -> client.transactWriteItemsInputTransform(transactWrite(TransactWriteItem.builder().update(Update.builder().key(item).build())))
+    );
+    transforms.put(
+      "TransactWriteItems delete",
+      () -> client.transactWriteItemsInputTransform(transactWrite(TransactWriteItem.builder().delete(Delete.builder().key(item).build())))
+    );
+    transforms.put(
+      "TransactWriteItems condition check",
+      () -> client.transactWriteItemsInputTransform(
+        transactWrite(TransactWriteItem.builder().conditionCheck(ConditionCheck.builder().key(item).build()))
+      )
+    );
+    for (Map.Entry<String, Executable> transform : transforms.entrySet()) {
+      NullPointerException thrown = assertThrowsExactly(
+        NullPointerException.class,
+        transform.getValue(),
+        transform.getKey()
+      );
+      assertEquals("tableName must not be null.", thrown.getMessage(), transform.getKey());
+    }
+  }
+
+  // Converting the whole request to Dafny comes before Dafny's check that every item names an
+  // action, so a missing table name in a later item wins over an earlier item with no action.
+  @Test
+  void aTransactWriteTableNameIsCheckedBeforeAnyItemsAction() {
+    TransactWriteItemsRequest request = TransactWriteItemsRequest
+      .builder()
+      .transactItems(
+        TransactWriteItem.builder().build(),
+        TransactWriteItem.builder().put(Put.builder().build()).build()
+      )
+      .build();
+    NullPointerException thrown = assertThrowsExactly(
+      NullPointerException.class,
+      () -> client().transactWriteItemsInputTransform(request)
+    );
+    assertEquals("tableName must not be null.", thrown.getMessage());
+  }
+
+  private static TransactWriteItemsRequest transactWrite(TransactWriteItem.Builder item) {
+    return TransactWriteItemsRequest.builder().transactItems(item.build()).build();
   }
 
   @Test

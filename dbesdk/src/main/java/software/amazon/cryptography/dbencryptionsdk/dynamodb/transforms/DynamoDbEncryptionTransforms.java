@@ -187,10 +187,11 @@ public final class DynamoDbEncryptionTransforms {
   // --- PutItem ---------------------------------------------------------
 
   public PutItemRequest putItemInputTransform(PutItemRequest sdkInput) {
-    if (isPlainWrite(sdkInput.tableName())) {
+    String tableName = requireTableName(sdkInput.tableName());
+    if (isPlainWrite(tableName)) {
       return sdkInput;
     }
-    TableConfig table = tableConfigs.get(sdkInput.tableName());
+    TableConfig table = tableConfigs.get(tableName);
     rejectLegacyWriteParameters(
       sdkInput.hasExpected(),
       sdkInput.conditionalOperator() != null
@@ -211,7 +212,7 @@ public final class DynamoDbEncryptionTransforms {
     PutItemRequest originalInput,
     PutItemResponse sdkOutput
   ) {
-    TableConfig table = tableConfigs.get(originalInput.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (
       table == null ||
       !sdkOutput.hasAttributes() ||
@@ -229,6 +230,7 @@ public final class DynamoDbEncryptionTransforms {
   // --- GetItem ---------------------------------------------------------
 
   public GetItemRequest getItemInputTransform(GetItemRequest sdkInput) {
+    requireTableName(sdkInput.tableName());
     return sdkInput;
   }
 
@@ -236,7 +238,7 @@ public final class DynamoDbEncryptionTransforms {
     GetItemRequest originalInput,
     GetItemResponse sdkOutput
   ) {
-    TableConfig table = tableConfigs.get(originalInput.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (table == null || !sdkOutput.hasItem() || sdkOutput.item().isEmpty()) {
       return sdkOutput;
     }
@@ -252,7 +254,7 @@ public final class DynamoDbEncryptionTransforms {
   public DeleteItemRequest deleteItemInputTransform(
     DeleteItemRequest sdkInput
   ) {
-    TableConfig table = tableConfigs.get(sdkInput.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(sdkInput.tableName()));
     if (table != null) {
       rejectLegacyWriteParameters(
         sdkInput.hasExpected(),
@@ -271,7 +273,7 @@ public final class DynamoDbEncryptionTransforms {
     DeleteItemRequest originalInput,
     DeleteItemResponse sdkOutput
   ) {
-    TableConfig table = tableConfigs.get(originalInput.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (
       table == null ||
       !sdkOutput.hasAttributes() ||
@@ -332,6 +334,9 @@ public final class DynamoDbEncryptionTransforms {
   public TransactGetItemsRequest transactGetItemsInputTransform(
     TransactGetItemsRequest sdkInput
   ) {
+    for (TransactGetItem item : sdkInput.transactItems()) {
+      requireTableName(item.get().tableName());
+    }
     return sdkInput;
   }
 
@@ -355,7 +360,7 @@ public final class DynamoDbEncryptionTransforms {
     }
     List<ItemResponse> result = new ArrayList<>(encrypted.size());
     for (int i = 0; i < encrypted.size(); i++) {
-      String tableName = requested.get(i).get().tableName();
+      String tableName = requireTableName(requested.get(i).get().tableName());
       TableConfig table = tableConfigs.get(tableName);
       ItemResponse response = encrypted.get(i);
       if (
@@ -378,7 +383,7 @@ public final class DynamoDbEncryptionTransforms {
   public UpdateItemRequest updateItemInputTransform(
     UpdateItemRequest sdkInput
   ) {
-    TableConfig table = tableConfigs.get(sdkInput.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(sdkInput.tableName()));
     if (table != null) {
       if (sdkInput.hasExpected()) {
         throw UnsupportedRequestException
@@ -411,7 +416,7 @@ public final class DynamoDbEncryptionTransforms {
     UpdateItemRequest originalInput,
     UpdateItemResponse sdkOutput
   ) {
-    TableConfig table = tableConfigs.get(originalInput.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (
       table == null ||
       !sdkOutput.hasAttributes() ||
@@ -537,7 +542,12 @@ public final class DynamoDbEncryptionTransforms {
   public TransactWriteItemsRequest transactWriteItemsInputTransform(
     TransactWriteItemsRequest sdkInput
   ) {
-    // Dafny checks that every item names an action before it looks at any item's expressions.
+    // The Dafny-compiled transforms convert the whole request before any check, so a missing table
+    // name fails first. Then Dafny checks that every item names an action before it looks at any
+    // item's expressions.
+    for (TransactWriteItem item : sdkInput.transactItems()) {
+      requireTableNames(item);
+    }
     for (TransactWriteItem item : sdkInput.transactItems()) {
       if (
         item.put() == null &&
@@ -621,7 +631,8 @@ public final class DynamoDbEncryptionTransforms {
   // --- Query / Scan ----------------------------------------------------
 
   public QueryRequest queryInputTransform(QueryRequest sdkInput) {
-    if (!tableConfigs.containsKey(sdkInput.tableName())) {
+    String tableName = requireTableName(sdkInput.tableName());
+    if (!tableConfigs.containsKey(tableName)) {
       return sdkInput;
     }
     rejectLegacyReadParameters(
@@ -631,7 +642,7 @@ public final class DynamoDbEncryptionTransforms {
       sdkInput.conditionalOperator() != null
     );
     requireExpressionLengths(sdkInput.keyConditionExpression(), sdkInput.filterExpression());
-    TableConfig table = tableConfigs.get(sdkInput.tableName());
+    TableConfig table = tableConfigs.get(tableName);
     Optional<SearchInfo> search = table.search();
     if (!search.isPresent()) {
       refuseEncryptedAttribute(table, sdkInput.keyConditionExpression(), sdkInput.expressionAttributeNames());
@@ -669,13 +680,13 @@ public final class DynamoDbEncryptionTransforms {
    * @param query a query on any table
    * @return 1 to the table's maximum number of partitions; 1 when the table is not configured or
    *     has no beacons
-   * @throws NullPointerException if {@code query} is null
+   * @throws NullPointerException if {@code query} is null or names no table
    * @throws UnsupportedRequestException if the key condition is over 4096 characters or uses a
    *     value the query's values don't hold
    */
   public int numberOfQueries(QueryRequest query) {
     Objects.requireNonNull(query, "query");
-    TableConfig table = tableConfigs.get(query.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(query.tableName()));
     if (table == null || !table.search().isPresent()) {
       return 1;
     }
@@ -692,7 +703,7 @@ public final class DynamoDbEncryptionTransforms {
     QueryRequest originalInput,
     QueryResponse sdkOutput
   ) {
-    TableConfig table = tableConfigs.get(originalInput.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (table == null || !sdkOutput.hasItems() || sdkOutput.items().isEmpty()) {
       return sdkOutput;
     }
@@ -730,7 +741,8 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   public ScanRequest scanInputTransform(ScanRequest sdkInput) {
-    if (!tableConfigs.containsKey(sdkInput.tableName())) {
+    String tableName = requireTableName(sdkInput.tableName());
+    if (!tableConfigs.containsKey(tableName)) {
       return sdkInput;
     }
     rejectLegacyReadParameters(
@@ -740,7 +752,7 @@ public final class DynamoDbEncryptionTransforms {
       sdkInput.conditionalOperator() != null
     );
     requireExpressionLengths(null, sdkInput.filterExpression());
-    TableConfig table = tableConfigs.get(sdkInput.tableName());
+    TableConfig table = tableConfigs.get(tableName);
     Optional<SearchInfo> search = table.search();
     if (!search.isPresent()) {
       refuseEncryptedAttribute(table, sdkInput.filterExpression(), sdkInput.expressionAttributeNames());
@@ -769,7 +781,7 @@ public final class DynamoDbEncryptionTransforms {
     ScanRequest originalInput,
     ScanResponse sdkOutput
   ) {
-    TableConfig table = tableConfigs.get(originalInput.tableName());
+    TableConfig table = tableConfigs.get(requireTableName(originalInput.tableName()));
     if (table == null || !sdkOutput.hasItems() || sdkOutput.items().isEmpty()) {
       return sdkOutput;
     }
@@ -870,6 +882,29 @@ public final class DynamoDbEncryptionTransforms {
   }
 
   // --- shared helpers --------------------------------------------------
+
+  // Dafny can't express a request with no table name: TableName is a required member. The
+  // Dafny-compiled transforms convert the whole request to Dafny first, which throws
+  // NullPointerException for one; this fails the same way before any table lookup, so a missing
+  // name never reads as a table with no configuration.
+  private static String requireTableName(String tableName) {
+    return Objects.requireNonNull(tableName, "tableName must not be null.");
+  }
+
+  private static void requireTableNames(TransactWriteItem item) {
+    if (item.conditionCheck() != null) {
+      requireTableName(item.conditionCheck().tableName());
+    }
+    if (item.delete() != null) {
+      requireTableName(item.delete().tableName());
+    }
+    if (item.update() != null) {
+      requireTableName(item.update().tableName());
+    }
+    if (item.put() != null) {
+      requireTableName(item.put().tableName());
+    }
+  }
 
   private boolean isPlainWrite(String tableName) {
     TableConfig table = tableConfigs.get(tableName);
