@@ -3,7 +3,7 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -79,6 +79,6 @@ class ResultFilterTest {
     Map<String, AttributeValue> item =
         Collections.singletonMap("color", AttributeValue.fromS("red"));
     List<Map<String, AttributeValue>> items = Collections.singletonList(item);
-    assertTrue(ResultFilter.filterResults(version, items, null, null, null, null, 0) == items);
+    assertSame(items, ResultFilter.filterResults(version, items, null, null, null, null, 0));
   }
 }

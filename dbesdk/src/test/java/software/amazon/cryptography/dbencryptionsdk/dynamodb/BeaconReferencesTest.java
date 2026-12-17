@@ -97,19 +97,19 @@ class BeaconReferencesTest {
       this.withPassed = withPassed;
     }
 
-    public String label() {
+    String label() {
       return label;
     }
 
-    public String referrer() {
+    String referrer() {
       return referrer;
     }
 
-    public String nested() {
+    String nested() {
       return nested;
     }
 
-    public Function<StandardBeacon, BeaconConfig.Builder> withPassed() {
+    Function<StandardBeacon, BeaconConfig.Builder> withPassed() {
       return withPassed;
     }
 
@@ -226,11 +226,11 @@ class BeaconReferencesTest {
         this.passed = passed;
       }
 
-      public String field() {
+      String field() {
         return field;
       }
 
-      public StandardBeacon passed() {
+      StandardBeacon passed() {
         return passed;
       }
     }
@@ -307,23 +307,23 @@ class BeaconReferencesTest {
         this.part = part;
       }
 
-      public String field() {
+      String field() {
         return field;
       }
 
-      public Object passed() {
+      Object passed() {
         return passed;
       }
 
-      public Object listed() {
+      Object listed() {
         return listed;
       }
 
-      public String listName() {
+      String listName() {
         return listName;
       }
 
-      public CompoundBeaconConstructorPart part() {
+      CompoundBeaconConstructorPart part() {
         return part;
       }
     }

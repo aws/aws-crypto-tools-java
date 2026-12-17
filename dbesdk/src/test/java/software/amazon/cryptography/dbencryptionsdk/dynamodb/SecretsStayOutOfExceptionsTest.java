@@ -542,7 +542,7 @@ class SecretsStayOutOfExceptionsTest {
         try {
           value = method.invoke(thrown);
         } catch (IllegalAccessException | InvocationTargetException e) {
-          throw new AssertionError(method.toString(), e);
+          throw new LinkageError(method.toString(), e);
         }
         unpack(value, values);
       }

@@ -81,15 +81,15 @@ class ModelValueMethodsTest {
       this.second = second;
     }
 
-    public String label() {
+    String label() {
       return label;
     }
 
-    public Supplier<Object> first() {
+    Supplier<Object> first() {
       return first;
     }
 
-    public Supplier<Object> second() {
+    Supplier<Object> second() {
       return second;
     }
 
@@ -136,19 +136,19 @@ class ModelValueMethodsTest {
       this.printsAlike = printsAlike;
     }
 
-    public String label() {
+    String label() {
       return label;
     }
 
-    public Supplier<Object> fixture() {
+    Supplier<Object> fixture() {
       return fixture;
     }
 
-    public Supplier<Object> changed() {
+    Supplier<Object> changed() {
       return changed;
     }
 
-    public boolean printsAlike() {
+    boolean printsAlike() {
       return printsAlike;
     }
 
@@ -959,11 +959,11 @@ class ModelValueMethodsTest {
         this.component = component;
       }
 
-      public Object value() {
+      Object value() {
         return value;
       }
 
-      public String component() {
+      String component() {
         return component;
       }
     }
