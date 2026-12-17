@@ -6745,6 +6745,48 @@
       "component": "PluginSetSel",
       "status": "TRUSTED",
       "probe": "returned a checkedMap (modifiable) instead of unmodifiableMap; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/FloatCompareTest.java",
+      "test": "ordersByMagnitudeNotLexically, equalValuesCompareEqualAcrossForms, negativeIsLessThanPositiveAndMoreNegativeIsLess, signedAndExponentialZerosAreEqual",
+      "component": "NumberHelpersInternal",
+      "status": "TRUSTED",
+      "probe": "compareFloat replaced by signum(String.compareTo); all four failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/FloatCompareTest.java",
+      "test": "negativeIsLessThanPositiveAndMoreNegativeIsLess",
+      "component": "NumberHelpersInternal",
+      "status": "TRUSTED",
+      "probe": "two negatives compared without swapping the magnitudes; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/NumberNormalizerTest.java",
+      "test": "keepsSignExceptForZero",
+      "component": "NumberHelpersInternal",
+      "status": "TRUSTED",
+      "probe": "\"-\" kept on a zero result; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/NumberNormalizerTest.java",
+      "test": "foldsExponentIntoDecimalPoint",
+      "component": "NumberHelpersInternal",
+      "status": "TRUSTED",
+      "probe": "positive exponent dropped from the point position; failed. Also: \"0.\" + value without the leading zeros; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/NumberNormalizerTest.java",
+      "test": "normalizesToCanonicalDecimal, keepsSignExceptForZero",
+      "component": "NumberHelpersInternal",
+      "status": "TRUSTED",
+      "probe": "decimal point dropped from a mid-number position; both failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/NumberNormalizerTest.java",
+      "test": "rejectsNonDigitCharacter, rejectsEmptyString, rejectsMoreThan38SignificantDigits",
+      "component": "NumberHelpersInternal",
+      "status": "TRUSTED",
+      "probe": "moved from dynamodb/NumberNormalizerTest.java unchanged; earlier probes (OneErrorFormat, WrappedMessages) carry over"
     }
   ]
 }

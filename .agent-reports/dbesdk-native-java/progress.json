@@ -739,6 +739,19 @@
       "status": "done",
       "updated": "2026-12-16T21:46:27Z"
     },
+    "NumberHelpersInternal": {
+      "attempts": {},
+      "base": "048e14d5bdcb980ce4902d65ff11f36b433bde24",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/NumberNormalizerTest.java",
+        "dbesdk/src/test/java/**/FloatCompareTest.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-17T19:12:44Z"
+    },
     "OneErrorFormat": {
       "attempts": {},
       "base": "bf1e8c6ea263a7d338913b3c2791192d8c8de7fb",
