@@ -8,7 +8,7 @@ jobs:
   # Every source file must start with the header in .github/not-grep.toml.
   license-headers:
     name: License headers
-    runs-on: ubuntu-latest
+    runs-on: &codebuild-linux codebuild-CryptoToolsCI-linux-aws-crypto-tools-java-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       contents: read
     steps:

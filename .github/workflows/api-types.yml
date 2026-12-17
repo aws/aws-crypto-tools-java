@@ -21,7 +21,7 @@ defaults:
 jobs:
   api-types:
     name: API types
-    runs-on: ubuntu-latest
+    runs-on: &codebuild-linux codebuild-CryptoToolsCI-linux-aws-crypto-tools-java-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       contents: read
       # The resolve script reads the pull request's description.
