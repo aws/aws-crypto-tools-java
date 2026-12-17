@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1, 2026-12-16-1, 2026-12-16-2, 2026-12-16-3, 2026-12-17-1 and 2026-12-17-2)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1, 2026-12-16-1, 2026-12-16-2, 2026-12-16-3, 2026-12-17-1, 2026-12-17-2 and 2026-12-17-4)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -41,36 +41,49 @@ Update it at the end of every run (done items out, new decisions in).
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
 ## Read first
-`blocked.md` has no open entry. Run 2026-12-17-2 recorded T1-T6 as D-171..D-176, merged origin/main f077e1ea (#32 prefix
-search examples, #39 smithy-conformance scripts; one example conflict, main's side taken), and built T1 (NumberHelpersInternal),
-T2 (StructureOutputEquality), the overlap check (ContextOverlapInternal: also a version-1 header no longer adds the
-SIGN_AND_INCLUDE context, as Dafny), SmallLeftovers and D-156 (StrictUtf8KeyIds). Nothing was pushed (the assignment said
-not to); the operator pushes after reading `runs/2026-12-17-2.md`. All 67 example files compile.
-Two proposals wait: `planning/unsupported-features-proposal.md` and `planning/remaining-cdd-phases-proposal.md`.
-Layout: `sel/`, `dbesdk/`, `mpl/` all on build-logic's plugin (javac 21 `--release 8` with Error Prone, tests on 8,
-`spotlessCheck` in `build`); `dbesdk/examples` compile `--release 17`, outside spotless and Error Prone (D-174); test servers
-on JDK 21. Before committing sel or dbesdk code, run `./gradlew -p <module> spotlessApply`. Run `loop_state.py set-status`
-with `JAVA_HOME` and `PATH` on JDK 21 (HF-15).
-Local checks: `./gradlew -p dbesdk build` (includes the examples), `./gradlew -p sel build` (the done-check does not run
-it, HF-21), `./gradlew -p mpl test` (27 min; only when `mpl/` changed), the test server as below.
+`blocked.md` has no open entry. Run 2026-12-17-4 (report `runs/2026-12-17-4.md`) recorded D-184, finished
+CoverGapReview (6 parity fixes from a whole-file review, O-044 opened), closed the 11 stale entries as superseded
+(D-182), declared every catalog feature except `legacy-ddbec` (D-177, D-178, D-184; the hierarchical keyring now takes
+the modeled branch key ID supplier), and added the Phase 2 tests (Phase2LocalCorrectness). Pushed to 126ec702 and
+later; see the report for the final tip.
+**The conformance workflow cannot run any row** until the operator fixes commons: its `server-config.json` points the
+Dafny `java`, `rust` and `net` entries at the deleted DB-ESDK branch `huaye/dbesdk-test-server-edk-description`, and
+DB-ESDK main's server configs lack `edk-description` (runs 50170208405, 50177774792). No row of `raw-rsa`,
+`required-encryption-context-cmm`, the KMS features, `searchable-encryption` or `beacon-partitions` has run against the
+native server yet. Once it runs, triage failures by feature (Dafny wins), undeclare a feature whose rows still fail
+for a library reason after the retry limit.
+Local test server checks in the sandbox: set `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` to an empty file and
+`AWS_REGION=us-west-2` (HF-23).
+`ConformanceLanguagesInput` is in progress with no net change (a workflow input, reverted: the reusable workflow's
+materialize step ignores `languages`); the operator may drop the entry.
 
 ## Build next, in this order (one component per session when each is large; stop between components)
-1. Whatever the operator answers in run 2026-12-17-2's decision list (U1-U4, P1, B1, K1).
-2. A full-module `./gradlew -p mpl pitest` with the final files (about 30+ minutes), to confirm main's mutation job
-   (not run in 2026-12-17-1 or 2026-12-17-2).
-3. Small, when next touching the files: one strict-UTF-8 helper if a fourth caller appears (three call sites now,
-   messages differ); the double header parse in `CmmMaterialResolver.forDecrypt` (review ContextOverlapInternal-2);
-   the partition ID and logical key store name encodes (StrictUtf8KeyIds §3).
+1. Watch the conformance workflow once commons is fixed; triage per feature (assignment step 3 and 4).
+2. Phase 3 (D-181): the whole-surface review of the public API and examples against api-conventions section 7.
+   `scripts/smithy-conformance` covers only `mpl` in `config.toml` and needs Python 3.11 (this host has 3.7); it
+   checks that Java matches the Smithy shape, which constraint 2 rules out for sel and dbesdk, so use it at most as a
+   coverage list. Write findings as rule-14 proposals; open items from CoverGapReview reviews to fold in: the public
+   `internal` types in `StructuredEncryptionClient` signatures (Terminal, AuthItem, AuthenticateAction), nullable
+   returns (`PartiqlStatement`), `ConstantTime` vs `MessageDigest.isEqual`, `PlaintextOverride` constant Javadoc.
+3. Phase 4: benchmarks per `dbesdk-benchmark-methodology.md` (not started).
+4. Phase 5 cleanup, then Phase 6 Duvet (not started).
+5. Phase 7: Javadoc on public sel/dbesdk API (count with `-Xdoclint`), error messages, non-ASCII comments.
+6. Whole-tree verification and the full `./gradlew -p mpl pitest` (not run since 2026-12-16; mpl unchanged this run).
+7. Small, when next touching the files: one strict-UTF-8 helper if a fourth caller appears; the double header parse in
+   `CmmMaterialResolver.forDecrypt`; the partition ID and logical key store name encodes (StrictUtf8KeyIds section 3).
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-17-2's list: U1-U4 (the unsupported-features proposal), P1 (the CDD phases proposal), B1 (the 11 stale
-  progress entries left; MplErrorMetadata closed), K1 (the non-UTF-8 branch key ID kind).
+- O-044 (new, run 2026-12-17-4): Dafny main's `GetNumber` misparses multi-digit list indexes; native parses correctly.
 - Still the operator's as edits: the footer spec (D-085), and whether to raise the missing share-chain spec text with the
   DB-ESDK owners (D-061).
-- Declaring `beacon-partitions` with `searchable-encryption` (O-032): rows they gate are in run 2026-12-14-2 (12 and 81).
 
 ## Only the operator can do
-- Push run 2026-12-17-2's local commits (`push-branch.sh`, see that report's Actions).
+- Commons: point the `java`, `rust`, `net` entries of `dbesdk/test-server/config/server-config.json` (on
+  `dbesdk-native-java-unverified`) at a DB-ESDK ref that exists and declares `edk-description` (restore
+  `huaye/dbesdk-test-server-edk-description`, or merge `edk-description` into DB-ESDK main's three server
+  feature-configs and point them at `main`). Until then no conformance row runs.
+- Delete the scratch branches `r4-cover-review-scratch` and `r4-cover-review2-scratch` (never pushed; `git branch -D`
+  is denied to the agent).
 - Commons: in `materials/RawRsaKeyringInteropTests.java` add `FeatureGate.require(Set.of("raw-rsa"), pair);` before lines 93 and 110; add `edk-description` to main's `config/feature-set.json` (it is on commons `dbesdk-native-java-unverified`, 9f7c2ad7).
 - Commons: add `multi: MultiKeyStore` to the test-server model's `BeaconKeySource` (exact text in run 2026-12-14-1's
   "Actions"), so the native server can serve the multi-tenant key source.

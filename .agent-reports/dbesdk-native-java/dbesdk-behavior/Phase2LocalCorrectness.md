@@ -16,7 +16,7 @@ Tests only, no library change: properties the shared suite cannot observe (dbesd
 - Round trip and storage form (`DynamoToStruct.dfy`, `Crypt.dfy`, ddb-attribute-serialization.md):
   `DynamoDbItemEncryptorPropertyTest` over 200 generated items (0 to 8 attributes plus the partition key; S, N, B,
   BOOL, NULL, lists and maps; every crypto action): decrypt returns the item; an ENCRYPT_AND_SIGN attribute is a binary
-  of the 2-byte original type ID, ciphertext and a 16-byte tag, whose ciphertext differs from a non-empty plaintext;
+  of the 2-byte original type ID, ciphertext and a 16-byte tag, whose ciphertext differs from a plaintext of 16 bytes or more (a shorter one can match by chance);
   other attributes are stored unchanged; the encrypted item has exactly the item's names plus `aws_dbe_head` and
   `aws_dbe_foot`. Numbers are generated in canonical form only: an ENCRYPT_AND_SIGN number comes back normalized
   (NormalizeNumber.dfy) while other actions pass the original through, so a non-canonical number would not round trip
