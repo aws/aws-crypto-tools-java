@@ -3,7 +3,6 @@
 package software.amazon.cryptography.structuredencryption;
 
 import java.util.Map;
-import java.util.Objects;
 import software.amazon.cryptography.structuredencryption.internal.ParsedHeader;
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
@@ -38,25 +37,6 @@ public final class MapStructureOutput {
 
   public ParsedHeader parsedHeader() {
     return parsedHeader;
-  }
-
-  @Override
-  public boolean equals(Object other) {
-    if (this == other) {
-      return true;
-    }
-    if (!(other instanceof MapStructureOutput)) {
-      return false;
-    }
-    MapStructureOutput that = (MapStructureOutput) other;
-    return Objects.equals(structure, that.structure)
-        && Objects.equals(cryptoSchema, that.cryptoSchema)
-        && Objects.equals(parsedHeader, that.parsedHeader);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(structure, cryptoSchema, parsedHeader);
   }
 
   @Override
