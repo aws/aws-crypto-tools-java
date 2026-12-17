@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +68,8 @@ class ImmutableCopiesTest {
     source.add("d");
     assertEquals(Arrays.asList("c", "a", "b"), new ArrayList<>(set));
     assertThrowsExactly(UnsupportedOperationException.class, () -> set.add("d"));
-    assertThrowsExactly(UnsupportedOperationException.class, () -> set.iterator().remove());
+    Iterator<String> iterator = set.iterator();
+    iterator.next();
+    assertThrowsExactly(UnsupportedOperationException.class, iterator::remove);
   }
 }
