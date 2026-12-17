@@ -926,8 +926,8 @@
       "paths": [
         "dbesdk/src/test/java/**/transforms/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-17T01:16:27Z"
+      "status": "done",
+      "updated": "2026-12-17T01:22:58Z"
     },
     "TransactWriteDelete": {
       "attempts": {},

@@ -5,8 +5,9 @@ Every transform of a single-table request, input and output, and `numberOfQuerie
 TransactGetItems checks each item's `Get`, on output before it reads the response; BatchGetItem and BatchWriteItem, input and output, check every key of `requestItems` (the
 SDK's copy of the map keeps a null key; review 2). TransactWriteItems checks the table name of every action of every item
 before its check that each item names an action, and on output (which otherwise returns the response unchanged)
-checks them too, as the Dafny-compiled output transform converts the original request (review 3). Before this change the same requests failed through the table map's
-null-key rejection, with no message (run 2026-12-16-2 decision R1).
+checks them too, as the Dafny-compiled output transform converts the original request (review 3). Before this change most of these requests failed through the table map's
+null-key rejection, with no message, and the GetItem, BatchGetItem, TransactGetItems input and TransactWriteItems output
+transforms passed them through (run 2026-12-16-2 decision R1).
 
 ## 1. What Dafny does (checked as D-166 asks)
 - Dafny can't express the request: `TableName` is a required member, e.g. `datatype PutItemInput` with
