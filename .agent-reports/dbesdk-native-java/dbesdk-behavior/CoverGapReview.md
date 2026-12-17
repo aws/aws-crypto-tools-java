@@ -41,3 +41,18 @@ failing test first.
 
 ## 2. Non-goals
 Files already named in a substantive done review; the searchable-encryption feature declaration (O-032).
+
+## 3. Review results and fixes (run 2026-12-17-4)
+Review 1 (files of §0) had 5 blocking findings, review 2 (§0b) 1. Fixed, each with a failing test first:
+- `TerminalLocation`: a list index of 2^63 or more is compared unsigned, so it is past the end (TermLoc.dfy
+  `GetTerminal` compares in uint64) (`TerminalLocationTest.listIndexAtOrAbove2To63IsEmpty`).
+- `TerminalLocation`/`ExpressionEvaluator`: a filter's nested map key falls back to its expression attribute name, the
+  root key does not (TermLoc.dfy 144-146, FilterExpr.dfy 1086) (`nestedMapKeyResolvesThroughExpressionAttributeNames`,
+  `ExpressionEvaluatorTest.nestedIndirectNameResolvesThroughNamesMap`).
+- `PartiqlStatement`: a table name is checked for length 3..255 only (MPL `ComAmazonawsDynamodbTypes.dfy` 2586
+  `IsValid_TableName`) (`PartiqlStatementTest`).
+- `Canonize.makeLegend`: more than 65535 signed fields fail with `ValidationException` "Legend Too Long." (Header.dfy
+  `MakeLegend2`) (`CanonizeTest.makeLegendAcceptsAtMost65535SignedFields`).
+- `Terminal`: a type ID that is not 2 bytes fails with `ValidationException` (StructuredEncryption.smithy
+  `TerminalTypeId`, `@length(min: 2, max: 2)`) (`StructuredEncryptionClientTest.aTerminalTypeIdThatIsNotTwoBytesIsRejected`).
+Recorded, not changed: Dafny main's `GetNumber` digit regression (O-044, open; the native parse stays correct).

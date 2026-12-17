@@ -35,7 +35,13 @@ A location is a field name optionally followed by segments:
 - `.name` → `Map("name")` — a lookup into a Structured Data **Map**.
 - `[n]` → `List(n)` — an index into a Structured Data **List**; `n` is an unsigned decimal
   parsed by `GetNumber`, which **fails if it exceeds ~2^60** (`0xfff_ffff_ffff_ffff`) or
-  contains a non-digit, and a `[` segment must end with `]` (`GetSelector`).
+  contains a non-digit, and a `[` segment must end with `]` (`GetSelector`). An empty `[]` is index 0.
+  **Regression on Dafny main (read 2026-12-17 at b2ae6f06):** since #1872 (eb7679afa, first in v3.9.0)
+  `GetNumber` reads `s[0]` at every step instead of `s[pos]`, so every digit is the first one: `[12]` and
+  `[10]` are index 11, `[1x]` is 11 with no error, `[x1]` fails. Before #1872 it recursed on `s[1..]`
+  (correct). The native port parses the index correctly; whether to copy the regression is open (O-044).
+  The bound check runs before each digit, so an accepted index can be 2^63 or more; navigation compares it
+  as uint64 (past the end of every list).
 - `FindStartOfNext` splits on the first `.` or `[`. An empty location string fails
   (`"Path specification must not be empty."`).
 

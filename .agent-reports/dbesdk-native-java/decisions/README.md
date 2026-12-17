@@ -68,6 +68,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | O-041 | `CompoundBeaconConstructorPart` keeps `encryptedPart()`/`signedPart()`, no `type()` | approved (2026-12-03) |
 | O-042 | `StandardBeacon` keeps its `VirtualField`; `BeaconConfig.build()` checks it equals the listed one | approved (2026-12-03) |
 | O-043 | Object check skips a standard beacon name listed twice and a constructor part whose own encrypted part's beacon is unlisted | approved (2026-12-03) |
+| O-044 | Dafny main misparses multi-digit list indexes in beacon locations (`GetNumber`, #1872) | open |
 | D-015 | Keep the name `CustomComponentException` (covers every caller-supplied component in 4D) | approved (2026-11-30) |
 | D-016 | One error format: only `dynamodb.exceptions` classes leave the DB-ESDK; the four module-specific exception types go | approved (2026-12-03) |
 | D-017 | A custom component's own failed check: MPL `VerificationFailedException` -> DB-ESDK `VerificationFailedException` | approved (2026-12-03) |

@@ -298,7 +298,14 @@
       "updated": "2026-12-16T21:32:43Z"
     },
     "CoverGapReview": {
-      "attempts": {},
+      "attempts": {
+        "review:ByteWriter legend length truncated": 1,
+        "review:PartiqlStatement table name charset": 1,
+        "review:Terminal typeId length unchecked": 1,
+        "review:TerminalLocation GetNumber digit quirk unrecorded": 1,
+        "review:TerminalLocation ignores expression attribute names": 1,
+        "review:TerminalLocation parseIndex wraps past 2^63": 1
+      },
       "base": "6a86fd76ead01f5e74c7092f42aae621dccd6911",
       "features": [
         "structured-encryption",
@@ -308,7 +315,7 @@
         "nothing/matches/**"
       ],
       "status": "in-progress",
-      "updated": "2026-12-17T22:15:41Z"
+      "updated": "2026-12-17T22:42:07Z"
     },
     "CustomComponentErrors": {
       "attempts": {},

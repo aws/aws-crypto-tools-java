@@ -99,3 +99,7 @@ dereferences it first. Source: dbesdk-behavior/TableNameGuard.md; MPL `ComAmazon
 A version-1 header whose legend still marks a field `c` decrypts with the caller's encryption context alone; Dafny never
 checks that the version matches the legend on decrypt (`head.version == 2` guard, Operations.dfy 1144). The native
 resolver added the entries for any version until run 2026-12-17-2. Source: dbesdk-behavior/ContextOverlapInternal.md.
+
+## 2026-12-17 | Dafny DB-ESDK v3.9+ misparses multi-digit list indexes in beacon locations
+`TermLoc.dfy` `GetNumber` reads `s[0]` at every step since #1872 (eb7679afa), so `a[12]` is element 11. Found by the
+CoverGapReview independent review; open as O-044. Source: DB-ESDK origin/main b2ae6f06 TermLoc.dfy 206-221.
