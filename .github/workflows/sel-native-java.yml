@@ -28,7 +28,8 @@ jobs:
     runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
-      # duvet publishes no prebuilt binary; the runner has cargo preinstalled.
+      # duvet publishes no prebuilt binary, so cargo builds it.
+      - uses: dtolnay/rust-toolchain@stable
       - name: Install duvet
         run: cargo +stable install duvet
       - name: Duvet report
