@@ -936,14 +936,16 @@ class DynamoDbEncryptionTransformsTest {
         TransactWriteItemsResponse.builder().build()
       )
     );
+    // The transforms check the delete before the put, so a check of the first action alone misses
+    // the put's missing name.
     transforms.put(
       "TransactWriteItems, second action of an item",
       () -> client.transactWriteItemsInputTransform(
         transactWrite(
           TransactWriteItem
             .builder()
-            .put(Put.builder().tableName(TABLE).item(item).build())
-            .delete(Delete.builder().key(item).build())
+            .delete(Delete.builder().tableName(TABLE).key(item).build())
+            .put(Put.builder().item(item).build())
         )
       )
     );
