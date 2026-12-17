@@ -29,8 +29,8 @@ import java.util.stream.Collectors;
  * <p>A public structure is any other public class that callers build, such as EncryptionContext.
  * Its ways are its public constructors, its static factories, its builder's setters, and its
  * withers: instance methods that return a new copy of the class, such as {@code with(key,
- * value)}. Enums, exceptions, builders, and classes in an {@code internal} package are not
- * structures.
+ * value)}. A public enum is a structure too, with its constants as its values. Exceptions,
+ * builders, and classes in an {@code internal} package are not structures.
  *
  * <p>Overloads of one name are one way. The way's overloads list holds one label per overload
  * that takes parameters: the parameters' simple type names, such as {@code String} or {@code
@@ -80,12 +80,20 @@ public final class ApiSurface {
     final String type;
     final List<Way> ways;
 
+    /** An enum's constants, such as ErrorKind's; empty for any other type. */
+    final List<String> values;
+
     Api(String id, String group, String name, String type, List<Way> ways) {
+      this(id, group, name, type, ways, new ArrayList<>());
+    }
+
+    Api(String id, String group, String name, String type, List<Way> ways, List<String> values) {
       this.id = id;
       this.group = group;
       this.name = name;
       this.type = type;
       this.ways = ways;
+      this.values = values;
     }
   }
 
@@ -140,12 +148,24 @@ public final class ApiSurface {
     }
     // After the loop above, so an operation's input stays in the Client group.
     for (Class<?> type : classes) {
-      if (isStructure(type) && !apis.containsKey(id(type))) {
-        Api structure = buildable(type, STRUCTURES);
-        structure.ways.addAll(withers(type));
-        if (!structure.ways.isEmpty()) {
-          add(apis, structure);
+      if (!isStructure(type) || apis.containsKey(id(type))) {
+        continue;
+      }
+      if (type.isEnum()) {
+        List<String> values = new ArrayList<>();
+        for (Object constant : type.getEnumConstants()) {
+          values.add(((Enum<?>) constant).name());
         }
+        add(
+            apis,
+            new Api(
+                id(type), STRUCTURES, name(type), type.getCanonicalName(), new ArrayList<>(), values));
+        continue;
+      }
+      Api structure = buildable(type, STRUCTURES);
+      structure.ways.addAll(withers(type));
+      if (!structure.ways.isEmpty()) {
+        add(apis, structure);
       }
     }
     return new Surface(library, new ArrayList<>(apis.values()));
@@ -153,7 +173,6 @@ public final class ApiSurface {
 
   private static boolean isStructure(Class<?> type) {
     return isPublicConcreteClass(type)
-        && !type.isEnum()
         && !Throwable.class.isAssignableFrom(type)
         && !type.getSimpleName().equals("Builder")
         && !type.getName().contains(".internal.");

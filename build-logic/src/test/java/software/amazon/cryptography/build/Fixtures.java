@@ -92,7 +92,7 @@ final class Fixtures {
     }
   }
 
-  // Not structures: an enum and an exception.
+  // A structure with values, and an exception, which is not a structure.
   public enum Kind {
     ONE
   }
