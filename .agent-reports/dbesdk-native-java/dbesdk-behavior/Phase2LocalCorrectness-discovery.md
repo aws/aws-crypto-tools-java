@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06, StructuredEncryption `Crypt.dfy`, `Header.dfy`; DynamoDbEncryption `DynamoToStruct.dfy`.
+- [x] 2. Smithy models: none changed.
+- [x] 3. .dfy files: as above.
+- [x] 4. Contracts: §1.
+- [x] 5. Tests: the two classes in §1, each probed.
+- [x] 6. Spec prose: none new.
+- [x] 7. Non-obvious: an empty plaintext has an empty ciphertext body, so the inequality check applies only to non-empty values.
+- [x] 8. Non-goals: §2.
+- [x] 9. Spec written: Phase2LocalCorrectness.md.
+- [x] 10. Source pointers: §1.
+- [x] 11. Decisions: D-181 (CDD order).

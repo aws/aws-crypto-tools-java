@@ -920,6 +920,20 @@
       "status": "done",
       "updated": "2026-12-14T19:50:57Z"
     },
+    "Phase2LocalCorrectness": {
+      "attempts": {},
+      "base": "126ec70201d635fb88cbb919cce5afc802341471",
+      "features": [
+        "structured-encryption",
+        "raw-aes"
+      ],
+      "paths": [
+        "sel/src/test/java/**/StructuredEncryptionConcurrencyTest.java",
+        "dbesdk/src/test/java/**/DynamoDbItemEncryptorPropertyTest.java"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T23:08:07Z"
+    },
     "PluginSetDbesdk": {
       "attempts": {},
       "base": "5de03c2c93f5025211a833ad048f77a7399a8e2e",
