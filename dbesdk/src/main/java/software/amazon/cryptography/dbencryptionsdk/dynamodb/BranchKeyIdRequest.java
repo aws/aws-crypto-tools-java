@@ -80,6 +80,8 @@ public final class BranchKeyIdRequest {
     }
 
     /**
+     * Builds the {@code BranchKeyIdRequest}.
+     *
      * @throws NullPointerException if {@code attributes} is unset
      */
     public BranchKeyIdRequest build() {

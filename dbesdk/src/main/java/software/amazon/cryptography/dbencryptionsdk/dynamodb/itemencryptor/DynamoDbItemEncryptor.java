@@ -127,6 +127,8 @@ public final class DynamoDbItemEncryptor {
     }
 
     /**
+     * Builds the {@code DynamoDbItemEncryptor}.
+     *
      * @throws NullPointerException if the logical table name or schema is unset
      * @throws InvalidConfigurationException if both or neither of a keyring and a CMM are set, or
      *     the schema gives an attribute an action the item encryptor rejects

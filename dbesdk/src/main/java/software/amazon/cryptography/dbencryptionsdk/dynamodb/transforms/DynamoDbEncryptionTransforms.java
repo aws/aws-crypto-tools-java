@@ -197,7 +197,7 @@ public final class DynamoDbEncryptionTransforms {
       return sdkOutput;
     }
     Map<String, AttributeValue> plaintext =
-        removeBeacons(table, table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
+        removeBeacons(table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
 
@@ -215,7 +215,7 @@ public final class DynamoDbEncryptionTransforms {
       return sdkOutput;
     }
     Map<String, AttributeValue> plaintext =
-        removeBeacons(table, table.itemCryptor().decryptItem(sdkOutput.item()).item());
+        removeBeacons(table.itemCryptor().decryptItem(sdkOutput.item()).item());
     return sdkOutput.toBuilder().item(plaintext).build();
   }
 
@@ -238,7 +238,7 @@ public final class DynamoDbEncryptionTransforms {
       return sdkOutput;
     }
     Map<String, AttributeValue> plaintext =
-        removeBeacons(table, table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
+        removeBeacons(table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
 
@@ -268,7 +268,6 @@ public final class DynamoDbEncryptionTransforms {
                 for (int i = 0; i < items.size(); i++) {
                   decrypted.add(
                       removeBeacons(
-                          table,
                           decryptAt(table, items.get(i), i, "BatchGetItem", tableName).item()));
                 }
                 result.put(tableName, decrypted);
@@ -312,8 +311,7 @@ public final class DynamoDbEncryptionTransforms {
         result.add(response);
       } else {
         Map<String, AttributeValue> plaintext =
-            removeBeacons(
-                table, decryptAt(table, response.item(), i, "TransactGetItems", null).item());
+            removeBeacons(decryptAt(table, response.item(), i, "TransactGetItems", null).item());
         result.add(ItemResponse.builder().item(plaintext).build());
       }
     }
@@ -368,7 +366,7 @@ public final class DynamoDbEncryptionTransforms {
       return sdkOutput;
     }
     Map<String, AttributeValue> plaintext =
-        removeBeacons(table, table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
+        removeBeacons(table.itemCryptor().decryptItem(sdkOutput.attributes()).item());
     return sdkOutput.toBuilder().attributes(plaintext).build();
   }
 
@@ -886,8 +884,7 @@ public final class DynamoDbEncryptionTransforms {
       TableConfig table, List<Map<String, AttributeValue>> items, String operation) {
     List<Map<String, AttributeValue>> decrypted = new ArrayList<>(items.size());
     for (int i = 0; i < items.size(); i++) {
-      decrypted.add(
-          removeBeacons(table, decryptAt(table, items.get(i), i, operation, null).item()));
+      decrypted.add(removeBeacons(decryptAt(table, items.get(i), i, operation, null).item()));
     }
     return decrypted;
   }
@@ -943,7 +940,7 @@ public final class DynamoDbEncryptionTransforms {
     List<Map<String, AttributeValue>> filtered = search.filterResults(originalContext, decrypted);
     List<Map<String, AttributeValue>> trimmed = new ArrayList<>(filtered.size());
     for (Map<String, AttributeValue> item : filtered) {
-      trimmed.add(removeBeacons(table, item));
+      trimmed.add(removeBeacons(item));
     }
     return trimmed;
   }
@@ -1038,8 +1035,7 @@ public final class DynamoDbEncryptionTransforms {
   // prefix, leaving the rest unchanged (Dafny RemoveBeacons/DoRemoveBeacons).
   // Search-independent: a decrypted item still carries any stored beacon
   // attributes, which the caller must not see.
-  private static Map<String, AttributeValue> removeBeacons(
-      TableConfig table, Map<String, AttributeValue> item) {
+  private static Map<String, AttributeValue> removeBeacons(Map<String, AttributeValue> item) {
     Map<String, AttributeValue> out = new LinkedHashMap<>();
     for (Map.Entry<String, AttributeValue> entry : item.entrySet()) {
       if (!entry.getKey().startsWith(BEACON_PREFIX)) {
@@ -1084,6 +1080,8 @@ public final class DynamoDbEncryptionTransforms {
     }
 
     /**
+     * Builds the transforms.
+     *
      * @throws InvalidConfigurationException if {@code tableConfigs} was never set, if two
      *     configurations name the same table or the same logical table name, if a table's beacon
      *     configuration doesn't fit its schema, or if a table's schema or keyring and CMM choice is

@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
@@ -51,46 +50,16 @@ final class QueryBeaconizer {
       this.forContains = forContains;
     }
 
-    public Optional<Beacon> beacon() {
+    Optional<Beacon> beacon() {
       return beacon;
     }
 
-    public boolean forEquality() {
+    boolean forEquality() {
       return forEquality;
     }
 
-    public boolean forContains() {
+    boolean forContains() {
       return forContains;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof EqualityBeacon)) {
-        return false;
-      }
-      EqualityBeacon that = (EqualityBeacon) other;
-      return Objects.equals(beacon, that.beacon)
-          && forEquality == that.forEquality
-          && forContains == that.forContains;
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(beacon, forEquality, forContains);
-    }
-
-    @Override
-    public String toString() {
-      return "EqualityBeacon[beacon="
-          + beacon
-          + ", forEquality="
-          + forEquality
-          + ", forContains="
-          + forContains
-          + "]";
     }
 
     static EqualityBeacon none() {
@@ -121,36 +90,6 @@ final class QueryBeaconizer {
 
     public Map<String, String> names() {
       return names;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof ParsedContext)) {
-        return false;
-      }
-      ParsedContext that = (ParsedContext) other;
-      return Objects.equals(expression, that.expression)
-          && Objects.equals(values, that.values)
-          && Objects.equals(names, that.names);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(expression, values, names);
-    }
-
-    @Override
-    public String toString() {
-      return "ParsedContext[expression="
-          + expression
-          + ", values="
-          + values
-          + ", names="
-          + names
-          + "]";
     }
   }
 
@@ -364,7 +303,6 @@ final class QueryBeaconizer {
       return getBetweenBeacon(
           b,
           expression.get(position - 2),
-          expression.get(position - 1),
           expression.get(position),
           expression.get(position + 2),
           names,
@@ -379,7 +317,6 @@ final class QueryBeaconizer {
       return getBetweenBeacon(
           b,
           expression.get(position - 4),
-          expression.get(position - 3),
           expression.get(position - 2),
           expression.get(position),
           names,
@@ -418,7 +355,6 @@ final class QueryBeaconizer {
   private static EqualityBeacon getBetweenBeacon(
       BeaconVersion b,
       Token t,
-      Token operation,
       Token leftValue,
       Token rightValue,
       Map<String, String> names,

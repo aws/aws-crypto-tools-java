@@ -148,7 +148,7 @@ public abstract class VirtualTransform {
 
     @Override
     public int hashCode() {
-      return Objects.hash(literal);
+      return Objects.hashCode(literal);
     }
 
     @Override
@@ -183,7 +183,7 @@ public abstract class VirtualTransform {
 
     @Override
     public int hashCode() {
-      return Objects.hash(length);
+      return Integer.hashCode(length);
     }
 
     @Override
@@ -218,7 +218,7 @@ public abstract class VirtualTransform {
 
     @Override
     public int hashCode() {
-      return Objects.hash(length);
+      return Integer.hashCode(length);
     }
 
     @Override

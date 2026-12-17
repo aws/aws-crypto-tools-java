@@ -181,6 +181,8 @@ public final class ParsedHeader {
     }
 
     /**
+     * Builds the {@code ParsedHeader}.
+     *
      * @throws NullPointerException if a field is unset
      */
     public ParsedHeader build() {

@@ -97,6 +97,8 @@ public final class VirtualPart {
     }
 
     /**
+     * Builds the {@code VirtualPart}.
+     *
      * @throws InvalidConfigurationException if the location is unset or empty, or the
      *     transformations were set empty
      */

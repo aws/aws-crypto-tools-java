@@ -294,6 +294,8 @@ public final class DynamoDbEncryptionInterceptor implements ExecutionInterceptor
     }
 
     /**
+     * Builds the interceptor.
+     *
      * @throws InvalidConfigurationException if {@code tableConfigs} was never set, if two
      *     configurations name the same table or logical table name, or if a table's schema or
      *     keyring and CMM choice is invalid

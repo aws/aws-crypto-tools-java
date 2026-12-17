@@ -87,6 +87,8 @@ public final class EncryptedPart {
     }
 
     /**
+     * Builds the {@code EncryptedPart}.
+     *
      * @throws InvalidConfigurationException if the beacon is unset or the prefix unset or empty
      */
     public EncryptedPart build() {

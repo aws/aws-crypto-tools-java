@@ -88,6 +88,8 @@ public final class EnhancedClientSchemas {
     }
 
     /**
+     * Builds the {@code ItemEncryptionSchema}.
+     *
      * @throws InvalidConfigurationException if the schemas break one of the rules above
      */
     public ItemEncryptionSchema build() {

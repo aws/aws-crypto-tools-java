@@ -20,6 +20,8 @@ public final class CompoundBeaconConstructor {
   }
 
   /**
+   * A constructor that builds the beacon from {@code parts}, in order.
+   *
    * @throws InvalidConfigurationException if {@code parts} is empty
    */
   public static CompoundBeaconConstructor of(CompoundBeaconConstructorPart... parts) {

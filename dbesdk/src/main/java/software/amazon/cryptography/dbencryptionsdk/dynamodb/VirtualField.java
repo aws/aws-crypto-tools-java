@@ -93,6 +93,8 @@ public final class VirtualField {
     }
 
     /**
+     * Builds the {@code VirtualField}.
+     *
      * @throws InvalidConfigurationException if the name is unset or there are no parts
      */
     public VirtualField build() {

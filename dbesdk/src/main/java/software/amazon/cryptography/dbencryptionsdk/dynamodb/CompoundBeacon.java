@@ -171,6 +171,8 @@ public final class CompoundBeacon {
     }
 
     /**
+     * Builds the {@code CompoundBeacon}.
+     *
      * @throws InvalidConfigurationException if the name or separator is unset, or a list was set
      *     empty
      */

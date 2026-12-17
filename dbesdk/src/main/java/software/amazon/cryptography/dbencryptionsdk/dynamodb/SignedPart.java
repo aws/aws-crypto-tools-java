@@ -120,6 +120,8 @@ public final class SignedPart {
     }
 
     /**
+     * Builds the {@code SignedPart}.
+     *
      * @throws InvalidConfigurationException if the name is unset, or the prefix or a set location
      *     is unset or empty
      */

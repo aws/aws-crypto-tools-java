@@ -216,6 +216,8 @@ public final class StandardBeacon {
     }
 
     /**
+     * Builds the {@code StandardBeacon}.
+     *
      * @throws InvalidConfigurationException if the name or bit length is unset, the bit length is
      *     outside 1 to 63, the number of partitions is outside 1 to 255, the location is empty, or
      *     both a virtual field and a location are set

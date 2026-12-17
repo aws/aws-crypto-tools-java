@@ -86,6 +86,8 @@ public final class StandardBeaconHasher {
   }
 
   /**
+   * A standard beacon's hasher, after checking its configuration.
+   *
    * @param name the beacon's name (written as {@code aws_dbe_b_<name>} and used in error messages)
    * @param lengthBits beacon length in bits, 1..63 — how many rightmost hash bits are kept in the
    *     beacon value
