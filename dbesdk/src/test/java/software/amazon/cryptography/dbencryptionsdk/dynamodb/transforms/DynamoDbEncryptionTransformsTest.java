@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -825,8 +826,8 @@ class DynamoDbEncryptionTransformsTest {
   }
 
   // A request with no table name fails before the table lookup; it never reads as a table with no
-  // configuration, whose items would pass through unencrypted. The Dafny-compiled transforms fail
-  // the same way: converting a request with no TableName to Dafny throws NullPointerException.
+  // configuration, whose items would pass through unencrypted. The Dafny-compiled Java fails the
+  // same way: converting a request with no TableName to Dafny throws NullPointerException.
   @Test
   void everyTransformRefusesARequestWithNoTableName() {
     DynamoDbEncryptionTransforms client = client();
@@ -870,6 +871,12 @@ class DynamoDbEncryptionTransformsTest {
       )
     );
     transforms.put(
+      "TransactGetItems output with no responses",
+      () -> client.transactGetItemsOutputTransform(transactGet, TransactGetItemsResponse.builder().build())
+    );
+    transforms.put("itemEncryptor", () -> client.itemEncryptor(null));
+    transforms.put("resolveVirtualFields", () -> client.resolveVirtualFields(null, item));
+    transforms.put(
       "TransactWriteItems put",
       () -> client.transactWriteItemsInputTransform(transactWrite(TransactWriteItem.builder().put(Put.builder().item(item).build())))
     );
@@ -887,14 +894,19 @@ class DynamoDbEncryptionTransformsTest {
         transactWrite(TransactWriteItem.builder().conditionCheck(ConditionCheck.builder().key(item).build()))
       )
     );
-    for (Map.Entry<String, Executable> transform : transforms.entrySet()) {
-      NullPointerException thrown = assertThrowsExactly(
-        NullPointerException.class,
-        transform.getValue(),
-        transform.getKey()
-      );
-      assertEquals("tableName must not be null.", thrown.getMessage(), transform.getKey());
-    }
+    assertAll(
+      transforms
+        .entrySet()
+        .stream()
+        .map(transform -> (Executable) () -> {
+          NullPointerException thrown = assertThrowsExactly(
+            NullPointerException.class,
+            transform.getValue(),
+            transform.getKey()
+          );
+          assertEquals("tableName must not be null.", thrown.getMessage(), transform.getKey());
+        })
+    );
   }
 
   // Converting the whole request to Dafny comes before Dafny's check that every item names an

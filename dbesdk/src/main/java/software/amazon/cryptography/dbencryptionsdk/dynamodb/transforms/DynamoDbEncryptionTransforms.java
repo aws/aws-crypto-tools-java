@@ -115,7 +115,7 @@ public final class DynamoDbEncryptionTransforms {
    * @throws ValidationException if no configuration names {@code tableName}
    */
   public DynamoDbItemEncryptor itemEncryptor(String tableName) {
-    Objects.requireNonNull(tableName, "tableName");
+    requireTableName(tableName);
     DynamoDbItemEncryptor encryptor = itemEncryptors.get(tableName);
     if (encryptor == null) {
       throw ValidationException
@@ -175,7 +175,7 @@ public final class DynamoDbEncryptionTransforms {
     String tableName,
     Map<String, AttributeValue> item
   ) {
-    Objects.requireNonNull(tableName, "tableName");
+    requireTableName(tableName);
     Objects.requireNonNull(item, "item");
     TableConfig table = tableConfigs.get(tableName);
     if (table == null || !table.search().isPresent()) {
@@ -344,6 +344,9 @@ public final class DynamoDbEncryptionTransforms {
     TransactGetItemsRequest originalInput,
     TransactGetItemsResponse sdkOutput
   ) {
+    for (TransactGetItem item : originalInput.transactItems()) {
+      requireTableName(item.get().tableName());
+    }
     if (!sdkOutput.hasResponses() || sdkOutput.responses().isEmpty()) {
       return sdkOutput;
     }
@@ -360,7 +363,7 @@ public final class DynamoDbEncryptionTransforms {
     }
     List<ItemResponse> result = new ArrayList<>(encrypted.size());
     for (int i = 0; i < encrypted.size(); i++) {
-      String tableName = requireTableName(requested.get(i).get().tableName());
+      String tableName = requested.get(i).get().tableName();
       TableConfig table = tableConfigs.get(tableName);
       ItemResponse response = encrypted.get(i);
       if (
