@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: not applicable (build and lint), DB-ESDK origin/main b2ae6f06.
+- [x] 2. Smithy models: none.
+- [x] 3. .dfy files: none.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: sel's 101 tests unchanged in what they assert; `./gradlew -p sel build`, dbesdk build and the test server green.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: dropping `equals` on array-holding classes changes nothing read: no Set/Map key or equals call on them (`git grep`), and every suite stays green.
+- [x] 8. Non-goals: dbesdk (batch 2), the examples.
+- [x] 9. Spec written: PluginSetSel.md.
+- [x] 10. Source pointers: `sel/build.gradle.kts`, `sel/settings.gradle.kts`, `build-logic/src/main/kotlin/crypto-tools.java-library.gradle.kts`.
+- [x] 11. Decisions: D-162, D-163, D-164, D-170 approved; none new.
