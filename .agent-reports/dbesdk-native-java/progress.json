@@ -61,8 +61,17 @@
       "features": [
         "searchable-encryption"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "BeaconConfiguration",
+        "BeaconFollowups",
+        "BeaconObjectMatch",
+        "MultiTenantKeySource",
+        "PartitionQueries",
+        "B3-PartitionQueryPath",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:56Z"
     },
     "B3-PartitionQueryPath": {
       "attempts": {},
@@ -83,8 +92,17 @@
       "features": [
         "searchable-encryption"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "BeaconConfiguration",
+        "BeaconFollowups",
+        "BeaconObjectMatch",
+        "MultiTenantKeySource",
+        "PartitionQueries",
+        "B3-PartitionQueryPath",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:56Z"
     },
     "B4-KeyStoreRetrieval": {
       "attempts": {},
@@ -92,8 +110,17 @@
       "features": [
         "searchable-encryption"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "BeaconConfiguration",
+        "BeaconFollowups",
+        "BeaconObjectMatch",
+        "MultiTenantKeySource",
+        "PartitionQueries",
+        "B3-PartitionQueryPath",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:56Z"
     },
     "B4-NumberOfQueriesServer": {
       "attempts": {},
@@ -114,8 +141,17 @@
       "features": [
         "searchable-encryption"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "BeaconConfiguration",
+        "BeaconFollowups",
+        "BeaconObjectMatch",
+        "MultiTenantKeySource",
+        "PartitionQueries",
+        "B3-PartitionQueryPath",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:56Z"
     },
     "BeaconConfiguration": {
       "attempts": {},
@@ -153,8 +189,17 @@
       "features": [
         "searchable-encryption"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "BeaconConfiguration",
+        "BeaconFollowups",
+        "BeaconObjectMatch",
+        "MultiTenantKeySource",
+        "PartitionQueries",
+        "B3-PartitionQueryPath",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:56Z"
     },
     "BeaconMatchMessages": {
       "attempts": {},
@@ -190,8 +235,17 @@
       "features": [
         "searchable-encryption"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "BeaconConfiguration",
+        "BeaconFollowups",
+        "BeaconObjectMatch",
+        "MultiTenantKeySource",
+        "PartitionQueries",
+        "B3-PartitionQueryPath",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:56Z"
     },
     "BeaconVirtualFieldMatch": {
       "attempts": {},
@@ -298,14 +352,7 @@
       "updated": "2026-12-16T21:32:43Z"
     },
     "CoverGapReview": {
-      "attempts": {
-        "review:ByteWriter legend length truncated": 1,
-        "review:PartiqlStatement table name charset": 1,
-        "review:Terminal typeId length unchecked": 1,
-        "review:TerminalLocation GetNumber digit quirk unrecorded": 1,
-        "review:TerminalLocation ignores expression attribute names": 1,
-        "review:TerminalLocation parseIndex wraps past 2^63": 1
-      },
+      "attempts": {},
       "base": "6a86fd76ead01f5e74c7092f42aae621dccd6911",
       "features": [
         "structured-encryption",
@@ -314,8 +361,8 @@
       "paths": [
         "nothing/matches/**"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-17T22:42:07Z"
+      "status": "done",
+      "updated": "2026-12-17T22:53:36Z"
     },
     "CustomComponentErrors": {
       "attempts": {},
@@ -457,8 +504,15 @@
       "features": [
         "ddb-transforms"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "PartitionQueries",
+        "TableNameGuard",
+        "QueryOutputFullRequest",
+        "TransactWriteDelete",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:56Z"
     },
     "DynamoDbItemEncryptor": {
       "attempts": {},
@@ -468,8 +522,15 @@
         "aws-kms",
         "plaintext-override"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "PublicTableEncryption",
+        "DbEsdkErrorTypes",
+        "DbEsdkExceptionBoundary",
+        "TransformsItemEncryptor",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:55Z"
     },
     "DynamoToStruct": {
       "attempts": {},
@@ -478,8 +539,13 @@
         "raw-aes",
         "aws-kms"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "NumberHelpersInternal",
+        "ConverterInternal",
+        "PublicTableEncryption"
+      ],
+      "updated": "2026-12-17T22:53:55Z"
     },
     "EncryptedDataKeyDescription": {
       "attempts": {},
@@ -967,8 +1033,17 @@
       "features": [
         "searchable-encryption"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:22Z"
+      "status": "superseded",
+      "supersededBy": [
+        "BeaconConfiguration",
+        "BeaconFollowups",
+        "BeaconObjectMatch",
+        "MultiTenantKeySource",
+        "PartitionQueries",
+        "B3-PartitionQueryPath",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:56Z"
     },
     "ServiceAndVerificationErrors": {
       "attempts": {},
@@ -1042,8 +1117,15 @@
       "features": [
         "structured-encryption"
       ],
-      "status": "in-progress",
-      "updated": "2026-11-27T21:47:21Z"
+      "status": "superseded",
+      "supersededBy": [
+        "PublicTableEncryption",
+        "ServiceAndVerificationErrors",
+        "MergeMain",
+        "ContextOverlapInternal",
+        "CoverGapReview"
+      ],
+      "updated": "2026-12-17T22:53:55Z"
     },
     "StructuredEncryptionMplKinds": {
       "attempts": {},
