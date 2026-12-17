@@ -6871,6 +6871,48 @@
       "component": "StrictUtf8KeyIds",
       "status": "TRUSTED",
       "probe": "with an unparsable item: SearchInfo check disabled; failed (the item failure surfaced instead)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TerminalLocationTest.java",
+      "test": "listIndexAtOrAbove2To63IsEmpty",
+      "component": "CoverGapReview",
+      "status": "TRUSTED",
+      "probe": "step() compared the index signed; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/TerminalLocationTest.java",
+      "test": "nestedMapKeyResolvesThroughExpressionAttributeNames",
+      "component": "CoverGapReview",
+      "status": "TRUSTED",
+      "probe": "names fallback disabled in step(); failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/ExpressionEvaluatorTest.java",
+      "test": "nestedIndirectNameResolvesThroughNamesMap",
+      "component": "CoverGapReview",
+      "status": "TRUSTED",
+      "probe": "evaluator called terminalToAttribute(item) without names; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/PartiqlStatementTest.java",
+      "test": "aTableNameIsCheckedForLengthOnly",
+      "component": "CoverGapReview",
+      "status": "TRUSTED",
+      "probe": "old [a-zA-Z0-9_.-] character check; failed before the fix"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/wire/CanonizeTest.java",
+      "test": "makeLegendAcceptsAtMost65535SignedFields",
+      "component": "CoverGapReview",
+      "status": "TRUSTED",
+      "probe": "bound check changed from == to >; failed"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/StructuredEncryptionClientTest.java",
+      "test": "aTerminalTypeIdThatIsNotTwoBytesIsRejected",
+      "component": "CoverGapReview",
+      "status": "TRUSTED",
+      "probe": "no length check in Terminal; failed before the fix"
     }
   ]
 }

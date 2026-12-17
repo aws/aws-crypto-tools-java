@@ -323,3 +323,19 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   separately. In the skill's "When a component is done" section add: "A component whose scope later components took over
   is closed with `set-status <component> superseded --by ...`, naming the done components that cover it; never `done`."
 - Status: applied (CryptoToolsAISkills 6835961; marked by the agent on the operator's instruction, run 2026-12-17-3 assignment)
+
+## HF-23: In the AIM sandbox the test server's local tests fail on unreadable AWS credential files
+- Date / component: 2026-12-17, CoverGapReview (run 2026-12-17-4)
+- What happened: `./gradlew test -PmodelDir=...` in `test-server/dbesdk` failed 9 tests (`BeaconConfigFactoryTest`,
+  `GetNumberOfQueriesHandlerTest`) with `java.nio.file.AccessDeniedException: /home/huaye/.sbox-session/<id>/creds`
+  and, with the variables unset, `/home/huaye/.aws/credentials`: the SDK's default credential chain reads the files the
+  sandbox denies. The earlier green run that session was Gradle's up-to-date result, not a test run. Pointing
+  `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` at an empty temporary file and setting `AWS_REGION=us-west-2`
+  made all 43 pass.
+- Cost: wasted time (about 10 minutes)
+- Root cause: wrong or ambiguous doc (the local checks don't say the test server reads AWS config files)
+- Proposed fix: `context/dbesdk-native-java-overview.md` "Local checks" item 2, add: "In a sandboxed session, run it
+  with `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` set to an empty file and `AWS_REGION=us-west-2`; the
+  sandbox denies the SDK's default credential files." And in `loop_state.py`'s test-server check, set the same three
+  variables for the Gradle invocation.
+- Status: open

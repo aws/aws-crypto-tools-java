@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06 (search: `ConfigToInfo.dfy`, `SearchInfo.dfy`, `FilterExpr.dfy`); MPL e22395add keyrings.
+- [x] 2. Smithy models: the commons test-server model's keyring and search shapes, read through the generated server types.
+- [x] 3. .dfy files: covered by the done beacon and keyring components; no library change planned.
+- [x] 4. Contracts: §1.
+- [x] 5. Tests: the commons rows in §2; none can run this run (§3).
+- [x] 6. Spec prose: none new.
+- [x] 7. Non-obvious: Dafny java declares beacon-partitions unsupported; the commons model has no multi key source.
+- [x] 8. Non-goals: §4.
+- [x] 9. Spec written: DeclareKmsAndSearchFeatures.md.
+- [x] 10. Source pointers: §1, §2.
+- [x] 11. Decisions: D-178, D-184.
