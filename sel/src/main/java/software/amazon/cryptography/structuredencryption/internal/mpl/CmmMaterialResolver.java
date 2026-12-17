@@ -145,12 +145,18 @@ public final class CmmMaterialResolver {
       Map<String, byte[]> baseContext) {
     PartialHeader header = Header.deserialize(headerBytes);
 
-    // Rebuild the version-2 contribution from the record's plaintext SIGN_AND_INCLUDE
-    // fields and union it with the caller's base context; this is the encryption
-    // context that was bound at encrypt time and must be reproduced to verify.
+    // For a version-2 header, rebuild the version-2 contribution from the record's plaintext
+    // SIGN_AND_INCLUDE fields and union it with the caller's base context; this is the
+    // encryption context that was bound at encrypt time and must be reproduced to verify.
+    // A version-1 header uses the caller's context alone, as Dafny does, even if its legend
+    // marks a field SIGN_AND_INCLUDE. Resolving the actions still runs first, because it
+    // validates the namespace and the record in Dafny's order.
     List<CryptoItem> resolved =
         StructuredEncryptionClient.resolveAuthActions(namespace, authItems, headerBytes);
-    Map<String, byte[]> reproduced = merge(baseContext, V2EncryptionContext.build(resolved));
+    Map<String, byte[]> reproduced =
+        header.version() == 2
+            ? merge(baseContext, V2EncryptionContext.build(resolved))
+            : baseContext;
 
     List<software.amazon.cryptography.materialproviders.EncryptedDataKey> encryptedDataKeys =
         new ArrayList<>(header.dataKeys().size());
@@ -288,17 +294,20 @@ public final class CmmMaterialResolver {
         .build();
   }
 
-  // base first, then the version-2 contribution. The base carries table/key names
-  // and version-1 key values, and the version-2 map carries aws-crypto-attr.<field>
-  // and the legend, so a shared key is a broken invariant, as Dafny's
-  // StructuredEncryption treats it (Operations.dfy:798,1157).
+  // base first, then the version-2 contribution. The DB-ESDK's base carries table and key names,
+  // plus key values only when no field is SIGN_AND_INCLUDE, and the version-2 map carries
+  // aws-crypto-attr.<field> and the legend, so no DB-ESDK input shares a key; Dafny's
+  // StructuredEncryption checks it anyway (Operations.dfy:798,1157).
   private static Map<String, byte[]> merge(
       Map<String, byte[]> baseContext, Map<String, byte[]> v2Context) {
     Map<String, byte[]> merged = new LinkedHashMap<>(baseContext);
     for (Map.Entry<String, byte[]> entry : v2Context.entrySet()) {
       if (merged.putIfAbsent(entry.getKey(), entry.getValue()) != null) {
-        throw new IllegalStateException(
-            "Structured encryption context overlaps with the item encryptor's encryption context.");
+        throw InternalException.builder()
+            .message(
+                "Internal Error - Structured Encryption encryption context overlaps with Item"
+                    + " Encryptor encryption context.")
+            .build();
       }
     }
     return merged;

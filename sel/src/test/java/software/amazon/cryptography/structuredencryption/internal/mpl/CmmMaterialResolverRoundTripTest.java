@@ -4,6 +4,7 @@ package software.amazon.cryptography.structuredencryption.internal.mpl;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
@@ -64,6 +65,8 @@ import software.amazon.cryptography.structuredencryption.internal.DecryptionMate
 import software.amazon.cryptography.structuredencryption.internal.EncryptionMaterials;
 import software.amazon.cryptography.structuredencryption.internal.Path;
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
+import software.amazon.cryptography.structuredencryption.wire.Header;
+import software.amazon.cryptography.structuredencryption.wire.PartialHeader;
 
 /**
  * Exercises {@link CmmMaterialResolver} end to end: a record whose materials are resolved by the
@@ -90,17 +93,19 @@ class CmmMaterialResolverRoundTripTest {
 
   @BeforeEach
   void setUp() {
+    resolver = new CmmMaterialResolver(rawAesMaterialsManager());
+  }
+
+  private static CryptographicMaterialsManager rawAesMaterialsManager() {
     byte[] wrappingKey = new byte[32];
     Arrays.fill(wrappingKey, (byte) 0x2a);
-    resolver =
-        new CmmMaterialResolver(
-            DefaultCryptographicMaterialsManager.create(
-                RawAesKeyring.builder()
-                    .keyNamespace("ns")
-                    .keyName("key")
-                    .wrappingKey(wrappingKey)
-                    .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
-                    .build()));
+    return DefaultCryptographicMaterialsManager.create(
+        RawAesKeyring.builder()
+            .keyNamespace("ns")
+            .keyName("key")
+            .wrappingKey(wrappingKey)
+            .wrappingAlg(AesWrappingAlg.ALG_AES256_GCM_IV12_TAG16)
+            .build());
   }
 
   @Test
@@ -135,13 +140,70 @@ class CmmMaterialResolverRoundTripTest {
     Map<String, byte[]> baseContext =
         Collections.singletonMap("aws-crypto-attr.d", "other".getBytes(StandardCharsets.UTF_8));
 
-    IllegalStateException thrown =
-        assertThrows(
-            IllegalStateException.class,
-            () -> resolver.forEncrypt(items, baseContext, NON_SIGNING));
+    InternalException thrown =
+        assertThrowsExactly(
+            InternalException.class, () -> resolver.forEncrypt(items, baseContext, NON_SIGNING));
     assertEquals(
-        "Structured encryption context overlaps with the item encryptor's encryption context.",
+        "Internal Error - Structured Encryption encryption context overlaps with Item Encryptor"
+            + " encryption context.",
         thrown.getMessage());
+  }
+
+  // Dafny rebuilds the SIGN_AND_INCLUDE entries on decrypt only for a version-2 header. A version-1
+  // header whose legend still marks a field "c" reaches the materials manager with the caller's
+  // context alone.
+  @Test
+  void aVersionOneHeaderAddsNoIncludedFieldsToTheContext() {
+    List<CryptoItem> items = new ArrayList<>(baseItems());
+    items.add(
+        new CryptoItem(
+            Path.ofAttribute("d"),
+            terminal("delta"),
+            CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT));
+    EncryptionMaterials encryptMaterials =
+        resolver.forEncrypt(items, Collections.emptyMap(), NON_SIGNING);
+    Map<String, Terminal> encrypted =
+        StructuredEncryptionClient.encryptStructure(
+                TABLE, terminalMap(items), cryptoSchema(items), encryptMaterials)
+            .structure();
+    PartialHeader written = Header.deserialize(encrypted.get("aws_dbe_head").value());
+    // The whole encryption context is stored, so the keyring can unwrap the data key without
+    // the included fields being reproduced.
+    byte[] versionOneHeader =
+        Header.serializeWithCommitment(
+            new PartialHeader(
+                1,
+                written.flavor(),
+                written.messageId(),
+                written.legend(),
+                encryptMaterials.encryptionContext(),
+                written.dataKeys()),
+            new byte[32],
+            "HmacSHA512");
+    List<DecryptMaterialsRequest> requests = new ArrayList<>();
+    CryptographicMaterialsManager underlying = rawAesMaterialsManager();
+    CryptographicMaterialsManager recording =
+        new CryptographicMaterialsManager() {
+          @Override
+          public GetEncryptionMaterialsResponse getEncryptionMaterials(
+              GetEncryptionMaterialsRequest request) {
+            return underlying.getEncryptionMaterials(request);
+          }
+
+          @Override
+          public DecryptMaterialsResponse decryptMaterials(DecryptMaterialsRequest request) {
+            requests.add(request);
+            return underlying.decryptMaterials(request);
+          }
+        };
+    Map<String, AuthenticateAction> authSchema = authSchema(encrypted.keySet());
+
+    new CmmMaterialResolver(recording)
+        .forDecrypt(
+            TABLE, authItems(encrypted, authSchema), versionOneHeader, Collections.emptyMap());
+
+    assertEquals(1, requests.size());
+    assertFalse(requests.get(0).reproducedEncryptionContext().isPresent());
   }
 
   @Test
