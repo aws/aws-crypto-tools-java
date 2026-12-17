@@ -6920,6 +6920,27 @@
       "component": "DeclareKmsAndSearchFeatures",
       "status": "TRUSTED",
       "probe": "supplier returned the first route for every value; failed. Before the fix the keyring build failed (no supplier)."
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/StructuredEncryptionConcurrencyTest.java",
+      "test": "concurrentEncryptsDrawDistinctMessageIdsAndKeepTheirOwnValues",
+      "component": "Phase2LocalCorrectness",
+      "status": "TRUSTED",
+      "probe": "message ID left all zeros (no RANDOM.nextBytes); failed"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/StructuredEncryptionConcurrencyTest.java",
+      "test": "fieldKeysOfOneRecordAreDistinct",
+      "component": "Phase2LocalCorrectness",
+      "status": "TRUSTED",
+      "probe": "field key nonce counter fixed at 0; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorPropertyTest.java",
+      "test": "encryptThenDecryptReturnsTheItem",
+      "component": "Phase2LocalCorrectness",
+      "status": "TRUSTED",
+      "probe": "TerminalCryptor.decrypt returned type ID 0x0001 for every value; failed"
     }
   ]
 }
