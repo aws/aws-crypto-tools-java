@@ -89,3 +89,8 @@ Java 11+ appends class-loader names to ClassCastException messages and Java 15+ 
 NullPointerException messages, so native-vs-reference message comparisons pass on 8 and fail on 11/17/21; PIT's child
 JVMs also need the test task's system properties (set them on the pitest extension's `jvmArgs`).
 Source: `mpl/build.gradle.kts`, `mpl/src/test/.../oldapi/materialproviders/ReferenceMpl.java`, run 2026-12-16-3.
+
+## 2026-12-17 | The Dafny-compiled Java throws NullPointerException for a request with no TableName before any Dafny check
+TableName is a required member in Dafny, so Dafny can't express the request; the smithy-dafny `ToDafny` conversion
+dereferences it first. Source: dbesdk-behavior/TableNameGuard.md; MPL `ComAmazonawsDynamodbTypes.dfy` 2170-2171.
+

@@ -270,6 +270,7 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   the session id (`autosde-review.sh <repo> <base> <out> [session] [-- <pathspec>...]`) so a component can be reviewed in
   parts or exclude files taken verbatim from main. In SKILL.md section 1, add: "For a merge of origin/main, pass the
   merge's first parent as the base and exclude the files taken from main verbatim with pathspecs."
+- Third occurrence: 2026-12-17, PluginSetSel and PluginSetDbesdk (run 2026-12-17-1). Each format commit made `base...HEAD` too large; I reviewed each build commit from a scratch worktree at that commit and the Error Prone fixes from the format commit onward.
 - Status: open
 
 ## HF-20: The done-check's trust-ledger check counts test files changed only by a license header or a rename
@@ -282,6 +283,7 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
 - Proposed fix: `skills/dbesdk-native-java-unattended-loop/scripts/loop_state.py`, the trust-ledger check: ignore a test
   file whose diff against the base, with `git diff -M`, only adds or removes the license header lines from
   `.github/not-grep.toml`, and follow renames so a moved test file keeps its entries.
+- Second occurrence: 2026-12-17, PluginSetSel and PluginSetDbesdk (run 2026-12-17-1). The format commits change every test file without changing a test; I started both components with a `--paths` glob matching no file and ledgered the one new test by hand. A formatter-only check (the diff vanishes after `spotlessApply` on the parent) would let the script skip such files itself.
 - Status: open
 
 ## HF-21: The local checks and the done-check still name structured-encryption/, which main's layout replaced with sel/
@@ -301,4 +303,5 @@ Earlier entries did not survive on this branch; numbering restarts at HF-1 (2026
   composite with: "`dbesdk`, `sel` and `mpl` are included builds of the root `settings.gradle.kts`; `./gradlew check` at
   the root runs all three." Add: "The builds pin a Java 8 toolchain (mpl compiles with javac 21 `--release 8` for Error
   Prone); Gradle itself runs on JAVA_HOME 17 or 21, and finds the toolchains under `/usr/lib/jvm`."
+- Second occurrence: 2026-12-17 (run 2026-12-17-1): every done-check of the run passed without running `./gradlew -p sel test`; I ran `./gradlew -p sel build` by hand after each sel change.
 - Status: open

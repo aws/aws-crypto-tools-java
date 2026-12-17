@@ -1,4 +1,4 @@
-# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1, 2026-12-16-1, 2026-12-16-2 and 2026-12-16-3)
+# Work queue for the dbesdk-native-java agent (handoff, 2026-12-09; updated by runs 2026-12-09-2, 2026-12-10-1, 2026-12-10-2, 2026-12-10-3, 2026-12-10-4, 2026-12-11-1, 2026-12-11-2, 2026-12-11-3, 2026-12-12-1, 2026-12-14-1, 2026-12-14-2, 2026-12-15-1, 2026-12-16-1, 2026-12-16-2, 2026-12-16-3 and 2026-12-17-1)
 
 Written so a new agent instance can pick up the code work without the conversation that produced it.
 The operator decides; this file says what is decided, what is open, and what to build next, in order.
@@ -20,7 +20,7 @@ Update it at the end of every run (done items out, new decisions in).
   build files; Java 8 toolchains (mpl: javac 21 `--release 8` with Error Prone). `structured-encryption/` is gone.
 - Push only with `skills/dbesdk-native-java-branching/scripts/push-branch.sh <worktree>` (never main,
   never force), after the temporary exception's five conditions (condition 1: every example on the branch
-  compiles; none is excluded since d3bcd28a). Pushes of run 2026-12-16-3 (to a530771e and the run's end): every
+  compiles; none is excluded since d3bcd28a). Pushes of run 2026-12-17-1 (to 65b696ba, 5de03c2c, da06088e and the run's end): every
   workflow green, license-headers included. Then watch
   `.github/workflows/dbesdk-native-conformance.yml` with `gh run list/watch/view` (read-only): it passed on
   2026-12-10 (run 48447630113, at b218a4c; see run 2026-12-10-1 for the later push). `gh api`,
@@ -41,30 +41,35 @@ Update it at the end of every run (done items out, new decisions in).
   exact path, never with a wildcard; ask for hard-to-reverse actions.
 
 ## Read first
-`blocked.md` has no open entry. **The main merge and Java 8 port (D-130, D-158) is done, and so are its components 5 and 6**
-(run 2026-12-16-3: D-131/D-132, D-134, D-136, D-141, D-146, and the whole-tree check against main's CI). Report:
-`runs/2026-12-16-3.md`; plan: `planning/main-port-plan.md`.
-Layout: `sel/`, `dbesdk/`, `mpl/` on main's build files; sel and dbesdk main and tests on javac 8 with
-`-Xlint:all,-serial -Werror`; mpl on javac 21 `--release 8` with Error Prone and spotless; `dbesdk/examples` on a JDK 17
-toolchain (D-158); test servers on JDK 21. `DynamoToStruct` is now `DynamoDbStructuredConverter`.
-Local checks: `./gradlew -p dbesdk build` (includes the examples), `./gradlew -p sel build`, `./gradlew -p mpl test`
-(27 min; only when `mpl/` changed; `-PtestJavaVersion=11|17|21` now passes too), the test server as below.
-`ci.yml` does not run on this branch (pull requests, main and `workflow_dispatch` only); run its mpl jobs locally with
-Gradle on JDK 17 when mpl changes. The dbesdk and sel `duvet.sh` scripts can't run locally (they call `git -C spec remote
-add`, denied); their CI jobs run on every push.
+`blocked.md` has no open entry. Run 2026-12-17-1 recorded the operator's "as recommended" to S1-S3, Q1-Q4 and R1-R5 as
+D-159..D-170 and built all of them: the converter is in `dynamodb.internal` (with `PublicApiTest`), StructuredEncryption's
+`requestId()` reads the cause chain, every transform refuses a request with no table name, `KeyNotFoundExample` uses
+`Arn` again, and sel and dbesdk apply main's `crypto-tools.java-library` (google-java-format, Error Prone, jacoco, pitest,
+API report). Report: `runs/2026-12-17-1.md`.
+Layout: `sel/`, `dbesdk/`, `mpl/` all on build-logic's plugin (javac 21 `--release 8` with Error Prone, tests on 8,
+`spotlessCheck` in `build`); `dbesdk/examples` compile `--release 17`, outside spotless and Error Prone; test servers on
+JDK 21. Before committing sel or dbesdk code, run `./gradlew -p <module> spotlessApply`; Error Prone findings show a few
+at a time, so compile until clean.
+Local checks: `./gradlew -p dbesdk build` (includes the examples), `./gradlew -p sel build` (the done-check does not run
+it, HF-21), `./gradlew -p mpl test` (27 min; only when `mpl/` changed), the test server as below. `pitest` runs on all
+three (report-only; sel 82% killed, dbesdk 74%, run 2026-12-17-1).
 
 ## Build next, in this order (one component per session when each is large; stop between components)
-1. Whatever the operator answers among S1-S3, R1-R5 and Q1-Q4 (run 2026-12-16-3's combined list).
-2. A full-module `./gradlew -p mpl pitest` with the final files (about 30+ minutes), to confirm main's mutation job.
-3. Decision Q1 decides whether sel and dbesdk also get spotless and Error Prone; R5 folds into it.
+1. Whatever the operator answers among T1-T6 (run 2026-12-17-1's list).
+2. `CmmMaterialResolver.merge` throws `IllegalStateException` where Dafny returns
+   `E("Internal Error - Structured Encryption encryption context overlaps with Item Encryptor encryption context.")`
+   (`AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy` 795-798, 1154-1157): use the StructuredEncryption
+   kind the error decisions give a generic Dafny error, after checking whether any input reaches it.
+3. A full-module `./gradlew -p mpl pitest` with the final files (about 30+ minutes), to confirm main's mutation job.
 4. Small, when next touching the files: `BeaconKeyIds` test gaps (no-values request, no-tenant output request, non-UTF-8
    branch key ID); D-156 strict UTF-8 for key IDs; review 16's kept non-blocking items (set-order test for
-   `ImmutableCopies`, record `@param` tags, `Path.ofAttribute`'s copy).
+   `ImmutableCopies`, `Path.ofAttribute`'s copy); the unreachable `Unknown key location` branch in
+   `KeyStoreBeaconKeyProvider`.
 
 ## Decisions still with the operator (list, don't build on them)
-- Run 2026-12-16-3's report has the combined list: S1 (move the public converter, which exposes sel's internal `Terminal`),
-  S2 (StructuredEncryption `requestId()` from the chain), S3 (the mpl test-setup fixes go to the MPL owners), R1-R5 from
-  run 2026-12-16-2, Q1-Q4 from run 2026-12-16-1.
+- Run 2026-12-17-1's list: T1 (`NumberNormalizer`/`FloatCompare` to `internal`), T2 (the public structure outputs'
+  `equals`), T3 (Javadoc on the transforms), T4 (examples under format and lint), T5 (dbesdk's three Error Prone
+  suppressions), T6 (JUnit 5.11.3 from the catalog).
 - Still the operator's as edits: the footer spec (D-085), and whether to raise the missing share-chain spec text with the
   DB-ESDK owners (D-061).
 - Declaring `beacon-partitions` with `searchable-encryption` (O-032): rows they gate are in run 2026-12-14-2 (12 and 81).
@@ -79,7 +84,8 @@ add`, denied); their CI jobs run on every push.
   `bug-list.json`; add commons conformance tests for `ResolveAttributes`.
 - DB-ESDK spec: `footer.md` 96 -> 103; optionally Dafny's share-chain and duplicate-shared-part rules.
 - origin/main's error-handling examples (PR #16, merged 2026-12-15): the edits D-051 and the key store names need.
-- The MPL owners: the mpl test-setup fixes 14f46f90 and 4f34a3e0 (S3); the error-metadata proposal (Chorus G3fLvrPe62fc); a retry-kind hook in `AbstractBuilder` (D-115), a
+- The MPL owners: the mpl test-setup fixes 14f46f90 and 4f34a3e0 (D-161), with the pull request to main; a failed-check
+  signal for custom keyrings (D-168); the MPL test server's location (D-165); the error-metadata proposal (Chorus G3fLvrPe62fc); a retry-kind hook in `AbstractBuilder` (D-115), a
   raw-message accessor (D-119) and a failed-check accessor on `CryptographicException` (D-112); told of D-117 (built,
   80f47b0) and D-108 (built, 6aa04083..e1f5a2ff); `toBuilder()` on MPL exceptions (N6).
 - origin/main: `CustomKeyringErrorsExample.java` line 216 needs `CryptographicException` (run 2026-12-11-3).
