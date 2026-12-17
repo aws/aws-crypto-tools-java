@@ -6787,6 +6787,20 @@
       "component": "NumberHelpersInternal",
       "status": "TRUSTED",
       "probe": "moved from dynamodb/NumberNormalizerTest.java unchanged; earlier probes (OneErrorFormat, WrappedMessages) carry over"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "aVersionOneHeaderAddsNoIncludedFieldsToTheContext",
+      "component": "ContextOverlapInternal",
+      "status": "TRUSTED",
+      "probe": "failed before the fix (reproduced context held the included field); failed with the guard replaced by true (overlap thrown) and with the version-1 branch returning an empty map"
+    },
+    {
+      "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/internal/mpl/CmmMaterialResolverRoundTripTest.java",
+      "test": "encryptRejectsABaseContextKeyThatAnIncludedAttributeAlsoProduces",
+      "component": "ContextOverlapInternal",
+      "status": "TRUSTED",
+      "probe": "IllegalStateException with the same text restored; failed on the kind"
     }
   ]
 }

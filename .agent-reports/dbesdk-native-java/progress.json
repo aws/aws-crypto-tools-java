@@ -249,6 +249,18 @@
       "status": "done",
       "updated": "2026-12-01T20:02:05Z"
     },
+    "ContextOverlapInternal": {
+      "attempts": {},
+      "base": "19451438e38fd2b45ae82bca877c45a845dc85da",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "sel/src/test/java/**/CmmMaterialResolver*"
+      ],
+      "status": "done",
+      "updated": "2026-12-17T19:33:06Z"
+    },
     "ConverterInternal": {
       "attempts": {},
       "base": "9f860ea31497e0581c56ad599f3220b96991fc6e",

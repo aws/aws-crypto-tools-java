@@ -36,5 +36,7 @@ Dafny source: DB-ESDK origin/main b2ae6f06, `StructuredEncryption/src/AwsCryptog
 
 ## 4. Not changed (checked, equivalent)
 - Dafny's item encryptor wraps the CMM over the base-context keys (ItemEncryptor Operations 847-866, 1087-1100) and
-  StructuredEncryption wraps it again over the added keys. Natively one wrapper over the merged keys does both. The
-  required keys, the stored header context and the `reproducedEncryptionContext` are the same.
+  StructuredEncryption wraps it again over the added keys. Natively one wrapper over the merged keys does both. I
+  expect the required keys, the stored header context and the `reproducedEncryptionContext` to be the same, because
+  each Required Encryption Context CMM adds its keys to the materials' required keys; this is read from Dafny, not
+  tested against a nested pair of native wrappers.
