@@ -94,7 +94,8 @@ class StructuredEncryptionExceptionTest {
     assertEquals(Optional.empty(), thrown.errorCode());
   }
 
-  // As for the code: the first MPL exception's request ID wins, through an exception between them.
+  // The first MPL exception's request ID wins, read through a non-MPL exception, even when a deeper
+  // MPL exception has a different one.
   @Test
   void theRequestIdComesFromTheFirstMplExceptionInTheChain() {
     AwsServiceException deeper = awsAnswerWithRequestId(
