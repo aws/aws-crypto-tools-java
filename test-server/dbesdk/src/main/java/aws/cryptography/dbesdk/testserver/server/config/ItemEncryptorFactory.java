@@ -4,9 +4,6 @@ package aws.cryptography.dbesdk.testserver.server.config;
 
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsDiscoveryKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsHierarchicalKeyringConfig;
-import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
-import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemBranchKeyIdSupplier;
-import aws.cryptography.dbesdk.testserver.server.model.DdbKeyBranchKeyIdSupplier;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMrkDiscoveryKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.AwsKmsMrkKeyringConfig;
@@ -16,6 +13,7 @@ import aws.cryptography.dbesdk.testserver.server.model.AwsKmsRsaKeyringConfig;
 import aws.cryptography.dbesdk.testserver.server.model.CachingCmmConfig;
 import aws.cryptography.dbesdk.testserver.server.model.CryptographicMaterialsManager;
 import aws.cryptography.dbesdk.testserver.server.model.DBEClientConfig;
+import aws.cryptography.dbesdk.testserver.server.model.DdbKeyBranchKeyIdSupplier;
 import aws.cryptography.dbesdk.testserver.server.model.DefaultCmmConfig;
 import aws.cryptography.dbesdk.testserver.server.model.Keyring;
 import aws.cryptography.dbesdk.testserver.server.model.KmsRsaEncryptionAlgorithm;
@@ -35,10 +33,12 @@ import java.util.List;
 import java.util.Map;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.kms.model.EncryptionAlgorithmSpec;
 import software.amazon.awssdk.services.kms.model.GetPublicKeyRequest;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.DynamoDbTableEncryptionConfig;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemBranchKeyIdSupplier;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.ItemEncryptionSchema;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.DynamoDbItemEncryptor;
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
@@ -462,7 +462,8 @@ public final class ItemEncryptorFactory {
         .builder()
         .keyStore(keyStore)
         .ttl(Duration.ofSeconds(awsKmsHierarchical.getTtlSeconds()));
-      // The model sets exactly one of branchKeyId and branchKeyIdSupplier.
+      // The commons model documents that a request sets exactly one of the two; a request that
+      // sets both or neither fails in the keyring's build().
       DdbKeyBranchKeyIdSupplier supplier = awsKmsHierarchical.getBranchKeyIdSupplier();
       if (supplier != null) {
         builder.branchKeyIdSupplier(routingSupplier(supplier));
@@ -476,7 +477,8 @@ public final class ItemEncryptorFactory {
 
   /**
    * A supplier that reads the String value of {@code routeAttribute} from the item's key and maps
-   * it through {@code routes}, as the Dafny servers' {@code DdbKeyBranchKeyIdSupplier} does. A
+   * it through {@code routes}, as the Dafny Java server's {@code buildBranchKeyIdSupplier} does for the modeled {@code
+   * DdbKeyBranchKeyIdSupplier}. A
    * missing or non-String route attribute, or a value with no route, fails the item.
    */
   private static ItemBranchKeyIdSupplier routingSupplier(DdbKeyBranchKeyIdSupplier config) {

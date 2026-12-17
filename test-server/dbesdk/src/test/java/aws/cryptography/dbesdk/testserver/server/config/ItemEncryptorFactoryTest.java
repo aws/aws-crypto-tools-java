@@ -92,6 +92,12 @@ class ItemEncryptorFactoryTest {
     assertEquals("branch-A", supplier.getBranchKeyId(request("route-A")));
     assertEquals("branch-B", supplier.getBranchKeyId(request("route-B")));
     assertThrowsExactly(IllegalArgumentException.class, () -> supplier.getBranchKeyId(request("route-C")));
+    BranchKeyIdRequest numberKey =
+      BranchKeyIdRequest.builder().attributes(Map.of("pk", AttributeValue.fromN("1"))).build();
+    assertThrowsExactly(IllegalArgumentException.class, () -> supplier.getBranchKeyId(numberKey));
+    BranchKeyIdRequest noKey =
+      BranchKeyIdRequest.builder().attributes(Map.of("sk", AttributeValue.fromS("route-A"))).build();
+    assertThrowsExactly(IllegalArgumentException.class, () -> supplier.getBranchKeyId(noKey));
   }
 
   private static BranchKeyIdRequest request(String partitionKey) {
