@@ -406,6 +406,19 @@
       "status": "done",
       "updated": "2026-12-11T01:34:05Z"
     },
+    "DeclareRawRsaRequiredEc": {
+      "attempts": {},
+      "base": "43c9a41ce12ea85a268ac328f273a30a47a953e6",
+      "features": [
+        "raw-rsa",
+        "required-encryption-context-cmm"
+      ],
+      "paths": [
+        "test-server/dbesdk/src/test/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T22:20:29Z"
+    },
     "DependencyTracking": {
       "attempts": {},
       "base": "39dff5e110c79c9aa4bab5d27aadf8a98dde4861",

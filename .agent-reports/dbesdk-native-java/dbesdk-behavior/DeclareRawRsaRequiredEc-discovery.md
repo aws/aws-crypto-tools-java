@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: MPL origin/main e22395add `Keyrings/RawRSAKeyring.dfy`, `CMMs/RequiredEncryptionContextCMM.dfy`; DB-ESDK b2ae6f06.
+- [x] 2. Smithy models: the commons test-server model (`RawRsaKeyringConfig`, `RequiredEncryptionContextCmmConfig`), read through the server's generated types.
+- [x] 3. .dfy files: as above; the DB-ESDK side is unchanged (item encryptor, EDK description).
+- [x] 4. Contracts: §3.
+- [x] 5. Tests: the commons rows in §2; no native test planned unless a row fails.
+- [x] 6. Spec prose: none new.
+- [x] 7. Non-obvious: `RawRsaKeyringInteropTests` already runs (U4 gap); the Required EC CMM is wrapped once, not twice.
+- [x] 8. Non-goals: §4.
+- [x] 9. Spec written: DeclareRawRsaRequiredEc.md.
+- [x] 10. Source pointers: §1.
+- [x] 11. Decisions: D-177.
