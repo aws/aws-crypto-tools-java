@@ -2,7 +2,7 @@
 
 Every transform of a single-table request, input and output, and `numberOfQueries`, throws
 `NullPointerException("tableName must not be null.")` for a request with no table name, before any table lookup.
-TransactGetItems checks each item's `Get`; TransactWriteItems checks the table name of every action of every item
+TransactGetItems checks each item's `Get`, on output before it reads the response; TransactWriteItems checks the table name of every action of every item
 before its check that each item names an action. Before this change the same requests failed through the table map's
 null-key rejection, with no message (run 2026-12-16-2 decision R1).
 
@@ -19,7 +19,12 @@ null-key rejection, with no message (run 2026-12-16-2 decision R1).
 - `NullPointerException` with `"<name> must not be null."` is the SDK v2 form (`Validate.paramNotNull`, utils 2.31.48,
   `Validate.java` 154-159).
 
+`itemEncryptor(tableName)`, `resolveVirtualFields` and `resolveCompoundBeacons` now give the same message (it was
+`"tableName"`).
+
 ## 2. Not covered
 - BatchGetItem and BatchWriteItem key their requests by table name in a map; a null key there is not checked
   (the SDK builders' maps hold the caller's keys; not tried).
+- Other members the DynamoDB model marks required (for example `ConditionCheck.ConditionExpression`), which the
+  Dafny-compiled conversion would also reject with `NullPointerException`: outside D-166, which names the table name.
 - TransactWriteItems output returns the response unchanged and reads no table name.
