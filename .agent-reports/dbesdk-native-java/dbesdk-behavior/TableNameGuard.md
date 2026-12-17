@@ -4,7 +4,8 @@ Every transform of a single-table request, input and output, and `numberOfQuerie
 `NullPointerException("tableName must not be null.")` for a request with no table name, before any table lookup.
 TransactGetItems checks each item's `Get`, on output before it reads the response; BatchGetItem and BatchWriteItem, input and output, check every key of `requestItems` (the
 SDK's copy of the map keeps a null key; review 2). TransactWriteItems checks the table name of every action of every item
-before its check that each item names an action. Before this change the same requests failed through the table map's
+before its check that each item names an action, and on output (which otherwise returns the response unchanged)
+checks them too, as the Dafny-compiled output transform converts the original request (review 3). Before this change the same requests failed through the table map's
 null-key rejection, with no message (run 2026-12-16-2 decision R1).
 
 ## 1. What Dafny does (checked as D-166 asks)
@@ -26,4 +27,3 @@ null-key rejection, with no message (run 2026-12-16-2 decision R1).
 ## 2. Not covered
 - Other members the DynamoDB model marks required (for example `ConditionCheck.ConditionExpression`), which the
   Dafny-compiled conversion would also reject with `NullPointerException`: outside D-166, which names the table name.
-- TransactWriteItems output returns the response unchanged and reads no table name.
