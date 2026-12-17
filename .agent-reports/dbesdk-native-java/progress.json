@@ -259,8 +259,8 @@
         "dbesdk/src/test/java/**/DynamoDbStructuredConverter*",
         "dbesdk/src/test/java/**/PublicApiTest.java"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-17T00:31:59Z"
+      "status": "done",
+      "updated": "2026-12-17T00:43:03Z"
     },
     "ConverterRename": {
       "attempts": {},
