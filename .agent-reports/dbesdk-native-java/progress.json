@@ -249,6 +249,15 @@
       "status": "done",
       "updated": "2026-12-01T20:02:05Z"
     },
+    "ConformanceLanguagesInput": {
+      "attempts": {},
+      "base": "412e4d16426f951c94cbaa0601d448902e9542d5",
+      "features": [
+        "structured-encryption"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T22:29:13Z"
+    },
     "ContextOverlapInternal": {
       "attempts": {},
       "base": "19451438e38fd2b45ae82bca877c45a845dc85da",

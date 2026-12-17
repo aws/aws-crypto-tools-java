@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: none (CI only).
+- [x] 2. Smithy models: none.
+- [x] 3. .dfy files: none.
+- [x] 4. Contracts: the reusable workflow's `languages` input, read at commons 9f7c2ad7 line 60.
+- [x] 5. Tests: the dispatched run itself.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: `inputs.languages` is empty on push and pull_request events.
+- [x] 8. Non-goals: §2.
+- [x] 9. Spec written: ConformanceLanguagesInput.md.
+- [x] 10. Source pointers: §0, §1.
+- [x] 11. Decisions: none (in-repo CI; the commons and DB-ESDK fixes are listed for the operator).
