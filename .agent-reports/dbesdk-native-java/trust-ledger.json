@@ -6703,6 +6703,13 @@
       "component": "ConverterInternal",
       "status": "TRUSTED",
       "probe": "decrypt kept the reserved aws_dbe_ attributes; the test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/PublicApiTest.java",
+      "test": "public_classes_extend_and_implement_no_internal_type",
+      "component": "ConverterInternal",
+      "status": "TRUSTED",
+      "probe": "added a public nested class in NumberNormalizer implementing internal.search.BeaconKeyMaterialsSource; the rule failed"
     }
   ]
 }
