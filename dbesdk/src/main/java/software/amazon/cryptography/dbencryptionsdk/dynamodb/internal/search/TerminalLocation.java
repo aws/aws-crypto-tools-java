@@ -58,7 +58,7 @@ public final class TerminalLocation {
 
     @Override
     public int hashCode() {
-      return Objects.hash(key);
+      return Objects.hashCode(key);
     }
 
     @Override
@@ -92,7 +92,7 @@ public final class TerminalLocation {
 
     @Override
     public int hashCode() {
-      return Objects.hash(position);
+      return Long.hashCode(position);
     }
 
     @Override

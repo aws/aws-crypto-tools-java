@@ -5,7 +5,6 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -41,28 +40,6 @@ public final class CompoundBeaconAssembler {
 
     public boolean required() {
       return required;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof ConstructorPart)) {
-        return false;
-      }
-      ConstructorPart that = (ConstructorPart) other;
-      return Objects.equals(part, that.part) && required == that.required;
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(part, required);
-    }
-
-    @Override
-    public String toString() {
-      return "ConstructorPart[part=" + part + ", required=" + required + "]";
     }
   }
 

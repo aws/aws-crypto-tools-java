@@ -5,7 +5,6 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.VirtualTransform;
@@ -38,28 +37,6 @@ public final class VirtualFieldEvaluator {
 
     public List<VirtualTransform> transforms() {
       return transforms;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Part)) {
-        return false;
-      }
-      Part that = (Part) other;
-      return Objects.equals(location, that.location) && Objects.equals(transforms, that.transforms);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(location, transforms);
-    }
-
-    @Override
-    public String toString() {
-      return "Part[location=" + location + ", transforms=" + transforms + "]";
     }
   }
 

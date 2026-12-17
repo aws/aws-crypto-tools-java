@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -249,33 +248,6 @@ final class SearchInfo {
 
     public Map<String, String> compoundBeacons() {
       return compoundBeacons;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof ResolvedAttributes)) {
-        return false;
-      }
-      ResolvedAttributes that = (ResolvedAttributes) other;
-      return Objects.equals(virtualFields, that.virtualFields)
-          && Objects.equals(compoundBeacons, that.compoundBeacons);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(virtualFields, compoundBeacons);
-    }
-
-    @Override
-    public String toString() {
-      return "ResolvedAttributes[virtualFields="
-          + virtualFields
-          + ", compoundBeacons="
-          + compoundBeacons
-          + "]";
     }
 
     static final ResolvedAttributes NONE =

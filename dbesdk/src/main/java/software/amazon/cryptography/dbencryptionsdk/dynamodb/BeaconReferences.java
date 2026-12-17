@@ -4,7 +4,6 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -43,34 +42,12 @@ final class BeaconReferences {
       this.listName = listName;
     }
 
-    public Object part() {
+    Object part() {
       return part;
     }
 
-    public String listName() {
+    String listName() {
       return listName;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Listed)) {
-        return false;
-      }
-      Listed that = (Listed) other;
-      return Objects.equals(part, that.part) && Objects.equals(listName, that.listName);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(part, listName);
-    }
-
-    @Override
-    public String toString() {
-      return "Listed[part=" + part + ", listName=" + listName + "]";
     }
   }
 

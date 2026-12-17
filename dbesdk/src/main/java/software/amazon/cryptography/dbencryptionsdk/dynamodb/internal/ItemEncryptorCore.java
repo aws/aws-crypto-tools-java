@@ -80,28 +80,6 @@ public final class ItemEncryptorCore {
     public ParsedHeader parsedHeader() {
       return parsedHeader;
     }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Result)) {
-        return false;
-      }
-      Result that = (Result) other;
-      return Objects.equals(item, that.item) && Objects.equals(parsedHeader, that.parsedHeader);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(item, parsedHeader);
-    }
-
-    @Override
-    public String toString() {
-      return "Result[item=" + item + ", parsedHeader=" + parsedHeader + "]";
-    }
   }
 
   public Map<String, AttributeValue> encrypt(Map<String, AttributeValue> plaintextItem) {

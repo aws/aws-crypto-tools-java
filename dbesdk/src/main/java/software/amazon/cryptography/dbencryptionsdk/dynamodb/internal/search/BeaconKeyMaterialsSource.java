@@ -3,7 +3,6 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -39,36 +38,6 @@ public interface BeaconKeyMaterialsSource {
 
     public long creationTimeSeconds() {
       return creationTimeSeconds;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof CachedKeys)) {
-        return false;
-      }
-      CachedKeys that = (CachedKeys) other;
-      return Objects.equals(beaconKeyId, that.beaconKeyId)
-          && Objects.equals(hmacKeys, that.hmacKeys)
-          && creationTimeSeconds == that.creationTimeSeconds;
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(beaconKeyId, hmacKeys, creationTimeSeconds);
-    }
-
-    @Override
-    public String toString() {
-      return "CachedKeys[beaconKeyId="
-          + beaconKeyId
-          + ", hmacKeys="
-          + hmacKeys
-          + ", creationTimeSeconds="
-          + creationTimeSeconds
-          + "]";
     }
   }
 

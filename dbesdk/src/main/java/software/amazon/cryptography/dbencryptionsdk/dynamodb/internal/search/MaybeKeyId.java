@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
-import java.util.Objects;
-
 /**
  * Whether a beacon-key id is available for retrieval (Dafny {@code MaybeKeyId}). A query against a
  * multi-tenant key store may know the id ({@link Explicit}), know one is required but not yet have
@@ -24,79 +22,15 @@ public abstract class MaybeKeyId {
     public String id() {
       return id;
     }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Explicit)) {
-        return false;
-      }
-      Explicit that = (Explicit) other;
-      return Objects.equals(id, that.id);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(id);
-    }
-
-    @Override
-    public String toString() {
-      return "Explicit[id=" + id + "]";
-    }
   }
 
   public static final class DontUse extends MaybeKeyId {
 
     public DontUse() {}
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof DontUse)) {
-        return false;
-      }
-      return true;
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash();
-    }
-
-    @Override
-    public String toString() {
-      return "DontUse[]";
-    }
   }
 
   public static final class ShouldHave extends MaybeKeyId {
 
     public ShouldHave() {}
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof ShouldHave)) {
-        return false;
-      }
-      return true;
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash();
-    }
-
-    @Override
-    public String toString() {
-      return "ShouldHave[]";
-    }
   }
 }

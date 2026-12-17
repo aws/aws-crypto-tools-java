@@ -3,7 +3,6 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -85,28 +84,6 @@ public abstract class Beacon {
 
     public StandardBeaconHasher beacon() {
       return beacon;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Standard)) {
-        return false;
-      }
-      Standard that = (Standard) other;
-      return Objects.equals(beacon, that.beacon);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(beacon);
-    }
-
-    @Override
-    public String toString() {
-      return "Standard[beacon=" + beacon + "]";
     }
 
     @Override
@@ -192,28 +169,6 @@ public abstract class Beacon {
 
     public CompoundBeaconAssembler beacon() {
       return beacon;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Compound)) {
-        return false;
-      }
-      Compound that = (Compound) other;
-      return Objects.equals(beacon, that.beacon);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(beacon);
-    }
-
-    @Override
-    public String toString() {
-      return "Compound[beacon=" + beacon + "]";
     }
 
     @Override

@@ -13,7 +13,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -324,34 +323,12 @@ public final class DynamoDbStructuredConverter {
       this.consumed = consumed;
     }
 
-    public AttributeValue value() {
+    AttributeValue value() {
       return value;
     }
 
-    public int consumed() {
+    int consumed() {
       return consumed;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Decoded)) {
-        return false;
-      }
-      Decoded that = (Decoded) other;
-      return Objects.equals(value, that.value) && consumed == that.consumed;
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(value, consumed);
-    }
-
-    @Override
-    public String toString() {
-      return "Decoded[value=" + value + ", consumed=" + consumed + "]";
     }
   }
 

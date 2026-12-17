@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
@@ -72,34 +71,13 @@ public abstract class BeaconPart {
       this.beacon = beacon;
     }
 
+    @Override
     public String prefix() {
       return prefix;
     }
 
     public StandardBeaconHasher beacon() {
       return beacon;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Encrypted)) {
-        return false;
-      }
-      Encrypted that = (Encrypted) other;
-      return Objects.equals(prefix, that.prefix) && Objects.equals(beacon, that.beacon);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(prefix, beacon);
-    }
-
-    @Override
-    public String toString() {
-      return "Encrypted[prefix=" + prefix + ", beacon=" + beacon + "]";
     }
 
     @Override
@@ -142,40 +120,18 @@ public abstract class BeaconPart {
       this.location = location;
     }
 
+    @Override
     public String prefix() {
       return prefix;
     }
 
+    @Override
     public String name() {
       return name;
     }
 
     public TerminalLocation location() {
       return location;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Signed)) {
-        return false;
-      }
-      Signed that = (Signed) other;
-      return Objects.equals(prefix, that.prefix)
-          && Objects.equals(name, that.name)
-          && Objects.equals(location, that.location);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(prefix, name, location);
-    }
-
-    @Override
-    public String toString() {
-      return "Signed[prefix=" + prefix + ", name=" + name + ", location=" + location + "]";
     }
 
     @Override

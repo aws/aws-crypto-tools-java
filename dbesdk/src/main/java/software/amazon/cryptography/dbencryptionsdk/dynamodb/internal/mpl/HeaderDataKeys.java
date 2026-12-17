@@ -8,7 +8,6 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.MalformedHeaderOrFooterException;
 import software.amazon.cryptography.materialproviders.AlgorithmSuite;
@@ -50,36 +49,6 @@ public final class HeaderDataKeys {
 
     public String branchKeyVersion() {
       return branchKeyVersion;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Described)) {
-        return false;
-      }
-      Described that = (Described) other;
-      return Objects.equals(keyProviderId, that.keyProviderId)
-          && Objects.equals(keyProviderInfo, that.keyProviderInfo)
-          && Objects.equals(branchKeyVersion, that.branchKeyVersion);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(keyProviderId, keyProviderInfo, branchKeyVersion);
-    }
-
-    @Override
-    public String toString() {
-      return "Described[keyProviderId="
-          + keyProviderId
-          + ", keyProviderInfo="
-          + keyProviderInfo
-          + ", branchKeyVersion="
-          + branchKeyVersion
-          + "]";
     }
   }
 

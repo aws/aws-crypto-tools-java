@@ -3,7 +3,6 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
 
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor.ParsedHeader;
@@ -35,28 +34,6 @@ interface ItemCryptor {
 
     public Optional<ParsedHeader> parsedHeader() {
       return parsedHeader;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Result)) {
-        return false;
-      }
-      Result that = (Result) other;
-      return Objects.equals(item, that.item) && Objects.equals(parsedHeader, that.parsedHeader);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(item, parsedHeader);
-    }
-
-    @Override
-    public String toString() {
-      return "Result[item=" + item + ", parsedHeader=" + parsedHeader + "]";
     }
   }
 

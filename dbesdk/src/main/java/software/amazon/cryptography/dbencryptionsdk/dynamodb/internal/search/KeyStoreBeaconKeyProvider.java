@@ -9,7 +9,6 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
@@ -42,55 +41,12 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
       public String keyId() {
         return keyId;
       }
-
-      @Override
-      public boolean equals(Object other) {
-        if (this == other) {
-          return true;
-        }
-        if (!(other instanceof Single)) {
-          return false;
-        }
-        Single that = (Single) other;
-        return Objects.equals(keyId, that.keyId);
-      }
-
-      @Override
-      public int hashCode() {
-        return Objects.hash(keyId);
-      }
-
-      @Override
-      public String toString() {
-        return "Single[keyId=" + keyId + "]";
-      }
     }
 
     /** Multi-tenant: the branch-key id is taken from the query/item. */
     public static final class Multi extends KeyLocation {
 
       public Multi() {}
-
-      @Override
-      public boolean equals(Object other) {
-        if (this == other) {
-          return true;
-        }
-        if (!(other instanceof Multi)) {
-          return false;
-        }
-        return true;
-      }
-
-      @Override
-      public int hashCode() {
-        return Objects.hash();
-      }
-
-      @Override
-      public String toString() {
-        return "Multi[]";
-      }
     }
   }
 
@@ -135,43 +91,6 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
 
     public Clock clock() {
       return clock;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Context)) {
-        return false;
-      }
-      Context that = (Context) other;
-      return Objects.equals(materials, that.materials)
-          && cacheTtlSeconds == that.cacheTtlSeconds
-          && Objects.equals(partitionIdBytes, that.partitionIdBytes)
-          && Objects.equals(logicalKeyStoreNameBytes, that.logicalKeyStoreNameBytes)
-          && Objects.equals(clock, that.clock);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(
-          materials, cacheTtlSeconds, partitionIdBytes, logicalKeyStoreNameBytes, clock);
-    }
-
-    @Override
-    public String toString() {
-      return "Context[materials="
-          + materials
-          + ", cacheTtlSeconds="
-          + cacheTtlSeconds
-          + ", partitionIdBytes="
-          + partitionIdBytes
-          + ", logicalKeyStoreNameBytes="
-          + logicalKeyStoreNameBytes
-          + ", clock="
-          + clock
-          + "]";
     }
   }
 

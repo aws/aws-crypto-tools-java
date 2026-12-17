@@ -4,7 +4,6 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb;
 
 import java.math.BigInteger;
 import java.util.Arrays;
-import java.util.Objects;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidItemException;
 
 /**
@@ -65,46 +64,16 @@ public final class NumberNormalizer {
       this.exponent = exponent;
     }
 
-    public String digits() {
+    String digits() {
       return digits;
     }
 
-    public int pointPosition() {
+    int pointPosition() {
       return pointPosition;
     }
 
-    public BigInteger exponent() {
+    BigInteger exponent() {
       return exponent;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Parsed)) {
-        return false;
-      }
-      Parsed that = (Parsed) other;
-      return Objects.equals(digits, that.digits)
-          && pointPosition == that.pointPosition
-          && Objects.equals(exponent, that.exponent);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(digits, pointPosition, exponent);
-    }
-
-    @Override
-    public String toString() {
-      return "Parsed[digits="
-          + digits
-          + ", pointPosition="
-          + pointPosition
-          + ", exponent="
-          + exponent
-          + "]";
     }
   }
 

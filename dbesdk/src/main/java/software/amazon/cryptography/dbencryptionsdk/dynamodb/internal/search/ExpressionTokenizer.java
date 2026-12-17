@@ -38,6 +38,7 @@ public final class ExpressionTokenizer {
         this.location = location;
       }
 
+      @Override
       public String text() {
         return text;
       }
@@ -62,11 +63,6 @@ public final class ExpressionTokenizer {
       public int hashCode() {
         return Objects.hash(text, location);
       }
-
-      @Override
-      public String toString() {
-        return "Attribute[text=" + text + ", location=" + location + "]";
-      }
     }
 
     /** A {@code :value} placeholder into {@code ExpressionAttributeValues}. */
@@ -77,6 +73,7 @@ public final class ExpressionTokenizer {
         this.text = text;
       }
 
+      @Override
       public String text() {
         return text;
       }
@@ -95,12 +92,7 @@ public final class ExpressionTokenizer {
 
       @Override
       public int hashCode() {
-        return Objects.hash(text);
-      }
-
-      @Override
-      public String toString() {
-        return "Value[text=" + text + "]";
+        return Objects.hashCode(text);
       }
     }
 
@@ -179,14 +171,6 @@ public final class ExpressionTokenizer {
       this.token = token;
     }
 
-    public int length() {
-      return length;
-    }
-
-    public Token token() {
-      return token;
-    }
-
     @Override
     public boolean equals(Object other) {
       if (this == other) {
@@ -202,11 +186,6 @@ public final class ExpressionTokenizer {
     @Override
     public int hashCode() {
       return Objects.hash(length, token);
-    }
-
-    @Override
-    public String toString() {
-      return "Lexed[length=" + length + ", token=" + token + "]";
     }
   }
 
