@@ -915,7 +915,9 @@
       "updated": "2026-11-30T23:13:19Z"
     },
     "TableNameGuard": {
-      "attempts": {},
+      "attempts": {
+        "independent-review:TransactGetItems output checks table name after response checks": 1
+      },
       "base": "b67db11c58ddd8f2870b84e24f17aadfa0271008",
       "features": [
         "ddb-transforms"
@@ -924,7 +926,7 @@
         "dbesdk/src/test/java/**/transforms/**"
       ],
       "status": "in-progress",
-      "updated": "2026-12-17T00:49:35Z"
+      "updated": "2026-12-17T00:57:21Z"
     },
     "TransactWriteDelete": {
       "attempts": {},

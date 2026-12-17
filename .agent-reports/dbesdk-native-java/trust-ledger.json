@@ -6730,7 +6730,7 @@
       "test": "everyTransformRefusesARequestWithNoTableName",
       "component": "TableNameGuard",
       "status": "TRUSTED",
-      "probe": "dropped the GetItem input guard; failed on 'GetItem input' (and failed on the message before the change); review 1: dropped the TransactGetItems output pass before the response checks; the no-responses case failed"
+      "probe": "dropped the GetItem input guard; failed on 'GetItem input' (and failed on the message before the change); review 1: dropped the TransactGetItems output pass before the response checks; the no-responses case failed; review 2: dropped the BatchGetItem input guard; failed on 'BatchGetItem input'"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/transforms/DynamoDbEncryptionTransformsTest.java",
