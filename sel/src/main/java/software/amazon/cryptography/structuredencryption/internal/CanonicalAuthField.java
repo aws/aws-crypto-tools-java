@@ -5,10 +5,9 @@ package software.amazon.cryptography.structuredencryption.internal;
 import java.util.Objects;
 
 /**
- * A field in canonical form on the decrypt path, before the header legend has
- * resolved its crypto action (Util.dfy {@code CanonAuthItem}; Canonize.dfy).
- * Sorted by {@code canonicalPath}, then walked against the legend to produce
- * {@link CanonicalField}s.
+ * A field in canonical form on the decrypt path, before the header legend has resolved its crypto
+ * action (Util.dfy {@code CanonAuthItem}; Canonize.dfy). Sorted by {@code canonicalPath}, then
+ * walked against the legend to produce {@link CanonicalField}s.
  */
 public final class CanonicalAuthField {
   private final byte[] canonicalPath;
@@ -16,7 +15,8 @@ public final class CanonicalAuthField {
   private final Terminal data;
   private final AuthenticateAction action;
 
-  public CanonicalAuthField(byte[] canonicalPath, Path originalKey, Terminal data, AuthenticateAction action) {
+  public CanonicalAuthField(
+      byte[] canonicalPath, Path originalKey, Terminal data, AuthenticateAction action) {
     this.canonicalPath = canonicalPath;
     this.originalKey = originalKey;
     this.data = data;
@@ -48,7 +48,10 @@ public final class CanonicalAuthField {
       return false;
     }
     CanonicalAuthField that = (CanonicalAuthField) other;
-    return Objects.equals(canonicalPath, that.canonicalPath) && Objects.equals(originalKey, that.originalKey) && Objects.equals(data, that.data) && Objects.equals(action, that.action);
+    return Objects.equals(canonicalPath, that.canonicalPath)
+        && Objects.equals(originalKey, that.originalKey)
+        && Objects.equals(data, that.data)
+        && Objects.equals(action, that.action);
   }
 
   @Override
@@ -58,6 +61,14 @@ public final class CanonicalAuthField {
 
   @Override
   public String toString() {
-    return "CanonicalAuthField[canonicalPath=" + canonicalPath + ", originalKey=" + originalKey + ", data=" + data + ", action=" + action + "]";
+    return "CanonicalAuthField[canonicalPath="
+        + canonicalPath
+        + ", originalKey="
+        + originalKey
+        + ", data="
+        + data
+        + ", action="
+        + action
+        + "]";
   }
 }

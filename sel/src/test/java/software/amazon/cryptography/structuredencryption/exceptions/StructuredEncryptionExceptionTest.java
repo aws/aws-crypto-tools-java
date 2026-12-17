@@ -18,15 +18,14 @@ class StructuredEncryptionExceptionTest {
   // The MPL exception decides even when another exception sits between it and this one.
   @Test
   void aRetryableMplExceptionDeeperInTheChainMakesItRetryable() {
-    ServiceException thrown = ServiceException
-      .builder()
-      .message("wrapped")
-      .cause(
-        new IllegalStateException(
-          new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down")
-        )
-      )
-      .build();
+    ServiceException thrown =
+        ServiceException.builder()
+            .message("wrapped")
+            .cause(
+                new IllegalStateException(
+                    new software.amazon.cryptography.materialproviders.exceptions
+                        .ThrottlingException("slow down")))
+            .build();
 
     assertTrue(thrown.retryable());
   }
@@ -34,27 +33,23 @@ class StructuredEncryptionExceptionTest {
   // The first MPL exception decides, not a retryable one further down.
   @Test
   void theFirstMplExceptionInTheChainDecides() {
-    AccessDeniedException thrown = AccessDeniedException
-      .builder()
-      .message("denied")
-      .cause(
-        new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException(
-          "denied",
-          new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down")
-        )
-      )
-      .build();
+    AccessDeniedException thrown =
+        AccessDeniedException.builder()
+            .message("denied")
+            .cause(
+                new software.amazon.cryptography.materialproviders.exceptions.AccessDeniedException(
+                    "denied",
+                    new software.amazon.cryptography.materialproviders.exceptions
+                        .ThrottlingException("slow down")))
+            .build();
 
     assertFalse(thrown.retryable());
   }
 
   @Test
   void aChainWithNoMplExceptionIsNotRetryable() {
-    InternalException thrown = InternalException
-      .builder()
-      .message("bug")
-      .cause(new IllegalStateException("bug"))
-      .build();
+    InternalException thrown =
+        InternalException.builder().message("bug").cause(new IllegalStateException("bug")).build();
 
     assertFalse(thrown.retryable());
   }
@@ -63,33 +58,30 @@ class StructuredEncryptionExceptionTest {
   // when a deeper MPL exception carries a different code.
   @Test
   void theErrorCodeComesFromTheFirstMplExceptionInTheChain() {
-    AwsServiceException deeper = awsAnswer(
-      "ThrottlingException",
-      new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
-        "service",
-        awsAnswer("InternalFailure", null)
-      )
-    );
-    ThrottlingException thrown = ThrottlingException
-      .builder()
-      .message("wrapped")
-      .cause(
-        new IllegalStateException(
-          new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down", deeper)
-        )
-      )
-      .build();
+    AwsServiceException deeper =
+        awsAnswer(
+            "ThrottlingException",
+            new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
+                "service", awsAnswer("InternalFailure", null)));
+    ThrottlingException thrown =
+        ThrottlingException.builder()
+            .message("wrapped")
+            .cause(
+                new IllegalStateException(
+                    new software.amazon.cryptography.materialproviders.exceptions
+                        .ThrottlingException("slow down", deeper)))
+            .build();
 
     assertEquals(Optional.of("ThrottlingException"), thrown.errorCode());
   }
 
   @Test
   void aChainWithNoMplExceptionHasNoErrorCode() {
-    InternalException thrown = InternalException
-      .builder()
-      .message("bug")
-      .cause(new IllegalStateException("bug", awsAnswer("ThrottlingException", null)))
-      .build();
+    InternalException thrown =
+        InternalException.builder()
+            .message("bug")
+            .cause(new IllegalStateException("bug", awsAnswer("ThrottlingException", null)))
+            .build();
 
     assertEquals(Optional.empty(), thrown.errorCode());
   }
@@ -98,33 +90,30 @@ class StructuredEncryptionExceptionTest {
   // MPL exception has a different one.
   @Test
   void theRequestIdComesFromTheFirstMplExceptionInTheChain() {
-    AwsServiceException deeper = awsAnswerWithRequestId(
-      "request-1",
-      new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
-        "service",
-        awsAnswerWithRequestId("request-2", null)
-      )
-    );
-    ThrottlingException thrown = ThrottlingException
-      .builder()
-      .message("wrapped")
-      .cause(
-        new IllegalStateException(
-          new software.amazon.cryptography.materialproviders.exceptions.ThrottlingException("slow down", deeper)
-        )
-      )
-      .build();
+    AwsServiceException deeper =
+        awsAnswerWithRequestId(
+            "request-1",
+            new software.amazon.cryptography.materialproviders.exceptions.ServiceException(
+                "service", awsAnswerWithRequestId("request-2", null)));
+    ThrottlingException thrown =
+        ThrottlingException.builder()
+            .message("wrapped")
+            .cause(
+                new IllegalStateException(
+                    new software.amazon.cryptography.materialproviders.exceptions
+                        .ThrottlingException("slow down", deeper)))
+            .build();
 
     assertEquals(Optional.of("request-1"), thrown.requestId());
   }
 
   @Test
   void aChainWithNoMplExceptionHasNoRequestId() {
-    InternalException thrown = InternalException
-      .builder()
-      .message("bug")
-      .cause(new IllegalStateException("bug", awsAnswerWithRequestId("request-1", null)))
-      .build();
+    InternalException thrown =
+        InternalException.builder()
+            .message("bug")
+            .cause(new IllegalStateException("bug", awsAnswerWithRequestId("request-1", null)))
+            .build();
 
     assertEquals(Optional.empty(), thrown.requestId());
   }
@@ -142,11 +131,10 @@ class StructuredEncryptionExceptionTest {
   }
 
   private static AwsServiceException awsAnswer(String errorCode, Throwable cause) {
-    return AwsServiceException
-      .builder()
-      .awsErrorDetails(AwsErrorDetails.builder().errorCode(errorCode).build())
-      .cause(cause)
-      .build();
+    return AwsServiceException.builder()
+        .awsErrorDetails(AwsErrorDetails.builder().errorCode(errorCode).build())
+        .cause(cause)
+        .build();
   }
 
   private static AwsServiceException awsAnswerWithRequestId(String requestId, Throwable cause) {

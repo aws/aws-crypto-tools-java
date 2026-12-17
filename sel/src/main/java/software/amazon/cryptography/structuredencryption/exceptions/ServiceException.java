@@ -20,7 +20,7 @@ public final class ServiceException extends StructuredEncryptionException {
 
   /** Builds a {@link ServiceException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, ServiceException> {
+      extends StructuredEncryptionException.Builder<Builder, ServiceException> {
 
     private Builder() {}
 

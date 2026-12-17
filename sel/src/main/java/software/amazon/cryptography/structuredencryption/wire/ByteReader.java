@@ -6,9 +6,9 @@ import java.util.Arrays;
 import software.amazon.cryptography.structuredencryption.exceptions.MalformedHeaderOrFooterException;
 
 /**
- * Sequential big-endian reader over a header byte array. Every read that would
- * run past the end fails with the same message the Dafny deserializer uses, so
- * a truncated header is rejected rather than throwing an index exception.
+ * Sequential big-endian reader over a header byte array. Every read that would run past the end
+ * fails with the same message the Dafny deserializer uses, so a truncated header is rejected rather
+ * than throwing an index exception.
  */
 public final class ByteReader {
 
@@ -44,10 +44,9 @@ public final class ByteReader {
 
   private void require(int count) {
     if (count < 0 || remaining() < count) {
-      throw MalformedHeaderOrFooterException
-        .builder()
-        .message("Unexpected end of header data.")
-        .build();
+      throw MalformedHeaderOrFooterException.builder()
+          .message("Unexpected end of header data.")
+          .build();
     }
   }
 }

@@ -8,14 +8,13 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * An ordered path to a terminal within a structure. Today only map-member
- * segments are used (flat maps): a top-level DynamoDB attribute is a single
- * segment whose value is the attribute name. Nested-path support is a later
- * additive change — the Dafny source only enables the map-member segment
- * variant (Paths.dfy {@code Selector}).
+ * An ordered path to a terminal within a structure. Today only map-member segments are used (flat
+ * maps): a top-level DynamoDB attribute is a single segment whose value is the attribute name.
+ * Nested-path support is a later additive change — the Dafny source only enables the map-member
+ * segment variant (Paths.dfy {@code Selector}).
  *
- * <p>The segment list order is significant: it drives the canonical-path
- * encoding (Paths.dfy {@code CanonPath}), which is both the AES-GCM AAD and the sort key.
+ * <p>The segment list order is significant: it drives the canonical-path encoding (Paths.dfy {@code
+ * CanonPath}), which is both the AES-GCM AAD and the sort key.
  */
 public final class Path {
   private final List<String> segments;

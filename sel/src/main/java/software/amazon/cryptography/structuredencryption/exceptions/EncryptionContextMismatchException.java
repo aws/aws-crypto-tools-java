@@ -20,7 +20,7 @@ public final class EncryptionContextMismatchException extends StructuredEncrypti
 
   /** Builds an {@link EncryptionContextMismatchException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, EncryptionContextMismatchException> {
+      extends StructuredEncryptionException.Builder<Builder, EncryptionContextMismatchException> {
 
     private Builder() {}
 

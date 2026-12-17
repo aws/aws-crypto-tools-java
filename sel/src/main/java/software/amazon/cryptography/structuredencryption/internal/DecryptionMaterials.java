@@ -8,9 +8,8 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
- * Resolved decryption materials — the output of a CMM's DecryptMaterials, passed
- * to the pipeline as plain data. The
- * suite here governs all decryption crypto and may differ from the header's.
+ * Resolved decryption materials — the output of a CMM's DecryptMaterials, passed to the pipeline as
+ * plain data. The suite here governs all decryption crypto and may differ from the header's.
  *
  * @param plaintextDataKey the data key, or {@code null} when the CMM returned none
  * @param algorithmSuite the DBE suite, or {@code null} when the CMM returned another suite
@@ -26,7 +25,12 @@ public final class DecryptionMaterials {
   private final byte[] symmetricSigningKey;
   private final Supplier<PublicKey> verificationKey;
 
-  public DecryptionMaterials(byte[] plaintextDataKey, AlgorithmSuite algorithmSuite, Map<String, byte[]> encryptionContext, byte[] symmetricSigningKey, Supplier<PublicKey> verificationKey) {
+  public DecryptionMaterials(
+      byte[] plaintextDataKey,
+      AlgorithmSuite algorithmSuite,
+      Map<String, byte[]> encryptionContext,
+      byte[] symmetricSigningKey,
+      Supplier<PublicKey> verificationKey) {
     this.plaintextDataKey = plaintextDataKey;
     this.algorithmSuite = algorithmSuite;
     this.encryptionContext = encryptionContext;
@@ -63,16 +67,31 @@ public final class DecryptionMaterials {
       return false;
     }
     DecryptionMaterials that = (DecryptionMaterials) other;
-    return Objects.equals(plaintextDataKey, that.plaintextDataKey) && Objects.equals(algorithmSuite, that.algorithmSuite) && Objects.equals(encryptionContext, that.encryptionContext) && Objects.equals(symmetricSigningKey, that.symmetricSigningKey) && Objects.equals(verificationKey, that.verificationKey);
+    return Objects.equals(plaintextDataKey, that.plaintextDataKey)
+        && Objects.equals(algorithmSuite, that.algorithmSuite)
+        && Objects.equals(encryptionContext, that.encryptionContext)
+        && Objects.equals(symmetricSigningKey, that.symmetricSigningKey)
+        && Objects.equals(verificationKey, that.verificationKey);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(plaintextDataKey, algorithmSuite, encryptionContext, symmetricSigningKey, verificationKey);
+    return Objects.hash(
+        plaintextDataKey, algorithmSuite, encryptionContext, symmetricSigningKey, verificationKey);
   }
 
   @Override
   public String toString() {
-    return "DecryptionMaterials[plaintextDataKey=" + plaintextDataKey + ", algorithmSuite=" + algorithmSuite + ", encryptionContext=" + encryptionContext + ", symmetricSigningKey=" + symmetricSigningKey + ", verificationKey=" + verificationKey + "]";
+    return "DecryptionMaterials[plaintextDataKey="
+        + plaintextDataKey
+        + ", algorithmSuite="
+        + algorithmSuite
+        + ", encryptionContext="
+        + encryptionContext
+        + ", symmetricSigningKey="
+        + symmetricSigningKey
+        + ", verificationKey="
+        + verificationKey
+        + "]";
   }
 }

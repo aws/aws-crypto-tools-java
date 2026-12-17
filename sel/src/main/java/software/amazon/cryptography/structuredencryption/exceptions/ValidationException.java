@@ -20,7 +20,7 @@ public final class ValidationException extends StructuredEncryptionException {
 
   /** Builds a {@link ValidationException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, ValidationException> {
+      extends StructuredEncryptionException.Builder<Builder, ValidationException> {
 
     private Builder() {}
 

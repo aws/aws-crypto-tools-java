@@ -17,7 +17,7 @@ public final class MalformedHeaderOrFooterException extends StructuredEncryption
 
   /** Builds a {@link MalformedHeaderOrFooterException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, MalformedHeaderOrFooterException> {
+      extends StructuredEncryptionException.Builder<Builder, MalformedHeaderOrFooterException> {
 
     private Builder() {}
 

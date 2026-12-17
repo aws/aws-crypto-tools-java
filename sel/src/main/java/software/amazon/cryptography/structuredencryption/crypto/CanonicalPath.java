@@ -7,18 +7,17 @@ import java.nio.charset.StandardCharsets;
 import software.amazon.cryptography.structuredencryption.internal.Path;
 
 /**
- * Computes the canonical path bytes for a terminal. These bytes are used in two
- * load-bearing places (Paths.dfy {@code CanonPath}; SortCanon.dfy): as the
- * AES-GCM AAD when a field is encrypted, and as the sort key that fixes field
- * ordering. A port that produces different bytes cannot decrypt Dafny-written
- * data even if every other step is correct.
+ * Computes the canonical path bytes for a terminal. These bytes are used in two load-bearing places
+ * (Paths.dfy {@code CanonPath}; SortCanon.dfy): as the AES-GCM AAD when a field is encrypted, and
+ * as the sort key that fixes field ordering. A port that produces different bytes cannot decrypt
+ * Dafny-written data even if every other step is correct.
  *
  * <p>Layout: {@code UTF8(namespace) ++ uint64_be(depth) ++ perSegment(0x24 ++
- * uint64_be(charCount(key)) ++ UTF8(key))}, where depth is the number of path
- * segments and charCount is the key's UTF-16 code-unit count (the DB-ESDK Dafny
- * builds without {@code /unicodeChar}, so a Dafny string's length is its UTF-16
- * code-unit count — Java's {@code String.length()} — not its UTF-8 byte length).
- * Confirmed byte-for-byte against {@code test/Paths.dfy}.
+ * uint64_be(charCount(key)) ++ UTF8(key))}, where depth is the number of path segments and
+ * charCount is the key's UTF-16 code-unit count (the DB-ESDK Dafny builds without {@code
+ * /unicodeChar}, so a Dafny string's length is its UTF-16 code-unit count — Java's {@code
+ * String.length()} — not its UTF-8 byte length). Confirmed byte-for-byte against {@code
+ * test/Paths.dfy}.
  */
 public final class CanonicalPath {
 

@@ -20,7 +20,7 @@ public final class NoResponseException extends StructuredEncryptionException {
 
   /** Builds a {@link NoResponseException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, NoResponseException> {
+      extends StructuredEncryptionException.Builder<Builder, NoResponseException> {
 
     private Builder() {}
 

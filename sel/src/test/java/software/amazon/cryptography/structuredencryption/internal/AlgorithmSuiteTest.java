@@ -13,25 +13,25 @@ class AlgorithmSuiteTest {
 
   @Test
   void forBinaryIdDescribesTheUnsignedDbeSuite() {
-    AlgorithmSuite suite = AlgorithmSuite.forBinaryId(new byte[] { 0x67, 0x00 });
+    AlgorithmSuite suite = AlgorithmSuite.forBinaryId(new byte[] {0x67, 0x00});
     assertEquals(0x00, suite.flavor());
     assertFalse(suite.hasEcdsaSignature());
   }
 
   @Test
   void forBinaryIdDescribesTheSignedDbeSuite() {
-    AlgorithmSuite suite = AlgorithmSuite.forBinaryId(new byte[] { 0x67, 0x01 });
+    AlgorithmSuite suite = AlgorithmSuite.forBinaryId(new byte[] {0x67, 0x01});
     assertEquals(0x01, suite.flavor());
     assertTrue(suite.hasEcdsaSignature());
   }
 
   @Test
   void forBinaryIdReturnsNullForAnEsdkSuite() {
-    assertNull(AlgorithmSuite.forBinaryId(new byte[] { 0x05, 0x78 }));
+    assertNull(AlgorithmSuite.forBinaryId(new byte[] {0x05, 0x78}));
   }
 
   @Test
   void forBinaryIdReturnsNullForAnUnknownDbeFlavor() {
-    assertNull(AlgorithmSuite.forBinaryId(new byte[] { 0x67, 0x02 }));
+    assertNull(AlgorithmSuite.forBinaryId(new byte[] {0x67, 0x02}));
   }
 }

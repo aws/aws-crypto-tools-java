@@ -8,8 +8,8 @@ public final class UnsignedBytes {
   private UnsignedBytes() {}
 
   /**
-   * Compares as {@code java.util.Arrays.compareUnsigned} does from Java 9: byte by byte as
-   * unsigned values, and a proper prefix sorts first. Negative, zero or positive.
+   * Compares as {@code java.util.Arrays.compareUnsigned} does from Java 9: byte by byte as unsigned
+   * values, and a proper prefix sorts first. Negative, zero or positive.
    */
   public static int compare(byte[] a, byte[] b) {
     int length = Math.min(a.length, b.length);

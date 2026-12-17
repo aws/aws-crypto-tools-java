@@ -20,7 +20,7 @@ public final class InternalException extends StructuredEncryptionException {
 
   /** Builds a {@link InternalException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, InternalException> {
+      extends StructuredEncryptionException.Builder<Builder, InternalException> {
 
     private Builder() {}
 

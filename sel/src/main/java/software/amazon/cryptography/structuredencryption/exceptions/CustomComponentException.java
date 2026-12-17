@@ -21,7 +21,7 @@ public final class CustomComponentException extends StructuredEncryptionExceptio
 
   /** Builds a {@link CustomComponentException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, CustomComponentException> {
+      extends StructuredEncryptionException.Builder<Builder, CustomComponentException> {
 
     private Builder() {}
 

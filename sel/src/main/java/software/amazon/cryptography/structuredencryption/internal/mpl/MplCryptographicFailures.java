@@ -16,7 +16,8 @@ public final class MplCryptographicFailures {
   // The MPL's RSA unwrap reports a ciphertext that the key and padding don't produce with these
   // Bouncy Castle exceptions as the cause (mpl internal/primitives/Rsa.java, decrypt). Matched by
   // name, because StructuredEncryption doesn't depend on Bouncy Castle.
-  private static final String INVALID_CIPHERTEXT = "org.bouncycastle.crypto.InvalidCipherTextException";
+  private static final String INVALID_CIPHERTEXT =
+      "org.bouncycastle.crypto.InvalidCipherTextException";
   private static final String DATA_LENGTH = "org.bouncycastle.crypto.DataLengthException";
 
   private MplCryptographicFailures() {}
@@ -28,7 +29,9 @@ public final class MplCryptographicFailures {
    */
   public static boolean isFailedCheck(CryptographicException failure) {
     Throwable cause = failure.getCause();
-    return cause == null || cause instanceof AEADBadTagException || isBouncyCastleFailedCheck(cause.getClass());
+    return cause == null
+        || cause instanceof AEADBadTagException
+        || isBouncyCastleFailedCheck(cause.getClass());
   }
 
   private static boolean isBouncyCastleFailedCheck(Class<?> type) {

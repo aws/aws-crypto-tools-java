@@ -15,8 +15,8 @@ public enum CryptoAction {
   ENCRYPT_AND_SIGN,
 
   /**
-   * Sign the value, leave it in plaintext, and add it to the encryption context the keyring or
-   * CMM receives. Using it on any field makes the header version 2.
+   * Sign the value, leave it in plaintext, and add it to the encryption context the keyring or CMM
+   * receives. Using it on any field makes the header version 2.
    */
   SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT,
 

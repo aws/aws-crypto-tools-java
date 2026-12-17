@@ -3,8 +3,8 @@
 package software.amazon.cryptography.structuredencryption.exceptions;
 
 /**
- * A cryptographic primitive failed or is unavailable in this JVM, for example AES-GCM, HKDF,
- * HMAC, SHA-384 or ECDSA. The cause is the primitive's own exception, or the materials manager's
+ * A cryptographic primitive failed or is unavailable in this JVM, for example AES-GCM, HKDF, HMAC,
+ * SHA-384 or ECDSA. The cause is the primitive's own exception, or the materials manager's
  * exception when the primitive failed inside the materials manager.
  */
 public final class SecurityProviderException extends StructuredEncryptionException {
@@ -21,7 +21,7 @@ public final class SecurityProviderException extends StructuredEncryptionExcepti
 
   /** Builds a {@link SecurityProviderException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, SecurityProviderException> {
+      extends StructuredEncryptionException.Builder<Builder, SecurityProviderException> {
 
     private Builder() {}
 

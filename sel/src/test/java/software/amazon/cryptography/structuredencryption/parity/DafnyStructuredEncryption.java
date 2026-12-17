@@ -15,18 +15,19 @@ import java.util.Set;
 
 /**
  * The published Dafny DB-ESDK's StructuredEncryption, with a Raw AES keyring from the
- * Dafny-compiled MPL, as a test oracle. Both jars declare the same class names as the
- * native MPL and this library, so they load in an isolated class loader from the
- * {@code dbesdk.dafny.classpath} system property (the {@code dafnyOracle} configuration
- * in build.gradle.kts), and every call goes through reflection.
+ * Dafny-compiled MPL, as a test oracle. Both jars declare the same class names as the native MPL
+ * and this library, so they load in an isolated class loader from the {@code
+ * dbesdk.dafny.classpath} system property (the {@code dafnyOracle} configuration in
+ * build.gradle.kts), and every call goes through reflection.
  *
- * <p>Fields cross the boundary as {@code {typeId, value}} byte-array pairs and actions as
- * their constant names, so no Dafny type reaches the test.
+ * <p>Fields cross the boundary as {@code {typeId, value}} byte-array pairs and actions as their
+ * constant names, so no Dafny type reaches the test.
  */
 final class DafnyStructuredEncryption {
 
   private static final String MPL = "software.amazon.cryptography.materialproviders.";
-  private static final String SE = "software.amazon.cryptography.dbencryptionsdk.structuredencryption.";
+  private static final String SE =
+      "software.amazon.cryptography.dbencryptionsdk.structuredencryption.";
 
   // One loader for every test: loading the Dafny runtime is slow, and the class
   // loader holds its jars open until the JVM exits.
@@ -36,106 +37,117 @@ final class DafnyStructuredEncryption {
   private final Object cmm;
 
   DafnyStructuredEncryption(String keyNamespace, String keyName, byte[] wrappingKey) {
-    Object mpl = build(
-      invokeStatic(MPL + "MaterialProviders", "builder"),
-      "MaterialProvidersConfig",
-      build(invokeStatic(MPL + "model.MaterialProvidersConfig", "builder"))
-    );
-    Object keyring = invoke(
-      mpl,
-      "CreateRawAesKeyring",
-      build(
-        invokeStatic(MPL + "model.CreateRawAesKeyringInput", "builder"),
-        "keyNamespace", keyNamespace,
-        "keyName", keyName,
-        "wrappingKey", ByteBuffer.wrap(wrappingKey),
-        "wrappingAlg", constant(MPL + "model.AesWrappingAlg", "ALG_AES256_GCM_IV12_TAG16")
-      )
-    );
-    cmm = invoke(
-      mpl,
-      "CreateDefaultCryptographicMaterialsManager",
-      build(
-        invokeStatic(MPL + "model.CreateDefaultCryptographicMaterialsManagerInput", "builder"),
-        "keyring", keyring
-      )
-    );
-    client = build(
-      invokeStatic(SE + "StructuredEncryption", "builder"),
-      "StructuredEncryptionConfig",
-      build(invokeStatic(SE + "model.StructuredEncryptionConfig", "builder"))
-    );
+    Object mpl =
+        build(
+            invokeStatic(MPL + "MaterialProviders", "builder"),
+            "MaterialProvidersConfig",
+            build(invokeStatic(MPL + "model.MaterialProvidersConfig", "builder")));
+    Object keyring =
+        invoke(
+            mpl,
+            "CreateRawAesKeyring",
+            build(
+                invokeStatic(MPL + "model.CreateRawAesKeyringInput", "builder"),
+                "keyNamespace",
+                keyNamespace,
+                "keyName",
+                keyName,
+                "wrappingKey",
+                ByteBuffer.wrap(wrappingKey),
+                "wrappingAlg",
+                constant(MPL + "model.AesWrappingAlg", "ALG_AES256_GCM_IV12_TAG16")));
+    cmm =
+        invoke(
+            mpl,
+            "CreateDefaultCryptographicMaterialsManager",
+            build(
+                invokeStatic(
+                    MPL + "model.CreateDefaultCryptographicMaterialsManagerInput", "builder"),
+                "keyring",
+                keyring));
+    client =
+        build(
+            invokeStatic(SE + "StructuredEncryption", "builder"),
+            "StructuredEncryptionConfig",
+            build(invokeStatic(SE + "model.StructuredEncryptionConfig", "builder")));
   }
 
   /** EncryptStructure; {@code actions} names each field's {@code CryptoAction} constant. */
   Map<String, byte[][]> encrypt(
-    String tableName,
-    Map<String, byte[][]> plaintext,
-    Map<String, String> actions,
-    String algorithmSuiteId
-  ) {
+      String tableName,
+      Map<String, byte[][]> plaintext,
+      Map<String, String> actions,
+      String algorithmSuiteId) {
     Map<String, Object> schema = new LinkedHashMap<>();
     actions.forEach((key, action) -> schema.put(key, constant(SE + "model.CryptoAction", action)));
-    Object input = build(
-      invokeStatic(SE + "model.EncryptStructureInput", "builder"),
-      "tableName", tableName,
-      "plaintextStructure", toTerminals(plaintext),
-      "cryptoSchema", schema,
-      "algorithmSuiteId", constant(MPL + "model.DBEAlgorithmSuiteId", algorithmSuiteId),
-      "cmm", cmm
-    );
+    Object input =
+        build(
+            invokeStatic(SE + "model.EncryptStructureInput", "builder"),
+            "tableName",
+            tableName,
+            "plaintextStructure",
+            toTerminals(plaintext),
+            "cryptoSchema",
+            schema,
+            "algorithmSuiteId",
+            constant(MPL + "model.DBEAlgorithmSuiteId", algorithmSuiteId),
+            "cmm",
+            cmm);
     return fromTerminals(invoke(invoke(client, "EncryptStructure", input), "encryptedStructure"));
   }
 
-  /** DecryptStructure; {@code signed} fields get {@code SIGN}, every other field {@code DO_NOT_SIGN}. */
+  /**
+   * DecryptStructure; {@code signed} fields get {@code SIGN}, every other field {@code
+   * DO_NOT_SIGN}.
+   */
   Map<String, byte[][]> decrypt(
-    String tableName,
-    Map<String, byte[][]> encrypted,
-    Set<String> signed
-  ) {
+      String tableName, Map<String, byte[][]> encrypted, Set<String> signed) {
     Map<String, Object> schema = new LinkedHashMap<>();
     for (String key : encrypted.keySet()) {
       schema.put(
-        key,
-        constant(SE + "model.AuthenticateAction", signed.contains(key) ? "SIGN" : "DO_NOT_SIGN")
-      );
+          key,
+          constant(SE + "model.AuthenticateAction", signed.contains(key) ? "SIGN" : "DO_NOT_SIGN"));
     }
-    Object input = build(
-      invokeStatic(SE + "model.DecryptStructureInput", "builder"),
-      "tableName", tableName,
-      "encryptedStructure", toTerminals(encrypted),
-      "authenticateSchema", schema,
-      "cmm", cmm
-    );
+    Object input =
+        build(
+            invokeStatic(SE + "model.DecryptStructureInput", "builder"),
+            "tableName",
+            tableName,
+            "encryptedStructure",
+            toTerminals(encrypted),
+            "authenticateSchema",
+            schema,
+            "cmm",
+            cmm);
     return fromTerminals(invoke(invoke(client, "DecryptStructure", input), "plaintextStructure"));
   }
 
   private static Map<String, Object> toTerminals(Map<String, byte[][]> fields) {
     Map<String, Object> out = new LinkedHashMap<>();
-    fields.forEach((key, field) ->
-      out.put(
-        key,
-        build(
-          invokeStatic(SE + "model.StructuredDataTerminal", "builder"),
-          "typeId", ByteBuffer.wrap(field[0]),
-          "value", ByteBuffer.wrap(field[1])
-        )
-      )
-    );
+    fields.forEach(
+        (key, field) ->
+            out.put(
+                key,
+                build(
+                    invokeStatic(SE + "model.StructuredDataTerminal", "builder"),
+                    "typeId",
+                    ByteBuffer.wrap(field[0]),
+                    "value",
+                    ByteBuffer.wrap(field[1]))));
     return out;
   }
 
   private static Map<String, byte[][]> fromTerminals(Object terminals) {
     Map<String, byte[][]> out = new LinkedHashMap<>();
-    ((Map<?, ?>) terminals).forEach((key, terminal) ->
-      out.put(
-        (String) key,
-        new byte[][] {
-          bytes((ByteBuffer) invoke(terminal, "typeId")),
-          bytes((ByteBuffer) invoke(terminal, "value")),
-        }
-      )
-    );
+    ((Map<?, ?>) terminals)
+        .forEach(
+            (key, terminal) ->
+                out.put(
+                    (String) key,
+                    new byte[][] {
+                      bytes((ByteBuffer) invoke(terminal, "typeId")),
+                      bytes((ByteBuffer) invoke(terminal, "value")),
+                    }));
     return out;
   }
 
@@ -193,13 +205,15 @@ final class DafnyStructuredEncryption {
         }
       }
     }
-    throw new IllegalStateException("no method " + name + "/" + args.length + " on " + target.getClass());
+    throw new IllegalStateException(
+        "no method " + name + "/" + args.length + " on " + target.getClass());
   }
 
   private static ClassLoader isolatedLoader() {
     String classpath = System.getProperty("dbesdk.dafny.classpath");
     if (classpath == null || classpath.isEmpty()) {
-      throw new IllegalStateException("dbesdk.dafny.classpath is not set; run the tests through Gradle");
+      throw new IllegalStateException(
+          "dbesdk.dafny.classpath is not set; run the tests through Gradle");
     }
     String[] entries = classpath.split(File.pathSeparator);
     URL[] urls = new URL[entries.length];

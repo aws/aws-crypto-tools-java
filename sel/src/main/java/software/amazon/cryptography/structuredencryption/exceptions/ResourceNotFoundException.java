@@ -17,7 +17,7 @@ public final class ResourceNotFoundException extends StructuredEncryptionExcepti
 
   /** Builds a {@link ResourceNotFoundException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, ResourceNotFoundException> {
+      extends StructuredEncryptionException.Builder<Builder, ResourceNotFoundException> {
 
     private Builder() {}
 

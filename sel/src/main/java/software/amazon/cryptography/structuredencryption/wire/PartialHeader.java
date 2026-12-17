@@ -8,12 +8,12 @@ import java.util.Objects;
 import software.amazon.cryptography.structuredencryption.internal.EncryptedDataKey;
 
 /**
- * The header without its trailing commitment (Header.dfy {@code PartialHeader}): format
- * version, flavor, message id, the encrypt legend, the stored encryption context, and the
- * encrypted data keys.
+ * The header without its trailing commitment (Header.dfy {@code PartialHeader}): format version,
+ * flavor, message id, the encrypt legend, the stored encryption context, and the encrypted data
+ * keys.
  *
- * <p>Encryption-context keys are the logical UTF-8 strings; ordering on the
- * wire is by the keys' UTF-8 bytes, not Java string order (see {@link Header}).
+ * <p>Encryption-context keys are the logical UTF-8 strings; ordering on the wire is by the keys'
+ * UTF-8 bytes, not Java string order (see {@link Header}).
  */
 public final class PartialHeader {
   private final int version;
@@ -23,7 +23,13 @@ public final class PartialHeader {
   private final Map<String, byte[]> encryptionContext;
   private final List<EncryptedDataKey> dataKeys;
 
-  public PartialHeader(int version, byte flavor, byte[] messageId, byte[] legend, Map<String, byte[]> encryptionContext, List<EncryptedDataKey> dataKeys) {
+  public PartialHeader(
+      int version,
+      byte flavor,
+      byte[] messageId,
+      byte[] legend,
+      Map<String, byte[]> encryptionContext,
+      List<EncryptedDataKey> dataKeys) {
     this.version = version;
     this.flavor = flavor;
     this.messageId = messageId;
@@ -65,7 +71,12 @@ public final class PartialHeader {
       return false;
     }
     PartialHeader that = (PartialHeader) other;
-    return version == that.version && flavor == that.flavor && Objects.equals(messageId, that.messageId) && Objects.equals(legend, that.legend) && Objects.equals(encryptionContext, that.encryptionContext) && Objects.equals(dataKeys, that.dataKeys);
+    return version == that.version
+        && flavor == that.flavor
+        && Objects.equals(messageId, that.messageId)
+        && Objects.equals(legend, that.legend)
+        && Objects.equals(encryptionContext, that.encryptionContext)
+        && Objects.equals(dataKeys, that.dataKeys);
   }
 
   @Override
@@ -75,6 +86,18 @@ public final class PartialHeader {
 
   @Override
   public String toString() {
-    return "PartialHeader[version=" + version + ", flavor=" + flavor + ", messageId=" + messageId + ", legend=" + legend + ", encryptionContext=" + encryptionContext + ", dataKeys=" + dataKeys + "]";
+    return "PartialHeader[version="
+        + version
+        + ", flavor="
+        + flavor
+        + ", messageId="
+        + messageId
+        + ", legend="
+        + legend
+        + ", encryptionContext="
+        + encryptionContext
+        + ", dataKeys="
+        + dataKeys
+        + "]";
   }
 }

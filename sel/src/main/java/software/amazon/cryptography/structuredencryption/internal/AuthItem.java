@@ -5,9 +5,9 @@ package software.amazon.cryptography.structuredencryption.internal;
 import java.util.Objects;
 
 /**
- * A field to decrypt: its path, value, and authenticate action
- * (StructuredEncryption.smithy {@code AuthItem}). The caller only states SIGN vs
- * DO_NOT_SIGN; the actual crypto action is recovered from the header legend.
+ * A field to decrypt: its path, value, and authenticate action (StructuredEncryption.smithy {@code
+ * AuthItem}). The caller only states SIGN vs DO_NOT_SIGN; the actual crypto action is recovered
+ * from the header legend.
  */
 public final class AuthItem {
   private final Path key;
@@ -41,7 +41,9 @@ public final class AuthItem {
       return false;
     }
     AuthItem that = (AuthItem) other;
-    return Objects.equals(key, that.key) && Objects.equals(data, that.data) && Objects.equals(action, that.action);
+    return Objects.equals(key, that.key)
+        && Objects.equals(data, that.data)
+        && Objects.equals(action, that.action);
   }
 
   @Override

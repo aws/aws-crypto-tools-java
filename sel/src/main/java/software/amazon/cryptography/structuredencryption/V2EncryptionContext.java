@@ -20,20 +20,18 @@ import software.amazon.cryptography.structuredencryption.internal.Terminal;
 import software.amazon.cryptography.structuredencryption.internal.UnsignedBytes;
 
 /**
- * Builds the version-2 encryption-context entries a record's
- * SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT fields contribute
- * (AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy {@code GetV2EncryptionContext}).
- * For each such field it adds an {@code aws-crypto-attr.<dotted-path>} entry
- * whose value is the field's type-specific string encoding, plus a single
- * {@code aws-crypto-legend} entry — one character per attribute, in the order
- * the attribute keys sort by their UTF-8 bytes — recording each attribute's
- * original type so a reader can reverse the encoding.
+ * Builds the version-2 encryption-context entries a record's SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
+ * fields contribute (AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy {@code
+ * GetV2EncryptionContext}). For each such field it adds an {@code aws-crypto-attr.<dotted-path>}
+ * entry whose value is the field's type-specific string encoding, plus a single {@code
+ * aws-crypto-legend} entry — one character per attribute, in the order the attribute keys sort by
+ * their UTF-8 bytes — recording each attribute's original type so a reader can reverse the
+ * encoding.
  *
- * <p>This is upstream of {@code StructuredEncryptionClient}: the caller merges
- * these entries into the encryption context and marks their keys required (so a
- * Required-Encryption-Context CMM keeps them out of the stored header but in the
- * signature AAD) before resolving materials. On decrypt the same entries are
- * rebuilt from the record's plaintext fields, so both sides bind the identical
+ * <p>This is upstream of {@code StructuredEncryptionClient}: the caller merges these entries into
+ * the encryption context and marks their keys required (so a Required-Encryption-Context CMM keeps
+ * them out of the stored header but in the signature AAD) before resolving materials. On decrypt
+ * the same entries are rebuilt from the record's plaintext fields, so both sides bind the identical
  * context.
  */
 public final class V2EncryptionContext {
@@ -46,32 +44,27 @@ public final class V2EncryptionContext {
   private static final byte LEGEND_LITERAL = 'L';
   private static final byte LEGEND_BINARY = 'B';
 
-  private static final byte[] TYPE_NULL = { 0x00, 0x00 };
-  private static final byte[] TYPE_STRING = { 0x00, 0x01 };
-  private static final byte[] TYPE_NUMBER = { 0x00, 0x02 };
-  private static final byte[] TYPE_BOOLEAN = { 0x00, 0x04 };
+  private static final byte[] TYPE_NULL = {0x00, 0x00};
+  private static final byte[] TYPE_STRING = {0x00, 0x01};
+  private static final byte[] TYPE_NUMBER = {0x00, 0x02};
+  private static final byte[] TYPE_BOOLEAN = {0x00, 0x04};
 
-  private static final byte[] NULL_VALUE =
-    "null".getBytes(StandardCharsets.US_ASCII);
-  private static final byte[] TRUE_VALUE =
-    "true".getBytes(StandardCharsets.US_ASCII);
-  private static final byte[] FALSE_VALUE =
-    "false".getBytes(StandardCharsets.US_ASCII);
+  private static final byte[] NULL_VALUE = "null".getBytes(StandardCharsets.US_ASCII);
+  private static final byte[] TRUE_VALUE = "true".getBytes(StandardCharsets.US_ASCII);
+  private static final byte[] FALSE_VALUE = "false".getBytes(StandardCharsets.US_ASCII);
 
   private V2EncryptionContext() {}
 
   /**
    * @param fields the whole record; non-SIGN_AND_INCLUDE fields are ignored
-   * @return the entries to add to the encryption context, keyed by their EC
-   *     names; empty when the record has no SIGN_AND_INCLUDE field
+   * @return the entries to add to the encryption context, keyed by their EC names; empty when the
+   *     record has no SIGN_AND_INCLUDE field
    * @throws ValidationException if two paths produce the same EC key
    */
   public static Map<String, byte[]> build(List<CryptoItem> fields) {
     List<CryptoItem> included = new ArrayList<>();
     for (CryptoItem field : fields) {
-      if (
-        field.action() == CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT
-      ) {
+      if (field.action() == CryptoAction.SIGN_AND_INCLUDE_IN_ENCRYPTION_CONTEXT) {
         included.add(field);
       }
     }
@@ -83,20 +76,17 @@ public final class V2EncryptionContext {
     for (CryptoItem field : included) {
       String key = ATTRIBUTE_PREFIX + String.join(".", field.key().segments());
       if (byKey.put(key, field.data()) != null) {
-        throw ValidationException
-          .builder()
-          .message(key + " appears twice in encryption context.")
-          .build();
+        throw ValidationException.builder()
+            .message(key + " appears twice in encryption context.")
+            .build();
       }
     }
 
     List<String> sortedKeys = new ArrayList<>(byKey.keySet());
-    sortedKeys.sort((left, right) ->
-      UnsignedBytes.compare(
-        left.getBytes(StandardCharsets.UTF_8),
-        right.getBytes(StandardCharsets.UTF_8)
-      )
-    );
+    sortedKeys.sort(
+        (left, right) ->
+            UnsignedBytes.compare(
+                left.getBytes(StandardCharsets.UTF_8), right.getBytes(StandardCharsets.UTF_8)));
 
     Map<String, byte[]> context = new LinkedHashMap<>();
     StringBuilder legend = new StringBuilder(sortedKeys.size());
@@ -105,18 +95,13 @@ public final class V2EncryptionContext {
       legend.append((char) legendChar(terminal));
       context.put(key, contextValue(terminal));
     }
-    context.put(
-      LEGEND_KEY,
-      legend.toString().getBytes(StandardCharsets.US_ASCII)
-    );
+    context.put(LEGEND_KEY, legend.toString().getBytes(StandardCharsets.US_ASCII));
     return context;
   }
 
   private static byte legendChar(Terminal terminal) {
     byte[] typeId = terminal.typeId();
-    if (
-      Arrays.equals(typeId, TYPE_NULL) || Arrays.equals(typeId, TYPE_BOOLEAN)
-    ) {
+    if (Arrays.equals(typeId, TYPE_NULL) || Arrays.equals(typeId, TYPE_BOOLEAN)) {
       return LEGEND_LITERAL;
     }
     if (Arrays.equals(typeId, TYPE_STRING)) {
@@ -143,10 +128,9 @@ public final class V2EncryptionContext {
     }
     if (Arrays.equals(typeId, TYPE_BOOLEAN)) {
       if (terminal.value().length != 1) {
-        throw InternalException
-          .builder()
-          .message("Internal Error : boolean was not of length 1.")
-          .build();
+        throw InternalException.builder()
+            .message("Internal Error : boolean was not of length 1.")
+            .build();
       }
       return terminal.value()[0] == 0 ? FALSE_VALUE : TRUE_VALUE;
     }
@@ -164,15 +148,14 @@ public final class V2EncryptionContext {
   private static void requireUtf8(byte[] value, String what) {
     try {
       StandardCharsets.UTF_8
-        .newDecoder()
-        .onMalformedInput(CodingErrorAction.REPORT)
-        .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .decode(ByteBuffer.wrap(value));
+          .newDecoder()
+          .onMalformedInput(CodingErrorAction.REPORT)
+          .onUnmappableCharacter(CodingErrorAction.REPORT)
+          .decode(ByteBuffer.wrap(value));
     } catch (CharacterCodingException e) {
-      throw InternalException
-        .builder()
-        .message("Internal Error : " + what + " was not UTF8.")
-        .build();
+      throw InternalException.builder()
+          .message("Internal Error : " + what + " was not UTF8.")
+          .build();
     }
   }
 }

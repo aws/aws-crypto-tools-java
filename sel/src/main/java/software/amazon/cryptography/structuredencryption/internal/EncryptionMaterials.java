@@ -10,18 +10,18 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Resolved encryption materials — the output of a CMM's GetEncryptionMaterials,
- * passed to the pipeline as plain data so the pipeline needs no MPL dependency
- * (AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy
- * {@code GetStructuredEncryptionMaterials}). The full {@code encryptionContext} is
- * the footer AAD; the header stores it minus {@code requiredEncryptionContextKeys}.
+ * Resolved encryption materials — the output of a CMM's GetEncryptionMaterials, passed to the
+ * pipeline as plain data so the pipeline needs no MPL dependency
+ * (AwsCryptographyDbEncryptionSdkStructuredEncryptionOperations.dfy {@code
+ * GetStructuredEncryptionMaterials}). The full {@code encryptionContext} is the footer AAD; the
+ * header stores it minus {@code requiredEncryptionContextKeys}.
  *
  * @param plaintextDataKey the data key, or {@code null} when the CMM returned none
  * @param algorithmSuite the DBE suite, or {@code null} when the CMM returned another suite
  * @param symmetricSigningKeys one per encrypted data key, in the same order
  * @param signingKey supplies the ECDSA signing key when the footer is signed; present only for a
- *     signing suite. It throws there if the materials manager's key can't be used, which is
- *     where Dafny first uses the key.
+ *     signing suite. It throws there if the materials manager's key can't be used, which is where
+ *     Dafny first uses the key.
  */
 public final class EncryptionMaterials {
   private final byte[] plaintextDataKey;
@@ -32,7 +32,14 @@ public final class EncryptionMaterials {
   private final List<byte[]> symmetricSigningKeys;
   private final Supplier<PrivateKey> signingKey;
 
-  public EncryptionMaterials(byte[] plaintextDataKey, AlgorithmSuite algorithmSuite, List<EncryptedDataKey> encryptedDataKeys, Map<String, byte[]> encryptionContext, Set<String> requiredEncryptionContextKeys, List<byte[]> symmetricSigningKeys, Supplier<PrivateKey> signingKey) {
+  public EncryptionMaterials(
+      byte[] plaintextDataKey,
+      AlgorithmSuite algorithmSuite,
+      List<EncryptedDataKey> encryptedDataKeys,
+      Map<String, byte[]> encryptionContext,
+      Set<String> requiredEncryptionContextKeys,
+      List<byte[]> symmetricSigningKeys,
+      Supplier<PrivateKey> signingKey) {
     this.plaintextDataKey = plaintextDataKey;
     this.algorithmSuite = algorithmSuite;
     this.encryptedDataKeys = encryptedDataKeys;
@@ -79,16 +86,43 @@ public final class EncryptionMaterials {
       return false;
     }
     EncryptionMaterials that = (EncryptionMaterials) other;
-    return Objects.equals(plaintextDataKey, that.plaintextDataKey) && Objects.equals(algorithmSuite, that.algorithmSuite) && Objects.equals(encryptedDataKeys, that.encryptedDataKeys) && Objects.equals(encryptionContext, that.encryptionContext) && Objects.equals(requiredEncryptionContextKeys, that.requiredEncryptionContextKeys) && Objects.equals(symmetricSigningKeys, that.symmetricSigningKeys) && Objects.equals(signingKey, that.signingKey);
+    return Objects.equals(plaintextDataKey, that.plaintextDataKey)
+        && Objects.equals(algorithmSuite, that.algorithmSuite)
+        && Objects.equals(encryptedDataKeys, that.encryptedDataKeys)
+        && Objects.equals(encryptionContext, that.encryptionContext)
+        && Objects.equals(requiredEncryptionContextKeys, that.requiredEncryptionContextKeys)
+        && Objects.equals(symmetricSigningKeys, that.symmetricSigningKeys)
+        && Objects.equals(signingKey, that.signingKey);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(plaintextDataKey, algorithmSuite, encryptedDataKeys, encryptionContext, requiredEncryptionContextKeys, symmetricSigningKeys, signingKey);
+    return Objects.hash(
+        plaintextDataKey,
+        algorithmSuite,
+        encryptedDataKeys,
+        encryptionContext,
+        requiredEncryptionContextKeys,
+        symmetricSigningKeys,
+        signingKey);
   }
 
   @Override
   public String toString() {
-    return "EncryptionMaterials[plaintextDataKey=" + plaintextDataKey + ", algorithmSuite=" + algorithmSuite + ", encryptedDataKeys=" + encryptedDataKeys + ", encryptionContext=" + encryptionContext + ", requiredEncryptionContextKeys=" + requiredEncryptionContextKeys + ", symmetricSigningKeys=" + symmetricSigningKeys + ", signingKey=" + signingKey + "]";
+    return "EncryptionMaterials[plaintextDataKey="
+        + plaintextDataKey
+        + ", algorithmSuite="
+        + algorithmSuite
+        + ", encryptedDataKeys="
+        + encryptedDataKeys
+        + ", encryptionContext="
+        + encryptionContext
+        + ", requiredEncryptionContextKeys="
+        + requiredEncryptionContextKeys
+        + ", symmetricSigningKeys="
+        + symmetricSigningKeys
+        + ", signingKey="
+        + signingKey
+        + "]";
   }
 }

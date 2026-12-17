@@ -17,7 +17,7 @@ public final class AccessDeniedException extends StructuredEncryptionException {
 
   /** Builds a {@link AccessDeniedException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, AccessDeniedException> {
+      extends StructuredEncryptionException.Builder<Builder, AccessDeniedException> {
 
     private Builder() {}
 

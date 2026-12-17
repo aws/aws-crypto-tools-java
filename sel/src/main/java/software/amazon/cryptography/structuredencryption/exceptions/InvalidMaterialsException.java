@@ -21,7 +21,7 @@ public final class InvalidMaterialsException extends StructuredEncryptionExcepti
 
   /** Builds a {@link InvalidMaterialsException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, InvalidMaterialsException> {
+      extends StructuredEncryptionException.Builder<Builder, InvalidMaterialsException> {
 
     private Builder() {}
 

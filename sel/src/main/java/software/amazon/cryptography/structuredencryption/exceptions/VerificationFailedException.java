@@ -22,7 +22,7 @@ public final class VerificationFailedException extends StructuredEncryptionExcep
 
   /** Builds a {@link VerificationFailedException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, VerificationFailedException> {
+      extends StructuredEncryptionException.Builder<Builder, VerificationFailedException> {
 
     private Builder() {}
 

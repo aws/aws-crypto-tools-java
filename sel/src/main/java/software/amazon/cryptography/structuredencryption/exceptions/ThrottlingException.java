@@ -20,7 +20,7 @@ public final class ThrottlingException extends StructuredEncryptionException {
 
   /** Builds a {@link ThrottlingException}. */
   public static final class Builder
-    extends StructuredEncryptionException.Builder<Builder, ThrottlingException> {
+      extends StructuredEncryptionException.Builder<Builder, ThrottlingException> {
 
     private Builder() {}
 

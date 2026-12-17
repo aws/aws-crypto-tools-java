@@ -5,7 +5,10 @@ package software.amazon.cryptography.structuredencryption.internal;
 import java.util.Objects;
 import software.amazon.cryptography.structuredencryption.CryptoAction;
 
-/** A field to encrypt: its path, value, and crypto action (StructuredEncryption.smithy {@code CryptoItem}). */
+/**
+ * A field to encrypt: its path, value, and crypto action (StructuredEncryption.smithy {@code
+ * CryptoItem}).
+ */
 public final class CryptoItem {
   private final Path key;
   private final Terminal data;
@@ -38,7 +41,9 @@ public final class CryptoItem {
       return false;
     }
     CryptoItem that = (CryptoItem) other;
-    return Objects.equals(key, that.key) && Objects.equals(data, that.data) && Objects.equals(action, that.action);
+    return Objects.equals(key, that.key)
+        && Objects.equals(data, that.data)
+        && Objects.equals(action, that.action);
   }
 
   @Override

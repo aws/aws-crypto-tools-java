@@ -8,10 +8,9 @@ import software.amazon.cryptography.structuredencryption.internal.CryptoItem;
 import software.amazon.cryptography.structuredencryption.internal.ParsedHeader;
 
 /**
- * The output of a path operation: the resulting Crypto List (encrypted or
- * decrypted, per the operation) and the {@link ParsedHeader} it produced or
- * parsed. The Dafny path outputs carry no crypto schema — that is a map-operation
- * output (see {@link MapStructureOutput}).
+ * The output of a path operation: the resulting Crypto List (encrypted or decrypted, per the
+ * operation) and the {@link ParsedHeader} it produced or parsed. The Dafny path outputs carry no
+ * crypto schema — that is a map-operation output (see {@link MapStructureOutput}).
  */
 public final class PathStructureOutput {
   private final List<CryptoItem> structure;
@@ -39,7 +38,8 @@ public final class PathStructureOutput {
       return false;
     }
     PathStructureOutput that = (PathStructureOutput) other;
-    return Objects.equals(structure, that.structure) && Objects.equals(parsedHeader, that.parsedHeader);
+    return Objects.equals(structure, that.structure)
+        && Objects.equals(parsedHeader, that.parsedHeader);
   }
 
   @Override

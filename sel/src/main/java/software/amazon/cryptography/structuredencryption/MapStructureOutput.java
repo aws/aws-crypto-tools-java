@@ -8,19 +8,21 @@ import software.amazon.cryptography.structuredencryption.internal.ParsedHeader;
 import software.amazon.cryptography.structuredencryption.internal.Terminal;
 
 /**
- * The output of a map operation: the resulting structured-data map (encrypted or
- * decrypted), the {@code cryptoSchema} recovered by splitting the result, and the
- * {@link ParsedHeader}. The schema maps each authenticated field to its Crypto
- * Action — every field except DO_NOTHING ones — so a decrypt caller learns the
- * action each field was actually processed under (StructuredEncryption.smithy
- * {@code DecryptStructureOutput}).
+ * The output of a map operation: the resulting structured-data map (encrypted or decrypted), the
+ * {@code cryptoSchema} recovered by splitting the result, and the {@link ParsedHeader}. The schema
+ * maps each authenticated field to its Crypto Action — every field except DO_NOTHING ones — so a
+ * decrypt caller learns the action each field was actually processed under
+ * (StructuredEncryption.smithy {@code DecryptStructureOutput}).
  */
 public final class MapStructureOutput {
   private final Map<String, Terminal> structure;
   private final Map<String, CryptoAction> cryptoSchema;
   private final ParsedHeader parsedHeader;
 
-  public MapStructureOutput(Map<String, Terminal> structure, Map<String, CryptoAction> cryptoSchema, ParsedHeader parsedHeader) {
+  public MapStructureOutput(
+      Map<String, Terminal> structure,
+      Map<String, CryptoAction> cryptoSchema,
+      ParsedHeader parsedHeader) {
     this.structure = structure;
     this.cryptoSchema = cryptoSchema;
     this.parsedHeader = parsedHeader;
@@ -47,7 +49,9 @@ public final class MapStructureOutput {
       return false;
     }
     MapStructureOutput that = (MapStructureOutput) other;
-    return Objects.equals(structure, that.structure) && Objects.equals(cryptoSchema, that.cryptoSchema) && Objects.equals(parsedHeader, that.parsedHeader);
+    return Objects.equals(structure, that.structure)
+        && Objects.equals(cryptoSchema, that.cryptoSchema)
+        && Objects.equals(parsedHeader, that.parsedHeader);
   }
 
   @Override
@@ -57,6 +61,12 @@ public final class MapStructureOutput {
 
   @Override
   public String toString() {
-    return "MapStructureOutput[structure=" + structure + ", cryptoSchema=" + cryptoSchema + ", parsedHeader=" + parsedHeader + "]";
+    return "MapStructureOutput[structure="
+        + structure
+        + ", cryptoSchema="
+        + cryptoSchema
+        + ", parsedHeader="
+        + parsedHeader
+        + "]";
   }
 }
