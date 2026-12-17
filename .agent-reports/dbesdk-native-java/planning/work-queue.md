@@ -59,17 +59,20 @@ materialize step ignores `languages`); the operator may drop the entry.
 
 ## Build next, in this order (one component per session when each is large; stop between components)
 1. Watch the conformance workflow once commons is fixed; triage per feature (assignment step 3 and 4).
-2. Phase 3 (D-181): the whole-surface review of the public API and examples against api-conventions section 7.
+2. Phase 2 follow-ups (non-blocking, `reviews/Phase2LocalCorrectness-3-independent.md`): concurrent encrypts on the
+   ECDSA suite and through `DynamoDbItemEncryptor` with a real keyring; supplementary characters, decimals and sets in
+   the property generator; `toString` on its `Field`; `@Example` cases for zero fields and empty values.
+3. Phase 3 (D-181): the whole-surface review of the public API and examples against api-conventions section 7.
    `scripts/smithy-conformance` covers only `mpl` in `config.toml` and needs Python 3.11 (this host has 3.7); it
    checks that Java matches the Smithy shape, which constraint 2 rules out for sel and dbesdk, so use it at most as a
    coverage list. Write findings as rule-14 proposals; open items from CoverGapReview reviews to fold in: the public
    `internal` types in `StructuredEncryptionClient` signatures (Terminal, AuthItem, AuthenticateAction), nullable
    returns (`PartiqlStatement`), `ConstantTime` vs `MessageDigest.isEqual`, `PlaintextOverride` constant Javadoc.
-3. Phase 4: benchmarks per `dbesdk-benchmark-methodology.md` (not started).
-4. Phase 5 cleanup, then Phase 6 Duvet (not started).
-5. Phase 7: Javadoc on public sel/dbesdk API (count with `-Xdoclint`), error messages, non-ASCII comments.
-6. Whole-tree verification and the full `./gradlew -p mpl pitest` (not run since 2026-12-16; mpl unchanged this run).
-7. Small, when next touching the files: one strict-UTF-8 helper if a fourth caller appears; the double header parse in
+4. Phase 4: benchmarks per `dbesdk-benchmark-methodology.md` (not started).
+5. Phase 5 cleanup, then Phase 6 Duvet (not started).
+6. Phase 7: Javadoc on public sel/dbesdk API (count with `-Xdoclint`), error messages, non-ASCII comments.
+7. Whole-tree verification and the full `./gradlew -p mpl pitest` (not run since 2026-12-16; mpl unchanged this run).
+8. Small, when next touching the files: one strict-UTF-8 helper if a fourth caller appears; the double header parse in
    `CmmMaterialResolver.forDecrypt`; the partition ID and logical key store name encodes (StrictUtf8KeyIds section 3).
 
 ## Decisions still with the operator (list, don't build on them)

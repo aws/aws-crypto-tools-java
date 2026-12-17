@@ -921,9 +921,7 @@
       "updated": "2026-12-14T19:50:57Z"
     },
     "Phase2LocalCorrectness": {
-      "attempts": {
-        "review:per-record nonce reuse not observable": 1
-      },
+      "attempts": {},
       "base": "126ec70201d635fb88cbb919cce5afc802341471",
       "features": [
         "structured-encryption",
@@ -933,8 +931,8 @@
         "sel/src/test/java/**/StructuredEncryptionConcurrencyTest.java",
         "dbesdk/src/test/java/**/DynamoDbItemEncryptorPropertyTest.java"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-17T23:16:06Z"
+      "status": "done",
+      "updated": "2026-12-17T23:27:24Z"
     },
     "PluginSetDbesdk": {
       "attempts": {},
@@ -1275,7 +1273,7 @@
     "assignment": "Assigned run (continues run 2026-12-17-3, which the operator interrupted to add decision D-184): record the operator's answers to run 2026-12-17-2's decision list (already D-177..D-183; check, do not duplicate), record D-184, push what is already committed once reviewed, then finish the remaining work toward the goal \"everything the operator needs to start porting the code, learn it, and send out pull requests\", on dbesdk-native-java-unverified. Order: 1 confirm the 27 pushed commits' workflows; finish CoverGapReview and DeclareRawRsaRequiredEc through the definition of done and push. 2 B1 superseded closures. 3 U1 then U2 feature declarations with conformance rows. 4 D-184: implement and declare searchable-encryption and beacon-partitions, run their rows through the conformance workflow. 5 P1 Phase 1 closure. 6 Phase 2. 7 Phase 3 review (proposals only). 8 Phase 4 benchmarks. 9 Phase 5 then Phase 6 Duvet. 10 Phase 7 Javadoc. 11 whole-tree verification. Pushing allowed via push-branch.sh only after green components; watch workflows. Still open, not built on: D-085 footer spec, D-061. Stop cleanly between components when the session gets long, with work-queue.md updated. (Full assignment text: the operator's brief for this session, quoted in the run report.)",
     "report": ".agent-reports/dbesdk-native-java/runs/2026-12-17-4.md",
     "started": "2026-12-17T22:22:15Z",
-    "stop_blocks": 4
+    "stop_blocks": 5
   },
   "runs": [
     {
