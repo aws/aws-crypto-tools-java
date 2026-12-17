@@ -40,13 +40,25 @@ dependencies {
     dafnyOracle("software.amazon.cryptography:aws-database-encryption-sdk-dynamodb:$dbeVersion")
 }
 
+val dafnyOracleClasspath = CommandLineArgumentProvider {
+    listOf("-Ddbesdk.dafny.classpath=" + dafnyOracle.files.joinToString(File.pathSeparator))
+}
+
 tasks.test {
     inputs.files(dafnyOracle)
-    jvmArgumentProviders.add(CommandLineArgumentProvider {
-        listOf("-Ddbesdk.dafny.classpath=" + dafnyOracle.files.joinToString(File.pathSeparator))
-    })
+    jvmArgumentProviders.add(dafnyOracleClasspath)
     useJUnitPlatform {
         // The @ArchTest rules run on ArchUnit's own JUnit Platform engine.
         includeEngines("junit-jupiter", "archunit")
     }
+}
+
+// PIT runs the tests in its own child JVMs, which need the oracle too. The task takes its child JVM
+// arguments from the extension, so they are set there.
+pitest {
+    jvmArgs.add(provider { dafnyOracleClasspath.asArguments().single() })
+}
+
+tasks.pitest {
+    inputs.files(dafnyOracle)
 }
