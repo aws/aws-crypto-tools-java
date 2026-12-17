@@ -52,8 +52,15 @@ class ApiSurfaceTest {
             "esdk-client Client ESDK client",
             "fake-cmm CMMs Fake CMM",
             "fake-keyring Keyrings Fake keyring",
+            "kind Structures Kind",
             "not-a-keyring Structures Not a keyring"),
         ids);
+  }
+
+  @Test
+  void listsAnEnumsConstantsAsItsValues() {
+    assertEquals(Collections.singletonList("ONE"), api("kind").values);
+    assertEquals(Collections.emptyList(), api("kind").ways);
   }
 
   @Test

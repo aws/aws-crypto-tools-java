@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: &codebuild-linux codebuild-CryptoToolsCI-linux-aws-crypto-tools-java-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -25,10 +25,11 @@ jobs:
         run: ./gradlew -p dbesdk build
 
   duvet:
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
-      # duvet publishes no prebuilt binary; the runner has cargo preinstalled.
+      # duvet publishes no prebuilt binary, so cargo builds it.
+      - uses: dtolnay/rust-toolchain@stable
       - name: Install duvet
         run: cargo +stable install duvet
       - name: Duvet report

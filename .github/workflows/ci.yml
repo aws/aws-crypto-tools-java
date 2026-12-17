@@ -2,7 +2,7 @@
 # Coverage, mutation and duvet reach check only the lines that a pull request changes.
 # A push to main checks the whole module.
 # Gradle 8.14 does not run on the runner's default Java 25, so each job sets up Java 17 for it.
-# The build finds its Java 8 and 21 toolchains among the JDKs on the runner image.
+# The build finds its Java 8 and 21 toolchains on the runner, or downloads them.
 
 name: CI
 
@@ -24,9 +24,7 @@ defaults:
 jobs:
   build:
     name: Build and test (mpl)
-    runs-on: ubuntu-latest
-    outputs:
-      has-test-server: ${{ steps.test-server.outputs.found }}
+    runs-on: &codebuild-linux codebuild-CryptoToolsCI-linux-aws-crypto-tools-java-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -46,15 +44,10 @@ jobs:
           name: local-coverage-mpl
           path: coverage/
           if-no-files-found: error
-      # The Java MPL test server does not exist yet.
-      # The test-server job starts running once mpl/test-server/ does.
-      - id: test-server
-        run: |
-          if [ -d mpl/test-server ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
 
   format-lint:
     name: Format and lint (mpl)
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -73,7 +66,7 @@ jobs:
   patch-coverage:
     name: Patch coverage (mpl)
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,7 +92,7 @@ jobs:
   branch-coverage:
     name: Branch coverage (mpl)
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
         with:
@@ -133,7 +126,7 @@ jobs:
   # The lines that each test runs, for duvet test reach.
   per-test-coverage:
     name: Per-test coverage (mpl)
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     env:
       RAW: ${{ github.workspace }}/per-test-raw
     steps:
@@ -185,7 +178,7 @@ jobs:
   # A push to main mutates the whole module and reports.
   mutation:
     name: Mutation testing (mpl)
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
         with:
@@ -239,7 +232,7 @@ jobs:
 
   duvet:
     name: Duvet report (mpl)
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
         with:
@@ -248,6 +241,7 @@ jobs:
         with:
           path: ~/.cargo/bin/duvet
           key: duvet-${{ runner.os }}-0.4
+      - uses: dtolnay/rust-toolchain@stable
       - name: Install duvet
         run: command -v duvet || cargo +stable install duvet --version '^0.4'
       # duvet fails on an annotation whose section or quote the specification does not have.
@@ -274,12 +268,12 @@ jobs:
       source: mpl/src/main/java
       local-java-tests: mpl/src/test/java
       artifacts: per-test-coverage-mpl
-      runner: ubuntu-latest
+      runner: *codebuild-linux
 
   # Compares the public Java API with the Smithy models that it implements.
   smithy-conformance:
     name: Smithy conformance (mpl)
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -316,9 +310,8 @@ jobs:
             ${{ runner.temp }}/conformance/review.html
 
   test-server:
-    name: MPL TestServer (java)
+    name: MPL TestServer (java-native)
     needs: build
-    if: needs.build.outputs.has-test-server == 'true'
     permissions:
       contents: read
       actions: read
@@ -326,14 +319,14 @@ jobs:
       id-token: write
     uses: aws/aws-crypto-tools-commons/.github/workflows/mpl-test-server-reusable.yml@main
     with:
-      focus: java
+      focus: java-native
       language-repository: ${{ github.repository }}
-      runner: ubuntu-latest
+      runner: *codebuild-linux
 
   # Lists the API changes and never fails.
   api-compatibility:
     name: API compatibility (mpl)
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -358,7 +351,7 @@ jobs:
 
   dependency-review:
     name: Dependency review
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     permissions:
       contents: write
     steps:
@@ -381,7 +374,7 @@ jobs:
   # Not required. The other jobs test on Java 8.
   java-versions:
     name: Java ${{ matrix.java }} (mpl)
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     strategy:
       fail-fast: false
       matrix:
@@ -411,7 +404,7 @@ jobs:
       - test-server
       - api-compatibility
       - dependency-review
-    runs-on: ubuntu-latest
+    runs-on: *codebuild-linux
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
