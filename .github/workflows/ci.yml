@@ -248,6 +248,7 @@ jobs:
         with:
           path: ~/.cargo/bin/duvet
           key: duvet-${{ runner.os }}-0.4
+      - uses: dtolnay/rust-toolchain@stable
       - name: Install duvet
         run: command -v duvet || cargo +stable install duvet --version '^0.4'
       # duvet fails on an annotation whose section or quote the specification does not have.
