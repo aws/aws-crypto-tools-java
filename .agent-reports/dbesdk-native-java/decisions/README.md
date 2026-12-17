@@ -56,7 +56,7 @@ from the operator's notes vault (read only) and the planning records under `../p
 | O-029 | A beacon object passed in configuration must equal (value equality) the listed one of that name; after O-031 | approved (2026-12-01) |
 | O-030 | Keep Dafny's duplicate shared-part rule; raise upstream | approved (2026-12-01) |
 | O-031 | `toBuilder`/`equals`/`hashCode`/`toString` on every public model class; own component after C | approved (2026-12-01); amended by O-036 |
-| O-032 | Beacon components gated on `ddb-transforms` until the search features can be declared | approved (2026-12-01) |
+| O-032 | Beacon components gated on `ddb-transforms` until the search features can be declared | approved (2026-12-01); wait ended by D-184 |
 | O-033 | `BeaconKeySource.cache` takes the native MPL cache; supersedes O-017 (b)'s `cache(CacheType)` | approved (2026-12-01) |
 | O-034 | Runtime `BeaconException` settled in the next error-handling run ("one error format for the whole DB-ESDK") | approved direction (2026-12-01) |
 | O-035 | `equals`/`hashCode` compare resolved values; `toBuilder()` keeps what was configured; `logicalTableName` defaults to the table name (examples) | approved (2026-12-02) |
@@ -237,5 +237,6 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-181 | The remaining CDD phases run in CDD order (run 2026-12-17-2 decision P1) | approved (2026-12-17) |
 | D-182 | Close the 11 stale progress entries as superseded, naming the covering components (run 2026-12-17-2 decision B1) | approved (2026-12-17) |
 | D-183 | A non-UTF-8 branch key ID on a multi-tenant write stays `InvalidMaterialsException` (run 2026-12-17-2 decision K1) | approved (2026-12-17) |
+| D-184 | Implement and declare `searchable-encryption` and `beacon-partitions` (ends O-032's wait) | approved (2026-12-17) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
