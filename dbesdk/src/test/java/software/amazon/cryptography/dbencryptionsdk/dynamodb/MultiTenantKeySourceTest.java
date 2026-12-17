@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
@@ -712,7 +713,10 @@ class MultiTenantKeySourceTest {
   void aResultOfARequestNamingATenantThatIsNotUnicodeIsRejected() {
     TenantKeyStore keyStore = new TenantKeyStore();
     DynamoDbEncryptionTransforms transforms = hintTable(keyStore, hierarchicalKeyring(keyStore));
-    Map<String, AttributeValue> mine = put(transforms, hinted("tenant1"));
+    // An item whose header can't be parsed fails if it is decrypted, so a check after the
+    // items would report that failure instead.
+    Map<String, AttributeValue> broken = new HashMap<>(put(transforms, hinted("tenant1")));
+    broken.put("aws_dbe_head", AttributeValue.fromB(SdkBytes.fromByteArray(new byte[] {9})));
     ScanRequest scan =
         ScanRequest.builder()
             .tableName(TABLE)
@@ -721,7 +725,7 @@ class MultiTenantKeySourceTest {
                 Collections.singletonMap(":h", AttributeValue.fromS("tenant\uD800")))
             .build();
     ScanResponse response =
-        ScanResponse.builder().items(Collections.singletonList(mine)).count(1).build();
+        ScanResponse.builder().items(Collections.singletonList(broken)).count(1).build();
 
     UnsupportedRequestException thrown =
         assertThrowsExactly(
@@ -730,6 +734,7 @@ class MultiTenantKeySourceTest {
     assertEquals("A beacon key ID in the request is not valid UTF-8.", thrown.getMessage());
   }
 
+  // An item with no header was read as plaintext under the plaintext policy; it has no tenant to
   // check, so it is kept.
   @Test
   void aPlaintextResultItemIsKept() {

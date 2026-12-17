@@ -96,6 +96,20 @@ class KeyStoreBeaconKeyProviderTest {
     assertEquals(0, materials.calls);
   }
 
+  // A surrogate pair is one code point with a four-byte UTF-8 form, so the key ID is valid.
+  @Test
+  void aKeyIdWithASurrogatePairIsAccepted() {
+    FakeMaterials materials = new FakeMaterials(RAW_KEY);
+    KeyStoreBeaconKeyProvider source =
+        new KeyStoreBeaconKeyProvider(
+            new KeyStoreBeaconKeyProvider.KeyLocation.Single("key\uD83D\uDE00"),
+            BEACON_NAMES,
+            context(materials, new MutableClock(1000)));
+
+    assertInstanceOf(MaybeKeyMap.Keys.class, source.getKeyMap(new MaybeKeyId.DontUse()));
+    assertEquals(1, materials.calls);
+  }
+
   @Test
   void aRequestedKeyIdThatIsNotUnicodeIsAnUnsupportedRequest() {
     FakeMaterials materials = new FakeMaterials(RAW_KEY);

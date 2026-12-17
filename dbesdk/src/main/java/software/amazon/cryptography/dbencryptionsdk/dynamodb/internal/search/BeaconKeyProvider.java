@@ -3,6 +3,8 @@
 package software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.search;
 
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidConfigurationException;
+import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.UnsupportedRequestException;
 
 /**
  * The source of beacon HMAC keys for a beacon version (Dafny {@code KeySource.getKeyMap}). Either
@@ -18,6 +20,8 @@ public abstract class BeaconKeyProvider {
    *
    * @throws InternalException if a key id is supplied where none is allowed, or is required but
    *     absent; the query rewrite never asks for either
+   * @throws InvalidConfigurationException if the configured key id has no UTF-8 form
+   * @throws UnsupportedRequestException if the requested key id has no UTF-8 form
    */
   public abstract MaybeKeyMap getKeyMap(MaybeKeyId keyId);
 }
