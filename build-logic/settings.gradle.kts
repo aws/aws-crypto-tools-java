@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 rootProject.name = "build-logic"
 
 include("per-test-coverage")
+include("java-surface")

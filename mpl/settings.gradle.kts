@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pluginManagement {
-    // Provides the crypto-tools.java-library plugin.
+    // Provides the crypto-tools.java-library and crypto-tools.api-surface plugins.
     includeBuild("../build-logic")
 }
 

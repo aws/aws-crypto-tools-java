@@ -111,7 +111,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: aws/aws-crypto-tools-commons
-          ref: lucmcdon/test-server-infra
+          ref: main
           path: commons
       - name: Check every branch on a changed line was taken
         if: github.event_name == 'pull_request'
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: aws/aws-crypto-tools-commons
-          ref: lucmcdon/test-server-infra
+          ref: main
           path: commons
       - name: Run the tests, one coverage file per test
         env:
@@ -198,7 +198,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: aws/aws-crypto-tools-commons
-          ref: lucmcdon/test-server-infra
+          ref: main
           path: commons
       - name: Choose the classes that the pull request changes
         if: github.event_name == 'pull_request'
@@ -267,15 +267,53 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    uses: aws/aws-crypto-tools-commons/.github/workflows/duvet-test-reach-reusable.yml@lucmcdon/test-server-infra
+    uses: aws/aws-crypto-tools-commons/.github/workflows/duvet-test-reach-reusable.yml@main
     with:
       library: mpl
       language: java
       source: mpl/src/main/java
       local-java-tests: mpl/src/test/java
       artifacts: per-test-coverage-mpl
-      commons-ref: lucmcdon/test-server-infra
       runner: ubuntu-latest
+
+  # Compares the public Java API with the Smithy models that it implements.
+  smithy-conformance:
+    name: Smithy conformance (mpl)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      # The Smithy CLI and the model repos, both pinned in config.toml.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/smithy-conformance/smithy-cli-*
+            ~/.cache/smithy-conformance/models
+          key: smithy-conformance-${{ hashFiles('scripts/smithy-conformance/config.toml') }}
+      - name: Test the checker
+        run: |
+          ./gradlew -p build-logic :java-surface:test
+          python3 scripts/smithy-conformance/test_check.py
+      - name: Check mpl
+        run: python3 scripts/smithy-conformance/conform.py --module mpl --out "$RUNNER_TEMP/conformance"
+      - name: Write the job summary
+        if: always()
+        run: |
+          [[ -f "$RUNNER_TEMP/conformance/report.md" ]] || exit 0
+          sed '/^## Open findings by check/,$d' "$RUNNER_TEMP/conformance/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smithy-conformance-mpl
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/conformance/report.md
+            ${{ runner.temp }}/conformance/findings.json
+            ${{ runner.temp }}/conformance/review.html
 
   test-server:
     name: MPL TestServer (java)
@@ -369,6 +407,7 @@ jobs:
       - mutation
       - duvet
       - duvet-test-reach
+      - smithy-conformance
       - test-server
       - api-compatibility
       - dependency-review

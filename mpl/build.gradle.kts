@@ -9,6 +9,7 @@
 
 plugins {
     id("crypto-tools.java-library")
+    id("crypto-tools.api-surface")
 }
 
 group = "software.amazon.cryptography"

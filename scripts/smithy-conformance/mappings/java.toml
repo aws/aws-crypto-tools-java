@@ -1,0 +1,33 @@
+# Smithy -> Java spellings the conformance checker accepts.
+# smithy-codegen-java describes the same mapping in prose; keep the two in step.
+# check.py reads this file. A shape the model names (not a smithy.api prelude
+# shape) may also map to a Java type of the same name.
+
+[scalar]
+boolean = ["boolean", "Boolean"]
+byte = ["byte", "Byte"]
+short = ["short", "Short"]
+integer = ["int", "Integer"]
+long = ["long", "Long"]
+float = ["float", "Float"]
+double = ["double", "Double"]
+string = ["String"]
+blob = ["byte[]", "ByteBuffer"]
+timestamp = ["Instant"]
+bigInteger = ["BigInteger"]
+bigDecimal = ["BigDecimal"]
+
+# Spellings that can't be null, so they fit only a required member, and can't
+# be a type argument.
+primitive = ["boolean", "byte", "short", "int", "long", "float", "double"]
+
+[collection]
+# {T} is the member; {K}/{V} the map key and value.
+list = ["List<{T}>"]
+map = ["Map<{K}, {V}>"]
+# What a builder's setter for a whole list or map may take.
+list_setter = ["List<{T}>", "List<? extends {T}>", "Collection<{T}>", "Collection<? extends {T}>",
+               "Iterable<{T}>", "Iterable<? extends {T}>", "{T}..."]
+map_setter = ["Map<{K}, {V}>", "Map<? extends {K}, ? extends {V}>"]
+# An optional member's getter may also return this.
+optional = "Optional<{T}>"
