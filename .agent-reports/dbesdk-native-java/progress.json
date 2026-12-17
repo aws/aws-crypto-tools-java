@@ -915,6 +915,22 @@
       "status": "done",
       "updated": "2026-12-02T00:24:15Z"
     },
+    "WholeTreeVerification": {
+      "attempts": {},
+      "base": "a530771e8a482aca03eb5c90282d0d9c45c175b7",
+      "features": [
+        "structured-encryption",
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/**",
+        "sel/src/test/**",
+        "test-server/**",
+        "mpl/src/test/**"
+      ],
+      "status": "done",
+      "updated": "2026-12-17T00:09:45Z"
+    },
     "WrappedMessages": {
       "attempts": {},
       "base": "39ed768bcff39c4c48421b86f08866b12dfe94e5",

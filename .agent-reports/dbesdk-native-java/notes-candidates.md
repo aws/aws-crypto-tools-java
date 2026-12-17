@@ -83,3 +83,9 @@ It turns `//=` and `//#` into `// =` and `// #` and wraps long quotes onto plain
 each quote line by hand with the `// #` prefix and set `comment-style = { meta = "// =", content = "// #" }` on every
 `[[source]]` in `.duvet/config.toml` (duvet 0.4 schema `CommentStyle`). Checked in aws-crypto-tools-java `dd2111d3`:
 `mpl/scripts/duvet.sh` reports the same 1988 annotations and 3330 references before and after.
+
+## 2026-12-16 | Differential tests that compare exception messages break on newer JDKs
+Java 11+ appends class-loader names to ClassCastException messages and Java 15+ names local variables in
+NullPointerException messages, so native-vs-reference message comparisons pass on 8 and fail on 11/17/21; PIT's child
+JVMs also need the test task's system properties (set them on the pitest extension's `jvmArgs`).
+Source: `mpl/build.gradle.kts`, `mpl/src/test/.../oldapi/materialproviders/ReferenceMpl.java`, run 2026-12-16-3.

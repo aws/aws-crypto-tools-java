@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: MPL origin/main e22395add (fetched 2026-12-16); the oracle is the published Dafny MPL jar.
+- [x] 2. Smithy models: not involved.
+- [x] 3. .dfy files: none involved (test harness only).
+- [x] 4. Contracts: the differential tests' outcome comparison.
+- [x] 5. Tests: mpl suite on Java 8, 11, 17, 21 green; PIT coverage phase green.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: JDK-version message clauses (§1).
+- [x] 8. Non-goals: §2.
+- [x] 9. Spec written: WholeTreeVerification.md.
+- [x] 10. Source pointers: `mpl/build.gradle.kts`, `mpl/src/test/.../oldapi/materialproviders/ReferenceMpl.java`.
+- [x] 11. Decisions: D-130 approved; none new.

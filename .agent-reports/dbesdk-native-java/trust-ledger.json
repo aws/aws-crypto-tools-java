@@ -6661,6 +6661,20 @@
       "component": "QueryOutputFullRequest",
       "status": "TRUSTED",
       "probe": "handler dropped the filter expression from the original request; failed"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/ReferenceMpl.java",
+      "test": "outcome (shared differential-test helper)",
+      "component": "WholeTreeVerification",
+      "status": "TRUSTED",
+      "probe": "without the class-loader strip and the NullPointerException flag, Java 11 failed 5 tests and Java 17/21 failed 12 (run 2026-12-16-3 first pass); with them, 0 on Java 8/11/17/21. The helper strips only the JDK clause, so a different message still fails"
+    },
+    {
+      "path": "mpl/src/test/java/software/amazon/cryptography/oldapi/materialproviders/ReferenceMplTest.java",
+      "test": "classLoaderClausesOfBothShapesAreDropped",
+      "component": "WholeTreeVerification",
+      "status": "TRUSTED",
+      "probe": "regex matched \"modulx\" instead of \"module\"; failed"
     }
   ]
 }
