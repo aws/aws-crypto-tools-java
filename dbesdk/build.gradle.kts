@@ -5,7 +5,7 @@
 // Behavioral reference: the Dafny source on aws-database-encryption-sdk-dynamodb `main`.
 // It builds on the Structured Encryption Library (../sel) and the native MPL (../mpl).
 // Package boundaries mirror the Dafny source modules:
-//   software.amazon.cryptography.dbencryptionsdk.dynamodb                  DynamoDbStructuredConverter and beacons
+//   software.amazon.cryptography.dbencryptionsdk.dynamodb                  configuration and beacons
 //   software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms       DynamoDbEncryptionTransforms
 //   software.amazon.cryptography.dbencryptionsdk.dynamodb.itemencryptor    DynamoDbItemEncryptor
 //
