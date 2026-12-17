@@ -941,6 +941,18 @@
       "status": "done",
       "updated": "2026-12-09T04:11:03Z"
     },
+    "StructureOutputEquality": {
+      "attempts": {},
+      "base": "a58769f36d619645f462723a7e7bf73a5f884d61",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "sel/src/test/java/**/StructureOutput*"
+      ],
+      "status": "done",
+      "updated": "2026-12-17T19:17:57Z"
+    },
     "StructuredEncryption": {
       "attempts": {},
       "base": "52d23b33e8eeb80ef55c2faf7333cd81aef85939",
