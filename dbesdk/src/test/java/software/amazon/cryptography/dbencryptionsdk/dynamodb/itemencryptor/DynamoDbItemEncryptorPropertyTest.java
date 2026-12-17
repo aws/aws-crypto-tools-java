@@ -70,7 +70,9 @@ class DynamoDbItemEncryptorPropertyTest {
         // 16-byte tag (ddb-attribute-serialization.md, Crypt.dfy).
         assertArrayEquals(typeId, new byte[] {ciphertext[0], ciphertext[1]});
         assertEquals(2 + plaintext.length + 16, ciphertext.length);
-        if (plaintext.length > 0) {
+        // A short ciphertext can equal its plaintext by chance (1 in 256 for one byte); at 16
+        // bytes the chance is 2^-128.
+        if (plaintext.length >= 16) {
           assertFalse(
               Arrays.equals(plaintext, Arrays.copyOfRange(ciphertext, 2, 2 + plaintext.length)));
         }
