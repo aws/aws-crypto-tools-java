@@ -60,8 +60,8 @@ import software.amazon.cryptography.structuredencryption.wire.PartialHeader;
  * DB-ESDK item encryptor passes its item base context (table/key names, plus encoded key values for
  * version 1). Either way, the base context is merged with the record's version-2 contribution and
  * every key of the union is marked required — so a Required-Encryption-Context CMM keeps them out
- * of the stored header but binds them in the signature, and the same union is reproduced on
- * decrypt.
+ * of the stored header but binds them in the signature. Decrypt reproduces the same union for a
+ * version-2 header and the base context alone for a version-1 header.
  */
 public final class CmmMaterialResolver {
 
@@ -295,7 +295,8 @@ public final class CmmMaterialResolver {
   }
 
   // base first, then the version-2 contribution. The DB-ESDK's base carries table and key names,
-  // plus key values only when no field is SIGN_AND_INCLUDE, and the version-2 map carries
+  // plus key values only for version 1: on encrypt when no field is SIGN_AND_INCLUDE, on decrypt
+  // for a version-1 header, which adds no version-2 entries. The version-2 map carries
   // aws-crypto-attr.<field> and the legend, so no DB-ESDK input shares a key; Dafny's
   // StructuredEncryption checks it anyway (Operations.dfy:798,1157).
   private static Map<String, byte[]> merge(

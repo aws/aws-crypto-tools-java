@@ -4,7 +4,6 @@ package software.amazon.cryptography.structuredencryption.internal.mpl;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
@@ -30,6 +29,7 @@ import software.amazon.cryptography.materialproviders.CryptographicMaterialsMana
 import software.amazon.cryptography.materialproviders.DbeAlgorithmSuite;
 import software.amazon.cryptography.materialproviders.DecryptMaterialsRequest;
 import software.amazon.cryptography.materialproviders.DecryptMaterialsResponse;
+import software.amazon.cryptography.materialproviders.EncryptionContext;
 import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsRequest;
 import software.amazon.cryptography.materialproviders.GetEncryptionMaterialsResponse;
 import software.amazon.cryptography.materialproviders.SecretBytes;
@@ -151,7 +151,8 @@ class CmmMaterialResolverRoundTripTest {
 
   // Dafny rebuilds the SIGN_AND_INCLUDE entries on decrypt only for a version-2 header. A version-1
   // header whose legend still marks a field "c" reaches the materials manager with the caller's
-  // context alone.
+  // context alone, even when that context already holds the field's key, as a version-1 DB-ESDK
+  // base context holds its key attributes.
   @Test
   void aVersionOneHeaderAddsNoIncludedFieldsToTheContext() {
     List<CryptoItem> items = new ArrayList<>(baseItems());
@@ -198,12 +199,17 @@ class CmmMaterialResolverRoundTripTest {
         };
     Map<String, AuthenticateAction> authSchema = authSchema(encrypted.keySet());
 
+    Map<String, byte[]> baseContext =
+        Collections.singletonMap(
+            "aws-crypto-attr.d", encryptMaterials.encryptionContext().get("aws-crypto-attr.d"));
+
     new CmmMaterialResolver(recording)
-        .forDecrypt(
-            TABLE, authItems(encrypted, authSchema), versionOneHeader, Collections.emptyMap());
+        .forDecrypt(TABLE, authItems(encrypted, authSchema), versionOneHeader, baseContext);
 
     assertEquals(1, requests.size());
-    assertFalse(requests.get(0).reproducedEncryptionContext().isPresent());
+    assertEquals(
+        EncryptionContext.fromUtf8(baseContext),
+        requests.get(0).reproducedEncryptionContext().get());
   }
 
   @Test
