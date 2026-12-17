@@ -268,12 +268,12 @@ class CmmMaterialResolverRoundTripTest {
   // StructuredEncryption doesn't compile against Bouncy Castle; the MPL brings it at run time.
   private static Throwable bouncyCastle(String simpleName) {
     try {
-      return (Throwable)
-          Class.forName("org.bouncycastle.crypto." + simpleName)
-              .getConstructor(String.class)
-              .newInstance("bc");
+      return Class.forName("org.bouncycastle.crypto." + simpleName)
+          .asSubclass(Throwable.class)
+          .getConstructor(String.class)
+          .newInstance("bc");
     } catch (ReflectiveOperationException e) {
-      throw new AssertionError(e);
+      throw new LinkageError(e.getMessage(), e);
     }
   }
 

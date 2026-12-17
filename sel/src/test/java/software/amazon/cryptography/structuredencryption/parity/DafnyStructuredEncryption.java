@@ -215,7 +215,7 @@ final class DafnyStructuredEncryption {
       throw new IllegalStateException(
           "dbesdk.dafny.classpath is not set; run the tests through Gradle");
     }
-    String[] entries = classpath.split(File.pathSeparator);
+    String[] entries = classpath.split(File.pathSeparator, -1);
     URL[] urls = new URL[entries.length];
     try {
       for (int i = 0; i < entries.length; i++) {

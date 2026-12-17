@@ -23,15 +23,15 @@ class FieldKeyDerivationTest {
       this.fieldKeyHex = fieldKeyHex;
     }
 
-    public String rootKeyHex() {
+    String rootKeyHex() {
       return rootKeyHex;
     }
 
-    public int offset() {
+    int offset() {
       return offset;
     }
 
-    public String fieldKeyHex() {
+    String fieldKeyHex() {
       return fieldKeyHex;
     }
 
