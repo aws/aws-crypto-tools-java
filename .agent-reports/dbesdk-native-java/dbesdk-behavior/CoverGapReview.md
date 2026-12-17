@@ -21,6 +21,19 @@ done components (`reviews/*`). These files are named in no done component's revi
 | `dbesdk/.../internal/search/TerminalLocation.java` | BeaconValueLocation | `BeaconValueLocation.md` | `DynamoDbEncryption/src/TermLoc.dfy` |
 | `dbesdk/.../internal/search/MaybeKeyMap.java` | B4-KeyStoreRetrieval | `B4-KeyStoreRetrieval.md` | `DynamoDbEncryption/src/Util.dfy` 33 (`MaybeKeyMap`) |
 
+## 0b. Second set (added in run 2026-12-17-4)
+A stricter match, over the diffs (`Base..Head` in each `reviews/*-independent.md`) of done components that are not
+mechanical (also leaving out PluginSetSel and PluginSetDbesdk, which only reformatted files for spotless), finds these
+files besides the ones in §0. They get the same whole-file review as review 2 (`CoverGapReview-2*`):
+
+| File | Scope (stale entry) | Behavior spec | Dafny source |
+|---|---|---|---|
+| `dbesdk/.../internal/ImmutableCopies.java` | DynamoDbItemEncryptor, DynamoDbEncryptionTransforms | none (Java 8 replacement for `List.copyOf`/`Map.copyOf`; reviewed in MainMergePort slices) | none |
+| `dbesdk/.../transforms/ExpressionContext.java` | DynamoDbEncryptionTransforms | `DynamoDbEncryptionTransforms.md` (expression attribute names and values) | `DynamoDbEncryption/src/FilterExpr.dfy`, `UpdateExpr.dfy` |
+| `sel/.../crypto/CanonicalPath.java`, `CanonicalPathComparator.java` | StructuredEncryption | `StructuredEncryption.md` canonical path | `StructuredEncryption/src/Paths.dfy`, `SortCanon.dfy` |
+| `sel/.../internal/AuthItem.java`, `AuthenticateAction.java`, `Terminal.java`, `EncryptedDataKey.java`, `UnsignedBytes.java` | StructuredEncryption | `StructuredEncryption.md` | `Canonize.dfy`, `Header.dfy`, `Util.dfy` |
+| `sel/.../wire/PartialHeader.java` | StructuredEncryption | `StructuredEncryption.md` header format | `Header.dfy` |
+
 ## 1. What the review checks
 Each file as a whole (the review diff adds the files to a tree without them): behavior against the Dafny source and the
 named behavior spec, the conventions, and code quality. No code is planned; a blocking finding becomes a fix with a
