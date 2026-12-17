@@ -9,7 +9,7 @@ import software.amazon.cryptography.structuredencryption.exceptions.ValidationEx
  * {@code StructuredDataTerminal}). An encrypted terminal carries the reserved binary type id {@code
  * 0xFFFF} and ciphertext bytes; a plaintext terminal carries the value's real type id.
  *
- * <p>The byte arrays are held by reference, not copied — {@code value} may be a large plaintext or
+ * <p>The byte arrays are held by reference, not copied: {@code value} may be a large plaintext or
  * key-bearing buffer, and this type only carries it between pipeline stages.
  */
 public final class Terminal {
@@ -17,6 +17,8 @@ public final class Terminal {
   private final byte[] typeId;
 
   /**
+   * A terminal over {@code value}, typed by {@code typeId}. Neither array is copied.
+   *
    * @throws ValidationException if {@code typeId} is not 2 bytes long
    */
   public Terminal(byte[] value, byte[] typeId) {

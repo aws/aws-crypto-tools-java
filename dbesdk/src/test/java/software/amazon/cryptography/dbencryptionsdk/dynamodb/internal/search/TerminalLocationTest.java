@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -132,7 +133,7 @@ class TerminalLocationTest {
     Map<String, AttributeValue> item =
         Collections.singletonMap(
             "a", AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("x"))));
-    Map<String, String> names = new java.util.HashMap<>();
+    Map<String, String> names = new HashMap<>();
     names.put("#b", "b");
     names.put("#a", "a");
     assertEquals(

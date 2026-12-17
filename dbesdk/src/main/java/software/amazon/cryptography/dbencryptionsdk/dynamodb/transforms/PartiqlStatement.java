@@ -11,7 +11,8 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.transforms;
  * identified is never passed through.
  *
  * <p>A table name is valid when it has 3 to 255 characters, the only check Dafny's {@code
- * DDB.TableName} type makes; other characters are left for DynamoDB to reject.
+ * DDB.TableName} type makes. A name with other characters matches no configured table, so the
+ * statement is passed through unchanged.
  */
 final class PartiqlStatement {
 

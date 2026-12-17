@@ -17,5 +17,17 @@ class PartiqlStatementTest {
     assertEquals("foo)", PartiqlStatement.tableFromStatement("EXISTS(SELECT * FROM foo)"));
     assertEquals("my table", PartiqlStatement.tableFromStatement("SELECT * FROM \"my table\""));
     assertNull(PartiqlStatement.tableFromStatement("SELECT * FROM ab"));
+    assertEquals("abc", PartiqlStatement.tableFromStatement("SELECT * FROM abc"));
+    String longest = repeat('t', 255);
+    assertEquals(longest, PartiqlStatement.tableFromStatement("SELECT * FROM " + longest));
+    assertNull(PartiqlStatement.tableFromStatement("SELECT * FROM " + longest + "t"));
+  }
+
+  private static String repeat(char character, int count) {
+    StringBuilder builder = new StringBuilder(count);
+    for (int i = 0; i < count; i++) {
+      builder.append(character);
+    }
+    return builder.toString();
   }
 }

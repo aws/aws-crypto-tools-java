@@ -99,8 +99,9 @@ public final class TerminalLocation {
     }
   }
 
-  // The bound on a list index before each further digit is read (TermLoc.dfy GetNumber): an
-  // index that reaches it before its last digit fails to parse instead of overflowing 64 bits.
+  // The bound on a list index before each further digit is read, as in Dafny's TermLoc.dfy
+  // GetNumber: an index that reaches it before its last digit fails to parse instead of
+  // overflowing 64 bits.
   private static final long MAX_LIST_INDEX = 0xfff_ffff_ffff_ffffL;
 
   private final List<Selector> selectors;
@@ -143,10 +144,10 @@ public final class TerminalLocation {
   }
 
   /**
-   * The located attribute value, or empty if it is absent. Every navigation miss — a missing key,
-   * an out-of-range index, or a selector that does not match the value's shape — is reported as
-   * absent, not an error (TermLoc.dfy {@code GetTerminal}): a beacon is simply not written for an
-   * item that lacks the field.
+   * The located attribute value, or empty if it is absent. Every navigation miss (a missing key, an
+   * out-of-range index, or a selector that does not match the value's shape) is reported as absent,
+   * not an error (TermLoc.dfy {@code GetTerminal}): no beacon is written for an item that lacks the
+   * field.
    */
   public Optional<AttributeValue> terminalToAttribute(Map<String, AttributeValue> item) {
     return terminalToAttribute(item, null);
@@ -234,7 +235,7 @@ public final class TerminalLocation {
     return InvalidItemException.builder().message(message).build();
   }
 
-  // The single map key when this location is one bare segment, else empty — used to
+  // The single map key when this location is one bare segment, else empty, used to
   // detect a location that names a virtual field rather than a stored attribute.
   Optional<String> singleSegmentKey() {
     return selectors.size() == 1 && selectors.get(0) instanceof MapKey
@@ -259,7 +260,7 @@ public final class TerminalLocation {
   }
 
   // One navigation step, or null when the selector cannot be followed (wrong shape,
-  // missing key, or out-of-range index) — all of which mean "absent" to the caller.
+  // missing key, or out-of-range index), all of which mean "absent" to the caller.
   private static AttributeValue step(
       AttributeValue value, Selector selector, Map<String, String> expressionAttributeNames) {
     switch (value.type()) {

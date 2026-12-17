@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -141,7 +142,7 @@ class CanonizeTest {
             Path.ofAttribute("bb"),
             TERMINAL,
             CryptoAction.DO_NOTHING);
-    List<CanonicalField> fields = new java.util.ArrayList<>(Collections.nCopies(65535, signed));
+    List<CanonicalField> fields = new ArrayList<>(Collections.nCopies(65535, signed));
     fields.add(unsigned);
     assertEquals(65535, Canonize.makeLegend(fields).length);
 
