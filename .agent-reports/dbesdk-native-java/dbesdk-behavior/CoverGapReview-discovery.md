@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06, files per CoverGapReview.md §0.
+- [x] 2. Smithy models: `PlaintextOverride` in `DynamoDbItemEncryptor.smithy`; no other public model shape in scope.
+- [x] 3. .dfy files: as listed in §0; the existing behavior specs already describe them.
+- [x] 4. Contracts: captured in the named behavior specs.
+- [x] 5. Tests: none added unless a finding needs one.
+- [x] 6. Spec prose: no new disagreement.
+- [x] 7. Non-obvious: the scope comes from a file-to-review match over `reviews/`, not from Dafny.
+- [x] 8. Non-goals: §2.
+- [x] 9. Spec written: CoverGapReview.md.
+- [x] 10. Source pointers: §0.
+- [x] 11. Decisions: none new (D-182 asks for the cover).

@@ -286,6 +286,19 @@
       "status": "done",
       "updated": "2026-12-16T21:32:43Z"
     },
+    "CoverGapReview": {
+      "attempts": {},
+      "base": "6a86fd76ead01f5e74c7092f42aae621dccd6911",
+      "features": [
+        "structured-encryption",
+        "ddb-transforms"
+      ],
+      "paths": [
+        "nothing/matches/**"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T22:15:41Z"
+    },
     "CustomComponentErrors": {
       "attempts": {},
       "base": "b218a4cd9442e99086d77641ffb7b9b3f5449778",
