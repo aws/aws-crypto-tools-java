@@ -778,8 +778,8 @@
       "paths": [
         "sel/src/test/java/**/NoProbeNeededForFormatting"
       ],
-      "status": "in-progress",
-      "updated": "2026-12-17T01:31:34Z"
+      "status": "done",
+      "updated": "2026-12-17T01:49:58Z"
     },
     "PublicItemEncryptor": {
       "attempts": {
