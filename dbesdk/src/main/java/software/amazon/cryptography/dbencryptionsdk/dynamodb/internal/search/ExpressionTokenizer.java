@@ -170,23 +170,6 @@ public final class ExpressionTokenizer {
       this.length = length;
       this.token = token;
     }
-
-    @Override
-    public boolean equals(Object other) {
-      if (this == other) {
-        return true;
-      }
-      if (!(other instanceof Lexed)) {
-        return false;
-      }
-      Lexed that = (Lexed) other;
-      return length == that.length && Objects.equals(token, that.token);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(length, token);
-    }
   }
 
   // The next token and the characters it consumes (Dafny FindIndexToken). A zero length

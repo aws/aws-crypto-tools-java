@@ -20,7 +20,8 @@ jobs:
           java-version: |
             8
             17
-      # Gradle runs on 17; the build's toolchain compiles and tests on 8.
+      # Gradle runs on 17. The build compiles with javac 21 (--release 8, for Error Prone), which it
+      # finds on the runner image, and tests on 8.
       - name: Build and test
         run: ./gradlew -p dbesdk build
 

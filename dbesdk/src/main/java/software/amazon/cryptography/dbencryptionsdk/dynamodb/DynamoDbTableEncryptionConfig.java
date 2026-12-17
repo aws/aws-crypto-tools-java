@@ -183,7 +183,6 @@ public final class DynamoDbTableEncryptionConfig {
    * that defaults to the table name equals one set to the table name. Materials providers have no
    * value equality of their own, so they compare by identity.
    */
-  // The keyring and CMM compare by identity on purpose, as documented above.
   @SuppressWarnings("ReferenceEquality")
   @Override
   public boolean equals(Object o) {
