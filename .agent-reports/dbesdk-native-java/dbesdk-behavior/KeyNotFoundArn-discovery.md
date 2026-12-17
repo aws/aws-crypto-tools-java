@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: not applicable (an example's dependency), DB-ESDK origin/main b2ae6f06.
+- [x] 2. Smithy models: none.
+- [x] 3. .dfy files: none.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: none; `compileExamplesJava` (run by `./gradlew -p dbesdk build`) compiles it.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: the examples source set is not Java 8 (D-158), so the dependency is examples-only.
+- [x] 8. Non-goals: no other example changes (D-130).
+- [x] 9. Spec written: KeyNotFoundArn.md.
+- [x] 10. Source pointers: `dbesdk/examples/.../errorhandling/awsservice/KeyNotFoundExample.java`, `dbesdk/build.gradle.kts`.
+- [x] 11. Decisions: D-167 approved; none new.

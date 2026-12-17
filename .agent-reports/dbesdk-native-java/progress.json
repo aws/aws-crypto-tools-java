@@ -555,6 +555,18 @@
       "status": "done",
       "updated": "2026-11-30T19:17:53Z"
     },
+    "KeyNotFoundArn": {
+      "attempts": {},
+      "base": "37fac6f183a0c98f9692f1df40f7182b297d95fc",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/NoTestsChangeHere"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T01:23:14Z"
+    },
     "MainMergePort": {
       "attempts": {},
       "base": "d46b3305e43648092f98a700747b281d917bdd9e",
