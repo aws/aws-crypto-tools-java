@@ -632,6 +632,9 @@ public final class DynamoDbEncryptionTransforms {
     TransactWriteItemsRequest originalInput,
     TransactWriteItemsResponse sdkOutput
   ) {
+    for (TransactWriteItem item : originalInput.transactItems()) {
+      requireTableNames(item);
+    }
     return sdkOutput;
   }
 

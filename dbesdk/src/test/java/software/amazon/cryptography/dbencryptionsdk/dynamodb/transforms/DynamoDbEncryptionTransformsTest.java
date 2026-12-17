@@ -47,6 +47,7 @@ import software.amazon.awssdk.services.dynamodb.model.TransactGetItemsRequest;
 import software.amazon.awssdk.services.dynamodb.model.TransactGetItemsResponse;
 import software.amazon.awssdk.services.dynamodb.model.TransactWriteItem;
 import software.amazon.awssdk.services.dynamodb.model.TransactWriteItemsRequest;
+import software.amazon.awssdk.services.dynamodb.model.TransactWriteItemsResponse;
 import software.amazon.awssdk.services.dynamodb.model.Update;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemResponse;
@@ -921,6 +922,13 @@ class DynamoDbEncryptionTransformsTest {
     transforms.put(
       "TransactWriteItems put",
       () -> client.transactWriteItemsInputTransform(transactWrite(TransactWriteItem.builder().put(Put.builder().item(item).build())))
+    );
+    transforms.put(
+      "TransactWriteItems output",
+      () -> client.transactWriteItemsOutputTransform(
+        transactWrite(TransactWriteItem.builder().put(Put.builder().item(item).build())),
+        TransactWriteItemsResponse.builder().build()
+      )
     );
     transforms.put(
       "TransactWriteItems update",
