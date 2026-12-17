@@ -1,0 +1,11 @@
+- [x] 1. Dafny source tree: DB-ESDK origin/main b2ae6f06 (fetched 2026-12-17, run 2026-12-17-1).
+- [x] 2. Smithy models: the converter is not a Smithy shape.
+- [x] 3. .dfy files: `DynamoToStruct.dfy`, cited by name; no behavior ported.
+- [x] 4. Contracts: none.
+- [x] 5. Tests: moved with the class; ledger paths follow; `PublicApiTest` added.
+- [x] 6. Spec prose: none.
+- [x] 7. Non-obvious: `PublicApiTest` reads only this build's classes (sel arrives as a jar).
+- [x] 8. Non-goals: other public classes in `dynamodb` (`NumberNormalizer`, `FloatCompare`) are not moved; they expose no internal type.
+- [x] 9. Spec written: ConverterInternal.md.
+- [x] 10. Source pointers: `dbesdk/.../dynamodb/internal/DynamoDbStructuredConverter.java`, `dbesdk/.../PublicApiTest.java`.
+- [x] 11. Decisions: D-159 approved; none new.

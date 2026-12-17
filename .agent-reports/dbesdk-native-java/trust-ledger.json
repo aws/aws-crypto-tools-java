@@ -244,70 +244,70 @@
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterItemLayerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterItemLayerTest.java",
       "test": "itemToStructuredOmitsUnsignedDoNothingButKeepsReserved",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterItemLayerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterItemLayerTest.java",
       "test": "structuredToItemDecryptDecryptsPassesThroughAndDropsReserved",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterItemLayerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterItemLayerTest.java",
       "test": "structuredToItemEncryptReplacesEncryptedPassesThroughOthersAndAddsReserved",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "rejectsNullTerminalWithNonZeroLength",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "rejectsDuplicateStringSetEntry",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "scalarsMatchGoldenVectors",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "listMatchesGoldenVector",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "mapMatchesGoldenVector",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "setsMatchGoldenVectors",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
       "probe": null
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "numberIsNormalizedOnEncode",
       "component": "DynamoToStruct",
       "status": "UNREVIEWED",
@@ -1826,7 +1826,7 @@
       "probe": "run 2026-11-27-6: dropped the version-2 contribution in CmmMaterialResolver.forEncrypt; the test failed on the recorded CMM context"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterItemLayerTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterItemLayerTest.java",
       "test": "structuredToItemEncryptKeepsReservedAttributes",
       "component": "DynamoToStruct",
       "status": "TRUSTED",
@@ -3604,14 +3604,14 @@
       "probe": "too-short bound 48+103 -> 48+96: failed (strange size instead of too short); two-key 2*48+96 form pins 'strange size'. Pins message text: both cases share MalformedHeaderOrFooterException"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "valueNestedToTheDepthLimitRoundTripsAndOneDeeperIsRejected",
       "component": "NestingDepthLimit",
       "status": "TRUSTED",
       "probe": "depth check > 32 -> >= 32: failed at 31 containers (renamed from valueNestedToTheDepthLimitRoundTrips)"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "decodingAValueNestedPastTheDepthLimitIsRejected",
       "component": "NestingDepthLimit",
       "status": "TRUSTED",
@@ -4535,28 +4535,28 @@
       "probe": "kind changed to InvalidConfigurationException; the old class no longer exists, and the test pins the exact class"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "valueNestedToTheDepthLimitRoundTripsAndOneDeeperIsRejected",
       "component": "OneErrorFormat",
       "status": "TRUSTED",
       "probe": "kind changed to InvalidItemException; failed before the conversion; probe: depth site made ValidationException, test failed"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "rejectsNullTerminalWithNonZeroLength",
       "component": "OneErrorFormat",
       "status": "TRUSTED",
       "probe": "kind changed to InvalidItemException; failed before the conversion"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "rejectsDuplicateStringSetEntry",
       "component": "OneErrorFormat",
       "status": "TRUSTED",
       "probe": "kind changed to InvalidItemException; failed before the conversion"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "decodingAValueNestedPastTheDepthLimitIsRejected",
       "component": "OneErrorFormat",
       "status": "TRUSTED",
@@ -4766,7 +4766,7 @@
       "probe": "new (D-054); failed before the conversion (BeaconException)"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "rejectsAnAttributeValueWithNoMemberSet",
       "component": "OneErrorFormat",
       "status": "TRUSTED",
@@ -6600,7 +6600,7 @@
       "probe": "same probe: failed (the put passed through)"
     },
     {
-      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/DynamoDbStructuredConverterTest.java",
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
       "test": "mapMatchesGoldenVector",
       "component": "MainMergePort",
       "status": "TRUSTED",
@@ -6675,6 +6675,34 @@
       "component": "WholeTreeVerification",
       "status": "TRUSTED",
       "probe": "regex matched \"modulx\" instead of \"module\"; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/PublicApiTest.java",
+      "test": "public_methods_and_constructors_name_no_internal_type",
+      "component": "ConverterInternal",
+      "status": "TRUSTED",
+      "probe": "added a public NumberNormalizer method returning Map<String, structuredencryption.internal.Terminal>; the rule failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/PublicApiTest.java",
+      "test": "public_fields_name_no_internal_type",
+      "component": "ConverterInternal",
+      "status": "UNREVIEWED",
+      "probe": "not probed: no public field names an internal type today; same check as the method rule"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterTest.java",
+      "test": "numberIsNormalizedOnEncode",
+      "component": "ConverterInternal",
+      "status": "TRUSTED",
+      "probe": "encoded the number without NumberNormalizer; the test failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/DynamoDbStructuredConverterItemLayerTest.java",
+      "test": "structuredToItemDecryptDecryptsPassesThroughAndDropsReserved",
+      "component": "ConverterInternal",
+      "status": "TRUSTED",
+      "probe": "decrypt kept the reserved aws_dbe_ attributes; the test failed"
     }
   ]
 }

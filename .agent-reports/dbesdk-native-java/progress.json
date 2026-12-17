@@ -249,6 +249,19 @@
       "status": "done",
       "updated": "2026-12-01T20:02:05Z"
     },
+    "ConverterInternal": {
+      "attempts": {},
+      "base": "9f860ea31497e0581c56ad599f3220b96991fc6e",
+      "features": [
+        "structured-encryption"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/DynamoDbStructuredConverter*",
+        "dbesdk/src/test/java/**/PublicApiTest.java"
+      ],
+      "status": "in-progress",
+      "updated": "2026-12-17T00:31:59Z"
+    },
     "ConverterRename": {
       "attempts": {},
       "base": "34f010f50f1888f537dea8b224a6d554ebd2d8f6",
