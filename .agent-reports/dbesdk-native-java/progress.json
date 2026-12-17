@@ -967,6 +967,19 @@
       "status": "done",
       "updated": "2026-12-17T19:49:57Z"
     },
+    "StrictUtf8KeyIds": {
+      "attempts": {},
+      "base": "fceb1ea2c070f973da9cdad51822d8bfe6985dcd",
+      "features": [
+        "ddb-transforms"
+      ],
+      "paths": [
+        "dbesdk/src/test/java/**/KeyStoreBeaconKeyProviderTest.java",
+        "dbesdk/src/test/java/**/MultiTenantKeySourceTest.java"
+      ],
+      "status": "done",
+      "updated": "2026-12-17T20:00:45Z"
+    },
     "StructureOutputEquality": {
       "attempts": {},
       "base": "a58769f36d619645f462723a7e7bf73a5f884d61",

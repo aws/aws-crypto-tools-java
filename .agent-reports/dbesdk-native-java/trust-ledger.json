@@ -6836,6 +6836,41 @@
       "component": "SmallLeftovers",
       "status": "TRUSTED",
       "probe": "requireNonNull dropped from the single-attribute constructor; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "aConfiguredKeyIdThatIsNotUnicodeIsInvalidConfiguration",
+      "component": "StrictUtf8KeyIds",
+      "status": "TRUSTED",
+      "probe": "failed before the fix (nothing thrown; the lenient encoder substituted ?)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "aRequestedKeyIdThatIsNotUnicodeIsAnUnsupportedRequest",
+      "component": "StrictUtf8KeyIds",
+      "status": "TRUSTED",
+      "probe": "failed before the fix (nothing thrown)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aResultOfARequestNamingATenantThatIsNotUnicodeIsRejected",
+      "component": "StrictUtf8KeyIds",
+      "status": "TRUSTED",
+      "probe": "failed before the fix; failed again with only the SearchInfo check disabled (provider checks kept)"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/internal/search/KeyStoreBeaconKeyProviderTest.java",
+      "test": "aKeyIdWithASurrogatePairIsAccepted",
+      "component": "StrictUtf8KeyIds",
+      "status": "TRUSTED",
+      "probe": "check replaced by rejecting any surrogate char; failed"
+    },
+    {
+      "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/MultiTenantKeySourceTest.java",
+      "test": "aResultOfARequestNamingATenantThatIsNotUnicodeIsRejected",
+      "component": "StrictUtf8KeyIds",
+      "status": "TRUSTED",
+      "probe": "with an unparsable item: SearchInfo check disabled; failed (the item failure surfaced instead)"
     }
   ]
 }
