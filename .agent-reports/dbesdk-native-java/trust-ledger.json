@@ -6930,17 +6930,17 @@
     },
     {
       "path": "sel/src/test/java/software/amazon/cryptography/structuredencryption/StructuredEncryptionConcurrencyTest.java",
-      "test": "fieldKeysOfOneRecordAreDistinct",
+      "test": "encryptedFieldsOfOneRecordNeverShareAKeyAndNonce",
       "component": "Phase2LocalCorrectness",
       "status": "TRUSTED",
-      "probe": "field key nonce counter fixed at 0; failed"
+      "probe": "encrypt used field key offset 0 for every field; failed (replaced fieldKeysOfOneRecordAreDistinct, which duplicated FieldKeyDerivationTest)"
     },
     {
       "path": "dbesdk/src/test/java/software/amazon/cryptography/dbencryptionsdk/dynamodb/itemencryptor/DynamoDbItemEncryptorPropertyTest.java",
       "test": "encryptThenDecryptReturnsTheItem",
       "component": "Phase2LocalCorrectness",
       "status": "TRUSTED",
-      "probe": "TerminalCryptor.decrypt returned type ID 0x0001 for every value; failed"
+      "probe": "TerminalCryptor.decrypt returned type ID 0x0001 for every value; failed. The storage-form assertions take the type ID from DynamoDbStructuredConverter (pinned by its own tests) and were not probed separately."
     }
   ]
 }
