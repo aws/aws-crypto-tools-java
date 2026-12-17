@@ -336,10 +336,13 @@ public class BasicSearchableEncryptionExample {
           .build();
 
         // A beacon can be split across several partitions, and a query on it then has to be sent
-        // once for each partition. partitionQueries builds one request per partition, with the
-        // partition number already filled in; it does not call DynamoDB itself. The beacons in this
-        // example use one partition each, so there is exactly one request.
-        List<QueryRequest> partitionQueries = config.partitionQueries(queryRequest);
+        // once for each partition. The table configuration's partitionQueries builds one request
+        // per partition, with the partition number already filled in; it does not call DynamoDB
+        // itself. The beacons in this example use one partition each, so there is exactly one
+        // request.
+        List<QueryRequest> partitionQueries = config.partitionQueries(
+          queryRequest
+        );
 
         // Send every request through the encrypting client and collect the results.
         // GSIs do not update instantly, so if a partition's query comes back empty,

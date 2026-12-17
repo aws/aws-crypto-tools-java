@@ -1,6 +1,8 @@
 # Gradle
 .gradle/
 build/
+# Source packages named build, such as software.amazon.cryptography.build.
+!**/src/**/build/
 
 # Maven
 target/
@@ -10,3 +12,6 @@ bin/
 .idea/
 *.iml
 .DS_Store
+
+# Python
+__pycache__/
