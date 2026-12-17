@@ -1,0 +1,4 @@
+.gradle/
+build/
+.server.pid
+.server.log

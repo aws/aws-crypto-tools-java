@@ -25,8 +25,6 @@ jobs:
   build:
     name: Build and test (mpl)
     runs-on: &codebuild-linux codebuild-CryptoToolsCI-linux-aws-crypto-tools-java-${{ github.run_id }}-${{ github.run_attempt }}
-    outputs:
-      has-test-server: ${{ steps.test-server.outputs.found }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -46,11 +44,6 @@ jobs:
           name: local-coverage-mpl
           path: coverage/
           if-no-files-found: error
-      # The Java MPL test server does not exist yet.
-      # The test-server job starts running once mpl/test-server/ does.
-      - id: test-server
-        run: |
-          if [ -d mpl/test-server ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
 
   format-lint:
     name: Format and lint (mpl)
@@ -317,9 +310,8 @@ jobs:
             ${{ runner.temp }}/conformance/review.html
 
   test-server:
-    name: MPL TestServer (java)
+    name: MPL TestServer (java-native)
     needs: build
-    if: needs.build.outputs.has-test-server == 'true'
     permissions:
       contents: read
       actions: read
@@ -327,7 +319,7 @@ jobs:
       id-token: write
     uses: aws/aws-crypto-tools-commons/.github/workflows/mpl-test-server-reusable.yml@main
     with:
-      focus: java
+      focus: java-native
       language-repository: ${{ github.repository }}
       runner: *codebuild-linux
 
