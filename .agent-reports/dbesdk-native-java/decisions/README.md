@@ -212,5 +212,17 @@ from the operator's notes vault (read only) and the planning records under `../p
 | D-156 | A strict UTF-8 encoder for key IDs, in a later component (run 2026-12-14-1 decision M5) | approved (2026-12-16) |
 | D-157 | A compound beacon named through the names map keeps Dafny's behavior; raised with the DB-ESDK owners (run 2026-12-14-1 decision M6) | approved (2026-12-16) |
 | D-158 | Java 8 for the native code (mpl, sel, dbesdk main code and tests), not for the examples or the test servers | approved (2026-12-16), corrected the same day |
+| D-159 | `DynamoDbStructuredConverter` moves to `dynamodb.internal` (run 2026-12-16-3 decision S1) | approved (2026-12-17) |
+| D-160 | StructuredEncryption's `requestId()` is read from the cause chain; its setter is dropped (run 2026-12-16-3 decision S2) | approved (2026-12-17) |
+| D-161 | The two MPL test-setup fixes stay here and go to the MPL owners with the pull request to main (run 2026-12-16-3 decision S3) | approved (2026-12-17) |
+| D-162 | Apply main's `crypto-tools.java-library` plugin set to `sel` and `dbesdk` (run 2026-12-16-1 decision Q1) | approved (2026-12-17) |
+| D-163 | Keep mpl's three Error Prone suppressions (run 2026-12-16-1 decision Q2) | approved (2026-12-17) |
+| D-164 | Keep the duvet comment style and send it to main with the format commit (run 2026-12-16-1 decision Q3) | approved (2026-12-17) |
+| D-165 | The MPL test server's location is left to the MPL owners (run 2026-12-16-1 decision Q4) | approved (2026-12-17) |
+| D-166 | An explicit table-name guard in every transform, after checking Dafny (run 2026-12-16-2 decision R1) | approved (2026-12-17) |
+| D-167 | `KeyNotFoundExample` uses the SDK `arns` module again (run 2026-12-16-2 decision R2) | approved (2026-12-17) |
+| D-168 | Ask the MPL owners for an explicit failed-check signal; keep the cause-less rule meanwhile (run 2026-12-16-2 decision R3) | approved (2026-12-17) |
+| D-169 | Accept the abstract-class form of `VirtualTransform` and `Resource` (run 2026-12-16-2 decision R4) | approved (2026-12-17) |
+| D-170 | Fold the unused generated members and long lines into Q1's formatter component (run 2026-12-16-2 decision R5) | approved (2026-12-17) |
 
 O-numbered records keep their IDs after approval so earlier run reports stay readable.
