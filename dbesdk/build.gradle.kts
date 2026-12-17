@@ -67,10 +67,12 @@ dependencies {
     // response) are confined to dynamodb.internal.mpl (MplConfinementTest).
     api("software.amazon.cryptography:aws-cryptographic-material-providers:$materialProvidersVersion")
 
-    // What the examples use beyond the library: STS for the client-supplier example, Bouncy
-    // Castle's PEM reader for the RSA key files, and Lombok for the Lombok bean example.
+    // What the examples use beyond the library: STS for the client-supplier example, the SDK's
+    // ARN parser for the key-not-found example, Bouncy Castle's PEM reader for the RSA key files,
+    // and Lombok for the Lombok bean example.
     "examplesImplementation"(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
     "examplesImplementation"("software.amazon.awssdk:sts")
+    "examplesImplementation"("software.amazon.awssdk:arns")
     "examplesImplementation"("org.bouncycastle:bcprov-jdk18on:$bouncyCastleVersion")
     "examplesCompileOnly"("org.projectlombok:lombok:$lombokVersion")
     "examplesAnnotationProcessor"("org.projectlombok:lombok:$lombokVersion")

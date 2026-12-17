@@ -4,6 +4,7 @@ package software.amazon.cryptography.dbencryptionsdk.dynamodb.examples.errorhand
 
 import java.time.Duration;
 import java.util.Map;
+import software.amazon.awssdk.arns.Arn;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
@@ -71,9 +72,12 @@ public class KeyNotFoundExample {
         .ttl(Duration.ofMinutes(10))
         .build();
       // A KMS key in the same account and Region as kmsKeyArn, which does not exist.
-      // A KMS key ARN ends with the resource "key/<key ID>", after the last ':'.
-      String missingKmsKeyArn =
-        kmsKeyArn.substring(0, kmsKeyArn.lastIndexOf(':') + 1) + "key/" + MISSING_KMS_KEY_ID;
+      String missingKmsKeyArn = Arn
+        .fromString(kmsKeyArn)
+        .toBuilder()
+        .resource("key/" + MISSING_KMS_KEY_ID)
+        .build()
+        .toString();
       Keyring missingKmsKeyKeyring = AwsKmsMrkMultiKeyring
         .builder()
         .generator(missingKmsKeyArn)
