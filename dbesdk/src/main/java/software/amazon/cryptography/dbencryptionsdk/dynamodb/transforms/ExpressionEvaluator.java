@@ -284,7 +284,7 @@ final class ExpressionEvaluator {
     }
     return attribute
         .location()
-        .terminalToAttribute(item)
+        .terminalToAttribute(item, names)
         .<StackValue>map(AttributeStackValue::new)
         .orElse(Absent.ABSENT);
   }

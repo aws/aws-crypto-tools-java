@@ -110,6 +110,38 @@ class TerminalLocationTest {
     assertEquals(Optional.empty(), TerminalLocation.make("a[5]").terminalToAttribute(item));
   }
 
+  // An index of 2^63 or more is past the end of any list. Dafny compares the index as uint64
+  // (TermLoc.dfy GetTerminal), so it is absent, not a negative position read as element 0.
+  @Test
+  void listIndexAtOrAbove2To63IsEmpty() {
+    Map<String, AttributeValue> item =
+        Collections.singletonMap(
+            "a", AttributeValue.fromL(Collections.singletonList(AttributeValue.fromS("x"))));
+    assertEquals(
+        Optional.empty(),
+        TerminalLocation.make("a[9223372036854775808]").terminalToAttribute(item));
+    assertEquals(
+        Optional.empty(),
+        TerminalLocation.make("a[9999999999999999999]").terminalToAttribute(item));
+  }
+
+  // A nested map key that is missing from the map is looked up again under the expression
+  // attribute name it aliases (TermLoc.dfy GetTerminal, the names argument); the root key is not.
+  @Test
+  void nestedMapKeyResolvesThroughExpressionAttributeNames() {
+    Map<String, AttributeValue> item =
+        Collections.singletonMap(
+            "a", AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("x"))));
+    Map<String, String> names = new java.util.HashMap<>();
+    names.put("#b", "b");
+    names.put("#a", "a");
+    assertEquals(
+        Optional.of(AttributeValue.fromS("x")),
+        TerminalLocation.make("a.#b").terminalToAttribute(item, names));
+    assertEquals(Optional.empty(), TerminalLocation.make("a.#b").terminalToAttribute(item));
+    assertEquals(Optional.empty(), TerminalLocation.make("#a.b").terminalToAttribute(item, names));
+  }
+
   @Test
   void mapSelectorOnListIsEmpty() {
     Map<String, AttributeValue> item =

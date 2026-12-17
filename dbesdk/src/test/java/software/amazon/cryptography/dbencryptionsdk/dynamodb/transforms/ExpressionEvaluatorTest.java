@@ -159,6 +159,21 @@ class ExpressionEvaluatorTest {
             Collections.singletonMap(":x", AttributeValue.fromS("v"))));
   }
 
+  // A filter's nested #name resolves through the names map inside the path (FilterExpr.dfy
+  // StackValueFromAttr passes the names to TermLoc.dfy TermToAttr).
+  @Test
+  void nestedIndirectNameResolvesThroughNamesMap() {
+    Map<String, AttributeValue> item =
+        Collections.singletonMap(
+            "a", AttributeValue.fromM(Collections.singletonMap("b", AttributeValue.fromS("v"))));
+    assertTrue(
+        evaluate(
+            "a.#b = :x",
+            item,
+            Collections.singletonMap("#b", "b"),
+            Collections.singletonMap(":x", AttributeValue.fromS("v"))));
+  }
+
   @Test
   void groupingParensDoNotOverridePrecedence() {
     // Faithful Dafny quirk: open parens are not stacked and a close pops a single

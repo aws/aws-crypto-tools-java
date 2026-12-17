@@ -21,9 +21,7 @@ import software.amazon.cryptography.dbencryptionsdk.dynamodb.internal.DynamoDbSt
  * walks the item along those selectors.
  *
  * <p>Behavioral parity target: {@code TermLoc} in
- * DynamoDbEncryption/dafny/DynamoDbEncryption/src/TermLoc.dfy. Expression-attribute-name alias
- * resolution (the {@code names} argument in Dafny) is a query-rewrite concern; the write-time path
- * never supplies aliases, so it is not ported here.
+ * DynamoDbEncryption/dafny/DynamoDbEncryption/src/TermLoc.dfy.
  */
 public final class TerminalLocation {
 
@@ -151,9 +149,21 @@ public final class TerminalLocation {
    * item that lacks the field.
    */
   public Optional<AttributeValue> terminalToAttribute(Map<String, AttributeValue> item) {
+    return terminalToAttribute(item, null);
+  }
+
+  /**
+   * Like {@link #terminalToAttribute(Map)}, but a nested map key that the map lacks is looked up
+   * again under the attribute name it stands for in {@code expressionAttributeNames} (for example
+   * {@code #b} in {@code a.#b}), as a query filter does. The first key is never resolved this way.
+   *
+   * @param expressionAttributeNames the request's expression attribute names, or null for none
+   */
+  public Optional<AttributeValue> terminalToAttribute(
+      Map<String, AttributeValue> item, Map<String, String> expressionAttributeNames) {
     AttributeValue current = item.get(firstKey());
     for (int i = 1; current != null && i < selectors.size(); i++) {
-      current = step(current, selectors.get(i));
+      current = step(current, selectors.get(i), expressionAttributeNames);
     }
     return Optional.ofNullable(current);
   }
@@ -250,16 +260,32 @@ public final class TerminalLocation {
 
   // One navigation step, or null when the selector cannot be followed (wrong shape,
   // missing key, or out-of-range index) — all of which mean "absent" to the caller.
-  private static AttributeValue step(AttributeValue value, Selector selector) {
+  private static AttributeValue step(
+      AttributeValue value, Selector selector, Map<String, String> expressionAttributeNames) {
     switch (value.type()) {
       case L:
         if (!(selector instanceof ListIndex)) {
           return null;
         }
+        // The position is an unsigned 64-bit value, as in Dafny; one at or past 2^63 is negative
+        // as a long and must still count as past the end.
         long position = ((ListIndex) selector).position();
-        return position < value.l().size() ? value.l().get((int) position) : null;
+        return Long.compareUnsigned(position, value.l().size()) < 0
+            ? value.l().get((int) position)
+            : null;
       case M:
-        return selector instanceof MapKey ? value.m().get(((MapKey) selector).key()) : null;
+        if (!(selector instanceof MapKey)) {
+          return null;
+        }
+        String key = ((MapKey) selector).key();
+        AttributeValue found = value.m().get(key);
+        if (found == null && expressionAttributeNames != null) {
+          String aliased = expressionAttributeNames.get(key);
+          if (aliased != null) {
+            found = value.m().get(aliased);
+          }
+        }
+        return found;
       default:
         return null;
     }
@@ -311,8 +337,8 @@ public final class TerminalLocation {
             .message("Unexpected character in number : " + c)
             .build();
       }
-      // Dafny accumulates in uint64; compare unsigned so a value past the signed
-      // long range is still bounded by MAX_LIST_INDEX rather than wrapping negative.
+      // Dafny accumulates in uint64 and checks the bound before each digit, so the value can
+      // already be 2^63 or more (negative as a long); compare unsigned here and in step().
       if (Long.compareUnsigned(value, MAX_LIST_INDEX) >= 0) {
         throw InvalidConfigurationException.builder()
             .message("Number is too big for list index : " + s)
