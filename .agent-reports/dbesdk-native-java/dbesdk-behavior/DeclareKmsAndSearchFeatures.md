@@ -12,7 +12,12 @@ add only review overhead.
 
 ## 1. What already exists (read, not assumed)
 - Keyrings: `ItemEncryptorFactory.buildKeyring` builds native MPL `AwsKmsMrkKeyring`, `AwsKmsMrkMultiKeyring`,
-  `AwsKmsMrkDiscoveryKeyring`, `AwsKmsRsaKeyring` and `AwsKmsHierarchicalKeyring` from the model.
+  `AwsKmsMrkDiscoveryKeyring`, `AwsKmsRsaKeyring` and `AwsKmsHierarchicalKeyring` from the model. Review 1 found
+  that the hierarchical keyring ignored the model's `branchKeyIdSupplier` (`DdbKeyBranchKeyIdSupplier`: route by the
+  String value of `routeAttribute` in the item's key), which `wire/EncryptedDataKeyDescriptionTests.
+  branchKeyIdSupplierRoutesPerItemBranchKey` uses; the server now builds it as an `ItemBranchKeyIdSupplier` with the
+  Dafny Java server's rules (`test-server/java-v3-server` `ItemEncryptorFactory.buildBranchKeyIdSupplier` at DB-ESDK
+  b2ae6f06: a missing or non-String route attribute, or an unrouted value, fails the item).
 - Search: `BeaconConfigFactory` reads every getter of the generated `SearchConfig`, `BeaconVersion`, `StandardBeacon`,
   `CompoundBeacon`, `VirtualField`, `VirtualPart`, `Constructor`, `ConstructorPart`, `EncryptedPart`, `SignedPart`,
   `BeaconStyle` (and its members), `BeaconKeyStore`, `SingleKeyStore` and `BeaconKeySource` (checked by listing the
@@ -38,6 +43,11 @@ Every one of these rows needs live AWS (KMS keys, the branch key store table). T
 branch `huaye/dbesdk-test-server-edk-description`, which is gone, and DB-ESDK main's server configs lack
 `edk-description`. The workflow launches every server, so no narrowing in this repository avoids it
 (ConformanceLanguagesInput, reverted). Locally there are no credentials for the test account (370957321024).
+
+Declaring before a row run follows the assignment for this run, which says for U1 and U2: "declare the features in
+`feature-config.json`, keep `supportedFeatures` + `unsupportedFeatures` equal to the commons Feature_Catalog, push,
+and use the conformance workflow (CI has the AWS credentials through OIDC) to run their rows", and to undeclare a
+feature whose rows still fail after the fixes. The rows run once commons can launch every server again.
 
 ## 4. Non-goals
 `legacy-ddbec` (D-179); the multi-tenant key source in the test server (needs the commons model change).
