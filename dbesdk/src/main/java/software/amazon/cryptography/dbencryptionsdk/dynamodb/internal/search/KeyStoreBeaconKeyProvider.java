@@ -9,6 +9,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InternalException;
 import software.amazon.cryptography.dbencryptionsdk.dynamodb.exceptions.InvalidMaterialsException;
@@ -105,7 +106,7 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
 
   public KeyStoreBeaconKeyProvider(
       KeyLocation location, List<String> beaconNames, Context context) {
-    this.location = location;
+    this.location = Objects.requireNonNull(location, "location");
     this.beaconNames = ImmutableCopies.list(beaconNames);
     this.context = context;
   }
@@ -120,7 +121,8 @@ public final class KeyStoreBeaconKeyProvider extends BeaconKeyProvider {
       }
       return new MaybeKeyMap.Keys(keysFor(((KeyLocation.Single) location).keyId()));
     }
-    // KeyLocation has exactly two subclasses, so the location is Multi here.
+    // KeyLocation's package-private constructor leaves Single and Multi as its only subclasses,
+    // so the location is Multi here.
     if (keyId instanceof MaybeKeyId.DontUse) {
       throw InternalException.builder()
           .message("A key ID is required for a multi-tenant key store.")
