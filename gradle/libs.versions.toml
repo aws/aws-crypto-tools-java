@@ -10,6 +10,12 @@ error-prone = "2.52.0"
 google-java-format = "1.28.0"
 pitest = "1.30.2"
 pitest-junit5 = "1.2.3"
+# The DB-ESDK test server's generated server must speak the same wire format as the generated
+# test client in aws-crypto-tools-commons (dbesdk/test-server/client-java), so these match its
+# versions.
+smithy-java = "1.4.0"
+smithy-protocol-traits = "1.58.0"
+smithy-gradle = "1.4.0"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
@@ -17,9 +23,18 @@ aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "aws-sdk" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform" }
 jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
 error-prone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "error-prone" }
+smithy-java-codegen-plugin = { module = "software.amazon.smithy.java:codegen-plugin", version.ref = "smithy-java" }
+smithy-java-server-core = { module = "software.amazon.smithy.java:server-core", version.ref = "smithy-java" }
+smithy-java-server-rpcv2-cbor = { module = "software.amazon.smithy.java:server-rpcv2-cbor", version.ref = "smithy-java" }
+smithy-java-server-netty = { module = "software.amazon.smithy.java:server-netty", version.ref = "smithy-java" }
+smithy-java-cbor-codec = { module = "software.amazon.smithy.java:cbor-codec", version.ref = "smithy-java" }
+smithy-protocol-traits = { module = "software.amazon.smithy:smithy-protocol-traits", version.ref = "smithy-protocol-traits" }
 
 # The Gradle plugins that build-logic applies.
 spotless-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", version = "8.11.0" }
 errorprone-gradle = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version = "5.2.0" }
 pitest-gradle = { module = "info.solidsoft.gradle.pitest:gradle-pitest-plugin", version = "1.19.0" }
 japicmp-gradle = { module = "me.champeau.gradle:japicmp-gradle-plugin", version = "0.4.6" }
+
+[plugins]
+smithy-base = { id = "software.amazon.smithy.gradle.smithy-base", version.ref = "smithy-gradle" }

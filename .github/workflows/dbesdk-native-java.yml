@@ -40,3 +40,44 @@ jobs:
           name: dbesdk-duvet-report
           include-hidden-files: true
           path: dbesdk/.duvet/reports/report.html
+
+  test-server-build:
+    runs-on: ubuntu-latest
+    outputs:
+      has-supported: ${{ steps.features.outputs.has-supported }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: aws/aws-crypto-tools-commons
+          ref: main
+          path: commons
+      # smithy-java needs a JDK 21 or newer.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: 21
+      - name: Build the test server
+        run: dbesdk/test-server/gradlew build -PmodelDir="$GITHUB_WORKSPACE/commons/dbesdk/test-server/model"
+      # The commons tests fail when no server pair can run them, so the test-server job
+      # waits until feature-config.json declares a supported feature.
+      - id: features
+        run: |
+          count=$(jq '.supportedFeatures | length' dbesdk/test-server/feature-config.json)
+          echo "supported features: $count"
+          if [ "$count" -gt 0 ]; then echo "has-supported=true" >> "$GITHUB_OUTPUT"; fi
+
+  # Runs the commons DB-ESDK test server tests against dbesdk/test-server, built from this
+  # commit. Only the pairs with the native server on one leg run.
+  test-server:
+    name: DB-ESDK TestServer (java-native)
+    needs: test-server-build
+    if: needs.test-server-build.outputs.has-supported == 'true'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: aws/aws-crypto-tools-commons/.github/workflows/dbesdk-test-server-reusable.yml@main
+    with:
+      focus: java-native
+      runner: ubuntu-latest
