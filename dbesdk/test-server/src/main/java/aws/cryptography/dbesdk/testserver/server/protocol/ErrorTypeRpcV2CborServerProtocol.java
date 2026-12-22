@@ -16,8 +16,8 @@ import software.amazon.smithy.model.shapes.ShapeId;
  *
  * <p>It parses and dispatches the same {@code /service/{Service}/operation/{Op}} rpcv2 requests as
  * the stock protocol (path-based resolution, inherited from {@link AbstractRpcV2ServerProtocol})
- * and decodes input with the same CBOR codec, so the blob round-trip and every non-error response
- * are byte-identical to stock. Only the error response body gains the {@code __type} field.
+ * and decodes input with the same CBOR codec, so every non-error response is byte-identical to
+ * stock. Only the error response body gains the {@code __type} field.
  *
  * <p>It advertises a <em>distinct</em> protocol id (not {@code smithy.protocols#rpcv2Cbor}) so it
  * coexists with the stock provider in the framework's {@code ShapeId}-keyed provider map without a

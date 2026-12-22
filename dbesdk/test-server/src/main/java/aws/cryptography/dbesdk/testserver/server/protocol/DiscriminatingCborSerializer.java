@@ -30,8 +30,7 @@ import software.amazon.smithy.java.io.datastream.DataStream;
  * <p>Serializing the error as {@code Document.of(struct)} makes the CBOR document path emit the
  * {@code __type} discriminator (the error's shape id) alongside the members, so the stock client
  * maps the response back to the correct modeled error type. Non-error structs (normal operation
- * outputs) are serialized exactly as before, so the blob round-trip wire form is byte-identical to
- * stock.
+ * outputs) are serialized exactly as before, so their wire form is byte-identical to stock.
  */
 final class DiscriminatingCborSerializer implements ShapeSerializer {
 
