@@ -1,3 +1,6 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // The checks every Java library in this repository gets: Java 8 support, JUnit 5,
 // format and lint, line and branch coverage, per-test coverage, mutation testing, an API report
 // and the public API list that the Smithy conformance check reads.
@@ -76,6 +79,12 @@ tasks.test {
 spotless {
     java {
         googleJavaFormat(version("google-java-format"))
+        // google-java-format writes "//=" as "// =" and "//#" as "// #"; Duvet reads only the first form.
+        replaceRegex(
+            "Duvet annotations",
+            "(?m)^(\\s*)// (= (?:type=|reason=|\\S+\\.md#)|#(?: |$))",
+            "$1//$2",
+        )
     }
 }
 

@@ -1,3 +1,6 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // The JUnit listener that writes each test's coverage to its own file.
 // crypto-tools.java-library puts this jar on every library's test runtime classpath.
 
