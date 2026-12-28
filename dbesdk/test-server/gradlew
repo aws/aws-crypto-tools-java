@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the repository's Gradle wrapper on this build. The commons orchestrator starts the server with
+# <server>/gradlew runServer, so the server needs a gradlew of its own.
+dir=$(cd "$(dirname "$0")" && pwd)
+exec "$dir/../../gradlew" -p "$dir" "$@"
