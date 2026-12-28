@@ -1,3 +1,6 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // The DB-ESDK test server for the native Java DB-ESDK. The commons orchestrator starts it with
 // `./gradlew runServer --args=<port> -PmodelDir=<model dir>` and runs the shared DB-ESDK test
 // server tests against it.
