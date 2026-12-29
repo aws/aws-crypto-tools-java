@@ -25,8 +25,6 @@ jobs:
   build:
     name: Build and test (mpl)
     runs-on: ubuntu-latest
-    outputs:
-      has-test-server: ${{ steps.test-server.outputs.found }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -46,11 +44,6 @@ jobs:
           name: local-coverage-mpl
           path: coverage/
           if-no-files-found: error
-      # The Java MPL test server does not exist yet.
-      # The test-server job starts running once mpl/test-server/ does.
-      - id: test-server
-        run: |
-          if [ -d mpl/test-server ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
 
   format-lint:
     name: Format and lint (mpl)
@@ -315,10 +308,39 @@ jobs:
             ${{ runner.temp }}/conformance/findings.json
             ${{ runner.temp }}/conformance/review.html
 
+  test-server-build:
+    name: Build the test server (mpl)
+    runs-on: ubuntu-latest
+    outputs:
+      has-supported: ${{ steps.features.outputs.has-supported }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: aws/aws-crypto-tools-commons
+          ref: main
+          path: commons
+      # smithy-java needs a JDK 21 or newer.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: 21
+      - name: Build the test server
+        run: mpl/test-server/gradlew build -PmodelDir="$GITHUB_WORKSPACE/commons/mpl/test-server/model"
+      # The commons tests fail when no server pair can run them, so the test-server job
+      # waits until feature-config.json declares a supported feature.
+      - id: features
+        run: |
+          count=$(jq '.supportedFeatures | length' mpl/test-server/feature-config.json)
+          echo "supported features: $count"
+          if [ "$count" -gt 0 ]; then echo "has-supported=true" >> "$GITHUB_OUTPUT"; fi
+
+  # Runs the commons MPL test server tests against mpl/test-server, built from this commit.
+  # Only the pairs with the native server on one leg run.
   test-server:
-    name: MPL TestServer (java)
-    needs: build
-    if: needs.build.outputs.has-test-server == 'true'
+    name: MPL TestServer (java-native)
+    needs: test-server-build
+    if: needs.test-server-build.outputs.has-supported == 'true'
     permissions:
       contents: read
       actions: read
@@ -326,7 +348,7 @@ jobs:
       id-token: write
     uses: aws/aws-crypto-tools-commons/.github/workflows/mpl-test-server-reusable.yml@main
     with:
-      focus: java
+      focus: java-native
       language-repository: ${{ github.repository }}
       runner: ubuntu-latest
 
@@ -408,6 +430,7 @@ jobs:
       - duvet
       - duvet-test-reach
       - smithy-conformance
+      - test-server-build
       - test-server
       - api-compatibility
       - dependency-review
