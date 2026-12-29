@@ -8,6 +8,7 @@
     "aws-kms-rsa",
     "aws-kms-hierarchical",
     "required-encryption-context-cmm",
+    "item-encryptor",
     "ddb-transforms",
     "searchable-encryption",
     "beacon-partitions",
