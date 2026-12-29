@@ -1,3 +1,6 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Native (non-Dafny) Java implementation of the Structured Encryption Library,
 // in software.amazon.cryptography.structuredencryption.
 // Behavioral reference: DynamoDbEncryption/dafny/StructuredEncryption on

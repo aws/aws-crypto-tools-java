@@ -1,3 +1,6 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Native (non-Dafny) Java implementation of the AWS Cryptographic Material Providers Library,
 // with an idiomatic API in software.amazon.cryptography.materialproviders and software.amazon.cryptography.keystore.
 // It replaces the Dafny-based MPL as major version 2 of the same artifact, in the same packages;

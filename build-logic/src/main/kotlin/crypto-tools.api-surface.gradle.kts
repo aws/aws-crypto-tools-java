@@ -1,3 +1,6 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Adds the apiSurface task, which writes build/api-examples/surface.json,
 // and build/api-examples/classpath.txt, the classes and jars that code calling the library needs.
 // The library id is the library's directory name (mpl, esdk).

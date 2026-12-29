@@ -1,3 +1,6 @@
+// Copyright Amazon.com Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Native (non-Dafny) Java implementation of the AWS Database Encryption SDK for DynamoDB,
 // in software.amazon.cryptography.dbencryptionsdk, the same packages as the Dafny-based DB-ESDK.
 // It replaces the Dafny-based DB-ESDK as major version 5 of the same artifact;
