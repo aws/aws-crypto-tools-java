@@ -54,14 +54,10 @@ public final class Utf8 {
   }
 
   /**
-   * The string that {@code bytes} encode, or null if they are not well-formed UTF-8 (for example a
-   * truncated sequence, an overlong form, or an encoded surrogate).
+   * The string that {@code length} bytes from {@code offset} encode, or null if they are not
+   * well-formed UTF-8 (for example a truncated sequence, an overlong form, or an encoded
+   * surrogate).
    */
-  public static String decode(byte[] bytes) {
-    return decode(bytes, 0, bytes.length);
-  }
-
-  /** As {@link #decode(byte[])}, for {@code length} bytes from {@code offset}. */
   public static String decode(byte[] bytes, int offset, int length) {
     try {
       return StandardCharsets.UTF_8
