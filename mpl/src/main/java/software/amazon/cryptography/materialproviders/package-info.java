@@ -16,11 +16,10 @@
  *   <li>No method returns null; absent values are {@link java.util.Optional} or empty collections.
  *   <li>Failures the library reports extend {@link
  *       software.amazon.cryptography.materialproviders.exceptions.MaterialProvidersException};
- *       message text is not a contract. The library reports misuse the standard Java way: a null
- *       argument throws {@link NullPointerException}.
+ *       message text is not a contract. A null argument to any method in this package throws {@link
+ *       NullPointerException}.
  *   <li>Types with several fields build themselves with a static {@code builder()}. Builders are
- *       not thread-safe. Like every other method, a builder setter throws {@link
- *       NullPointerException} for a null argument; {@code build()} throws {@link
+ *       not thread-safe. {@code build()} throws {@link
  *       software.amazon.cryptography.materialproviders.exceptions.ValidationException} for a
  *       required member that was never set.
  * </ul>

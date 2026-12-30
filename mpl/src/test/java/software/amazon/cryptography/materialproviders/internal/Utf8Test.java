@@ -33,13 +33,13 @@ class Utf8Test {
 
   @Test
   void decodesOnlyWellFormedUtf8() {
-    assertEquals("\u00e9", Utf8.decode(new byte[] {(byte) 0xC3, (byte) 0xA9}));
-    assertEquals("", Utf8.decode(new byte[0]));
+    assertEquals("\u00e9", decodeAll(new byte[] {(byte) 0xC3, (byte) 0xA9}));
+    assertEquals("", decodeAll(new byte[0]));
     // Truncated, overlong, an encoded surrogate, and a byte that never appears in UTF-8.
-    assertNull(Utf8.decode(new byte[] {(byte) 0xC3}));
-    assertNull(Utf8.decode(new byte[] {(byte) 0xC0, (byte) 0x80}));
-    assertNull(Utf8.decode(new byte[] {(byte) 0xED, (byte) 0xA0, (byte) 0x80}));
-    assertNull(Utf8.decode(new byte[] {(byte) 0xFF}));
+    assertNull(decodeAll(new byte[] {(byte) 0xC3}));
+    assertNull(decodeAll(new byte[] {(byte) 0xC0, (byte) 0x80}));
+    assertNull(decodeAll(new byte[] {(byte) 0xED, (byte) 0xA0, (byte) 0x80}));
+    assertNull(decodeAll(new byte[] {(byte) 0xFF}));
   }
 
   @Test
@@ -85,6 +85,10 @@ class Utf8Test {
     List<String> sorted = new ArrayList<>(Arrays.asList("abc", "ab", "a", ""));
     sorted.sort(Utf8.BYTE_ORDER);
     assertEquals(Arrays.asList("", "a", "ab", "abc"), sorted);
+  }
+
+  private static String decodeAll(byte[] bytes) {
+    return Utf8.decode(bytes, 0, bytes.length);
   }
 
   // Unsigned byte-by-byte comparison of the UTF-8 encodings, the order the spec defines.

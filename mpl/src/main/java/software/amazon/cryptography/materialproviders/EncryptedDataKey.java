@@ -10,32 +10,48 @@ import software.amazon.cryptography.materialproviders.internal.Utf8;
 //= spec/framework/structures.md#structure
 //= type=implication
 //# An encrypted data key is comprised of the following fields:
-//#
-//# - [Key Provider ID](#key-provider-id)
-//# - [Key Provider Information](#key-provider-information)
-//# - [Ciphertext](#ciphertext)
-//
-//= spec/framework/structures.md#structure
-//= type=exception
-//= reason=The keyring chooses how the ciphertext relates to the data key; this type does not.
-//# This specification uses the terms "encrypt" and "decrypt" for simplicity,
-//# but the actual process by which a key provider obtains the plaintext data key from the
-//# ciphertext
-//# and vice versa MAY be any reversible operation, though we expect that most will use encryption.
-//
-//= spec/framework/structures.md#ciphertext
-//= type=exception
-//= reason=Only built-in keyrings can be held to this; a custom keyring may write any ciphertext.
-//# Some key provider MUST be capable of deterministically obtaining the plaintext key from the
-//# ciphertext.
 /**
- * A data key that one keyring encrypted, as a message stores it. Immutable; {@code equals} compares
- * all three fields, and {@code toString} shows the key provider ID and the field lengths only.
+ * A data key encrypted by a keyring, in the form that a message stores. {@code toString} shows the
+ * key provider ID and the lengths of the other fields, never their bytes.
  */
 public final class EncryptedDataKey {
 
+  //= spec/framework/structures.md#structure
+  //= type=implication
+  //# - [Key Provider ID](#key-provider-id)
+  //
+  //= spec/framework/structures.md#key-provider-id
+  //= type=implication
+  //# The [key provider ID](keyring-interface.md#key-provider-id) value
+  //# for the keyring that wrote this encrypted data key.
   private final String keyProviderId;
+
+  //= spec/framework/structures.md#structure
+  //= type=implication
+  //# - [Key Provider Information](#key-provider-information)
+  //
+  //= spec/framework/structures.md#key-provider-information
+  //= type=implication
+  //# The [key provider info](keyring-interface.md#key-provider-info) value
+  //# for the keyring that wrote this encrypted data key.
   private final byte[] keyProviderInfo;
+
+  //= spec/framework/structures.md#structure
+  //= type=implication
+  //# - [Ciphertext](#ciphertext)
+  //
+  //= spec/framework/structures.md#ciphertext
+  //= type=implication
+  //# An opaque value from which an appropriate key provider can obtain the plaintext data key.
+  //
+  //= spec/framework/structures.md#structure
+  //= type=implication
+  //= reason=The ciphertext is opaque bytes; this type requires no operation of them.
+  //# This specification uses the terms "encrypt" and "decrypt" for simplicity,
+  //# but the actual process by which a key provider obtains the plaintext data key from the
+  //# ciphertext
+  //# and vice versa MAY be any reversible operation, though we expect that most will use
+  // encryption.
   private final byte[] ciphertext;
 
   private EncryptedDataKey(String keyProviderId, byte[] keyProviderInfo, byte[] ciphertext) {
@@ -52,19 +68,10 @@ public final class EncryptedDataKey {
     return keyProviderId;
   }
 
-  /**
-   * {@link #keyProviderId()} as the UTF-8 bytes that a message stores; a new array on every call.
-   */
-  public byte[] keyProviderIdUtf8() {
-    return Utf8.encode(keyProviderId);
-  }
-
-  /** A new copy on every call. */
   public byte[] keyProviderInfo() {
     return keyProviderInfo.clone();
   }
 
-  /** A new copy on every call. */
   public byte[] ciphertext() {
     return ciphertext.clone();
   }
@@ -75,9 +82,9 @@ public final class EncryptedDataKey {
       return false;
     }
     EncryptedDataKey that = (EncryptedDataKey) other;
-    return (keyProviderId.equals(that.keyProviderId)
+    return keyProviderId.equals(that.keyProviderId)
         && Arrays.equals(keyProviderInfo, that.keyProviderInfo)
-        && Arrays.equals(ciphertext, that.ciphertext));
+        && Arrays.equals(ciphertext, that.ciphertext);
   }
 
   @Override
@@ -88,23 +95,19 @@ public final class EncryptedDataKey {
 
   @Override
   public String toString() {
-    return ("EncryptedDataKey["
+    return "EncryptedDataKey["
         + keyProviderId
         + ", info "
         + keyProviderInfo.length
         + " bytes, ciphertext "
         + ciphertext.length
-        + " bytes]");
+        + " bytes]";
   }
 
-  /**
-   * Not thread-safe. Requires a key provider ID, key provider info and ciphertext, and copies each
-   * array that it is given.
-   */
+  /** Requires a key provider ID, key provider info and ciphertext. */
   public static final class Builder {
 
     private String keyProviderId;
-    private byte[] keyProviderIdUtf8;
     private byte[] keyProviderInfo;
     private byte[] ciphertext;
 
@@ -113,18 +116,6 @@ public final class EncryptedDataKey {
     /** The key provider ID of the keyring that wrote this key, such as {@code aws-kms}. */
     public Builder keyProviderId(String keyProviderId) {
       this.keyProviderId = Objects.requireNonNull(keyProviderId, "keyProviderId");
-      this.keyProviderIdUtf8 = null;
-      return this;
-    }
-
-    /**
-     * The key provider ID as the UTF-8 bytes that a message stores. Whichever of this and {@link
-     * #keyProviderId(String)} is called last sets the ID.
-     */
-    public Builder keyProviderIdUtf8(byte[] keyProviderIdUtf8) {
-      this.keyProviderIdUtf8 =
-          Objects.requireNonNull(keyProviderIdUtf8, "keyProviderIdUtf8").clone();
-      this.keyProviderId = null;
       return this;
     }
 
@@ -141,19 +132,11 @@ public final class EncryptedDataKey {
     /**
      * Builds the encrypted data key.
      *
-     * @throws ValidationException if a member was never set, if the key provider ID contains an
-     *     unpaired surrogate character, or if the bytes given to {@link #keyProviderIdUtf8(byte[])}
-     *     are not well-formed UTF-8
+     * @throws ValidationException if a member was never set, or if the key provider ID contains an
+     *     unpaired surrogate character
      */
     public EncryptedDataKey build() {
-      String id = keyProviderId;
-      if (keyProviderIdUtf8 != null) {
-        id = Utf8.decode(keyProviderIdUtf8);
-        if (id == null) {
-          throw new ValidationException("Key provider ID bytes are not well-formed UTF-8");
-        }
-      }
-      if (id == null) {
+      if (keyProviderId == null) {
         throw new ValidationException("Missing value for required field `keyProviderId`");
       }
       if (keyProviderInfo == null) {
@@ -162,12 +145,14 @@ public final class EncryptedDataKey {
       if (ciphertext == null) {
         throw new ValidationException("Missing value for required field `ciphertext`");
       }
-      if (!Utf8.isEncodable(id)) {
+      // A message stores the ID as UTF-8, and an unpaired surrogate has no UTF-8 form.
+      if (!Utf8.isEncodable(keyProviderId)) {
         throw new ValidationException(
-            "Key provider ID must not contain unpaired surrogate characters, which have no UTF-8 encoding");
+            "Key provider ID must not contain unpaired surrogate characters,"
+                + " which have no UTF-8 encoding");
       }
       // The setters copied the arrays and nothing changes them, so the key can share them.
-      return new EncryptedDataKey(id, keyProviderInfo, ciphertext);
+      return new EncryptedDataKey(keyProviderId, keyProviderInfo, ciphertext);
     }
   }
 }
