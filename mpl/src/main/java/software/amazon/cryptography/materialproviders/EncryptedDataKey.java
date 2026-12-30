@@ -112,7 +112,7 @@ public final class EncryptedDataKey {
 
     /** The key provider ID of the keyring that wrote this key, such as {@code aws-kms}. */
     public Builder keyProviderId(String keyProviderId) {
-      this.keyProviderId = keyProviderId;
+      this.keyProviderId = Objects.requireNonNull(keyProviderId, "keyProviderId");
       this.keyProviderIdUtf8 = null;
       return this;
     }
@@ -122,25 +122,26 @@ public final class EncryptedDataKey {
      * #keyProviderId(String)} is called last sets the ID.
      */
     public Builder keyProviderIdUtf8(byte[] keyProviderIdUtf8) {
-      this.keyProviderIdUtf8 = keyProviderIdUtf8 == null ? null : keyProviderIdUtf8.clone();
+      this.keyProviderIdUtf8 =
+          Objects.requireNonNull(keyProviderIdUtf8, "keyProviderIdUtf8").clone();
       this.keyProviderId = null;
       return this;
     }
 
     public Builder keyProviderInfo(byte[] keyProviderInfo) {
-      this.keyProviderInfo = keyProviderInfo == null ? null : keyProviderInfo.clone();
+      this.keyProviderInfo = Objects.requireNonNull(keyProviderInfo, "keyProviderInfo").clone();
       return this;
     }
 
     public Builder ciphertext(byte[] ciphertext) {
-      this.ciphertext = ciphertext == null ? null : ciphertext.clone();
+      this.ciphertext = Objects.requireNonNull(ciphertext, "ciphertext").clone();
       return this;
     }
 
     /**
      * Builds the encrypted data key.
      *
-     * @throws ValidationException if a member is missing, if the key provider ID contains an
+     * @throws ValidationException if a member was never set, if the key provider ID contains an
      *     unpaired surrogate character, or if the bytes given to {@link #keyProviderIdUtf8(byte[])}
      *     are not well-formed UTF-8
      */

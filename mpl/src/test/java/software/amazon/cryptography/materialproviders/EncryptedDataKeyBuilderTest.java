@@ -96,18 +96,32 @@ class EncryptedDataKeyBuilderTest {
   }
 
   @Test
-  void rejectsMissingAndInvalidMembers() {
+  void rejectsMembersThatWereNeverSet() {
     assertMessage(
         "Missing value for required field `keyProviderId`",
         EncryptedDataKey.builder().keyProviderInfo(new byte[0]).ciphertext(new byte[0]));
     assertMessage(
-        "Missing value for required field `keyProviderId`", complete().keyProviderIdUtf8(null));
+        "Missing value for required field `keyProviderInfo`",
+        EncryptedDataKey.builder().keyProviderId("p").ciphertext(new byte[0]));
     assertMessage(
-        "Missing value for required field `keyProviderInfo`", complete().keyProviderInfo(null));
-    assertMessage("Missing value for required field `ciphertext`", complete().ciphertext(null));
+        "Missing value for required field `ciphertext`",
+        EncryptedDataKey.builder().keyProviderId("p").keyProviderInfo(new byte[0]));
+  }
+
+  @Test
+  void rejectsProviderIdBytesThatAreNotUtf8() {
     assertMessage(
         "Key provider ID bytes are not well-formed UTF-8",
         complete().keyProviderIdUtf8(new byte[] {(byte) 0xC0, (byte) 0x80}));
+  }
+
+  @Test
+  void settersRejectNull() {
+    EncryptedDataKey.Builder builder = EncryptedDataKey.builder();
+    assertThrows(NullPointerException.class, () -> builder.keyProviderId(null));
+    assertThrows(NullPointerException.class, () -> builder.keyProviderIdUtf8(null));
+    assertThrows(NullPointerException.class, () -> builder.keyProviderInfo(null));
+    assertThrows(NullPointerException.class, () -> builder.ciphertext(null));
   }
 
   private static void assertMessage(String message, EncryptedDataKey.Builder builder) {
