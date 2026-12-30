@@ -55,6 +55,15 @@ class EncryptedDataKeyTest {
   }
 
   @Test
+  void aKeyKeepsItsBytesWhenItsBuilderIsReused() {
+    EncryptedDataKey.Builder builder = complete();
+    EncryptedDataKey first = builder.build();
+    builder.keyProviderInfo(new byte[] {8}).ciphertext(new byte[] {9});
+    assertArrayEquals(new byte[] {1}, first.keyProviderInfo());
+    assertArrayEquals(new byte[] {2}, first.ciphertext());
+  }
+
+  @Test
   void aBuilderBuildsEqualKeysAndRecoversAfterAFailedBuild() {
     EncryptedDataKey.Builder builder = complete();
     assertEquals(builder.build(), builder.build());
@@ -69,6 +78,7 @@ class EncryptedDataKeyTest {
     assertEquals(edk, complete().build());
     assertEquals(edk.hashCode(), complete().build().hashCode());
     assertNotEquals(edk, "not a key");
+    assertNotEquals(edk, null);
     EncryptedDataKey[] oneFieldChanged = {
       complete().keyProviderId("raw").build(),
       complete().keyProviderInfo(new byte[] {9}).build(),
@@ -90,10 +100,18 @@ class EncryptedDataKeyTest {
 
   @Test
   void rejectsAProviderIdWithAnUnpairedSurrogate() {
-    assertMessage(
-        "Key provider ID must not contain unpaired surrogate characters,"
-            + " which have no UTF-8 encoding",
-        complete().keyProviderId("a\ud800"));
+    for (String id : new String[] {"a\ud800", "\udc00b"}) {
+      assertMessage(
+          "Key provider ID must not contain unpaired surrogate characters,"
+              + " which have no UTF-8 encoding",
+          complete().keyProviderId(id));
+    }
+  }
+
+  @Test
+  void acceptsAProviderIdWithASurrogatePair() {
+    assertEquals(
+        "p\ud83d\ude00", complete().keyProviderId("p\ud83d\ude00").build().keyProviderId());
   }
 
   @Test

@@ -13,6 +13,9 @@ import software.amazon.cryptography.materialproviders.internal.Utf8;
 /**
  * A data key encrypted by a keyring, in the form that a message stores. {@code toString} shows the
  * key provider ID and the lengths of the other fields, never their bytes.
+ *
+ * <p>A message stores the key provider ID as UTF-8, so the ID must not contain unpaired surrogate
+ * characters, which have no UTF-8 encoding.
  */
 public final class EncryptedDataKey {
 
@@ -20,20 +23,22 @@ public final class EncryptedDataKey {
   //= type=implication
   //# - [Key Provider ID](#key-provider-id)
   //
-  //= spec/framework/structures.md#key-provider-id
+  //= spec/framework/keyring-interface.md#key-provider-id
   //= type=implication
-  //# The [key provider ID](keyring-interface.md#key-provider-id) value
-  //# for the keyring that wrote this encrypted data key.
+  //= reason=The ID is text with a UTF-8 form; which value it holds is the keyring's choice.
+  //# The key provider ID MUST be a binary value
+  //# and SHOULD be equal to a UTF-8 encoding of the key namespace.
   private final String keyProviderId;
 
   //= spec/framework/structures.md#structure
   //= type=implication
   //# - [Key Provider Information](#key-provider-information)
   //
-  //= spec/framework/structures.md#key-provider-information
+  //= spec/framework/keyring-interface.md#key-provider-info
   //= type=implication
-  //# The [key provider info](keyring-interface.md#key-provider-info) value
-  //# for the keyring that wrote this encrypted data key.
+  //= reason=The info is bytes; which value it holds is the keyring's choice.
+  //# The key provider info MUST be a binary value
+  //# and SHOULD be equal to a UTF-8 encoding of the key name.
   private final byte[] keyProviderInfo;
 
   //= spec/framework/structures.md#structure
@@ -46,12 +51,12 @@ public final class EncryptedDataKey {
   //
   //= spec/framework/structures.md#structure
   //= type=implication
-  //= reason=The ciphertext is opaque bytes; this type requires no operation of them.
+  //= reason=The ciphertext is opaque bytes; this type never interprets them.
   //# This specification uses the terms "encrypt" and "decrypt" for simplicity,
   //# but the actual process by which a key provider obtains the plaintext data key from the
   //# ciphertext
-  //# and vice versa MAY be any reversible operation, though we expect that most will use
-  // encryption.
+  //# and vice versa MAY be any reversible operation, though we expect that most will
+  //# use encryption.
   private final byte[] ciphertext;
 
   private EncryptedDataKey(String keyProviderId, byte[] keyProviderInfo, byte[] ciphertext) {
@@ -104,7 +109,6 @@ public final class EncryptedDataKey {
         + " bytes]";
   }
 
-  /** Requires a key provider ID, key provider info and ciphertext. */
   public static final class Builder {
 
     private String keyProviderId;
@@ -119,11 +123,13 @@ public final class EncryptedDataKey {
       return this;
     }
 
+    /** The key provider info of the keyring that wrote this key, such as its key name. */
     public Builder keyProviderInfo(byte[] keyProviderInfo) {
       this.keyProviderInfo = Objects.requireNonNull(keyProviderInfo, "keyProviderInfo").clone();
       return this;
     }
 
+    /** The bytes from which the keyring that wrote this key can obtain the plaintext data key. */
     public Builder ciphertext(byte[] ciphertext) {
       this.ciphertext = Objects.requireNonNull(ciphertext, "ciphertext").clone();
       return this;
@@ -145,13 +151,13 @@ public final class EncryptedDataKey {
       if (ciphertext == null) {
         throw new ValidationException("Missing value for required field `ciphertext`");
       }
-      // A message stores the ID as UTF-8, and an unpaired surrogate has no UTF-8 form.
       if (!Utf8.isEncodable(keyProviderId)) {
         throw new ValidationException(
             "Key provider ID must not contain unpaired surrogate characters,"
                 + " which have no UTF-8 encoding");
       }
-      // The setters copied the arrays and nothing changes them, so the key can share them.
+      // Setters replace these arrays and never write into them, so every EncryptedDataKey built
+      // from this builder can share them.
       return new EncryptedDataKey(keyProviderId, keyProviderInfo, ciphertext);
     }
   }
